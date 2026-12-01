@@ -12,7 +12,7 @@ import os
 import tkinter as tk
 from datetime import datetime
 from pathlib import Path
-from tkinter import filedialog, messagebox, simpledialog, ttk
+from tkinter import filedialog, messagebox, simpledialog, ttk, colorchooser
 
 from PIL import Image, ImageGrab, ImageTk
 
@@ -223,22 +223,23 @@ class ImageSlot(ttk.LabelFrame):
             return True
         answer = messagebox.askyesnocancel(
             "Tipo de fotografía",
-            "¿La persona lleva un mono chroma?\n\nSí = mono chroma\nNo = ropa normal",
-            parent=self,
+            "¿La foto base muestra a una persona con mono chroma?\n\nSí = mono chroma\nNo = elegir tipo de foto",
+            parent=self.app,
         )
         if answer is None:
             return False
-        self.app.base_is_normal = not answer
-        self.app.base_description = ""
-        if not answer:
-            description = simpledialog.askstring(
-                "Tipo de fotografía",
-                "¿Qué aparece en la foto? (por ejemplo: persona con ropa, mano para uñas...)",
-                parent=self,
-            )
-            if description is None or not description.strip():
-                return False
-            self.app.base_description = description.strip()
+        if answer:
+            self.app.base_is_normal = False
+            self.app.base_description = ""
+            return True
+
+        mode = self.app.choose_normal_photo_mode()
+        if mode is None:
+            return False
+        self.app.base_is_normal = True
+        self.app.base_description = mode.lower()
+        if mode in ("Vestido", "Bikini", "Otro"):
+            self.app.clothing_var.set("Otros" if mode == "Otro" else mode)
         return True
 
     def choose(self):
@@ -299,6 +300,11 @@ class App(tk.Tk):
         self.title("Cambiador de estilo")
         self.geometry("1450x960")
         self.minsize(1100, 720)
+        # Abrir la ventana principal maximizada desde el primer inicio.
+        try:
+            self.state("zoomed")
+        except tk.TclError:
+            pass
         self.cfg = load_config()
         self.active_slot = None
         self.base_is_normal = False
@@ -382,19 +388,47 @@ class App(tk.Tk):
         ttk.Label(adj, text="Figura:").grid(row=0, column=2, sticky="w")
         ttk.Combobox(adj, textvariable=self.figure_var, values=FIGURE_OPTIONS,
                      state="readonly", width=20).grid(row=0, column=3, padx=4, sticky="w")
-        ttk.Label(adj, text="Tipo de prenda:").grid(row=0, column=4, sticky="w", padx=(14, 0))
+        # La prenda se elige al seleccionar la foto base; no hace falta duplicar ese selector aquí.
         self.clothing_var = tk.StringVar(value=saved.get("tipo_prenda", "Otros"))
-        ttk.Combobox(adj, textvariable=self.clothing_var, values=["Vestido", "Bikini", "Otros"],
-                     state="readonly", width=12).grid(row=0, column=5, padx=4, sticky="w")
-        ttk.Label(adj, text="Color del pelo:").grid(row=1, column=4, sticky="w", padx=(14, 0))
+
+        ttk.Label(adj, text="Altura:").grid(row=0, column=4, sticky="w", padx=(14, 0))
+        self.height_var = tk.StringVar(value=saved.get("altura", "Sin cambios"))
+        ttk.Combobox(adj, textvariable=self.height_var,
+                     values=["Sin cambios", "Más alto/a", "Más bajo/a"],
+                     state="readonly", width=16).grid(row=0, column=5, padx=4, sticky="w")
+
+        ttk.Label(adj, text="Complexión:").grid(row=1, column=4, sticky="w", padx=(14, 0))
+        self.build_var = tk.StringVar(value=saved.get("complexion", "Sin cambios"))
+        ttk.Combobox(adj, textvariable=self.build_var,
+                     values=["Sin cambios", "Más delgado/a", "Más corpulento/a", "Más musculoso/a"],
+                     state="readonly", width=16).grid(row=1, column=5, padx=4, sticky="w")
+
+        ttk.Label(adj, text="Color del pelo:").grid(row=2, column=4, sticky="w", padx=(14, 0))
         self.hair_color_var = tk.StringVar(value=saved.get("color_pelo", "Automático"))
         ttk.Combobox(adj, textvariable=self.hair_color_var,
                      values=["Automático", "Negro", "Castaño oscuro", "Castaño claro", "Rubio", "Rubio platino", "Pelirrojo", "Gris/plateado", "Fantasía", "Personalizado"],
-                     state="readonly", width=16).grid(row=1, column=5, padx=4, sticky="w")
+                     state="readonly", width=16).grid(row=2, column=5, padx=4, sticky="w")
         self.hair_custom_var = tk.StringVar(value=saved.get("color_pelo_personalizado", ""))
-        ttk.Entry(adj, textvariable=self.hair_custom_var, width=18).grid(row=2, column=5, padx=4, sticky="w")
+        hair_picker = ttk.Frame(adj)
+        hair_picker.grid(row=3, column=4, columnspan=2, sticky="w", padx=(14, 0))
+        ttk.Button(hair_picker, text="Elegir color…",
+                   command=lambda: self.pick_custom_color(self.hair_custom_var, "Color personalizado del pelo")).pack(side="left")
+        ttk.Label(hair_picker, textvariable=self.hair_custom_var, width=14).pack(side="left", padx=6)
+
+        ttk.Label(adj, text="Tono de piel:").grid(row=4, column=4, sticky="w", padx=(14, 0))
+        self.skin_tone_var = tk.StringVar(value=saved.get("tono_piel", "Foto base"))
+        ttk.Combobox(adj, textvariable=self.skin_tone_var,
+                     values=["Foto base", "Más claro", "Más oscuro", "Personalizado"],
+                     state="readonly", width=16).grid(row=4, column=5, padx=4, sticky="w")
+        self.skin_custom_var = tk.StringVar(value=saved.get("tono_piel_personalizado", ""))
+        skin_picker = ttk.Frame(adj)
+        skin_picker.grid(row=5, column=4, columnspan=2, sticky="w", padx=(14, 0))
+        ttk.Button(skin_picker, text="Elegir tono…",
+                   command=lambda: self.pick_custom_color(self.skin_custom_var, "Tono de piel personalizado")).pack(side="left")
+        ttk.Label(skin_picker, textvariable=self.skin_custom_var, width=14).pack(side="left", padx=6)
+
         self.avoid_cleavage_var = tk.BooleanVar(value=bool(saved.get("evitar_escote", False)))
-        ttk.Checkbutton(adj, text="Evitar escote", variable=self.avoid_cleavage_var).grid(row=3, column=4, columnspan=2, sticky="w", padx=(14, 0))
+        ttk.Checkbutton(adj, text="Evitar escote", variable=self.avoid_cleavage_var).grid(row=6, column=4, columnspan=2, sticky="w", padx=(14, 0))
         self.check_vars = {}
         for i, (key, label_text) in enumerate(CHECK_OPTIONS):
             var = tk.BooleanVar(value=bool(saved.get(key, False)))
@@ -432,6 +466,54 @@ class App(tk.Tk):
         slot.paste()
         return "break"
 
+    @staticmethod
+    def _center_window(win, parent):
+        """Centra una ventana modal respecto a su ventana principal."""
+        win.update_idletasks()
+        parent.update_idletasks()
+        width = win.winfo_reqwidth()
+        height = win.winfo_reqheight()
+        px = parent.winfo_rootx()
+        py = parent.winfo_rooty()
+        pw = max(parent.winfo_width(), 1)
+        ph = max(parent.winfo_height(), 1)
+        x = px + (pw - width) // 2
+        y = py + (ph - height) // 2
+        win.geometry(f"+{max(0, x)}+{max(0, y)}")
+
+    def choose_normal_photo_mode(self):
+        """Pide el tipo concreto de foto cuando no se utiliza el mono chroma."""
+        win = tk.Toplevel(self)
+        win.title("Tipo de fotografía")
+        win.transient(self)
+        win.resizable(False, False)
+        win.grab_set()
+        ttk.Label(win, text="¿Qué tipo de foto vas a utilizar?").grid(
+            row=0, column=0, padx=16, pady=(14, 6), sticky="w"
+        )
+        value = tk.StringVar(value="Vestido")
+        combo = ttk.Combobox(
+            win, textvariable=value,
+            values=["Vestido", "Bikini", "Uñas", "Otro"],
+            state="readonly", width=22,
+        )
+        combo.grid(row=1, column=0, padx=16, pady=4, sticky="ew")
+        result = {"value": None}
+        def accept():
+            result["value"] = value.get()
+            win.destroy()
+        def cancel():
+            win.destroy()
+        buttons = ttk.Frame(win)
+        buttons.grid(row=2, column=0, padx=16, pady=(6, 14), sticky="e")
+        ttk.Button(buttons, text="Cancelar", command=cancel).pack(side="right", padx=(6, 0))
+        ttk.Button(buttons, text="Continuar", command=accept).pack(side="right")
+        win.bind("<Return>", lambda _e: accept())
+        win.bind("<Escape>", lambda _e: cancel())
+        self._center_window(win, self)
+        self.wait_window(win)
+        return result["value"]
+
     def _choose_accessory_type(self):
         win = tk.Toplevel(self)
         win.title("Añadir accesorio")
@@ -455,6 +537,7 @@ class App(tk.Tk):
         ttk.Button(buttons, text="Continuar", command=accept).pack(side="right")
         win.bind("<Return>", lambda _e: accept())
         win.bind("<Escape>", lambda _e: cancel())
+        self._center_window(win, self)
         self.wait_window(win)
         return result["value"]
 
@@ -537,12 +620,26 @@ class App(tk.Tk):
         self.update_photo_mode_ui()
         self.status.configure(text="Todo limpio.")
 
+    def pick_custom_color(self, variable, title):
+        """Abre el selector nativo de color y guarda el valor hexadecimal elegido."""
+        initial = variable.get().strip() or "#b07a55"
+        _rgb, hex_color = colorchooser.askcolor(
+            color=initial if initial.startswith("#") else None,
+            title=title,
+            parent=self,
+        )
+        if hex_color:
+            variable.set(hex_color.upper())
+
     def update_photo_mode_ui(self):
         """When the base is a hand photo, show only the base and nails upload slots."""
-        hand_mode = self.base_is_normal and any(
-            word in self.base_description.lower() for word in ("mano", "uñas", "unas")
-        )
+        hand_mode = self.base_is_normal and self.base_description.lower() == "uñas"
         if hand_mode:
+            # En este modo solo se admiten la foto base de la mano y la referencia de uñas.
+            for key, slot in self.slots.items():
+                if key not in ("base", "unas") and slot.image is not None:
+                    slot.set_image(None)
+            self.active_slot = self.slots.get("base")
             for key, slot in self.slots.items():
                 if key not in ("base", "unas"):
                     slot.grid_remove()
@@ -583,6 +680,26 @@ class App(tk.Tk):
         figure = self.figure_var.get()
         if figure in figures:
             out.append(f"- FIGURA: conseguir {figures[figure]}, de forma realista y proporcionada.")
+        height = self.height_var.get()
+        if height == "Más alto/a":
+            out.append("- ALTURA: hacer que la persona parezca algo más alta, alargando de forma sutil y anatómicamente creíble las proporciones generales. No deformar cabeza, manos ni extremidades.")
+        elif height == "Más bajo/a":
+            out.append("- ALTURA: hacer que la persona parezca algo más baja, ajustando de forma sutil y anatómicamente creíble las proporciones generales. No deformar cabeza, manos ni extremidades.")
+        build = self.build_var.get()
+        build_text = {
+            "Más delgado/a": "una complexión más delgada y estilizada, reduciendo volumen corporal de manera natural",
+            "Más corpulento/a": "una complexión más corpulenta y voluminosa, con cambios proporcionados en el conjunto del cuerpo",
+            "Más musculoso/a": "una complexión más musculosa y definida, sin exageraciones",
+        }
+        if build in build_text:
+            out.append(f"- COMPLEXIÓN: {build_text[build]}.")
+        skin = self.skin_tone_var.get()
+        if skin == "Más claro":
+            out.append("- TONO DE PIEL: aclara ligeramente el tono de piel de la persona de la foto base, manteniendo matices naturales y uniformes.")
+        elif skin == "Más oscuro":
+            out.append("- TONO DE PIEL: oscurece ligeramente el tono de piel de la persona de la foto base, manteniendo matices naturales y uniformes.")
+        elif skin == "Personalizado" and self.skin_custom_var.get().strip():
+            out.append(f"- TONO DE PIEL: utiliza un tono personalizado aproximado al color {self.skin_custom_var.get().strip()}. Aplícalo de forma natural y uniforme en las zonas de piel visibles, conservando textura y sombras.")
         v = self.check_vars
         if v["sin_bulto"].get():
             out.append("- SILUETA: dejar lisa y plana la zona de la entrepierna bajo la ropa, sin bulto visible.")
@@ -603,9 +720,9 @@ class App(tk.Tk):
         adj = self.adjustment_lines()
         base = self.slots["base"].image
         base_width, base_height = base.size
-        base_filename = "mano.jpg" if self.base_is_normal and any(w in self.base_description.lower() for w in ("mano", "uñas", "unas")) else ("original.jpg" if self.base_is_normal else "mono.jpg")
+        base_filename = "mano.jpg" if self.base_is_normal and self.base_description.lower() == "uñas" else ("original.jpg" if self.base_is_normal else "mono.jpg")
         order = []
-        if self.base_is_normal and any(word in self.base_description.lower() for word in ("mano", "uñas", "unas")):
+        if self.base_is_normal and self.base_description.lower() == "uñas":
             lines = [
                 f"FOTO BASE: {base_filename} es la fotografía original de la mano y debe editarse directamente. Devuelve esa misma fotografía modificada.",
                 "EDICIÓN DE UÑAS SOBRE LA MANO DE LA FOTO BASE. No generes una persona nueva ni una mano distinta.",
@@ -627,7 +744,7 @@ class App(tk.Tk):
         ]
         if self.base_is_normal:
             lines.append(f"TIPO DE FOTO SIN CHROMA INDICADO POR EL USUARIO: {self.base_description or 'persona con ropa normal'}.")
-            if any(word in self.base_description.lower() for word in ("mano", "uñas", "unas")):
+            if self.base_description.lower() == "uñas":
                 lines.append("MODO MANO / UÑAS: la fotografía base muestra una mano. No conviertas la mano en mono chroma ni generes una persona de cuerpo entero. Conserva mano, dedos, anatomía, tono de piel, encuadre y pose originales. Edita únicamente las uñas siguiendo la referencia específica y las instrucciones de uñas; no cambies nada más de la imagen.")
             else:
                 lines.append("PASO PREVIO OBLIGATORIO — CONVERTIR LA ROPA EN MONO CHROMA: sustituye las prendas de la persona por un mono enterizo verde chroma uniforme y mate. Conserva identidad, rostro, cabello, piel visible, anatomía, proporciones, postura, manos, pies, iluminación, encuadre y fondo. No conviertas la piel en verde. El mono es una base técnica temporal, no el vestuario final.")
@@ -667,7 +784,11 @@ class App(tk.Tk):
                 base_fallback = " También puedes utilizar los detalles visibles de la foto BASE porque muestra ropa normal." if self.base_is_normal else " No utilices la BASE como referencia de estilo porque muestra un mono chroma."
                 lines.append(f"{title}: no se ha proporcionado fotografía específica ni descripción escrita. {base_fallback} Busca además ejemplos en las demás referencias y utiliza únicamente detalles que realmente se vean. Si no hay ejemplos útiles, elige una solución discreta y coherente con las elecciones marcadas. {detail}")
 
-        clothing_type = self.clothing_var.get()
+        clothing_type = (
+            {"vestido": "Vestido", "bikini": "Bikini", "otro": "Otros"}.get(
+                self.base_description.lower(), self.clothing_var.get()
+            ) if self.base_is_normal else "Otros"
+        )
         clothing_detail = f"El tipo de prenda elegido es {clothing_type}. Si es Vestido, genera un vestido; si es Bikini, genera un bikini; si es Otros, interpreta libremente el conjunto apropiado según las referencias y el resto de instrucciones (por ejemplo, pantalón con top, falda o conjunto), sin pedir aclaraciones. No sustituyas un tipo expresamente elegido por otro."
         if self.avoid_cleavage_var.get():
             clothing_detail += " EVITAR ESCOTE: diseña la prenda sin escote pronunciado ni abertura que exponga el pecho; utiliza un corte cerrado o discreto, sin alterar el tamaño de pecho elegido."
@@ -677,10 +798,10 @@ class App(tk.Tk):
         category_rule("ROPA", "ropa", detail=clothing_detail)
         hair_color = self.hair_color_var.get()
         if hair_color == "Personalizado":
-            hair_color = self.hair_custom_var.get().strip() or "Automático"
+            hair_color = self.hair_custom_var.get().strip() or "un color personalizado que deberá concretarse"
         hair_detail = "Utiliza las referencias visibles de corte, longitud, color, textura y peinado. No copies la identidad de otra persona."
         if hair_color != "Automático":
-            hair_detail += f" COLOR DE PELO SELECCIONADO: {hair_color}. Mantén el corte, forma, longitud y peinado de la referencia y modifica únicamente el color del cabello."
+            hair_detail += f" COLOR DE PELO SELECCIONADO: {hair_color}. Si es un código hexadecimal, úsalo como referencia cromática aproximada. Mantén el corte, forma, longitud y peinado de la referencia y modifica únicamente el color del cabello."
         category_rule("PEINADO", "peinado", detail=hair_detail)
         category_rule("UÑAS", "unas", detail="Reproduce la forma, longitud, color y decoración de las uñas cuando sean visibles.")
         category_rule("MAQUILLAJE", "maquillaje", detail="Aplica el maquillaje de forma natural y realista, coordinándolo con el estilismo general.")
@@ -733,6 +854,10 @@ class App(tk.Tk):
             "pecho": self.chest_var.get(),
             "figura": self.figure_var.get(),
             "tipo_prenda": self.clothing_var.get(),
+            "altura": self.height_var.get(),
+            "complexion": self.build_var.get(),
+            "tono_piel": self.skin_tone_var.get(),
+            "tono_piel_personalizado": self.skin_custom_var.get(),
             "color_pelo": self.hair_color_var.get(),
             "color_pelo_personalizado": self.hair_custom_var.get(),
             "evitar_escote": self.avoid_cleavage_var.get(),
@@ -740,7 +865,7 @@ class App(tk.Tk):
         }
         save_config(self.cfg)
         prompt, order = self.build_prompt()
-        base_filename = "mano.jpg" if self.base_is_normal and any(w in self.base_description.lower() for w in ("mano", "uñas", "unas")) else ("original.jpg" if self.base_is_normal else "mono.jpg")
+        base_filename = "mano.jpg" if self.base_is_normal and self.base_description.lower() == "uñas" else ("original.jpg" if self.base_is_normal else "mono.jpg")
         listing = "\n".join([f"  1. {base_filename} — foto BASE original"] + [
             f'  {i}. {item["filename"]} — {item["label"]}' for i, item in enumerate(order, 2)
         ])
