@@ -10,22 +10,27 @@ Ejecutar:   python app.py
 """
 import io
 import json
+import os
 import threading
 import tkinter as tk
+from datetime import datetime
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
-from PIL import Image, ImageTk
+from PIL import Image
+
+try:
+    from PIL import ImageTk
+except ImportError:  # no debería pasar en Windows
+    ImageTk = None
 
 try:
     from google import genai
-except ImportError:  # se avisa al generar
+except ImportError:
     genai = None
 
 CONFIG_FILE = Path.home() / ".transformador_chroma.json"
 DEFAULT_MODEL = "gemini-2.5-flash-image"
-THUMB = (200, 200)
-RESULT_SIZE = (420, 520)
 
 SLOTS = [
     ("base", "1. Foto con mono chroma (obligatoria)"),
@@ -33,6 +38,13 @@ SLOTS = [
     ("unas", "3. Uñas"),
     ("ropa", "4. Ropa"),
 ]
+
+# nombre mostrado -> (extensión, formato de Pillow)
+FORMATS = {
+    "JPEG": (".jpg", "JPEG"),
+    "PNG": (".png", "PNG"),
+    "WEBP": (".webp", "WEBP"),
+}
 
 
 def load_config():
@@ -49,18 +61,56 @@ def save_config(cfg):
         pass
 
 
+class ImageView(tk.Canvas):
+    """Muestra una imagen ajustada al tamaño disponible y se reescala sola."""
+
+    def __init__(self, master, placeholder="(sin imagen)", upscale=False):
+        super().__init__(master, width=50, height=50, bg="#e4e4e4", highlightthickness=0)
+        self.placeholder = placeholder
+        self.upscale = upscale
+        self.image = None
+        self._tk = None
+        self._job = None
+        self.bind("<Configure>", self._schedule)
+
+    def set_image(self, img):
+        self.image = img
+        self._draw()
+
+    def _schedule(self, _event=None):
+        if self._job:
+            self.after_cancel(self._job)
+        self._job = self.after(40, self._draw)
+
+    def _draw(self):
+        self._job = None
+        self.delete("all")
+        w, h = self.winfo_width(), self.winfo_height()
+        if w < 10 or h < 10:
+            return
+        if self.image is None:
+            self.create_text(w / 2, h / 2, text=self.placeholder, fill="#666", width=max(w - 12, 20), justify="center")
+            return
+        iw, ih = self.image.size
+        scale = min(w / iw, h / ih)
+        if not self.upscale:
+            scale = min(scale, 1.0)
+        size = (max(1, int(iw * scale)), max(1, int(ih * scale)))
+        self._tk = ImageTk.PhotoImage(self.image.resize(size, Image.LANCZOS))
+        self.create_image(w / 2, h / 2, image=self._tk)
+
+
 class ImageSlot(ttk.LabelFrame):
     def __init__(self, master, title):
         super().__init__(master, text=title, padding=6)
         self.path = None
         self.image = None
-        self._tk = None
-        self.preview = ttk.Label(self, text="(sin imagen)", anchor="center")
-        self.preview.grid(row=0, column=0, columnspan=2, sticky="nsew")
+        self.view = ImageView(self, upscale=True)
+        self.view.grid(row=0, column=0, columnspan=2, sticky="nsew")
         ttk.Button(self, text="Elegir...", command=self.choose).grid(row=1, column=0, pady=(6, 0), sticky="ew")
         ttk.Button(self, text="Quitar", command=self.clear).grid(row=1, column=1, pady=(6, 0), sticky="ew")
+        self.rowconfigure(0, weight=1)
         self.columnconfigure((0, 1), weight=1)
-        self.preview.configure(width=28)
 
     def choose(self):
         p = filedialog.askopenfilename(
@@ -77,60 +127,80 @@ class ImageSlot(ttk.LabelFrame):
             messagebox.showerror("Error", f"No se pudo abrir la imagen:\n{e}")
             return
         self.path, self.image = p, img
-        th = img.copy()
-        th.thumbnail(THUMB)
-        self._tk = ImageTk.PhotoImage(th)
-        self.preview.configure(image=self._tk, text="")
+        self.view.set_image(img)
 
     def clear(self):
-        self.path = self.image = self._tk = None
-        self.preview.configure(image="", text="(sin imagen)")
+        self.path = self.image = None
+        self.view.set_image(None)
 
 
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("Transformador de mono chroma")
-        self.geometry("1050x760")
+        self.geometry("1150x720")
+        self.minsize(820, 560)
         self.cfg = load_config()
         self.result_img = None
-        self._result_tk = None
 
-        # --- Ajustes (API key y modelo)
+        self.columnconfigure(0, weight=1)
+        self.rowconfigure(1, weight=1)
+
+        # ---------------- Barra superior
         top = ttk.Frame(self, padding=8)
-        top.pack(fill="x")
+        top.grid(row=0, column=0, sticky="ew")
+        top.columnconfigure(1, weight=1)
         ttk.Label(top, text="API key de Gemini:").grid(row=0, column=0, sticky="w")
         self.key_var = tk.StringVar(value=self.cfg.get("api_key", ""))
-        ttk.Entry(top, textvariable=self.key_var, show="•", width=48).grid(row=0, column=1, padx=6)
+        ttk.Entry(top, textvariable=self.key_var, show="•").grid(row=0, column=1, padx=6, sticky="ew")
         ttk.Label(top, text="Modelo:").grid(row=0, column=2, sticky="w", padx=(12, 0))
         self.model_var = tk.StringVar(value=self.cfg.get("model", DEFAULT_MODEL))
-        ttk.Entry(top, textvariable=self.model_var, width=28).grid(row=0, column=3, padx=6)
+        ttk.Entry(top, textvariable=self.model_var, width=26).grid(row=0, column=3, padx=6)
+        self.btn = ttk.Button(top, text="✨ Transformar", command=self.generate)
+        self.btn.grid(row=0, column=4, padx=(16, 0))
 
-        body = ttk.Frame(self, padding=8)
-        body.pack(fill="both", expand=True)
+        # ---------------- Cuerpo
+        body = ttk.Frame(self, padding=(8, 0, 8, 8))
+        body.grid(row=1, column=0, sticky="nsew")
+        body.columnconfigure(0, weight=1, uniform="cols")
+        body.columnconfigure(1, weight=1, uniform="cols")
+        body.rowconfigure(0, weight=1)
 
+        # Izquierda: 4 huecos + instrucciones extra
         left = ttk.Frame(body)
-        left.pack(side="left", fill="y")
+        left.grid(row=0, column=0, sticky="nsew", padx=(0, 6))
+        left.columnconfigure((0, 1), weight=1, uniform="slots")
+        left.rowconfigure((0, 1), weight=1, uniform="slotrows")
         self.slots = {}
         for i, (key, title) in enumerate(SLOTS):
             s = ImageSlot(left, title)
-            s.grid(row=i // 2, column=i % 2, padx=6, pady=6, sticky="nsew")
+            s.grid(row=i // 2, column=i % 2, padx=4, pady=4, sticky="nsew")
             self.slots[key] = s
+        ttk.Label(left, text="Instrucciones extra (opcional):").grid(row=2, column=0, columnspan=2, sticky="w", padx=4)
+        self.extra = tk.Text(left, height=3, wrap="word")
+        self.extra.grid(row=3, column=0, columnspan=2, sticky="ew", padx=4, pady=(0, 4))
 
-        ttk.Label(left, text="Instrucciones extra (opcional):").grid(row=2, column=0, columnspan=2, sticky="w", padx=6)
-        self.extra = tk.Text(left, height=4, width=52, wrap="word")
-        self.extra.grid(row=3, column=0, columnspan=2, padx=6, pady=(0, 6))
-
-        self.btn = ttk.Button(left, text="✨ Transformar", command=self.generate)
-        self.btn.grid(row=4, column=0, columnspan=2, sticky="ew", padx=6, pady=6)
-        self.status = ttk.Label(left, text="Listo.")
-        self.status.grid(row=5, column=0, columnspan=2, sticky="w", padx=6)
-
+        # Derecha: resultado + exportar
         right = ttk.LabelFrame(body, text="Resultado", padding=8)
-        right.pack(side="left", fill="both", expand=True, padx=(12, 0))
-        self.result_label = ttk.Label(right, text="Aquí aparecerá la imagen.", anchor="center")
-        self.result_label.pack(fill="both", expand=True)
-        ttk.Button(right, text="Guardar resultado...", command=self.save_result).pack(pady=(8, 0))
+        right.grid(row=0, column=1, sticky="nsew", padx=(6, 0))
+        right.rowconfigure(0, weight=1)
+        right.columnconfigure(0, weight=1)
+        self.result_view = ImageView(right, placeholder="Aquí aparecerá la imagen.", upscale=True)
+        self.result_view.grid(row=0, column=0, sticky="nsew")
+
+        export_bar = ttk.Frame(right)
+        export_bar.grid(row=1, column=0, sticky="ew", pady=(8, 0))
+        export_bar.columnconfigure(2, weight=1)
+        ttk.Label(export_bar, text="Formato:").grid(row=0, column=0, sticky="w")
+        self.fmt_var = tk.StringVar(value=self.cfg.get("format", "JPEG"))
+        ttk.Combobox(export_bar, textvariable=self.fmt_var, values=list(FORMATS), state="readonly", width=8).grid(
+            row=0, column=1, padx=6
+        )
+        ttk.Button(export_bar, text="📁 Exportar...", command=self.export).grid(row=0, column=2, sticky="ew")
+
+        # ---------------- Barra de estado
+        self.status = ttk.Label(self, text="Listo.", padding=(10, 2), relief="sunken", anchor="w")
+        self.status.grid(row=2, column=0, sticky="ew")
 
     # ------------------------------------------------------------------
     def build_prompt(self):
@@ -213,11 +283,8 @@ class App(tk.Tk):
 
     def _show_result(self, img):
         self.result_img = img
-        th = img.copy()
-        th.thumbnail(RESULT_SIZE)
-        self._result_tk = ImageTk.PhotoImage(th)
-        self.result_label.configure(image=self._result_tk, text="")
-        self.status.configure(text="¡Listo!")
+        self.result_view.set_image(img)
+        self.status.configure(text="¡Listo! Usa «Exportar...» para guardarla.")
         self.btn.state(["!disabled"])
 
     def _show_error(self, msg):
@@ -225,13 +292,39 @@ class App(tk.Tk):
         self.btn.state(["!disabled"])
         messagebox.showerror("Error al generar", msg)
 
-    def save_result(self):
+    # ------------------------------------------------------------------
+    def export(self):
         if self.result_img is None:
-            messagebox.showinfo("Nada que guardar", "Todavía no hay resultado.")
+            messagebox.showinfo("Nada que exportar", "Todavía no hay ningún resultado.")
             return
-        p = filedialog.asksaveasfilename(defaultextension=".png", filetypes=[("PNG", "*.png"), ("JPEG", "*.jpg")])
-        if p:
-            self.result_img.save(p)
+        start = self.cfg.get("export_dir") or str(Path.home() / "Pictures")
+        if not Path(start).exists():
+            start = str(Path.home())
+        folder = filedialog.askdirectory(title="Elige la carpeta donde guardar", initialdir=start)
+        if not folder:
+            return
+        fmt_name = self.fmt_var.get()
+        ext, pil_fmt = FORMATS.get(fmt_name, FORMATS["JPEG"])
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        path = Path(folder) / f"transformada_{stamp}{ext}"
+        n = 2
+        while path.exists():
+            path = Path(folder) / f"transformada_{stamp}_{n}{ext}"
+            n += 1
+        try:
+            kwargs = {"quality": 95} if pil_fmt in ("JPEG", "WEBP") else {}
+            self.result_img.convert("RGB").save(path, pil_fmt, **kwargs)
+        except Exception as e:
+            messagebox.showerror("Error al exportar", str(e))
+            return
+        self.cfg.update(export_dir=folder, format=fmt_name)
+        save_config(self.cfg)
+        self.status.configure(text=f"Guardada en {path}")
+        if messagebox.askyesno("Exportada", f"Guardada como:\n{path.name}\n\n¿Abrir la carpeta?"):
+            try:
+                os.startfile(folder)  # solo Windows
+            except Exception:
+                pass
 
 
 if __name__ == "__main__":
