@@ -224,7 +224,7 @@ class ImageSlot(ttk.LabelFrame):
         self.app = app
         self.image = None
         self.view = ImageView(
-            self, width=125, height=82,
+            self,
             placeholder="Haz clic para elegir una foto\n(o pasa el ratón y Ctrl+V)",
             upscale=True, on_click=self.preview_or_choose,
         )
