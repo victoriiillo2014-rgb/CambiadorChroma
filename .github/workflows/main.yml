@@ -1,1 +1,39 @@
+name: Crear TransformadorChroma.exe
 
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements.txt
+
+      - name: Crear el .exe
+        run: python -m PyInstaller --onefile --windowed --name TransformadorChroma --collect-all google.genai app.py
+
+      - name: Guardar copia como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: TransformadorChroma
+          path: dist/TransformadorChroma.exe
+
+      - name: Publicar en Releases (descarga directa)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ultima-version
+          name: Última versión
+          body: Descarga TransformadorChroma.exe más abajo, en "Assets".
+          files: dist/TransformadorChroma.exe
