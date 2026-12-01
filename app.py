@@ -180,11 +180,16 @@ class ImageSlot(ttk.LabelFrame):
             upscale=True, on_click=self.preview_or_choose,
         )
         self.view.grid(row=0, column=0, columnspan=4, sticky="nsew")
-        ttk.Button(self, text="Ver", command=self.preview).grid(row=1, column=0, pady=(4, 0), sticky="ew")
-        ttk.Button(self, text="Elegir", command=self.choose).grid(row=1, column=1, pady=(4, 0), sticky="ew")
-        ttk.Button(self, text="Pegar", command=self.paste).grid(row=1, column=2, pady=(4, 0), sticky="ew")
-        ttk.Button(self, text="Quitar", command=self.clear).grid(row=1, column=3, pady=(4, 0), sticky="ew")
-        self.rowconfigure(0, weight=1, minsize=82)
+        self.enabled = True
+        self.buttons = [
+            ttk.Button(self, text="Ver", command=self.preview),
+            ttk.Button(self, text="Elegir", command=self.choose),
+            ttk.Button(self, text="Pegar", command=self.paste),
+            ttk.Button(self, text="Quitar", command=self.clear),
+        ]
+        for col, button in enumerate(self.buttons):
+            button.grid(row=1, column=col, pady=(5, 0), sticky="ew")
+        self.rowconfigure(0, weight=1, minsize=92)
         self.columnconfigure((0, 1, 2, 3), weight=1, uniform="slotbuttons")
         for widget in (self, self.view):
             widget.bind("<Enter>", lambda _e: setattr(self.app, "active_slot", self))
@@ -193,13 +198,32 @@ class ImageSlot(ttk.LabelFrame):
         self.image = img
         self.view.set_image(img)
 
+    def set_enabled(self, enabled):
+        self.enabled = bool(enabled)
+        state = "normal" if self.enabled else "disabled"
+        for button in self.buttons:
+            button.configure(state=state)
+        self.view.configure(
+            bg="#e4e4e4" if self.enabled else "#d5d5d5",
+            cursor="hand2" if self.enabled else "arrow"
+        )
+        self.view.placeholder = (
+            "Haz clic para elegir una foto\\n(o pasa el ratón y Ctrl+V)"
+            if self.enabled else "No disponible en modo uñas"
+        )
+        self.view._draw()
+
     def preview_or_choose(self):
+        if not self.enabled:
+            return
         if self.image is None:
             self.choose()
         else:
             self.preview()
 
     def preview(self):
+        if not self.enabled:
+            return
         if self.image is None:
             self.choose()
             return
@@ -243,6 +267,8 @@ class ImageSlot(ttk.LabelFrame):
         return True
 
     def choose(self):
+        if not self.enabled:
+            return
         if not self._ask_base_type():
             return
         path = filedialog.askopenfilename(
@@ -263,6 +289,8 @@ class ImageSlot(ttk.LabelFrame):
             messagebox.showerror("Error", f"No se pudo abrir la imagen:\n{e}")
 
     def paste(self):
+        if not self.enabled:
+            return
         if not self._ask_base_type():
             return
         try:
@@ -283,6 +311,8 @@ class ImageSlot(ttk.LabelFrame):
             )
 
     def clear(self):
+        if not self.enabled:
+            return
         self.set_image(None)
         if self is self.app.slots.get("base"):
             self.app.base_is_normal = False
@@ -343,18 +373,18 @@ class App(tk.Tk):
         self.left_frame = left
         left.grid(row=0, column=0, sticky="nsew")
         left.columnconfigure((0, 1, 2), weight=1, uniform="slots")
-        left.rowconfigure((0, 1, 2), weight=1, uniform="slotrows")
+        left.rowconfigure((0, 1, 2), weight=1, uniform="slotrows", minsize=128)
         self.slots = {}
         for i, (key, slot_title) in enumerate(SLOTS):
             slot = ImageSlot(left, slot_title, self)
-            slot.grid(row=i // 3, column=i % 3, padx=4, pady=4, sticky="nsew")
+            slot.grid(row=i // 3, column=i % 3, padx=6, pady=6, sticky="nsew")
             self.slots[key] = slot
         self.slot_original_positions = {key: (i // 3, i % 3) for i, (key, _title) in enumerate(SLOTS)}
 
         # Accesorios: seleccionar tipo en cada alta; ubicación para piercing y tatuajes.
         extras = ttk.LabelFrame(left, text="Accesorios", padding=5)
         self.accessories_frame = extras
-        extras.grid(row=2, column=2, padx=4, pady=4, sticky="nsew")
+        extras.grid(row=2, column=2, padx=6, pady=6, sticky="nsew")
         extras.columnconfigure(0, weight=1)
         extras.rowconfigure(0, weight=1)
         self.accessory_list = tk.Listbox(extras, height=5, exportselection=False)
@@ -405,9 +435,12 @@ class App(tk.Tk):
 
         ttk.Label(adj, text="Color del pelo:").grid(row=2, column=4, sticky="w", padx=(14, 0))
         self.hair_color_var = tk.StringVar(value=saved.get("color_pelo", "Automático"))
-        ttk.Combobox(adj, textvariable=self.hair_color_var,
-                     values=["Automático", "Negro", "Castaño oscuro", "Castaño claro", "Rubio", "Rubio platino", "Pelirrojo", "Gris/plateado", "Fantasía", "Personalizado"],
-                     state="readonly", width=16).grid(row=2, column=5, padx=4, sticky="w")
+        hair_combo = ttk.Combobox(
+            adj, textvariable=self.hair_color_var,
+            values=["Automático", "Negro", "Castaño oscuro", "Castaño claro", "Rubio", "Rubio platino", "Pelirrojo", "Gris/plateado", "Fantasía", "Personalizado"],
+            state="readonly", width=16
+        )
+        hair_combo.grid(row=2, column=5, padx=4, sticky="w")
         self.hair_custom_var = tk.StringVar(value=saved.get("color_pelo_personalizado", ""))
         hair_picker = ttk.Frame(adj)
         hair_picker.grid(row=3, column=4, columnspan=2, sticky="w", padx=(14, 0))
@@ -415,27 +448,48 @@ class App(tk.Tk):
                    command=lambda: self.pick_custom_color(self.hair_custom_var, "Color personalizado del pelo")).pack(side="left")
         ttk.Label(hair_picker, textvariable=self.hair_custom_var, width=14).pack(side="left", padx=6)
 
-        ttk.Label(adj, text="Tono de piel:").grid(row=4, column=4, sticky="w", padx=(14, 0))
+        ttk.Label(adj, text="Tono de piel:").grid(row=3, column=4, sticky="w", padx=(14, 0))
         self.skin_tone_var = tk.StringVar(value=saved.get("tono_piel", "Foto base"))
-        ttk.Combobox(adj, textvariable=self.skin_tone_var,
-                     values=["Foto base", "Más claro", "Más oscuro", "Personalizado"],
-                     state="readonly", width=16).grid(row=4, column=5, padx=4, sticky="w")
+        skin_combo = ttk.Combobox(
+            adj, textvariable=self.skin_tone_var,
+            values=["Foto base", "Más claro", "Más oscuro", "Personalizado", "Otra foto"],
+            state="readonly", width=16
+        )
+        skin_combo.grid(row=3, column=5, padx=4, sticky="w")
         self.skin_custom_var = tk.StringVar(value=saved.get("tono_piel_personalizado", ""))
         skin_picker = ttk.Frame(adj)
-        skin_picker.grid(row=5, column=4, columnspan=2, sticky="w", padx=(14, 0))
+        skin_picker.grid(row=4, column=4, columnspan=2, sticky="w", padx=(14, 0))
         ttk.Button(skin_picker, text="Elegir tono…",
                    command=lambda: self.pick_custom_color(self.skin_custom_var, "Tono de piel personalizado")).pack(side="left")
         ttk.Label(skin_picker, textvariable=self.skin_custom_var, width=14).pack(side="left", padx=6)
 
+        self.skin_reference_image = None
+        skin_ref_frame = ttk.Frame(adj)
+        skin_ref_frame.grid(row=4, column=4, columnspan=2, sticky="w", padx=(14, 0))
+        self.skin_ref_button = ttk.Button(skin_ref_frame, text="Elegir otra foto…", command=self.choose_skin_reference)
+        self.skin_ref_button.pack(side="left")
+        self.skin_ref_label = ttk.Label(skin_ref_frame, text="Sin foto", width=14)
+        self.skin_ref_label.pack(side="left", padx=6)
+
+        # Los controles de color solo aparecen cuando se elige «Personalizado».
+        self.hair_picker = hair_picker
+        self.skin_picker = skin_picker
+        self.skin_ref_frame = skin_ref_frame
+        self.hair_color_var.trace_add("write", lambda *_: self.update_color_controls())
+        self.skin_tone_var.trace_add("write", lambda *_: self.update_color_controls())
+        self.update_color_controls()
+
         self.avoid_cleavage_var = tk.BooleanVar(value=bool(saved.get("evitar_escote", False)))
-        ttk.Checkbutton(adj, text="Evitar escote", variable=self.avoid_cleavage_var).grid(row=6, column=4, columnspan=2, sticky="w", padx=(14, 0))
+        ttk.Checkbutton(adj, text="Evitar escote", variable=self.avoid_cleavage_var).grid(row=4, column=0, columnspan=2, sticky="w", padx=(0, 0))
         self.check_vars = {}
         for i, (key, label_text) in enumerate(CHECK_OPTIONS):
             var = tk.BooleanVar(value=bool(saved.get(key, False)))
             self.check_vars[key] = var
+            # Repartir las casillas por el espacio horizontal libre.
+            row = 1 + i // 2
+            col = (i % 2) * 2
             ttk.Checkbutton(adj, text=label_text, variable=var).grid(
-                row=1 + i // 2, column=(i % 2) * 2, columnspan=2, sticky="w",
-                pady=(4, 0) if i < 2 else 0,
+                row=row, column=col, columnspan=2, sticky="w", pady=(3, 0)
             )
 
         self.extra_label = ttk.Label(left, text="Instrucciones extra (opcional):")
@@ -607,11 +661,16 @@ class App(tk.Tk):
         win.bind("<Escape>", lambda _e: win.destroy())
 
     def clear_all(self):
+        # Reactivar temporalmente todos los huecos para poder vaciarlos,
+        # incluso si la aplicación estaba en modo uñas.
         for slot in self.slots.values():
+            slot.set_enabled(True)
             slot.clear()
         self.accessories.clear()
         self.accessory_counter = 0
         self.accessory_list.delete(0, "end")
+        self.skin_reference_image = None
+        self.skin_ref_label.configure(text="Sin foto")
         self.background_text.set("")
         self.pose_text.set("")
         self.extra.delete("1.0", "end")
@@ -631,39 +690,56 @@ class App(tk.Tk):
         if hex_color:
             variable.set(hex_color.upper())
 
+    def update_color_controls(self):
+        """Muestra los selectores de color solo cuando son necesarios."""
+        if self.hair_color_var.get() == "Personalizado":
+            self.hair_picker.grid()
+        else:
+            self.hair_picker.grid_remove()
+        if self.skin_tone_var.get() == "Personalizado":
+            self.skin_picker.grid()
+            self.skin_ref_frame.grid_remove()
+        elif self.skin_tone_var.get() == "Otra foto":
+            self.skin_picker.grid_remove()
+            self.skin_ref_frame.grid()
+        else:
+            self.skin_picker.grid_remove()
+            self.skin_ref_frame.grid_remove()
+
+    def choose_skin_reference(self):
+        path = filedialog.askopenfilename(
+            title="Elegir fotografía de referencia para el tono de piel",
+            filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")]
+        )
+        if not path:
+            return
+        try:
+            img = Image.open(path)
+            img.load()
+            self.skin_reference_image = img.convert("RGB")
+            self.skin_ref_label.configure(text=Path(path).name[:18])
+        except Exception as e:
+            messagebox.showerror("Error", f"No se pudo abrir la imagen:\\n{e}")
+
     def update_photo_mode_ui(self):
-        """When the base is a hand photo, show only the base and nails upload slots."""
+        """En modo uñas solo quedan activas la base y la referencia de uñas."""
         hand_mode = self.base_is_normal and self.base_description.lower() == "uñas"
+        for key, slot in self.slots.items():
+            slot.set_enabled(not hand_mode or key in ("base", "unas"))
         if hand_mode:
-            # En este modo solo se admiten la foto base de la mano y la referencia de uñas.
-            for key, slot in self.slots.items():
-                if key not in ("base", "unas") and slot.image is not None:
-                    slot.set_image(None)
             self.active_slot = self.slots.get("base")
-            for key, slot in self.slots.items():
-                if key not in ("base", "unas"):
-                    slot.grid_remove()
-            self.slots["unas"].grid(row=0, column=1, padx=4, pady=4, sticky="nsew")
             self.accessories_frame.grid_remove()
             self.descriptions_frame.grid_remove()
             self.adjustments_frame.grid_remove()
             self.extra_label.grid_remove()
             self.extra.grid_remove()
-            self.left_frame.rowconfigure(0, weight=1)
-            self.left_frame.rowconfigure((1, 2, 3, 4, 5, 6), weight=0)
         else:
-            for key, slot in self.slots.items():
-                row, col = self.slot_original_positions[key]
-                slot.grid(row=row, column=col, padx=4, pady=4, sticky="nsew")
             self.accessories_frame.grid()
             self.descriptions_frame.grid()
             self.adjustments_frame.grid()
             self.extra_label.grid()
             self.extra.grid()
-            self.left_frame.rowconfigure((0, 1, 2), weight=1, uniform="slotrows")
-
-    # ------------------------------------------------------------------
-    # PROMPT Y AJUSTES
+        # Las demás casillas permanecen visibles pero inactivas; no se borran sus fotos.
 
     def adjustment_lines(self):
         """Devuelve en español los ajustes corporales y de aspecto seleccionados."""
@@ -700,6 +776,10 @@ class App(tk.Tk):
             out.append("- TONO DE PIEL: oscurece ligeramente el tono de piel de la persona de la foto base, manteniendo matices naturales y uniformes.")
         elif skin == "Personalizado" and self.skin_custom_var.get().strip():
             out.append(f"- TONO DE PIEL: utiliza un tono personalizado aproximado al color {self.skin_custom_var.get().strip()}. Aplícalo de forma natural y uniforme en las zonas de piel visibles, conservando textura y sombras.")
+        elif skin == "Otra foto" and self.skin_reference_image is not None:
+            out.append("- TONO DE PIEL: toma únicamente el tono de piel de la fotografía de referencia adicional, adaptándolo de forma natural a la iluminación de la foto base. No copies ningún otro elemento de esa fotografía.")
+        elif skin == "Otra foto":
+            out.append("- TONO DE PIEL: conserva el tono de piel de la foto base porque no se ha seleccionado una fotografía de referencia adicional.")
         v = self.check_vars
         if v["sin_bulto"].get():
             out.append("- SILUETA: dejar lisa y plana la zona de la entrepierna bajo la ropa, sin bulto visible.")
@@ -755,6 +835,10 @@ class App(tk.Tk):
             order.append({"filename": filename, "label": label, "image": image})
             lines.append(f"IMAGEN DE REFERENCIA {number}: {filename} — {label}.")
             return number
+
+        if self.skin_tone_var.get() == "Otra foto" and self.skin_reference_image is not None:
+            add_ref("tono_piel_referencia.jpg", "referencia exclusiva para el tono de piel", self.skin_reference_image)
+            lines.append("TONO DE PIEL: utiliza la fotografía tono_piel_referencia.jpg exclusivamente como referencia cromática para el tono de piel. No copies su identidad, rostro, cuerpo, pose, ropa ni iluminación.")
 
         slot_ref = {}
         for key in ("ropa", "peinado", "unas", "fondo", "pose", "calzado", "maquillaje"):
