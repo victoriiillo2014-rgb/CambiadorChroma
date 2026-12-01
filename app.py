@@ -38,7 +38,7 @@ MODEL_CHOICES = {
 MAX_SIDE = 1536
 
 SLOTS = [
-    ("base", "1. Mono chroma (obligatoria)"),
+    ("base", "1. Foto base (mono o normal)"),
     ("peinado", "2. Peinado"),
     ("unas", "3. Uñas"),
     ("ropa", "4. Ropa"),
@@ -366,6 +366,8 @@ class App(tk.Tk):
         ttk.Button(bar, text="🤖 Abrir ChatGPT",
                    command=lambda: webbrowser.open_new_tab("https://chatgpt.com/")).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="🗑 Limpiar todo", command=self.clear_all).pack(side="left")
+        self.no_chroma_var = tk.BooleanVar(value=False)
+        ttk.Checkbutton(bar, text="La foto no lleva mono chroma", variable=self.no_chroma_var).pack(side="left", padx=(14, 0))
 
         # Cuerpo principal
         body = ttk.Frame(self, padding=(8, 0, 8, 8))
@@ -641,6 +643,7 @@ class App(tk.Tk):
         self.background_text.set("")
         self.pose_text.set("")
         self.extra.delete("1.0", "end")
+        self.no_chroma_var.set(False)
         self.result_img = None
         self.result_view.set_image(None)
         self.status.configure(text="Todo limpio.")
@@ -693,15 +696,23 @@ class App(tk.Tk):
         adj = self.adjustment_lines()
         base = self.slots["base"].image
         base_width, base_height = base.size
+        base_filename = "original.jpg" if self.no_chroma_var.get() else "mono.jpg"
         order = []
         lines = [
             "TAREA DE EDICIÓN FOTOGRÁFICA. Sigue cuidadosamente estas instrucciones y el listado de referencias. Usa los nombres exactos de los archivos para identificar cada imagen.",
-            "IMAGEN BASE: mono.jpg es la única fotografía original que debes editar. Es la fuente de identidad, rostro, tono de piel, anatomía, proporciones corporales (salvo los ajustes expresamente seleccionados) y detalle fotográfico. Edita directamente esta fotografía; no recrees a la persona desde cero.",
+            f"IMAGEN BASE: {base_filename} es la única fotografía original que debes editar. Es la fuente de identidad, rostro, tono de piel, anatomía, proporciones corporales (salvo los ajustes expresamente seleccionados) y detalle fotográfico. Edita directamente esta fotografía; no recrees a la persona desde cero.",
             f"CALIDAD Y RESOLUCIÓN: la imagen BASE mide {base_width} × {base_height} píxeles. Conserva su proporción, orientación, encuadre y todos los detalles. Solicita como mínimo las mismas dimensiones o una resolución superior. No reduzcas deliberadamente el tamaño, no recortes ni disminuyas la calidad. Utiliza la máxima resolución y calidad disponibles, dentro de los límites del modelo de imagen.",
-            "MUY IMPORTANTE: mono.jpg NO es una referencia de estilo. Todas las demás fotografías subidas sí son referencias. Examina TODAS las imágenes que no sean la BASE, incluidos los detalles secundarios que aparezcan en el fondo o en las personas: joyas, zapatos, maquillaje, peinados, ropa, etc. Nunca utilices la BASE como inspiración para completar categorías de estilismo.",
+            f"MUY IMPORTANTE: {base_filename} NO es una referencia de estilo. Todas las demás fotografías subidas sí son referencias. Examina TODAS las imágenes que no sean la BASE, incluidos los detalles secundarios que aparezcan en el fondo o en las personas: joyas, zapatos, maquillaje, peinados, ropa, etc. Nunca utilices la BASE como inspiración para completar categorías de estilismo.",
             "Cuando una categoría tenga una fotografía propia, esa fotografía será la referencia principal y prioritaria de dicha categoría. Si también hay una descripción escrita, combina ambas: la foto aporta la referencia visual y el texto concreta lo que se desea. Las referencias de otras categorías nunca deben contradecir ni sustituir una referencia específica.",
-            "Cuando una categoría no tenga ni fotografía propia ni descripción escrita, busca ejemplos visibles en TODAS las demás fotografías subidas, excluyendo siempre la BASE, y utilízalos como inspiración. Si no aparece ningún ejemplo adecuado, crea una opción discreta y coherente con el conjunto de referencias. Si solo se ha subido mono.jpg, tienes libertad creativa para diseñar un estilismo completo y coordinado.",
+            f"Cuando una categoría no tenga ni fotografía propia ni descripción escrita, busca ejemplos visibles en TODAS las demás fotografías subidas, excluyendo siempre la BASE, y utilízalos como inspiración. Si no aparece ningún ejemplo adecuado, crea una opción discreta y coherente con el conjunto de referencias. Si solo se ha subido {base_filename}, tienes libertad creativa para diseñar un estilismo completo y coordinado.",
         ]
+        if self.no_chroma_var.get():
+            lines.append(
+                "PASO PREVIO OBLIGATORIO — CONVERTIR LA ROPA EN MONO CHROMA: la fotografía original muestra a la persona con ropa normal, no con un mono chroma. Antes de aplicar el estilismo solicitado, sustituye visualmente TODAS las prendas que lleva por un mono enterizo ajustado de color VERDE CHROMA intenso, uniforme y mate, que cubra el torso, brazos y piernas hasta los tobillos. Elimina por completo la ropa original visible y no dejes cuellos, mangas, pantalones, estampados ni fragmentos de las prendas anteriores. Conserva exactamente la identidad, rostro, cabello, piel visible, anatomía, proporciones, postura, manos, pies, iluminación, encuadre y fondo de la fotografía. No conviertas la piel en verde ni cambies las partes del cuerpo que ya están descubiertas. Este mono verde es únicamente una base técnica temporal para realizar el siguiente paso, no el vestuario final."
+            )
+            lines.append(
+                "PASO SIGUIENTE — APLICAR EL ESTILISMO: una vez establecida esa base neutral con el mono chroma, realiza sobre la misma persona y fotografía todos los cambios de ropa, peinado, uñas, maquillaje, calzado, accesorios, fondo y pose indicados en las instrucciones y referencias siguientes. El resultado final NO debe mostrar el mono chroma, salvo que se haya pedido expresamente."
+            )
 
         def add_ref(filename, label, image):
             number = len(order) + 2
@@ -764,7 +775,7 @@ class App(tk.Tk):
         extra = self.extra.get("1.0", "end").strip()
         if extra:
             lines.append(f"INSTRUCCIONES ADICIONALES DEL USUARIO (también deben cumplirse): {extra}")
-        lines.append("Devuelve una única imagen final editada, fotorrealista y basada en mono.jpg, con la máxima resolución y calidad de imagen disponibles.")
+        lines.append(f"Devuelve una única imagen final editada, fotorrealista y basada en {base_filename}, con la máxima resolución y calidad de imagen disponibles.")
         return "\n".join(lines), order
 
     # ------------------------------------------------------------------
@@ -772,17 +783,18 @@ class App(tk.Tk):
 
     def copy_instructions(self):
         if not self.slots["base"].image:
-            messagebox.showwarning("Falta la foto", "Sube primero la foto con el mono chroma.")
+            messagebox.showwarning("Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).")
             return
 
         prompt, order = self.build_prompt()
-        listing = "\n".join(["  1. mono.jpg — foto BASE original"] + [
+        base_filename = "original.jpg" if self.no_chroma_var.get() else "mono.jpg"
+        listing = "\n".join([f"  1. {base_filename} — foto BASE original"] + [
             f'  {i}. {item["filename"]} — {item["label"]}' for i, item in enumerate(order, 2)
         ])
         try:
             package_dir = create_model_package()
             self.slots["base"].image.convert("RGB").save(
-                package_dir / "mono.jpg", "JPEG", quality=100, subsampling=0, optimize=True
+                package_dir / base_filename, "JPEG", quality=100, subsampling=0, optimize=True
             )
             for item in order:
                 item["image"].convert("RGB").save(
@@ -829,7 +841,7 @@ class App(tk.Tk):
             messagebox.showerror("Falta una librería", "Ejecuta:  pip install google-genai")
             return
         if not self.slots["base"].image:
-            messagebox.showwarning("Falta la foto", "Sube primero la foto con el mono chroma.")
+            messagebox.showwarning("Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).")
             return
         key = self.key_var.get().strip()
         if not key:
