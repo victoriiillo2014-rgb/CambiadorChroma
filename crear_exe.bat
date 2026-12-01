@@ -1,22 +1,35 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
-echo === Creando TransformadorChroma.exe ===
-where python >nul 2>nul
+echo ============================================
+echo   TRANSFORMADOR DE MONO CHROMA - CREAR EXE
+echo ============================================
+echo.
+python --version
 if errorlevel 1 (
-  echo No se encuentra Python. Instalalo desde https://www.python.org/downloads/ marcando "Add Python to PATH".
-  pause
-  exit /b 1
-)
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-python -m PyInstaller --onefile --windowed --name TransformadorChroma --collect-all google.genai app.py
-if errorlevel 1 (
-  echo Ha fallado la creacion del exe.
+  echo ERROR: No se encuentra Python. Instala Python 3.10 o superior.
   pause
   exit /b 1
 )
 echo.
-echo Listo. Tu programa esta en: %~dp0dist\TransformadorChroma.exe
-explorer "%~dp0dist"
+echo Instalando dependencias...
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+if errorlevel 1 (
+  echo ERROR al instalar dependencias.
+  pause
+  exit /b 1
+)
+echo.
+echo Creando ejecutable...
+python -m PyInstaller --noconfirm --clean --windowed --name TransformadorChroma --collect-all google.genai app.py
+if errorlevel 1 (
+  echo ERROR al crear el ejecutable.
+  pause
+  exit /b 1
+)
+echo.
+echo LISTO. El ejecutable esta en:
+echo dist\TransformadorChroma\TransformadorChroma.exe
+echo.
 pause

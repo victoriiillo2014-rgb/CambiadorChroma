@@ -224,21 +224,48 @@ class ImageSlot(ttk.LabelFrame):
         self.app = app
         self.image = None
         self.view = ImageView(
-            self, placeholder="Haz clic para elegir una foto\n(o pasa el ratón y Ctrl+V)",
-            upscale=True, on_click=self.choose,
+            self, width=125, height=82,
+            placeholder="Haz clic para elegir una foto\n(o pasa el ratón y Ctrl+V)",
+            upscale=True, on_click=self.preview_or_choose,
         )
-        self.view.grid(row=0, column=0, columnspan=3, sticky="nsew")
-        ttk.Button(self, text="Elegir", command=self.choose).grid(row=1, column=0, pady=(6, 0), sticky="ew")
-        ttk.Button(self, text="Pegar", command=self.paste).grid(row=1, column=1, pady=(6, 0), sticky="ew")
-        ttk.Button(self, text="Quitar", command=self.clear).grid(row=1, column=2, pady=(6, 0), sticky="ew")
-        self.rowconfigure(0, weight=1)
-        self.columnconfigure((0, 1, 2), weight=1)
+        self.view.grid(row=0, column=0, columnspan=4, sticky="nsew")
+        ttk.Button(self, text="Ver", command=self.preview).grid(row=1, column=0, pady=(4, 0), sticky="ew")
+        ttk.Button(self, text="Elegir", command=self.choose).grid(row=1, column=1, pady=(4, 0), sticky="ew")
+        ttk.Button(self, text="Pegar", command=self.paste).grid(row=1, column=2, pady=(4, 0), sticky="ew")
+        ttk.Button(self, text="Quitar", command=self.clear).grid(row=1, column=3, pady=(4, 0), sticky="ew")
+        self.rowconfigure(0, weight=1, minsize=82)
+        self.columnconfigure((0, 1, 2, 3), weight=1, uniform="slotbuttons")
         for widget in (self, self.view):
             widget.bind("<Enter>", lambda _e: setattr(self.app, "active_slot", self))
 
     def set_image(self, img):
         self.image = img
         self.view.set_image(img)
+
+    def preview_or_choose(self):
+        if self.image is None:
+            self.choose()
+        else:
+            self.preview()
+
+    def preview(self):
+        if self.image is None:
+            self.choose()
+            return
+        win = tk.Toplevel(self)
+        win.title(f"Vista ampliada — {self.cget('text')}")
+        win.geometry("1050x820")
+        win.minsize(520, 420)
+        win.transient(self.winfo_toplevel())
+        win.columnconfigure(0, weight=1)
+        win.rowconfigure(0, weight=1)
+        viewer = ImageView(win, placeholder="", upscale=True)
+        viewer.grid(row=0, column=0, sticky="nsew", padx=10, pady=10)
+        viewer.set_image(self.image)
+        ttk.Label(win, text=f"{self.image.width} × {self.image.height} píxeles",
+                  anchor="center").grid(row=1, column=0, sticky="ew", padx=10, pady=(0, 6))
+        ttk.Button(win, text="Cerrar", command=win.destroy).grid(row=2, column=0, pady=(0, 10))
+        win.bind("<Escape>", lambda _e: win.destroy())
 
     def choose(self):
         path = filedialog.askopenfilename(
@@ -284,8 +311,8 @@ class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("Transformador de mono chroma")
-        self.geometry("1450x900")
-        self.minsize(1100, 700)
+        self.geometry("1540x960")
+        self.minsize(1180, 760)
         self.cfg = load_config()
         self.result_img = None
         self.active_slot = None
@@ -334,6 +361,10 @@ class App(tk.Tk):
         self.btn.pack(side="left")
         ttk.Button(bar, text="📋 Copiar instrucciones (modo gratis)",
                    command=self.copy_instructions).pack(side="left", padx=8)
+        ttk.Button(bar, text="🌐 Abrir Gemini",
+                   command=lambda: webbrowser.open_new_tab("https://gemini.google.com/")).pack(side="left", padx=(0, 6))
+        ttk.Button(bar, text="🤖 Abrir ChatGPT",
+                   command=lambda: webbrowser.open_new_tab("https://chatgpt.com/")).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="🗑 Limpiar todo", command=self.clear_all).pack(side="left")
 
         # Cuerpo principal
@@ -357,11 +388,12 @@ class App(tk.Tk):
         acc.grid(row=2, column=2, padx=4, pady=4, sticky="nsew")
         acc.columnconfigure(0, weight=1)
         acc.rowconfigure(0, weight=1)
-        self.accessory_list = tk.Listbox(acc, height=4, exportselection=False)
+        self.accessory_list = tk.Listbox(acc, height=3, exportselection=False)
         self.accessory_list.grid(row=0, column=0, columnspan=2, sticky="nsew")
         ttk.Button(acc, text="Añadir foto", command=self.add_accessory).grid(row=1, column=0, sticky="ew", pady=(5, 0))
         ttk.Button(acc, text="Quitar", command=self.remove_accessory).grid(row=1, column=1, sticky="ew", padx=(5, 0), pady=(5, 0))
         self.accessories = []
+        self.accessory_list.bind("<Double-Button-1>", self.preview_accessory)
 
         descriptions = ttk.LabelFrame(left, text="Descripciones opcionales (puedes combinarlas con una foto)", padding=6)
         descriptions.grid(row=3, column=0, columnspan=3, sticky="ew", padx=4, pady=(2, 4))
@@ -421,7 +453,7 @@ class App(tk.Tk):
         sb.grid(row=2, column=0, sticky="ew")
         sb.columnconfigure(0, weight=1)
         self.status = ttk.Label(
-            sb, text="Consejo: pasa el ratón sobre un hueco y pulsa Ctrl+V para pegar una imagen. Fondo y pose admiten también descripción escrita.",
+            sb, text="Consejo: pulsa «Ver» o haz clic en una miniatura para ampliarla. Doble clic en un accesorio para verlo. Ctrl+V pega una imagen en el hueco activo.",
             padding=(10, 2), anchor="w",
         )
         self.status.grid(row=0, column=0, sticky="ew")
@@ -567,6 +599,26 @@ class App(tk.Tk):
         for item in self.accessories:
             self.accessory_list.insert("end", f'{item["filename"]} — {item["label"]}')
 
+    def preview_accessory(self, _event=None):
+        selection = self.accessory_list.curselection()
+        if not selection:
+            return
+        item = self.accessories[selection[0]]
+        win = tk.Toplevel(self)
+        win.title(f"Vista ampliada — {item['label']}")
+        win.geometry("1050x820")
+        win.minsize(520, 420)
+        win.transient(self)
+        win.columnconfigure(0, weight=1)
+        win.rowconfigure(0, weight=1)
+        viewer = ImageView(win, placeholder="", upscale=True)
+        viewer.grid(row=0, column=0, sticky="nsew", padx=10, pady=10)
+        viewer.set_image(item["image"])
+        ttk.Label(win, text=f"{item['filename']} · {item['image'].width} × {item['image'].height} píxeles",
+                  anchor="center").grid(row=1, column=0, sticky="ew", padx=10, pady=(0, 6))
+        ttk.Button(win, text="Cerrar", command=win.destroy).grid(row=2, column=0, pady=(0, 10))
+        win.bind("<Escape>", lambda _e: win.destroy())
+
     def remove_accessory(self):
         selection = self.accessory_list.curselection()
         if not selection:
@@ -607,66 +659,62 @@ class App(tk.Tk):
     # PROMPT Y AJUSTES
 
     def adjustment_lines(self):
+        """Devuelve en español los ajustes corporales y de aspecto seleccionados."""
         out = []
-        sizes = {"Pequeño": "small", "Mediano": "medium", "Grande": "large"}
+        sizes = {"Pequeño": "pecho pequeño", "Mediano": "pecho mediano", "Grande": "pecho grande"}
         chest = self.chest_var.get()
         if chest in sizes:
-            out.append(
-                f"- BUST: give the person a natural-looking {sizes[chest]} bust, "
-                "shaped realistically under the clothing."
-            )
+            out.append(f"- PECHO: dar a la persona un {sizes[chest]}, de aspecto natural y proporcionado bajo la ropa.")
         figures = {
-            "Cintura más marcada": "a more defined, narrower waist",
-            "Caderas más anchas": "wider, fuller hips",
-            "Reloj de arena": "an hourglass figure (defined waist with fuller hips)",
+            "Cintura más marcada": "una cintura más definida y estrecha",
+            "Caderas más anchas": "caderas más anchas y llenas",
+            "Reloj de arena": "una silueta de reloj de arena, con cintura definida y caderas más llenas",
         }
         figure = self.figure_var.get()
         if figure in figures:
-            out.append(f"- FIGURE: give the person {figures[figure]}, realistic and proportionate.")
+            out.append(f"- FIGURA: conseguir {figures[figure]}, de forma realista y proporcionada.")
         v = self.check_vars
         if v["sin_bulto"].get():
-            out.append("- SILHOUETTE: make the groin area under the clothing look smooth and flat, with no visible bulge.")
+            out.append("- SILUETA: dejar lisa y plana la zona de la entrepierna bajo la ropa, sin bulto visible.")
         if v["sin_vello"].get():
-            out.append("- BODY HAIR: remove visible hair from the arms, legs and other visible skin, leaving smooth natural-looking skin.")
+            out.append("- VELLO CORPORAL: eliminar el vello visible de brazos, piernas y demás zonas de piel visibles, manteniendo un aspecto natural.")
         if v["sin_vello_facial"].get():
-            out.append("- FACIAL HAIR: make the person clean-shaven, with no beard or stubble.")
+            out.append("- VELLO FACIAL: dejar el rostro completamente afeitado, sin barba ni sombra de barba.")
         if v["piel_suave"].get():
-            out.append("- SKIN: make the skin look soft, smooth and even, while keeping it realistic.")
+            out.append("- PIEL: conseguir una piel suave y uniforme, pero realista y con textura natural.")
         if v["maquillaje"].get():
-            out.append("- MAKEUP: add subtle, natural-looking makeup.")
+            out.append("- MAQUILLAJE: añadir un maquillaje natural y discreto.")
         if v["hombros"].get():
-            out.append("- SHOULDERS: make the shoulders slightly narrower and softer.")
+            out.append("- HOMBROS: hacer los hombros ligeramente más estrechos y suaves, manteniendo la anatomía natural.")
         return out
 
     def build_prompt(self):
-        """Genera instrucciones dinámicas y devuelve las referencias en orden de subida."""
+        """Genera un prompt completo en español y devuelve las referencias en orden de subida."""
         adj = self.adjustment_lines()
         base = self.slots["base"].image
         base_width, base_height = base.size
         order = []
         lines = [
-            "IMAGE EDITING TASK — FOLLOW THIS REFERENCE MANIFEST AND USE EXACT FILENAMES.",
-            "BASE IMAGE: mono.jpg is the one and only source photograph to edit. It defines the person's identity, face, skin tone, anatomy, body proportions (except explicit selected adjustments), and original photographic detail. Edit this image directly; do not recreate the person from scratch.",
-            f"OUTPUT QUALITY: BASE dimensions are {base_width} × {base_height} pixels. Preserve the aspect ratio, orientation, framing and full detail. Request the same dimensions or higher, never intentionally downscale or crop, and use the highest resolution/quality available (subject to the image model's limits).",
-            "IMPORTANT: mono.jpg is NOT a style/reference image. Every other uploaded photo is a reference. Inspect ALL non-base reference photos carefully, including incidental details visible in the background or on people (jewellery, shoes, makeup, hairstyle, clothing, etc.). Never use the BASE image as inspiration for missing styling categories.",
-            "When a category has its own uploaded reference, that reference is the primary authority for that category. If a written description is also supplied, combine it with the photo: the photo supplies visual evidence and the text clarifies the desired result. Do not let unrelated references override a dedicated reference.",
-            "For a category with neither a dedicated photo nor written description, search ALL other non-base uploaded references for visible examples of that category and use them as inspiration. If no suitable example is visible anywhere, create a tasteful, coherent choice consistent with the overall references. If only mono.jpg was supplied, use creative freedom to create a complete coordinated styling.",
+            "TAREA DE EDICIÓN FOTOGRÁFICA. Sigue cuidadosamente estas instrucciones y el listado de referencias. Usa los nombres exactos de los archivos para identificar cada imagen.",
+            "IMAGEN BASE: mono.jpg es la única fotografía original que debes editar. Es la fuente de identidad, rostro, tono de piel, anatomía, proporciones corporales (salvo los ajustes expresamente seleccionados) y detalle fotográfico. Edita directamente esta fotografía; no recrees a la persona desde cero.",
+            f"CALIDAD Y RESOLUCIÓN: la imagen BASE mide {base_width} × {base_height} píxeles. Conserva su proporción, orientación, encuadre y todos los detalles. Solicita como mínimo las mismas dimensiones o una resolución superior. No reduzcas deliberadamente el tamaño, no recortes ni disminuyas la calidad. Utiliza la máxima resolución y calidad disponibles, dentro de los límites del modelo de imagen.",
+            "MUY IMPORTANTE: mono.jpg NO es una referencia de estilo. Todas las demás fotografías subidas sí son referencias. Examina TODAS las imágenes que no sean la BASE, incluidos los detalles secundarios que aparezcan en el fondo o en las personas: joyas, zapatos, maquillaje, peinados, ropa, etc. Nunca utilices la BASE como inspiración para completar categorías de estilismo.",
+            "Cuando una categoría tenga una fotografía propia, esa fotografía será la referencia principal y prioritaria de dicha categoría. Si también hay una descripción escrita, combina ambas: la foto aporta la referencia visual y el texto concreta lo que se desea. Las referencias de otras categorías nunca deben contradecir ni sustituir una referencia específica.",
+            "Cuando una categoría no tenga ni fotografía propia ni descripción escrita, busca ejemplos visibles en TODAS las demás fotografías subidas, excluyendo siempre la BASE, y utilízalos como inspiración. Si no aparece ningún ejemplo adecuado, crea una opción discreta y coherente con el conjunto de referencias. Si solo se ha subido mono.jpg, tienes libertad creativa para diseñar un estilismo completo y coordinado.",
         ]
 
-        # References: base is image 1; append every uploaded reference in stable order.
         def add_ref(filename, label, image):
             number = len(order) + 2
             order.append({"filename": filename, "label": label, "image": image})
-            lines.append(f"REFERENCE IMAGE {number}: {filename} — {label}.")
+            lines.append(f"IMAGEN DE REFERENCIA {number}: {filename} — {label}.")
             return number
 
         slot_ref = {}
-        # Keep a predictable and readable order matching the visible categories.
         for key in ("ropa", "peinado", "unas", "fondo", "pose", "calzado", "maquillaje"):
             img = self.slots[key].image
             if img is not None:
-                filename = FILE_NAMES[key]
-                slot_ref[key] = add_ref(filename, NAMES[key], img)
+                slot_ref[key] = add_ref(FILE_NAMES[key], NAMES[key], img)
+
         accessory_refs = []
         for item in self.accessories:
             n = add_ref(item["filename"], f'accesorio: {item["label"]}', item["image"])
@@ -677,46 +725,46 @@ class App(tk.Tk):
             n = slot_ref.get(key)
             desc = description.strip()
             if n and desc:
-                lines.append(f"{title}: use {filename} (reference image {n}) as the primary visual reference AND follow this written direction: {desc}. {detail}")
+                lines.append(f"{title}: utiliza {filename} (imagen de referencia {n}) como referencia visual principal Y sigue también esta descripción escrita: {desc}. {detail}")
             elif n:
-                lines.append(f"{title}: use {filename} (reference image {n}) as the primary and authoritative visual reference. {detail}")
+                lines.append(f"{title}: utiliza {filename} (imagen de referencia {n}) como referencia visual principal y prioritaria. {detail}")
             elif desc:
-                lines.append(f"{title}: no dedicated photo was supplied; follow this written description: {desc}. Also inspect all other non-base reference images for complementary visible details. {detail}")
+                lines.append(f"{title}: no se ha proporcionado una fotografía específica; sigue esta descripción escrita: {desc}. Examina también las demás imágenes que no sean la BASE para encontrar detalles complementarios visibles. {detail}")
             else:
-                lines.append(f"{title}: no dedicated photo or written description was supplied. Inspect ALL other non-base reference images for examples of this category and use them as inspiration. Only if no relevant example is visible, make a restrained choice consistent with the complete look. {detail}")
+                lines.append(f"{title}: no se ha proporcionado fotografía específica ni descripción escrita. Busca ejemplos de esta categoría en TODAS las demás imágenes que no sean la BASE y utilízalos como inspiración. Solo si no hay ningún ejemplo relevante, elige una solución discreta y coherente con el conjunto. {detail}")
 
-        category_rule("CLOTHING", "ropa", detail="Replace the chroma bodysuit with the selected outfit; fit it naturally to the person's anatomy and pose. Preserve the outfit's identifiable design details.")
-        category_rule("HAIRSTYLE", "peinado", detail="Use visible hairstyle cues such as cut, length, colour, texture and styling; do not copy another person's identity.")
-        category_rule("NAILS", "unas", detail="Reproduce nail shape, length, colour and decoration where the nails are visible.")
-        category_rule("MAKEUP", "maquillaje", detail="Apply makeup naturally and realistically, coordinated with the overall styling.")
-        category_rule("FOOTWEAR", "calzado", detail="Use appropriate footwear and preserve visible design details; place it correctly on the feet.")
-        category_rule("ACCESSORIES / JEWELLERY", "__accessories__", detail="Inspect all uploaded reference images for rings, earrings, bracelets, necklaces, bags, glasses and other accessories. Reproduce visible examples faithfully; place each item anatomically correctly and avoid unnecessary duplication.")
+        category_rule("ROPA", "ropa", detail="Sustituye el mono chroma por el conjunto elegido y adáptalo de forma natural a la anatomía y pose de la persona. Conserva los detalles reconocibles del diseño.")
+        category_rule("PEINADO", "peinado", detail="Utiliza las referencias visibles de corte, longitud, color, textura y peinado. No copies la identidad de otra persona.")
+        category_rule("UÑAS", "unas", detail="Reproduce la forma, longitud, color y decoración de las uñas cuando sean visibles.")
+        category_rule("MAQUILLAJE", "maquillaje", detail="Aplica el maquillaje de forma natural y realista, coordinándolo con el estilismo general.")
+        category_rule("CALZADO", "calzado", detail="Utiliza un calzado adecuado y conserva los detalles visibles de su diseño. Colócalo correctamente en los pies.")
+        category_rule("ACCESORIOS Y JOYERÍA", "__accessories__", detail="Busca en todas las referencias anillos, pendientes, pulseras, collares, bolsos, gafas y otros accesorios. Reproduce fielmente los ejemplos visibles, coloca cada elemento en su lugar anatómico correcto y evita duplicarlos innecesariamente.")
         if accessory_refs:
             for item, n in accessory_refs:
-                lines.append(f'ACCESSORY REFERENCE: {item["filename"]} (reference image {n}) shows {item["label"]}. Treat it as a dedicated primary reference for that item and reproduce its visible design faithfully.')
+                lines.append(f'REFERENCIA ESPECÍFICA DE ACCESORIO: {item["filename"]} (imagen de referencia {n}) muestra {item["label"]}. Utiliza esta imagen como referencia principal para ese accesorio y reproduce fielmente su diseño visible.')
 
         category_rule(
-            "BACKGROUND", "fondo", self.background_text.get(),
-            "If a photo is supplied, use it as the primary setting reference; if text is supplied too, combine both. Match perspective, scale, lighting, shadows and colour so the person is naturally integrated. Do not copy people from the reference."
+            "FONDO", "fondo", self.background_text.get(),
+            "Si se ha proporcionado una foto, úsala como referencia principal del escenario; si también hay texto, combina ambos. Ajusta perspectiva, escala, iluminación, sombras y colores para integrar a la persona de forma natural. No copies a las personas que aparezcan en la referencia."
         )
         category_rule(
-            "BODY POSE", "pose", self.pose_text.get(),
-            "If a pose photo is supplied, use it as the primary reference for body position, arms, legs, hands and head angle, adapting it to the BASE person's anatomy. If text is supplied too, combine both. Do not copy the reference person's identity, face or body shape."
+            "POSE CORPORAL", "pose", self.pose_text.get(),
+            "Si se ha proporcionado una foto de pose, úsala como referencia principal para la posición del cuerpo, brazos, piernas, manos y ángulo de la cabeza, adaptándola a la anatomía de la persona de la BASE. Si también hay texto, combina ambos. No copies la identidad, rostro ni forma corporal de la persona de referencia."
         )
 
         if adj:
-            lines.append("BODY / APPEARANCE ADJUSTMENTS SELECTED IN THE APP:")
+            lines.append("AJUSTES CORPORALES Y DE ASPECTO SELECCIONADOS EN LA APLICACIÓN:")
             lines.extend(adj)
         lines.extend([
-            "CHROMA CLEANUP: remove all remaining chroma-key coloured areas, including clothing, face covering, hands or feet if present, replacing them with natural skin or the selected clothing as appropriate.",
-            "COHESION: coordinate colours, materials, textures and finishes across outfit, hair, nails, makeup, accessories and footwear. Harmony must never override a dedicated reference or written instruction. Fit all clothing to the BASE person's actual pose and anatomy.",
-            "REALISM / QUALITY CHECK: preserve realistic anatomy, hands, fingers, nails, ears, hair, fabric, jewellery placement, footwear, lighting and shadows. Earrings belong on ears, rings on fingers, bracelets on wrists. Avoid extra fingers, duplicated accessories, malformed details, plastic skin, cut-out edges or inconsistent perspective. If a reference is blurry or ambiguous, use only details that are genuinely discernible; do not pretend uncertain details are clear.",
-            "Keep the result tasteful and fully clothed. Do not alter the person's identity. Do not add unrelated objects or change categories that have been explicitly specified.",
+            "ELIMINACIÓN DEL CHROMA: elimina todos los restos de color verde, azul u otro color de chroma, incluidos los que queden en la ropa, cubiertas del rostro, manos o pies. Sustitúyelos por piel natural o por la ropa seleccionada, según corresponda.",
+            "COHERENCIA DEL CONJUNTO: coordina colores, materiales, texturas y acabados de ropa, cabello, uñas, maquillaje, accesorios y calzado. La armonía nunca debe imponerse sobre una referencia específica o una instrucción escrita. Adapta toda la ropa a la pose y anatomía reales de la persona de la BASE.",
+            "REALISMO Y REVISIÓN FINAL: conserva una anatomía realista y revisa manos, dedos, uñas, orejas, cabello, tejidos, colocación de joyas, calzado, iluminación y sombras. Los pendientes van en las orejas, los anillos en los dedos y las pulseras en las muñecas. Evita dedos de más, accesorios duplicados, detalles deformes, piel artificial, bordes recortados o perspectivas incoherentes. Si una referencia está borrosa o no permite distinguir un detalle, utiliza únicamente lo que realmente pueda verse; no inventes detalles que no se aprecian.",
+            "Mantén un resultado elegante, realista y completamente vestido. No alteres la identidad de la persona. No añadas objetos ajenos ni cambies categorías que se hayan especificado expresamente.",
         ])
         extra = self.extra.get("1.0", "end").strip()
         if extra:
-            lines.append(f"ADDITIONAL USER INSTRUCTIONS (also follow): {extra}")
-        lines.append("Return one finished, photorealistic edited image based on mono.jpg, at the highest resolution and image quality available.")
+            lines.append(f"INSTRUCCIONES ADICIONALES DEL USUARIO (también deben cumplirse): {extra}")
+        lines.append("Devuelve una única imagen final editada, fotorrealista y basada en mono.jpg, con la máxima resolución y calidad de imagen disponibles.")
         return "\n".join(lines), order
 
     # ------------------------------------------------------------------
@@ -762,7 +810,7 @@ class App(tk.Tk):
             "Las instrucciones están copiadas al portapapeles.\n\n"
             "Las fotografías y el mensaje también están guardados en:\n\n"
             f"{package_dir}\n\n"
-            "Sube las fotos a Gemini EN ESTE ORDEN:\n\n"
+            "Abre Gemini o ChatGPT con los botones de la aplicación. Sube allí las fotos EN ESTE ORDEN:\n\n"
             f"{listing}\n\nDespués pega el texto con Ctrl+V y envíalo.",
         )
         if messagebox.askyesno("Abrir carpeta", "¿Quieres abrir ahora la carpeta con las fotografías?"):
@@ -849,7 +897,7 @@ class App(tk.Tk):
         if kind == "quota":
             if messagebox.askyesno(
                 "No se pudo generar",
-                text + "\n\n¿Quieres copiar ahora las instrucciones para usarlas gratis, a mano, en gemini.google.com?",
+                text + "\n\n¿Quieres copiar ahora las instrucciones para usarlas gratis, a mano, en Gemini o ChatGPT?",
             ):
                 self.copy_instructions()
         else:
