@@ -44,6 +44,8 @@ SLOTS = [
     ("ropa", "4. Ropa"),
     ("fondo", "5. Fondo"),
     ("pose", "6. Pose"),
+    ("calzado", "7. Calzado"),
+    ("maquillaje", "8. Maquillaje"),
 ]
 
 NAMES = {
@@ -53,6 +55,8 @@ NAMES = {
     "unas": "uñas.jpg — referencia de uñas",
     "fondo": "fondo.jpg — referencia de fondo",
     "pose": "pose.jpg — referencia de pose corporal",
+    "calzado": "calzado.jpg — referencia de calzado",
+    "maquillaje": "maquillaje.jpg — referencia de maquillaje",
 }
 
 FILE_NAMES = {
@@ -62,6 +66,8 @@ FILE_NAMES = {
     "unas": "uñas.jpg",
     "fondo": "fondo.jpg",
     "pose": "pose.jpg",
+    "calzado": "calzado.jpg",
+    "maquillaje": "maquillaje.jpg",
 }
 
 CHEST_OPTIONS = ["Sin cambios", "Pequeño", "Mediano", "Grande"]
@@ -278,8 +284,8 @@ class App(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("Transformador de mono chroma")
-        self.geometry("1250x720")
-        self.minsize(900, 560)
+        self.geometry("1450x900")
+        self.minsize(1100, 700)
         self.cfg = load_config()
         self.result_img = None
         self.active_slot = None
@@ -339,15 +345,36 @@ class App(tk.Tk):
         left = ttk.Frame(body)
         left.grid(row=0, column=0, sticky="nsew", padx=(0, 6))
         left.columnconfigure((0, 1, 2), weight=1, uniform="slots")
-        left.rowconfigure((0, 1), weight=1, uniform="slotrows")
+        left.rowconfigure((0, 1, 2), weight=1, uniform="slotrows")
         self.slots = {}
         for i, (key, title) in enumerate(SLOTS):
             slot = ImageSlot(left, title, self)
             slot.grid(row=i // 3, column=i % 3, padx=4, pady=4, sticky="nsew")
             self.slots[key] = slot
 
+        # Accesorios: colección de referencias independientes con nombres descriptivos.
+        acc = ttk.LabelFrame(left, text="Accesorios (puedes añadir varias fotos)", padding=6)
+        acc.grid(row=2, column=2, padx=4, pady=4, sticky="nsew")
+        acc.columnconfigure(0, weight=1)
+        acc.rowconfigure(0, weight=1)
+        self.accessory_list = tk.Listbox(acc, height=4, exportselection=False)
+        self.accessory_list.grid(row=0, column=0, columnspan=2, sticky="nsew")
+        ttk.Button(acc, text="Añadir foto", command=self.add_accessory).grid(row=1, column=0, sticky="ew", pady=(5, 0))
+        ttk.Button(acc, text="Quitar", command=self.remove_accessory).grid(row=1, column=1, sticky="ew", padx=(5, 0), pady=(5, 0))
+        self.accessories = []
+
+        descriptions = ttk.LabelFrame(left, text="Descripciones opcionales (puedes combinarlas con una foto)", padding=6)
+        descriptions.grid(row=3, column=0, columnspan=3, sticky="ew", padx=4, pady=(2, 4))
+        descriptions.columnconfigure(1, weight=1)
+        ttk.Label(descriptions, text="Fondo:").grid(row=0, column=0, sticky="w", padx=(0, 6))
+        self.background_text = tk.StringVar()
+        ttk.Entry(descriptions, textvariable=self.background_text).grid(row=0, column=1, sticky="ew", pady=2)
+        ttk.Label(descriptions, text="Pose:").grid(row=1, column=0, sticky="w", padx=(0, 6))
+        self.pose_text = tk.StringVar()
+        ttk.Entry(descriptions, textvariable=self.pose_text).grid(row=1, column=1, sticky="ew", pady=2)
+
         adj = ttk.LabelFrame(left, text="Ajustes de cuerpo y aspecto (opcional)", padding=6)
-        adj.grid(row=2, column=0, columnspan=3, sticky="ew", padx=4, pady=(2, 4))
+        adj.grid(row=4, column=0, columnspan=3, sticky="ew", padx=4, pady=(2, 4))
         saved = self.cfg.get("ajustes", {})
         self.chest_var = tk.StringVar(value=saved.get("pecho", CHEST_OPTIONS[0]))
         self.figure_var = tk.StringVar(value=saved.get("figura", FIGURE_OPTIONS[0]))
@@ -367,9 +394,9 @@ class App(tk.Tk):
             )
 
         ttk.Label(left, text="Instrucciones extra (opcional):").grid(
-            row=3, column=0, columnspan=3, sticky="w", padx=4)
+            row=5, column=0, columnspan=3, sticky="w", padx=4)
         self.extra = tk.Text(left, height=3, wrap="word")
-        self.extra.grid(row=4, column=0, columnspan=3, sticky="ew", padx=4, pady=(0, 4))
+        self.extra.grid(row=6, column=0, columnspan=3, sticky="ew", padx=4, pady=(0, 4))
 
         right = ttk.LabelFrame(body, text="Resultado", padding=8)
         right.grid(row=0, column=1, sticky="nsew", padx=(6, 0))
@@ -394,7 +421,7 @@ class App(tk.Tk):
         sb.grid(row=2, column=0, sticky="ew")
         sb.columnconfigure(0, weight=1)
         self.status = ttk.Label(
-            sb, text="Consejo: pasa el ratón sobre un hueco y pulsa Ctrl+V para pegar una imagen copiada.",
+            sb, text="Consejo: pasa el ratón sobre un hueco y pulsa Ctrl+V para pegar una imagen. Fondo y pose admiten también descripción escrita.",
             padding=(10, 2), anchor="w",
         )
         self.status.grid(row=0, column=0, sticky="ew")
@@ -497,9 +524,70 @@ class App(tk.Tk):
         slot.paste()
         return "break"
 
+    def add_accessory(self):
+        label = simpledialog.askstring(
+            "Nombre del accesorio",
+            "¿Qué muestra esta foto? (por ejemplo: anillo, pendientes, pulsera, collar, bolso)",
+            parent=self,
+        )
+        if not label or not label.strip():
+            return
+        label = label.strip()
+        path = filedialog.askopenfilename(
+            title=f"Elegir foto de {label}",
+            filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
+        )
+        if not path:
+            return
+        try:
+            img = Image.open(path)
+            img.load()
+            img = img.convert("RGB")
+        except Exception as e:
+            messagebox.showerror("Error", f"No se pudo abrir la imagen:\n{e}")
+            return
+
+        import re
+        import unicodedata
+        stem = unicodedata.normalize("NFKD", label).encode("ascii", "ignore").decode("ascii").lower()
+        stem = re.sub(r"[^a-z0-9]+", "_", stem).strip("_") or "accesorio"
+        same = [a for a in self.accessories if a["stem"] == stem]
+        if not same:
+            filename = f"{stem}.jpg"
+        else:
+            # Al repetir una categoría, numerar todas sus imágenes de forma clara.
+            for i, item in enumerate(same, 1):
+                item["filename"] = f"{stem}{i}.jpg"
+            filename = f"{stem}{len(same) + 1}.jpg"
+        self.accessories.append({"label": label, "stem": stem, "filename": filename, "image": img})
+        self._refresh_accessory_list()
+
+    def _refresh_accessory_list(self):
+        self.accessory_list.delete(0, "end")
+        for item in self.accessories:
+            self.accessory_list.insert("end", f'{item["filename"]} — {item["label"]}')
+
+    def remove_accessory(self):
+        selection = self.accessory_list.curselection()
+        if not selection:
+            return
+        del self.accessories[selection[0]]
+        # Recalcular nombres repetidos después de borrar.
+        groups = {}
+        for item in self.accessories:
+            groups.setdefault(item["stem"], []).append(item)
+        for stem, items in groups.items():
+            for i, item in enumerate(items, 1):
+                item["filename"] = f"{stem}{i}.jpg" if len(items) > 1 else f"{stem}.jpg"
+        self._refresh_accessory_list()
+
     def clear_all(self):
         for slot in self.slots.values():
             slot.clear()
+        self.accessories.clear()
+        self.accessory_list.delete(0, "end")
+        self.background_text.set("")
+        self.pose_text.set("")
         self.extra.delete("1.0", "end")
         self.result_img = None
         self.result_view.set_image(None)
@@ -551,121 +639,84 @@ class App(tk.Tk):
         return out
 
     def build_prompt(self):
-        """Construye el prompt y devuelve el orden de las fotos de referencia."""
+        """Genera instrucciones dinámicas y devuelve las referencias en orden de subida."""
         adj = self.adjustment_lines()
-        has = {key: self.slots[key].image is not None for key in self.slots}
         base = self.slots["base"].image
         base_width, base_height = base.size
-
+        order = []
         lines = [
-            "IMAGE EDITING TASK — USE THE FILES BY THEIR EXACT FILENAMES.",
-            (
-                "BASE IMAGE: mono.jpg. This is the original photograph to edit and the "
-                "absolute primary reference. Apply the requested edits directly to mono.jpg; "
-                "do not recreate the scene or person from scratch."
-            ),
-            (
-                f"OUTPUT QUALITY AND SIZE: the BASE image mono.jpg is {base_width} × {base_height} pixels. "
-                "The final image must be at least as large and as detailed as this BASE image whenever "
-                "the image generator permits. Preserve the BASE image's pixel dimensions "
-                f"({base_width} × {base_height}) or use a higher resolution. Never intentionally "
-                "downscale, shrink, blur, compress into a thumbnail, or reduce image quality. "
-                "Preserve its original aspect ratio and orientation; do not crop or change framing "
-                "unless a requested pose or edit makes a minimal adjustment genuinely necessary. "
-                "Use the highest resolution and quality available."
-            ),
-            (
-                "The file mono.jpg is the BASE photograph, not a style reference. Keep the person's "
-                "facial identity and skin tone as in mono.jpg. Preserve all body proportions except "
-                "for the explicit body adjustments selected in this app."
-                if adj else
-                "The file mono.jpg is the BASE photograph, not a style reference. Keep the person's "
-                "facial identity, skin tone and body proportions as in mono.jpg."
-            ),
-            (
-                "Use each additional file only for the specific purpose stated below. Do not mix up "
-                "the references or copy unrelated features from them. The numbered upload order is: "
-                "1. mono.jpg (BASE), followed only by the optional files listed in this prompt."
-            ),
+            "IMAGE EDITING TASK — FOLLOW THIS REFERENCE MANIFEST AND USE EXACT FILENAMES.",
+            "BASE IMAGE: mono.jpg is the one and only source photograph to edit. It defines the person's identity, face, skin tone, anatomy, body proportions (except explicit selected adjustments), and original photographic detail. Edit this image directly; do not recreate the person from scratch.",
+            f"OUTPUT QUALITY: BASE dimensions are {base_width} × {base_height} pixels. Preserve the aspect ratio, orientation, framing and full detail. Request the same dimensions or higher, never intentionally downscale or crop, and use the highest resolution/quality available (subject to the image model's limits).",
+            "IMPORTANT: mono.jpg is NOT a style/reference image. Every other uploaded photo is a reference. Inspect ALL non-base reference photos carefully, including incidental details visible in the background or on people (jewellery, shoes, makeup, hairstyle, clothing, etc.). Never use the BASE image as inspiration for missing styling categories.",
+            "When a category has its own uploaded reference, that reference is the primary authority for that category. If a written description is also supplied, combine it with the photo: the photo supplies visual evidence and the text clarifies the desired result. Do not let unrelated references override a dedicated reference.",
+            "For a category with neither a dedicated photo nor written description, search ALL other non-base uploaded references for visible examples of that category and use them as inspiration. If no suitable example is visible anywhere, create a tasteful, coherent choice consistent with the overall references. If only mono.jpg was supplied, use creative freedom to create a complete coordinated styling.",
         ]
 
-        if not has["pose"]:
-            lines.append("Keep the person's original pose from mono.jpg.")
-        if not has["fondo"]:
-            lines.append("Keep the original background and lighting from mono.jpg.")
-        lines.append("Only make the changes explicitly requested below; do not add unrequested objects, accessories or alterations.")
+        # References: base is image 1; append every uploaded reference in stable order.
+        def add_ref(filename, label, image):
+            number = len(order) + 2
+            order.append({"filename": filename, "label": label, "image": image})
+            lines.append(f"REFERENCE IMAGE {number}: {filename} — {label}.")
+            return number
 
-        idx = 2
-        order = []
+        slot_ref = {}
+        # Keep a predictable and readable order matching the visible categories.
+        for key in ("ropa", "peinado", "unas", "fondo", "pose", "calzado", "maquillaje"):
+            img = self.slots[key].image
+            if img is not None:
+                filename = FILE_NAMES[key]
+                slot_ref[key] = add_ref(filename, NAMES[key], img)
+        accessory_refs = []
+        for item in self.accessories:
+            n = add_ref(item["filename"], f'accesorio: {item["label"]}', item["image"])
+            accessory_refs.append((item, n))
 
-        if has["ropa"]:
-            lines.append(
-                f"- CLOTHING — ropa.jpg (uploaded image {idx}): use this image only as the clothing/outfit "
-                "reference. Replace the chroma bodysuit with this outfit and fit it naturally to the "
-                "person's body and pose. Do not copy its person's face, hair, background or pose."
-            )
-            order.append("ropa")
-            idx += 1
-        else:
-            lines.append("- CLOTHING: replace the chroma bodysuit with simple, neutral, casual clothes.")
+        def category_rule(title, key, description="", detail=""):
+            filename = FILE_NAMES.get(key)
+            n = slot_ref.get(key)
+            desc = description.strip()
+            if n and desc:
+                lines.append(f"{title}: use {filename} (reference image {n}) as the primary visual reference AND follow this written direction: {desc}. {detail}")
+            elif n:
+                lines.append(f"{title}: use {filename} (reference image {n}) as the primary and authoritative visual reference. {detail}")
+            elif desc:
+                lines.append(f"{title}: no dedicated photo was supplied; follow this written description: {desc}. Also inspect all other non-base reference images for complementary visible details. {detail}")
+            else:
+                lines.append(f"{title}: no dedicated photo or written description was supplied. Inspect ALL other non-base reference images for examples of this category and use them as inspiration. Only if no relevant example is visible, make a restrained choice consistent with the complete look. {detail}")
 
-        if has["peinado"]:
-            lines.append(
-                f"- HAIRSTYLE — peinado.jpg (uploaded image {idx}): use this image only as the hairstyle "
-                "(cut, length, color and texture) reference. Do not copy its clothes, face, pose or background."
-            )
-            order.append("peinado")
-            idx += 1
+        category_rule("CLOTHING", "ropa", detail="Replace the chroma bodysuit with the selected outfit; fit it naturally to the person's anatomy and pose. Preserve the outfit's identifiable design details.")
+        category_rule("HAIRSTYLE", "peinado", detail="Use visible hairstyle cues such as cut, length, colour, texture and styling; do not copy another person's identity.")
+        category_rule("NAILS", "unas", detail="Reproduce nail shape, length, colour and decoration where the nails are visible.")
+        category_rule("MAKEUP", "maquillaje", detail="Apply makeup naturally and realistically, coordinated with the overall styling.")
+        category_rule("FOOTWEAR", "calzado", detail="Use appropriate footwear and preserve visible design details; place it correctly on the feet.")
+        category_rule("ACCESSORIES / JEWELLERY", "__accessories__", detail="Inspect all uploaded reference images for rings, earrings, bracelets, necklaces, bags, glasses and other accessories. Reproduce visible examples faithfully; place each item anatomically correctly and avoid unnecessary duplication.")
+        if accessory_refs:
+            for item, n in accessory_refs:
+                lines.append(f'ACCESSORY REFERENCE: {item["filename"]} (reference image {n}) shows {item["label"]}. Treat it as a dedicated primary reference for that item and reproduce its visible design faithfully.')
 
-        if has["unas"]:
-            lines.append(
-                f"- NAILS — uñas.jpg (uploaded image {idx}): use this image only for the nail design "
-                "(shape, length, color and pattern) and apply it to the person's fingernails if visible."
-            )
-            order.append("unas")
-            idx += 1
-
-        if has["fondo"]:
-            lines.append(
-                f"- BACKGROUND — fondo.jpg (uploaded image {idx}): use this image only as the setting/background. "
-                "Do not copy any people or subjects appearing in it. Match lighting, shadows, perspective "
-                "and color so the person looks naturally integrated into the scene."
-            )
-            order.append("fondo")
-            idx += 1
-
-        if has["pose"]:
-            lines.append(
-                f"- BODY POSE — pose.jpg (uploaded image {idx}): use this image only as a reference for "
-                "body position, arms, legs and head angle. Do not copy that person's face, identity, body "
-                "shape, clothes or background."
-            )
-            order.append("pose")
-            idx += 1
+        category_rule(
+            "BACKGROUND", "fondo", self.background_text.get(),
+            "If a photo is supplied, use it as the primary setting reference; if text is supplied too, combine both. Match perspective, scale, lighting, shadows and colour so the person is naturally integrated. Do not copy people from the reference."
+        )
+        category_rule(
+            "BODY POSE", "pose", self.pose_text.get(),
+            "If a pose photo is supplied, use it as the primary reference for body position, arms, legs, hands and head angle, adapting it to the BASE person's anatomy. If text is supplied too, combine both. Do not copy the reference person's identity, face or body shape."
+        )
 
         if adj:
+            lines.append("BODY / APPEARANCE ADJUSTMENTS SELECTED IN THE APP:")
             lines.extend(adj)
-            lines.append(
-                "Keep the result fully clothed, tasteful and non-explicit. Clothing must remain on "
-                "and cover the body naturally."
-            )
-
-        lines.append(
-            "Remove all chroma-key colored areas that remain visible (including face covering, hands or feet, "
-            "if present), replacing them with natural skin or matching clothing as appropriate."
-        )
-        lines.append(
-            "REALISM: preserve believable human anatomy, hands, fingers, skin texture, fabric texture, "
-            "lighting and natural shadows. Avoid distorted limbs, extra fingers, malformed features, "
-            "artificial edges or plastic-looking skin."
-        )
+        lines.extend([
+            "CHROMA CLEANUP: remove all remaining chroma-key coloured areas, including clothing, face covering, hands or feet if present, replacing them with natural skin or the selected clothing as appropriate.",
+            "COHESION: coordinate colours, materials, textures and finishes across outfit, hair, nails, makeup, accessories and footwear. Harmony must never override a dedicated reference or written instruction. Fit all clothing to the BASE person's actual pose and anatomy.",
+            "REALISM / QUALITY CHECK: preserve realistic anatomy, hands, fingers, nails, ears, hair, fabric, jewellery placement, footwear, lighting and shadows. Earrings belong on ears, rings on fingers, bracelets on wrists. Avoid extra fingers, duplicated accessories, malformed details, plastic skin, cut-out edges or inconsistent perspective. If a reference is blurry or ambiguous, use only details that are genuinely discernible; do not pretend uncertain details are clear.",
+            "Keep the result tasteful and fully clothed. Do not alter the person's identity. Do not add unrelated objects or change categories that have been explicitly specified.",
+        ])
         extra = self.extra.get("1.0", "end").strip()
         if extra:
-            lines.append(f"ADDITIONAL USER INSTRUCTIONS (follow these as well): {extra}")
-        lines.append(
-            "Return one finished, photorealistic image. Prioritize fidelity to the BASE image and "
-            "the highest output resolution and image quality available."
-        )
+            lines.append(f"ADDITIONAL USER INSTRUCTIONS (also follow): {extra}")
+        lines.append("Return one finished, photorealistic edited image based on mono.jpg, at the highest resolution and image quality available.")
         return "\n".join(lines), order
 
     # ------------------------------------------------------------------
@@ -677,19 +728,17 @@ class App(tk.Tk):
             return
 
         prompt, order = self.build_prompt()
-        selected_order = ["base"] + order
-        listing = "\n".join(
-            f"  {i}. {NAMES[key]}" for i, key in enumerate(selected_order, 1)
-        )
-
+        listing = "\n".join(["  1. mono.jpg — foto BASE original"] + [
+            f'  {i}. {item["filename"]} — {item["label"]}' for i, item in enumerate(order, 2)
+        ])
         try:
             package_dir = create_model_package()
-            for key in selected_order:
-                img = self.slots[key].image
-                filepath = package_dir / FILE_NAMES[key]
-                # Sin reducir dimensiones. JPEG de máxima calidad y sin submuestreo de color.
-                img.convert("RGB").save(
-                    filepath, "JPEG", quality=100, subsampling=0, optimize=True
+            self.slots["base"].image.convert("RGB").save(
+                package_dir / "mono.jpg", "JPEG", quality=100, subsampling=0, optimize=True
+            )
+            for item in order:
+                item["image"].convert("RGB").save(
+                    package_dir / item["filename"], "JPEG", quality=100, subsampling=0, optimize=True
                 )
             (package_dir / "mensaje.txt").write_text(prompt, encoding="utf-8")
         except Exception as e:
@@ -700,7 +749,6 @@ class App(tk.Tk):
                 "en la carpeta donde está el programa.",
             )
             return
-
         try:
             self.clipboard_clear()
             self.clipboard_append(prompt)
@@ -708,7 +756,6 @@ class App(tk.Tk):
         except Exception as e:
             messagebox.showerror("Error con el portapapeles", f"No se pudieron copiar las instrucciones:\n{e}")
             return
-
         self.status.configure(text=f"Paquete preparado en: {package_dir}")
         messagebox.showinfo(
             "Paquete preparado",
@@ -716,8 +763,7 @@ class App(tk.Tk):
             "Las fotografías y el mensaje también están guardados en:\n\n"
             f"{package_dir}\n\n"
             "Sube las fotos a Gemini EN ESTE ORDEN:\n\n"
-            f"{listing}\n\n"
-            "Después pega el texto con Ctrl+V y envíalo.",
+            f"{listing}\n\nDespués pega el texto con Ctrl+V y envíalo.",
         )
         if messagebox.askyesno("Abrir carpeta", "¿Quieres abrir ahora la carpeta con las fotografías?"):
             try:
@@ -758,7 +804,7 @@ class App(tk.Tk):
 
         prompt, order = self.build_prompt()
         contents = [prompt, prepare(self.slots["base"].image)] + [
-            prepare(self.slots[key].image) for key in order
+            prepare(item["image"]) for item in order
         ]
         self._busy(True)
         self.status.configure(text="Generando... (puede tardar entre 10 y 40 segundos)")
