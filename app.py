@@ -81,6 +81,7 @@ CHECK_OPTIONS = [
     ("piel_suave", "Piel suave y uniforme"),
     ("maquillaje", "Maquillaje natural"),
     ("hombros", "Hombros más estrechos"),
+    ("embellecer", "Mejora estética (opcional)"),
 ]
 FORMATS = {
     "JPEG": (".jpg", "JPEG"),
@@ -267,7 +268,22 @@ class ImageSlot(ttk.LabelFrame):
         ttk.Button(win, text="Cerrar", command=win.destroy).grid(row=2, column=0, pady=(0, 10))
         win.bind("<Escape>", lambda _e: win.destroy())
 
+    def _ask_base_type(self):
+        if self is not self.app.slots.get("base"):
+            return True
+        answer = messagebox.askyesnocancel(
+            "Tipo de fotografía",
+            "¿La persona lleva un mono chroma?\n\nSí = mono chroma\nNo = ropa normal",
+            parent=self,
+        )
+        if answer is None:
+            return False
+        self.app.base_is_normal = not answer
+        return True
+
     def choose(self):
+        if not self._ask_base_type():
+            return
         path = filedialog.askopenfilename(
             title="Elegir imagen",
             filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
@@ -284,6 +300,8 @@ class ImageSlot(ttk.LabelFrame):
             messagebox.showerror("Error", f"No se pudo abrir la imagen:\n{e}")
 
     def paste(self):
+        if not self._ask_base_type():
+            return
         try:
             data = ImageGrab.grabclipboard()
         except Exception:
@@ -316,6 +334,7 @@ class App(tk.Tk):
         self.cfg = load_config()
         self.result_img = None
         self.active_slot = None
+        self.base_is_normal = False
 
         style = ttk.Style(self)
         style.configure("Big.TButton", font=("Segoe UI", 11, "bold"), padding=(14, 6))
@@ -359,15 +378,13 @@ class App(tk.Tk):
         bar.grid(row=2, column=0, columnspan=7, sticky="w", pady=(8, 0))
         self.btn = ttk.Button(bar, text="✨ Transformar", style="Big.TButton", command=self.generate)
         self.btn.pack(side="left")
-        ttk.Button(bar, text="📋 Copiar instrucciones (modo gratis)",
+        ttk.Button(bar, text="📋 Copiar contenido de carpeta",
                    command=self.copy_instructions).pack(side="left", padx=8)
         ttk.Button(bar, text="🌐 Abrir Gemini",
                    command=lambda: webbrowser.open_new_tab("https://gemini.google.com/")).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="🤖 Abrir ChatGPT",
                    command=lambda: webbrowser.open_new_tab("https://chatgpt.com/")).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="🗑 Limpiar todo", command=self.clear_all).pack(side="left")
-        self.no_chroma_var = tk.BooleanVar(value=False)
-        ttk.Checkbutton(bar, text="La foto no lleva mono chroma", variable=self.no_chroma_var).pack(side="left", padx=(14, 0))
 
         # Cuerpo principal
         body = ttk.Frame(self, padding=(8, 0, 8, 8))
@@ -385,17 +402,29 @@ class App(tk.Tk):
             slot.grid(row=i // 3, column=i % 3, padx=4, pady=4, sticky="nsew")
             self.slots[key] = slot
 
-        # Accesorios: colección de referencias independientes con nombres descriptivos.
-        acc = ttk.LabelFrame(left, text="Accesorios (puedes añadir varias fotos)", padding=6)
-        acc.grid(row=2, column=2, padx=4, pady=4, sticky="nsew")
-        acc.columnconfigure(0, weight=1)
-        acc.rowconfigure(0, weight=1)
-        self.accessory_list = tk.Listbox(acc, height=3, exportselection=False)
-        self.accessory_list.grid(row=0, column=0, columnspan=2, sticky="nsew")
-        ttk.Button(acc, text="Añadir foto", command=self.add_accessory).grid(row=1, column=0, sticky="ew", pady=(5, 0))
-        ttk.Button(acc, text="Quitar", command=self.remove_accessory).grid(row=1, column=1, sticky="ew", padx=(5, 0), pady=(5, 0))
-        self.accessories = []
-        self.accessory_list.bind("<Double-Button-1>", self.preview_accessory)
+        # Referencias múltiples específicas: joyería y tatuajes (sin categoría genérica de accesorios).
+        extras = ttk.Frame(left)
+        extras.grid(row=2, column=2, padx=4, pady=4, sticky="nsew")
+        extras.columnconfigure(0, weight=1)
+        extras.rowconfigure(0, weight=1)
+        jewelry = ttk.LabelFrame(extras, text="Joyería", padding=4)
+        jewelry.grid(row=0, column=0, sticky="nsew", pady=(0, 3))
+        jewelry.columnconfigure(0, weight=1)
+        self.jewelry_list = tk.Listbox(jewelry, height=2, exportselection=False)
+        self.jewelry_list.grid(row=0, column=0, columnspan=2, sticky="nsew")
+        ttk.Button(jewelry, text="Añadir", command=self.add_jewelry).grid(row=1, column=0, sticky="ew", pady=(3, 0))
+        ttk.Button(jewelry, text="Quitar", command=lambda: self.remove_extra("jewelry")).grid(row=1, column=1, sticky="ew", padx=(4, 0), pady=(3, 0))
+        tattoos = ttk.LabelFrame(extras, text="Tatuajes", padding=4)
+        tattoos.grid(row=1, column=0, sticky="nsew", pady=(3, 0))
+        tattoos.columnconfigure(0, weight=1)
+        self.tattoo_list = tk.Listbox(tattoos, height=2, exportselection=False)
+        self.tattoo_list.grid(row=0, column=0, columnspan=2, sticky="nsew")
+        ttk.Button(tattoos, text="Añadir", command=self.add_tattoo).grid(row=1, column=0, sticky="ew", pady=(3, 0))
+        ttk.Button(tattoos, text="Quitar", command=lambda: self.remove_extra("tattoos")).grid(row=1, column=1, sticky="ew", padx=(4, 0), pady=(3, 0))
+        self.jewelry = []
+        self.tattoos = []
+        self.jewelry_list.bind("<Double-Button-1>", lambda _e: self.preview_extra("jewelry"))
+        self.tattoo_list.bind("<Double-Button-1>", lambda _e: self.preview_extra("tattoos"))
 
         descriptions = ttk.LabelFrame(left, text="Descripciones opcionales (puedes combinarlas con una foto)", padding=6)
         descriptions.grid(row=3, column=0, columnspan=3, sticky="ew", padx=4, pady=(2, 4))
@@ -418,6 +447,19 @@ class App(tk.Tk):
         ttk.Label(adj, text="Figura:").grid(row=0, column=2, sticky="w")
         ttk.Combobox(adj, textvariable=self.figure_var, values=FIGURE_OPTIONS,
                      state="readonly", width=20).grid(row=0, column=3, padx=4, sticky="w")
+        ttk.Label(adj, text="Tipo de prenda:").grid(row=0, column=4, sticky="w", padx=(14, 0))
+        self.clothing_var = tk.StringVar(value=saved.get("tipo_prenda", "Otros"))
+        ttk.Combobox(adj, textvariable=self.clothing_var, values=["Vestido", "Bikini", "Otros"],
+                     state="readonly", width=12).grid(row=0, column=5, padx=4, sticky="w")
+        ttk.Label(adj, text="Color del pelo:").grid(row=1, column=4, sticky="w", padx=(14, 0))
+        self.hair_color_var = tk.StringVar(value=saved.get("color_pelo", "Automático"))
+        ttk.Combobox(adj, textvariable=self.hair_color_var,
+                     values=["Automático", "Negro", "Castaño oscuro", "Castaño claro", "Rubio", "Rubio platino", "Pelirrojo", "Gris/plateado", "Fantasía", "Personalizado"],
+                     state="readonly", width=16).grid(row=1, column=5, padx=4, sticky="w")
+        self.hair_custom_var = tk.StringVar(value=saved.get("color_pelo_personalizado", ""))
+        ttk.Entry(adj, textvariable=self.hair_custom_var, width=18).grid(row=2, column=5, padx=4, sticky="w")
+        self.avoid_cleavage_var = tk.BooleanVar(value=bool(saved.get("evitar_escote", False)))
+        ttk.Checkbutton(adj, text="Evitar escote", variable=self.avoid_cleavage_var).grid(row=3, column=4, columnspan=2, sticky="w", padx=(14, 0))
         self.check_vars = {}
         for i, (key, label_text) in enumerate(CHECK_OPTIONS):
             var = tk.BooleanVar(value=bool(saved.get(key, False)))
@@ -455,7 +497,7 @@ class App(tk.Tk):
         sb.grid(row=2, column=0, sticky="ew")
         sb.columnconfigure(0, weight=1)
         self.status = ttk.Label(
-            sb, text="Consejo: pulsa «Ver» o haz clic en una miniatura para ampliarla. Doble clic en un accesorio para verlo. Ctrl+V pega una imagen en el hueco activo.",
+            sb, text="Consejo: pulsa «Ver» o haz clic en una miniatura para ampliarla. Doble clic en una referencia de joyería o tatuaje para verla. Ctrl+V pega una imagen en el hueco activo.",
             padding=(10, 2), anchor="w",
         )
         self.status.grid(row=0, column=0, sticky="ew")
@@ -558,92 +600,75 @@ class App(tk.Tk):
         slot.paste()
         return "break"
 
-    def add_accessory(self):
-        label = simpledialog.askstring(
-            "Nombre del accesorio",
-            "¿Qué muestra esta foto? (por ejemplo: anillo, pendientes, pulsera, collar, bolso)",
-            parent=self,
-        )
+    def _add_named_reference(self, kind):
+        if kind == "jewelry":
+            label = simpledialog.askstring("Joyería", "¿Qué pieza muestra la foto? (anillo, pendientes, collar, pulsera...)", parent=self)
+            target, listbox, prefix = self.jewelry, self.jewelry_list, "joyeria"
+            location = ""
+        else:
+            label = simpledialog.askstring("Tatuaje", "Describe brevemente el tatuaje (para identificarlo):", parent=self)
+            if not label or not label.strip():
+                return
+            location = simpledialog.askstring("Ubicación del tatuaje", "¿En qué parte del cuerpo quieres colocarlo? (por ejemplo, antebrazo izquierdo)", parent=self)
+            if not location or not location.strip():
+                return
+            target, listbox, prefix = self.tattoos, self.tattoo_list, "tatuaje"
         if not label or not label.strip():
             return
         label = label.strip()
-        path = filedialog.askopenfilename(
-            title=f"Elegir foto de {label}",
-            filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
-        )
+        path = filedialog.askopenfilename(title=f"Elegir referencia: {label}", filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")])
         if not path:
             return
         try:
-            img = Image.open(path)
-            img.load()
-            img = img.convert("RGB")
+            img = Image.open(path); img.load(); img = img.convert("RGB")
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo abrir la imagen:\n{e}")
-            return
-
-        import re
-        import unicodedata
+            messagebox.showerror("Error", f"No se pudo abrir la imagen:\n{e}"); return
+        import re, unicodedata
         stem = unicodedata.normalize("NFKD", label).encode("ascii", "ignore").decode("ascii").lower()
-        stem = re.sub(r"[^a-z0-9]+", "_", stem).strip("_") or "accesorio"
-        same = [a for a in self.accessories if a["stem"] == stem]
-        if not same:
-            filename = f"{stem}.jpg"
-        else:
-            # Al repetir una categoría, numerar todas sus imágenes de forma clara.
-            for i, item in enumerate(same, 1):
-                item["filename"] = f"{stem}{i}.jpg"
-            filename = f"{stem}{len(same) + 1}.jpg"
-        self.accessories.append({"label": label, "stem": stem, "filename": filename, "image": img})
-        self._refresh_accessory_list()
+        stem = re.sub(r"[^a-z0-9]+", "_", stem).strip("_") or prefix
+        filename = f"{prefix}_{len(target)+1:02d}_{stem}.jpg"
+        target.append({"label": label, "location": location, "filename": filename, "image": img})
+        listbox.insert("end", f"{filename} — {label}" + (f" · {location}" if location else ""))
 
-    def _refresh_accessory_list(self):
-        self.accessory_list.delete(0, "end")
-        for item in self.accessories:
-            self.accessory_list.insert("end", f'{item["filename"]} — {item["label"]}')
+    def add_jewelry(self):
+        self._add_named_reference("jewelry")
 
-    def preview_accessory(self, _event=None):
-        selection = self.accessory_list.curselection()
+    def add_tattoo(self):
+        self._add_named_reference("tattoos")
+
+    def remove_extra(self, kind):
+        target = self.jewelry if kind == "jewelry" else self.tattoos
+        listbox = self.jewelry_list if kind == "jewelry" else self.tattoo_list
+        selection = listbox.curselection()
+        if selection:
+            del target[selection[0]]
+            listbox.delete(selection[0])
+
+    def preview_extra(self, kind):
+        target = self.jewelry if kind == "jewelry" else self.tattoos
+        listbox = self.jewelry_list if kind == "jewelry" else self.tattoo_list
+        selection = listbox.curselection()
         if not selection:
             return
-        item = self.accessories[selection[0]]
-        win = tk.Toplevel(self)
-        win.title(f"Vista ampliada — {item['label']}")
-        win.geometry("1050x820")
-        win.minsize(520, 420)
-        win.transient(self)
-        win.columnconfigure(0, weight=1)
-        win.rowconfigure(0, weight=1)
-        viewer = ImageView(win, placeholder="", upscale=True)
-        viewer.grid(row=0, column=0, sticky="nsew", padx=10, pady=10)
+        item = target[selection[0]]
+        win = tk.Toplevel(self); win.title(f"Vista ampliada — {item['label']}")
+        win.geometry("1050x820"); win.minsize(520, 420); win.transient(self)
+        win.columnconfigure(0, weight=1); win.rowconfigure(0, weight=1)
+        viewer = ImageView(win, placeholder="", upscale=True); viewer.grid(row=0, column=0, sticky="nsew", padx=10, pady=10)
         viewer.set_image(item["image"])
-        ttk.Label(win, text=f"{item['filename']} · {item['image'].width} × {item['image'].height} píxeles",
-                  anchor="center").grid(row=1, column=0, sticky="ew", padx=10, pady=(0, 6))
+        ttk.Label(win, text=f"{item['filename']} · {item['image'].width} × {item['image'].height} píxeles", anchor="center").grid(row=1, column=0, sticky="ew", padx=10, pady=(0, 6))
         ttk.Button(win, text="Cerrar", command=win.destroy).grid(row=2, column=0, pady=(0, 10))
         win.bind("<Escape>", lambda _e: win.destroy())
-
-    def remove_accessory(self):
-        selection = self.accessory_list.curselection()
-        if not selection:
-            return
-        del self.accessories[selection[0]]
-        # Recalcular nombres repetidos después de borrar.
-        groups = {}
-        for item in self.accessories:
-            groups.setdefault(item["stem"], []).append(item)
-        for stem, items in groups.items():
-            for i, item in enumerate(items, 1):
-                item["filename"] = f"{stem}{i}.jpg" if len(items) > 1 else f"{stem}.jpg"
-        self._refresh_accessory_list()
 
     def clear_all(self):
         for slot in self.slots.values():
             slot.clear()
-        self.accessories.clear()
-        self.accessory_list.delete(0, "end")
+        self.jewelry.clear(); self.tattoos.clear()
+        self.jewelry_list.delete(0, "end"); self.tattoo_list.delete(0, "end")
         self.background_text.set("")
         self.pose_text.set("")
         self.extra.delete("1.0", "end")
-        self.no_chroma_var.set(False)
+        self.base_is_normal = False
         self.result_img = None
         self.result_view.set_image(None)
         self.status.configure(text="Todo limpio.")
@@ -689,6 +714,8 @@ class App(tk.Tk):
             out.append("- MAQUILLAJE: añadir un maquillaje natural y discreto.")
         if v["hombros"].get():
             out.append("- HOMBROS: hacer los hombros ligeramente más estrechos y suaves, manteniendo la anatomía natural.")
+        if v["embellecer"].get():
+            out.append("- MEJORA ESTÉTICA ACTIVADA: permite un retoque estético moderado y favorecedor de la piel, iluminación y acabado general, sin cambiar la identidad, los rasgos faciales ni inventar proporciones corporales. Respeta todos los ajustes corporales seleccionados por separado.")
         return out
 
     def build_prompt(self):
@@ -696,22 +723,21 @@ class App(tk.Tk):
         adj = self.adjustment_lines()
         base = self.slots["base"].image
         base_width, base_height = base.size
-        base_filename = "original.jpg" if self.no_chroma_var.get() else "mono.jpg"
+        base_filename = "original.jpg" if self.base_is_normal else "mono.jpg"
         order = []
         lines = [
             "TAREA DE EDICIÓN FOTOGRÁFICA. Sigue cuidadosamente estas instrucciones y el listado de referencias. Usa los nombres exactos de los archivos para identificar cada imagen.",
             f"IMAGEN BASE: {base_filename} es la única fotografía original que debes editar. Es la fuente de identidad, rostro, tono de piel, anatomía, proporciones corporales (salvo los ajustes expresamente seleccionados) y detalle fotográfico. Edita directamente esta fotografía; no recrees a la persona desde cero.",
             f"CALIDAD Y RESOLUCIÓN: la imagen BASE mide {base_width} × {base_height} píxeles. Conserva su proporción, orientación, encuadre y todos los detalles. Solicita como mínimo las mismas dimensiones o una resolución superior. No reduzcas deliberadamente el tamaño, no recortes ni disminuyas la calidad. Utiliza la máxima resolución y calidad disponibles, dentro de los límites del modelo de imagen.",
-            f"MUY IMPORTANTE: {base_filename} NO es una referencia de estilo. Todas las demás fotografías subidas sí son referencias. Examina TODAS las imágenes que no sean la BASE, incluidos los detalles secundarios que aparezcan en el fondo o en las personas: joyas, zapatos, maquillaje, peinados, ropa, etc. Nunca utilices la BASE como inspiración para completar categorías de estilismo.",
-            "Cuando una categoría tenga una fotografía propia, esa fotografía será la referencia principal y prioritaria de dicha categoría. Si también hay una descripción escrita, combina ambas: la foto aporta la referencia visual y el texto concreta lo que se desea. Las referencias de otras categorías nunca deben contradecir ni sustituir una referencia específica.",
-            f"Cuando una categoría no tenga ni fotografía propia ni descripción escrita, busca ejemplos visibles en TODAS las demás fotografías subidas, excluyendo siempre la BASE, y utilízalos como inspiración. Si no aparece ningún ejemplo adecuado, crea una opción discreta y coherente con el conjunto de referencias. Si solo se ha subido {base_filename}, tienes libertad creativa para diseñar un estilismo completo y coordinado.",
+            f"REFERENCIAS Y PRIORIDADES: {base_filename} es siempre la fuente principal de identidad, rostro y anatomía. Una fotografía específica subida para una categoría tiene prioridad ABSOLUTA para esa categoría. Si también hay texto, combina ambos. Nunca sustituyas una referencia específica por detalles de otra imagen.",
+            "Si una categoría no tiene foto específica, busca primero detalles útiles en la foto BASE SOLO si se indicó que la persona lleva ropa normal; después examina las demás referencias no base. Si la BASE lleva mono chroma, no la uses como inspiración de estilo. Si no hay ejemplos útiles, crea una solución coherente con las elecciones de la aplicación, sin añadir elementos inesperados.",
         ]
-        if self.no_chroma_var.get():
+        if self.base_is_normal:
             lines.append(
                 "PASO PREVIO OBLIGATORIO — CONVERTIR LA ROPA EN MONO CHROMA: la fotografía original muestra a la persona con ropa normal, no con un mono chroma. Antes de aplicar el estilismo solicitado, sustituye visualmente TODAS las prendas que lleva por un mono enterizo ajustado de color VERDE CHROMA intenso, uniforme y mate, que cubra el torso, brazos y piernas hasta los tobillos. Elimina por completo la ropa original visible y no dejes cuellos, mangas, pantalones, estampados ni fragmentos de las prendas anteriores. Conserva exactamente la identidad, rostro, cabello, piel visible, anatomía, proporciones, postura, manos, pies, iluminación, encuadre y fondo de la fotografía. No conviertas la piel en verde ni cambies las partes del cuerpo que ya están descubiertas. Este mono verde es únicamente una base técnica temporal para realizar el siguiente paso, no el vestuario final."
             )
             lines.append(
-                "PASO SIGUIENTE — APLICAR EL ESTILISMO: una vez establecida esa base neutral con el mono chroma, realiza sobre la misma persona y fotografía todos los cambios de ropa, peinado, uñas, maquillaje, calzado, accesorios, fondo y pose indicados en las instrucciones y referencias siguientes. El resultado final NO debe mostrar el mono chroma, salvo que se haya pedido expresamente."
+                "PASO SIGUIENTE — APLICAR EL ESTILISMO: una vez establecida esa base neutral con el mono chroma, realiza sobre la misma persona y fotografía todos los cambios de ropa, peinado, uñas, maquillaje, calzado, joyería, tatuajes, fondo y pose indicados en las instrucciones y referencias siguientes. El resultado final NO debe mostrar el mono chroma, salvo que se haya pedido expresamente."
             )
 
         def add_ref(filename, label, image):
@@ -726,10 +752,13 @@ class App(tk.Tk):
             if img is not None:
                 slot_ref[key] = add_ref(FILE_NAMES[key], NAMES[key], img)
 
-        accessory_refs = []
-        for item in self.accessories:
-            n = add_ref(item["filename"], f'accesorio: {item["label"]}', item["image"])
-            accessory_refs.append((item, n))
+        jewelry_refs, tattoo_refs = [], []
+        for item in self.jewelry:
+            n = add_ref(item["filename"], f'joyería: {item["label"]}', item["image"])
+            jewelry_refs.append((item, n))
+        for item in self.tattoos:
+            n = add_ref(item["filename"], f'tatuaje: {item["label"]} · ubicación: {item["location"]}', item["image"])
+            tattoo_refs.append((item, n))
 
         def category_rule(title, key, description="", detail=""):
             filename = FILE_NAMES.get(key)
@@ -742,17 +771,34 @@ class App(tk.Tk):
             elif desc:
                 lines.append(f"{title}: no se ha proporcionado una fotografía específica; sigue esta descripción escrita: {desc}. Examina también las demás imágenes que no sean la BASE para encontrar detalles complementarios visibles. {detail}")
             else:
-                lines.append(f"{title}: no se ha proporcionado fotografía específica ni descripción escrita. Busca ejemplos de esta categoría en TODAS las demás imágenes que no sean la BASE y utilízalos como inspiración. Solo si no hay ningún ejemplo relevante, elige una solución discreta y coherente con el conjunto. {detail}")
+                base_fallback = " También puedes utilizar los detalles visibles de la foto BASE porque muestra ropa normal." if self.base_is_normal else " No utilices la BASE como referencia de estilo porque muestra un mono chroma."
+                lines.append(f"{title}: no se ha proporcionado fotografía específica ni descripción escrita. {base_fallback} Busca además ejemplos en las demás referencias y utiliza únicamente detalles que realmente se vean. Si no hay ejemplos útiles, elige una solución discreta y coherente con las elecciones marcadas. {detail}")
 
-        category_rule("ROPA", "ropa", detail="Sustituye el mono chroma por el conjunto elegido y adáptalo de forma natural a la anatomía y pose de la persona. Conserva los detalles reconocibles del diseño.")
-        category_rule("PEINADO", "peinado", detail="Utiliza las referencias visibles de corte, longitud, color, textura y peinado. No copies la identidad de otra persona.")
+        clothing_type = self.clothing_var.get()
+        clothing_detail = f"El tipo de prenda elegido es {clothing_type}. Si es Vestido, genera un vestido; si es Bikini, genera un bikini; si es Otros, interpreta libremente el conjunto apropiado según las referencias y el resto de instrucciones (por ejemplo, pantalón con top, falda o conjunto), sin pedir aclaraciones. No sustituyas un tipo expresamente elegido por otro."
+        if self.avoid_cleavage_var.get():
+            clothing_detail += " EVITAR ESCOTE: diseña la prenda sin escote pronunciado ni abertura que exponga el pecho; utiliza un corte cerrado o discreto, sin alterar el tamaño de pecho elegido."
+        clothing_detail += " Sustituye el mono chroma por la prenda o conjunto generado y ajústalo a la anatomía real. No copies automáticamente la ropa original; genera según el tipo y las referencias seleccionadas."
+        if self.base_is_normal and self.slots["ropa"].image is None and clothing_type == "Otros":
+            clothing_detail += " Como no hay una foto específica de ropa y se ha seleccionado Otros, toma la ropa visible en la foto BASE como referencia principal de estilo, sin copiarla de forma obligatoria si otras referencias aportan un conjunto más claro."
+        category_rule("ROPA", "ropa", detail=clothing_detail)
+        hair_color = self.hair_color_var.get()
+        if hair_color == "Personalizado":
+            hair_color = self.hair_custom_var.get().strip() or "Automático"
+        hair_detail = "Utiliza las referencias visibles de corte, longitud, color, textura y peinado. No copies la identidad de otra persona."
+        if hair_color != "Automático":
+            hair_detail += f" COLOR DE PELO SELECCIONADO: {hair_color}. Mantén el corte, forma, longitud y peinado de la referencia y modifica únicamente el color del cabello."
+        category_rule("PEINADO", "peinado", detail=hair_detail)
         category_rule("UÑAS", "unas", detail="Reproduce la forma, longitud, color y decoración de las uñas cuando sean visibles.")
         category_rule("MAQUILLAJE", "maquillaje", detail="Aplica el maquillaje de forma natural y realista, coordinándolo con el estilismo general.")
         category_rule("CALZADO", "calzado", detail="Utiliza un calzado adecuado y conserva los detalles visibles de su diseño. Colócalo correctamente en los pies.")
-        category_rule("ACCESORIOS Y JOYERÍA", "__accessories__", detail="Busca en todas las referencias anillos, pendientes, pulseras, collares, bolsos, gafas y otros accesorios. Reproduce fielmente los ejemplos visibles, coloca cada elemento en su lugar anatómico correcto y evita duplicarlos innecesariamente.")
-        if accessory_refs:
-            for item, n in accessory_refs:
-                lines.append(f'REFERENCIA ESPECÍFICA DE ACCESORIO: {item["filename"]} (imagen de referencia {n}) muestra {item["label"]}. Utiliza esta imagen como referencia principal para ese accesorio y reproduce fielmente su diseño visible.')
+        if jewelry_refs:
+            for item, n in jewelry_refs:
+                lines.append(f'JOYERÍA ESPECÍFICA: {item["filename"]} (imagen {n}) muestra {item["label"]}. Reproduce este diseño como referencia prioritaria y colócalo correctamente; no lo sustituyas por otra pieza.')
+        else:
+            lines.append("JOYERÍA: si aparece algún ejemplo claro en las demás referencias, úsalo como inspiración; no añadas piezas innecesarias.")
+        for item, n in tattoo_refs:
+            lines.append(f'TATUAJE: {item["filename"]} (imagen {n}) contiene el diseño «{item["label"]}». Colócalo exclusivamente en {item["location"]}. Conserva fielmente el diseño, tamaño relativo y orientación; no inventes tatuajes adicionales ni cambies su ubicación.')
 
         category_rule(
             "FONDO", "fondo", self.background_text.get(),
@@ -763,13 +809,14 @@ class App(tk.Tk):
             "Si se ha proporcionado una foto de pose, úsala como referencia principal para la posición del cuerpo, brazos, piernas, manos y ángulo de la cabeza, adaptándola a la anatomía de la persona de la BASE. Si también hay texto, combina ambos. No copies la identidad, rostro ni forma corporal de la persona de referencia."
         )
 
+        lines.append("FIDELIDAD OBLIGATORIA: conserva la identidad, rostro y rasgos faciales de la persona. No cambies las proporciones corporales por iniciativa propia. Solo modifica las características corporales que estén expresamente seleccionadas en los controles de la aplicación.")
         if adj:
             lines.append("AJUSTES CORPORALES Y DE ASPECTO SELECCIONADOS EN LA APLICACIÓN:")
             lines.extend(adj)
         lines.extend([
             "ELIMINACIÓN DEL CHROMA: elimina todos los restos de color verde, azul u otro color de chroma, incluidos los que queden en la ropa, cubiertas del rostro, manos o pies. Sustitúyelos por piel natural o por la ropa seleccionada, según corresponda.",
-            "COHERENCIA DEL CONJUNTO: coordina colores, materiales, texturas y acabados de ropa, cabello, uñas, maquillaje, accesorios y calzado. La armonía nunca debe imponerse sobre una referencia específica o una instrucción escrita. Adapta toda la ropa a la pose y anatomía reales de la persona de la BASE.",
-            "REALISMO Y REVISIÓN FINAL: conserva una anatomía realista y revisa manos, dedos, uñas, orejas, cabello, tejidos, colocación de joyas, calzado, iluminación y sombras. Los pendientes van en las orejas, los anillos en los dedos y las pulseras en las muñecas. Evita dedos de más, accesorios duplicados, detalles deformes, piel artificial, bordes recortados o perspectivas incoherentes. Si una referencia está borrosa o no permite distinguir un detalle, utiliza únicamente lo que realmente pueda verse; no inventes detalles que no se aprecian.",
+            "COHERENCIA DEL CONJUNTO: coordina colores, materiales, texturas y acabados de ropa, cabello, uñas, maquillaje, joyería y calzado. La armonía nunca debe imponerse sobre una referencia específica o una instrucción escrita. Adapta toda la ropa a la pose y anatomía reales de la persona de la BASE.",
+            "REALISMO Y REVISIÓN FINAL: conserva una anatomía realista y revisa manos, dedos, uñas, orejas, cabello, tejidos, colocación de joyas, calzado, iluminación y sombras. Los pendientes van en las orejas, los anillos en los dedos y las pulseras en las muñecas. Evita dedos de más, joyas duplicadas, detalles deformes, piel artificial, bordes recortados o perspectivas incoherentes. Si una referencia está borrosa o no permite distinguir un detalle, utiliza únicamente lo que realmente pueda verse; no inventes detalles que no se aprecian.",
             "Mantén un resultado elegante, realista y completamente vestido. No alteres la identidad de la persona. No añadas objetos ajenos ni cambies categorías que se hayan especificado expresamente.",
         ])
         extra = self.extra.get("1.0", "end").strip()
@@ -787,7 +834,7 @@ class App(tk.Tk):
             return
 
         prompt, order = self.build_prompt()
-        base_filename = "original.jpg" if self.no_chroma_var.get() else "mono.jpg"
+        base_filename = "original.jpg" if self.base_is_normal else "mono.jpg"
         listing = "\n".join([f"  1. {base_filename} — foto BASE original"] + [
             f'  {i}. {item["filename"]} — {item["label"]}' for i, item in enumerate(order, 2)
         ])
@@ -813,23 +860,58 @@ class App(tk.Tk):
             self.clipboard_clear()
             self.clipboard_append(prompt)
             self.update()
+            # En Windows, publica los archivos reales (CF_HDROP) y el prompt (CF_UNICODETEXT)
+            # como dos formatos del mismo portapapeles, para que la app destino elija.
+            if os.name == "nt":
+                import ctypes
+                from ctypes import wintypes
+                files = [str(x) for x in package_dir.iterdir() if x.is_file()]
+                file_data = ("\0".join(files) + "\0\0").encode("utf-16le")
+                class DROPFILES(ctypes.Structure):
+                    _fields_ = [("pFiles", wintypes.DWORD), ("pt_x", wintypes.LONG), ("pt_y", wintypes.LONG), ("fNC", wintypes.BOOL), ("fWide", wintypes.BOOL)]
+                drop = DROPFILES(ctypes.sizeof(DROPFILES), 0, 0, False, True)
+                user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
+                kernel32.GlobalAlloc.restype = wintypes.HGLOBAL
+                kernel32.GlobalAlloc.argtypes = [wintypes.UINT, ctypes.c_size_t]
+                kernel32.GlobalLock.restype = ctypes.c_void_p
+                kernel32.GlobalLock.argtypes = [wintypes.HGLOBAL]
+                kernel32.GlobalUnlock.argtypes = [wintypes.HGLOBAL]
+                user32.SetClipboardData.restype = wintypes.HANDLE
+                user32.SetClipboardData.argtypes = [wintypes.UINT, wintypes.HANDLE]
+                hdrop = kernel32.GlobalAlloc(0x0002, ctypes.sizeof(drop) + len(file_data))
+                ptr = kernel32.GlobalLock(hdrop)
+                ctypes.memmove(ptr, ctypes.byref(drop), ctypes.sizeof(drop))
+                ctypes.memmove(ptr + ctypes.sizeof(drop), file_data, len(file_data))
+                kernel32.GlobalUnlock(hdrop)
+                text_data = (prompt + "\0").encode("utf-16le")
+                htext = kernel32.GlobalAlloc(0x0002, len(text_data))
+                tptr = kernel32.GlobalLock(htext)
+                ctypes.memmove(tptr, text_data, len(text_data))
+                kernel32.GlobalUnlock(htext)
+                if not user32.OpenClipboard(None):
+                    raise OSError("Windows no ha permitido abrir el portapapeles.")
+                try:
+                    user32.EmptyClipboard()
+                    if not user32.SetClipboardData(15, hdrop):
+                        raise OSError("No se pudieron copiar las fotografías.")
+                    if not user32.SetClipboardData(13, htext):
+                        raise OSError("No se pudo copiar el texto del prompt.")
+                finally:
+                    user32.CloseClipboard()
         except Exception as e:
-            messagebox.showerror("Error con el portapapeles", f"No se pudieron copiar las instrucciones:\n{e}")
-            return
+            messagebox.showerror("Error con el portapapeles", f"Se preparó la carpeta, pero no se pudo copiar su contenido al portapapeles:\n{e}")
         self.status.configure(text=f"Paquete preparado en: {package_dir}")
         messagebox.showinfo(
             "Paquete preparado",
-            "Las instrucciones están copiadas al portapapeles.\n\n"
-            "Las fotografías y el mensaje también están guardados en:\n\n"
-            f"{package_dir}\n\n"
-            "Abre Gemini o ChatGPT con los botones de la aplicación. Sube allí las fotos EN ESTE ORDEN:\n\n"
-            f"{listing}\n\nDespués pega el texto con Ctrl+V y envíalo.",
+            "La carpeta se ha preparado con todas las fotografías y mensaje.txt.\n\n"
+            "En Windows se han copiado también los archivos reales al portapapeles: puedes probar Ctrl+V en el cuadro de adjuntos de la IA. El prompt completo está en mensaje.txt y también queda copiado como texto si la aplicación de destino admite ambos formatos.\n\n"
+            f"Carpeta: {package_dir}\n\n"
+            f"Contenido: {listing}",
         )
-        if messagebox.askyesno("Abrir carpeta", "¿Quieres abrir ahora la carpeta con las fotografías?"):
-            try:
-                os.startfile(package_dir)
-            except Exception:
-                messagebox.showinfo("Carpeta del paquete", str(package_dir))
+        try:
+            os.startfile(package_dir)
+        except Exception:
+            pass
 
     # ------------------------------------------------------------------
     # GENERACIÓN MEDIANTE API (se conserva el flujo original)
@@ -858,6 +940,10 @@ class App(tk.Tk):
         self.cfg["ajustes"] = {
             "pecho": self.chest_var.get(),
             "figura": self.figure_var.get(),
+            "tipo_prenda": self.clothing_var.get(),
+            "color_pelo": self.hair_color_var.get(),
+            "color_pelo_personalizado": self.hair_custom_var.get(),
+            "evitar_escote": self.avoid_cleavage_var.get(),
             **{key: var.get() for key, var in self.check_vars.items()},
         }
         save_config(self.cfg)
@@ -866,6 +952,16 @@ class App(tk.Tk):
         contents = [prompt, prepare(self.slots["base"].image)] + [
             prepare(item["image"]) for item in order
         ]
+        try:
+            package_dir = create_model_package()
+            base_filename = "original.jpg" if self.base_is_normal else "mono.jpg"
+            self.slots["base"].image.convert("RGB").save(package_dir / base_filename, "JPEG", quality=100, subsampling=0)
+            for item in order:
+                item["image"].convert("RGB").save(package_dir / item["filename"], "JPEG", quality=100, subsampling=0)
+            (package_dir / "mensaje.txt").write_text(prompt, encoding="utf-8")
+        except Exception as e:
+            messagebox.showerror("No se pudo guardar el paquete", f"No se han podido archivar las fotos y el prompt en Modelos.\n\n{e}")
+            return
         self._busy(True)
         self.status.configure(text="Generando... (puede tardar entre 10 y 40 segundos)")
         threading.Thread(
