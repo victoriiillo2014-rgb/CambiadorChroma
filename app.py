@@ -1,41 +1,24 @@
 """
-Transformador de mono chroma
-----------------------------
-Sube una foto de una persona con mono chroma y referencias opcionales.
-Modo gratis: prepara fotos y mensaje para usarlos manualmente en Gemini.
+Cambiador de estilo
+-------------------
+Prepara fotografías y un mensaje para editar imágenes manualmente en Gemini o ChatGPT.
 
-Requisitos: Python 3.10+ -> pip install -r requirements.txt
+Requisitos: Python 3.10+ y Pillow -> pip install Pillow
 Ejecutar: python app.py
 """
 
-import io
 import json
 import os
-import threading
 import tkinter as tk
-import webbrowser
 from datetime import datetime
 from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
 from PIL import Image, ImageGrab, ImageTk
 
-try:
-    from google import genai
-except ImportError:
-    genai = None
 
 
 CONFIG_FILE = Path.home() / ".transformador_chroma.json"
-AUTO_DIR = Path.home() / "Pictures" / "TransformadorChroma"
-KEY_URL = "https://aistudio.google.com/apikey"
-DEFAULT_MODEL = "gemini-2.5-flash-image"
-
-MODEL_CHOICES = {
-    "Nano Banana (gemini-2.5-flash-image)": "gemini-2.5-flash-image",
-    "Nano Banana Pro (gemini-3-pro-image-preview)": "gemini-3-pro-image-preview",
-}
-MAX_SIDE = 1536
 
 SLOTS = [
     ("base", "1. Foto base (mono o normal)"),
@@ -116,59 +99,27 @@ def create_model_package():
 
 
 def load_config():
+    """Recupera solo los ajustes visuales; ignora cualquier antigua clave/API."""
     try:
-        return json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+        data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+        clean = {"ajustes": data.get("ajustes", {})}
+        # Migra el archivo antiguo y elimina del disco claves y modelos guardados.
+        CONFIG_FILE.write_text(json.dumps(clean, ensure_ascii=False), encoding="utf-8")
+        return clean
     except Exception:
-        return {}
+        return {"ajustes": {}}
 
 
 def save_config(cfg):
+    """Guarda exclusivamente preferencias de la interfaz, nunca credenciales."""
     try:
-        CONFIG_FILE.write_text(json.dumps(cfg), encoding="utf-8")
+        CONFIG_FILE.write_text(
+            json.dumps({"ajustes": cfg.get("ajustes", {})}, ensure_ascii=False),
+            encoding="utf-8",
+        )
     except Exception:
         pass
 
-
-def image_model_ids(names):
-    out = []
-    for name in names:
-        name = name.replace("models/", "")
-        low = name.lower()
-        if "image" in low and not low.startswith("imagen") and name not in out:
-            out.append(name)
-    return sorted(out)
-
-
-def prepare(img):
-    """Redimensionado utilizado por la vía API. Se mantiene como en la versión original."""
-    img = img.copy()
-    img.thumbnail((MAX_SIDE, MAX_SIDE))
-    return img
-
-
-def friendly_error(msg):
-    m = msg.lower()
-    if "resource_exhausted" in m or "429" in m or "quota" in m:
-        return "quota", (
-            "Esta clave de Google no tiene cuota para generar imágenes.\n\n"
-            "Los modelos de imágenes de Gemini no están en el nivel gratuito. "
-            "Para usarlos desde la app hay que activar la facturación en "
-            "aistudio.google.com/apikey (se paga unos céntimos por imagen)."
-        )
-    if ("api key" in m or "api_key" in m or "permission_denied" in m
-            or "unauthenticated" in m):
-        return "key", "La API key no es válida o no tiene permisos. Revisa que la hayas copiado completa."
-    if "not found" in m or "404" in m:
-        return "model", "Ese modelo no existe o no está disponible para tu clave. Prueba otro en «Modelo»."
-    if ("safety" in m or "blocked" in m or "prohibited" in m
-            or "no devolvió ninguna imagen" in m):
-        return "safety", (
-            "El modelo no ha generado la imagen (filtros de seguridad u otro motivo). "
-            "Prueba con menos ajustes, otras fotos o instrucciones más simples."
-        )
-    if any(x in m for x in ("getaddrinfo", "connect", "timed out", "timeout")):
-        return "net", "No hay conexión con Google. Comprueba tu internet y vuelve a intentarlo."
-    return "other", "Ha ocurrido un error al generar la imagen."
 
 
 # ----------------------------------------------------------------------
@@ -332,6 +283,10 @@ class ImageSlot(ttk.LabelFrame):
 
     def clear(self):
         self.set_image(None)
+        if self is self.app.slots.get("base"):
+            self.app.base_is_normal = False
+            self.app.base_description = ""
+            self.app.update_photo_mode_ui()
 
 
 # ----------------------------------------------------------------------
@@ -341,79 +296,51 @@ class ImageSlot(ttk.LabelFrame):
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("Transformador de mono chroma")
-        self.geometry("1540x960")
-        self.minsize(1180, 760)
+        self.title("Cambiador de estilo")
+        self.geometry("1450x960")
+        self.minsize(1100, 720)
         self.cfg = load_config()
-        self.result_img = None
         self.active_slot = None
         self.base_is_normal = False
         self.base_description = ""
 
         style = ttk.Style(self)
-        style.configure("Big.TButton", font=("Segoe UI", 11, "bold"), padding=(14, 6))
+        style.configure("Big.TButton", font=("Segoe UI", 12, "bold"), padding=(20, 10))
         self.columnconfigure(0, weight=1)
         self.rowconfigure(1, weight=1)
 
-        # Barra superior: claves y modelos
-        top = ttk.Frame(self, padding=8)
+        # Barra superior: acción manual principal y accesos a las IA.
+        top = ttk.Frame(self, padding=10)
         top.grid(row=0, column=0, sticky="ew")
-        top.columnconfigure(2, weight=1)
-        self.keys = dict(self.cfg.get("keys", {}))
-        if not self.keys and self.cfg.get("api_key"):
-            self.keys = {"Principal": self.cfg["api_key"]}
-
-        ttk.Label(top, text="Clave:").grid(row=0, column=0, sticky="w")
-        self.profile_var = tk.StringVar(value=self.cfg.get("key_name", next(iter(self.keys), "")))
-        self.profile_box = ttk.Combobox(top, textvariable=self.profile_var,
-                                        values=list(self.keys), state="readonly", width=14)
-        self.profile_box.grid(row=0, column=1, padx=6)
-        self.profile_box.bind("<<ComboboxSelected>>", self._select_profile)
-        self.key_var = tk.StringVar(value=self.keys.get(self.profile_var.get(), self.cfg.get("api_key", "")))
-        self.key_entry = ttk.Entry(top, textvariable=self.key_var, show="•")
-        self.key_entry.grid(row=0, column=2, padx=(0, 6), sticky="ew")
-        self.show_key = tk.BooleanVar(value=False)
-        ttk.Checkbutton(top, text="Ver", variable=self.show_key, command=self._toggle_key).grid(row=0, column=3)
-        ttk.Button(top, text="Guardar clave", command=self.save_key_profile).grid(row=0, column=4, padx=(6, 0))
-        ttk.Button(top, text="Borrar", command=self.delete_key_profile).grid(row=0, column=5, padx=6)
-        ttk.Button(top, text="Conseguir clave", command=lambda: webbrowser.open(KEY_URL)).grid(row=0, column=6)
-
-        self.model_choices = dict(MODEL_CHOICES)
-        saved_id = self.cfg.get("model", DEFAULT_MODEL)
-        label = next((k for k, v in self.model_choices.items() if v == saved_id), saved_id)
-        ttk.Label(top, text="Modelo:").grid(row=1, column=0, sticky="w", pady=(6, 0))
-        self.model_var = tk.StringVar(value=label)
-        self.model_box = ttk.Combobox(top, textvariable=self.model_var, values=list(self.model_choices))
-        self.model_box.grid(row=1, column=1, columnspan=2, padx=6, pady=(6, 0), sticky="ew")
-        ttk.Button(top, text="🔍 Buscar modelos de imágenes de mi clave",
-                   command=self.refresh_models).grid(row=1, column=3, columnspan=4, sticky="w", pady=(6, 0))
-
+        top.columnconfigure(0, weight=1)
+        title = ttk.Label(top, text="Cambiador de estilo", font=("Segoe UI", 16, "bold"))
+        title.grid(row=0, column=0, sticky="w", pady=(0, 8))
         bar = ttk.Frame(top)
-        bar.grid(row=2, column=0, columnspan=7, sticky="w", pady=(8, 0))
-        self.btn = ttk.Button(bar, text="✨ Transformar", style="Big.TButton", command=self.generate)
-        self.btn.pack(side="left")
-        ttk.Button(bar, text="📋 Copiar contenido de carpeta",
-                   command=self.copy_instructions).pack(side="left", padx=8)
+        bar.grid(row=1, column=0, sticky="ew")
+        self.btn = ttk.Button(
+            bar, text="📋 Copiar contenido de carpeta", style="Big.TButton",
+            command=self.copy_instructions,
+        )
+        self.btn.pack(side="left", padx=(0, 10))
         ttk.Button(bar, text="🌐 Abrir Gemini",
-                   command=lambda: webbrowser.open_new_tab("https://gemini.google.com/")).pack(side="left", padx=(0, 6))
+                   command=lambda: __import__("webbrowser").open_new_tab("https://gemini.google.com/")).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="🤖 Abrir ChatGPT",
-                   command=lambda: webbrowser.open_new_tab("https://chatgpt.com/")).pack(side="left", padx=(0, 6))
+                   command=lambda: __import__("webbrowser").open_new_tab("https://chatgpt.com/")).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="🗑 Limpiar todo", command=self.clear_all).pack(side="left")
 
-        # Cuerpo principal
+        # Zona de trabajo: una única columna para aprovechar todo el ancho.
         body = ttk.Frame(self, padding=(8, 0, 8, 8))
         body.grid(row=1, column=0, sticky="nsew")
-        body.columnconfigure(0, weight=3)
-        body.columnconfigure(1, weight=2)
+        body.columnconfigure(0, weight=1)
         body.rowconfigure(0, weight=1)
         left = ttk.Frame(body)
         self.left_frame = left
-        left.grid(row=0, column=0, sticky="nsew", padx=(0, 6))
+        left.grid(row=0, column=0, sticky="nsew")
         left.columnconfigure((0, 1, 2), weight=1, uniform="slots")
         left.rowconfigure((0, 1, 2), weight=1, uniform="slotrows")
         self.slots = {}
-        for i, (key, title) in enumerate(SLOTS):
-            slot = ImageSlot(left, title, self)
+        for i, (key, slot_title) in enumerate(SLOTS):
+            slot = ImageSlot(left, slot_title, self)
             slot.grid(row=i // 3, column=i % 3, padx=4, pady=4, sticky="nsew")
             self.slots[key] = slot
         self.slot_original_positions = {key: (i // 3, i % 3) for i, (key, _title) in enumerate(SLOTS)}
@@ -429,6 +356,7 @@ class App(tk.Tk):
         ttk.Button(extras, text="Añadir accesorio", command=self.add_accessory).grid(row=1, column=0, sticky="ew", pady=(4, 0))
         ttk.Button(extras, text="Quitar", command=self.remove_accessory).grid(row=1, column=1, sticky="ew", padx=(4, 0), pady=(4, 0))
         self.accessories = []
+        self.accessory_counter = 0
         self.accessory_list.bind("<Double-Button-1>", lambda _e: self.preview_accessory())
 
         descriptions = ttk.LabelFrame(left, text="Descripciones opcionales (puedes combinarlas con una foto)", padding=6)
@@ -481,121 +409,18 @@ class App(tk.Tk):
         self.extra = tk.Text(left, height=3, wrap="word")
         self.extra.grid(row=6, column=0, columnspan=3, sticky="ew", padx=4, pady=(0, 4))
 
-        right = ttk.LabelFrame(body, text="Resultado", padding=8)
-        right.grid(row=0, column=1, sticky="nsew", padx=(6, 0))
-        right.rowconfigure(0, weight=1)
-        right.columnconfigure(0, weight=1)
-        self.result_view = ImageView(right, placeholder="Aquí aparecerá la imagen.", upscale=True)
-        self.result_view.grid(row=0, column=0, sticky="nsew")
-        export_bar = ttk.Frame(right)
-        export_bar.grid(row=1, column=0, sticky="ew", pady=(8, 0))
-        export_bar.columnconfigure(2, weight=1)
-        ttk.Label(export_bar, text="Formato:").grid(row=0, column=0, sticky="w")
-        self.fmt_var = tk.StringVar(value=self.cfg.get("format", "JPEG"))
-        ttk.Combobox(export_bar, textvariable=self.fmt_var, values=list(FORMATS),
-                     state="readonly", width=8).grid(row=0, column=1, padx=6)
-        ttk.Button(export_bar, text="📁 Exportar...", command=self.export).grid(row=0, column=2, sticky="ew")
-        ttk.Button(export_bar, text="Abrir carpeta de resultados",
-                   command=self.open_results_folder).grid(row=1, column=0, columnspan=3,
-                                                           sticky="ew", pady=(6, 0))
-
-        # Estado y progreso
+        # Barra de estado sin panel de resultados ni progreso de generación.
         sb = ttk.Frame(self, relief="sunken")
         sb.grid(row=2, column=0, sticky="ew")
         sb.columnconfigure(0, weight=1)
         self.status = ttk.Label(
             sb, text="Consejo: pulsa «Ver» o haz clic en una miniatura para ampliarla. Doble clic en un accesorio para verlo. Ctrl+V pega una imagen en el hueco activo.",
-            padding=(10, 2), anchor="w",
+            padding=(10, 3), anchor="w",
         )
         self.status.grid(row=0, column=0, sticky="ew")
-        self.progress = ttk.Progressbar(sb, mode="indeterminate", length=160)
-        self.progress.grid(row=0, column=1, padx=8)
-        self.progress.grid_remove()
 
-        self.bind("<Control-Return>", lambda _e: self.generate())
         self.bind("<Control-v>", self._on_paste)
         self.bind("<Control-V>", self._on_paste)
-
-    # ------------------------------------------------------------------
-    # CLAVES Y MODELOS
-
-    def model_id(self):
-        value = self.model_var.get().strip()
-        return self.model_choices.get(value, value or DEFAULT_MODEL)
-
-    def _select_profile(self, _event=None):
-        name = self.profile_var.get()
-        if name in self.keys:
-            self.key_var.set(self.keys[name])
-            self.cfg["key_name"] = name
-            save_config(self.cfg)
-
-    def save_key_profile(self):
-        key = self.key_var.get().strip()
-        if not key:
-            messagebox.showinfo("Guardar clave", "Primero pega la clave en el campo.")
-            return
-        name = simpledialog.askstring(
-            "Guardar clave", "Ponle un nombre a esta clave (por ejemplo: Personal):",
-            initialvalue=self.profile_var.get() or "Principal", parent=self,
-        )
-        if not name or not name.strip():
-            return
-        name = name.strip()
-        self.keys[name] = key
-        self.profile_var.set(name)
-        self.profile_box.configure(values=list(self.keys))
-        self.cfg.update(keys=self.keys, key_name=name)
-        save_config(self.cfg)
-        self.status.configure(text=f"Clave «{name}» guardada.")
-
-    def delete_key_profile(self):
-        name = self.profile_var.get()
-        if name not in self.keys:
-            return
-        if not messagebox.askyesno("Borrar clave", f"¿Borrar la clave guardada «{name}» de este ordenador?"):
-            return
-        del self.keys[name]
-        self.profile_var.set(next(iter(self.keys), ""))
-        self.profile_box.configure(values=list(self.keys))
-        self.key_var.set(self.keys.get(self.profile_var.get(), ""))
-        self.cfg.update(keys=self.keys, key_name=self.profile_var.get())
-        if not self.keys:
-            self.cfg.pop("api_key", None)
-        save_config(self.cfg)
-
-    def refresh_models(self):
-        if genai is None:
-            messagebox.showerror("Falta una librería", "Ejecuta:  pip install google-genai")
-            return
-        key = self.key_var.get().strip()
-        if not key:
-            messagebox.showinfo("Buscar modelos", "Primero pega tu clave de Gemini.")
-            return
-        self.status.configure(text="Buscando modelos de imágenes disponibles...")
-
-        def work():
-            try:
-                client = genai.Client(api_key=key)
-                ids = image_model_ids([m.name for m in client.models.list()])
-                self.after(0, self._models_found, ids)
-            except Exception as e:
-                self.after(0, self._show_error, str(e))
-
-        threading.Thread(target=work, daemon=True).start()
-
-    def _models_found(self, ids):
-        if not ids:
-            self.status.configure(text="No se han encontrado modelos de imágenes para esta clave.")
-            return
-        known = {v: k for k, v in MODEL_CHOICES.items()}
-        for model_id in ids:
-            self.model_choices.setdefault(known.get(model_id, model_id), model_id)
-        self.model_box.configure(values=list(self.model_choices))
-        self.status.configure(text=f"Encontrados {len(ids)} modelos de imágenes. Despliega la lista «Modelo».")
-
-    def _toggle_key(self):
-        self.key_entry.configure(show="" if self.show_key.get() else "•")
 
     def _on_paste(self, _event):
         widget = self.focus_get()
@@ -666,7 +491,8 @@ class App(tk.Tk):
         import re, unicodedata
         stem = unicodedata.normalize("NFKD", label).encode("ascii", "ignore").decode("ascii").lower()
         stem = re.sub(r"[^a-z0-9]+", "_", stem).strip("_") or "accesorio"
-        filename = f"accesorio_{len(self.accessories)+1:02d}_{stem}.jpg"
+        self.accessory_counter += 1
+        filename = f"accesorio_{self.accessory_counter:02d}_{stem}.jpg"
         item = {"kind": kind, "label": label.strip(), "location": location.strip(), "filename": filename, "image": img}
         self.accessories.append(item)
         suffix = f" · {location.strip()}" if location else ""
@@ -701,6 +527,7 @@ class App(tk.Tk):
         for slot in self.slots.values():
             slot.clear()
         self.accessories.clear()
+        self.accessory_counter = 0
         self.accessory_list.delete(0, "end")
         self.background_text.set("")
         self.pose_text.set("")
@@ -708,8 +535,6 @@ class App(tk.Tk):
         self.base_is_normal = False
         self.base_description = ""
         self.update_photo_mode_ui()
-        self.result_img = None
-        self.result_view.set_image(None)
         self.status.configure(text="Todo limpio.")
 
     def update_photo_mode_ui(self):
@@ -739,16 +564,6 @@ class App(tk.Tk):
             self.extra_label.grid()
             self.extra.grid()
             self.left_frame.rowconfigure((0, 1, 2), weight=1, uniform="slotrows")
-
-    def _busy(self, on):
-        if on:
-            self.btn.state(["disabled"])
-            self.progress.grid()
-            self.progress.start(12)
-        else:
-            self.btn.state(["!disabled"])
-            self.progress.stop()
-            self.progress.grid_remove()
 
     # ------------------------------------------------------------------
     # PROMPT Y AJUSTES
@@ -792,13 +607,14 @@ class App(tk.Tk):
         order = []
         if self.base_is_normal and any(word in self.base_description.lower() for word in ("mano", "uñas", "unas")):
             lines = [
+                f"FOTO BASE: {base_filename} es la fotografía original de la mano y debe editarse directamente. Devuelve esa misma fotografía modificada.",
                 "EDICIÓN DE UÑAS SOBRE LA MANO DE LA FOTO BASE. No generes una persona nueva ni una mano distinta.",
                 "Conserva exactamente la mano original, sus dedos, articulaciones, tono y textura de piel, anatomía, pose, perspectiva, iluminación y encuadre.",
                 "Modifica únicamente las uñas. No cambies la forma ni el tamaño de los dedos, no añadas ni elimines dedos y no alteres el resto de la fotografía.",
             ]
             if self.slots["unas"].image is not None:
                 order.append({"filename": FILE_NAMES["unas"], "label": NAMES["unas"], "image": self.slots["unas"].image})
-                lines.append("Usa la referencia específica de uñas como prioridad absoluta para reproducir colores, tonos, diseño, acabado y decoración. No copies la mano de la referencia, solo el estilo de las uñas.")
+                lines.append(f"REFERENCIA DE UÑAS: {FILE_NAMES['unas']} es la imagen de referencia. Úsala como prioridad absoluta para reproducir colores, tonos, diseño, acabado y decoración. No copies la mano de la referencia, solo el estilo de las uñas.")
             else:
                 lines.append("No hay una foto de referencia de uñas: crea un diseño armonioso y realista, sin modificar nada más.")
             return "\n".join(lines), order
@@ -913,6 +729,16 @@ class App(tk.Tk):
             messagebox.showwarning("Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).")
             return
 
+        self.cfg["ajustes"] = {
+            "pecho": self.chest_var.get(),
+            "figura": self.figure_var.get(),
+            "tipo_prenda": self.clothing_var.get(),
+            "color_pelo": self.hair_color_var.get(),
+            "color_pelo_personalizado": self.hair_custom_var.get(),
+            "evitar_escote": self.avoid_cleavage_var.get(),
+            **{key: var.get() for key, var in self.check_vars.items()},
+        }
+        save_config(self.cfg)
         prompt, order = self.build_prompt()
         base_filename = "mano.jpg" if self.base_is_normal and any(w in self.base_description.lower() for w in ("mano", "uñas", "unas")) else ("original.jpg" if self.base_is_normal else "mono.jpg")
         listing = "\n".join([f"  1. {base_filename} — foto BASE original"] + [
@@ -993,146 +819,6 @@ class App(tk.Tk):
         except Exception:
             pass
 
-    # ------------------------------------------------------------------
-    # GENERACIÓN MEDIANTE API (se conserva el flujo original)
-
-    def generate(self):
-        if self.btn.instate(["disabled"]):
-            return
-        if genai is None:
-            messagebox.showerror("Falta una librería", "Ejecuta:  pip install google-genai")
-            return
-        if not self.slots["base"].image:
-            messagebox.showwarning("Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).")
-            return
-        key = self.key_var.get().strip()
-        if not key:
-            if messagebox.askyesno(
-                "Falta la API key",
-                "Para transformar desde la app necesitas una API key de Gemini.\n\n"
-                "¿Quieres abrir la página para conseguirla?\n"
-                "(Si prefieres el modo gratis, usa «Copiar instrucciones».)",
-            ):
-                webbrowser.open(KEY_URL)
-            return
-
-        self.cfg.update(api_key=key, model=self.model_id())
-        self.cfg["ajustes"] = {
-            "pecho": self.chest_var.get(),
-            "figura": self.figure_var.get(),
-            "tipo_prenda": self.clothing_var.get(),
-            "color_pelo": self.hair_color_var.get(),
-            "color_pelo_personalizado": self.hair_custom_var.get(),
-            "evitar_escote": self.avoid_cleavage_var.get(),
-            **{key: var.get() for key, var in self.check_vars.items()},
-        }
-        save_config(self.cfg)
-
-        prompt, order = self.build_prompt()
-        contents = [prompt, prepare(self.slots["base"].image)] + [
-            prepare(item["image"]) for item in order
-        ]
-        try:
-            package_dir = create_model_package()
-            base_filename = "mano.jpg" if self.base_is_normal and any(w in self.base_description.lower() for w in ("mano", "uñas", "unas")) else ("original.jpg" if self.base_is_normal else "mono.jpg")
-            self.slots["base"].image.convert("RGB").save(package_dir / base_filename, "JPEG", quality=100, subsampling=0)
-            for item in order:
-                item["image"].convert("RGB").save(package_dir / item["filename"], "JPEG", quality=100, subsampling=0)
-            (package_dir / "mensaje.txt").write_text(prompt, encoding="utf-8")
-        except Exception as e:
-            messagebox.showerror("No se pudo guardar el paquete", f"No se han podido archivar las fotos y el prompt en Modelos.\n\n{e}")
-            return
-        self._busy(True)
-        self.status.configure(text="Generando... (puede tardar entre 10 y 40 segundos)")
-        threading.Thread(
-            target=self._worker, args=(key, self.cfg["model"], contents), daemon=True
-        ).start()
-
-    def _worker(self, key, model, contents):
-        try:
-            client = genai.Client(api_key=key)
-            resp = client.models.generate_content(model=model, contents=contents)
-            img = None
-            text = ""
-            for cand in resp.candidates or []:
-                for part in (cand.content.parts if cand.content else None) or []:
-                    if getattr(part, "inline_data", None) and part.inline_data.data:
-                        img = Image.open(io.BytesIO(part.inline_data.data)).convert("RGB")
-                    elif getattr(part, "text", None):
-                        text += part.text
-            if img is None:
-                raise RuntimeError(text or "El modelo no devolvió ninguna imagen.")
-            self.after(0, self._show_result, img)
-        except Exception as e:
-            self.after(0, self._show_error, str(e))
-
-    def _show_result(self, img):
-        self.result_img = img
-        self.result_view.set_image(img)
-        self._busy(False)
-        try:
-            AUTO_DIR.mkdir(parents=True, exist_ok=True)
-            path = AUTO_DIR / f"resultado_{datetime.now():%Y%m%d_%H%M%S}.jpg"
-            img.save(path, "JPEG", quality=95)
-            self.status.configure(text=f"¡Listo! Guardada automáticamente en {path}")
-        except Exception:
-            self.status.configure(text="¡Listo! Usa «Exportar...» para guardarla.")
-
-    def _show_error(self, msg):
-        self._busy(False)
-        self.status.configure(text="Error.")
-        kind, text = friendly_error(msg)
-        if kind == "quota":
-            if messagebox.askyesno(
-                "No se pudo generar",
-                text + "\n\n¿Quieres copiar ahora las instrucciones para usarlas gratis, a mano, en Gemini o ChatGPT?",
-            ):
-                self.copy_instructions()
-        else:
-            messagebox.showerror("No se pudo generar", f"{text}\n\nDetalle técnico:\n{msg[:400]}")
-
-    # ------------------------------------------------------------------
-    # EXPORTACIÓN
-
-    def open_results_folder(self):
-        AUTO_DIR.mkdir(parents=True, exist_ok=True)
-        try:
-            os.startfile(AUTO_DIR)
-        except Exception:
-            messagebox.showinfo("Carpeta de resultados", str(AUTO_DIR))
-
-    def export(self):
-        if self.result_img is None:
-            messagebox.showinfo("Nada que exportar", "Todavía no hay ningún resultado.")
-            return
-        start = self.cfg.get("export_dir") or str(Path.home() / "Pictures")
-        if not Path(start).exists():
-            start = str(Path.home())
-        folder = filedialog.askdirectory(title="Elige la carpeta donde guardar", initialdir=start)
-        if not folder:
-            return
-        fmt_name = self.fmt_var.get()
-        ext, pil_fmt = FORMATS.get(fmt_name, FORMATS["JPEG"])
-        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        path = Path(folder) / f"transformada_{stamp}{ext}"
-        n = 2
-        while path.exists():
-            path = Path(folder) / f"transformada_{stamp}_{n}{ext}"
-            n += 1
-        try:
-            kwargs = {"quality": 95} if pil_fmt in ("JPEG", "WEBP") else {}
-            self.result_img.convert("RGB").save(path, pil_fmt, **kwargs)
-        except Exception as e:
-            messagebox.showerror("Error al exportar", str(e))
-            return
-        self.cfg.update(export_dir=folder, format=fmt_name)
-        save_config(self.cfg)
-        self.status.configure(text=f"Guardada en {path}")
-        if messagebox.askyesno("Exportada", f"Guardada como:\n{path.name}\n\n¿Abrir la carpeta?"):
-            try:
-                os.startfile(folder)
-            except Exception:
-                pass
 
 
 if __name__ == "__main__":
