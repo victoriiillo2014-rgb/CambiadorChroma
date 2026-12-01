@@ -81,7 +81,6 @@ CHECK_OPTIONS = [
     ("piel_suave", "Piel suave y uniforme"),
     ("maquillaje", "Maquillaje natural"),
     ("hombros", "Hombros más estrechos"),
-    ("embellecer", "Mejora estética (opcional)"),
 ]
 FORMATS = {
     "JPEG": (".jpg", "JPEG"),
@@ -279,6 +278,16 @@ class ImageSlot(ttk.LabelFrame):
         if answer is None:
             return False
         self.app.base_is_normal = not answer
+        self.app.base_description = ""
+        if not answer:
+            description = simpledialog.askstring(
+                "Tipo de fotografía",
+                "¿Qué aparece en la foto? (por ejemplo: persona con ropa, mano para uñas...)",
+                parent=self,
+            )
+            if description is None or not description.strip():
+                return False
+            self.app.base_description = description.strip()
         return True
 
     def choose(self):
@@ -296,6 +305,8 @@ class ImageSlot(ttk.LabelFrame):
             img = Image.open(path)
             img.load()
             self.set_image(img.convert("RGB"))
+            if self is self.app.slots.get("base"):
+                self.app.update_photo_mode_ui()
         except Exception as e:
             messagebox.showerror("Error", f"No se pudo abrir la imagen:\n{e}")
 
@@ -308,6 +319,8 @@ class ImageSlot(ttk.LabelFrame):
             data = None
         if isinstance(data, Image.Image):
             self.set_image(data.convert("RGB"))
+            if self is self.app.slots.get("base"):
+                self.app.update_photo_mode_ui()
         elif isinstance(data, list) and data:
             self._load_path(data[0])
         else:
@@ -335,6 +348,7 @@ class App(tk.Tk):
         self.result_img = None
         self.active_slot = None
         self.base_is_normal = False
+        self.base_description = ""
 
         style = ttk.Style(self)
         style.configure("Big.TButton", font=("Segoe UI", 11, "bold"), padding=(14, 6))
@@ -393,6 +407,7 @@ class App(tk.Tk):
         body.columnconfigure(1, weight=2)
         body.rowconfigure(0, weight=1)
         left = ttk.Frame(body)
+        self.left_frame = left
         left.grid(row=0, column=0, sticky="nsew", padx=(0, 6))
         left.columnconfigure((0, 1, 2), weight=1, uniform="slots")
         left.rowconfigure((0, 1, 2), weight=1, uniform="slotrows")
@@ -401,32 +416,23 @@ class App(tk.Tk):
             slot = ImageSlot(left, title, self)
             slot.grid(row=i // 3, column=i % 3, padx=4, pady=4, sticky="nsew")
             self.slots[key] = slot
+        self.slot_original_positions = {key: (i // 3, i % 3) for i, (key, _title) in enumerate(SLOTS)}
 
-        # Referencias múltiples específicas: joyería y tatuajes (sin categoría genérica de accesorios).
-        extras = ttk.Frame(left)
+        # Accesorios: seleccionar tipo en cada alta; ubicación para piercing y tatuajes.
+        extras = ttk.LabelFrame(left, text="Accesorios", padding=5)
+        self.accessories_frame = extras
         extras.grid(row=2, column=2, padx=4, pady=4, sticky="nsew")
         extras.columnconfigure(0, weight=1)
         extras.rowconfigure(0, weight=1)
-        jewelry = ttk.LabelFrame(extras, text="Joyería", padding=4)
-        jewelry.grid(row=0, column=0, sticky="nsew", pady=(0, 3))
-        jewelry.columnconfigure(0, weight=1)
-        self.jewelry_list = tk.Listbox(jewelry, height=2, exportselection=False)
-        self.jewelry_list.grid(row=0, column=0, columnspan=2, sticky="nsew")
-        ttk.Button(jewelry, text="Añadir", command=self.add_jewelry).grid(row=1, column=0, sticky="ew", pady=(3, 0))
-        ttk.Button(jewelry, text="Quitar", command=lambda: self.remove_extra("jewelry")).grid(row=1, column=1, sticky="ew", padx=(4, 0), pady=(3, 0))
-        tattoos = ttk.LabelFrame(extras, text="Tatuajes", padding=4)
-        tattoos.grid(row=1, column=0, sticky="nsew", pady=(3, 0))
-        tattoos.columnconfigure(0, weight=1)
-        self.tattoo_list = tk.Listbox(tattoos, height=2, exportselection=False)
-        self.tattoo_list.grid(row=0, column=0, columnspan=2, sticky="nsew")
-        ttk.Button(tattoos, text="Añadir", command=self.add_tattoo).grid(row=1, column=0, sticky="ew", pady=(3, 0))
-        ttk.Button(tattoos, text="Quitar", command=lambda: self.remove_extra("tattoos")).grid(row=1, column=1, sticky="ew", padx=(4, 0), pady=(3, 0))
-        self.jewelry = []
-        self.tattoos = []
-        self.jewelry_list.bind("<Double-Button-1>", lambda _e: self.preview_extra("jewelry"))
-        self.tattoo_list.bind("<Double-Button-1>", lambda _e: self.preview_extra("tattoos"))
+        self.accessory_list = tk.Listbox(extras, height=5, exportselection=False)
+        self.accessory_list.grid(row=0, column=0, columnspan=2, sticky="nsew")
+        ttk.Button(extras, text="Añadir accesorio", command=self.add_accessory).grid(row=1, column=0, sticky="ew", pady=(4, 0))
+        ttk.Button(extras, text="Quitar", command=self.remove_accessory).grid(row=1, column=1, sticky="ew", padx=(4, 0), pady=(4, 0))
+        self.accessories = []
+        self.accessory_list.bind("<Double-Button-1>", lambda _e: self.preview_accessory())
 
         descriptions = ttk.LabelFrame(left, text="Descripciones opcionales (puedes combinarlas con una foto)", padding=6)
+        self.descriptions_frame = descriptions
         descriptions.grid(row=3, column=0, columnspan=3, sticky="ew", padx=4, pady=(2, 4))
         descriptions.columnconfigure(1, weight=1)
         ttk.Label(descriptions, text="Fondo:").grid(row=0, column=0, sticky="w", padx=(0, 6))
@@ -437,6 +443,7 @@ class App(tk.Tk):
         ttk.Entry(descriptions, textvariable=self.pose_text).grid(row=1, column=1, sticky="ew", pady=2)
 
         adj = ttk.LabelFrame(left, text="Ajustes de cuerpo y aspecto (opcional)", padding=6)
+        self.adjustments_frame = adj
         adj.grid(row=4, column=0, columnspan=3, sticky="ew", padx=4, pady=(2, 4))
         saved = self.cfg.get("ajustes", {})
         self.chest_var = tk.StringVar(value=saved.get("pecho", CHEST_OPTIONS[0]))
@@ -469,8 +476,8 @@ class App(tk.Tk):
                 pady=(4, 0) if i < 2 else 0,
             )
 
-        ttk.Label(left, text="Instrucciones extra (opcional):").grid(
-            row=5, column=0, columnspan=3, sticky="w", padx=4)
+        self.extra_label = ttk.Label(left, text="Instrucciones extra (opcional):")
+        self.extra_label.grid(row=5, column=0, columnspan=3, sticky="w", padx=4)
         self.extra = tk.Text(left, height=3, wrap="word")
         self.extra.grid(row=6, column=0, columnspan=3, sticky="ew", padx=4, pady=(0, 4))
 
@@ -497,7 +504,7 @@ class App(tk.Tk):
         sb.grid(row=2, column=0, sticky="ew")
         sb.columnconfigure(0, weight=1)
         self.status = ttk.Label(
-            sb, text="Consejo: pulsa «Ver» o haz clic en una miniatura para ampliarla. Doble clic en una referencia de joyería o tatuaje para verla. Ctrl+V pega una imagen en el hueco activo.",
+            sb, text="Consejo: pulsa «Ver» o haz clic en una miniatura para ampliarla. Doble clic en un accesorio para verlo. Ctrl+V pega una imagen en el hueco activo.",
             padding=(10, 2), anchor="w",
         )
         self.status.grid(row=0, column=0, sticky="ew")
@@ -600,61 +607,91 @@ class App(tk.Tk):
         slot.paste()
         return "break"
 
-    def _add_named_reference(self, kind):
-        if kind == "jewelry":
-            label = simpledialog.askstring("Joyería", "¿Qué pieza muestra la foto? (anillo, pendientes, collar, pulsera...)", parent=self)
-            target, listbox, prefix = self.jewelry, self.jewelry_list, "joyeria"
-            location = ""
-        else:
-            label = simpledialog.askstring("Tatuaje", "Describe brevemente el tatuaje (para identificarlo):", parent=self)
+    def _choose_accessory_type(self):
+        win = tk.Toplevel(self)
+        win.title("Añadir accesorio")
+        win.transient(self)
+        win.resizable(False, False)
+        win.grab_set()
+        ttk.Label(win, text="¿Qué vas a subir?").grid(row=0, column=0, padx=12, pady=(12, 4), sticky="w")
+        value = tk.StringVar(value="Pendientes")
+        choices = ["Pendientes", "Collares", "Gargantillas", "Pulseras", "Anillos", "Tobilleras", "Piercing", "Tatuaje"]
+        combo = ttk.Combobox(win, textvariable=value, values=choices, state="readonly", width=24)
+        combo.grid(row=1, column=0, padx=12, pady=4, sticky="ew")
+        result = {"value": None}
+        def accept():
+            result["value"] = value.get()
+            win.destroy()
+        def cancel():
+            win.destroy()
+        buttons = ttk.Frame(win)
+        buttons.grid(row=2, column=0, padx=12, pady=(4, 12), sticky="e")
+        ttk.Button(buttons, text="Cancelar", command=cancel).pack(side="right", padx=(6, 0))
+        ttk.Button(buttons, text="Continuar", command=accept).pack(side="right")
+        win.bind("<Return>", lambda _e: accept())
+        win.bind("<Escape>", lambda _e: cancel())
+        self.wait_window(win)
+        return result["value"]
+
+    def add_accessory(self):
+        kind = self._choose_accessory_type()
+        if not kind:
+            return
+        label = kind
+        location = ""
+        if kind == "Tatuaje":
+            label = simpledialog.askstring("Tatuaje", "¿Qué diseño muestra la referencia? (breve descripción)", parent=self)
             if not label or not label.strip():
                 return
-            location = simpledialog.askstring("Ubicación del tatuaje", "¿En qué parte del cuerpo quieres colocarlo? (por ejemplo, antebrazo izquierdo)", parent=self)
+            location = simpledialog.askstring("Ubicación del tatuaje", "¿En qué parte del cuerpo quieres colocarlo?", parent=self)
             if not location or not location.strip():
                 return
-            target, listbox, prefix = self.tattoos, self.tattoo_list, "tatuaje"
-        if not label or not label.strip():
-            return
-        label = label.strip()
-        path = filedialog.askopenfilename(title=f"Elegir referencia: {label}", filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")])
+        elif kind == "Piercing":
+            location = simpledialog.askstring("Ubicación del piercing", "¿Dónde quieres colocarlo? (por ejemplo, nariz, ceja, ombligo u oreja)", parent=self)
+            if not location or not location.strip():
+                return
+        path = filedialog.askopenfilename(
+            title=f"Elegir referencia: {kind}",
+            filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
+        )
         if not path:
             return
         try:
-            img = Image.open(path); img.load(); img = img.convert("RGB")
+            img = Image.open(path)
+            img.load()
+            img = img.convert("RGB")
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo abrir la imagen:\n{e}"); return
+            messagebox.showerror("Error", f"No se pudo abrir la imagen:\n{e}")
+            return
         import re, unicodedata
         stem = unicodedata.normalize("NFKD", label).encode("ascii", "ignore").decode("ascii").lower()
-        stem = re.sub(r"[^a-z0-9]+", "_", stem).strip("_") or prefix
-        filename = f"{prefix}_{len(target)+1:02d}_{stem}.jpg"
-        target.append({"label": label, "location": location, "filename": filename, "image": img})
-        listbox.insert("end", f"{filename} — {label}" + (f" · {location}" if location else ""))
+        stem = re.sub(r"[^a-z0-9]+", "_", stem).strip("_") or "accesorio"
+        filename = f"accesorio_{len(self.accessories)+1:02d}_{stem}.jpg"
+        item = {"kind": kind, "label": label.strip(), "location": location.strip(), "filename": filename, "image": img}
+        self.accessories.append(item)
+        suffix = f" · {location.strip()}" if location else ""
+        self.accessory_list.insert("end", f"{kind}: {label.strip()}{suffix}")
 
-    def add_jewelry(self):
-        self._add_named_reference("jewelry")
-
-    def add_tattoo(self):
-        self._add_named_reference("tattoos")
-
-    def remove_extra(self, kind):
-        target = self.jewelry if kind == "jewelry" else self.tattoos
-        listbox = self.jewelry_list if kind == "jewelry" else self.tattoo_list
-        selection = listbox.curselection()
+    def remove_accessory(self):
+        selection = self.accessory_list.curselection()
         if selection:
-            del target[selection[0]]
-            listbox.delete(selection[0])
+            del self.accessories[selection[0]]
+            self.accessory_list.delete(selection[0])
 
-    def preview_extra(self, kind):
-        target = self.jewelry if kind == "jewelry" else self.tattoos
-        listbox = self.jewelry_list if kind == "jewelry" else self.tattoo_list
-        selection = listbox.curselection()
+    def preview_accessory(self):
+        selection = self.accessory_list.curselection()
         if not selection:
             return
-        item = target[selection[0]]
-        win = tk.Toplevel(self); win.title(f"Vista ampliada — {item['label']}")
-        win.geometry("1050x820"); win.minsize(520, 420); win.transient(self)
-        win.columnconfigure(0, weight=1); win.rowconfigure(0, weight=1)
-        viewer = ImageView(win, placeholder="", upscale=True); viewer.grid(row=0, column=0, sticky="nsew", padx=10, pady=10)
+        item = self.accessories[selection[0]]
+        win = tk.Toplevel(self)
+        win.title(f"Vista ampliada — {item['label']}")
+        win.geometry("1050x820")
+        win.minsize(520, 420)
+        win.transient(self)
+        win.columnconfigure(0, weight=1)
+        win.rowconfigure(0, weight=1)
+        viewer = ImageView(win, placeholder="", upscale=True)
+        viewer.grid(row=0, column=0, sticky="nsew", padx=10, pady=10)
         viewer.set_image(item["image"])
         ttk.Label(win, text=f"{item['filename']} · {item['image'].width} × {item['image'].height} píxeles", anchor="center").grid(row=1, column=0, sticky="ew", padx=10, pady=(0, 6))
         ttk.Button(win, text="Cerrar", command=win.destroy).grid(row=2, column=0, pady=(0, 10))
@@ -663,15 +700,45 @@ class App(tk.Tk):
     def clear_all(self):
         for slot in self.slots.values():
             slot.clear()
-        self.jewelry.clear(); self.tattoos.clear()
-        self.jewelry_list.delete(0, "end"); self.tattoo_list.delete(0, "end")
+        self.accessories.clear()
+        self.accessory_list.delete(0, "end")
         self.background_text.set("")
         self.pose_text.set("")
         self.extra.delete("1.0", "end")
         self.base_is_normal = False
+        self.base_description = ""
+        self.update_photo_mode_ui()
         self.result_img = None
         self.result_view.set_image(None)
         self.status.configure(text="Todo limpio.")
+
+    def update_photo_mode_ui(self):
+        """When the base is a hand photo, show only the base and nails upload slots."""
+        hand_mode = self.base_is_normal and any(
+            word in self.base_description.lower() for word in ("mano", "uñas", "unas")
+        )
+        if hand_mode:
+            for key, slot in self.slots.items():
+                if key not in ("base", "unas"):
+                    slot.grid_remove()
+            self.slots["unas"].grid(row=0, column=1, padx=4, pady=4, sticky="nsew")
+            self.accessories_frame.grid_remove()
+            self.descriptions_frame.grid_remove()
+            self.adjustments_frame.grid_remove()
+            self.extra_label.grid_remove()
+            self.extra.grid_remove()
+            self.left_frame.rowconfigure(0, weight=1)
+            self.left_frame.rowconfigure((1, 2, 3, 4, 5, 6), weight=0)
+        else:
+            for key, slot in self.slots.items():
+                row, col = self.slot_original_positions[key]
+                slot.grid(row=row, column=col, padx=4, pady=4, sticky="nsew")
+            self.accessories_frame.grid()
+            self.descriptions_frame.grid()
+            self.adjustments_frame.grid()
+            self.extra_label.grid()
+            self.extra.grid()
+            self.left_frame.rowconfigure((0, 1, 2), weight=1, uniform="slotrows")
 
     def _busy(self, on):
         if on:
@@ -714,8 +781,6 @@ class App(tk.Tk):
             out.append("- MAQUILLAJE: añadir un maquillaje natural y discreto.")
         if v["hombros"].get():
             out.append("- HOMBROS: hacer los hombros ligeramente más estrechos y suaves, manteniendo la anatomía natural.")
-        if v["embellecer"].get():
-            out.append("- MEJORA ESTÉTICA ACTIVADA: permite un retoque estético moderado y favorecedor de la piel, iluminación y acabado general, sin cambiar la identidad, los rasgos faciales ni inventar proporciones corporales. Respeta todos los ajustes corporales seleccionados por separado.")
         return out
 
     def build_prompt(self):
@@ -723,8 +788,20 @@ class App(tk.Tk):
         adj = self.adjustment_lines()
         base = self.slots["base"].image
         base_width, base_height = base.size
-        base_filename = "original.jpg" if self.base_is_normal else "mono.jpg"
+        base_filename = "mano.jpg" if self.base_is_normal and any(w in self.base_description.lower() for w in ("mano", "uñas", "unas")) else ("original.jpg" if self.base_is_normal else "mono.jpg")
         order = []
+        if self.base_is_normal and any(word in self.base_description.lower() for word in ("mano", "uñas", "unas")):
+            lines = [
+                "EDICIÓN DE UÑAS SOBRE LA MANO DE LA FOTO BASE. No generes una persona nueva ni una mano distinta.",
+                "Conserva exactamente la mano original, sus dedos, articulaciones, tono y textura de piel, anatomía, pose, perspectiva, iluminación y encuadre.",
+                "Modifica únicamente las uñas. No cambies la forma ni el tamaño de los dedos, no añadas ni elimines dedos y no alteres el resto de la fotografía.",
+            ]
+            if self.slots["unas"].image is not None:
+                order.append({"filename": FILE_NAMES["unas"], "label": NAMES["unas"], "image": self.slots["unas"].image})
+                lines.append("Usa la referencia específica de uñas como prioridad absoluta para reproducir colores, tonos, diseño, acabado y decoración. No copies la mano de la referencia, solo el estilo de las uñas.")
+            else:
+                lines.append("No hay una foto de referencia de uñas: crea un diseño armonioso y realista, sin modificar nada más.")
+            return "\n".join(lines), order
         lines = [
             "TAREA DE EDICIÓN FOTOGRÁFICA. Sigue cuidadosamente estas instrucciones y el listado de referencias. Usa los nombres exactos de los archivos para identificar cada imagen.",
             f"IMAGEN BASE: {base_filename} es la única fotografía original que debes editar. Es la fuente de identidad, rostro, tono de piel, anatomía, proporciones corporales (salvo los ajustes expresamente seleccionados) y detalle fotográfico. Edita directamente esta fotografía; no recrees a la persona desde cero.",
@@ -733,12 +810,12 @@ class App(tk.Tk):
             "Si una categoría no tiene foto específica, busca primero detalles útiles en la foto BASE SOLO si se indicó que la persona lleva ropa normal; después examina las demás referencias no base. Si la BASE lleva mono chroma, no la uses como inspiración de estilo. Si no hay ejemplos útiles, crea una solución coherente con las elecciones de la aplicación, sin añadir elementos inesperados.",
         ]
         if self.base_is_normal:
-            lines.append(
-                "PASO PREVIO OBLIGATORIO — CONVERTIR LA ROPA EN MONO CHROMA: la fotografía original muestra a la persona con ropa normal, no con un mono chroma. Antes de aplicar el estilismo solicitado, sustituye visualmente TODAS las prendas que lleva por un mono enterizo ajustado de color VERDE CHROMA intenso, uniforme y mate, que cubra el torso, brazos y piernas hasta los tobillos. Elimina por completo la ropa original visible y no dejes cuellos, mangas, pantalones, estampados ni fragmentos de las prendas anteriores. Conserva exactamente la identidad, rostro, cabello, piel visible, anatomía, proporciones, postura, manos, pies, iluminación, encuadre y fondo de la fotografía. No conviertas la piel en verde ni cambies las partes del cuerpo que ya están descubiertas. Este mono verde es únicamente una base técnica temporal para realizar el siguiente paso, no el vestuario final."
-            )
-            lines.append(
-                "PASO SIGUIENTE — APLICAR EL ESTILISMO: una vez establecida esa base neutral con el mono chroma, realiza sobre la misma persona y fotografía todos los cambios de ropa, peinado, uñas, maquillaje, calzado, joyería, tatuajes, fondo y pose indicados en las instrucciones y referencias siguientes. El resultado final NO debe mostrar el mono chroma, salvo que se haya pedido expresamente."
-            )
+            lines.append(f"TIPO DE FOTO SIN CHROMA INDICADO POR EL USUARIO: {self.base_description or 'persona con ropa normal'}.")
+            if any(word in self.base_description.lower() for word in ("mano", "uñas", "unas")):
+                lines.append("MODO MANO / UÑAS: la fotografía base muestra una mano. No conviertas la mano en mono chroma ni generes una persona de cuerpo entero. Conserva mano, dedos, anatomía, tono de piel, encuadre y pose originales. Edita únicamente las uñas siguiendo la referencia específica y las instrucciones de uñas; no cambies nada más de la imagen.")
+            else:
+                lines.append("PASO PREVIO OBLIGATORIO — CONVERTIR LA ROPA EN MONO CHROMA: sustituye las prendas de la persona por un mono enterizo verde chroma uniforme y mate. Conserva identidad, rostro, cabello, piel visible, anatomía, proporciones, postura, manos, pies, iluminación, encuadre y fondo. No conviertas la piel en verde. El mono es una base técnica temporal, no el vestuario final.")
+                lines.append("PASO SIGUIENTE — APLICAR EL ESTILISMO: después de establecer la base chroma, aplica todos los cambios solicitados. El resultado final no debe mostrar el mono chroma, salvo que se haya pedido expresamente.")
 
         def add_ref(filename, label, image):
             number = len(order) + 2
@@ -752,13 +829,13 @@ class App(tk.Tk):
             if img is not None:
                 slot_ref[key] = add_ref(FILE_NAMES[key], NAMES[key], img)
 
-        jewelry_refs, tattoo_refs = [], []
-        for item in self.jewelry:
-            n = add_ref(item["filename"], f'joyería: {item["label"]}', item["image"])
-            jewelry_refs.append((item, n))
-        for item in self.tattoos:
-            n = add_ref(item["filename"], f'tatuaje: {item["label"]} · ubicación: {item["location"]}', item["image"])
-            tattoo_refs.append((item, n))
+        accessory_refs = []
+        for item in self.accessories:
+            description = f'{item["kind"]}: {item["label"]}'
+            if item["location"]:
+                description += f' · ubicación: {item["location"]}'
+            n = add_ref(item["filename"], description, item["image"])
+            accessory_refs.append((item, n))
 
         def category_rule(title, key, description="", detail=""):
             filename = FILE_NAMES.get(key)
@@ -792,13 +869,16 @@ class App(tk.Tk):
         category_rule("UÑAS", "unas", detail="Reproduce la forma, longitud, color y decoración de las uñas cuando sean visibles.")
         category_rule("MAQUILLAJE", "maquillaje", detail="Aplica el maquillaje de forma natural y realista, coordinándolo con el estilismo general.")
         category_rule("CALZADO", "calzado", detail="Utiliza un calzado adecuado y conserva los detalles visibles de su diseño. Colócalo correctamente en los pies.")
-        if jewelry_refs:
-            for item, n in jewelry_refs:
-                lines.append(f'JOYERÍA ESPECÍFICA: {item["filename"]} (imagen {n}) muestra {item["label"]}. Reproduce este diseño como referencia prioritaria y colócalo correctamente; no lo sustituyas por otra pieza.')
+        if accessory_refs:
+            for item, n in accessory_refs:
+                if item["kind"] == "Tatuaje":
+                    lines.append(f'TATUAJE: {item["filename"]} (imagen {n}) contiene el diseño «{item["label"]}». Colócalo exclusivamente en {item["location"]}. Conserva fielmente diseño, tamaño relativo y orientación; no inventes tatuajes adicionales ni cambies su ubicación.')
+                elif item["kind"] == "Piercing":
+                    lines.append(f'PIERCING: {item["filename"]} (imagen {n}) es la referencia del piercing. Colócalo exclusivamente en {item["location"]}, respetando anatomía y escala. No añadas piercings adicionales ni cambies su ubicación.')
+                else:
+                    lines.append(f'ACCESORIO / JOYERÍA: {item["filename"]} (imagen {n}) es una referencia de {item["kind"].lower()}. Reproduce esa pieza con fidelidad y colócala correctamente. No la sustituyas ni añadas piezas no solicitadas.')
         else:
-            lines.append("JOYERÍA: si aparece algún ejemplo claro en las demás referencias, úsalo como inspiración; no añadas piezas innecesarias.")
-        for item, n in tattoo_refs:
-            lines.append(f'TATUAJE: {item["filename"]} (imagen {n}) contiene el diseño «{item["label"]}». Colócalo exclusivamente en {item["location"]}. Conserva fielmente el diseño, tamaño relativo y orientación; no inventes tatuajes adicionales ni cambies su ubicación.')
+            lines.append("ACCESORIOS Y JOYERÍA: no añadas piezas innecesarias ni inventes piercings o tatuajes.")
 
         category_rule(
             "FONDO", "fondo", self.background_text.get(),
@@ -834,7 +914,7 @@ class App(tk.Tk):
             return
 
         prompt, order = self.build_prompt()
-        base_filename = "original.jpg" if self.base_is_normal else "mono.jpg"
+        base_filename = "mano.jpg" if self.base_is_normal and any(w in self.base_description.lower() for w in ("mano", "uñas", "unas")) else ("original.jpg" if self.base_is_normal else "mono.jpg")
         listing = "\n".join([f"  1. {base_filename} — foto BASE original"] + [
             f'  {i}. {item["filename"]} — {item["label"]}' for i, item in enumerate(order, 2)
         ])
@@ -954,7 +1034,7 @@ class App(tk.Tk):
         ]
         try:
             package_dir = create_model_package()
-            base_filename = "original.jpg" if self.base_is_normal else "mono.jpg"
+            base_filename = "mano.jpg" if self.base_is_normal and any(w in self.base_description.lower() for w in ("mano", "uñas", "unas")) else ("original.jpg" if self.base_is_normal else "mono.jpg")
             self.slots["base"].image.convert("RGB").save(package_dir / base_filename, "JPEG", quality=100, subsampling=0)
             for item in order:
                 item["image"].convert("RGB").save(package_dir / item["filename"], "JPEG", quality=100, subsampling=0)
