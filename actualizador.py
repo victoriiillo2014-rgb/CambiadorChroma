@@ -7,7 +7,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 MANIFEST_URL = "https://raw.githubusercontent.com/victoriiillo2014-rgb/CambiadorChroma/actualizador-modular/manifest.json"
-UPDATER_VERSION = "0.1.10"
+UPDATER_VERSION = "0.1.11"
 MODULE_PREFIX = "cambiador/"
 APP_EXE: Path | None = None
 MODULE_DIR: Path | None = None
@@ -72,9 +72,11 @@ def version_tuple(value: str):
 
 
 def maybe_update_updater(report=None) -> bool:
+    """Actualiza el paquete portable completo, incluyendo las DLL de Python."""
     if not getattr(sys, "frozen", False):
         return False
     current_exe = Path(sys.executable).resolve()
+    current_dir = current_exe.parent
     work = Path(tempfile.mkdtemp(prefix="cambiador-updater-self-"))
     try:
         manifest_path = work / "manifest.json"
@@ -88,28 +90,57 @@ def maybe_update_updater(report=None) -> bool:
         if not isinstance(url, str) or not url.lower().startswith("https://"):
             raise ValueError("El manifiesto no contiene una descarga HTTPS válida del actualizador.")
         if not isinstance(expected_hash, str) or len(expected_hash) != 64 or any(c not in "0123456789abcdefABCDEF" for c in expected_hash):
-            raise ValueError("El manifiesto no contiene un SHA-256 válido del actualizador.")
+            raise ValueError("El manifiesto no contiene un SHA-256 válido del paquete del actualizador.")
         if report:
-            report(f"Descargando el nuevo Actualizador v{new_version}…")
-        new_exe = current_exe.with_name(current_exe.stem + ".new" + current_exe.suffix)
-        download(url, new_exe)
-        if sha256_file(new_exe).lower() != expected_hash.lower():
-            new_exe.unlink(missing_ok=True)
-            raise ValueError("El hash del nuevo actualizador no coincide. No se ha reemplazado nada.")
+            report(f"Descargando el paquete portable del Actualizador v{new_version}…")
+        archive = work / "Actualizador-portable.zip"
+        download(url, archive)
+        if sha256_file(archive).lower() != expected_hash.lower():
+            archive.unlink(missing_ok=True)
+            raise ValueError("El SHA-256 del paquete del actualizador no coincide. No se ha reemplazado nada.")
+        extracted = work / "extraido"
+        extracted.mkdir()
+        with zipfile.ZipFile(archive) as zf:
+            for info in zf.infolist():
+                name = PurePosixPath(info.filename)
+                if name.is_absolute() or ".." in name.parts or not name.parts or name.parts[0] != "Actualizador":
+                    raise ValueError("El ZIP del actualizador contiene una ruta no permitida.")
+                if ((info.external_attr >> 16) & 0o170000) == 0o120000:
+                    raise ValueError("El ZIP del actualizador contiene un enlace no permitido.")
+            zf.extractall(extracted)
+        source_dir = extracted / "Actualizador"
+        if not (source_dir / "Actualizador.exe").is_file() or not (source_dir / "_internal").is_dir():
+            raise ValueError("El paquete portable no contiene Actualizador.exe y sus DLL.")
+        new_dir = current_dir.with_name(current_dir.name + ".new")
+        shutil.rmtree(new_dir, ignore_errors=True)
+        shutil.copytree(source_dir, new_dir)
         import base64
-        exe_b64 = base64.b64encode(str(current_exe).encode("utf-8")).decode("ascii")
-        new_b64 = base64.b64encode(str(new_exe).encode("utf-8")).decode("ascii")
+        current_dir_b64 = base64.b64encode(str(current_dir).encode("utf-8")).decode("ascii")
+        new_dir_b64 = base64.b64encode(str(new_dir).encode("utf-8")).decode("ascii")
+        exe_b64 = base64.b64encode(str(current_dir / "Actualizador.exe").encode("utf-8")).decode("ascii")
         ps = r"""
 $ErrorActionPreference = 'Stop'
 $pidToWait = [int]$args[0]
+$currentDir = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('CURRENT_B64'))
+$newDir = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('NEW_B64'))
 $exe = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('EXE_B64'))
-$newExe = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('NEW_B64'))
+$backup = $currentDir + '.old'
 while (Get-Process -Id $pidToWait -ErrorAction SilentlyContinue) { Start-Sleep -Milliseconds 400 }
-Move-Item -LiteralPath $newExe -Destination $exe -Force
-Start-Process -FilePath $exe
+try {
+    if (Test-Path -LiteralPath $backup) { Remove-Item -LiteralPath $backup -Recurse -Force }
+    Move-Item -LiteralPath $currentDir -Destination $backup
+    Move-Item -LiteralPath $newDir -Destination $currentDir
+    Start-Process -FilePath $exe
+    Start-Sleep -Seconds 2
+    Remove-Item -LiteralPath $backup -Recurse -Force
+} catch {
+    if (Test-Path -LiteralPath $currentDir) { Remove-Item -LiteralPath $currentDir -Recurse -Force }
+    if (Test-Path -LiteralPath $backup) { Move-Item -LiteralPath $backup -Destination $currentDir }
+    throw
+}
 Remove-Item -LiteralPath $PSCommandPath -Force
-""".replace("EXE_B64", exe_b64).replace("NEW_B64", new_b64)
-        helper = current_exe.with_name("reemplazar_actualizador.ps1")
+""".replace("CURRENT_B64", current_dir_b64).replace("NEW_B64", new_dir_b64).replace("EXE_B64", exe_b64)
+        helper = current_dir.parent / "reemplazar_actualizador.ps1"
         helper.write_text(ps, encoding="utf-8")
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
         subprocess.Popen(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", str(helper), str(os.getpid())], creationflags=flags, close_fds=True)
