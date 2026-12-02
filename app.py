@@ -221,6 +221,51 @@ class ImageView(tk.Canvas):
         self.create_image(w / 2, h / 2, image=self._tk)
 
 
+class ZoomImageView(tk.Canvas):
+    """Visor ampliable: rueda para zoom y arrastre para desplazarse."""
+    def __init__(self, master, image):
+        super().__init__(master, background="#202020", highlightthickness=0)
+        self.original = image.copy()
+        self.scale = 1.0
+        self.photo = None
+        self.item = self.create_image(0, 0, anchor="nw")
+        self.bind("<Configure>", self._fit_once)
+        self.bind("<MouseWheel>", self._zoom)
+        self.bind("<ButtonPress-1>", self._pan_start)
+        self.bind("<B1-Motion>", self._pan_move)
+        self._fitted = False
+        self._draw()
+
+    def _fit_once(self, _event=None):
+        if self._fitted or self.winfo_width() < 20 or self.winfo_height() < 20:
+            return
+        self._fitted = True
+        self.scale = min(self.winfo_width() / self.original.width,
+                         self.winfo_height() / self.original.height, 1.0)
+        self._draw()
+
+    def _draw(self):
+        w = max(1, int(self.original.width * self.scale))
+        h = max(1, int(self.original.height * self.scale))
+        resized = self.original.resize((w, h), Image.LANCZOS)
+        self.photo = ImageTk.PhotoImage(resized)
+        self.item = self.create_image(0, 0, anchor="nw", image=self.photo)
+        self.configure(scrollregion=(0, 0, w, h))
+
+    def _zoom(self, event):
+        factor = 1.15 if event.delta > 0 else 1 / 1.15
+        new_scale = max(0.1, min(6.0, self.scale * factor))
+        if new_scale != self.scale:
+            self.scale = new_scale
+            self._draw()
+
+    def _pan_start(self, event):
+        self.scan_mark(event.x, event.y)
+
+    def _pan_move(self, event):
+        self.scan_dragto(event.x, event.y, gain=1)
+
+
 class ImageSlot(ttk.LabelFrame):
     def __init__(self, master, title, app):
         super().__init__(master, text=title, padding=6)
@@ -243,7 +288,7 @@ class ImageSlot(ttk.LabelFrame):
         ]
         for col, button in enumerate(self.buttons):
             button.grid(row=1, column=col, pady=(5, 0), sticky="ew")
-        self.rowconfigure(0, weight=1, minsize=92)
+        self.rowconfigure(0, weight=1, minsize=125)
         self.columnconfigure((0, 1, 2, 3), weight=1, uniform="slotbuttons")
         for widget in (self, self.view):
             widget.bind("<Enter>", lambda _e: setattr(self.app, "active_slot", self))
@@ -294,9 +339,14 @@ class ImageSlot(ttk.LabelFrame):
         win.transient(self.winfo_toplevel())
         win.columnconfigure(0, weight=1)
         win.rowconfigure(0, weight=1)
-        viewer = ImageView(win, placeholder="", upscale=True)
+        viewer = ZoomImageView(win, self.image)
         viewer.grid(row=0, column=0, sticky="nsew", padx=10, pady=10)
-        viewer.set_image(self.image)
+        viewer.configure(xscrollcommand=lambda *args: xbar.set(*args), yscrollcommand=lambda *args: ybar.set(*args))
+        xbar = ttk.Scrollbar(win, orient="horizontal", command=viewer.xview)
+        ybar = ttk.Scrollbar(win, orient="vertical", command=viewer.yview)
+        xbar.grid(row=1, column=0, sticky="ew", padx=10)
+        ybar.grid(row=0, column=1, sticky="ns", pady=10)
+        viewer.configure(xscrollcommand=xbar.set, yscrollcommand=ybar.set)
         ttk.Label(win, text=f"{self.image.width} × {self.image.height} píxeles",
                   anchor="center").grid(row=1, column=0, sticky="ew", padx=10, pady=(0, 6))
         ttk.Button(win, text="Cerrar", command=win.destroy).grid(row=2, column=0, pady=(0, 10))
@@ -482,7 +532,7 @@ class App(tk.Tk):
         self.bind_all("<MouseWheel>", self._on_mousewheel)
 
         left.columnconfigure((0, 1, 2, 3), weight=1, uniform="cols")
-        left.rowconfigure((0, 1), weight=1, uniform="slotrows", minsize=150)
+        left.rowconfigure((0, 1), weight=1, uniform="slotrows", minsize=190)
         self.slots = {}
         for i, (key, slot_title) in enumerate(SLOTS):
             slot = ImageSlot(left, slot_title, self)
@@ -836,9 +886,13 @@ class App(tk.Tk):
         win.transient(self)
         win.columnconfigure(0, weight=1)
         win.rowconfigure(0, weight=1)
-        viewer = ImageView(win, placeholder="", upscale=True)
+        viewer = ZoomImageView(win, item["image"])
         viewer.grid(row=0, column=0, sticky="nsew", padx=10, pady=10)
-        viewer.set_image(item["image"])
+        xbar = ttk.Scrollbar(win, orient="horizontal", command=viewer.xview)
+        ybar = ttk.Scrollbar(win, orient="vertical", command=viewer.yview)
+        xbar.grid(row=1, column=0, sticky="ew", padx=10)
+        ybar.grid(row=0, column=1, sticky="ns", pady=10)
+        viewer.configure(xscrollcommand=xbar.set, yscrollcommand=ybar.set)
         ttk.Label(win, text=f"{item['filename']} · {item['image'].width} × {item['image'].height} píxeles", anchor="center").grid(row=1, column=0, sticky="ew", padx=10, pady=(0, 6))
         ttk.Button(win, text="Cerrar", command=win.destroy).grid(row=2, column=0, pady=(0, 10))
         win.bind("<Escape>", lambda _e: win.destroy())
