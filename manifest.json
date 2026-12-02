@@ -1,10 +1,10 @@
 {
-  "version": "0.1.7-prueba",
-  "package_url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/actualizador-prueba-v0.1.7/modulos.zip",
-  "package_sha256": "f6e5f296fd1641cfbde50b5206bdc0b26002484cb837eedb21cdcf1b9cd8dbc7",
-  "updater_version": "0.1.7",
-  "updater_url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/actualizador-prueba-v0.1.7/Actualizador.exe",
-  "updater_sha256": "1b97fcd45ddc2c82c269d3f961526a1af685904f0c2086a5b99a34e34df6ab30",
+  "version": "0.1.8-prueba",
+  "package_url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/actualizador-prueba-v0.1.8/modulos.zip",
+  "package_sha256": "f7c7ff010899045ca019c4b75b1095b6c59e87eeff0146dada65ffa4c651264b",
+  "updater_version": "0.1.8",
+  "updater_url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/actualizador-prueba-v0.1.8/Actualizador.exe",
+  "updater_sha256": "54cef42e298a707f0425ac90438c48af7557019aa3580fc9e44ccd82027d6038",
   "files": {
     "cambiador/__init__.py": "9d3c1ed3c1fdba56f0e7ed4ec0a1f3cbe812bbb20ddf64aa2f7b574479e5ca2c",
     "cambiador/configuracion.py": "a8f5f2fb60111212fe7f72a27b1532fe99f0e28200cc0e93fb7338aa239e8af0",
