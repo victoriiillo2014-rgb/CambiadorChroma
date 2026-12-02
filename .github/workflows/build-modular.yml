@@ -2,7 +2,14 @@ name: Crear ZIP modular de Cambiador
 
 on:
   push:
-    branches: [modularizacion-segura]
+    branches: [modularizacion-segura, actualizador-modular]
+    paths:
+      - "app.py"
+      - "cambiador/**"
+      - "requirements.txt"
+      - "generar_icono.py"
+      - "version_info.txt"
+      - ".github/workflows/build-modular.yml"
   workflow_dispatch:
 
 permissions:
