@@ -287,7 +287,7 @@ class ZoomImageView(tk.Canvas):
 
 class HairCropDialog:
     """Permite seleccionar y ampliar la zona de cabello antes de usar la referencia."""
-    def __init__(self, parent, image):
+    def __init__(self, parent, image, slot_label="referencia"):
         self.image = image.copy()
         self.result = None
         self.scale = min(850 / image.width, 570 / image.height, 1.0)
