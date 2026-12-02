@@ -44,13 +44,13 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path paquete/cambiador | Out-Null
           Copy-Item cambiador/*.py paquete/cambiador/
-          Copy-Item cambiador/*.txt paquete/cambiador/
-          Compress-Archive -Path paquete/cambiador -DestinationPath modulos.zip -Force
+          Copy-Item cambiador/actualziacon exitosa.txt paquete/
+          Compress-Archive -Path paquete/* -DestinationPath modulos.zip -Force
           @'
           import hashlib, json, pathlib
           root = pathlib.Path("paquete")
           files = []
-          for path in sorted(p for p in (root / "cambiador").rglob("*") if p.is_file()):
+          for path in sorted(p for p in root.rglob("*") if p.is_file()):
               rel = path.relative_to(root).as_posix()
               files.append({"path": rel, "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "size": path.stat().st_size})
           package = pathlib.Path("modulos.zip")
@@ -58,14 +58,14 @@ jobs:
           manifest = {
               "repository": "victoriiillo2014-rgb/CambiadorChroma",
               "commit": "${{ github.sha }}",
-              "version": "0.1.16-prueba",
+              "version": "0.1.17-prueba",
               "package": {
                   "url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/latest/modulos.zip",
                   "sha256": hashlib.sha256(package.read_bytes()).hexdigest(),
                   "size": package.stat().st_size
               },
               "updater": {
-                  "version": "0.1.16",
+                  "version": "0.1.17",
                   "url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/latest/Actualizador-portable.zip",
                   "sha256": hashlib.sha256(updater.read_bytes()).hexdigest(),
                   "size": updater.stat().st_size
@@ -100,7 +100,7 @@ jobs:
                   digest = hashlib.sha256(zf.read(info)).hexdigest()
                   if digest != item["sha256"]:
                       raise SystemExit(f"SHA-256 incorrecto: {name}")
-          test = "cambiador/actualziacon exitosa.txt"
+          test = "actualziacon exitosa.txt"
           if test not in expected:
               raise SystemExit("Falta el archivo de prueba en el manifiesto.")
           print(f"ZIP verificado: {len(expected)} archivos. Archivo de prueba incluido.")
