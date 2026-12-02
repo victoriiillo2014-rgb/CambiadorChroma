@@ -1,3 +1,5 @@
+from pathlib import Path
+
 CONFIG_FILE = Path.home() / ".transformador_chroma.json"
 
 SLOTS = [
