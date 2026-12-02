@@ -62,6 +62,7 @@ CHECK_OPTIONS = [
     ("sin_vello", "Sin vello en brazos y piernas"),
     ("sin_vello_facial", "Sin barba (afeitado)"),
     ("piel_suave", "Piel suave y uniforme"),
+    ("maquillaje_natural", "Maquillaje natural femenino"),
     ("hombros", "Hombros más estrechos"),
 ]
 
@@ -583,7 +584,7 @@ class App(tk.Tk):
         details.columnconfigure((0, 1, 2, 3), weight=1, uniform="checks")
         self.check_vars = {}
         for i, (key, label_text) in enumerate(CHECK_OPTIONS):
-            var = tk.BooleanVar(value=bool(saved.get(key, False)))
+            var = tk.BooleanVar(value=(key != "hombros"))
             self.check_vars[key] = var
             ttk.Checkbutton(details, text=label_text, variable=var).grid(
                 row=i // 4, column=i % 4, sticky="w", pady=2)
@@ -844,8 +845,8 @@ class App(tk.Tk):
         self.height_var.set(HEIGHT_OPTIONS[0])
         self.build_var.set(BUILD_OPTIONS[0])
         self.intensity_var.set(INTENSITY_OPTIONS[1])
-        for var in self.check_vars.values():
-            var.set(False)
+        for key, var in self.check_vars.items():
+            var.set(key != "hombros")
 
         # Pelo.
         self.hair_color_var.set(AUTO)
@@ -1079,6 +1080,8 @@ class App(tk.Tk):
         out.append("- VELLO FACIAL (OBLIGATORIO EN TODAS LAS IMÁGENES): rostro completamente afeitado, sin barba, bigote, perilla ni sombra de barba. Mantén una textura de piel realista; no suavices el rostro en exceso.")
         if v["piel_suave"].get():
             out.append("- PIEL: conseguir una piel suave y uniforme, pero realista y con textura natural.")
+        if v["maquillaje_natural"].get():
+            out.append("- MAQUILLAJE NATURAL FEMENINO: aplicar maquillaje femenino suave de diario, con acabado ligero y realista, un toque discreto de colorete, ojos y cejas suavemente definidos y labios con un tono natural. Debe aportar una apariencia femenina sin resultar recargado ni ocultar la textura real de la piel.")
         if v["hombros"].get():
             out.append("- HOMBROS: hacer los hombros ligeramente más estrechos y suaves, manteniendo la anatomía natural.")
         return out
@@ -1140,6 +1143,8 @@ class App(tk.Tk):
         out.append("- FACIAL HAIR (MANDATORY IN EVERY RESULT): make the person completely clean-shaven, with no beard, moustache, goatee or stubble. Keep realistic facial skin texture; do not over-smooth the face.")
         if v["piel_suave"].get():
             out.append("- SKIN: make the skin look soft, smooth and even, while keeping it realistic.")
+        if v["maquillaje_natural"].get():
+            out.append("- NATURAL FEMININE MAKEUP: apply subtle everyday feminine makeup with a light realistic complexion, a touch of soft blush, gently defined eyes and brows, and a natural lip tint. Keep it understated and preserve realistic skin texture.")
         if v["hombros"].get():
             out.append("- SHOULDERS: make the shoulders slightly narrower and softer, keeping the anatomy natural.")
         if out and self.intensity_var.get() in ("Sutil", "Marcada"):
