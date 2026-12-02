@@ -7,7 +7,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 MANIFEST_URL = "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/latest/manifest.json"
-UPDATER_VERSION = "0.1.17"
+UPDATER_VERSION = "0.1.18"
 MODULE_PREFIX = "cambiador/"
 def fresh_manifest_url() -> str:
     # Igual que MotorLocal: manifiesto desde la Release latest, con cabeceras no-cache.
@@ -106,6 +106,34 @@ def download_verified(url: str, destination: Path, expected_sha: str, expected_s
             time.sleep(attempt)
     raise RuntimeError(f"No se pudo verificar {name} tras 3 intentos.\\n{last_error}\\nNo se ha instalado ningún archivo.")
 
+
+
+def preserve_latest_zip(zip_path: Path, app_dir: Path, manifest: dict) -> Path:
+    """Conserva únicamente el ZIP de módulos más reciente, como MotorLocal."""
+    backup_dir = Path(app_dir) / "Datos" / "Actualizador" / "CopiasZIP"
+    backup_dir.mkdir(parents=True, exist_ok=True)
+    destination = backup_dir / "Cambiador-Modulos-ultimo.zip"
+    temporary = backup_dir / "Cambiador-Modulos-ultimo.zip.tmp"
+    shutil.copy2(zip_path, temporary)
+    os.replace(temporary, destination)
+
+    # Eliminar copias ZIP antiguas de Cambiador; no tocar las de otras aplicaciones.
+    for old_zip in backup_dir.glob("Cambiador-Modulos-*.zip"):
+        if old_zip != destination:
+            old_zip.unlink(missing_ok=True)
+
+    package = manifest["package"]
+    metadata = {
+        "commit": manifest.get("commit"),
+        "version": manifest.get("version"),
+        "sha256": package["sha256"],
+        "size": package["size"],
+        "saved_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+    }
+    metadata_tmp = backup_dir / "informacion-cambiador.json.tmp"
+    metadata_tmp.write_text(json.dumps(metadata, indent=2, ensure_ascii=False), encoding="utf-8")
+    os.replace(metadata_tmp, backup_dir / "informacion-cambiador.json")
+    return destination
 
 
 def version_tuple(value: str):
@@ -296,6 +324,7 @@ def apply_update(exe_path: Path, manifest_url: str = MANIFEST_URL, report=None) 
                         or sha256_file(staged).lower() != expected_hash.lower()):
                     raise ValueError(f"El tamaño o hash de {name} no coincide. No se ha modificado nada.")
 
+            zip_backup = preserve_latest_zip(archive, APP_DIR, manifest)
             stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
             backup = BACKUP_DIR / stamp
             changed = []
@@ -339,7 +368,7 @@ def apply_update(exe_path: Path, manifest_url: str = MANIFEST_URL, report=None) 
             test_file = safe_install_path(required_test_file, MODULE_DIR, APP_DIR)
             if not test_file.is_file() or sha256_file(test_file).lower() != files[required_test_file].lower():
                 raise RuntimeError("La instalación terminó, pero el archivo de prueba no quedó verificado.")
-            return f"Actualización aplicada: {version}.\nArchivo de prueba instalado y verificado: {test_file.name}\nCopia anterior guardada en:\n{backup}"
+            return f"Actualización aplicada: {version}.\\nArchivo de prueba instalado y verificado: {test_file.name}\\nÚltimo ZIP verificado guardado en:\\n{zip_backup}\\n\\nCopia de los archivos anteriores guardada en:\\n{backup}"
     finally:
         lock.unlink(missing_ok=True)
 
