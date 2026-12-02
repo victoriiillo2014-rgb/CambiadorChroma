@@ -32,16 +32,20 @@ SLOTS = [
     ("base", "1. Foto base (mono o normal)"),
     ("peinado", "2. Peinado"),
     ("unas", "3. Uñas"),
-    ("ropa", "4. Ropa"),
-    ("fondo", "5. Fondo"),
-    ("pose", "6. Pose"),
-    ("calzado", "7. Calzado"),
-    ("maquillaje", "8. Maquillaje"),
+    ("ropa", "4. Ropa general"),
+    ("parte_arriba", "5. Parte de arriba"),
+    ("parte_abajo", "6. Parte de abajo"),
+    ("fondo", "7. Fondo"),
+    ("pose", "8. Pose"),
+    ("calzado", "9. Calzado"),
+    ("maquillaje", "10. Maquillaje"),
 ]
 
 NAMES = {
     "base": "mono.jpg — foto BASE original",
-    "ropa": "ropa.jpg — referencia de vestuario",
+    "ropa": "ropa.jpg — referencia de vestuario general",
+    "parte_arriba": "parte_arriba.jpg — referencia de prenda de arriba",
+    "parte_abajo": "parte_abajo.jpg — referencia de prenda de abajo",
     "peinado": "peinado.jpg — referencia de peinado",
     "unas": "uñas.jpg — referencia de uñas",
     "fondo": "fondo.jpg — referencia de fondo",
@@ -53,6 +57,8 @@ NAMES = {
 FILE_NAMES = {
     "base": "mono.jpg",
     "ropa": "ropa.jpg",
+    "parte_arriba": "parte_arriba.jpg",
+    "parte_abajo": "parte_abajo.jpg",
     "peinado": "peinado.jpg",
     "unas": "uñas.jpg",
     "fondo": "fondo.jpg",
@@ -94,6 +100,10 @@ NAIL_FINISH_OPTIONS = [AUTO, "Brillo", "Mate", "Efecto gel", "Glitter", "Cromado
 # El tipo se pregunta al cargar la foto del hueco «Ropa», no en un selector permanente.
 CLOTHING_TYPES = ["Otros", "Vestido", "Conjunto", "Bikini", "Bañador", "Falda y top",
                   "Pantalón y top", "Conjunto deportivo", "Mono"]
+UPPER_CLOTHING_TYPES = ["Camiseta", "Top", "Blusa", "Camisa", "Jersey", "Sudadera",
+                        "Chaqueta", "Abrigo", "Chaleco", "Body", "Sujetador", "Otra"]
+LOWER_CLOTHING_TYPES = ["Pantalón", "Vaqueros", "Shorts", "Bermudas", "Falda",
+                        "Leggings", "Mallas", "Pantalón corto", "Otra"]
 GARMENT_LENGTH_OPTIONS = [AUTO, "Corto", "Por encima de la rodilla", "Midi", "Largo"]
 SLEEVE_OPTIONS = [AUTO, "Sin mangas", "Tirantes", "Mangas cortas", "Tres cuartos", "Mangas largas"]
 OUTPUT_FORMATS = ["JPEG, calidad máxima", "PNG (sin pérdida)"]
@@ -565,7 +575,7 @@ class App(BaseTk):
         self.bind_all("<MouseWheel>", self._on_mousewheel)
 
         left.columnconfigure((0, 1, 2, 3), weight=1, uniform="cols")
-        left.rowconfigure((0, 1), weight=1, uniform="slotrows", minsize=190)
+        left.rowconfigure((0, 1, 2), weight=1, uniform="slotrows", minsize=190)
         self.slots = {}
         for i, (key, slot_title) in enumerate(SLOTS):
             slot = ImageSlot(left, slot_title, self)
@@ -587,7 +597,7 @@ class App(BaseTk):
         # ---- Fila 2 · columna 1: cuerpo
         body_f = ttk.LabelFrame(left, text="Cuerpo", padding=6)
         self.body_frame = body_f
-        body_f.grid(row=2, column=0, padx=6, pady=4, sticky="nsew")
+        body_f.grid(row=3, column=0, padx=6, pady=4, sticky="nsew")
         body_f.columnconfigure(1, weight=1)
         self.chest_var = sv("pecho", CHEST_OPTIONS[0])
         self.figure_var = sv("figura", FIGURE_OPTIONS[0])
@@ -603,7 +613,7 @@ class App(BaseTk):
         # ---- Fila 2 · columna 2: pelo
         hair_f = ttk.LabelFrame(left, text="Pelo", padding=6)
         self.hair_frame = hair_f
-        hair_f.grid(row=2, column=1, padx=6, pady=4, sticky="nsew")
+        hair_f.grid(row=3, column=1, padx=6, pady=4, sticky="nsew")
         hair_f.columnconfigure(1, weight=1)
         self.hair_color_var = sv("color_pelo", AUTO)
         self.hair_custom_var = sv("color_pelo_personalizado", "")
@@ -619,7 +629,7 @@ class App(BaseTk):
 
         # ---- Fila 2 · columna 3: piel (arriba) y uñas (abajo)
         mid = ttk.Frame(left)
-        mid.grid(row=2, column=2, padx=6, pady=4, sticky="nsew")
+        mid.grid(row=3, column=2, padx=6, pady=4, sticky="nsew")
         mid.columnconfigure(0, weight=1)
 
         skin_f = ttk.LabelFrame(mid, text="Piel", padding=6)
@@ -654,9 +664,15 @@ class App(BaseTk):
         # ---- Fila 2 · columna 4: ropa
         clothing_f = ttk.LabelFrame(left, text="Ropa", padding=6)
         self.clothing_frame = clothing_f
-        clothing_f.grid(row=2, column=3, padx=6, pady=4, sticky="nsew")
+        clothing_f.grid(row=3, column=3, padx=6, pady=4, sticky="nsew")
         clothing_f.columnconfigure(1, weight=1)
         self.clothing_var = sv("tipo_prenda", CLOTHING_TYPES[0])
+        self.upper_clothing_var = sv("tipo_prenda_arriba", UPPER_CLOTHING_TYPES[0])
+        self.lower_clothing_var = sv("tipo_prenda_abajo", LOWER_CLOTHING_TYPES[0])
+        if self.upper_clothing_var.get() not in UPPER_CLOTHING_TYPES:
+            self.upper_clothing_var.set(UPPER_CLOTHING_TYPES[0])
+        if self.lower_clothing_var.get() not in LOWER_CLOTHING_TYPES:
+            self.lower_clothing_var.set(LOWER_CLOTHING_TYPES[0])
         if self.clothing_var.get() not in CLOTHING_TYPES:
             self.clothing_var.set("Otros")
         self.garment_length_var = sv("largo_prenda", AUTO)
@@ -679,7 +695,7 @@ class App(BaseTk):
         # ---- Fila 3: casillas, repartidas a lo ancho en cuatro columnas
         details = ttk.LabelFrame(left, text="Detalles de cuerpo y piel", padding=6)
         self.details_frame = details
-        details.grid(row=3, column=0, columnspan=4, padx=6, pady=4, sticky="ew")
+        details.grid(row=4, column=0, columnspan=4, padx=6, pady=4, sticky="ew")
         details.columnconfigure((0, 1, 2, 3), weight=1, uniform="checks")
         self.check_vars = {}
         for i, (key, label_text) in enumerate(CHECK_OPTIONS):
@@ -691,7 +707,7 @@ class App(BaseTk):
         # ---- Fila 4: descripciones · accesorios · instrucciones adicionales (2 columnas)
         descriptions = ttk.LabelFrame(left, text="Descripciones (combinables con foto)", padding=6)
         self.descriptions_frame = descriptions
-        descriptions.grid(row=4, column=0, padx=6, pady=4, sticky="nsew")
+        descriptions.grid(row=5, column=0, padx=6, pady=4, sticky="nsew")
         descriptions.columnconfigure(1, weight=1)
         ttk.Label(descriptions, text="Fondo:").grid(row=0, column=0, sticky="w", padx=(0, 6))
         self.background_text = tk.StringVar()
@@ -703,7 +719,7 @@ class App(BaseTk):
         # Accesorios: seleccionar tipo en cada alta; ubicación para piercing y tatuajes.
         extras = ttk.LabelFrame(left, text="Accesorios", padding=5)
         self.accessories_frame = extras
-        extras.grid(row=4, column=1, padx=6, pady=4, sticky="nsew")
+        extras.grid(row=5, column=1, padx=6, pady=4, sticky="nsew")
         extras.columnconfigure(0, weight=1)
         extras.rowconfigure(0, weight=1)
         self.accessory_list = tk.Listbox(extras, height=4, exportselection=False)
@@ -716,7 +732,7 @@ class App(BaseTk):
 
         extra_f = ttk.LabelFrame(left, text="Instrucciones adicionales (opcional)", padding=6)
         self.extra_frame = extra_f
-        extra_f.grid(row=4, column=2, columnspan=2, padx=6, pady=4, sticky="nsew")
+        extra_f.grid(row=5, column=2, columnspan=2, padx=6, pady=4, sticky="nsew")
         extra_f.columnconfigure(0, weight=1)
         extra_f.rowconfigure(0, weight=1)
         self.extra = tk.Text(extra_f, height=5, wrap="word")
@@ -939,7 +955,8 @@ class App(BaseTk):
             "hair_color_var", "hair_custom_var", "bangs_var", "hairstyle_var",
             "hair_length_var", "skin_tone_var", "skin_custom_var", "nail_length_var",
             "nail_shape_var", "nail_finish_var", "clothing_var", "garment_length_var",
-            "sleeves_var", "avoid_cleavage_var", "output_format_var", "prompt_style_var",
+            "sleeves_var", "upper_clothing_var", "lower_clothing_var",
+            "avoid_cleavage_var", "output_format_var", "prompt_style_var",
             "background_text", "pose_text",
         )
         values = {name: getattr(self, name).get() for name in names}
@@ -1122,6 +1139,8 @@ class App(BaseTk):
         self.base_is_normal = False
         self.base_description = ""
         self.clothing_var.set(CLOTHING_TYPES[0])
+        self.upper_clothing_var.set(UPPER_CLOTHING_TYPES[0])
+        self.lower_clothing_var.set(LOWER_CLOTHING_TYPES[0])
 
         # Cuerpo.
         self.chest_var.set(CHEST_OPTIONS[0])
@@ -1677,7 +1696,7 @@ class App(BaseTk):
             lines.append("TONO DE PIEL: utiliza la fotografía tono_piel_referencia.jpg exclusivamente como referencia cromática para el tono de piel. No copies su identidad, rostro, cuerpo, pose, ropa ni iluminación.")
 
         slot_ref = {}
-        for key in ("ropa", "peinado", "unas", "fondo", "pose", "calzado", "maquillaje"):
+        for key in ("ropa", "parte_arriba", "parte_abajo", "peinado", "unas", "fondo", "pose", "calzado", "maquillaje"):
             img = self.slots[key].image
             if img is not None:
                 slot_ref[key] = add_ref(FILE_NAMES[key], NAMES[key], img)
@@ -1714,7 +1733,19 @@ class App(BaseTk):
         clothing_desc = self.clothing_description()
         if clothing_desc:
             clothing_detail += " Los ajustes de largo y mangas seleccionados en la aplicación tienen prioridad sobre la referencia en esos aspectos."
-        category_rule("ROPA", "ropa", clothing_desc, clothing_detail)
+        category_rule("ROPA GENERAL", "ropa", clothing_desc, clothing_detail)
+        upper_detail = (
+            f"La prenda superior está clasificada como {self.upper_clothing_var.get()}. "
+            "Utiliza esta etiqueta solo para identificar el tipo; copia fielmente de la fotografía el corte, escote, mangas o tirantes, largo, ajuste, color, tejido, textura, estampado, costuras y adornos. "
+            "Aplica únicamente a la parte superior del cuerpo. No copies la persona ni el fondo."
+        )
+        lower_detail = (
+            f"La prenda inferior está clasificada como {self.lower_clothing_var.get()}. "
+            "Utiliza esta etiqueta solo para identificar el tipo; copia fielmente de la fotografía el corte, cintura, tiro, largo, ajuste, color, tejido, textura, estampado, costuras y adornos. "
+            "Aplica únicamente a la parte inferior del cuerpo. No copies la persona ni el fondo."
+        )
+        category_rule("PARTE DE ARRIBA", "parte_arriba", "", upper_detail)
+        category_rule("PARTE DE ABAJO", "parte_abajo", "", lower_detail)
         hair_color = self.hair_color_var.get()
         if hair_color == "Personalizado":
             hair_color = self.hair_custom_var.get().strip() or "un color personalizado que deberá concretarse"
