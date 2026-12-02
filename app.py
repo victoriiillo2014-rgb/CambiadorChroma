@@ -980,8 +980,7 @@ class App(tk.Tk):
             out.append("- SILUETA: dejar lisa y plana la zona de la entrepierna bajo la ropa, sin bulto visible.")
         if v["sin_vello"].get():
             out.append("- VELLO CORPORAL: eliminar el vello visible de brazos, piernas y demás zonas de piel visibles, manteniendo un aspecto natural.")
-        if v["sin_vello_facial"].get():
-            out.append("- VELLO FACIAL: dejar el rostro completamente afeitado, sin barba ni sombra de barba.")
+        out.append("- VELLO FACIAL (OBLIGATORIO EN TODAS LAS IMÁGENES): rostro completamente afeitado, sin barba, bigote, perilla ni sombra de barba. Mantén una textura de piel realista; no suavices el rostro en exceso.")
         if v["piel_suave"].get():
             out.append("- PIEL: conseguir una piel suave y uniforme, pero realista y con textura natural.")
         if v["hombros"].get():
@@ -1009,10 +1008,13 @@ class App(tk.Tk):
 
     def closing_lines_en(self, base_w, base_h):
         return [
-            "Output a single photorealistic image.",
+            "Output a single highly photorealistic, natural-looking edited photograph, not an illustration or beauty-filtered image.",
+            "Preserve realistic skin texture, pores, fine lines, natural facial asymmetry, believable body anatomy, fabric behavior, reflections, shadows and camera perspective. Avoid plastic-looking skin, excessive retouching, artificial body proportions, oversharpening, CGI appearance and exaggerated makeup.",
+            "The person must be completely clean-shaven in the final image: no beard, moustache, goatee or visible stubble.",
             f"Keep the same orientation and framing as the first image, at least {base_w}×{base_h} pixels (or higher).",
             self.output_format_line_en(),
-            "Return it as an image (use your image generation/editing tool), not as text, a description or a styling sheet.",
+            "IMAGE OUTPUT IS REQUIRED: use the image generation/editing tool and return the actual finished image as an image attachment. Do not answer with text, a prompt, a description, a link-only response or a styling sheet.",
+            "Respect the selected output format above (PNG lossless or maximum-quality JPEG) whenever the image tool supports it. If the tool cannot control file encoding, still return the generated image itself at the highest native resolution and quality available; never claim a format was produced if it was not.",
         ]
 
     def adjustment_lines_en(self):
@@ -1039,8 +1041,7 @@ class App(tk.Tk):
             out.append("- SILHOUETTE: make the groin area under the clothing look smooth and flat, with no visible bulge.")
         if v["sin_vello"].get():
             out.append("- BODY HAIR: remove visible hair from the arms, legs and other visible skin, leaving smooth natural-looking skin.")
-        if v["sin_vello_facial"].get():
-            out.append("- FACIAL HAIR: make the person clean-shaven, with no beard or stubble.")
+        out.append("- FACIAL HAIR (MANDATORY IN EVERY RESULT): make the person completely clean-shaven, with no beard, moustache, goatee or stubble. Keep realistic facial skin texture; do not over-smooth the face.")
         if v["piel_suave"].get():
             out.append("- SKIN: make the skin look soft, smooth and even, while keeping it realistic.")
         if v["hombros"].get():
@@ -1113,7 +1114,7 @@ class App(tk.Tk):
         ) if b]
         if self.slots["ropa"].image is not None:
             n = ref(FILE_NAMES["ropa"], NAMES["ropa"], self.slots["ropa"].image)
-            text = f"- CLOTHING: replace the {old_clothes} with the outfit shown in image {n} ({FILE_NAMES['ropa']}). Fit it naturally to the person's body and pose."
+            text = f"- CLOTHING: carefully inspect image {n} ({FILE_NAMES['ropa']}) and take ONLY the outfit details: garment type, silhouette, cut, neckline, straps/sleeves, length, colors, fabric, texture, pattern, seams and visible trims. Recreate those details faithfully, fitting the clothes naturally to the BASE person's body and pose. Do not copy the reference person's identity, face, body, pose or background."
             if ctype != "Otros":
                 text += f" Garment type: {CLOTHING_EN.get(ctype, ctype)}."
             if bits:
@@ -1139,7 +1140,7 @@ class App(tk.Tk):
         if self.slots["peinado"].image is not None:
             n = ref(FILE_NAMES["peinado"], NAMES["peinado"], self.slots["peinado"].image)
             what = "cut, length, texture" if color_en else "cut, length, color, texture"
-            text = f"- HAIRSTYLE: give the person the hairstyle ({what}) shown in image {n} ({FILE_NAMES['peinado']})."
+            text = f"- HAIRSTYLE: inspect image {n} ({FILE_NAMES['peinado']}) and take ONLY the visible hair characteristics ({what}): haircut, length, parting, fringe, arrangement, texture, wave/curl pattern and color when applicable. Reproduce them on the BASE person without copying the reference person's face, identity or background."
         elif bits or color_en:
             text = "- HAIRSTYLE: restyle the person's hair as described."
         else:
@@ -1170,7 +1171,7 @@ class App(tk.Tk):
         bg_text = self.background_text.get().strip()
         if self.slots["fondo"].image is not None:
             n = ref(FILE_NAMES["fondo"], NAMES["fondo"], self.slots["fondo"].image)
-            text = f"- BACKGROUND: place the person in the setting shown in image {n} ({FILE_NAMES['fondo']}), using that scene as the background."
+            text = f"- BACKGROUND: inspect image {n} ({FILE_NAMES['fondo']}) and use ONLY its environment: room/location, wall and floor details, furniture, objects, colors, layout, perspective, camera viewpoint and lighting mood. Recreate that setting around the BASE person; do not copy people or clothing from the reference."
             if bg_text:
                 text += f" Also follow this description: {bg_text}."
             lines.append(text + f" Adjust the lighting, shadows and color on the person so it looks natural and photorealistic. Do not copy any people that appear in image {n}.")
@@ -1179,7 +1180,7 @@ class App(tk.Tk):
         pose_text = self.pose_text.get().strip()
         if self.slots["pose"].image is not None:
             n = ref(FILE_NAMES["pose"], NAMES["pose"], self.slots["pose"].image)
-            text = f"- POSE: change the person's body pose to match the pose in image {n} ({FILE_NAMES['pose']}) (body position, arms, legs, head angle)."
+            text = f"- POSE: inspect image {n} ({FILE_NAMES['pose']}) and take ONLY the body pose: torso orientation, weight distribution, hip/shoulder angle, arm and hand placement, leg spacing/bend, foot direction and head angle. Adapt it plausibly to the BASE person's anatomy; do not copy the reference person's identity, face, body shape, clothes or background."
             if pose_text:
                 text += f" Also follow this description: {pose_text}."
             lines.append(text + " Use that image only as a pose reference: do not copy that person's face, body, clothes or background.")
@@ -1189,10 +1190,10 @@ class App(tk.Tk):
         # Calzado y maquillaje
         if self.slots["calzado"].image is not None:
             n = ref(FILE_NAMES["calzado"], NAMES["calzado"], self.slots["calzado"].image)
-            lines.append(f"- SHOES: put the footwear shown in image {n} ({FILE_NAMES['calzado']}) on the person's feet, placed correctly.")
+            lines.append(f"- SHOES: inspect image {n} ({FILE_NAMES['calzado']}) and take ONLY the footwear design: shoe/sandal type, color, material, straps, heel/sole, buckles and visible details. Fit it correctly to the BASE person's feet and pose; do not copy anything else from the reference.")
         if self.slots["maquillaje"].image is not None:
             n = ref(FILE_NAMES["maquillaje"], NAMES["maquillaje"], self.slots["maquillaje"].image)
-            lines.append(f"- MAKEUP: apply the makeup shown in image {n} ({FILE_NAMES['maquillaje']}), naturally and realistically.")
+            lines.append(f"- MAKEUP: inspect image {n} ({FILE_NAMES['maquillaje']}) and take ONLY the makeup details: complexion finish, blush placement/tone, eye-shadow colors, eyeliner shape, mascara/lash definition, eyebrow grooming and lip color/finish. Adapt them to the BASE person's own facial features and skin tone; do not copy the reference person's identity. Keep the result wearable and natural.")
 
         # Accesorios
         for item in self.accessories:
@@ -1220,7 +1221,7 @@ class App(tk.Tk):
         lines.extend(adj)
 
         if order:
-            lines.append("REFERENCES: each reference image is used only for its own category and has priority for it. Never mix details between images, and use only details that can actually be seen in them.")
+            lines.append("REFERENCE-BY-REFERENCE ANALYSIS (IMPORTANT): inspect every attached reference separately before editing. For each image, identify precisely which visible features belong to its assigned category and transfer ONLY those features. Clothing reference = clothing construction, cut, colors, fabric and pattern; hairstyle reference = hair only; nails reference = nail shape/design only; background reference = setting and scene only; pose reference = body position only; shoes reference = footwear only; makeup reference = makeup only; accessories = the specific item only. Never borrow the reference person's identity, face or unrelated body/clothing/background details. Do not guess details hidden by blur, cropping or obstruction; reproduce only what is genuinely visible.")
         lines.append("Everything must remain fully clothed, tasteful and non-explicit: the clothing stays on and covers the body naturally.")
         if not self.base_is_normal:
             lines.append("If any chroma-colored areas (face-covering, hands, feet) remain after the changes, replace them with natural skin or matching clothing.")
@@ -1263,6 +1264,8 @@ class App(tk.Tk):
         lines = [
             self.image_tool_line(),
             "TAREA DE EDICIÓN FOTOGRÁFICA. Sigue cuidadosamente estas instrucciones y el listado de referencias. Usa los nombres exactos de los archivos para identificar cada imagen.",
+            "ANÁLISIS VISUAL OBLIGATORIO DE CADA REFERENCIA: antes de editar, examina una por una todas las fotografías adjuntas. Para cada archivo, identifica qué elemento concreto se debe extraer y describe mentalmente sus rasgos visibles con precisión (forma, color, material, textura, proporciones, posición, orientación, detalles y contexto pertinente). Transfiere únicamente esos rasgos a la categoría asignada a esa foto. No mezcles referencias ni copies accidentalmente la identidad, rostro, cuerpo, ropa o fondo de una persona de otra categoría. Si un detalle no se distingue claramente, no lo inventes: conserva solo lo que realmente se ve.",
+            "REALISMO FOTOGRÁFICO PRIORITARIO: el resultado debe parecer una fotografía real tomada con cámara, no una imagen sintética ni una ilustración. Conserva textura de piel, poros y pequeñas irregularidades naturales; respeta anatomía, proporciones, gravedad, caída de tejidos, reflejos, iluminación, sombras y perspectiva. Evita piel de plástico, retoque excesivo, simetría artificial, maquillaje exagerado, contornos irreales, manos deformes y aspecto CGI.",
             f"IMAGEN BASE: {base_filename} es la única fotografía original que debes editar. Es la fuente de identidad, rostro, tono de piel, anatomía, proporciones corporales (salvo los ajustes expresamente seleccionados) y detalle fotográfico. Edita directamente esta fotografía; no recrees a la persona desde cero.",
             f"CALIDAD Y RESOLUCIÓN: la imagen BASE mide {base_width} × {base_height} píxeles. Conserva su proporción, orientación, encuadre y todos los detalles. Solicita como mínimo las mismas dimensiones o una resolución superior. No reduzcas deliberadamente el tamaño, no recortes ni disminuyas la calidad. Utiliza la máxima resolución y calidad disponibles, dentro de los límites del modelo de imagen.",
             f"REFERENCIAS Y PRIORIDADES: {base_filename} es siempre la fuente principal de identidad, rostro y anatomía. Una fotografía específica subida para una categoría tiene prioridad ABSOLUTA para esa categoría. Si también hay texto, combina ambos. Nunca sustituyas una referencia específica por detalles de otra imagen.",
@@ -1318,7 +1321,7 @@ class App(tk.Tk):
         clothing_detail = f"El tipo de prenda elegido es {clothing_type}. Si es Vestido, genera un vestido; si es Bikini, genera un bikini; si es Otros, interpreta libremente el conjunto apropiado según las referencias y el resto de instrucciones (por ejemplo, pantalón con top, falda o conjunto), sin pedir aclaraciones. Si es Falda y top, Pantalón y top o Conjunto deportivo, genera exactamente ese tipo de conjunto. No sustituyas un tipo expresamente elegido por otro."
         if self.avoid_cleavage_var.get():
             clothing_detail += " EVITAR ESCOTE: diseña la prenda sin escote pronunciado ni abertura que exponga el pecho; utiliza un corte cerrado o discreto, sin alterar el tamaño de pecho elegido."
-        clothing_detail += " Sustituye el mono chroma por la prenda o conjunto generado y ajústalo a la anatomía real. No copies automáticamente la ropa original; genera según el tipo y las referencias seleccionadas."
+        clothing_detail += " Examina la referencia de ropa con atención y extrae solo la prenda: tipo, silueta, patrón de corte, escote, tirantes/mangas, largo, ajuste, colores, tejido, brillo, textura, estampado, costuras y adornos visibles. No copies a la persona, su cara, su cuerpo ni el fondo de esa referencia. Sustituye el mono chroma por la prenda o conjunto generado y ajústalo a la anatomía y pose reales de la BASE."
         if self.base_is_normal and self.slots["ropa"].image is None and clothing_type == "Otros":
             clothing_detail += " Como no hay una foto específica de ropa y se ha seleccionado Otros, toma la ropa visible en la foto BASE como referencia principal de estilo, sin copiarla de forma obligatoria si otras referencias aportan un conjunto más claro."
         clothing_desc = self.clothing_description()
@@ -1328,7 +1331,7 @@ class App(tk.Tk):
         hair_color = self.hair_color_var.get()
         if hair_color == "Personalizado":
             hair_color = self.hair_custom_var.get().strip() or "un color personalizado que deberá concretarse"
-        hair_detail = "Utiliza las referencias visibles de corte, longitud, color, textura y peinado. No copies la identidad de otra persona."
+        hair_detail = "Analiza la referencia de cabello y extrae únicamente corte, longitud, raya, flequillo, forma del peinado, volumen, textura, patrón de ondas/rizos y color que sean realmente visibles. Adapta esos rasgos a la cabeza de la persona BASE; no copies la identidad, rostro ni fondo de la referencia."
         if hair_color != "Automático":
             hair_detail += f" COLOR DE PELO SELECCIONADO: {hair_color}. Si es un código hexadecimal, úsalo como referencia cromática aproximada. Mantén el corte, forma, longitud y peinado de la referencia y modifica únicamente el color del cabello."
         hair_desc = self.hair_description()
@@ -1336,11 +1339,11 @@ class App(tk.Tk):
             hair_detail += " Los ajustes de flequillo, peinado y longitud seleccionados en la aplicación tienen prioridad sobre la referencia en esos aspectos."
         category_rule("PEINADO", "peinado", hair_desc, hair_detail)
         nail_desc = self.nail_description()
-        nail_detail = "Reproduce la forma, longitud, color y decoración de las uñas cuando sean visibles."
+        nail_detail = "Analiza la referencia de uñas y reproduce únicamente los rasgos visibles del diseño: forma, longitud, color, acabado, patrón, decoración y distribución en cada uña. No copies la mano, dedos ni tono de piel de la referencia."
         if nail_desc:
             nail_detail += " Los ajustes de longitud, forma y acabado seleccionados en la aplicación tienen prioridad sobre la referencia en esos aspectos."
         category_rule("UÑAS", "unas", nail_desc, nail_detail)
-        category_rule("MAQUILLAJE", "maquillaje", detail="Aplica el maquillaje de forma natural y realista, coordinándolo con el estilismo general.")
+        category_rule("MAQUILLAJE", "maquillaje", detail="Examina la referencia y extrae únicamente los elementos de maquillaje que se vean: acabado de la base, colorete y su colocación, tonos y difuminado de sombras, delineado, máscara/pestañas, cejas y color/acabado de labios. Adáptalos a los rasgos faciales y tono de piel de la persona BASE; no copies la identidad de la persona de referencia. El acabado debe ser favorecedor, femenino si corresponde al estilo solicitado, sutil y fotográficamente natural, sin efecto de filtro.")
         category_rule("CALZADO", "calzado", detail="Utiliza un calzado adecuado y conserva los detalles visibles de su diseño. Colócalo correctamente en los pies.")
         if accessory_refs:
             for item, n in accessory_refs:
@@ -1355,14 +1358,15 @@ class App(tk.Tk):
 
         category_rule(
             "FONDO", "fondo", self.background_text.get(),
-            "Si se ha proporcionado una foto, úsala como referencia principal del escenario; si también hay texto, combina ambos. Ajusta perspectiva, escala, iluminación, sombras y colores para integrar a la persona de forma natural. No copies a las personas que aparezcan en la referencia."
+            "Analiza la foto de fondo y extrae únicamente el escenario: ubicación/interior, paredes, suelo, muebles, objetos, distribución, paleta de color, perspectiva, punto de vista de cámara y tipo/dirección de luz. Si también hay texto, combínalo. Integra a la persona ajustando escala, perspectiva, iluminación, sombras y reflejos. No copies a las personas que aparezcan en la referencia."
         )
         category_rule(
             "POSE CORPORAL", "pose", self.pose_text.get(),
-            "Si se ha proporcionado una foto de pose, úsala como referencia principal para la posición del cuerpo, brazos, piernas, manos y ángulo de la cabeza, adaptándola a la anatomía de la persona de la BASE. Si también hay texto, combina ambos. No copies la identidad, rostro ni forma corporal de la persona de referencia."
+            "Analiza la foto de pose y extrae únicamente la postura: orientación del torso, distribución del peso, inclinación de hombros y caderas, posición de brazos/manos, separación y flexión de piernas, dirección de los pies y ángulo de cabeza. Adapta la postura a la anatomía real de la persona BASE. Si también hay texto, combínalo. No copies la identidad, rostro, complexión, ropa ni fondo de la persona de referencia."
         )
 
         lines.append("FIDELIDAD OBLIGATORIA: conserva la identidad, rostro y rasgos faciales de la persona. No cambies las proporciones corporales por iniciativa propia. Solo modifica las características corporales que estén expresamente seleccionadas en los controles de la aplicación.")
+        lines.append("AFEITADO OBLIGATORIO EN TODAS LAS FOTOS: el resultado final debe mostrar siempre el rostro completamente afeitado, sin barba, bigote, perilla ni sombra de barba, aunque la casilla de vello facial no esté marcada. Mantén textura de piel realista y evita el suavizado artificial.")
         if adj:
             lines.append("AJUSTES CORPORALES Y DE ASPECTO SELECCIONADOS EN LA APLICACIÓN:")
             lines.extend(adj)
@@ -1375,14 +1379,14 @@ class App(tk.Tk):
         lines.extend([
             "ELIMINACIÓN DEL CHROMA: elimina todos los restos de color verde, azul u otro color de chroma, incluidos los que queden en la ropa, cubiertas del rostro, manos o pies. Sustitúyelos por piel natural o por la ropa seleccionada, según corresponda.",
             "COHERENCIA DEL CONJUNTO: coordina colores, materiales, texturas y acabados de ropa, cabello, uñas, maquillaje, joyería y calzado. La armonía nunca debe imponerse sobre una referencia específica o una instrucción escrita. Adapta toda la ropa a la pose y anatomía reales de la persona de la BASE.",
-            "REALISMO Y REVISIÓN FINAL: conserva una anatomía realista y revisa manos, dedos, uñas, orejas, cabello, tejidos, colocación de joyas, calzado, iluminación y sombras. Los pendientes van en las orejas, los anillos en los dedos y las pulseras en las muñecas. Evita dedos de más, joyas duplicadas, detalles deformes, piel artificial, bordes recortados o perspectivas incoherentes. Si una referencia está borrosa o no permite distinguir un detalle, utiliza únicamente lo que realmente pueda verse; no inventes detalles que no se aprecian.",
+            "REALISMO Y REVISIÓN FINAL: conserva anatomía y proporciones realistas. Revisa manos, dedos, uñas, orejas, cabello, tejidos, colocación de joyas, calzado, iluminación y sombras. Los pendientes van en las orejas, los anillos en los dedos y las pulseras en las muñecas. Mantén poros y textura cutánea natural, variaciones reales de luz y pequeñas imperfecciones; evita piel artificial o plastificada, retoque excesivo, bordes recortados, perspectivas incoherentes, dedos de más, joyas duplicadas y detalles deformes. Si una referencia está borrosa o no permite distinguir un detalle, utiliza únicamente lo que realmente pueda verse; no inventes detalles que no se aprecian.",
             "Mantén un resultado elegante, realista y completamente vestido. No alteres la identidad de la persona. No añadas objetos ajenos ni cambies categorías que se hayan especificado expresamente.",
         ])
         extra = self.extra.get("1.0", "end").strip()
         if extra:
             lines.append(f"INSTRUCCIONES ADICIONALES DEL USUARIO (también deben cumplirse): {extra}")
         lines.append(self.output_format_line())
-        lines.append(f"Devuelve una única imagen final editada, fotorrealista y basada en {base_filename}, con la máxima resolución y calidad de imagen disponibles.")
+        lines.append(f"FORMATO Y ENTREGA: devuelve una única imagen final editada, fotorrealista y basada en {base_filename}, como imagen adjunta generada mediante la herramienta de imágenes, no como texto ni descripción. Respeta el formato seleccionado ({self.output_format_var.get()}); si la herramienta no permite fijar la codificación, devuelve la imagen en su formato nativo con la máxima resolución y calidad disponibles, sin afirmar que es PNG/JPEG si no puedes garantizarlo.")
         return "\n".join(lines), order
 
     # ------------------------------------------------------------------
