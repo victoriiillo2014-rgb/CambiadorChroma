@@ -304,7 +304,7 @@ class App(PromptMixin, BaseTk):
         ttk.Combobox(fmt_row, textvariable=self.prompt_style_var, values=PROMPT_STYLES,
                      state="readonly", width=20).pack(side="left", padx=6)
 
-        # Barra de estado sin panel de resultados ni progreso de generación.
+        # Barra de estado y fecha de la última actualización modular.
         sb = ttk.Frame(self, relief="sunken")
         sb.grid(row=2, column=0, sticky="ew")
         sb.columnconfigure(0, weight=1)
@@ -316,6 +316,21 @@ class App(PromptMixin, BaseTk):
             padding=(10, 3), anchor="w",
         )
         self.status.grid(row=0, column=0, sticky="ew")
+
+        last_update_text = "Última actualización: sin registrar"
+        try:
+            version_data = json.loads((Path(app_folder()) / "version.json").read_text(encoding="utf-8"))
+            updated_at = version_data.get("updated_at")
+            if updated_at:
+                from datetime import datetime
+                date_value = datetime.fromisoformat(updated_at).astimezone()
+                last_update_text = "Última actualización: " + date_value.strftime("%d/%m/%Y %H:%M")
+        except (OSError, ValueError, TypeError):
+            pass
+        self.last_update_label = ttk.Label(
+            sb, text=last_update_text, padding=(10, 3), anchor="e",
+        )
+        self.last_update_label.grid(row=0, column=1, sticky="e")
 
         self.bind("<Control-v>", self._on_paste)
         self.bind("<Control-V>", self._on_paste)
