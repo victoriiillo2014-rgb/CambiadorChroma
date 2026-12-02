@@ -306,6 +306,12 @@ class HairCropDialog:
         ttk.Button(tools, text="−", width=4, command=lambda: self.zoom(0.8)).pack(side="left")
         ttk.Button(tools, text="+", width=4, command=lambda: self.zoom(1.25)).pack(side="left", padx=4)
         ttk.Button(tools, text="Ajustar", command=self.fit).pack(side="left", padx=4)
+        # Los botones se fijan abajo antes de crear el área expansible,
+        # para que nunca queden fuera de la ventana.
+        buttons = ttk.Frame(self.win)
+        buttons.pack(side="bottom", fill="x", pady=(4, 12))
+        ttk.Button(buttons, text="Cancelar", command=self.win.destroy).pack(side="left", padx=5)
+        ttk.Button(buttons, text="Usar selección", command=self.accept).pack(side="left", padx=5)
         area = ttk.Frame(self.win)
         area.pack(fill="both", expand=True, padx=10, pady=8)
         self.canvas = tk.Canvas(area, bg="#202020", highlightthickness=0)
@@ -319,10 +325,6 @@ class HairCropDialog:
         self.canvas.bind("<ButtonPress-1>", self.begin)
         self.canvas.bind("<B1-Motion>", self.drag)
         self.canvas.bind("<ButtonRelease-1>", self.finish)
-        buttons = ttk.Frame(self.win)
-        buttons.pack(pady=(0, 10))
-        ttk.Button(buttons, text="Cancelar", command=self.win.destroy).pack(side="left", padx=5)
-        ttk.Button(buttons, text="Usar selección", command=self.accept).pack(side="left", padx=5)
         self.draw()
         self.win.bind("<Escape>", lambda _e: self.win.destroy())
         parent.wait_window(self.win)
