@@ -49,18 +49,27 @@ jobs:
           @'
           import hashlib, json, pathlib
           root = pathlib.Path("paquete")
-          files = {}
+          files = []
           for path in sorted(p for p in (root / "cambiador").rglob("*") if p.is_file()):
               rel = path.relative_to(root).as_posix()
-              files[rel] = hashlib.sha256(path.read_bytes()).hexdigest()
+              files.append({"path": rel, "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "size": path.stat().st_size})
           package = pathlib.Path("modulos.zip")
+          updater = pathlib.Path("Actualizador-portable.zip")
           manifest = {
-              "version": "0.1.13-prueba",
-              "package_url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/actualizador-prueba-v0.1.13/modulos.zip",
-              "package_sha256": hashlib.sha256(package.read_bytes()).hexdigest(),
-              "updater_version": "0.1.13",
-              "updater_url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/actualizador-prueba-v0.1.13/Actualizador-portable.zip",
-              "updater_sha256": hashlib.sha256(pathlib.Path("Actualizador-portable.zip").read_bytes()).hexdigest(),
+              "repository": "victoriiillo2014-rgb/CambiadorChroma",
+              "commit": "${{ github.sha }}",
+              "version": "0.1.14-prueba",
+              "package": {
+                  "url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/latest/modulos.zip",
+                  "sha256": hashlib.sha256(package.read_bytes()).hexdigest(),
+                  "size": package.stat().st_size
+              },
+              "updater": {
+                  "version": "0.1.14",
+                  "url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/latest/Actualizador-portable.zip",
+                  "sha256": hashlib.sha256(updater.read_bytes()).hexdigest(),
+                  "size": updater.stat().st_size
+              },
               "files": files
           }
           pathlib.Path("manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
@@ -81,29 +90,17 @@ jobs:
       - name: Publicar descarga de prueba
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: actualizador-prueba-v0.1.13
-          name: Actualizador Cambiador v0.1.13 portable (corrección DLL)
-          prerelease: true
-          make_latest: false
+          tag_name: latest
+          name: Cambiador · Actualizador modular (última versión)
+          prerelease: false
+          make_latest: true
           overwrite_files: true
           body: |
-            Actualizador portable v0.1.13 para Cambiador. Esta versión evita el EXE único y conserva las DLL de Python en _internal.
-            Extrae Actualizador-portable.zip junto a Cambiador.exe; aparecerá la carpeta Actualizador. Ejecuta Actualizador/Actualizador.exe.
-            Incluye autoactualización del paquete portable completo con verificación SHA-256. Actualiza únicamente cambiador/ e incluye archivos de comprobación.
+            Actualizador modular de Cambiador, siguiendo el formato de publicación y manifiesto de MotorLocal.
+            Extrae Actualizador-portable.zip junto a Cambiador.exe; ejecuta Actualizador/Actualizador.exe.
+            El ZIP de módulos y cada archivo se verifican por tamaño y SHA-256 antes de instalar. Incluye el archivo de prueba.
           files: |
             Actualizador-portable.zip
             manifest.json
             modulos.zip
 
-      - name: Publicar manifiesto estable en la rama
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add manifest.json
-          if git diff --cached --quiet; then
-            echo "El manifiesto no ha cambiado."
-            exit 0
-          fi
-          git commit -m "Actualizar manifiesto del actualizador [skip ci]"
-          git push origin HEAD:actualizador-modular
