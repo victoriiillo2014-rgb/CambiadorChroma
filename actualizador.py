@@ -1,12 +1,13 @@
 """Actualizador gráfico independiente para Cambiador modular."""
 from __future__ import annotations
-import hashlib, json, os, shutil, sys, tempfile, threading, urllib.request, zipfile
+import hashlib, json, os, shutil, subprocess, sys, tempfile, threading, urllib.request, zipfile
 from pathlib import Path, PurePosixPath
 from datetime import datetime, timezone
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-MANIFEST_URL = "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/actualizador-prueba-v0.1.5/manifest.json"
+MANIFEST_URL = "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/actualizador-prueba-v0.1.6/manifest.json"
+UPDATER_VERSION = "0.1.6"
 MODULE_PREFIX = "cambiador/"
 APP_EXE: Path | None = None
 MODULE_DIR: Path | None = None
@@ -60,6 +61,61 @@ def download(url: str, destination: Path) -> None:
             raise ValueError("La descarga intentó continuar sin HTTPS.")
         with destination.open("wb") as out:
             shutil.copyfileobj(response, out)
+
+
+
+def version_tuple(value: str):
+    try:
+        return tuple(int(part) for part in value.split("."))
+    except (ValueError, AttributeError):
+        return (0,)
+
+
+def maybe_update_updater(report=None) -> bool:
+    if not getattr(sys, "frozen", False):
+        return False
+    current_exe = Path(sys.executable).resolve()
+    work = Path(tempfile.mkdtemp(prefix="cambiador-updater-self-"))
+    try:
+        manifest_path = work / "manifest.json"
+        download(MANIFEST_URL, manifest_path)
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
+        new_version = manifest.get("updater_version")
+        url = manifest.get("updater_url")
+        expected_hash = manifest.get("updater_sha256")
+        if not isinstance(new_version, str) or version_tuple(new_version) <= version_tuple(UPDATER_VERSION):
+            return False
+        if not isinstance(url, str) or not url.lower().startswith("https://"):
+            raise ValueError("El manifiesto no contiene una descarga HTTPS válida del actualizador.")
+        if not isinstance(expected_hash, str) or len(expected_hash) != 64 or any(c not in "0123456789abcdefABCDEF" for c in expected_hash):
+            raise ValueError("El manifiesto no contiene un SHA-256 válido del actualizador.")
+        if report:
+            report(f"Descargando el nuevo Actualizador v{new_version}…")
+        new_exe = current_exe.with_name(current_exe.stem + ".new" + current_exe.suffix)
+        download(url, new_exe)
+        if sha256_file(new_exe).lower() != expected_hash.lower():
+            new_exe.unlink(missing_ok=True)
+            raise ValueError("El hash del nuevo actualizador no coincide. No se ha reemplazado nada.")
+        import base64
+        exe_b64 = base64.b64encode(str(current_exe).encode("utf-8")).decode("ascii")
+        new_b64 = base64.b64encode(str(new_exe).encode("utf-8")).decode("ascii")
+        ps = r"""
+$ErrorActionPreference = 'Stop'
+$pidToWait = [int]$args[0]
+$exe = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('EXE_B64'))
+$newExe = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('NEW_B64'))
+while (Get-Process -Id $pidToWait -ErrorAction SilentlyContinue) { Start-Sleep -Milliseconds 400 }
+Move-Item -LiteralPath $newExe -Destination $exe -Force
+Start-Process -FilePath $exe
+Remove-Item -LiteralPath $PSCommandPath -Force
+""".replace("EXE_B64", exe_b64).replace("NEW_B64", new_b64)
+        helper = current_exe.with_name("reemplazar_actualizador.ps1")
+        helper.write_text(ps, encoding="utf-8")
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        subprocess.Popen(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", str(helper), str(os.getpid())], creationflags=flags, close_fds=True)
+        return True
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
 
 
 def apply_update(exe_path: Path, manifest_url: str = MANIFEST_URL, report=None) -> str:
@@ -251,10 +307,19 @@ class Updater:
 
     def worker(self, exe):
         try:
-            result = apply_update(exe, report=lambda msg: self.root.after(0, self.status.set, msg))
+            report = lambda msg: self.root.after(0, self.status.set, msg)
+            if maybe_update_updater(report=report):
+                self.root.after(0, self.finish_self_update)
+                return
+            result = apply_update(exe, report=report)
             self.root.after(0, self.finish, True, result)
         except Exception as exc:
             self.root.after(0, self.finish, False, str(exc))
+
+    def finish_self_update(self):
+        self.progress.stop()
+        messagebox.showinfo("Actualizador renovado", "Se ha descargado una versión nueva y verificada. Se abrirá automáticamente.", parent=self.root)
+        self.root.destroy()
 
     def finish(self, ok, message):
         self.progress.stop()
