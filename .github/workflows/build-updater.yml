@@ -52,11 +52,11 @@ jobs:
               files[rel] = hashlib.sha256(path.read_bytes()).hexdigest()
           package = pathlib.Path("modulos.zip")
           manifest = {
-              "version": "0.1.9-prueba",
-              "package_url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/actualizador-prueba-v0.1.9/modulos.zip",
+              "version": "0.1.10-prueba",
+              "package_url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/actualizador-prueba-v0.1.10/modulos.zip",
               "package_sha256": hashlib.sha256(package.read_bytes()).hexdigest(),
-              "updater_version": "0.1.9",
-              "updater_url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/actualizador-prueba-v0.1.9/Actualizador.exe",
+              "updater_version": "0.1.10",
+              "updater_url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/actualizador-prueba-v0.1.10/Actualizador.exe",
               "updater_sha256": hashlib.sha256(pathlib.Path("dist/Actualizador.exe").read_bytes()).hexdigest(),
               "files": files
           }
@@ -78,13 +78,13 @@ jobs:
       - name: Publicar descarga de prueba
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: actualizador-prueba-v0.1.9
-          name: Actualizador Cambiador v0.1.9 (prueba de archivo)
+          tag_name: actualizador-prueba-v0.1.10
+          name: Actualizador Cambiador v0.1.10 (prueba de archivo)
           prerelease: true
           make_latest: false
           overwrite_files: true
           body: |
-            Actualizador gráfico puente v0.1.9 para Cambiador. Incluye autoactualización verificada del propio Actualizador.
+            Actualizador gráfico puente v0.1.10 para Cambiador. Incluye autoactualización verificada del propio Actualizador.
             Coloca Actualizador.exe junto a Cambiador.exe y conserva _internal.
             Cierra Cambiador y abre Actualizador.exe con doble clic.
             Pulsa «Buscar y actualizar». Esta versión puede descargar y sustituir versiones posteriores de Actualizador.exe verificando SHA-256, y actualizar cambiador/. Incluye archivos de comprobación dentro de cambiador/.
