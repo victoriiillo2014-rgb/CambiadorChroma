@@ -27,10 +27,10 @@ jobs:
           python -m py_compile actualizador.py
           python -m compileall -q cambiador
 
-      - name: Crear ejecutable independiente
+      - name: Crear ejecutable gráfico independiente
         run: |
           python -m pip install --upgrade pyinstaller
-          python -m PyInstaller --noconfirm --clean --onefile --console --name Actualizador actualizador.py
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --name Actualizador actualizador.py
 
       - name: Preparar paquete de módulos y manifiesto con hashes reales
         shell: pwsh
@@ -47,8 +47,8 @@ jobs:
               files[rel] = hashlib.sha256(path.read_bytes()).hexdigest()
           package = pathlib.Path("modulos.zip")
           manifest = {
-              "version": "0.1.1-prueba",
-              "package_url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/actualizador-prueba-v0.1.0/modulos.zip",
+              "version": "0.1.2-prueba",
+              "package_url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/actualizador-prueba-v0.1.1/modulos.zip",
               "package_sha256": hashlib.sha256(package.read_bytes()).hexdigest(),
               "files": files
           }
@@ -59,7 +59,7 @@ jobs:
       - name: Publicar ejecutable y paquete como artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: Actualizador-Prueba-Windows
+          name: Actualizador-Grafico-Prueba-Windows
           path: |
             dist/Actualizador.exe
             manifest.json
@@ -69,16 +69,16 @@ jobs:
       - name: Publicar descarga de prueba
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: actualizador-prueba-v0.1.0
-          name: Actualizador Cambiador v0.1.0 (prueba)
+          tag_name: actualizador-prueba-v0.1.1
+          name: Actualizador Cambiador v0.1.1 (interfaz gráfica)
           prerelease: true
           make_latest: false
           overwrite_files: true
           body: |
-            Versión de prueba del actualizador independiente.
-            Coloca Actualizador.exe junto a Cambiador.exe (manteniendo _internal)
-            y ejecútalo con --manifest-url seguido de la URL HTTPS de manifest.json.
-            Cierra Cambiador antes de actualizar. Esta versión no se inicia sola.
+            Actualizador gráfico de prueba para Cambiador.
+            Coloca Actualizador.exe junto a Cambiador.exe y conserva _internal.
+            Cierra Cambiador y abre Actualizador.exe con doble clic.
+            Pulsa «Buscar y actualizar». Esta versión solo actualiza cambiador/.
           files: |
             dist/Actualizador.exe
             manifest.json
