@@ -22,7 +22,7 @@ if errorlevel 1 (
 )
 echo.
 echo Creando ejecutable...
-python -m PyInstaller --noconfirm --clean --windowed --name TransformadorChroma --collect-all google.genai app.py
+python -m PyInstaller --noconfirm --clean --windowed --name TransformadorChroma --icon=icono.ico --add-data "icono.ico;." --collect-all google.genai app.py
 if errorlevel 1 (
   echo ERROR al crear el ejecutable.
   pause
