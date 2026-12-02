@@ -1902,7 +1902,7 @@ class App(BaseTk):
         category_rule("ROPA GENERAL", "ropa", clothing_desc, clothing_detail)
         upper_detail = (
             f"La prenda superior está clasificada como {self.upper_clothing_var.get()}. "
-            "Utiliza esta etiqueta solo para identificar el tipo; copia fielmente de la fotografía el corte, escote, mangas o tirantes, largo, ajuste, color, tejido, textura, estampado, costuras y adornos. "
+            "La fotografía es la autoridad principal: identifica y reproduce exactamente la prenda que aparece, sin sustituirla por otra. Respeta su tipo y construcción real: si es crop top/crop, debe seguir siendo corto y dejar visible la misma zona de cintura/abdomen; si es un top de tirantes, conserva los tirantes y su anchura/posición; si es palabra de honor, manga corta, manga larga, asimétrica, body, camiseta u otro diseño, conserva exactamente esa configuración. No añadas mangas, no quites tirantes, no conviertas una prenda corta en larga ni al revés, no cierres ni abras el escote y no cambies el largo, la cobertura o el ajuste. Copia fielmente también el corte, escote, mangas o tirantes, largo, ajuste, color, tejido, textura, estampado, costuras y adornos visibles. La etiqueta de tipo es solo orientativa y NUNCA debe imponerse sobre lo que se ve en la foto. "
             "Aplica únicamente a la parte superior del cuerpo. No copies la persona ni el fondo."
         )
         lower_detail = (
