@@ -37,17 +37,18 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path paquete/cambiador | Out-Null
           Copy-Item cambiador/*.py paquete/cambiador/
+          Copy-Item 'cambiador/prueba actualziacion.txt' 'paquete/cambiador/'
           Compress-Archive -Path paquete/cambiador -DestinationPath modulos.zip -Force
           @'
           import hashlib, json, pathlib
           root = pathlib.Path("paquete")
           files = {}
-          for path in sorted((root / "cambiador").glob("*.py")):
+          for path in sorted(p for p in (root / "cambiador").rglob("*") if p.is_file()):
               rel = path.relative_to(root).as_posix()
               files[rel] = hashlib.sha256(path.read_bytes()).hexdigest()
           package = pathlib.Path("modulos.zip")
           manifest = {
-              "version": "0.1.3-prueba",
+              "version": "0.1.4-prueba",
               "package_url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/actualizador-prueba-v0.1.2/modulos.zip",
               "package_sha256": hashlib.sha256(package.read_bytes()).hexdigest(),
               "files": files
@@ -70,7 +71,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: actualizador-prueba-v0.1.2
-          name: Actualizador Cambiador v0.1.3 (selección de instalación)
+          name: Actualizador Cambiador v0.1.4 (prueba de archivo)
           prerelease: true
           make_latest: false
           overwrite_files: true
@@ -78,7 +79,7 @@ jobs:
             Actualizador gráfico de prueba para Cambiador.
             Coloca Actualizador.exe junto a Cambiador.exe y conserva _internal.
             Cierra Cambiador y abre Actualizador.exe con doble clic.
-            Pulsa «Buscar y actualizar». Esta versión solo actualiza cambiador/.
+            Pulsa «Buscar y actualizar». Esta versión actualiza cambiador/ e incluye el archivo cambiador/prueba actualziacion.txt para verificar la instalación.
           files: |
             dist/Actualizador.exe
             manifest.json
