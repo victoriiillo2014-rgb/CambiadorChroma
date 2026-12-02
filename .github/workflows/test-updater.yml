@@ -1,0 +1,21 @@
+name: Comprobar actualizador modular
+
+on:
+  push:
+    branches: [actualizador-modular]
+    paths:
+      - "actualizador.py"
+      - "ACTUALIZADOR_README.md"
+      - ".github/workflows/test-updater.yml"
+  workflow_dispatch:
+
+jobs:
+  syntax:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Comprobar sintaxis del actualizador
+        run: python -m py_compile actualizador.py
