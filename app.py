@@ -427,6 +427,16 @@ class ImageSlot(ttk.LabelFrame):
                 if clothing_type is None:
                     return
                 self.app.clothing_var.set(clothing_type)
+            elif self is self.app.slots.get("parte_arriba"):
+                garment_type = self.app.ask_clothing_part_type("parte_arriba")
+                if garment_type is None:
+                    return
+                self.app.upper_clothing_var.set(garment_type)
+            elif self is self.app.slots.get("parte_abajo"):
+                garment_type = self.app.ask_clothing_part_type("parte_abajo")
+                if garment_type is None:
+                    return
+                self.app.lower_clothing_var.set(garment_type)
             img = ImageOps.exif_transpose(Image.open(path))
             img.load()
             self.set_image(img.convert("RGB"), source_path=path)
@@ -450,6 +460,16 @@ class ImageSlot(ttk.LabelFrame):
                 if clothing_type is None:
                     return
                 self.app.clothing_var.set(clothing_type)
+            elif self is self.app.slots.get("parte_arriba"):
+                garment_type = self.app.ask_clothing_part_type("parte_arriba")
+                if garment_type is None:
+                    return
+                self.app.upper_clothing_var.set(garment_type)
+            elif self is self.app.slots.get("parte_abajo"):
+                garment_type = self.app.ask_clothing_part_type("parte_abajo")
+                if garment_type is None:
+                    return
+                self.app.lower_clothing_var.set(garment_type)
             self.set_image(data.convert("RGB"))
             if self is self.app.slots.get("base"):
                 self.app.update_photo_mode_ui()
@@ -803,6 +823,43 @@ class App(BaseTk):
                              state="readonly", width=27)
         combo.grid(row=1, column=0, padx=16, pady=4, sticky="ew")
         ttk.Label(win, text="Esto ayuda a interpretar la referencia; los detalles visibles de la foto siguen mandando.",
+                  wraplength=330).grid(row=2, column=0, padx=16, pady=(2, 8), sticky="w")
+        result = {"value": None}
+        def accept():
+            result["value"] = value.get()
+            win.destroy()
+        def cancel():
+            win.destroy()
+        buttons = ttk.Frame(win)
+        buttons.grid(row=3, column=0, padx=16, pady=(4, 14), sticky="e")
+        ttk.Button(buttons, text="Cancelar", command=cancel).pack(side="right", padx=(6, 0))
+        ttk.Button(buttons, text="Continuar", command=accept).pack(side="right")
+        win.bind("<Return>", lambda _e: accept())
+        win.bind("<Escape>", lambda _e: cancel())
+        self._center_window(win, self)
+        self.wait_window(win)
+        return result["value"]
+
+    def ask_clothing_part_type(self, part):
+        """Pregunta qué prenda concreta aparece en la referencia superior o inferior."""
+        if part == "parte_arriba":
+            title, label, options, variable = (
+                "Tipo de prenda de arriba", "¿Qué prenda aparece en esta fotografía?",
+                UPPER_CLOTHING_TYPES, self.upper_clothing_var)
+        else:
+            title, label, options, variable = (
+                "Tipo de prenda de abajo", "¿Qué prenda aparece en esta fotografía?",
+                LOWER_CLOTHING_TYPES, self.lower_clothing_var)
+        win = tk.Toplevel(self)
+        win.title(title)
+        win.transient(self)
+        win.resizable(False, False)
+        win.grab_set()
+        ttk.Label(win, text=label).grid(row=0, column=0, padx=16, pady=(14, 6), sticky="w")
+        value = tk.StringVar(value=variable.get() if variable.get() in options else options[0])
+        combo = ttk.Combobox(win, textvariable=value, values=options, state="readonly", width=27)
+        combo.grid(row=1, column=0, padx=16, pady=4, sticky="ew")
+        ttk.Label(win, text="La categoría orienta a la IA; el diseño y los detalles visibles de la foto tienen prioridad.",
                   wraplength=330).grid(row=2, column=0, padx=16, pady=(2, 8), sticky="w")
         result = {"value": None}
         def accept():
@@ -1530,6 +1587,12 @@ class App(BaseTk):
         if self.avoid_cleavage_var.get():
             text += " Use a closed, modest neckline (nothing deep or open at the chest)."
         lines.append(text)
+        if self.slots["parte_arriba"].image is not None:
+            n = ref(FILE_NAMES["parte_arriba"], NAMES["parte_arriba"], self.slots["parte_arriba"].image)
+            lines.append(f"- UPPER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_arriba']}) only for the upper garment ({self.upper_clothing_var.get()}). Reproduce its exact cut, neckline, sleeves/straps, length, fit, color, fabric, texture, pattern and details. Do not copy the reference person or background.")
+        if self.slots["parte_abajo"].image is not None:
+            n = ref(FILE_NAMES["parte_abajo"], NAMES["parte_abajo"], self.slots["parte_abajo"].image)
+            lines.append(f"- LOWER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_abajo']}) only for the lower garment ({self.lower_clothing_var.get()}). Reproduce its exact cut, waist, rise, length, fit, color, fabric, texture, pattern and details. Do not copy the reference person or background.")
 
         # Pelo
         color = self.hair_color_var.get()
