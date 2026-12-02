@@ -58,14 +58,14 @@ jobs:
           manifest = {
               "repository": "victoriiillo2014-rgb/CambiadorChroma",
               "commit": "${{ github.sha }}",
-              "version": "0.1.14-prueba",
+              "version": "0.1.15-prueba",
               "package": {
                   "url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/latest/modulos.zip",
                   "sha256": hashlib.sha256(package.read_bytes()).hexdigest(),
                   "size": package.stat().st_size
               },
               "updater": {
-                  "version": "0.1.14",
+                  "version": "0.1.15",
                   "url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/latest/Actualizador-portable.zip",
                   "sha256": hashlib.sha256(updater.read_bytes()).hexdigest(),
                   "size": updater.stat().st_size
@@ -75,6 +75,48 @@ jobs:
           pathlib.Path("manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
           '@ | Set-Content -Encoding utf8 generar_manifest.py
           python generar_manifest.py
+
+      - name: Verificar paquete y manifiesto (tamaño, hashes y lista exacta)
+        shell: pwsh
+        run: |
+          @'
+          import hashlib, json, zipfile
+          from pathlib import Path
+          manifest = json.loads(Path("manifest.json").read_text(encoding="utf-8-sig"))
+          package = manifest["package"]
+          archive = Path("modulos.zip")
+          data = archive.read_bytes()
+          if len(data) != package["size"] or hashlib.sha256(data).hexdigest() != package["sha256"]:
+              raise SystemExit("El ZIP no coincide con tamaño/SHA-256 del manifiesto.")
+          expected = {item["path"]: item for item in manifest["files"]}
+          with zipfile.ZipFile(archive) as zf:
+              actual = {info.filename: info for info in zf.infolist() if not info.is_dir()}
+              if set(actual) != set(expected):
+                  raise SystemExit("El contenido del ZIP no coincide con la lista del manifiesto.")
+              for name, item in expected.items():
+                  info = actual[name]
+                  if info.file_size != item["size"]:
+                      raise SystemExit(f"Tamaño incorrecto: {name}")
+                  digest = hashlib.sha256(zf.read(info)).hexdigest()
+                  if digest != item["sha256"]:
+                      raise SystemExit(f"SHA-256 incorrecto: {name}")
+          test = "cambiador/actualziacon exitosa.txt"
+          if test not in expected:
+              raise SystemExit("Falta el archivo de prueba en el manifiesto.")
+          print(f"ZIP verificado: {len(expected)} archivos. Archivo de prueba incluido.")
+          '@ | python -
+          New-Item -ItemType Directory -Force -Path dist/distribution | Out-Null
+          Copy-Item manifest.json dist/distribution/manifest.json -Force
+          Copy-Item modulos.zip dist/distribution/modulos.zip -Force
+
+      - name: Publicar manifiesto y paquete en rama distribution
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: distribution
+          publish_dir: dist/distribution
+          keep_files: false
+          force_orphan: true
 
       - name: Publicar ejecutable y paquete como artefacto
         uses: actions/upload-artifact@v4
