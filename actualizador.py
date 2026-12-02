@@ -38,7 +38,7 @@ def download(url: str, destination: Path) -> None:
 
 def safe_module_path(raw: str) -> Path:
     posix = PurePosixPath(raw)
-    if posix.is_absolute() or ".." in posix.parts or not raw.startswith(MODULE_PREFIX):
+    if (posix.is_absolute() or ".." in posix.parts or not raw.startswith(MODULE_PREFIX)\n            or "\\\\" in raw or ":" in raw or "\\x00" in raw):
         raise ValueError(f"Ruta de módulo no permitida: {raw}")
     if len(posix.parts) < 2:
         raise ValueError(f"Ruta de módulo no válida: {raw}")
