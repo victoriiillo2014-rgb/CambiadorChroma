@@ -1405,10 +1405,14 @@ class App(BaseTk):
 
     @staticmethod
     def image_tool_line():
-        """Primera línea del mensaje: pide expresamente una imagen como respuesta (no texto)."""
-        return ("SALIDA EN IMAGEN: usa tu herramienta de generación y edición de imágenes (por ejemplo, la creación "
-                "de imágenes de Gemini o la de ChatGPT) y devuelve el resultado como una IMAGEN adjunta, "
-                "no como texto, descripción ni ficha de estilismo.")
+        """Ordena editar las imágenes adjuntas, no redactar otro prompt."""
+        return ("ORDEN DIRECTA: REALIZA AHORA LA EDICIÓN DE LAS FOTOGRAFÍAS ADJUNTAS Y DEVUELVE LA IMAGEN FINAL. "
+                "No me redactes un prompt, no me expliques cómo hacerlo y no preguntes si quiero que lo redactes. "
+                "Usa la herramienta de edición/generación de imágenes disponible en esta conversación. "
+                "La primera fotografía adjunta es la BASE y los demás archivos son referencias por categoría, "
+                "identificadas por sus nombres y por la lista de este mensaje. Si no puedes ver las fotografías "
+                "adjuntas, dilo claramente y pide que se adjunten; nunca finjas haberlas recibido ni sustituyas "
+                "la edición por una propuesta de redactar un prompt.")
 
     def output_format_line(self):
         """Pide el formato de entrega. JPEG siempre comprime algo: calidad 100 % es lo más cercano a «sin comprimir»."""
@@ -1579,7 +1583,7 @@ class App(BaseTk):
             "The person must be completely clean-shaven in the final image: no beard, moustache, goatee or visible stubble.",
             f"Keep the same orientation and framing as the first image, at least {base_w}×{base_h} pixels (or higher).",
             self.output_format_line_en(),
-            "IMAGE OUTPUT IS REQUIRED: use the image generation/editing tool and return the actual finished image as an image attachment. Do not answer with text, a prompt, a description, a link-only response or a styling sheet.",
+            "EXECUTE THE EDIT NOW: use the image generation/editing tool on the attached files and return the actual finished image. Do not offer to write or optimize another prompt. If the attachments are missing or inaccessible, explicitly ask the user to attach the listed image files; do not pretend to have them.",
             "Respect the selected output format above (PNG lossless or maximum-quality JPEG) whenever the image tool supports it. If the tool cannot control file encoding, still return the generated image itself at the highest native resolution and quality available; never claim a format was produced if it was not.",
         ]
 
@@ -1974,7 +1978,7 @@ class App(BaseTk):
         if extra:
             lines.append(f"INSTRUCCIONES ADICIONALES DEL USUARIO (también deben cumplirse): {extra}")
         lines.append(self.output_format_line())
-        lines.append(f"FORMATO Y ENTREGA: devuelve una única imagen final editada, fotorrealista y basada en {base_filename}, como imagen adjunta generada mediante la herramienta de imágenes, no como texto ni descripción. Respeta el formato seleccionado ({self.output_format_var.get()}); si la herramienta no permite fijar la codificación, devuelve la imagen en su formato nativo con la máxima resolución y calidad disponibles, sin afirmar que es PNG/JPEG si no puedes garantizarlo.")
+        lines.append(f"EJECUCIÓN Y ENTREGA: edita ahora los archivos adjuntos y devuelve una única imagen final fotorrealista basada en {base_filename}. No respondas ofreciendo redactar otro prompt. Si no recibes realmente los archivos adjuntos, pide que se adjunten; no describas una edición que no has realizado. Respeta el formato seleccionado ({self.output_format_var.get()}); si la herramienta no permite fijar la codificación, devuelve la imagen en su formato nativo con la máxima resolución y calidad disponibles.")
         return "\n".join(lines), order
 
     # ------------------------------------------------------------------
@@ -2088,7 +2092,7 @@ class App(BaseTk):
         messagebox.showinfo(
             "Paquete preparado",
             "La carpeta se ha preparado con todas las fotografías y mensaje.txt.\n\n"
-            "En Windows se han copiado también los archivos reales al portapapeles: puedes probar Ctrl+V en el cuadro de adjuntos de la IA. El prompt completo está en mensaje.txt y también queda copiado como texto si la aplicación de destino admite ambos formatos.\n\n"
+            "IMPORTANTE: comprueba que las fotografías aparecen como archivos adjuntos en el chat de la IA. Si no aparecen automáticamente, abre esta carpeta, selecciona las imágenes y arrástralas al chat (o adjúntalas con el botón +). Después pega el texto del prompt. Pegar solo el texto NO envía las fotografías.\n\n"
             f"Carpeta: {package_dir}\n\n"
             f"Contenido: {listing}",
         )
