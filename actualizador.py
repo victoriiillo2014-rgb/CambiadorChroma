@@ -154,7 +154,7 @@ def apply_update(exe_path: Path, manifest_url: str = MANIFEST_URL, report=None) 
                     shutil.copy2(staged, replacement)
                     os.replace(replacement, target)
                 version_tmp = VERSION_FILE.with_suffix(".json.tmp")
-                version_tmp.write_text(json.dumps({"version": version}, indent=2), encoding="utf-8")
+                version_tmp.write_text(json.dumps({"version": version, "updated_at": datetime.now().astimezone().isoformat(timespec="seconds")}, indent=2), encoding="utf-8")
                 os.replace(version_tmp, VERSION_FILE)
             except Exception:
                 status("Error durante la instalación. Restaurando la copia anterior…")
