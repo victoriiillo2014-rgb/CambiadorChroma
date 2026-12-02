@@ -16,6 +16,14 @@ from tkinter import filedialog, messagebox, simpledialog, ttk, colorchooser
 
 from PIL import Image, ImageGrab, ImageTk, ImageOps
 
+try:
+    from tkinterdnd2 import DND_FILES, TkinterDnD
+except ImportError:
+    DND_FILES = None
+    TkinterDnD = None
+
+BaseTk = TkinterDnD.Tk if TkinterDnD is not None else tk.Tk
+
 
 
 CONFIG_FILE = Path.home() / ".transformador_chroma.json"
@@ -293,6 +301,9 @@ class ImageSlot(ttk.LabelFrame):
         self.columnconfigure((0, 1, 2, 3), weight=1, uniform="slotbuttons")
         for widget in (self, self.view):
             widget.bind("<Enter>", lambda _e: setattr(self.app, "active_slot", self))
+        if DND_FILES is not None:
+            self.view.drop_target_register(DND_FILES)
+            self.view.dnd_bind("<<Drop>>", self._drop_file)
 
     def set_image(self, img, source_path=None):
         self.image = img
@@ -318,6 +329,17 @@ class ImageSlot(ttk.LabelFrame):
             if self.enabled else "No disponible en modo uñas"
         )
         self.view._draw()
+
+    def _drop_file(self, event):
+        try:
+            paths = self.app.tk.splitlist(event.data)
+            if paths:
+                if self is self.app.slots.get("base") and not self._ask_base_type():
+                    return "break"
+                self._load_path(paths[0])
+        except Exception as e:
+            messagebox.showerror("No se pudo cargar el archivo", str(e), parent=self.app)
+        return "break"
 
     def preview_or_choose(self):
         if not self.enabled:
@@ -446,7 +468,7 @@ class ImageSlot(ttk.LabelFrame):
 # APLICACIÓN
 # ----------------------------------------------------------------------
 
-class App(tk.Tk):
+class App(BaseTk):
     def __init__(self):
         super().__init__()
         self.title("Cambiador de estilo")
@@ -473,6 +495,13 @@ class App(tk.Tk):
         self.base_is_normal = False
         self.base_description = ""
         self.last_package_dir = None
+        self.last_package_file = app_folder() / ".ultima_carpeta_cambiador.txt"
+        try:
+            saved_last = self.last_package_file.read_text(encoding="utf-8").strip()
+            if saved_last and Path(saved_last).is_dir():
+                self.last_package_dir = saved_last
+        except Exception:
+            pass
         self._undo_snapshot = None
 
         style = ttk.Style(self)
@@ -703,8 +732,11 @@ class App(tk.Tk):
         sb = ttk.Frame(self, relief="sunken")
         sb.grid(row=2, column=0, sticky="ew")
         sb.columnconfigure(0, weight=1)
+        status_text = "Consejo: pulsa «Ver» o haz clic en una miniatura para ampliarla. Doble clic en un accesorio para verlo. Ctrl+V pega una imagen en el hueco activo."
+        if DND_FILES is not None:
+            status_text += " También puedes arrastrar imágenes desde una carpeta a cada hueco."
         self.status = ttk.Label(
-            sb, text="Consejo: pulsa «Ver» o haz clic en una miniatura para ampliarla. Doble clic en un accesorio para verlo. Ctrl+V pega una imagen en el hueco activo.",
+            sb, text=status_text,
             padding=(10, 3), anchor="w",
         )
         self.status.grid(row=0, column=0, sticky="ew")
@@ -1024,7 +1056,14 @@ class App(tk.Tk):
         win.transient(self)
         win.columnconfigure(0, weight=1)
         win.rowconfigure(1, weight=1)
-        summary = f"Mensaje: {len(prompt):,} caracteres · Referencias adicionales: {len(refs)}"
+        selected = [label for key, label in CHECK_OPTIONS if self.check_vars[key].get()]
+        if self.chest_var.get() != CHEST_OPTIONS[0]: selected.append(f"Pecho: {self.chest_var.get()}")
+        if self.figure_var.get() != FIGURE_OPTIONS[0]: selected.append(f"Figura: {self.figure_var.get()}")
+        if self.height_var.get() != HEIGHT_OPTIONS[0]: selected.append(f"Altura: {self.height_var.get()}")
+        if self.build_var.get() != BUILD_OPTIONS[0]: selected.append(f"Complexión: {self.build_var.get()}")
+        summary = f"Mensaje: {len(prompt):,} caracteres · Referencias adicionales: {len(refs)} · Fotos cargadas: {sum(1 for slot in self.slots.values() if slot.image is not None) + len(self.accessories) + (1 if self.skin_reference_image is not None else 0)}"
+        if selected:
+            summary += "\nCambios corporales: " + ", ".join(selected)
         if refs:
             summary += "\n" + " | ".join(refs)
         ttk.Label(win, text=summary, wraplength=950, justify="left").grid(row=0, column=0, sticky="ew", padx=10, pady=8)
@@ -1834,6 +1873,10 @@ class App(tk.Tk):
         except Exception as e:
             messagebox.showerror("Error con el portapapeles", f"Se preparó la carpeta, pero no se pudo copiar su contenido al portapapeles:\n{e}")
         self.last_package_dir = str(package_dir)
+        try:
+            self.last_package_file.write_text(self.last_package_dir, encoding="utf-8")
+        except Exception:
+            pass
         self.status.configure(text=f"Paquete preparado en: {package_dir}")
         messagebox.showinfo(
             "Paquete preparado",
