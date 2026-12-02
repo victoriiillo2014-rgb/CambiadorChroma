@@ -295,12 +295,12 @@ class HairCropDialog:
         self.rect = None
         self.photo = None
         self.win = tk.Toplevel(parent)
-        self.win.title("Recortar referencia de pelo")
+        self.win.title(f"Seleccionar zona de {slot_label}")
         self.win.geometry("1000x760")
         self.win.minsize(600, 450)
         self.win.transient(parent)
         self.win.grab_set()
-        ttk.Label(self.win, text="Amplía con +/− y arrastra sobre la imagen para marcar solo el cabello.").pack(pady=(10, 5))
+        ttk.Label(self.win, text="Amplía con +/− y arrastra para marcar la zona exacta que quieres que la IA observe.").pack(pady=(10, 5))
         tools = ttk.Frame(self.win)
         tools.pack(fill="x", padx=10)
         ttk.Button(tools, text="−", width=4, command=lambda: self.zoom(0.8)).pack(side="left")
@@ -322,7 +322,7 @@ class HairCropDialog:
         buttons = ttk.Frame(self.win)
         buttons.pack(pady=(0, 10))
         ttk.Button(buttons, text="Cancelar", command=self.win.destroy).pack(side="left", padx=5)
-        ttk.Button(buttons, text="Usar recorte", command=self.accept).pack(side="left", padx=5)
+        ttk.Button(buttons, text="Usar selección", command=self.accept).pack(side="left", padx=5)
         self.draw()
         self.win.bind("<Escape>", lambda _e: self.win.destroy())
         parent.wait_window(self.win)
@@ -530,8 +530,8 @@ class ImageSlot(ttk.LabelFrame):
             img = ImageOps.exif_transpose(Image.open(path))
             img.load()
             img = img.convert("RGB")
-            if self is self.app.slots.get("peinado"):
-                crop = HairCropDialog(self.winfo_toplevel(), img).result
+            if self is not self.app.slots.get("base"):
+                crop = HairCropDialog(self.winfo_toplevel(), img, self.base_title).result
                 if crop is None:
                     return
                 img = crop
@@ -567,8 +567,8 @@ class ImageSlot(ttk.LabelFrame):
                     return
                 self.app.lower_clothing_var.set(garment_type)
             img = data.convert("RGB")
-            if self is self.app.slots.get("peinado"):
-                crop = HairCropDialog(self.winfo_toplevel(), img).result
+            if self is not self.app.slots.get("base"):
+                crop = HairCropDialog(self.winfo_toplevel(), img, self.base_title).result
                 if crop is None:
                     return
                 img = crop
