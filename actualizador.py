@@ -1,14 +1,20 @@
 """Actualizador gráfico independiente para Cambiador modular."""
 from __future__ import annotations
-import hashlib, json, os, shutil, subprocess, sys, tempfile, threading, urllib.request, zipfile
+import hashlib, json, os, shutil, subprocess, sys, tempfile, threading, time, urllib.request, zipfile
 from pathlib import Path, PurePosixPath
 from datetime import datetime, timezone
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 MANIFEST_URL = "https://raw.githubusercontent.com/victoriiillo2014-rgb/CambiadorChroma/actualizador-modular/manifest.json"
-UPDATER_VERSION = "0.1.12"
+UPDATER_VERSION = "0.1.13"
 MODULE_PREFIX = "cambiador/"
+def fresh_manifest_url() -> str:
+    # Evita recibir el manifiesto antiguo desde una caché de GitHub/CDN.
+    separator = '&' if '?' in MANIFEST_URL else '?'
+    return MANIFEST_URL + separator + '_cache_bust=' + str(time.time_ns())
+
+
 APP_EXE: Path | None = None
 MODULE_DIR: Path | None = None
 BACKUP_DIR: Path | None = None
@@ -80,7 +86,7 @@ def maybe_update_updater(report=None) -> bool:
     work = Path(tempfile.mkdtemp(prefix="cambiador-updater-self-"))
     try:
         manifest_path = work / "manifest.json"
-        download(MANIFEST_URL, manifest_path)
+        download(fresh_manifest_url(), manifest_path)
         manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
         new_version = manifest.get("updater_version")
         url = manifest.get("updater_url")
@@ -171,7 +177,7 @@ def apply_update(exe_path: Path, manifest_url: str = MANIFEST_URL, report=None) 
             work = Path(tmp)
             status("Consultando la versión disponible…")
             manifest_file = work / "manifest.json"
-            download(manifest_url, manifest_file)
+            download(fresh_manifest_url() if manifest_url == MANIFEST_URL else manifest_url, manifest_file)
             manifest = json.loads(manifest_file.read_text(encoding="utf-8-sig"))
             version = manifest.get("version")
             package_url = manifest.get("package_url")
@@ -179,6 +185,10 @@ def apply_update(exe_path: Path, manifest_url: str = MANIFEST_URL, report=None) 
             files = manifest.get("files")
             if not isinstance(version, str) or not version.strip() or not isinstance(package_url, str) or not isinstance(package_hash, str) or len(package_hash) != 64 or not isinstance(files, dict) or not files:
                 raise ValueError("El manifiesto remoto no tiene un formato válido.")
+            status(f'Manifiesto recibido: versión {version}; {len(files)} archivos.')
+            required_test_file = 'cambiador/actualziacon exitosa.txt'
+            if required_test_file not in files:
+                raise ValueError(f'El manifiesto {version} no incluye {required_test_file}. No se ha modificado nada.')
             for name, digest in files.items():
                 safe_module_path(name, MODULE_DIR)
                 if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdefABCDEF" for c in digest):
@@ -201,9 +211,10 @@ def apply_update(exe_path: Path, manifest_url: str = MANIFEST_URL, report=None) 
                     return f"Cambiador ya está actualizado ({version}); todos los archivos están verificados."
                 status("La versión coincide, pero falta un archivo o está dañado. Reparando módulos…")
 
-            status("Descargando paquete de módulos…")
+            status(f"Descargando paquete de módulos de la versión {version}…")
             archive = work / "modulos.zip"
             download(package_url, archive)
+            status("Paquete descargado. Comprobando SHA-256…")
             if sha256_file(archive).lower() != package_hash.lower():
                 raise ValueError("El SHA-256 del paquete no coincide. No se ha modificado nada.")
 
@@ -271,7 +282,10 @@ def apply_update(exe_path: Path, manifest_url: str = MANIFEST_URL, report=None) 
                 except OSError:
                     pass
                 raise
-            return f"Actualización aplicada: {version}.\nCopia anterior guardada en:\n{backup}"
+            test_file = safe_module_path(required_test_file, MODULE_DIR)
+            if not test_file.is_file() or sha256_file(test_file).lower() != files[required_test_file].lower():
+                raise RuntimeError("La instalación terminó, pero el archivo de prueba no quedó verificado.")
+            return f"Actualización aplicada: {version}.\nArchivo de prueba instalado y verificado: {test_file.name}\nCopia anterior guardada en:\n{backup}"
     finally:
         lock.unlink(missing_ok=True)
 
