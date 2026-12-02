@@ -1062,7 +1062,8 @@ class App(BaseTk):
             "hair_color_var", "hair_custom_var", "bangs_var", "hairstyle_var",
             "hair_length_var", "skin_tone_var", "skin_custom_var", "nail_length_var",
             "nail_shape_var", "nail_finish_var", "clothing_var", "garment_length_var",
-            "sleeves_var", "avoid_cleavage_var", "output_format_var", "prompt_style_var",
+            "sleeves_var", "upper_clothing_var", "lower_clothing_var",
+            "avoid_cleavage_var", "output_format_var", "prompt_style_var",
             "background_text", "pose_text",
         )
         return {
