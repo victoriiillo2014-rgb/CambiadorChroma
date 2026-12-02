@@ -7,7 +7,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 MANIFEST_URL = "https://raw.githubusercontent.com/victoriiillo2014-rgb/CambiadorChroma/actualizador-modular/manifest.json"
-UPDATER_VERSION = "0.1.6"
+UPDATER_VERSION = "0.1.7"
 MODULE_PREFIX = "cambiador/"
 APP_EXE: Path | None = None
 MODULE_DIR: Path | None = None
