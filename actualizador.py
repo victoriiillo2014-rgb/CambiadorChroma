@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-MANIFEST_URL = "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/actualizador-prueba-v0.1.6/manifest.json"
+MANIFEST_URL = "https://raw.githubusercontent.com/victoriiillo2014-rgb/CambiadorChroma/actualizador-modular/manifest.json"
 UPDATER_VERSION = "0.1.6"
 MODULE_PREFIX = "cambiador/"
 APP_EXE: Path | None = None
