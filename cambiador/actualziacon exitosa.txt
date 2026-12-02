@@ -1,0 +1,3 @@
+ACTUALIZACION DE PRUEBA EXITOSA
+
+Este archivo confirma que el actualizador descarga e instala un archivo nuevo dentro de cambiador/.
