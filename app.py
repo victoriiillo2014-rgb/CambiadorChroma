@@ -14,7 +14,7 @@ from datetime import datetime
 from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk, colorchooser
 
-from PIL import Image, ImageGrab, ImageTk
+from PIL import Image, ImageGrab, ImageTk, ImageOps
 
 
 
@@ -226,6 +226,8 @@ class ImageSlot(ttk.LabelFrame):
         super().__init__(master, text=title, padding=6)
         self.app = app
         self.image = None
+        self.base_title = title
+        self.source_path = None
         self.view = ImageView(
             self,
             placeholder="Haz clic para elegir una foto\n(o pasa el ratón y Ctrl+V)",
@@ -246,9 +248,15 @@ class ImageSlot(ttk.LabelFrame):
         for widget in (self, self.view):
             widget.bind("<Enter>", lambda _e: setattr(self.app, "active_slot", self))
 
-    def set_image(self, img):
+    def set_image(self, img, source_path=None):
         self.image = img
+        self.source_path = str(source_path) if source_path else None
         self.view.set_image(img)
+        if img is None:
+            self.configure(text=self.base_title)
+        else:
+            source = Path(self.source_path).name if self.source_path else "imagen pegada"
+            self.configure(text=f"{self.base_title} · {img.width}×{img.height} · {source[:22]}")
 
     def set_enabled(self, enabled):
         self.enabled = bool(enabled)
@@ -337,9 +345,9 @@ class ImageSlot(ttk.LabelFrame):
                 if clothing_type is None:
                     return
                 self.app.clothing_var.set(clothing_type)
-            img = Image.open(path)
+            img = ImageOps.exif_transpose(Image.open(path))
             img.load()
-            self.set_image(img.convert("RGB"))
+            self.set_image(img.convert("RGB"), source_path=path)
             if self is self.app.slots.get("base"):
                 self.app.update_photo_mode_ui()
         except Exception as e:
@@ -414,6 +422,8 @@ class App(tk.Tk):
         self.active_slot = None
         self.base_is_normal = False
         self.base_description = ""
+        self.last_package_dir = None
+        self._undo_snapshot = None
 
         style = ttk.Style(self)
         style.configure("Big.TButton", font=("Segoe UI", 12, "bold"), padding=(20, 10))
@@ -437,6 +447,10 @@ class App(tk.Tk):
                    command=lambda: __import__("webbrowser").open_new_tab("https://gemini.google.com/")).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="🤖 Abrir ChatGPT",
                    command=lambda: __import__("webbrowser").open_new_tab("https://chatgpt.com/")).pack(side="left", padx=(0, 6))
+        ttk.Button(bar, text="👁 Vista previa", command=self.preview_prompt).pack(side="left", padx=(0, 6))
+        ttk.Button(bar, text="⚙ Perfiles", command=self.manage_profile).pack(side="left", padx=(0, 6))
+        ttk.Button(bar, text="↶ Deshacer limpieza", command=self.undo_clear).pack(side="left", padx=(0, 6))
+        ttk.Button(bar, text="📂 Última carpeta", command=self.open_last_package).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="🗑 Limpiar todo", command=self.clear_all).pack(side="left")
 
         # Zona de trabajo: cuatro columnas a todo el ancho, con barra de desplazamiento
@@ -788,7 +802,7 @@ class App(tk.Tk):
         if not path:
             return
         try:
-            img = Image.open(path)
+            img = ImageOps.exif_transpose(Image.open(path))
             img.load()
             img = img.convert("RGB")
         except Exception as e:
@@ -829,8 +843,179 @@ class App(tk.Tk):
         ttk.Button(win, text="Cerrar", command=win.destroy).grid(row=2, column=0, pady=(0, 10))
         win.bind("<Escape>", lambda _e: win.destroy())
 
+    def _snapshot_before_clear(self):
+        names = (
+            "chest_var", "figure_var", "height_var", "build_var", "intensity_var",
+            "hair_color_var", "hair_custom_var", "bangs_var", "hairstyle_var",
+            "hair_length_var", "skin_tone_var", "skin_custom_var", "nail_length_var",
+            "nail_shape_var", "nail_finish_var", "clothing_var", "garment_length_var",
+            "sleeves_var", "avoid_cleavage_var", "output_format_var", "prompt_style_var",
+            "background_text", "pose_text",
+        )
+        values = {name: getattr(self, name).get() for name in names}
+        values["checks"] = {key: var.get() for key, var in self.check_vars.items()}
+        values["extra"] = self.extra.get("1.0", "end")
+        values["images"] = {key: slot.image for key, slot in self.slots.items()}
+        values["accessories"] = list(self.accessories)
+        values["skin_reference_image"] = self.skin_reference_image
+        values["base_is_normal"] = self.base_is_normal
+        values["base_description"] = self.base_description
+        return values
+
+    def undo_clear(self):
+        if not self._undo_snapshot:
+            messagebox.showinfo("Deshacer", "No hay ninguna limpieza reciente que se pueda deshacer.", parent=self)
+            return
+        state = self._undo_snapshot
+        special = {"checks", "extra", "images", "accessories", "skin_reference_image",
+                    "base_is_normal", "base_description"}
+        for name, value in state.items():
+            if name not in special:
+                getattr(self, name).set(value)
+        for key, value in state["checks"].items():
+            self.check_vars[key].set(value)
+        self.extra.delete("1.0", "end")
+        self.extra.insert("1.0", state["extra"])
+        for key, img in state["images"].items():
+            self.slots[key].set_image(img)
+        self.accessories[:] = state["accessories"]
+        self.accessory_list.delete(0, "end")
+        for item in self.accessories:
+            suffix = f' · {item["location"]}' if item.get("location") else ""
+            self.accessory_list.insert("end", f'{item["kind"]}: {item["label"]}{suffix}')
+        self.skin_reference_image = state["skin_reference_image"]
+        self.skin_ref_label.configure(text="Referencia cargada" if self.skin_reference_image else "Sin foto")
+        self.base_is_normal = state["base_is_normal"]
+        self.base_description = state["base_description"]
+        self.update_photo_mode_ui()
+        self.update_color_controls()
+        self._undo_snapshot = None
+        self.status.configure(text="Se ha recuperado el estado anterior a la última limpieza.")
+
+    def _profile_values(self):
+        names = (
+            "chest_var", "figure_var", "height_var", "build_var", "intensity_var",
+            "hair_color_var", "hair_custom_var", "bangs_var", "hairstyle_var",
+            "hair_length_var", "skin_tone_var", "skin_custom_var", "nail_length_var",
+            "nail_shape_var", "nail_finish_var", "clothing_var", "garment_length_var",
+            "sleeves_var", "avoid_cleavage_var", "output_format_var", "prompt_style_var",
+            "background_text", "pose_text",
+        )
+        return {
+            "variables": {name: getattr(self, name).get() for name in names},
+            "checks": {key: var.get() for key, var in self.check_vars.items()},
+            "extra": self.extra.get("1.0", "end").strip(),
+        }
+
+    def manage_profile(self):
+        choice = messagebox.askyesnocancel(
+            "Perfiles de configuración",
+            "Sí: guardar la configuración actual como perfil\nNo: cargar un perfil guardado\nCancelar: salir",
+            parent=self,
+        )
+        if choice is None:
+            return
+        if choice:
+            path = filedialog.asksaveasfilename(
+                parent=self, title="Guardar perfil", defaultextension=".json",
+                filetypes=[("Perfil Cambiador de estilo", "*.json")],
+            )
+            if not path:
+                return
+            try:
+                Path(path).write_text(json.dumps(self._profile_values(), ensure_ascii=False, indent=2), encoding="utf-8")
+                self.status.configure(text=f"Perfil guardado: {Path(path).name}")
+                messagebox.showinfo("Perfil guardado", "Se han guardado los ajustes y las casillas. Las fotografías no se incluyen en el perfil.", parent=self)
+            except Exception as e:
+                messagebox.showerror("Error", f"No se pudo guardar el perfil:\n{e}", parent=self)
+        else:
+            path = filedialog.askopenfilename(
+                parent=self, title="Cargar perfil",
+                filetypes=[("Perfil Cambiador de estilo", "*.json"), ("Todos", "*.*")],
+            )
+            if not path:
+                return
+            try:
+                data = json.loads(Path(path).read_text(encoding="utf-8"))
+                for name, value in data.get("variables", {}).items():
+                    if hasattr(self, name):
+                        getattr(self, name).set(value)
+                for key, value in data.get("checks", {}).items():
+                    if key in self.check_vars:
+                        self.check_vars[key].set(bool(value))
+                self.extra.delete("1.0", "end")
+                self.extra.insert("1.0", data.get("extra", ""))
+                self.update_color_controls()
+                self.status.configure(text=f"Perfil cargado: {Path(path).name}")
+            except Exception as e:
+                messagebox.showerror("Perfil no válido", f"No se pudo cargar el perfil:\n{e}", parent=self)
+
+    def preview_prompt(self):
+        if not self.slots["base"].image:
+            messagebox.showwarning("Falta la foto base", "Carga primero la fotografía base para preparar la vista previa.", parent=self)
+            return
+        prompt, order = self.build_prompt()
+        refs = [f'{item["filename"]} — {item["label"]}' for item in order]
+        missing = []
+        if self.slots["ropa"].image is None:
+            missing.append("Ropa: no hay foto específica; se usarán las instrucciones y referencias disponibles.")
+        if self.slots["pose"].image is None and not self.pose_text.get().strip():
+            missing.append("Pose: no hay referencia ni descripción; se mantendrá una pose coherente.")
+        if self.slots["fondo"].image is None and not self.background_text.get().strip():
+            missing.append("Fondo: no hay referencia ni descripción; se aplicará el comportamiento previsto por el mensaje.")
+        win = tk.Toplevel(self)
+        win.title("Vista previa del mensaje completo")
+        win.geometry("1000x760")
+        win.minsize(650, 480)
+        win.transient(self)
+        win.columnconfigure(0, weight=1)
+        win.rowconfigure(1, weight=1)
+        summary = f"Mensaje: {len(prompt):,} caracteres · Referencias adicionales: {len(refs)}"
+        if refs:
+            summary += "\n" + " | ".join(refs)
+        ttk.Label(win, text=summary, wraplength=950, justify="left").grid(row=0, column=0, sticky="ew", padx=10, pady=8)
+        text_frame = ttk.Frame(win)
+        text_frame.grid(row=1, column=0, sticky="nsew", padx=10)
+        text_frame.rowconfigure(0, weight=1)
+        text_frame.columnconfigure(0, weight=1)
+        viewer = tk.Text(text_frame, wrap="word", font=("Consolas", 10))
+        scroll = ttk.Scrollbar(text_frame, orient="vertical", command=viewer.yview)
+        viewer.configure(yscrollcommand=scroll.set)
+        viewer.grid(row=0, column=0, sticky="nsew")
+        scroll.grid(row=0, column=1, sticky="ns")
+        viewer.insert("1.0", prompt)
+        viewer.configure(state="disabled")
+        if missing:
+            ttk.Label(win, text="Avisos: " + " ".join(missing), wraplength=950, foreground="#8a5a00").grid(
+                row=2, column=0, sticky="ew", padx=10, pady=6)
+        buttons = ttk.Frame(win)
+        buttons.grid(row=3, column=0, sticky="e", padx=10, pady=10)
+        ttk.Button(buttons, text="Copiar mensaje", command=lambda: self._copy_text(prompt)).pack(side="left", padx=5)
+        ttk.Button(buttons, text="Cerrar", command=win.destroy).pack(side="left")
+        win.bind("<Escape>", lambda _e: win.destroy())
+
+    def _copy_text(self, value):
+        self.clipboard_clear()
+        self.clipboard_append(value)
+        self.update()
+        self.status.configure(text="Mensaje copiado al portapapeles.")
+
+    def open_last_package(self):
+        if not self.last_package_dir or not Path(self.last_package_dir).is_dir():
+            messagebox.showinfo("Última carpeta", "Todavía no se ha preparado ninguna carpeta en esta sesión.", parent=self)
+            return
+        try:
+            if os.name == "nt":
+                os.startfile(self.last_package_dir)
+            else:
+                import subprocess
+                subprocess.Popen(["xdg-open", str(self.last_package_dir)])
+        except Exception as e:
+            messagebox.showerror("No se pudo abrir", str(e), parent=self)
+
     def clear_all(self):
         """Restablece toda la aplicación a sus valores iniciales."""
+        self._undo_snapshot = self._snapshot_before_clear()
         # Vaciar todas las fotografías, incluso si algún hueco estaba desactivado.
         for slot in self.slots.values():
             slot.set_enabled(True)
@@ -1011,7 +1196,7 @@ class App(tk.Tk):
         if not path:
             return
         try:
-            img = Image.open(path)
+            img = ImageOps.exif_transpose(Image.open(path))
             img.load()
             self.skin_reference_image = img.convert("RGB")
             self.skin_ref_label.configure(text=Path(path).name[:18])
@@ -1594,6 +1779,7 @@ class App(tk.Tk):
                     user32.CloseClipboard()
         except Exception as e:
             messagebox.showerror("Error con el portapapeles", f"Se preparó la carpeta, pero no se pudo copiar su contenido al portapapeles:\n{e}")
+        self.last_package_dir = str(package_dir)
         self.status.configure(text=f"Paquete preparado en: {package_dir}")
         messagebox.showinfo(
             "Paquete preparado",
