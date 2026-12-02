@@ -7,12 +7,11 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 MANIFEST_URL = "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/latest/manifest.json"
-UPDATER_VERSION = "0.1.15"
+UPDATER_VERSION = "0.1.16"
 MODULE_PREFIX = "cambiador/"
 def fresh_manifest_url() -> str:
-    # Evita cachés; el manifiesto se publica con el paquete en la misma Release latest.
-    separator = '&' if '?' in MANIFEST_URL else '?'
-    return MANIFEST_URL + separator + 'nocache=' + str(time.time_ns())
+    # Igual que MotorLocal: manifiesto desde la Release latest, con cabeceras no-cache.
+    return MANIFEST_URL
 
 
 APP_EXE: Path | None = None
@@ -61,11 +60,21 @@ def safe_module_path(raw: str, module_dir: Path) -> Path:
 def download(url: str, destination: Path) -> None:
     if not isinstance(url, str) or not url.lower().startswith("https://"):
         raise ValueError("Solo se permiten descargas HTTPS.")
+    request = urllib.request.Request(
+        url, headers={"User-Agent": "Cambiador-Updater", "Cache-Control": "no-cache, no-store", "Pragma": "no-cache"}
+    )
+    with urllib.request.urlopen(request, timeout=40) as response, destination.open("wb") as out:
+        if not response.geturl().lower().startswith("https://"):
+            raise ValueError("La descarga intentó continuar sin HTTPS.")
+        shutil.copyfileobj(response, out)
+
+
+def download_verified(url: str, destination: Path, expected_sha: str, expected_size: int, name: str) -> None:
     last_error = "sin respuesta"
     for attempt in range(1, 4):
         separator = "&" if "?" in url else "?"
         request = urllib.request.Request(
-            f"{url}{separator}nocache={time.time_ns()}&retry={attempt}",
+            f"{url}{separator}sha256={expected_sha}&retry={attempt}",
             headers={"User-Agent": "Cambiador-Updater", "Cache-Control": "no-cache, no-store", "Pragma": "no-cache"},
         )
         try:
@@ -73,13 +82,20 @@ def download(url: str, destination: Path) -> None:
                 if not response.geturl().lower().startswith("https://"):
                     raise ValueError("La descarga intentó continuar sin HTTPS.")
                 shutil.copyfileobj(response, out)
-            return
+            actual_size = destination.stat().st_size
+            actual_sha = sha256_file(destination).lower()
+            if actual_sha == expected_sha.lower() and actual_size == expected_size:
+                return
+            last_error = (
+                f"SHA esperado: {expected_sha}\\nSHA recibido: {actual_sha}\\n"
+                f"Tamaño esperado: {expected_size}\\nTamaño recibido: {actual_size}"
+            )
         except Exception as exc:
             last_error = str(exc)
-            destination.unlink(missing_ok=True)
-            if attempt < 3:
-                time.sleep(attempt)
-    raise RuntimeError(f"No se pudo descargar tras 3 intentos.\\n{last_error}")
+        destination.unlink(missing_ok=True)
+        if attempt < 3:
+            time.sleep(attempt)
+    raise RuntimeError(f"No se pudo verificar {name} tras 3 intentos.\\n{last_error}\\nNo se ha instalado ningún archivo.")
 
 
 
@@ -115,12 +131,7 @@ def maybe_update_updater(report=None) -> bool:
         if report:
             report(f"Descargando el paquete portable del Actualizador v{new_version}…")
         archive = work / "Actualizador-portable.zip"
-        download(url, archive)
-        actual_size = archive.stat().st_size
-        actual_hash = sha256_file(archive).lower()
-        if actual_size != expected_size or actual_hash != expected_hash.lower():
-            archive.unlink(missing_ok=True)
-            raise ValueError(f"El paquete del actualizador no coincide. Tamaño esperado/recibido: {expected_size}/{actual_size}; SHA esperado/recibido: {expected_hash}/{actual_hash}.")
+        download_verified(url, archive, expected_hash, expected_size, "paquete portable del actualizador")
         extracted = work / "extraido"
         extracted.mkdir()
         with zipfile.ZipFile(archive) as zf:
@@ -248,12 +259,8 @@ def apply_update(exe_path: Path, manifest_url: str = MANIFEST_URL, report=None) 
 
             status(f"Descargando paquete de módulos de la versión {version}…")
             archive = work / "modulos.zip"
-            download(package_url, archive)
-            status("Paquete descargado. Comprobando tamaño y SHA-256…")
-            actual_size = archive.stat().st_size
-            actual_hash = sha256_file(archive).lower()
-            if actual_size != package_size or actual_hash != package_hash.lower():
-                raise ValueError(f"El paquete no coincide. Tamaño esperado/recibido: {package_size}/{actual_size}; SHA esperado/recibido: {package_hash}/{actual_hash}. No se ha modificado nada.")
+            status("Descargando ZIP completo y verificando tamaño/SHA-256…")
+            download_verified(package_url, archive, package_hash, package_size, "ZIP de módulos")
 
             staging = work / "staging"
             staging.mkdir()
