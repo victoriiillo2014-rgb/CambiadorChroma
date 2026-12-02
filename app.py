@@ -491,6 +491,7 @@ class ImageSlot(ttk.LabelFrame):
         if answer:
             self.app.base_is_normal = False
             self.app.base_description = ""
+            self.app.update_photo_mode_ui()
             return True
 
         mode = self.app.choose_normal_photo_mode()
@@ -500,6 +501,8 @@ class ImageSlot(ttk.LabelFrame):
         self.app.base_description = mode.lower()
         if mode in ("Vestido", "Bikini", "Otro"):
             self.app.clothing_var.set("Otros" if mode == "Otro" else mode)
+        # Aplicar el modo inmediatamente, sin esperar a que se cargue la foto base.
+        self.app.update_photo_mode_ui()
         return True
 
     def choose(self):
