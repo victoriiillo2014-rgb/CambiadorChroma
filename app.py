@@ -472,15 +472,16 @@ class App(BaseTk):
     def __init__(self):
         super().__init__()
         self.title("Cambiador de estilo")
-        # Generar el icono actualizado también al ejecutar desde Python.
-        try:
-            from generar_icono import crear_icono
-            crear_icono(app_folder() / "icono.ico")
-        except Exception:
-            pass
-        # Icono de la ventana: si hay un icono.ico (o icon.ico) junto al programa, se usa.
+        # Generar el icono actualizado al ejecutar desde el código fuente.
         import sys
-        _icon_dirs = [app_folder(), Path(getattr(sys, "_MEIPASS", app_folder()))]
+        if not getattr(sys, "frozen", False):
+            try:
+                from generar_icono import crear_icono
+                crear_icono(app_folder() / "icono.ico")
+            except Exception:
+                pass
+        # En el EXE, priorizar el recurso incluido en el paquete.
+        _icon_dirs = [Path(getattr(sys, "_MEIPASS", app_folder())), app_folder()]
         for _name in ("icono.ico", "icon.ico"):
             _ico = next((folder / _name for folder in _icon_dirs if (folder / _name).exists()), None)
             if _ico is not None:
