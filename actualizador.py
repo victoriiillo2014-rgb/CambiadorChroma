@@ -7,7 +7,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 MANIFEST_URL = "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/latest/manifest.json"
-UPDATER_VERSION = "0.1.14"
+UPDATER_VERSION = "0.1.15"
 MODULE_PREFIX = "cambiador/"
 def fresh_manifest_url() -> str:
     # Evita cachés; el manifiesto se publica con el paquete en la misma Release latest.
