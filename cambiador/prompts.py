@@ -1,3 +1,5 @@
+from .constantes import *
+
 """Generación de instrucciones y descripciones para la edición de imágenes."""
 
 class PromptMixin:
