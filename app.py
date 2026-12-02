@@ -393,9 +393,11 @@ class App(tk.Tk):
         super().__init__()
         self.title("Cambiador de estilo")
         # Icono de la ventana: si hay un icono.ico (o icon.ico) junto al programa, se usa.
+        import sys
+        _icon_dirs = [app_folder(), Path(getattr(sys, "_MEIPASS", app_folder()))]
         for _name in ("icono.ico", "icon.ico"):
-            _ico = app_folder() / _name
-            if _ico.exists():
+            _ico = next((folder / _name for folder in _icon_dirs if (folder / _name).exists()), None)
+            if _ico is not None:
                 try:
                     self.iconbitmap(str(_ico))
                 except tk.TclError:
