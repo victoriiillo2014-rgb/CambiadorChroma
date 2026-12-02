@@ -1,4 +1,4 @@
-name: Crear TransformadorChroma.exe
+name: Crear Cambiador.exe
 
 on:
   push:
@@ -25,18 +25,18 @@ jobs:
         run: python generar_icono.py
 
       - name: Crear el .exe
-        run: python -m PyInstaller --onefile --windowed --name TransformadorChroma --icon=icono.ico --add-data "icono.ico;." --collect-all google.genai app.py
+        run: python -m PyInstaller --onefile --windowed --name Cambiador --icon=icono.ico --version-file version_info.txt --add-data "icono.ico;." --collect-all google.genai app.py
 
       - name: Guardar copia como artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: TransformadorChroma
-          path: dist/TransformadorChroma.exe
+          name: Cambiador
+          path: dist/Cambiador.exe
 
       - name: Publicar en Releases (descarga directa)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ultima-version
           name: Última versión
-          body: Descarga TransformadorChroma.exe más abajo, en "Assets".
-          files: dist/TransformadorChroma.exe
+          body: Descarga Cambiador.exe más abajo, en "Assets".
+          files: dist/Cambiador.exe
