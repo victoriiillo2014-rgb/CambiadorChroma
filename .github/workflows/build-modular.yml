@@ -49,3 +49,15 @@ jobs:
           name: Cambiador-Modular
           path: Cambiador-Modular.zip
           if-no-files-found: error
+
+      - name: Publicar ZIP modular en Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: modular-v0.1.0
+          name: Cambiador modular v0.1.0 (prueba)
+          prerelease: true
+          body: |
+            Primera distribución modular de Cambiador.
+            Incluye el ejecutable de arranque y los módulos externos.
+            Distribución inicial de prueba; no sustituye la versión estable.
+          files: Cambiador-Modular.zip
