@@ -7,7 +7,9 @@ Requisitos: Python 3.10+ y Pillow -> pip install Pillow
 Ejecutar: python app.py
 """
 
+import json
 import os
+from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk, colorchooser
 
