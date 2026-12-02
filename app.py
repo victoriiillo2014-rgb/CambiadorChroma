@@ -725,7 +725,7 @@ class App(BaseTk):
         self.body_frame = body_f
         body_f.grid(row=3, column=0, padx=6, pady=4, sticky="nsew")
         body_f.columnconfigure(1, weight=1)
-        self.chest_var = sv("pecho", CHEST_OPTIONS[0])
+        self.chest_var = sv("pecho", "Mediano")
         self.figure_var = sv("figura", FIGURE_OPTIONS[0])
         self.height_var = sv("altura", HEIGHT_OPTIONS[0])
         self.build_var = sv("complexion", BUILD_OPTIONS[0])
