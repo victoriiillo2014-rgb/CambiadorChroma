@@ -70,6 +70,20 @@ jobs:
             modulos.zip
           if-no-files-found: error
 
+
+      - name: Publicar manifiesto estable en la rama
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          if git diff --cached --quiet; then
+            echo "El manifiesto no ha cambiado."
+            exit 0
+          fi
+          git commit -m "Actualizar manifiesto del actualizador [skip ci]"
+          git push origin HEAD:actualizador-modular
+
       - name: Publicar descarga de prueba
         uses: softprops/action-gh-release@v2
         with:
