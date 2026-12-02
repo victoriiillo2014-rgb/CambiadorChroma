@@ -1,152 +1,135 @@
-"""Actualizador gráfico e independiente de los módulos externos de Cambiador."""
+"""Actualizador gráfico independiente para Cambiador modular."""
 from __future__ import annotations
-
-import hashlib
-import json
-import os
+import hashlib, json, os, shutil, sys, tempfile, threading, urllib.request, zipfile
 from pathlib import Path, PurePosixPath
-import shutil
-import sys
-import tempfile
-import threading
-import urllib.request
-import zipfile
 from datetime import datetime, timezone
 import tkinter as tk
-from tkinter import messagebox, ttk
+from tkinter import filedialog, messagebox, ttk
 
-MANIFEST_URL = (
-    "https://github.com/victoriiillo2014-rgb/CambiadorChroma/"
-    "releases/download/actualizador-prueba-v0.1.1/manifest.json"
-)
-APP_DIR = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
-if APP_DIR.is_file():
-    APP_DIR = APP_DIR.parent
-CANDIDATE_MODULE_DIRS = (APP_DIR / "_internal" / "cambiador", APP_DIR / "cambiador")
-MODULE_DIR = next((p for p in CANDIDATE_MODULE_DIRS if p.is_dir()), CANDIDATE_MODULE_DIRS[0])
+MANIFEST_URL = "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/actualizador-prueba-v0.1.2/manifest.json"
 MODULE_PREFIX = "cambiador/"
-VERSION_FILE = APP_DIR / "version.json"
-BACKUP_DIR = APP_DIR / "actualizador_backup"
+APP_EXE: Path | None = None
+MODULE_DIR: Path | None = None
+BACKUP_DIR: Path | None = None
+VERSION_FILE: Path | None = None
+CONFIG_DIR = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Cambiador" / "Actualizador"
+CONFIG_FILE = CONFIG_DIR / "config.json"
 
 
 def sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
+    h = hashlib.sha256()
     with path.open("rb") as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def locate_installation(exe: Path):
+    exe = exe.expanduser().resolve()
+    if not exe.is_file() or exe.name.casefold() != "cambiador.exe":
+        raise FileNotFoundError("Selecciona el archivo Cambiador.exe de la instalación modular.")
+    root = exe.parent
+    candidates = (root / "_internal" / "cambiador", root / "cambiador")
+    modules = next((p.resolve() for p in candidates if p.is_dir()), None)
+    if modules is None:
+        raise FileNotFoundError(
+            "No encuentro la carpeta de módulos 'cambiador'. Comprueba que has seleccionado "
+            "el Cambiador modular y que conservas la carpeta _internal o cambiador."
+        )
+    return exe, modules
+
+
+def safe_module_path(raw: str, module_dir: Path) -> Path:
+    if not isinstance(raw, str) or not raw or "\x00" in raw or "\\" in raw:
+        raise ValueError(f"Ruta de módulo no permitida: {raw}")
+    p = PurePosixPath(raw)
+    if p.is_absolute() or ".." in p.parts or not raw.startswith(MODULE_PREFIX) or ":" in raw or len(p.parts) < 2:
+        raise ValueError(f"Ruta de módulo no permitida: {raw}")
+    target = module_dir.joinpath(*p.parts[1:])
+    if not target.resolve().is_relative_to(module_dir.resolve()):
+        raise ValueError(f"Ruta fuera de la carpeta de módulos: {raw}")
+    return target
 
 
 def download(url: str, destination: Path) -> None:
     if not isinstance(url, str) or not url.lower().startswith("https://"):
         raise ValueError("Solo se permiten descargas HTTPS.")
-    request = urllib.request.Request(
-        url, headers={"User-Agent": "Cambiador-Updater/1.1", "Cache-Control": "no-cache"}
-    )
-    with urllib.request.urlopen(request, timeout=60) as response:
+    req = urllib.request.Request(url, headers={"User-Agent": "Cambiador-Updater/1.2", "Cache-Control": "no-cache"})
+    with urllib.request.urlopen(req, timeout=90) as response:
         if not response.geturl().lower().startswith("https://"):
             raise ValueError("La descarga intentó continuar sin HTTPS.")
         with destination.open("wb") as out:
             shutil.copyfileobj(response, out)
 
 
-def safe_module_path(raw: str) -> Path:
-    if not isinstance(raw, str) or not raw or "\x00" in raw or "\\" in raw:
-        raise ValueError(f"Ruta de módulo no permitida: {raw}")
-    posix = PurePosixPath(raw)
-    if (posix.is_absolute() or ".." in posix.parts or
-            not raw.startswith(MODULE_PREFIX) or ":" in raw or len(posix.parts) < 2):
-        raise ValueError(f"Ruta de módulo no permitida: {raw}")
-    target = MODULE_DIR.joinpath(*posix.parts[1:])
-    if not target.resolve().is_relative_to(MODULE_DIR.resolve()):
-        raise ValueError(f"Ruta fuera de la carpeta de módulos: {raw}")
-    return target
-
-
-def load_manifest(url: str, work: Path) -> dict:
-    manifest_path = work / "manifest.json"
-    download(url, manifest_path)
-    data = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
-    if not isinstance(data.get("version"), str) or not data["version"].strip():
-        raise ValueError("El manifiesto no contiene una versión válida.")
-    if not isinstance(data.get("package_url"), str) or not isinstance(data.get("package_sha256"), str):
-        raise ValueError("El manifiesto no contiene el paquete y su SHA-256.")
-    if len(data["package_sha256"]) != 64:
-        raise ValueError("Hash SHA-256 del paquete no válido.")
-    files = data.get("files")
-    if not isinstance(files, dict) or not files:
-        raise ValueError("El manifiesto no contiene archivos.")
-    for name, digest in files.items():
-        safe_module_path(name)
-        if (not isinstance(digest, str) or len(digest) != 64 or
-                any(c not in "0123456789abcdefABCDEF" for c in digest)):
-            raise ValueError(f"Hash no válido para {name}")
-    return data
-
-
-def apply_update(manifest_url: str = MANIFEST_URL, report=None) -> str:
-    if not MODULE_DIR.is_dir():
-        raise FileNotFoundError(
-            "No encuentro los módulos de Cambiador. Coloca Actualizador.exe "
-            "en la misma carpeta que Cambiador.exe y conserva _internal."
-        )
-    lock_path = APP_DIR / ".cambiador_update.lock"
+def apply_update(exe_path: Path, manifest_url: str = MANIFEST_URL, report=None) -> str:
+    global APP_EXE, MODULE_DIR, BACKUP_DIR, VERSION_FILE
+    APP_EXE, MODULE_DIR = locate_installation(exe_path)
+    APP_DIR = APP_EXE.parent
+    BACKUP_DIR = APP_DIR / "actualizador_backup"
+    VERSION_FILE = APP_DIR / "version.json"
+    lock = APP_DIR / ".cambiador_update.lock"
     try:
-        lock_fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
     except FileExistsError:
         raise RuntimeError("Ya hay otra actualización en curso.") from None
-    os.close(lock_fd)
+    os.close(fd)
 
-    def status(message):
+    def status(msg):
         if report:
-            report(message)
+            report(msg)
 
     try:
-        with tempfile.TemporaryDirectory(prefix="cambiador-update-") as temp:
-            work = Path(temp)
+        with tempfile.TemporaryDirectory(prefix="cambiador-update-") as tmp:
+            work = Path(tmp)
             status("Consultando la versión disponible…")
-            manifest = load_manifest(manifest_url, work)
-            version = manifest["version"]
-            current = {}
+            manifest_file = work / "manifest.json"
+            download(manifest_url, manifest_file)
+            manifest = json.loads(manifest_file.read_text(encoding="utf-8-sig"))
+            version = manifest.get("version")
+            package_url = manifest.get("package_url")
+            package_hash = manifest.get("package_sha256")
+            files = manifest.get("files")
+            if not isinstance(version, str) or not version.strip() or not isinstance(package_url, str) or not isinstance(package_hash, str) or len(package_hash) != 64 or not isinstance(files, dict) or not files:
+                raise ValueError("El manifiesto remoto no tiene un formato válido.")
+            for name, digest in files.items():
+                safe_module_path(name, MODULE_DIR)
+                if not isinstance(digest, str) or len(digest) != 64 or any(c not in "0123456789abcdefABCDEF" for c in digest):
+                    raise ValueError(f"Hash SHA-256 no válido para {name}.")
+
             try:
-                current = json.loads(VERSION_FILE.read_text(encoding="utf-8"))
+                current = json.loads(VERSION_FILE.read_text(encoding="utf-8")).get("version")
             except (OSError, ValueError):
-                pass
-            if current.get("version") == version:
+                current = None
+            if current == version:
                 return f"Cambiador ya está actualizado ({version})."
 
-            status("Descargando el paquete de módulos…")
+            status("Descargando paquete de módulos…")
             archive = work / "modulos.zip"
-            download(manifest["package_url"], archive)
-            if sha256_file(archive).lower() != manifest["package_sha256"].lower():
+            download(package_url, archive)
+            if sha256_file(archive).lower() != package_hash.lower():
                 raise ValueError("El SHA-256 del paquete no coincide. No se ha modificado nada.")
 
             staging = work / "staging"
             staging.mkdir()
-            expected = set(manifest["files"])
+            expected = set(files)
+            found = set()
             with zipfile.ZipFile(archive) as zf:
-                found = set()
                 for info in zf.infolist():
                     if info.is_dir():
                         continue
-                    relative = PurePosixPath(info.filename)
-                    if relative.is_absolute() or ".." in relative.parts or "\\" in info.filename:
-                        raise ValueError("El ZIP contiene una ruta no segura.")
-                    name = relative.as_posix()
-                    safe_module_path(name)
-                    if (info.external_attr >> 16) & 0o170000 == 0o120000:
-                        raise ValueError("El ZIP contiene un enlace simbólico no permitido.")
-                    if name in found:
-                        raise ValueError(f"Archivo duplicado en el ZIP: {name}")
+                    name = PurePosixPath(info.filename).as_posix()
+                    safe_module_path(name, MODULE_DIR)
+                    if name in found or ((info.external_attr >> 16) & 0o170000) == 0o120000:
+                        raise ValueError("El ZIP contiene archivos duplicados o enlaces no permitidos.")
                     found.add(name)
-                    target = staging.joinpath(*relative.parts)
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    with zf.open(info) as source, target.open("wb") as dest:
-                        shutil.copyfileobj(source, dest)
-                if found != expected:
-                    raise ValueError("Los archivos del ZIP no coinciden con el manifiesto.")
-
-            for name, expected_hash in manifest["files"].items():
+                    dest = staging.joinpath(*PurePosixPath(name).parts)
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    with zf.open(info) as src, dest.open("wb") as out:
+                        shutil.copyfileobj(src, out)
+            if found != expected:
+                raise ValueError("Los archivos del ZIP no coinciden con el manifiesto.")
+            for name, expected_hash in files.items():
                 staged = staging.joinpath(*PurePosixPath(name).parts)
                 if not staged.is_file() or sha256_file(staged).lower() != expected_hash.lower():
                     raise ValueError(f"El hash de {name} no coincide. No se ha modificado nada.")
@@ -157,9 +140,9 @@ def apply_update(manifest_url: str = MANIFEST_URL, report=None) -> str:
             old_version = VERSION_FILE.read_bytes() if VERSION_FILE.exists() else None
             try:
                 names = sorted(expected)
-                for index, name in enumerate(names, 1):
-                    status(f"Instalando módulos verificados… {index}/{len(names)}")
-                    target = safe_module_path(name)
+                for i, name in enumerate(names, 1):
+                    status(f"Instalando módulos verificados… {i}/{len(names)}")
+                    target = safe_module_path(name, MODULE_DIR)
                     staged = staging.joinpath(*PurePosixPath(name).parts)
                     target.parent.mkdir(parents=True, exist_ok=True)
                     saved = backup.joinpath(*PurePosixPath(name).parts)
@@ -170,18 +153,17 @@ def apply_update(manifest_url: str = MANIFEST_URL, report=None) -> str:
                     replacement = target.with_name(target.name + ".update_tmp")
                     shutil.copy2(staged, replacement)
                     os.replace(replacement, target)
-
                 version_tmp = VERSION_FILE.with_suffix(".json.tmp")
                 version_tmp.write_text(json.dumps({"version": version}, indent=2), encoding="utf-8")
                 os.replace(version_tmp, VERSION_FILE)
             except Exception:
-                status("Ha ocurrido un error. Restaurando la copia anterior…")
+                status("Error durante la instalación. Restaurando la copia anterior…")
                 for target, saved in reversed(changed):
                     try:
                         if saved.exists():
                             os.replace(saved, target)
-                        elif target.exists():
-                            target.unlink()
+                        else:
+                            target.unlink(missing_ok=True)
                     except OSError:
                         pass
                 try:
@@ -194,93 +176,91 @@ def apply_update(manifest_url: str = MANIFEST_URL, report=None) -> str:
                 raise
             return f"Actualización aplicada: {version}.\nCopia anterior guardada en:\n{backup}"
     finally:
-        lock_path.unlink(missing_ok=True)
+        lock.unlink(missing_ok=True)
 
 
 class Updater:
     def __init__(self, root):
         self.root = root
         root.title("Actualizador de Cambiador")
-        root.geometry("650x330")
-        root.minsize(580, 300)
+        root.geometry("720x430")
+        root.minsize(650, 400)
         root.resizable(False, False)
-
-        ttk.Label(root, text="Cambiador · Actualizador", font=("Segoe UI", 16, "bold")).pack(
-            anchor="w", padx=22, pady=(20, 3)
-        )
-        ttk.Label(
-            root, text="Actualiza los módulos sin reconstruir ni sustituir Cambiador.exe."
-        ).pack(anchor="w", padx=22, pady=(0, 15))
-        ttk.Separator(root).pack(fill="x", padx=22, pady=(0, 15))
-
-        self.location = tk.StringVar(value=str(APP_DIR))
-        ttk.Label(root, text="Carpeta de la aplicación:").pack(anchor="w", padx=22)
-        ttk.Label(root, textvariable=self.location, wraplength=600).pack(
-            anchor="w", padx=22, pady=(4, 10)
-        )
-        self.status = tk.StringVar(value=self.initial_status())
-        ttk.Label(root, textvariable=self.status, wraplength=600).pack(
-            anchor="w", padx=22, pady=(8, 12)
-        )
-        self.progress = ttk.Progressbar(root, mode="indeterminate", length=600)
-        self.progress.pack(fill="x", padx=22, pady=(0, 12))
+        try:
+            saved = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+            initial = saved.get("exe_path", "")
+        except Exception:
+            initial = ""
+        self.exe_path = tk.StringVar(value=initial)
+        ttk.Label(root, text="Cambiador · Actualizador", font=("Segoe UI", 17, "bold")).pack(anchor="w", padx=24, pady=(20, 4))
+        ttk.Label(root, text="Selecciona dónde está instalado Cambiador. No necesitas tener MotorLocal en la misma carpeta.").pack(anchor="w", padx=24, pady=(0, 16))
+        ttk.Separator(root).pack(fill="x", padx=24, pady=(0, 16))
+        ttk.Label(root, text="Ubicación del ejecutable Cambiador.exe:").pack(anchor="w", padx=24)
+        row = ttk.Frame(root)
+        row.pack(fill="x", padx=24, pady=(6, 8))
+        ttk.Entry(row, textvariable=self.exe_path).pack(side="left", fill="x", expand=True)
+        ttk.Button(row, text="Elegir ejecutable…", command=self.choose_exe).pack(side="left", padx=(8, 0))
+        self.location = tk.StringVar(value="Selecciona Cambiador.exe para localizar sus módulos.")
+        ttk.Label(root, textvariable=self.location, wraplength=660).pack(anchor="w", padx=24, pady=(4, 12))
+        self.status = tk.StringVar(value="Cuando la ubicación esté seleccionada, pulsa «Buscar y actualizar».")
+        ttk.Label(root, textvariable=self.status, wraplength=660).pack(anchor="w", padx=24, pady=(8, 10))
+        self.progress = ttk.Progressbar(root, mode="indeterminate", length=660)
+        self.progress.pack(fill="x", padx=24, pady=(0, 14))
         self.button = ttk.Button(root, text="Buscar y actualizar", command=self.start)
-        self.button.pack(pady=(2, 12))
-        ttk.Label(
-            root,
-            text="Solo se modifica cambiador/. Tus fotografías, configuración y el EXE se conservan.",
-            wraplength=600,
-        ).pack(padx=22)
+        self.button.pack(pady=(2, 14))
+        ttk.Label(root, text="Solo se actualiza cambiador/. Cambiador.exe, MotorLocal y tus datos permanecen intactos.", wraplength=660).pack(padx=24)
+        if initial:
+            self.validate_saved()
 
-    def initial_status(self):
-        if MODULE_DIR.is_dir():
-            return "Aplicación localizada. Cierra Cambiador y pulsa «Buscar y actualizar»."
-        return "No encuentro los módulos. Comprueba que Actualizador.exe está junto a Cambiador.exe."
+    def validate_saved(self):
+        try:
+            exe, modules = locate_installation(Path(self.exe_path.get()))
+            self.location.set(f"Instalación localizada: {exe.parent}\nMódulos: {modules}")
+        except Exception as exc:
+            self.location.set(str(exc))
+
+    def choose_exe(self):
+        selected = filedialog.askopenfilename(title="Selecciona Cambiador.exe", filetypes=[("Cambiador", "Cambiador.exe"), ("Ejecutables", "*.exe")])
+        if not selected:
+            return
+        self.exe_path.set(selected)
+        try:
+            exe, modules = locate_installation(Path(selected))
+            CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+            CONFIG_FILE.write_text(json.dumps({"exe_path": str(exe)}, indent=2), encoding="utf-8")
+            self.location.set(f"Instalación localizada: {exe.parent}\nMódulos: {modules}")
+            self.status.set("Ubicación guardada. Cierra Cambiador antes de actualizar.")
+        except Exception as exc:
+            self.location.set(str(exc))
+            messagebox.showwarning("No encuentro la instalación modular", str(exc), parent=self.root)
 
     def start(self):
-        if not MODULE_DIR.is_dir():
-            messagebox.showwarning(
-                "No encuentro Cambiador",
-                "Coloca Actualizador.exe en la misma carpeta que Cambiador.exe. "
-                "No muevas ni elimines la carpeta _internal.",
-                parent=self.root,
-            )
+        try:
+            exe, modules = locate_installation(Path(self.exe_path.get()))
+        except Exception as exc:
+            messagebox.showwarning("Selecciona Cambiador.exe", str(exc), parent=self.root)
             return
-        if not messagebox.askyesno(
-            "Actualizar Cambiador",
-            "Cierra Cambiador antes de continuar.\n\n"
-            "Se descargarán y verificarán los módulos. El ejecutable y tus datos no se modificarán.\n\n"
-            "¿Quieres continuar?",
-            parent=self.root,
-        ):
+        CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+        CONFIG_FILE.write_text(json.dumps({"exe_path": str(exe)}, indent=2), encoding="utf-8")
+        if not messagebox.askyesno("Actualizar Cambiador", f"Instalación seleccionada:\n{exe}\n\nCierra Cambiador antes de continuar. Se actualizarán solo los módulos y se guardará una copia anterior. ¿Continuar?", parent=self.root):
             return
         self.button.configure(state="disabled")
         self.progress.start(12)
         self.status.set("Iniciando actualización…")
-        threading.Thread(target=self.update_worker, daemon=True).start()
+        threading.Thread(target=self.worker, args=(exe,), daemon=True).start()
 
-    def update_worker(self):
+    def worker(self, exe):
         try:
-            result = apply_update(report=lambda message: self.root.after(0, self.status.set, message))
-            self.root.after(0, self.finish_success, result)
+            result = apply_update(exe, report=lambda msg: self.root.after(0, self.status.set, msg))
+            self.root.after(0, self.finish, True, result)
         except Exception as exc:
-            self.root.after(0, self.finish_error, str(exc))
+            self.root.after(0, self.finish, False, str(exc))
 
-    def finish_success(self, message):
+    def finish(self, ok, message):
         self.progress.stop()
         self.button.configure(state="normal")
-        self.status.set("Proceso terminado.")
-        messagebox.showinfo("Actualizador de Cambiador", message, parent=self.root)
-
-    def finish_error(self, message):
-        self.progress.stop()
-        self.button.configure(state="normal")
-        self.status.set("No se ha completado la actualización.")
-        messagebox.showerror(
-            "No se pudo actualizar",
-            message + "\n\nNo se instalarán archivos que no hayan superado las verificaciones.",
-            parent=self.root,
-        )
+        self.status.set("Actualización completada." if ok else "No se ha completado la actualización.")
+        (messagebox.showinfo if ok else messagebox.showerror)("Actualizador de Cambiador", message, parent=self.root)
 
 
 if __name__ == "__main__":
@@ -292,18 +272,11 @@ if __name__ == "__main__":
         import traceback
         details = traceback.format_exc()
         try:
-            (APP_DIR / "actualizador_error.log").write_text(details, encoding="utf-8")
+            (Path(sys.executable).resolve().parent / "actualizador_error.log").write_text(details, encoding="utf-8")
         except Exception:
             pass
         try:
-            fallback = tk.Tk()
-            fallback.withdraw()
-            messagebox.showerror(
-                "No se pudo iniciar el actualizador",
-                str(exc) + "\\n\\nSe ha guardado el detalle en actualizador_error.log."
-            )
-            fallback.destroy()
+            messagebox.showerror("Error al iniciar el actualizador", str(exc))
         except Exception:
             print(details)
         raise
-
