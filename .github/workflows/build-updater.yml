@@ -44,7 +44,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path paquete/cambiador | Out-Null
           Copy-Item cambiador/*.py paquete/cambiador/
-          Copy-Item cambiador/actualziacon exitosa.txt paquete/
+          Copy-Item "cambiador/actualziacon exitosa.txt" paquete/
           Compress-Archive -Path paquete/* -DestinationPath modulos.zip -Force
           @'
           import hashlib, json, pathlib
