@@ -55,11 +55,11 @@ jobs:
               files[rel] = hashlib.sha256(path.read_bytes()).hexdigest()
           package = pathlib.Path("modulos.zip")
           manifest = {
-              "version": "0.1.11-prueba",
-              "package_url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/actualizador-prueba-v0.1.11/modulos.zip",
+              "version": "0.1.12-prueba",
+              "package_url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/actualizador-prueba-v0.1.12/modulos.zip",
               "package_sha256": hashlib.sha256(package.read_bytes()).hexdigest(),
-              "updater_version": "0.1.11",
-              "updater_url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/actualizador-prueba-v0.1.11/Actualizador-portable.zip",
+              "updater_version": "0.1.12",
+              "updater_url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/actualizador-prueba-v0.1.12/Actualizador-portable.zip",
               "updater_sha256": hashlib.sha256(pathlib.Path("Actualizador-portable.zip").read_bytes()).hexdigest(),
               "files": files
           }
@@ -81,13 +81,13 @@ jobs:
       - name: Publicar descarga de prueba
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: actualizador-prueba-v0.1.11
-          name: Actualizador Cambiador v0.1.11 portable (corrección DLL)
+          tag_name: actualizador-prueba-v0.1.12
+          name: Actualizador Cambiador v0.1.12 portable (corrección DLL)
           prerelease: true
           make_latest: false
           overwrite_files: true
           body: |
-            Actualizador portable v0.1.11 para Cambiador. Esta versión evita el EXE único y conserva las DLL de Python en _internal.
+            Actualizador portable v0.1.12 para Cambiador. Esta versión evita el EXE único y conserva las DLL de Python en _internal.
             Extrae Actualizador-portable.zip junto a Cambiador.exe; aparecerá la carpeta Actualizador. Ejecuta Actualizador/Actualizador.exe.
             Incluye autoactualización del paquete portable completo con verificación SHA-256. Actualiza únicamente cambiador/ e incluye archivos de comprobación.
           files: |
