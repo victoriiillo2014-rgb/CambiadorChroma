@@ -527,9 +527,6 @@ class App(BaseTk):
         ttk.Button(bar, text="🤖 Abrir ChatGPT",
                    command=lambda: __import__("webbrowser").open_new_tab("https://chatgpt.com/")).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="👁 Vista previa", command=self.preview_prompt).pack(side="left", padx=(0, 6))
-        ttk.Button(bar, text="⚙ Perfiles", command=self.manage_profile).pack(side="left", padx=(0, 6))
-        ttk.Button(bar, text="↶ Deshacer limpieza", command=self.undo_clear).pack(side="left", padx=(0, 6))
-        ttk.Button(bar, text="📂 Última carpeta", command=self.open_last_package).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="🗑 Limpiar todo", command=self.clear_all).pack(side="left")
 
         # Zona de trabajo: cuatro columnas a todo el ancho, con barra de desplazamiento
