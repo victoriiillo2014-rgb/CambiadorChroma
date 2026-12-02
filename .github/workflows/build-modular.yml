@@ -24,6 +24,9 @@ jobs:
       - name: Comprobar sintaxis de todos los módulos
         run: python -m compileall -q app.py cambiador
 
+      - name: Verificar que los módulos se importan
+        run: python -c "import cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts; import app"
+
       - name: Generar icono
         run: python generar_icono.py
 
