@@ -82,16 +82,19 @@ NAIL_SHAPE_OPTIONS = [AUTO, "Cuadradas", "Cuadradas redondeadas", "Redondas", "O
                       "Estilete", "Bailarina (coffin)"]
 NAIL_FINISH_OPTIONS = [AUTO, "Brillo", "Mate", "Efecto gel", "Glitter", "Cromado / espejo", "Francesa",
                        "Perlado", "Degradado"]
-CLOTHING_TYPES = ["Otros", "Vestido", "Bikini", "Falda y top", "Pantalón y top", "Conjunto deportivo"]
+# El tipo se pregunta al cargar la foto del hueco «Ropa», no en un selector permanente.
+CLOTHING_TYPES = ["Otros", "Vestido", "Conjunto", "Bikini", "Bañador", "Falda y top",
+                  "Pantalón y top", "Conjunto deportivo", "Mono"]
 GARMENT_LENGTH_OPTIONS = [AUTO, "Corto", "Por encima de la rodilla", "Midi", "Largo"]
 SLEEVE_OPTIONS = [AUTO, "Sin mangas", "Tirantes", "Mangas cortas", "Tres cuartos", "Mangas largas"]
 OUTPUT_FORMATS = ["JPEG, calidad máxima", "PNG (sin pérdida)"]
 PROMPT_STYLES = ["Breve (recomendado)", "Detallado"]
 
 # Traducciones para el mensaje breve (en inglés, como la versión que mejor funcionó).
-CLOTHING_EN = {"Otros": "an appropriate outfit", "Vestido": "a dress", "Bikini": "a bikini",
-               "Falda y top": "a skirt and top", "Pantalón y top": "trousers and a top",
-               "Conjunto deportivo": "a sportswear set"}
+CLOTHING_EN = {"Otros": "an appropriate outfit", "Vestido": "a dress", "Conjunto": "a coordinated outfit/set",
+               "Bikini": "a bikini", "Bañador": "a one-piece swimsuit", "Falda y top": "a skirt and top",
+               "Pantalón y top": "trousers and a top", "Conjunto deportivo": "a sportswear set",
+               "Mono": "a one-piece jumpsuit"}
 GARMENT_LENGTH_EN = {"Corto": "short", "Por encima de la rodilla": "above the knee", "Midi": "midi", "Largo": "long"}
 SLEEVE_EN = {"Sin mangas": "sleeveless", "Tirantes": "thin straps", "Mangas cortas": "short sleeves",
              "Tres cuartos": "three-quarter sleeves", "Mangas largas": "long sleeves"}
@@ -328,6 +331,11 @@ class ImageSlot(ttk.LabelFrame):
 
     def _load_path(self, path):
         try:
+            if self is self.app.slots.get("ropa"):
+                clothing_type = self.app.ask_clothing_reference_type()
+                if clothing_type is None:
+                    return
+                self.app.clothing_var.set(clothing_type)
             img = Image.open(path)
             img.load()
             self.set_image(img.convert("RGB"))
@@ -346,6 +354,11 @@ class ImageSlot(ttk.LabelFrame):
         except Exception:
             data = None
         if isinstance(data, Image.Image):
+            if self is self.app.slots.get("ropa"):
+                clothing_type = self.app.ask_clothing_reference_type()
+                if clothing_type is None:
+                    return
+                self.app.clothing_var.set(clothing_type)
             self.set_image(data.convert("RGB"))
             if self is self.app.slots.get("base"):
                 self.app.update_photo_mode_ui()
@@ -362,6 +375,8 @@ class ImageSlot(ttk.LabelFrame):
         if not self.enabled:
             return
         self.set_image(None)
+        if self is self.app.slots.get("ropa"):
+            self.app.clothing_var.set("Otros")
         if self is self.app.slots.get("base"):
             self.app.base_is_normal = False
             self.app.base_description = ""
@@ -542,9 +557,14 @@ class App(tk.Tk):
         clothing_f.grid(row=2, column=3, padx=6, pady=4, sticky="nsew")
         clothing_f.columnconfigure(1, weight=1)
         self.clothing_var = sv("tipo_prenda", CLOTHING_TYPES[0])
+        if self.clothing_var.get() not in CLOTHING_TYPES:
+            self.clothing_var.set("Otros")
         self.garment_length_var = sv("largo_prenda", AUTO)
         self.sleeves_var = sv("mangas", AUTO)
-        combo_row(clothing_f, 0, "Prenda:", self.clothing_var, CLOTHING_TYPES)
+        ttk.Label(clothing_f, text="Tipo (se pregunta al subir la foto):").grid(
+            row=0, column=0, sticky="w", padx=(0, 6), pady=2)
+        ttk.Label(clothing_f, textvariable=self.clothing_var, foreground="#245b86").grid(
+            row=0, column=1, sticky="w", pady=2)
         combo_row(clothing_f, 1, "Largo:", self.garment_length_var, GARMENT_LENGTH_OPTIONS)
         combo_row(clothing_f, 2, "Mangas:", self.sleeves_var, SLEEVE_OPTIONS)
         self.avoid_cleavage_var = tk.BooleanVar(value=bool(saved.get("evitar_escote", False)))
@@ -649,6 +669,37 @@ class App(tk.Tk):
         x = px + (pw - width) // 2
         y = py + (ph - height) // 2
         win.geometry(f"+{max(0, x)}+{max(0, y)}")
+
+    def ask_clothing_reference_type(self):
+        """Identifica el tipo de prenda mostrado en la foto que se está cargando en Ropa."""
+        win = tk.Toplevel(self)
+        win.title("Tipo de prenda de la referencia")
+        win.transient(self)
+        win.resizable(False, False)
+        win.grab_set()
+        ttk.Label(win, text="¿Qué tipo de prenda o conjunto aparece en esta fotografía?").grid(
+            row=0, column=0, padx=16, pady=(14, 6), sticky="w")
+        value = tk.StringVar(value=self.clothing_var.get() if self.clothing_var.get() in CLOTHING_TYPES else "Otros")
+        combo = ttk.Combobox(win, textvariable=value, values=CLOTHING_TYPES,
+                             state="readonly", width=27)
+        combo.grid(row=1, column=0, padx=16, pady=4, sticky="ew")
+        ttk.Label(win, text="Esto ayuda a interpretar la referencia; los detalles visibles de la foto siguen mandando.",
+                  wraplength=330).grid(row=2, column=0, padx=16, pady=(2, 8), sticky="w")
+        result = {"value": None}
+        def accept():
+            result["value"] = value.get()
+            win.destroy()
+        def cancel():
+            win.destroy()
+        buttons = ttk.Frame(win)
+        buttons.grid(row=3, column=0, padx=16, pady=(4, 14), sticky="e")
+        ttk.Button(buttons, text="Cancelar", command=cancel).pack(side="right", padx=(6, 0))
+        ttk.Button(buttons, text="Continuar", command=accept).pack(side="right")
+        win.bind("<Return>", lambda _e: accept())
+        win.bind("<Escape>", lambda _e: cancel())
+        self._center_window(win, self)
+        self.wait_window(win)
+        return result["value"]
 
     def choose_normal_photo_mode(self):
         """Pide el tipo concreto de foto cuando no se utiliza el mono chroma."""
@@ -1318,7 +1369,7 @@ class App(tk.Tk):
                 lines.append(f"{title}: no se ha proporcionado fotografía específica ni descripción escrita. {base_fallback} Busca además ejemplos en las demás referencias y utiliza únicamente detalles que realmente se vean. Si no hay ejemplos útiles, elige una solución discreta y coherente con las elecciones marcadas. {detail}")
 
         clothing_type = self.clothing_var.get() or "Otros"
-        clothing_detail = f"El tipo de prenda elegido es {clothing_type}. Si es Vestido, genera un vestido; si es Bikini, genera un bikini; si es Otros, interpreta libremente el conjunto apropiado según las referencias y el resto de instrucciones (por ejemplo, pantalón con top, falda o conjunto), sin pedir aclaraciones. Si es Falda y top, Pantalón y top o Conjunto deportivo, genera exactamente ese tipo de conjunto. No sustituyas un tipo expresamente elegido por otro."
+        clothing_detail = f"El tipo de prenda identificado en la referencia es {clothing_type}. Usa esta clasificación para entender la estructura general de la ropa: Vestido = una sola prenda tipo vestido; Conjunto = varias prendas coordinadas; Bikini = conjunto de dos piezas de baño; Bañador = una sola pieza de baño; Falda y top = falda más parte superior; Pantalón y top = pantalón más parte superior; Conjunto deportivo = ropa deportiva coordinada; Mono = prenda de una sola pieza tipo jumpsuit. Si es Otros, interpreta la ropa a partir de lo que realmente se ve. Esta etiqueta sirve para situar la referencia, pero NO debe sustituir ni inventar detalles: respeta fielmente el diseño, corte, color, tejido y demás características visibles en la foto. No cambies la categoría por otra."
         if self.avoid_cleavage_var.get():
             clothing_detail += " EVITAR ESCOTE: diseña la prenda sin escote pronunciado ni abertura que exponga el pecho; utiliza un corte cerrado o discreto, sin alterar el tamaño de pecho elegido."
         clothing_detail += " Examina la referencia de ropa con atención y extrae solo la prenda: tipo, silueta, patrón de corte, escote, tirantes/mangas, largo, ajuste, colores, tejido, brillo, textura, estampado, costuras y adornos visibles. No copies a la persona, su cara, su cuerpo ni el fondo de esa referencia. Sustituye el mono chroma por la prenda o conjunto generado y ajústalo a la anatomía y pose reales de la BASE."
