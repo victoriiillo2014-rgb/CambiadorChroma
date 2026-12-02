@@ -827,23 +827,68 @@ class App(tk.Tk):
         win.bind("<Escape>", lambda _e: win.destroy())
 
     def clear_all(self):
-        # Reactivar temporalmente todos los huecos para poder vaciarlos,
-        # incluso si la aplicación estaba en modo uñas.
+        """Restablece toda la aplicación a sus valores iniciales."""
+        # Vaciar todas las fotografías, incluso si algún hueco estaba desactivado.
         for slot in self.slots.values():
             slot.set_enabled(True)
-            slot.clear()
-        self.accessories.clear()
-        self.accessory_counter = 0
-        self.accessory_list.delete(0, "end")
-        self.skin_reference_image = None
-        self.skin_ref_label.configure(text="Sin foto")
+            slot.set_image(None)
+
+        # Restablecer el tipo de foto base y el tipo de ropa.
+        self.base_is_normal = False
+        self.base_description = ""
+        self.clothing_var.set(CLOTHING_TYPES[0])
+
+        # Cuerpo.
+        self.chest_var.set(CHEST_OPTIONS[0])
+        self.figure_var.set(FIGURE_OPTIONS[0])
+        self.height_var.set(HEIGHT_OPTIONS[0])
+        self.build_var.set(BUILD_OPTIONS[0])
+        self.intensity_var.set(INTENSITY_OPTIONS[1])
+        for var in self.check_vars.values():
+            var.set(False)
+
+        # Pelo.
+        self.hair_color_var.set(AUTO)
+        self.hair_custom_var.set("")
+        self.bangs_var.set(AUTO)
+        self.hairstyle_var.set(AUTO)
+        self.hair_length_var.set(AUTO)
+
+        # Piel y uñas.
+        self.skin_tone_var.set(SKIN_OPTIONS[0])
+        self.skin_custom_var.set("")
+        self.clear_skin_reference()
+        self.nail_length_var.set(AUTO)
+        self.nail_shape_var.set(AUTO)
+        self.nail_finish_var.set(AUTO)
+
+        # Ropa.
+        self.garment_length_var.set(AUTO)
+        self.sleeves_var.set(AUTO)
+        self.avoid_cleavage_var.set(False)
+
+        # Descripciones e instrucciones adicionales.
         self.background_text.set("")
         self.pose_text.set("")
         self.extra.delete("1.0", "end")
-        self.base_is_normal = False
-        self.base_description = ""
+
+        # Accesorios.
+        self.accessories.clear()
+        self.accessory_counter = 0
+        self.accessory_list.delete(0, "end")
+
+        # Formato y estilo del mensaje.
+        self.output_format_var.set(OUTPUT_FORMATS[0])
+        self.prompt_style_var.set(PROMPT_STYLES[0])
+
+        # Borrar también los ajustes guardados para que no reaparezcan al reiniciar.
+        self.cfg["ajustes"] = {}
+        save_config(self.cfg)
+
         self.update_photo_mode_ui()
-        self.status.configure(text="Todo limpio.")
+        self.update_color_controls()
+        self.active_slot = None
+        self.status.configure(text="Todo restablecido a los valores iniciales.")
 
     def _make_color_picker(self, parent, row, variable, button_text, title):
         """Fila con botón, muestra de color y código hexadecimal (oculta hasta que haga falta)."""
