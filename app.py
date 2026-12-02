@@ -1883,6 +1883,8 @@ class App(BaseTk):
             "pecho": self.chest_var.get(),
             "figura": self.figure_var.get(),
             "tipo_prenda": self.clothing_var.get(),
+            "tipo_prenda_arriba": self.upper_clothing_var.get(),
+            "tipo_prenda_abajo": self.lower_clothing_var.get(),
             "altura": self.height_var.get(),
             "complexion": self.build_var.get(),
             "tono_piel": self.skin_tone_var.get(),
