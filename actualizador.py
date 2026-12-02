@@ -7,7 +7,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 MANIFEST_URL = "https://raw.githubusercontent.com/victoriiillo2014-rgb/CambiadorChroma/actualizador-modular/manifest.json"
-UPDATER_VERSION = "0.1.11"
+UPDATER_VERSION = "0.1.12"
 MODULE_PREFIX = "cambiador/"
 APP_EXE: Path | None = None
 MODULE_DIR: Path | None = None
@@ -189,7 +189,17 @@ def apply_update(exe_path: Path, manifest_url: str = MANIFEST_URL, report=None) 
             except (OSError, ValueError):
                 current = None
             if current == version:
-                return f"Cambiador ya está actualizado ({version})."
+                # No confiar solo en version.json: una actualización anterior pudo
+                # registrar la versión aunque faltara algún archivo de la entrega.
+                all_files_ok = True
+                for name, expected_hash in files.items():
+                    installed = safe_module_path(name, MODULE_DIR)
+                    if not installed.is_file() or sha256_file(installed).lower() != expected_hash.lower():
+                        all_files_ok = False
+                        break
+                if all_files_ok:
+                    return f"Cambiador ya está actualizado ({version}); todos los archivos están verificados."
+                status("La versión coincide, pero falta un archivo o está dañado. Reparando módulos…")
 
             status("Descargando paquete de módulos…")
             archive = work / "modulos.zip"
