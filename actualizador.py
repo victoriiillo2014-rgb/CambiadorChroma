@@ -368,7 +368,7 @@ def apply_update(exe_path: Path, manifest_url: str = MANIFEST_URL, report=None) 
             test_file = safe_install_path(required_test_file, MODULE_DIR, APP_DIR)
             if not test_file.is_file() or sha256_file(test_file).lower() != files[required_test_file].lower():
                 raise RuntimeError("La instalación terminó, pero el archivo de prueba no quedó verificado.")
-            return f"Actualización aplicada: {version}.\\nArchivo de prueba instalado y verificado: {test_file.name}\\nÚltimo ZIP verificado guardado en:\\n{zip_backup}\\n\\nCopia de los archivos anteriores guardada en:\\n{backup}"
+            return f"Actualización aplicada: {version}.\nArchivo de prueba instalado y verificado: {test_file.name}\nÚltimo ZIP verificado guardado en:\n{zip_backup}\n\nCopia de los archivos anteriores guardada en:\n{backup}"
     finally:
         lock.unlink(missing_ok=True)
 
