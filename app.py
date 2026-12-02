@@ -306,6 +306,8 @@ class HairCropDialog:
         ttk.Button(tools, text="−", width=4, command=lambda: self.zoom(0.8)).pack(side="left")
         ttk.Button(tools, text="+", width=4, command=lambda: self.zoom(1.25)).pack(side="left", padx=4)
         ttk.Button(tools, text="Ajustar", command=self.fit).pack(side="left", padx=4)
+        # Acción principal también arriba, siempre a la vista incluso en pantallas bajas.
+        ttk.Button(tools, text="ACEPTAR SELECCIÓN", command=self.accept).pack(side="right", padx=6)
         # Los botones se fijan abajo antes de crear el área expansible,
         # para que nunca queden fuera de la ventana.
         buttons = ttk.Frame(self.win)
