@@ -284,6 +284,26 @@ class Updater:
 
 
 if __name__ == "__main__":
-    root = tk.Tk()
-    Updater(root)
-    root.mainloop()
+    try:
+        root = tk.Tk()
+        Updater(root)
+        root.mainloop()
+    except Exception as exc:
+        import traceback
+        details = traceback.format_exc()
+        try:
+            (APP_DIR / "actualizador_error.log").write_text(details, encoding="utf-8")
+        except Exception:
+            pass
+        try:
+            fallback = tk.Tk()
+            fallback.withdraw()
+            messagebox.showerror(
+                "No se pudo iniciar el actualizador",
+                str(exc) + "\\n\\nSe ha guardado el detalle en actualizador_error.log."
+            )
+            fallback.destroy()
+        except Exception:
+            print(details)
+        raise
+
