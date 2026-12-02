@@ -58,14 +58,14 @@ jobs:
           manifest = {
               "repository": "victoriiillo2014-rgb/CambiadorChroma",
               "commit": "${{ github.sha }}",
-              "version": "0.1.17-prueba",
+              "version": "0.1.18-prueba",
               "package": {
                   "url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/latest/modulos.zip",
                   "sha256": hashlib.sha256(package.read_bytes()).hexdigest(),
                   "size": package.stat().st_size
               },
               "updater": {
-                  "version": "0.1.17",
+                  "version": "0.1.18",
                   "url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/latest/Actualizador-portable.zip",
                   "sha256": hashlib.sha256(updater.read_bytes()).hexdigest(),
                   "size": updater.stat().st_size
@@ -140,7 +140,7 @@ jobs:
           body: |
             Actualizador modular de Cambiador, siguiendo el formato de publicación y manifiesto de MotorLocal.
             Extrae Actualizador-portable.zip junto a Cambiador.exe; ejecuta Actualizador/Actualizador.exe.
-            El ZIP de módulos y cada archivo se verifican por tamaño y SHA-256 antes de instalar. Incluye el archivo de prueba.
+            El ZIP de módulos y cada archivo se verifican por tamaño y SHA-256 antes de instalar. Se conserva solo la copia ZIP verificada más reciente en Datos/Actualizador/CopiasZIP.
           files: |
             Actualizador-portable.zip
             manifest.json
