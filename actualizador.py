@@ -201,12 +201,17 @@ try {
     if (Test-Path -LiteralPath $backup) { Remove-Item -LiteralPath $backup -Recurse -Force }
     Move-Item -LiteralPath $currentDir -Destination $backup
     Move-Item -LiteralPath $newDir -Destination $currentDir
-    Start-Process -FilePath $exe
-    Start-Sleep -Seconds 2
+    $newProcess = Start-Process -FilePath $exe -PassThru
+    Start-Sleep -Seconds 4
+    if ($newProcess.HasExited) { throw 'La nueva versión no ha conseguido arrancar.' }
     Remove-Item -LiteralPath $backup -Recurse -Force
 } catch {
+    if ($newProcess -and -not $newProcess.HasExited) { Stop-Process -Id $newProcess.Id -Force -ErrorAction SilentlyContinue }
     if (Test-Path -LiteralPath $currentDir) { Remove-Item -LiteralPath $currentDir -Recurse -Force }
-    if (Test-Path -LiteralPath $backup) { Move-Item -LiteralPath $backup -Destination $currentDir }
+    if (Test-Path -LiteralPath $backup) {
+        Move-Item -LiteralPath $backup -Destination $currentDir
+        Start-Process -FilePath $exe
+    }
     throw
 }
 Remove-Item -LiteralPath $PSCommandPath -Force
