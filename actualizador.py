@@ -7,7 +7,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 MANIFEST_URL = "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/latest/manifest.json"
-UPDATER_VERSION = "0.1.16"
+UPDATER_VERSION = "0.1.17"
 MODULE_PREFIX = "cambiador/"
 def fresh_manifest_url() -> str:
     # Igual que MotorLocal: manifiesto desde la Release latest, con cabeceras no-cache.
@@ -55,6 +55,15 @@ def safe_module_path(raw: str, module_dir: Path) -> Path:
     if not target.resolve().is_relative_to(module_dir.resolve()):
         raise ValueError(f"Ruta fuera de la carpeta de módulos: {raw}")
     return target
+
+
+def safe_install_path(raw: str, module_dir: Path, app_dir: Path) -> Path:
+    if raw == "actualziacon exitosa.txt":
+        target = app_dir / raw
+        if target.resolve().parent != app_dir.resolve():
+            raise ValueError(f"Ruta de instalación no permitida: {raw}")
+        return target
+    return safe_module_path(raw, module_dir)
 
 
 def download(url: str, destination: Path) -> None:
@@ -226,7 +235,7 @@ def apply_update(exe_path: Path, manifest_url: str = MANIFEST_URL, report=None) 
                 if not isinstance(item, dict):
                     raise ValueError("El manifiesto contiene una entrada de archivo no válida.")
                 name, digest, size = item.get("path"), item.get("sha256"), item.get("size")
-                safe_module_path(name, MODULE_DIR)
+                safe_install_path(name, MODULE_DIR, APP_DIR)
                 if (not isinstance(digest, str) or len(digest) != 64
                         or any(c not in "0123456789abcdefABCDEF" for c in digest)
                         or not isinstance(size, int) or size < 0):
@@ -236,7 +245,7 @@ def apply_update(exe_path: Path, manifest_url: str = MANIFEST_URL, report=None) 
                 files[name] = digest
                 sizes[name] = size
             status(f'Manifiesto recibido: versión {version}; {len(files)} archivos.')
-            required_test_file = 'cambiador/actualziacon exitosa.txt'
+            required_test_file = 'actualziacon exitosa.txt'
             if required_test_file not in files:
                 raise ValueError(f'El manifiesto {version} no incluye {required_test_file}. No se ha modificado nada.')
 
@@ -249,7 +258,7 @@ def apply_update(exe_path: Path, manifest_url: str = MANIFEST_URL, report=None) 
                 # registrar la versión aunque faltara algún archivo de la entrega.
                 all_files_ok = True
                 for name, expected_hash in files.items():
-                    installed = safe_module_path(name, MODULE_DIR)
+                    installed = safe_install_path(name, MODULE_DIR, APP_DIR)
                     if not installed.is_file() or sha256_file(installed).lower() != expected_hash.lower():
                         all_files_ok = False
                         break
@@ -271,7 +280,7 @@ def apply_update(exe_path: Path, manifest_url: str = MANIFEST_URL, report=None) 
                     if info.is_dir():
                         continue
                     name = PurePosixPath(info.filename).as_posix()
-                    safe_module_path(name, MODULE_DIR)
+                    safe_install_path(name, MODULE_DIR, APP_DIR)
                     if name in found or ((info.external_attr >> 16) & 0o170000) == 0o120000:
                         raise ValueError("El ZIP contiene archivos duplicados o enlaces no permitidos.")
                     found.add(name)
@@ -295,7 +304,7 @@ def apply_update(exe_path: Path, manifest_url: str = MANIFEST_URL, report=None) 
                 names = sorted(expected)
                 for i, name in enumerate(names, 1):
                     status(f"Instalando módulos verificados… {i}/{len(names)}")
-                    target = safe_module_path(name, MODULE_DIR)
+                    target = safe_install_path(name, MODULE_DIR, APP_DIR)
                     staged = staging.joinpath(*PurePosixPath(name).parts)
                     target.parent.mkdir(parents=True, exist_ok=True)
                     saved = backup.joinpath(*PurePosixPath(name).parts)
@@ -327,7 +336,7 @@ def apply_update(exe_path: Path, manifest_url: str = MANIFEST_URL, report=None) 
                 except OSError:
                     pass
                 raise
-            test_file = safe_module_path(required_test_file, MODULE_DIR)
+            test_file = safe_install_path(required_test_file, MODULE_DIR, APP_DIR)
             if not test_file.is_file() or sha256_file(test_file).lower() != files[required_test_file].lower():
                 raise RuntimeError("La instalación terminó, pero el archivo de prueba no quedó verificado.")
             return f"Actualización aplicada: {version}.\nArchivo de prueba instalado y verificado: {test_file.name}\nCopia anterior guardada en:\n{backup}"
