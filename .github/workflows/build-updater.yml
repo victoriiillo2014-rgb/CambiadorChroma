@@ -48,8 +48,8 @@ jobs:
               files[rel] = hashlib.sha256(path.read_bytes()).hexdigest()
           package = pathlib.Path("modulos.zip")
           manifest = {
-              "version": "0.1.4-prueba",
-              "package_url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/actualizador-prueba-v0.1.2/modulos.zip",
+              "version": "0.1.5-prueba",
+              "package_url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/actualizador-prueba-v0.1.5/modulos.zip",
               "package_sha256": hashlib.sha256(package.read_bytes()).hexdigest(),
               "files": files
           }
@@ -70,8 +70,8 @@ jobs:
       - name: Publicar descarga de prueba
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: actualizador-prueba-v0.1.2
-          name: Actualizador Cambiador v0.1.4 (prueba de archivo)
+          tag_name: actualizador-prueba-v0.1.5
+          name: Actualizador Cambiador v0.1.5 (prueba de archivo)
           prerelease: true
           make_latest: false
           overwrite_files: true
