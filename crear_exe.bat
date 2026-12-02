@@ -21,6 +21,13 @@ if errorlevel 1 (
   exit /b 1
 )
 echo.
+echo Generando icono de la aplicacion...
+python generar_icono.py
+if errorlevel 1 (
+  echo ERROR al generar el icono.
+  pause
+  exit /b 1
+)
 echo Creando ejecutable...
 python -m PyInstaller --noconfirm --clean --windowed --name TransformadorChroma --icon=icono.ico --add-data "icono.ico;." --collect-all google.genai app.py
 if errorlevel 1 (
