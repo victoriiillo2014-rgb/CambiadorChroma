@@ -228,7 +228,7 @@ class ZoomImageView(tk.Canvas):
         self.original = image.copy()
         self.scale = 1.0
         self.photo = None
-        self.item = self.create_image(0, 0, anchor="nw")
+        self.item = None
         self.bind("<Configure>", self._fit_once)
         self.bind("<MouseWheel>", self._zoom)
         self.bind("<ButtonPress-1>", self._pan_start)
@@ -245,6 +245,7 @@ class ZoomImageView(tk.Canvas):
         self._draw()
 
     def _draw(self):
+        self.delete("all")
         w = max(1, int(self.original.width * self.scale))
         h = max(1, int(self.original.height * self.scale))
         resized = self.original.resize((w, h), Image.LANCZOS)
@@ -341,15 +342,14 @@ class ImageSlot(ttk.LabelFrame):
         win.rowconfigure(0, weight=1)
         viewer = ZoomImageView(win, self.image)
         viewer.grid(row=0, column=0, sticky="nsew", padx=10, pady=10)
-        viewer.configure(xscrollcommand=lambda *args: xbar.set(*args), yscrollcommand=lambda *args: ybar.set(*args))
         xbar = ttk.Scrollbar(win, orient="horizontal", command=viewer.xview)
         ybar = ttk.Scrollbar(win, orient="vertical", command=viewer.yview)
         xbar.grid(row=1, column=0, sticky="ew", padx=10)
         ybar.grid(row=0, column=1, sticky="ns", pady=10)
         viewer.configure(xscrollcommand=xbar.set, yscrollcommand=ybar.set)
         ttk.Label(win, text=f"{self.image.width} × {self.image.height} píxeles",
-                  anchor="center").grid(row=1, column=0, sticky="ew", padx=10, pady=(0, 6))
-        ttk.Button(win, text="Cerrar", command=win.destroy).grid(row=2, column=0, pady=(0, 10))
+                  anchor="center").grid(row=2, column=0, sticky="ew", padx=10, pady=(4, 6))
+        ttk.Button(win, text="Cerrar", command=win.destroy).grid(row=3, column=0, pady=(0, 10))
         win.bind("<Escape>", lambda _e: win.destroy())
 
     def _ask_base_type(self):
@@ -893,8 +893,8 @@ class App(tk.Tk):
         xbar.grid(row=1, column=0, sticky="ew", padx=10)
         ybar.grid(row=0, column=1, sticky="ns", pady=10)
         viewer.configure(xscrollcommand=xbar.set, yscrollcommand=ybar.set)
-        ttk.Label(win, text=f"{item['filename']} · {item['image'].width} × {item['image'].height} píxeles", anchor="center").grid(row=1, column=0, sticky="ew", padx=10, pady=(0, 6))
-        ttk.Button(win, text="Cerrar", command=win.destroy).grid(row=2, column=0, pady=(0, 10))
+        ttk.Label(win, text=f"{item['filename']} · {item['image'].width} × {item['image'].height} píxeles", anchor="center").grid(row=2, column=0, sticky="ew", padx=10, pady=(4, 6))
+        ttk.Button(win, text="Cerrar", command=win.destroy).grid(row=3, column=0, pady=(0, 10))
         win.bind("<Escape>", lambda _e: win.destroy())
 
     def _snapshot_before_clear(self):
