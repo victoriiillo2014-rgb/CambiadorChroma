@@ -1201,6 +1201,7 @@ class App(tk.Tk):
         else:
             lines.append("Keep the person's face identity and skin tone exactly as in the first image, and keep the body proportions exactly as well.")
         lines.append("Only change what is listed below.")
+        lines.append("FEMININE PRESENTATION (DEFAULT): give the person a naturally feminine overall appearance while preserving the exact same recognizable identity and facial features. Remove all beard, moustache, goatee and beard shadow, including visible stubble. Apply subtle, natural everyday feminine makeup by default: a light realistic complexion, a touch of blush, softly defined eyes and brows, and a subtle natural lip tint. Keep it understated and photorealistic. If a dedicated makeup reference is provided, follow it for the makeup style while retaining the clean-shaven feminine finish.")
 
         # Ropa
         ctype = self.clothing_var.get() or "Otros"
