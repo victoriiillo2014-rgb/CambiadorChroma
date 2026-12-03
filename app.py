@@ -398,7 +398,8 @@ class App(PromptMixin, BaseTk):
         installed_version = APP_VERSION
         last_update_text = f"Versión: {installed_version} · Última actualización: sin registrar"
         try:
-            version_data = json.loads((Path(app_folder()) / "version.json").read_text(encoding="utf-8"))            installed_version = str(version_data.get("app_version") or version_data.get("version") or APP_VERSION)
+            version_data = json.loads((Path(app_folder()) / "version.json").read_text(encoding="utf-8"))
+            installed_version = str(version_data.get("app_version") or version_data.get("version") or APP_VERSION)
             updated_at = version_data.get("updated_at")
             if updated_at:
                 from datetime import datetime
