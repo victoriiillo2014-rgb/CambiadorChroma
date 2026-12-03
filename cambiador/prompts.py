@@ -196,6 +196,8 @@ class PromptMixin:
             out.append("- TONO DE PIEL: toma únicamente el tono de piel de la fotografía de referencia adicional, adaptándolo de forma natural a la iluminación de la foto base. No copies ningún otro elemento de esa fotografía")
         elif skin == "Personalizado":
             out.append("- TONO DE PIEL: conserva el tono de piel de la foto base porque no se ha seleccionado una fotografía de referencia adicional.")
+        elif skin in ("Automático", "Foto base", AUTO):
+            out.append("- TONO DE PIEL AUTOMÁTICO: toma como guía las fotografías de referencia disponibles y las indicaciones seleccionadas en la aplicación. Si hay una indicación explícita de aclarar u oscurecer, respétala. Si no la hay, elige un tono natural y coherente a partir de las referencias, sin copiar la identidad ni los rasgos de sus personas. Si las referencias no aportan información útil sobre el tono, conserva el tono de la foto base")
         v = self.check_vars
         if v["sin_bulto"].get():
             out.append("- SILUETA: dejar lisa y plana la zona de la entrepierna bajo la ropa, sin bulto visible.")
@@ -331,8 +333,8 @@ class PromptMixin:
         tone = self.skin_tone_var.get()
         tone_changes = (tone in ("Más claro", "Más oscuro")
                         or (tone == "Personalizado" and self.skin_reference_image is not None))
-        if tone_changes:
-            lines.append("Keep the person's face identity exactly as in the first image, and keep the skin tone and the body proportions except for the adjustments listed below.")
+        if tone_changes or tone in ("Automático", "Foto base", AUTO):
+            lines.append("Keep the person's face identity exactly as in the first image and preserve body proportions except for requested adjustments. Adjust skin tone only according to the skin-tone instructions below.")
         elif adj:
             lines.append("Keep the person's face identity and skin tone exactly as in the first image, and keep the body proportions except for the body adjustments listed below.")
         else:
@@ -477,6 +479,9 @@ class PromptMixin:
         elif tone == "Personalizado" and self.skin_reference_image is not None:
             n = ref("tono_piel_referencia.jpg", "referencia exclusiva para el tono de piel", self.skin_reference_image)
             lines.append(f"- SKIN TONE: take ONLY the skin tone from image {n} (tono_piel_referencia.jpg), adapted naturally to the lighting of the first image. Do not copy anything else from it.")
+
+        elif tone in ("Automático", "Foto base", AUTO):
+            lines.append("- AUTOMATIC SKIN TONE: use the available reference photos and selected app settings as guidance. Follow any explicit lighter/darker instruction. If none is selected, infer a natural, coherent skin tone from the references without copying any reference person's identity or facial/body features. If the references provide no useful complexion guidance, retain the BASE photo's skin tone")
 
         # Importación selectiva de expresiones desde una referencia ya cargada (nunca desde BASE).
         selected_expressions = self.selected_expression_imports()
