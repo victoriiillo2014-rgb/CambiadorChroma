@@ -30,37 +30,37 @@ from cambiador.prompts import PromptMixin
 
 
 class TattooSlot(ImageSlot):
-    """Ranura de tatuajes con la misma estructura visual que las demás ranuras."""
+    """Ranura para un único tatuaje con ubicación en dos niveles."""
     def __init__(self, master, title, app):
         super().__init__(master, title, app)
-        # Vincular directamente a la instancia principal, sin depender de
-        # callbacks heredados ni de la resolución especial de atributos Tk.
         self.__dict__["_tattoo_app"] = app
-        self.buttons[0].configure(text="◀", command=lambda: app.navigate_tattoo(-1))
-        self.buttons[1].configure(text="Añadir fotos", command=app.add_tattoos)
-        self.buttons[2].configure(text="▶", command=lambda: app.navigate_tattoo(1))
+        self.buttons[0].configure(text="Ver", command=self.preview)
+        self.buttons[1].configure(text="Elegir foto", command=app.add_tattoos)
+        self.buttons[2].configure(text="Pegar", command=self.paste)
         self.buttons[3].configure(text="Quitar", command=app.remove_tattoo)
-        self.counter_label = ttk.Label(self, text="0 / 0", anchor="center")
-        self.counter_label.grid(row=2, column=0, sticky="ew", padx=(0, 4), pady=(3, 0))
-        ttk.Label(self, text="Ubicación:").grid(row=2, column=1, sticky="e", pady=(3, 0))
+
+        ttk.Label(self, text="Zona del cuerpo:").grid(row=2, column=0, sticky="w", pady=(4, 0))
         self.location_combo = ttk.Combobox(
             self, textvariable=app.tattoo_location_var,
-            values=TATTOO_LOCATION_OPTIONS, state="readonly", width=18,
+            values=TATTOO_LOCATION_OPTIONS, state="readonly", width=19,
         )
-        self.location_combo.grid(row=2, column=2, columnspan=2, sticky="ew", pady=(3, 0))
+        self.location_combo.grid(row=2, column=1, columnspan=3, sticky="ew", pady=(4, 0))
         self.location_combo.bind("<<ComboboxSelected>>", app.on_tattoo_location_selected)
+
+        ttk.Label(self, text="Lugar concreto:").grid(row=3, column=0, sticky="w", pady=(3, 0))
+        self.detail_combo = ttk.Combobox(
+            self, textvariable=app.tattoo_detail_var,
+            values=(), state="disabled", width=19,
+        )
+        self.detail_combo.grid(row=3, column=1, columnspan=3, sticky="ew", pady=(3, 0))
+        self.detail_combo.bind("<<ComboboxSelected>>", app.on_tattoo_detail_selected)
+        self.rowconfigure(0, weight=1, minsize=125)
 
     def set_enabled(self, enabled):
         super().set_enabled(enabled)
-        # Las flechas no deben quedar anuladas por el estado general de
-        # los botones de imagen; la navegación se activa cuando la ranura
-        # de tatuajes está disponible.
-        app = self.__dict__["_tattoo_app"]
-        # La navegación de tatuajes depende únicamente de que haya más de una
-        # foto. No debe quedar bloqueada por el estado general de la ranura.
-        state = "normal" if len(app.tattoos) > 1 else "disabled"
-        self.buttons[0].configure(state=state)
-        self.buttons[2].configure(state=state)
+        # No hay navegación: el tatuaje es una única referencia.
+        self.buttons[0].configure(state="normal" if self.image is not None else "disabled")
+        self.buttons[3].configure(state="normal" if self.image is not None else "disabled")
 
     def preview_or_choose(self):
         if not self.enabled:
@@ -72,13 +72,41 @@ class TattooSlot(ImageSlot):
 
 
 TATTOO_LOCATION_OPTIONS = (
-    "Seleccionar ubicación", "Cabeza / cuero cabelludo", "Cara", "Oreja",
+    "Seleccionar zona", "Cabeza / cuero cabelludo", "Cara", "Oreja",
     "Cuello", "Hombro", "Brazo (parte superior)", "Codo", "Antebrazo",
     "Muñeca", "Manos", "Dedos de la mano", "Pecho", "Costillas / lateral",
-    "Espalda alta", "Espalda media", "Espalda baja", "Abdomen",
-    "Cintura", "Cadera", "Glúteo", "Muslo", "Rodilla", "Pantorrilla",
-    "Tobillo", "Pies", "Dedos de los pies", "Otra ubicación (especificar)",
+    "Espalda", "Abdomen", "Cintura", "Cadera", "Glúteo", "Muslo",
+    "Rodilla", "Pantorrilla", "Tobillo", "Pies", "Dedos de los pies",
+    "Otra ubicación",
 )
+
+TATTOO_DETAIL_OPTIONS = {
+    "Cabeza / cuero cabelludo": ("Lado izquierdo", "Lado derecho", "Centro / coronilla", "Nuca"),
+    "Cara": ("Frente / centro", "Sien izquierda", "Sien derecha", "Mejilla izquierda", "Mejilla derecha", "Zona del ojo izquierda", "Zona del ojo derecha", "Mandíbula izquierda", "Mandíbula derecha", "Mentón"),
+    "Oreja": ("Oreja izquierda", "Oreja derecha", "Ambas orejas"),
+    "Cuello": ("Lado izquierdo", "Lado derecho", "Centro delantero", "Nuca / centro posterior"),
+    "Hombro": ("Hombro izquierdo", "Hombro derecho", "Parte delantera izquierda", "Parte delantera derecha", "Parte posterior izquierda", "Parte posterior derecha"),
+    "Brazo (parte superior)": ("Brazo izquierdo: interior", "Brazo izquierdo: exterior", "Brazo derecho: interior", "Brazo derecho: exterior"),
+    "Codo": ("Codo izquierdo", "Codo derecho", "Parte interior izquierda", "Parte interior derecha"),
+    "Antebrazo": ("Antebrazo izquierdo: interior", "Antebrazo izquierdo: exterior", "Antebrazo derecho: interior", "Antebrazo derecho: exterior"),
+    "Muñeca": ("Muñeca izquierda: interior", "Muñeca izquierda: exterior", "Muñeca derecha: interior", "Muñeca derecha: exterior"),
+    "Manos": ("Dorso de mano izquierda", "Palma de mano izquierda", "Dorso de mano derecha", "Palma de mano derecha"),
+    "Dedos de la mano": ("Dedos mano izquierda", "Dedos mano derecha", "Pulgar izquierdo", "Pulgar derecho"),
+    "Pecho": ("Pectoral izquierdo", "Pectoral derecho", "Centro del pecho", "Debajo del pecho izquierdo", "Debajo del pecho derecho"),
+    "Costillas / lateral": ("Costillas izquierdas", "Costillas derechas", "Lateral izquierdo", "Lateral derecho"),
+    "Espalda": ("Homóplato izquierdo", "Homóplato derecho", "Centro arriba", "Centro en medio", "Centro abajo", "Zona lumbar izquierda", "Zona lumbar derecha"),
+    "Abdomen": ("Abdomen superior izquierdo", "Abdomen superior centro", "Abdomen superior derecho", "Abdomen inferior izquierdo", "Abdomen inferior centro", "Abdomen inferior derecho", "Ombligo / centro"),
+    "Cintura": ("Cintura izquierda", "Cintura derecha", "Centro delantero", "Centro posterior"),
+    "Cadera": ("Cadera izquierda", "Cadera derecha"),
+    "Glúteo": ("Glúteo izquierdo", "Glúteo derecho", "Centro"),
+    "Muslo": ("Muslo izquierdo: frontal", "Muslo izquierdo: lateral", "Muslo izquierdo: posterior", "Muslo derecho: frontal", "Muslo derecho: lateral", "Muslo derecho: posterior"),
+    "Rodilla": ("Rodilla izquierda: frontal", "Rodilla izquierda: lateral", "Rodilla derecha: frontal", "Rodilla derecha: lateral"),
+    "Pantorrilla": ("Pantorrilla izquierda: frontal", "Pantorrilla izquierda: lateral", "Pantorrilla izquierda: posterior", "Pantorrilla derecha: frontal", "Pantorrilla derecha: lateral", "Pantorrilla derecha: posterior"),
+    "Tobillo": ("Tobillo izquierdo: interior", "Tobillo izquierdo: exterior", "Tobillo derecho: interior", "Tobillo derecho: exterior"),
+    "Pies": ("Empeine izquierdo", "Planta izquierda", "Empeine derecho", "Planta derecha"),
+    "Dedos de los pies": ("Dedos pie izquierdo", "Dedos pie derecho"),
+}
+
 
 APP_VERSION = "1.01"
 
@@ -191,6 +219,7 @@ class App(PromptMixin, BaseTk):
         self.tattoo_index = 0
         self.tattoo_counter = 0
         self.tattoo_location_var = tk.StringVar()
+        self.tattoo_detail_var = tk.StringVar()
         self.slots = {}
         for i, (key, slot_title) in enumerate(SLOTS):
             slot = TattooSlot(left, slot_title, self) if key == "tatuajes" else ImageSlot(left, slot_title, self)
@@ -542,88 +571,107 @@ class App(PromptMixin, BaseTk):
         return self.tattoo_counter
 
     def add_tattoos(self):
-        self._save_tattoo_location()
-        paths = filedialog.askopenfilenames(
-            title="Elegir referencias de tatuajes",
+        path = filedialog.askopenfilename(
+            title="Elegir referencia de tatuaje",
             filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
         )
-        if not paths:
+        if not path:
             return
-        for path in paths:
-            try:
-                img = ImageOps.exif_transpose(Image.open(path))
-                img.load()
-                img = img.convert("RGB")
-                crop = HairCropDialog(self, img, "tatuaje").result
-                if crop is None:
-                    continue
-                img = crop
-            except Exception as e:
-                messagebox.showerror("Error", f"No se pudo abrir o recortar {Path(path).name}:\n{e}", parent=self)
-                continue
-            self.tattoos.append({
-                "filename": f"tatuaje_{self._next_tattoo_number():02d}.jpg",
-                "image": img,
-                "location": "",
-                "source": Path(path).name,
-            })
-        if self.tattoos:
-            self.tattoo_index = len(self.tattoos) - 1
-            self._show_tattoo()
+        try:
+            img = ImageOps.exif_transpose(Image.open(path))
+            img.load()
+            img = img.convert("RGB")
+            crop = HairCropDialog(self, img, "tatuaje").result
+            if crop is None:
+                return
+            img = crop
+        except Exception as e:
+            messagebox.showerror("Error", f"No se pudo abrir o recortar {Path(path).name}:\n{e}", parent=self)
+            return
+        self.tattoos[:] = [{
+            "filename": "tatuaje_01.jpg",
+            "image": img,
+            "location": "",
+            "zone": "",
+            "detail": "",
+            "source": Path(path).name,
+        }]
+        self.tattoo_index = 0
+        self._show_tattoo()
 
     def on_tattoo_location_selected(self, _event=None):
-        value = self.tattoo_location_var.get()
-        if value == "Otra ubicación (especificar)":
+        zone = self.tattoo_location_var.get()
+        slot = self.slots["tatuajes"]
+        options = TATTOO_DETAIL_OPTIONS.get(zone, ())
+        self.tattoo_detail_var.set("Seleccionar lugar")
+        slot.detail_combo.configure(values=options, state="readonly" if options else "disabled")
+        if zone == "Otra ubicación":
             custom = simpledialog.askstring(
-                "Ubicación del tatuaje", "Especifica dónde está el tatuaje:", parent=self
+                "Ubicación del tatuaje", "Especifica la zona y el lugar:", parent=self
             )
             if custom and custom.strip():
-                self.tattoo_location_var.set(custom.strip())
+                self.tattoo_detail_var.set(custom.strip())
             else:
-                self.tattoo_location_var.set("Seleccionar ubicación")
+                self.tattoo_location_var.set("Seleccionar zona")
+        self._save_tattoo_location()
+
+    def on_tattoo_detail_selected(self, _event=None):
         self._save_tattoo_location()
 
     def _save_tattoo_location(self):
-        if 0 <= self.tattoo_index < len(self.tattoos):
-            value = self.tattoo_location_var.get().strip()
-            if value in ("Seleccionar ubicación", "Otra ubicación (especificar)"):
-                value = ""
-            self.tattoos[self.tattoo_index]["location"] = value
+        if not self.tattoos:
+            return
+        zone = self.tattoo_location_var.get().strip()
+        detail = self.tattoo_detail_var.get().strip()
+        if zone in ("Seleccionar zona", "Otra ubicación"):
+            zone = ""
+        if detail == "Seleccionar lugar":
+            detail = ""
+        self.tattoos[0]["zone"] = zone
+        self.tattoos[0]["detail"] = detail
+        self.tattoos[0]["location"] = f"{zone} — {detail}".strip(" —") if zone and detail else (detail or zone)
 
     def _show_tattoo(self):
         slot = self.slots["tatuajes"]
+        # Mantener una única referencia incluso si se recupera un estado
+        # anterior que contenía varios tatuajes.
+        if len(self.tattoos) > 1:
+            self.tattoos[:] = self.tattoos[:1]
         if not self.tattoos:
             self.tattoo_index = 0
-            self.tattoo_location_var.set("Seleccionar ubicación")
+            self.tattoo_location_var.set("Seleccionar zona")
+            self.tattoo_detail_var.set("Seleccionar lugar")
+            slot.detail_combo.configure(values=(), state="disabled")
             slot.set_image(None)
-            slot.counter_label.configure(text="0 / 0")
+            slot.buttons[0].configure(state="disabled")
+            slot.buttons[3].configure(state="disabled")
             return
-        self.tattoo_index = max(0, min(self.tattoo_index, len(self.tattoos) - 1))
-        item = self.tattoos[self.tattoo_index]
+        self.tattoo_index = 0
+        item = self.tattoos[0]
         slot.set_image(item["image"])
-        location = item.get("location", "")
-        self.tattoo_location_var.set(location if location else "Seleccionar ubicación")
-        slot.counter_label.configure(text=f"{self.tattoo_index + 1} / {len(self.tattoos)}")
-        # Permitir recorrer las fotos aunque la ranura esté temporalmente
-        # desactivada para generar; navegar no cambia el estado de selección.
-        arrow_state = "normal" if len(self.tattoos) > 1 else "disabled"
-        slot.buttons[0].configure(state=arrow_state)
-        slot.buttons[2].configure(state=arrow_state)
+        zone = item.get("zone", "")
+        detail = item.get("detail", "")
+        # Migración de tatuajes guardados con la antigua ubicación de texto.
+        old_location = item.get("location", "")
+        if not zone and old_location:
+            zone = old_location if old_location in TATTOO_DETAIL_OPTIONS else "Otra ubicación"
+            detail = old_location if zone == "Otra ubicación" else ""
+            item["zone"], item["detail"] = zone, detail
+        self.tattoo_location_var.set(zone or "Seleccionar zona")
+        options = TATTOO_DETAIL_OPTIONS.get(zone, ())
+        slot.detail_combo.configure(values=options, state="readonly" if options else "disabled")
+        self.tattoo_detail_var.set(detail or "Seleccionar lugar")
+        item["location"] = f"{zone} — {detail}".strip(" —") if zone and detail else (detail or zone)
+        slot.buttons[0].configure(state="normal")
+        slot.buttons[3].configure(state="normal")
 
     def navigate_tattoo(self, step):
-        if not self.tattoos:
-            return
-        self._save_tattoo_location()
-        self.tattoo_index = (self.tattoo_index + step) % len(self.tattoos)
+        # Compatibilidad con estados antiguos: ya no hay varias referencias.
         self._show_tattoo()
 
     def remove_tattoo(self):
-        if not self.tattoos:
-            return
-        self._save_tattoo_location()
-        del self.tattoos[self.tattoo_index]
-        if self.tattoo_index >= len(self.tattoos):
-            self.tattoo_index = max(0, len(self.tattoos) - 1)
+        self.tattoos.clear()
+        self.tattoo_index = 0
         self._show_tattoo()
 
     def _choose_accessory_type(self):
