@@ -60,11 +60,11 @@ jobs:
       - name: Publicar ZIP modular en Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: modular-v0.1.3
-          name: Cambiador modular v0.1.3 (prueba)
+          tag_name: modular-v1.01
+          name: Cambiador modular v1.01 (prueba)
           prerelease: true
           body: |
-            Cambiador v0.1.19: selector de tono de piel por foto abre automáticamente al elegir «Otra foto»; muestra también la versión instalada y la fecha/hora de actualización.
+            Cambiador versión 1.01. La versión de la aplicación y sus metadatos de Windows quedan alineados.
             Incluye Cambiador.exe y los módulos externos. El actualizador completo puede instalar ambos cuando formen parte de la entrega.
             Distribución de prueba.
           files: Cambiador-Modular.zip
