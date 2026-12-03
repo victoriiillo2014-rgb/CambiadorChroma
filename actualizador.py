@@ -204,7 +204,7 @@ try {
     if (Test-Path -LiteralPath $backup) { Remove-Item -LiteralPath $backup -Recurse -Force }
     Move-Item -LiteralPath $currentDir -Destination $backup
     Move-Item -LiteralPath $newDir -Destination $currentDir
-    $newProcess = Start-Process -FilePath $exe -PassThru
+    $newProcess = Start-Process -FilePath $exe -ArgumentList '--resume-update' -PassThru
     Start-Sleep -Seconds 4
     if ($newProcess.HasExited) { throw 'La nueva versión no ha conseguido arrancar.' }
     Remove-Item -LiteralPath $backup -Recurse -Force
@@ -441,7 +441,7 @@ class Updater:
             self.location.set(str(exc))
             messagebox.showwarning("No encuentro la instalación modular", str(exc), parent=self.root)
 
-    def start(self):
+    def start(self, confirmed=False):
         try:
             exe, modules = locate_installation(Path(self.exe_path.get()))
         except Exception as exc:
@@ -449,7 +449,7 @@ class Updater:
             return
         CONFIG_DIR.mkdir(parents=True, exist_ok=True)
         CONFIG_FILE.write_text(json.dumps({"exe_path": str(exe)}, indent=2), encoding="utf-8")
-        if not messagebox.askyesno("Actualizar Cambiador", f"Instalación seleccionada:\n{exe}\n\nCierra Cambiador antes de continuar. Se actualizarán el ejecutable y los módulos que incluya esta entrega. Se guardará una copia anterior. No se tocarán tus datos ni modelos. ¿Continuar?", parent=self.root):
+        if not confirmed and not messagebox.askyesno("Actualizar Cambiador", f"Instalación seleccionada:\n{exe}\n\nCierra Cambiador antes de continuar. Se actualizarán el ejecutable y los módulos que incluya esta entrega. Se guardará una copia anterior. No se tocarán tus datos ni modelos. ¿Continuar?", parent=self.root):
             return
         self.button.configure(state="disabled")
         self.progress.start(12)
@@ -482,7 +482,10 @@ class Updater:
 if __name__ == "__main__":
     try:
         root = tk.Tk()
-        Updater(root)
+        updater = Updater(root)
+        if "--resume-update" in sys.argv:
+            # La confirmación ya se aceptó antes de reemplazar el actualizador.
+            root.after(350, lambda: updater.start(confirmed=True))
         root.mainloop()
     except Exception as exc:
         import traceback
