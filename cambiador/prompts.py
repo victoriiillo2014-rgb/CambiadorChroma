@@ -431,7 +431,7 @@ class PromptMixin:
             lines.append(f"- FINGERNAILS: give the person's fingernails this look: {', '.join(bits)} (only if visible).")
         if self.slots["unas_pies"].image is not None:
             n = ref(FILE_NAMES["unas_pies"], NAMES["unas_pies"], self.slots["unas_pies"].image)
-            lines.append(f"- TOENAILS: apply the design shown in image {n} ({FILE_NAMES['unas_pies']}) to the toenails only, if visible. Do not transfer the design to fingernails or other areas.")
+            lines.append(f"- TOENAILS: use image {n} ({FILE_NAMES['unas_pies']}) only as the toenail design reference, if visible. Preserve the BASE person's natural toenail length, size and shape exactly; do not lengthen, extend, reshape or otherwise alter the toenails. Do not transfer this design to fingernails or other areas.")
 
         # Fondo y pose
         bg_text = self.background_text.get().strip()
@@ -666,7 +666,7 @@ class PromptMixin:
         if nail_desc:
             nail_detail += " Los ajustes de longitud, forma y acabado seleccionados en la aplicación tienen prioridad sobre la referencia en esos aspectos."
         category_rule("UÑAS DE MANOS", "unas_manos", nail_desc, nail_detail)
-        category_rule("UÑAS DE PIES", "unas_pies", "", "Utiliza esta fotografía exclusivamente para el diseño de las uñas de los pies. Reproduce color, forma, longitud, acabado y decoración visibles. No transfieras el diseño a las uñas de las manos ni copies la persona o el tono de piel de la referencia.")
+        category_rule("UÑAS DE PIES", "unas_pies", "", "Utiliza esta fotografía exclusivamente como referencia del diseño de las uñas de los pies. Reproduce el color, acabado, patrón y decoración visibles, pero conserva exactamente la longitud, tamaño y forma natural de las uñas de los pies de la foto BASE: no las alargues, extiendas, remodeles ni alteres. Los selectores de longitud, forma y acabado de la aplicación se aplican únicamente a las uñas de las manos. Si no hay referencia específica de pies, conserva las uñas de los pies tal como aparecen en la foto BASE. No transfieras el diseño a las uñas de las manos ni copies la persona o el tono de piel de la referencia.")
         category_rule("MAQUILLAJE", "maquillaje", detail="Examina la referencia y extrae únicamente los elementos de maquillaje que se vean: acabado de la base, colorete y su colocación, tonos y difuminado de sombras, delineado, máscara/pestañas, cejas y color/acabado de labios. Adáptalos a los rasgos faciales y tono de piel de la persona BASE; no copies la identidad de la persona de referencia. El acabado debe ser favorecedor, femenino si corresponde al estilo solicitado, sutil y fotográficamente natural, sin efecto de filtro.")
         category_rule("CALZADO", "calzado", detail="Utiliza un calzado adecuado y conserva los detalles visibles de su diseño. Colócalo correctamente en los pies.")
         if accessory_refs:
