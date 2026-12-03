@@ -397,8 +397,8 @@ class App(PromptMixin, BaseTk):
 
         installed_version = APP_VERSION
         last_update_text = f"Versión: {installed_version} · Última actualización: sin registrar"
-        try:            version_data = json.loads((Path(app_folder()) / "version.json").read_text(encoding="utf-8"))
-            installed_version = str(version_data.get("app_version") or version_data.get("version") or APP_VERSION)
+        try:
+            version_data = json.loads((Path(app_folder()) / "version.json").read_text(encoding="utf-8"))            installed_version = str(version_data.get("app_version") or version_data.get("version") or APP_VERSION)
             updated_at = version_data.get("updated_at")
             if updated_at:
                 from datetime import datetime
@@ -797,8 +797,7 @@ class App(PromptMixin, BaseTk):
             "extra": self.extra.get("1.0", "end").strip(),
         }
     def manage_profile(self):
-        choice = messagebox.askyesnocancel(
-            "Perfiles de configuración",
+        choice = messagebox.askyesnocancel(            "Perfiles de configuración",
             "Sí: guardar la configuración actual como perfil\nNo: cargar un perfil guardado\nCancelar: salir",
             parent=self,
         )
