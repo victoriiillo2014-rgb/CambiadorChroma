@@ -225,7 +225,7 @@ class App(PromptMixin, BaseTk):
         self.clothing_var = sv("tipo_prenda", CLOTHING_TYPES[0])
         self.upper_clothing_var = sv("tipo_prenda_arriba", UPPER_CLOTHING_TYPES[0])
         self.lower_clothing_var = sv("tipo_prenda_abajo", LOWER_CLOTHING_TYPES[0])
-        self.bare_legs_var = tk.BooleanVar(value=bool(saved.get("piernas_al_descubierto", False)))
+        self.bare_legs_var = tk.BooleanVar(value=False)
         if self.upper_clothing_var.get() not in UPPER_CLOTHING_TYPES:
             self.upper_clothing_var.set(UPPER_CLOTHING_TYPES[0])
         if self.lower_clothing_var.get() not in LOWER_CLOTHING_TYPES:
