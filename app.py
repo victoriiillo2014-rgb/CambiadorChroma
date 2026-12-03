@@ -134,7 +134,7 @@ class App(PromptMixin, BaseTk):
         left.rowconfigure((0, 1, 2), weight=1, uniform="slotrows", minsize=190)
         self.slots = {}
         for i, (key, slot_title) in enumerate(SLOTS):
-                        slot = ImageSlot(left, slot_title, self)
+            slot = ImageSlot(left, slot_title, self)
             slot.grid(row=i // 4, column=i % 4, padx=6, pady=6, sticky="nsew")
             self.slots[key] = slot
         self.slot_original_positions = {key: (i // 4, i % 4) for i, (key, _title) in enumerate(SLOTS)}
