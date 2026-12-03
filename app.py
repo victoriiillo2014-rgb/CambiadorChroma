@@ -328,17 +328,12 @@ class App(PromptMixin, BaseTk):
             ttk.Checkbutton(details, text=label_text, variable=var).grid(
                 row=i // 4, column=i % 4, sticky="w", pady=2)
 
-        # ---- Fila 4: descripciones · accesorios · instrucciones adicionales (2 columnas)
-        descriptions = ttk.LabelFrame(left, text="Descripciones (combinables con foto)", padding=6)
-        self.descriptions_frame = descriptions
-        descriptions.grid(row=5, column=0, padx=6, pady=4, sticky="nsew")
-        descriptions.columnconfigure(1, weight=1)
-        ttk.Label(descriptions, text="Fondo:").grid(row=0, column=0, sticky="w", padx=(0, 6))
-        self.background_text = tk.StringVar()
-        ttk.Entry(descriptions, textvariable=self.background_text).grid(row=0, column=1, sticky="ew", pady=2)
-        ttk.Label(descriptions, text="Pose:").grid(row=1, column=0, sticky="w", padx=(0, 6))
-        self.pose_text = tk.StringVar()
-        ttk.Entry(descriptions, textvariable=self.pose_text).grid(row=1, column=1, sticky="ew", pady=2)
+        # ---- Fila 4: instrucciones adicionales a todo el ancho
+        # Se conservan las variables internas vacías para compatibilidad con
+        # el generador de prompts; fondo y pose se describen aquí si hace falta.
+        self.background_text = tk.StringVar(value="")
+        self.pose_text = tk.StringVar(value="")
+
 
         # Accesorios: seleccionar tipo en cada alta; ubicación para piercing y tatuajes.
         extras = ttk.LabelFrame(left, text="Accesorios", padding=5)
@@ -356,13 +351,17 @@ class App(PromptMixin, BaseTk):
 
         extra_f = ttk.LabelFrame(left, text="Instrucciones adicionales (opcional)", padding=6)
         self.extra_frame = extra_f
-        extra_f.grid(row=5, column=1, columnspan=3, padx=6, pady=4, sticky="nsew")
+        extra_f.grid(row=5, column=0, columnspan=4, padx=6, pady=4, sticky="nsew")
         extra_f.columnconfigure(0, weight=1)
-        extra_f.rowconfigure(0, weight=1)
-        self.extra = tk.Text(extra_f, height=5, wrap="word")
-        self.extra.grid(row=0, column=0, sticky="nsew")
+        extra_f.rowconfigure(1, weight=1)
+        ttk.Label(
+            extra_f,
+            text="(Por ejemplo, matices del fondo o de la pose)",
+        ).grid(row=0, column=0, sticky="w", pady=(0, 4))
+        self.extra = tk.Text(extra_f, height=8, wrap="word")
+        self.extra.grid(row=1, column=0, sticky="nsew")
         fmt_row = ttk.Frame(extra_f)
-        fmt_row.grid(row=1, column=0, sticky="w", pady=(6, 0))
+        fmt_row.grid(row=2, column=0, sticky="w", pady=(6, 0))
         ttk.Label(fmt_row, text="Formato del resultado:").pack(side="left")
         self.output_format_var = sv("formato_salida", OUTPUT_FORMATS[0])
         ttk.Combobox(fmt_row, textvariable=self.output_format_var, values=OUTPUT_FORMATS,
@@ -724,7 +723,6 @@ class App(PromptMixin, BaseTk):
             "nail_shape_var", "nail_finish_var", "clothing_var", "garment_length_var",
             "sleeves_var", "upper_clothing_var", "lower_clothing_var", "bare_legs_var",
             "avoid_cleavage_var", "output_format_var", "prompt_style_var",
-            "background_text", "pose_text",
         )
         values = {name: getattr(self, name).get() for name in names}
         values["checks"] = {key: var.get() for key, var in self.check_vars.items()}
@@ -820,6 +818,10 @@ class App(PromptMixin, BaseTk):
             try:
                 data = json.loads(Path(path).read_text(encoding="utf-8"))
                 for name, value in data.get("variables", {}).items():
+                    # Ignorar los campos antiguos de fondo/pose de perfiles
+                    # anteriores: ahora se escriben en Instrucciones adicionales.
+                    if name in ("background_text", "pose_text"):
+                        continue
                     if hasattr(self, name):
                         getattr(self, name).set(value)
                 for key, value in data.get("checks", {}).items():
@@ -841,10 +843,10 @@ class App(PromptMixin, BaseTk):
         missing = []
         if self.slots["ropa"].image is None:
             missing.append("Ropa: no hay foto específica; se usarán las instrucciones y referencias disponibles.")
-        if self.slots["pose"].image is None and not self.pose_text.get().strip():
-            missing.append("Pose: no hay referencia ni descripción; se mantendrá una pose coherente.")
-        if self.slots["fondo"].image is None and not self.background_text.get().strip():
-            missing.append("Fondo: no hay referencia ni descripción; se aplicará el comportamiento previsto por el mensaje.")
+        if self.slots["pose"].image is None:
+            missing.append("Pose: no hay foto de referencia; puedes indicar matices en Instrucciones adicionales.")
+        if self.slots["fondo"].image is None:
+            missing.append("Fondo: no hay foto de referencia; puedes indicar matices en Instrucciones adicionales.")
         win = tk.Toplevel(self)
         win.title("Vista previa del mensaje completo")
         win.geometry("1000x760")
