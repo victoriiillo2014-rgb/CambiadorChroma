@@ -55,6 +55,8 @@ class TattooSlot(ImageSlot):
         self.detail_combo.grid(row=3, column=1, columnspan=3, sticky="ew", pady=(3, 0))
         self.detail_combo.bind("<<ComboboxSelected>>", app.on_tattoo_detail_selected)
         self.rowconfigure(0, weight=1, minsize=125)
+        self.buttons[0].configure(state="disabled")
+        self.buttons[3].configure(state="disabled")
 
     def set_enabled(self, enabled):
         super().set_enabled(enabled)
@@ -636,7 +638,9 @@ class App(PromptMixin, BaseTk):
                 "Ubicación del tatuaje", "Especifica la zona y el lugar:", parent=self
             )
             if custom and custom.strip():
-                self.tattoo_detail_var.set(custom.strip())
+                custom = custom.strip()
+                self.tattoo_detail_var.set(custom)
+                slot.detail_combo.configure(values=(custom,), state="readonly")
             else:
                 self.tattoo_location_var.set("Seleccionar zona")
         self._save_tattoo_location()
@@ -685,7 +689,10 @@ class App(PromptMixin, BaseTk):
             item["zone"], item["detail"] = zone, detail
         self.tattoo_location_var.set(zone or "Seleccionar zona")
         options = TATTOO_DETAIL_OPTIONS.get(zone, ())
-        slot.detail_combo.configure(values=options, state="readonly" if options else "disabled")
+        if zone == "Otra ubicación" and detail:
+            slot.detail_combo.configure(values=(detail,), state="readonly")
+        else:
+            slot.detail_combo.configure(values=options, state="readonly" if options else "disabled")
         self.tattoo_detail_var.set(detail or "Seleccionar lugar")
         item["location"] = f"{zone} — {detail}".strip(" —") if zone and detail else (detail or zone)
         slot.buttons[0].configure(state="normal")
