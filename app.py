@@ -195,7 +195,8 @@ class App(PromptMixin, BaseTk):
         self.skin_tone_var = sv("tono_piel", SKIN_OPTIONS[0])
         self.skin_custom_var = sv("tono_piel_personalizado", "")
         self.skin_reference_image = None
-        combo_row(skin_f, 0, "Tono:", self.skin_tone_var, SKIN_OPTIONS)
+        skin_tone_combo = combo_row(skin_f, 0, "Tono:", self.skin_tone_var, SKIN_OPTIONS)
+        skin_tone_combo.bind("<<ComboboxSelected>>", self.on_skin_tone_selected)
         self.skin_picker = self._make_color_picker(
             skin_f, 1, self.skin_custom_var, "Elegir tono…", "Tono de piel personalizado")
         skin_ref_frame = ttk.Frame(skin_f)
@@ -854,6 +855,14 @@ class App(PromptMixin, BaseTk):
         """Guarda la preferencia sin borrar el resto de ajustes."""
         self.cfg.setdefault("ajustes", {})["piernas_al_descubierto"] = bool(self.bare_legs_var.get())
         save_config(self.cfg)
+
+    def on_skin_tone_selected(self, _event=None):
+        """Al elegir «Otra foto», abre directamente el selector de referencia."""
+        if self.skin_tone_var.get() != "Otra foto":
+            return
+        self.update_color_controls()
+        if self.skin_reference_image is None:
+            self.after_idle(self.choose_skin_reference)
 
     def _make_color_picker(self, parent, row, variable, button_text, title):
         """Fila con botón, muestra de color y código hexadecimal (oculta hasta que haga falta)."""
