@@ -1,3 +1,4 @@
+# Publicación del actualizador y módulos; se vuelve a ejecutar para incluir los últimos cambios.
 name: Crear actualizador descargable de prueba
 
 on:
