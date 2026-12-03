@@ -316,7 +316,7 @@ class App(PromptMixin, BaseTk):
         self.update_color_controls()
 
         # ---- Fila 3: casillas, repartidas a lo ancho en cuatro columnas
-        details = ttk.LabelFrame(left, text="Detalles de cuerpo y piel", padding=6)
+        details = ttk.LabelFrame(left, text="Ajustes específicos", padding=6)
         self.details_frame = details
         details.grid(row=4, column=0, columnspan=4, padx=6, pady=4, sticky="ew")
         details.columnconfigure((0, 1, 2, 3), weight=1, uniform="checks")
