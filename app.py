@@ -254,8 +254,6 @@ class App(PromptMixin, BaseTk):
         self.skin_reference_image = None
         skin_tone_combo = combo_row(skin_f, 0, "Tono:", self.skin_tone_var, SKIN_OPTIONS)
         skin_tone_combo.bind("<<ComboboxSelected>>", self.on_skin_tone_selected)
-        self.skin_picker = self._make_color_picker(
-            skin_f, 1, self.skin_custom_var, "Elegir tono…", "Tono de piel personalizado")
         skin_ref_frame = ttk.Frame(skin_f)
         skin_ref_frame.grid(row=1, column=0, columnspan=2, sticky="w", pady=2)
         self.skin_ref_frame = skin_ref_frame
@@ -1061,8 +1059,8 @@ class App(PromptMixin, BaseTk):
         save_config(self.cfg)
 
     def on_skin_tone_selected(self, _event=None):
-        """Al elegir «Otra foto», abre directamente el selector de referencia."""
-        if self.skin_tone_var.get() != "Otra foto":
+        """Al elegir «Personalizado», abre directamente la foto de referencia."""
+        if self.skin_tone_var.get() != "Personalizado":
             return
         self.update_color_controls()
         if self.skin_reference_image is None:
