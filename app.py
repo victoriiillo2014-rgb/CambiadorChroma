@@ -56,7 +56,9 @@ class TattooSlot(ImageSlot):
         # los botones de imagen; la navegación se activa cuando la ranura
         # de tatuajes está disponible.
         app = self.__dict__["_tattoo_app"]
-        state = "normal" if enabled and len(app.tattoos) > 1 else "disabled"
+        # La navegación de tatuajes depende únicamente de que haya más de una
+        # foto. No debe quedar bloqueada por el estado general de la ranura.
+        state = "normal" if len(app.tattoos) > 1 else "disabled"
         self.buttons[0].configure(state=state)
         self.buttons[2].configure(state=state)
 
@@ -602,7 +604,9 @@ class App(PromptMixin, BaseTk):
         location = item.get("location", "")
         self.tattoo_location_var.set(location if location else "Seleccionar ubicación")
         slot.counter_label.configure(text=f"{self.tattoo_index + 1} / {len(self.tattoos)}")
-        arrow_state = "normal" if len(self.tattoos) > 1 and slot.enabled else "disabled"
+        # Permitir recorrer las fotos aunque la ranura esté temporalmente
+        # desactivada para generar; navegar no cambia el estado de selección.
+        arrow_state = "normal" if len(self.tattoos) > 1 else "disabled"
         slot.buttons[0].configure(state=arrow_state)
         slot.buttons[2].configure(state=arrow_state)
 
