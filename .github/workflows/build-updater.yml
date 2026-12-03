@@ -86,15 +86,15 @@ jobs:
           manifest = {
               "repository": "victoriiillo2014-rgb/CambiadorChroma",
               "commit": "${{ github.sha }}",
-              "version": "0.1.19",
-              "app_version": "0.1.19",
+              "version": "0.1.20",
+              "app_version": "0.1.20",
               "package": {
                   "url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/latest/Cambiador-Actualizacion.zip",
                   "sha256": hashlib.sha256(package.read_bytes()).hexdigest(),
                   "size": package.stat().st_size
               },
               "updater": {
-                  "version": "0.1.19",
+                  "version": "0.1.20",
                   "url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/latest/Actualizador-portable.zip",
                   "sha256": hashlib.sha256(updater.read_bytes()).hexdigest(),
                   "size": updater.stat().st_size
