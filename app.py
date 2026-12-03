@@ -28,6 +28,43 @@ from cambiador.configuracion import app_folder, create_model_package, load_confi
 from cambiador.vistas_imagen import ImageView, ZoomImageView, HairCropDialog, ImageSlot
 from cambiador.prompts import PromptMixin
 
+
+class TattooSlot(ttk.LabelFrame):
+    """Hueco superior de tatuajes con carrusel y ubicación por fotografía."""
+    def __init__(self, master, title, app):
+        super().__init__(master, text=title, padding=5)
+        self.app = app
+        self.image = None
+        self.enabled = True
+        self.columnconfigure((0, 1, 2, 3), weight=1)
+        self.rowconfigure(0, weight=1)
+        app.tattoo_view = ImageView(self, placeholder="Añade una o varias fotos", upscale=True)
+        app.tattoo_view.grid(row=0, column=0, columnspan=4, sticky="nsew")
+        nav = ttk.Frame(self)
+        nav.grid(row=1, column=0, columnspan=4, sticky="ew", pady=(3, 0))
+        ttk.Button(nav, text="◀", width=3, command=lambda: app.navigate_tattoo(-1)).pack(side="left")
+        app.tattoo_counter_label = ttk.Label(nav, text="0 / 0", anchor="center")
+        app.tattoo_counter_label.pack(side="left", expand=True, fill="x")
+        ttk.Button(nav, text="▶", width=3, command=lambda: app.navigate_tattoo(1)).pack(side="right")
+        ttk.Label(self, text="Ubicación:").grid(row=2, column=0, sticky="w", pady=(3, 0))
+        ttk.Entry(self, textvariable=app.tattoo_location_var).grid(row=2, column=1, columnspan=3, sticky="ew", pady=(3, 0))
+        ttk.Button(self, text="Añadir fotos…", command=app.add_tattoos).grid(row=3, column=0, columnspan=2, sticky="ew", pady=(4, 0), padx=(0, 2))
+        ttk.Button(self, text="Quitar", command=app.remove_tattoo).grid(row=3, column=2, columnspan=2, sticky="ew", pady=(4, 0), padx=(2, 0))
+        self.bind("<Enter>", lambda _e: setattr(app, "active_slot", self))
+
+    def set_enabled(self, enabled):
+        self.enabled = bool(enabled)
+        state = "normal" if self.enabled else "disabled"
+        for child in self.winfo_children():
+            try:
+                child.configure(state=state)
+            except tk.TclError:
+                pass
+
+    def set_image(self, _image, source_path=None):
+        # La colección completa se gestiona desde App; el hueco no contiene una sola imagen.
+        return
+
 APP_VERSION = "0.1.21"
 
 
@@ -135,9 +172,13 @@ class App(PromptMixin, BaseTk):
 
         left.columnconfigure((0, 1, 2, 3), weight=1, uniform="cols")
         left.rowconfigure((0, 1, 2), weight=1, uniform="slotrows", minsize=190)
+        self.tattoos = []
+        self.tattoo_index = 0
+        self.tattoo_counter = 0
+        self.tattoo_location_var = tk.StringVar()
         self.slots = {}
         for i, (key, slot_title) in enumerate(SLOTS):
-            slot = ImageSlot(left, slot_title, self)
+            slot = TattooSlot(left, slot_title, self) if key == "tatuajes" else ImageSlot(left, slot_title, self)
             slot.grid(row=i // 4, column=i % 4, padx=6, pady=6, sticky="nsew")
             self.slots[key] = slot
         self.slot_original_positions = {key: (i // 4, i % 4) for i, (key, _title) in enumerate(SLOTS)}
@@ -368,8 +409,8 @@ class App(PromptMixin, BaseTk):
         if isinstance(widget, (tk.Text, tk.Entry, ttk.Entry, ttk.Combobox)):
             return
         slot = self.active_slot
-        if slot is None:
-            slot = next((s for s in self.slots.values() if s.image is None), self.slots["base"])
+        if slot is None or slot is self.slots.get("tatuajes"):
+            slot = next((s for k, s in self.slots.items() if k != "tatuajes" and s.image is None), self.slots["base"])
         slot.paste()
         return "break"
 
@@ -489,6 +530,74 @@ class App(PromptMixin, BaseTk):
         self.wait_window(win)
         return result["value"]
 
+    def _next_tattoo_number(self):
+        self.tattoo_counter += 1
+        return self.tattoo_counter
+
+    def add_tattoos(self):
+        paths = filedialog.askopenfilenames(
+            title="Elegir referencias de tatuajes",
+            filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
+        )
+        if not paths:
+            return
+        for path in paths:
+            try:
+                img = ImageOps.exif_transpose(Image.open(path))
+                img.load()
+                img = img.convert("RGB")
+                crop = HairCropDialog(self, img, "tatuaje").result
+                if crop is None:
+                    continue
+                img = crop
+            except Exception as e:
+                messagebox.showerror("Error", f"No se pudo abrir o recortar {Path(path).name}:\n{e}", parent=self)
+                continue
+            self.tattoos.append({
+                "filename": f"tatuaje_{self._next_tattoo_number():02d}.jpg",
+                "image": img,
+                "location": "",
+                "source": Path(path).name,
+            })
+        if self.tattoos:
+            self.tattoo_index = len(self.tattoos) - 1
+            self._show_tattoo()
+
+    def _save_tattoo_location(self):
+        if 0 <= self.tattoo_index < len(self.tattoos):
+            self.tattoos[self.tattoo_index]["location"] = self.tattoo_location_var.get().strip()
+
+    def _show_tattoo(self):
+        if not hasattr(self, "tattoo_view"):
+            return
+        if not self.tattoos:
+            self.tattoo_index = 0
+            self.tattoo_location_var.set("")
+            self.tattoo_view.set_image(None)
+            self.tattoo_counter_label.configure(text="0 / 0")
+            return
+        self.tattoo_index = max(0, min(self.tattoo_index, len(self.tattoos) - 1))
+        item = self.tattoos[self.tattoo_index]
+        self.tattoo_view.set_image(item["image"])
+        self.tattoo_location_var.set(item.get("location", ""))
+        self.tattoo_counter_label.configure(text=f"{self.tattoo_index + 1} / {len(self.tattoos)}")
+
+    def navigate_tattoo(self, step):
+        if not self.tattoos:
+            return
+        self._save_tattoo_location()
+        self.tattoo_index = (self.tattoo_index + step) % len(self.tattoos)
+        self._show_tattoo()
+
+    def remove_tattoo(self):
+        if not self.tattoos:
+            return
+        self._save_tattoo_location()
+        del self.tattoos[self.tattoo_index]
+        if self.tattoo_index >= len(self.tattoos):
+            self.tattoo_index = max(0, len(self.tattoos) - 1)
+        self._show_tattoo()
+
     def _choose_accessory_type(self):
         win = tk.Toplevel(self)
         win.title("Añadir accesorio")
@@ -497,7 +606,7 @@ class App(PromptMixin, BaseTk):
         win.grab_set()
         ttk.Label(win, text="¿Qué vas a subir?").grid(row=0, column=0, padx=12, pady=(12, 4), sticky="w")
         value = tk.StringVar(value="Pendientes")
-        choices = ["Pendientes", "Collares", "Gargantillas", "Pulseras", "Anillos", "Tobilleras", "Piercing", "Tatuaje"]
+        choices = ["Pendientes", "Collares", "Gargantillas", "Pulseras", "Anillos", "Tobilleras", "Piercing"]
         combo = ttk.Combobox(win, textvariable=value, values=choices, state="readonly", width=24)
         combo.grid(row=1, column=0, padx=12, pady=4, sticky="ew")
         result = {"value": None}
@@ -522,14 +631,7 @@ class App(PromptMixin, BaseTk):
             return
         label = kind
         location = ""
-        if kind == "Tatuaje":
-            label = simpledialog.askstring("Tatuaje", "¿Qué diseño muestra la referencia? (breve descripción)", parent=self)
-            if not label or not label.strip():
-                return
-            location = simpledialog.askstring("Ubicación del tatuaje", "¿En qué parte del cuerpo quieres colocarlo?", parent=self)
-            if not location or not location.strip():
-                return
-        elif kind == "Piercing":
+        if kind == "Piercing":
             location = simpledialog.askstring("Ubicación del piercing", "¿Dónde quieres colocarlo? (por ejemplo, nariz, ceja, ombligo u oreja)", parent=self)
             if not location or not location.strip():
                 return
@@ -543,8 +645,12 @@ class App(PromptMixin, BaseTk):
             img = ImageOps.exif_transpose(Image.open(path))
             img.load()
             img = img.convert("RGB")
+            crop = HairCropDialog(self, img, f"accesorio: {kind}").result
+            if crop is None:
+                return
+            img = crop
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo abrir la imagen:\n{e}")
+            messagebox.showerror("Error", f"No se pudo abrir o recortar la imagen:\n{e}")
             return
         import re, unicodedata
         stem = unicodedata.normalize("NFKD", label).encode("ascii", "ignore").decode("ascii").lower()
@@ -598,8 +704,12 @@ class App(PromptMixin, BaseTk):
         values = {name: getattr(self, name).get() for name in names}
         values["checks"] = {key: var.get() for key, var in self.check_vars.items()}
         values["extra"] = self.extra.get("1.0", "end")
-        values["images"] = {key: slot.image for key, slot in self.slots.items()}
+        values["images"] = {key: slot.image for key, slot in self.slots.items() if key != "tatuajes"}
+        self._save_tattoo_location()
         values["accessories"] = list(self.accessories)
+        values["tattoos"] = [dict(item) for item in self.tattoos]
+        values["tattoo_index"] = self.tattoo_index
+        values["tattoo_counter"] = self.tattoo_counter
         values["skin_reference_image"] = self.skin_reference_image
         values["base_is_normal"] = self.base_is_normal
         values["base_description"] = self.base_description
@@ -610,8 +720,8 @@ class App(PromptMixin, BaseTk):
             messagebox.showinfo("Deshacer", "No hay ninguna limpieza reciente que se pueda deshacer.", parent=self)
             return
         state = self._undo_snapshot
-        special = {"checks", "extra", "images", "accessories", "skin_reference_image",
-                    "base_is_normal", "base_description"}
+        special = {"checks", "extra", "images", "accessories", "tattoos", "tattoo_index",
+                    "tattoo_counter", "skin_reference_image", "base_is_normal", "base_description"}
         for name, value in state.items():
             if name not in special:
                 getattr(self, name).set(value)
@@ -626,6 +736,10 @@ class App(PromptMixin, BaseTk):
         for item in self.accessories:
             suffix = f' · {item["location"]}' if item.get("location") else ""
             self.accessory_list.insert("end", f'{item["kind"]}: {item["label"]}{suffix}')
+        self.tattoos[:] = [dict(item) for item in state.get("tattoos", [])]
+        self.tattoo_index = state.get("tattoo_index", 0)
+        self.tattoo_counter = state.get("tattoo_counter", len(self.tattoos))
+        self._show_tattoo()
         self.skin_reference_image = state["skin_reference_image"]
         self.skin_ref_label.configure(text="Referencia cargada" if self.skin_reference_image else "Sin foto")
         self.base_is_normal = state["base_is_normal"]
@@ -720,7 +834,7 @@ class App(PromptMixin, BaseTk):
         if self.figure_var.get() != FIGURE_OPTIONS[0]: selected.append(f"Figura: {self.figure_var.get()}")
         if self.height_var.get() != HEIGHT_OPTIONS[0]: selected.append(f"Altura: {self.height_var.get()}")
         if self.build_var.get() != BUILD_OPTIONS[0]: selected.append(f"Complexión: {self.build_var.get()}")
-        summary = f"Mensaje: {len(prompt):,} caracteres · Referencias adicionales: {len(refs)} · Fotos cargadas: {sum(1 for slot in self.slots.values() if slot.image is not None) + len(self.accessories) + (1 if self.skin_reference_image is not None else 0)}"
+        summary = f"Mensaje: {len(prompt):,} caracteres · Referencias adicionales: {len(refs)} · Fotos cargadas: {sum(1 for slot in self.slots.values() if slot.image is not None) + len(self.accessories) + len(self.tattoos) + (1 if self.skin_reference_image is not None else 0)}"
         if selected:
             summary += "\nCambios corporales: " + ", ".join(selected)
         if refs:
@@ -869,6 +983,10 @@ class App(PromptMixin, BaseTk):
         self.accessories.clear()
         self.accessory_counter = 0
         self.accessory_list.delete(0, "end")
+        self.tattoos.clear()
+        self.tattoo_index = 0
+        self.tattoo_counter = 0
+        self._show_tattoo()
 
         # Formato y estilo del mensaje.
         self.output_format_var.set(OUTPUT_FORMATS[0])

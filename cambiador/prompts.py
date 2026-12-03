@@ -58,7 +58,7 @@ class PromptMixin:
         """Elige una referencia no base: primero Pose y después cualquier otra foto disponible."""
         if self.slots["pose"].image is not None:
             return "pose"
-        for key in ("ropa", "parte_arriba", "parte_abajo", "peinado", "unas",
+        for key in ("ropa", "parte_arriba", "parte_abajo", "peinado", "unas_manos", "unas_pies",
                     "fondo", "calzado", "maquillaje"):
             if self.slots[key].image is not None:
                 return key
@@ -151,7 +151,7 @@ class PromptMixin:
         """En modo uñas solo quedan activas la base y la referencia de uñas."""
         hand_mode = self.base_is_normal and self.base_description.lower() == "uñas"
         for key, slot in self.slots.items():
-            slot.set_enabled(not hand_mode or key in ("base", "unas"))
+            slot.set_enabled(not hand_mode or key in ("base", "unas_manos"))
         panels = (self.body_frame, self.hair_frame, self.skin_frame, self.clothing_frame,
                   self.details_frame, self.descriptions_frame, self.accessories_frame)
         if hand_mode:
@@ -227,6 +227,7 @@ class PromptMixin:
 
     def build_prompt(self):
         """Devuelve el mensaje según el estilo elegido (breve o detallado)."""
+        self._save_tattoo_location()
         if self.prompt_style_var.get().startswith("Breve"):
             return self.build_prompt_brief()
         return self.build_prompt_detailed()
@@ -309,11 +310,11 @@ class PromptMixin:
         # ---- Modo mano / uñas
         if hand:
             lines.append(f"Edit the FIRST image ({base_filename}). It shows a hand. Change ONLY the fingernails; keep the hand, fingers, skin, pose, framing and lighting exactly as they are.")
-            if self.slots["unas"].image is not None:
-                n = ref(FILE_NAMES["unas"], NAMES["unas"], self.slots["unas"].image)
-                lines.append(f"- NAILS: copy the nail design (color, pattern, finish, decoration) from image {n} ({FILE_NAMES['unas']}). Do not copy the hand from that image.")
+            if self.slots["unas_manos"].image is not None:
+                n = ref(FILE_NAMES["unas_manos"], NAMES["unas_manos"], self.slots["unas_manos"].image)
+                lines.append(f"- FINGERNAILS: copy the design (color, pattern, finish, decoration) from image {n} ({FILE_NAMES['unas_manos']}). Do not copy the hand from that image.")
             else:
-                lines.append("- NAILS: create a harmonious, realistic design.")
+                lines.append("- FINGERNAILS: create a harmonious, realistic design.")
             bits = [b for b in (
                 f"length: {self._en(NAIL_LENGTH_EN, self.nail_length_var.get())}" if self._en(NAIL_LENGTH_EN, self.nail_length_var.get()) else "",
                 f"shape: {self._en(NAIL_SHAPE_EN, self.nail_shape_var.get())}" if self._en(NAIL_SHAPE_EN, self.nail_shape_var.get()) else "",
@@ -420,14 +421,17 @@ class PromptMixin:
             f"shape: {self._en(NAIL_SHAPE_EN, self.nail_shape_var.get())}" if self._en(NAIL_SHAPE_EN, self.nail_shape_var.get()) else "",
             f"finish: {self._en(NAIL_FINISH_EN, self.nail_finish_var.get())}" if self._en(NAIL_FINISH_EN, self.nail_finish_var.get()) else "",
         ) if b]
-        if self.slots["unas"].image is not None:
-            n = ref(FILE_NAMES["unas"], NAMES["unas"], self.slots["unas"].image)
-            text = f"- NAILS: apply the nail design (shape, length, color, pattern) shown in image {n} ({FILE_NAMES['unas']}) to the person's fingernails, if they are visible."
+        if self.slots["unas_manos"].image is not None:
+            n = ref(FILE_NAMES["unas_manos"], NAMES["unas_manos"], self.slots["unas_manos"].image)
+            text = f"- FINGERNAILS: apply the design (shape, length, color, pattern) shown in image {n} ({FILE_NAMES['unas_manos']}) to the person's fingernails only, if visible."
             if bits:
                 text += f" These details take priority over the reference: {', '.join(bits)}."
             lines.append(text)
         elif bits:
-            lines.append(f"- NAILS: give the person's fingernails this look: {', '.join(bits)} (only if the nails are visible).")
+            lines.append(f"- FINGERNAILS: give the person's fingernails this look: {', '.join(bits)} (only if visible).")
+        if self.slots["unas_pies"].image is not None:
+            n = ref(FILE_NAMES["unas_pies"], NAMES["unas_pies"], self.slots["unas_pies"].image)
+            lines.append(f"- TOENAILS: apply the design shown in image {n} ({FILE_NAMES['unas_pies']}) to the toenails only, if visible. Do not transfer the design to fingernails or other areas.")
 
         # Fondo y pose
         bg_text = self.background_text.get().strip()
@@ -457,15 +461,20 @@ class PromptMixin:
             n = ref(FILE_NAMES["maquillaje"], NAMES["maquillaje"], self.slots["maquillaje"].image)
             lines.append(f"- MAKEUP: inspect image {n} ({FILE_NAMES['maquillaje']}) and take ONLY the makeup details: complexion finish, blush placement/tone, eye-shadow colors, eyeliner shape, mascara/lash definition, eyebrow grooming and lip color/finish. Adapt them to the BASE person's own facial features and skin tone; do not copy the reference person's identity. Keep the result wearable and natural.")
 
-        # Accesorios
+        # Accesorios y tatuajes son categorías independientes.
         for item in self.accessories:
             n = ref(item["filename"], f'{item["kind"]}: {item["label"]}', item["image"])
-            if item["kind"] == "Tatuaje":
-                lines.append(f'- TATTOO: place the design from image {n} ({item["filename"]}) only on {item["location"]}, keeping its design, relative size and orientation.')
-            elif item["kind"] == "Piercing":
+            if item["kind"] == "Piercing":
                 lines.append(f'- PIERCING: place the piercing from image {n} ({item["filename"]}) only on {item["location"]}, respecting anatomy and scale.')
             else:
                 lines.append(f'- ACCESSORY ({item["kind"]}): reproduce the piece shown in image {n} ({item["filename"]}) faithfully and wear it correctly.')
+        for item in self.tattoos:
+            n = ref(item["filename"], f'tattoo reference · {item.get("location") or "location not specified"}', item["image"])
+            location = item.get("location", "").strip()
+            if location:
+                lines.append(f'- TATTOO: use image {n} ({item["filename"]}) as the exact design reference and place it only on {location}. Preserve its design, scale and orientation; do not invent, duplicate or relocate tattoos.')
+            else:
+                lines.append(f'- TATTOO: use image {n} ({item["filename"]}) as a design reference, but do not place it until its body location is clear; do not invent a location.')
 
         # Tono de piel
         tone = self.skin_tone_var.get()
@@ -525,15 +534,15 @@ class PromptMixin:
             lines = [
                 self.image_tool_line(),
                 f"FOTO BASE: {base_filename} es la fotografía original de la mano y debe editarse directamente. Devuelve esa misma fotografía modificada.",
-                "EDICIÓN DE UÑAS SOBRE LA MANO DE LA FOTO BASE. No generes una persona nueva ni una mano distinta.",
+                "EDICIÓN DE UÑAS DE MANOS SOBRE LA FOTO BASE. No generes una persona nueva ni una mano distinta.",
                 "Conserva exactamente la mano original, sus dedos, articulaciones, tono y textura de piel, anatomía, pose, perspectiva, iluminación y encuadre.",
-                "Modifica únicamente las uñas. No cambies la forma ni el tamaño de los dedos, no añadas ni elimines dedos y no alteres el resto de la fotografía.",
+                "Modifica únicamente las uñas de esa mano. No cambies la forma ni el tamaño de los dedos, no añadas ni elimines dedos y no alteres el resto de la fotografía.",
             ]
-            if self.slots["unas"].image is not None:
-                order.append({"filename": FILE_NAMES["unas"], "label": NAMES["unas"], "image": self.slots["unas"].image})
-                lines.append(f"REFERENCIA DE UÑAS: {FILE_NAMES['unas']} es la imagen de referencia. Úsala como prioridad absoluta para reproducir colores, tonos, diseño, acabado y decoración. No copies la mano de la referencia, solo el estilo de las uñas.")
+            if self.slots["unas_manos"].image is not None:
+                order.append({"filename": FILE_NAMES["unas_manos"], "label": NAMES["unas_manos"], "image": self.slots["unas_manos"].image})
+                lines.append(f"REFERENCIA DE UÑAS DE MANOS: {FILE_NAMES['unas_manos']} es la referencia prioritaria del diseño. No copies la mano de la referencia, solo el estilo de las uñas.")
             else:
-                lines.append("No hay una foto de referencia de uñas: crea un diseño armonioso y realista, sin modificar nada más.")
+                lines.append("No hay foto de referencia de uñas de manos: crea un diseño armonioso y realista, sin modificar nada más.")
             nail_desc = self.nail_description()
             if nail_desc:
                 lines.append(f"AJUSTES DE UÑAS SELECCIONADOS EN LA APLICACIÓN ({nail_desc}). Tienen prioridad sobre la referencia en esos aspectos; en lo demás, sigue la referencia.")
@@ -580,7 +589,7 @@ class PromptMixin:
             lines.append("TONO DE PIEL: utiliza la fotografía tono_piel_referencia.jpg exclusivamente como referencia cromática para el tono de piel. No copies su identidad, rostro, cuerpo, pose, ropa ni iluminación.")
 
         slot_ref = {}
-        for key in ("ropa", "parte_arriba", "parte_abajo", "peinado", "unas", "fondo", "pose", "calzado", "maquillaje"):
+        for key in ("ropa", "parte_arriba", "parte_abajo", "peinado", "unas_manos", "unas_pies", "fondo", "pose", "calzado", "maquillaje"):
             if key == "parte_abajo" and self.bare_legs_requested():
                 continue
             img = self.slots[key].image
@@ -653,22 +662,28 @@ class PromptMixin:
             hair_detail += " Los ajustes de flequillo, peinado y longitud seleccionados en la aplicación tienen prioridad sobre la referencia en esos aspectos."
         category_rule("PEINADO", "peinado", hair_desc, hair_detail)
         nail_desc = self.nail_description()
-        nail_detail = "Analiza la referencia de uñas y reproduce únicamente los rasgos visibles del diseño: forma, longitud, color, acabado, patrón, decoración y distribución en cada uña. No copies la mano, dedos ni tono de piel de la referencia."
+        nail_detail = "Analiza la referencia de uñas y reproduce únicamente los rasgos visibles del diseño: forma, longitud, color, acabado, patrón y decoración. No copies la mano, los dedos ni el tono de piel de la referencia."
         if nail_desc:
             nail_detail += " Los ajustes de longitud, forma y acabado seleccionados en la aplicación tienen prioridad sobre la referencia en esos aspectos."
-        category_rule("UÑAS", "unas", nail_desc, nail_detail)
+        category_rule("UÑAS DE MANOS", "unas_manos", nail_desc, nail_detail)
+        category_rule("UÑAS DE PIES", "unas_pies", "", "Utiliza esta fotografía exclusivamente para el diseño de las uñas de los pies. Reproduce color, forma, longitud, acabado y decoración visibles. No transfieras el diseño a las uñas de las manos ni copies la persona o el tono de piel de la referencia.")
         category_rule("MAQUILLAJE", "maquillaje", detail="Examina la referencia y extrae únicamente los elementos de maquillaje que se vean: acabado de la base, colorete y su colocación, tonos y difuminado de sombras, delineado, máscara/pestañas, cejas y color/acabado de labios. Adáptalos a los rasgos faciales y tono de piel de la persona BASE; no copies la identidad de la persona de referencia. El acabado debe ser favorecedor, femenino si corresponde al estilo solicitado, sutil y fotográficamente natural, sin efecto de filtro.")
         category_rule("CALZADO", "calzado", detail="Utiliza un calzado adecuado y conserva los detalles visibles de su diseño. Colócalo correctamente en los pies.")
         if accessory_refs:
             for item, n in accessory_refs:
-                if item["kind"] == "Tatuaje":
-                    lines.append(f'TATUAJE: {item["filename"]} (imagen {n}) contiene el diseño «{item["label"]}». Colócalo exclusivamente en {item["location"]}. Conserva fielmente diseño, tamaño relativo y orientación; no inventes tatuajes adicionales ni cambies su ubicación.')
-                elif item["kind"] == "Piercing":
-                    lines.append(f'PIERCING: {item["filename"]} (imagen {n}) es la referencia del piercing. Colócalo exclusivamente en {item["location"]}, respetando anatomía y escala. No añadas piercings adicionales ni cambies su ubicación.')
+                if item["kind"] == "Piercing":
+                    lines.append(f'PIERCING: {item["filename"]} (imagen {n}) es la referencia del piercing. Colócala exclusivamente en {item["location"]}, respetando anatomía y escala. No añadas piercings adicionales ni cambies su ubicación.')
                 else:
                     lines.append(f'ACCESORIO / JOYERÍA: {item["filename"]} (imagen {n}) es una referencia de {item["kind"].lower()}. Reproduce esa pieza con fidelidad y colócala correctamente. No la sustituyas ni añadas piezas no solicitadas.')
         else:
-            lines.append("ACCESORIOS Y JOYERÍA: no añadas piezas innecesarias ni inventes piercings o tatuajes.")
+            lines.append("ACCESORIOS Y JOYERÍA: no añadas piezas innecesarias ni inventes piercings.")
+        for item in self.tattoos:
+            n = add_ref(item["filename"], f'referencia de tatuaje · {item.get("location") or "ubicación sin indicar"}', item["image"])
+            location = item.get("location", "").strip()
+            if location:
+                lines.append(f'TATUAJE: utiliza {item["filename"]} (imagen {n}) como referencia exacta del diseño y colócalo exclusivamente en {location}. Conserva diseño, tamaño relativo y orientación; no inventes, dupliques ni cambies la ubicación de tatuajes.')
+            else:
+                lines.append(f'TATUAJE: {item["filename"]} (imagen {n}) es una referencia de diseño pendiente de ubicación. No inventes su colocación.')
 
         category_rule(
             "FONDO", "fondo", self.background_text.get(),
