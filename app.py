@@ -244,13 +244,18 @@ class App(PromptMixin, BaseTk):
         ttk.Checkbutton(clothing_f, text="Evitar escote", variable=self.avoid_cleavage_var).grid(
             row=3, column=0, columnspan=2, sticky="w", pady=(6, 0))
 
-        # Esta opción solo aparece si se ha seleccionado un body como prenda superior.
-        self.bare_legs_check = ttk.Checkbutton(
-            self.slots["parte_abajo"], text="Piernas al descubierto",
-            variable=self.bare_legs_var, command=self.on_bare_legs_toggle,
-        )
-        self.bare_legs_check.grid(row=2, column=0, columnspan=4, sticky="w", pady=(4, 0))
-        self.bare_legs_check.grid_remove()
+        # En el propio hueco inferior se elige entre usar una foto o dejar las piernas al descubierto.
+        self.bare_legs_choice_frame = ttk.Frame(self.slots["parte_abajo"])
+        self.bare_legs_choice_frame.grid(row=2, column=0, columnspan=4, sticky="w", pady=(4, 0))
+        ttk.Radiobutton(
+            self.bare_legs_choice_frame, text="Foto",
+            variable=self.bare_legs_var, value=False, command=self.on_bare_legs_toggle,
+        ).pack(side="left")
+        ttk.Radiobutton(
+            self.bare_legs_choice_frame, text="Piernas al descubierto",
+            variable=self.bare_legs_var, value=True, command=self.on_bare_legs_toggle,
+        ).pack(side="left", padx=(10, 0))
+        self.bare_legs_choice_frame.grid_remove()
         self.upper_clothing_var.trace_add("write", lambda *_: self.update_bare_legs_option())
         self.update_bare_legs_option()
 
@@ -817,24 +822,28 @@ class App(PromptMixin, BaseTk):
         self.status.configure(text="Todo restablecido a los valores iniciales.")
 
     def update_bare_legs_option(self):
-        """Muestra la opción de piernas descubiertas únicamente para una referencia superior Body."""
-        if not hasattr(self, "bare_legs_check"):
+        """Gestiona las dos opciones del hueco inferior cuando la prenda superior es un Body."""
+        if not hasattr(self, "bare_legs_choice_frame"):
             return
         is_body = self.upper_clothing_var.get() == "Body"
         has_upper_reference = self.slots["parte_arriba"].image is not None
-        if is_body and has_upper_reference:
-            self.bare_legs_check.grid()
+        show_choice = is_body and has_upper_reference
+        if show_choice:
+            self.bare_legs_choice_frame.grid()
         else:
-            self.bare_legs_check.grid_remove()
+            self.bare_legs_choice_frame.grid_remove()
         if not is_body and self.bare_legs_var.get():
             self.bare_legs_var.set(False)
             self.save_bare_legs_setting()
-        # La foto inferior y «piernas al descubierto» son opciones excluyentes.
+
         lower_slot = self.slots.get("parte_abajo")
         if lower_slot is not None:
             if self.bare_legs_var.get() and lower_slot.image is not None:
+                # Al elegir piernas descubiertas, la foto inferior deja de formar parte
+                # de la petición y se elimina del hueco para evitar referencias accidentales.
                 lower_slot.set_image(None)
-            lower_slot.set_enabled(lower_slot.enabled)
+            hand_mode = self.base_is_normal and self.base_description.lower() == "uñas"
+            lower_slot.set_enabled(not hand_mode and not (show_choice and self.bare_legs_var.get()))
 
     def on_bare_legs_toggle(self):
         """Alterna entre usar foto inferior y dejar las piernas al descubierto."""
