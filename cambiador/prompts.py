@@ -68,8 +68,10 @@ class PromptMixin:
         else:
             self.hair_picker.grid_remove()
         if self.skin_tone_var.get() == "Personalizado":
+            # En personalizado se permite elegir un color y también cargar
+            # una foto de referencia, como en el flujo anterior.
             self.skin_picker.grid()
-            self.skin_ref_frame.grid_remove()
+            self.skin_ref_frame.grid()
         elif self.skin_tone_var.get() == "Otra foto":
             self.skin_picker.grid_remove()
             self.skin_ref_frame.grid()
