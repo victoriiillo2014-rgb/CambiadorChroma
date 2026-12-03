@@ -37,10 +37,10 @@ class TattooSlot(ImageSlot):
         # siempre lleguen a la instancia principal correcta.
         # Vincular las flechas con callbacks propios y directos. No depender
         # de los comandos heredados de ImageSlot, que se sustituyen aquí.
-        self.buttons[0].configure(text="◀", command=lambda: app.navigate_tattoo(-1))
-        self.buttons[1].configure(text="Añadir fotos", command=app.add_tattoos)
-        self.buttons[2].configure(text="▶", command=lambda: app.navigate_tattoo(1))
-        self.buttons[3].configure(text="Quitar", command=app.remove_tattoo)
+        self.buttons[0].configure(text="◀", command=self.previous_tattoo)
+        self.buttons[1].configure(text="Añadir fotos", command=self.add_tattoos)
+        self.buttons[2].configure(text="▶", command=self.next_tattoo)
+        self.buttons[3].configure(text="Quitar", command=self.remove_tattoo)
         self.counter_label = ttk.Label(self, text="0 / 0", anchor="center")
         self.counter_label.grid(row=2, column=0, sticky="ew", padx=(0, 4), pady=(3, 0))
         ttk.Label(self, text="Ubicación:").grid(row=2, column=1, sticky="e", pady=(3, 0))
@@ -61,10 +61,14 @@ class TattooSlot(ImageSlot):
         self.buttons[2].configure(state=state)
 
     def previous_tattoo(self):
-        self._controller().navigate_tattoo(-1)
+        app = self._controller()
+        if len(app.tattoos) > 1:
+            app.navigate_tattoo(-1)
 
     def next_tattoo(self):
-        self._controller().navigate_tattoo(1)
+        app = self._controller()
+        if len(app.tattoos) > 1:
+            app.navigate_tattoo(1)
 
     def preview_or_choose(self):
         if not self.enabled:
