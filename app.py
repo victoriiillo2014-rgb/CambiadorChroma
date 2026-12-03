@@ -28,6 +28,8 @@ from cambiador.configuracion import app_folder, create_model_package, load_confi
 from cambiador.vistas_imagen import ImageView, ZoomImageView, HairCropDialog, ImageSlot
 from cambiador.prompts import PromptMixin
 
+APP_VERSION = "0.1.19"
+
 
 
 # ----------------------------------------------------------------------
@@ -334,14 +336,21 @@ class App(PromptMixin, BaseTk):
         )
         self.status.grid(row=0, column=0, sticky="ew")
 
-        last_update_text = "Última actualización: sin registrar"
+        installed_version = APP_VERSION
+        last_update_text = f"Versión: {installed_version} · Última actualización: sin registrar"
         try:
             version_data = json.loads((Path(app_folder()) / "version.json").read_text(encoding="utf-8"))
+            installed_version = str(version_data.get("app_version") or version_data.get("version") or APP_VERSION)
             updated_at = version_data.get("updated_at")
             if updated_at:
                 from datetime import datetime
                 date_value = datetime.fromisoformat(updated_at).astimezone()
-                last_update_text = "Última actualización: " + date_value.strftime("%d/%m/%Y %H:%M")
+                last_update_text = (
+                    f"Versión: {installed_version} · Última actualización: "
+                    + date_value.strftime("%d/%m/%Y %H:%M")
+                )
+            else:
+                last_update_text = f"Versión: {installed_version} · Última actualización: sin registrar"
         except (OSError, ValueError, TypeError):
             pass
         self.last_update_label = ttk.Label(
