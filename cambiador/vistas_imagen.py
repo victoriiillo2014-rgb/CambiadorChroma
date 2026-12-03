@@ -197,16 +197,10 @@ class HairCropDialog:
 class ImageSlot(ttk.LabelFrame):
     def __init__(self, master, title, app):
         super().__init__(master, text=title, padding=6)
-        # Resolver el controlador desde la jerarquía real de widgets.
-        # En TkinterDnD, la referencia recibida como argumento puede acabar
-        # siendo el intérprete Tcl; master._root() recorre los masters hasta
-        # devolver el objeto raíz Python (App), no el objeto _tkinter.tkapp.
-        self.controller = master._root()
-        if not callable(getattr(self.controller, "update_bare_legs_option", None)):
-            raise RuntimeError(
-                "No se pudo localizar la instancia principal de Cambiador "
-                "desde el widget de imagen."
-            )
+        # El controlador se entrega mediante una función creada en App.
+        # Así conservamos la instancia Python real y evitamos los proxies
+        # Tcl/Tk que TkinterDnD puede devolver al recorrer la jerarquía.
+        self.controller = app()
         self.image = None
         self.base_title = title
         self.source_path = None
