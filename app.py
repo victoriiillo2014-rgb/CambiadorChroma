@@ -36,7 +36,7 @@ class TattooSlot(ImageSlot):
         self.__dict__["_tattoo_app"] = app
         self.buttons[0].configure(text="Ver", command=self.preview)
         self.buttons[1].configure(text="Elegir foto", command=app.add_tattoos)
-        self.buttons[2].configure(text="Pegar", command=self.paste)
+        self.buttons[2].configure(text="Pegar", command=app.paste_tattoo)
         self.buttons[3].configure(text="Quitar", command=app.remove_tattoo)
 
         ttk.Label(self, text="Zona del cuerpo:").grid(row=2, column=0, sticky="w", pady=(4, 0))
@@ -569,6 +569,32 @@ class App(PromptMixin, BaseTk):
     def _next_tattoo_number(self):
         self.tattoo_counter += 1
         return self.tattoo_counter
+
+    def paste_tattoo(self):
+        try:
+            image = ImageGrab.grabclipboard()
+        except Exception:
+            image = None
+        if not isinstance(image, Image.Image):
+            messagebox.showinfo("Pegar tatuaje", "Copia primero una imagen al portapapeles.", parent=self)
+            return
+        try:
+            image = image.convert("RGB")
+            crop = HairCropDialog(self, image, "tatuaje").result
+            if crop is None:
+                return
+            self.tattoos[:] = [{
+                "filename": "tatuaje_01.jpg",
+                "image": crop,
+                "location": "",
+                "zone": "",
+                "detail": "",
+                "source": "Portapapeles",
+            }]
+            self.tattoo_index = 0
+            self._show_tattoo()
+        except Exception as e:
+            messagebox.showerror("Error", f"No se pudo pegar o recortar la imagen:\\n{e}", parent=self)
 
     def add_tattoos(self):
         path = filedialog.askopenfilename(
