@@ -1,5 +1,9 @@
 from .constantes import *
 
+from pathlib import Path
+from tkinter import filedialog, messagebox, colorchooser
+from PIL import Image, ImageOps
+
 """Generación de instrucciones y descripciones para la edición de imágenes."""
 
 class PromptMixin:
