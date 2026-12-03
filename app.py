@@ -55,11 +55,17 @@ class TattooSlot(ttk.LabelFrame):
     def set_enabled(self, enabled):
         self.enabled = bool(enabled)
         state = "normal" if self.enabled else "disabled"
-        for child in self.winfo_children():
+
+        def apply_state(widget):
             try:
-                child.configure(state=state)
+                widget.configure(state=state)
             except tk.TclError:
                 pass
+            for child in widget.winfo_children():
+                apply_state(child)
+
+        for child in self.winfo_children():
+            apply_state(child)
 
     def set_image(self, _image, source_path=None):
         # La colección completa se gestiona desde App; el hueco no contiene una sola imagen.
@@ -535,6 +541,7 @@ class App(PromptMixin, BaseTk):
         return self.tattoo_counter
 
     def add_tattoos(self):
+        self._save_tattoo_location()
         paths = filedialog.askopenfilenames(
             title="Elegir referencias de tatuajes",
             filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
