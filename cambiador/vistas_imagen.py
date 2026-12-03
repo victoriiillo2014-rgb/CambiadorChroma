@@ -1,5 +1,6 @@
 """Componentes reutilizables para visualizar y seleccionar imágenes."""
 import tkinter as tk
+import traceback
 from tkinter import filedialog, messagebox, ttk
 from PIL import Image, ImageGrab, ImageTk, ImageOps
 
@@ -373,7 +374,14 @@ class ImageSlot(ttk.LabelFrame):
             if self is self.app.slots.get("base"):
                 self.app.update_photo_mode_ui()
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo abrir la imagen:\n{e}")
+            # Mostrar el traceback completo facilita identificar errores de atributos
+            # que antes quedaban ocultos detrás de un mensaje demasiado breve.
+            details = traceback.format_exc()
+            messagebox.showerror(
+                "Error al cargar la imagen",
+                f"No se pudo abrir la imagen:\n{e}\n\nDetalles técnicos:\n{details}",
+                parent=self.winfo_toplevel(),
+            )
 
     def paste(self):
         if not self.enabled:
