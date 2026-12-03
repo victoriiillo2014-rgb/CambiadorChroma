@@ -90,11 +90,6 @@ class App(PromptMixin, BaseTk):
         top.columnconfigure(0, weight=1)
         title = ttk.Label(top, text="Cambiador", font=("Segoe UI", 16, "bold"))
         title.grid(row=0, column=0, sticky="w", pady=(0, 8))
-        # Botón de minimizar: permite dejar Cambiador en la barra de tareas
-        # mientras se ejecuta manualmente el actualizador habitual.
-        ttk.Button(top, text="–", width=3, command=self.iconify).grid(
-            row=0, column=1, sticky="e", padx=(8, 0), pady=(0, 8)
-        )
         bar = ttk.Frame(top)
         bar.grid(row=1, column=0, sticky="ew")
         self.btn = ttk.Button(
