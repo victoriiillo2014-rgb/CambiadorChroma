@@ -33,16 +33,27 @@ class TattooSlot(ImageSlot):
     """Ranura de tatuajes con la misma estructura visual que las demás ranuras."""
     def __init__(self, master, title, app):
         super().__init__(master, title, app)
-        self.buttons[0].configure(text="◀", command=lambda: app.navigate_tattoo(-1))
-        self.buttons[1].configure(text="Añadir fotos", command=app.add_tattoos)
-        self.buttons[2].configure(text="▶", command=lambda: app.navigate_tattoo(1))
-        self.buttons[3].configure(text="Quitar", command=app.remove_tattoo)
+        # Usar métodos de la propia ranura para que los comandos de navegación
+        # siempre lleguen a la instancia principal correcta.
+        self.buttons[0].configure(text="◀", command=self.previous_tattoo)
+        self.buttons[1].configure(text="Añadir fotos", command=self._controller().add_tattoos)
+        self.buttons[2].configure(text="▶", command=self.next_tattoo)
+        self.buttons[3].configure(text="Quitar", command=self._controller().remove_tattoo)
         self.counter_label = ttk.Label(self, text="0 / 0", anchor="center")
         self.counter_label.grid(row=2, column=0, sticky="ew", padx=(0, 4), pady=(3, 0))
         ttk.Label(self, text="Ubicación:").grid(row=2, column=1, sticky="e", pady=(3, 0))
-        ttk.Entry(self, textvariable=app.tattoo_location_var).grid(
-            row=2, column=2, columnspan=2, sticky="ew", pady=(3, 0)
+        self.location_combo = ttk.Combobox(
+            self, textvariable=app.tattoo_location_var,
+            values=TATTOO_LOCATION_OPTIONS, state="readonly", width=18,
         )
+        self.location_combo.grid(row=2, column=2, columnspan=2, sticky="ew", pady=(3, 0))
+        self.location_combo.bind("<<ComboboxSelected>>", app.on_tattoo_location_selected)
+
+    def previous_tattoo(self):
+        self._controller().navigate_tattoo(-1)
+
+    def next_tattoo(self):
+        self._controller().navigate_tattoo(1)
 
     def preview_or_choose(self):
         if not self.enabled:
@@ -53,7 +64,16 @@ class TattooSlot(ImageSlot):
             self.preview()
 
 
-APP_VERSION = "0.1.21"
+TATTOO_LOCATION_OPTIONS = (
+    "Seleccionar ubicación", "Cabeza / cuero cabelludo", "Cara", "Oreja",
+    "Cuello", "Hombro", "Brazo (parte superior)", "Codo", "Antebrazo",
+    "Muñeca", "Mano / dedos", "Pecho", "Costillas / lateral",
+    "Espalda alta", "Espalda media", "Espalda baja", "Abdomen",
+    "Cintura", "Cadera", "Glúteo", "Muslo", "Rodilla", "Pantorrilla",
+    "Tobillo", "Pie / dedos", "Otra ubicación (especificar)",
+)
+
+APP_VERSION = "0.1.22"
 
 
 
@@ -552,22 +572,38 @@ class App(PromptMixin, BaseTk):
             self.tattoo_index = len(self.tattoos) - 1
             self._show_tattoo()
 
+    def on_tattoo_location_selected(self, _event=None):
+        value = self.tattoo_location_var.get()
+        if value == "Otra ubicación (especificar)":
+            custom = simpledialog.askstring(
+                "Ubicación del tatuaje", "Especifica dónde está el tatuaje:", parent=self
+            )
+            if custom and custom.strip():
+                self.tattoo_location_var.set(custom.strip())
+            else:
+                self.tattoo_location_var.set("Seleccionar ubicación")
+        self._save_tattoo_location()
+
     def _save_tattoo_location(self):
         if 0 <= self.tattoo_index < len(self.tattoos):
-            self.tattoos[self.tattoo_index]["location"] = self.tattoo_location_var.get().strip()
+            value = self.tattoo_location_var.get().strip()
+            if value in ("Seleccionar ubicación", "Otra ubicación (especificar)"):
+                value = ""
+            self.tattoos[self.tattoo_index]["location"] = value
 
     def _show_tattoo(self):
         slot = self.slots["tatuajes"]
         if not self.tattoos:
             self.tattoo_index = 0
-            self.tattoo_location_var.set("")
+            self.tattoo_location_var.set("Seleccionar ubicación")
             slot.set_image(None)
             slot.counter_label.configure(text="0 / 0")
             return
         self.tattoo_index = max(0, min(self.tattoo_index, len(self.tattoos) - 1))
         item = self.tattoos[self.tattoo_index]
         slot.set_image(item["image"])
-        self.tattoo_location_var.set(item.get("location", ""))
+        location = item.get("location", "")
+        self.tattoo_location_var.set(location if location else "Seleccionar ubicación")
         slot.counter_label.configure(text=f"{self.tattoo_index + 1} / {len(self.tattoos)}")
 
     def navigate_tattoo(self, step):
