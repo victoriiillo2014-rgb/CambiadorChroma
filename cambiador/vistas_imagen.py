@@ -1,5 +1,6 @@
 """Componentes reutilizables para visualizar y seleccionar imágenes."""
 import tkinter as tk
+import traceback
 from tkinter import filedialog, messagebox, ttk
 from PIL import Image, ImageGrab, ImageTk, ImageOps
 
@@ -234,18 +235,29 @@ class ImageSlot(ttk.LabelFrame):
             self.configure(text=f"{self.base_title} · {img.width}×{img.height} · {source[:22]}")
 
     def set_enabled(self, enabled):
+        # «enabled» conserva el permiso general del modo de trabajo; la opción
+        # Body/piernas puede bloquear temporalmente solo la ranura inferior.
         self.enabled = bool(enabled)
-        state = "normal" if self.enabled else "disabled"
+        bare_legs = (
+            self is self.app.slots.get("parte_abajo")
+            and bool(getattr(self.app, "bare_legs_var", None))
+            and self.app.bare_legs_var.get()
+        )
+        available = self.enabled and not bare_legs
+        state = "normal" if available else "disabled"
         for button in self.buttons:
             button.configure(state=state)
         self.view.configure(
-            bg="#e4e4e4" if self.enabled else "#d5d5d5",
-            cursor="hand2" if self.enabled else "arrow"
+            bg="#e4e4e4" if available else "#d5d5d5",
+            cursor="hand2" if available else "arrow"
         )
-        self.view.placeholder = (
-            "Haz clic para elegir una foto\n(o pasa el ratón y Ctrl+V)"
-            if self.enabled else "No disponible en modo uñas"
-        )
+        if bare_legs:
+            self.view.placeholder = "Piernas al descubierto\n(sin foto inferior)"
+        else:
+            self.view.placeholder = (
+                "Haz clic para elegir una foto\n(o pasa el ratón y Ctrl+V)"
+                if self.enabled else "No disponible en modo uñas"
+            )
         self.view._draw()
 
     def _drop_file(self, event):
@@ -362,7 +374,14 @@ class ImageSlot(ttk.LabelFrame):
             if self is self.app.slots.get("base"):
                 self.app.update_photo_mode_ui()
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo abrir la imagen:\n{e}")
+            # Mostrar el traceback completo facilita identificar errores de atributos
+            # que antes quedaban ocultos detrás de un mensaje demasiado breve.
+            details = traceback.format_exc()
+            messagebox.showerror(
+                "Error al cargar la imagen",
+                f"No se pudo abrir la imagen:\n{e}\n\nDetalles técnicos:\n{details}",
+                parent=self.winfo_toplevel(),
+            )
 
     def paste(self):
         if not self.enabled:
