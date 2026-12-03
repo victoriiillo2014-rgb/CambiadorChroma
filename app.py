@@ -73,7 +73,7 @@ TATTOO_LOCATION_OPTIONS = (
     "Tobillo", "Pie / dedos", "Otra ubicación (especificar)",
 )
 
-APP_VERSION = "0.1.23"
+APP_VERSION = "0.1.24"
 
 
 
@@ -272,11 +272,9 @@ class App(PromptMixin, BaseTk):
         combo_row(nails_f, 2, "Forma:", self.nail_shape_var, NAIL_SHAPE_OPTIONS)
         combo_row(nails_f, 3, "Acabado:", self.nail_finish_var, NAIL_FINISH_OPTIONS)
 
-        # ---- Fila 2 · columna 4: ropa
-        clothing_f = ttk.LabelFrame(left, text="Ropa", padding=6)
-        self.clothing_frame = clothing_f
-        clothing_f.grid(row=3, column=3, padx=6, pady=4, sticky="nsew")
-        clothing_f.columnconfigure(1, weight=1)
+        # ---- Fila 2 · columna 4: accesorios (sustituye el panel de personalización de ropa)
+        # Se mantienen las variables internas de ropa para no romper el prompt ni
+        # la selección de tipo de prenda al importar las referencias.
         self.clothing_var = sv("tipo_prenda", CLOTHING_TYPES[0])
         self.upper_clothing_var = sv("tipo_prenda_arriba", UPPER_CLOTHING_TYPES[0])
         self.lower_clothing_var = sv("tipo_prenda_abajo", LOWER_CLOTHING_TYPES[0])
@@ -289,16 +287,9 @@ class App(PromptMixin, BaseTk):
             self.clothing_var.set("Otros")
         self.garment_length_var = sv("largo_prenda", AUTO)
         self.sleeves_var = sv("mangas", AUTO)
-        ttk.Label(clothing_f, text="Tipo (se pregunta al subir la foto):").grid(
-            row=0, column=0, sticky="w", padx=(0, 6), pady=2)
-        ttk.Label(clothing_f, textvariable=self.clothing_var, foreground="#245b86").grid(
-            row=0, column=1, sticky="w", pady=2)
-        combo_row(clothing_f, 1, "Largo:", self.garment_length_var, GARMENT_LENGTH_OPTIONS)
-        combo_row(clothing_f, 2, "Mangas:", self.sleeves_var, SLEEVE_OPTIONS)
         self.avoid_cleavage_var = tk.BooleanVar(value=bool(saved.get("evitar_escote", False)))
-        ttk.Checkbutton(clothing_f, text="Evitar escote", variable=self.avoid_cleavage_var).grid(
-            row=3, column=0, columnspan=2, sticky="w", pady=(6, 0))
 
+        # El espacio del panel «Ropa» queda ocupado por el panel de accesorios.
         # En el propio hueco inferior se elige entre usar una foto o dejar las piernas al descubierto.
         self.bare_legs_choice_frame = ttk.Frame(self.slots["parte_abajo"])
         self.bare_legs_choice_frame.grid(row=2, column=0, columnspan=4, sticky="w", pady=(4, 0))
@@ -347,7 +338,7 @@ class App(PromptMixin, BaseTk):
         # Accesorios: seleccionar tipo en cada alta; ubicación para piercing y tatuajes.
         extras = ttk.LabelFrame(left, text="Accesorios", padding=5)
         self.accessories_frame = extras
-        extras.grid(row=5, column=1, padx=6, pady=4, sticky="nsew")
+        extras.grid(row=3, column=3, padx=6, pady=4, sticky="nsew")
         extras.columnconfigure(0, weight=1)
         extras.rowconfigure(0, weight=1)
         self.accessory_list = tk.Listbox(extras, height=4, exportselection=False)
@@ -360,7 +351,7 @@ class App(PromptMixin, BaseTk):
 
         extra_f = ttk.LabelFrame(left, text="Instrucciones adicionales (opcional)", padding=6)
         self.extra_frame = extra_f
-        extra_f.grid(row=5, column=2, columnspan=2, padx=6, pady=4, sticky="nsew")
+        extra_f.grid(row=5, column=1, columnspan=3, padx=6, pady=4, sticky="nsew")
         extra_f.columnconfigure(0, weight=1)
         extra_f.rowconfigure(0, weight=1)
         self.extra = tk.Text(extra_f, height=5, wrap="word")
