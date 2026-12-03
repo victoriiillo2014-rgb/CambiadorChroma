@@ -73,7 +73,7 @@ TATTOO_LOCATION_OPTIONS = (
     "Tobillo", "Pie / dedos", "Otra ubicación (especificar)",
 )
 
-APP_VERSION = "0.1.24"
+APP_VERSION = "1.01"
 
 
 
