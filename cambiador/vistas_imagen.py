@@ -197,7 +197,10 @@ class HairCropDialog:
 class ImageSlot(ttk.LabelFrame):
     def __init__(self, master, title, app):
         super().__init__(master, text=title, padding=6)
-        self.app = app
+        # Resolver siempre la ventana raíz desde el widget padre. Así evitamos
+        # conservar una referencia accidental al intérprete Tcl (_tkinter.tkapp)
+        # en lugar de la instancia App que contiene los métodos de la aplicación.
+        self.app = master.winfo_toplevel()
         self.image = None
         self.base_title = title
         self.source_path = None
