@@ -47,12 +47,35 @@ FIGURE_OPTIONS = [
 ]
 CHECK_OPTIONS = [
     ("sin_bulto", "Silueta lisa en la entrepierna (sin bulto)"),
+    ("maquillaje_natural", "Maquillaje natural femenino"),
     ("sin_vello", "Sin vello en brazos y piernas"),
+    ("hombros", "Hombros más estrechos"),
     ("sin_vello_facial", "Sin barba (afeitado)"),
     ("piel_suave", "Piel suave y uniforme"),
-    ("maquillaje_natural", "Maquillaje natural femenino"),
-    ("hombros", "Hombros más estrechos"),
+    ("importar_sonrisa", "Importar sonrisa"),
+    ("importar_mirada", "Importar mirada"),
+    ("importar_inclinacion_actitud", "Importar inclinación y actitud"),
+    ("importar_cejas", "Importar expresión de cejas"),
+    ("importar_apertura_ojos", "Importar apertura de ojos"),
+    ("importar_mejillas", "Importar expresión de mejillas"),
 ]
+
+# Se conservan los valores iniciales de las seis casillas originales.
+# Las nuevas importaciones de expresión empiezan desactivadas.
+CHECK_DEFAULTS = {
+    "sin_bulto": True,
+    "maquillaje_natural": True,
+    "sin_vello": True,
+    "hombros": False,
+    "sin_vello_facial": True,
+    "piel_suave": True,
+    "importar_sonrisa": False,
+    "importar_mirada": False,
+    "importar_inclinacion_actitud": False,
+    "importar_cejas": False,
+    "importar_apertura_ojos": False,
+    "importar_mejillas": False,
+}
 
 AUTO = "Automático"
 HEIGHT_OPTIONS = ["Sin cambios", "Más alto/a", "Más bajo/a"]

@@ -54,6 +54,55 @@ class PromptMixin:
             ("mangas", self.sleeves_var.get()),
         ])
 
+    def expression_reference_key(self):
+        """Elige una referencia no base: primero Pose y después cualquier otra foto disponible."""
+        if self.slots["pose"].image is not None:
+            return "pose"
+        for key in ("ropa", "parte_arriba", "parte_abajo", "peinado", "unas",
+                    "fondo", "calzado", "maquillaje"):
+            if self.slots[key].image is not None:
+                return key
+        return None
+
+    def selected_expression_imports(self):
+        """Devuelve las importaciones faciales activadas, sin incluir nunca la foto BASE."""
+        return [
+            key for key in (
+                "importar_sonrisa", "importar_mirada", "importar_inclinacion_actitud",
+                "importar_cejas", "importar_apertura_ojos", "importar_mejillas",
+            ) if self.check_vars[key].get()
+        ]
+
+    @staticmethod
+    def expression_import_lines_en(number, filename, selected):
+        descriptions = {
+            "importar_sonrisa": "- SMILE EXPRESSION: take ONLY the muscular gesture and overall expression of smiling (how the smile is expressed and the degree of mouth opening). Do NOT copy or change the BASE person's lips, teeth, mouth shape, mouth size or identity.",
+            "importar_mirada": "- GAZE: transfer ONLY the direction and focus of the gaze and its expressive quality. Do NOT copy the reference person's eyes, eye shape, iris, color or identity; do not override the separate eye-openness setting.",
+            "importar_inclinacion_actitud": "- HEAD TILT AND ATTITUDE: transfer the visible head inclination and general demeanor (relaxed, serious, casual, posed, etc.) only. Do not copy the reference person's identity, anatomy or facial features, and do not replace the separately specified body pose.",
+            "importar_cejas": "- EYEBROW EXPRESSION: transfer ONLY the expressive movement/position of the brows (raised, relaxed or slightly furrowed). Do NOT copy their shape, thickness, color, grooming or design.",
+            "importar_apertura_ojos": "- EYE OPENNESS: transfer ONLY the degree of eye opening (open, partly closed or closed), without copying eye shape, size, iris or identity. CRITICAL GLASSES RULE: if the BASE photo shows glasses, preserve those exact glasses. Never remove, replace, move or distort them; adapt the eye edit naturally behind the existing lenses.",
+            "importar_mejillas": "- CHEEK EXPRESSION: transfer ONLY the expressive cheek movement (for example, cheeks lifting with a smile or relaxing), not cheekbone shape, facial structure, volume or identity.",
+        }
+        lines = [f"FACIAL EXPRESSION REFERENCE: use image {number} ({filename}) as the source only for the enabled expression details below. The BASE photo is NEVER an expression source. Use the reference only if the relevant face area is clearly visible; otherwise preserve the BASE expression and do not invent details."]
+        lines.extend(descriptions[key] for key in selected)
+        lines.append("STRICT LIMIT: transfer only the selected expression gestures. Preserve the BASE person's identity, facial structure and all unselected facial features.")
+        return lines
+
+    @staticmethod
+    def expression_import_lines_es(number, filename, selected):
+        descriptions = {
+            "importar_sonrisa": "- IMPORTAR SONRISA: toma ÚNICAMENTE el gesto muscular y la expresión general de sonreír (cómo se manifiesta la sonrisa y cuánto se abre la boca). NO copies ni modifiques los labios, los dientes, la forma o el tamaño de la boca de la persona BASE.",
+            "importar_mirada": "- IMPORTAR MIRADA: traslada ÚNICAMENTE la dirección y el foco de la mirada y su cualidad expresiva. NO copies los ojos, su forma, iris, color ni identidad de la referencia; tampoco sustituyas el ajuste independiente de apertura de ojos.",
+            "importar_inclinacion_actitud": "- IMPORTAR INCLINACIÓN Y ACTITUD: traslada la inclinación visible de la cabeza y la actitud general (relajada, seria, desenfadada, posada, etc.). No copies la identidad, anatomía ni rasgos faciales de la referencia, ni sustituyas la pose corporal indicada por separado.",
+            "importar_cejas": "- IMPORTAR EXPRESIÓN DE CEJAS: traslada ÚNICAMENTE el gesto o movimiento expresivo de las cejas (levantadas, relajadas o ligeramente fruncidas). NO copies su forma, grosor, color, depilado ni diseño.",
+            "importar_apertura_ojos": "- IMPORTAR APERTURA DE OJOS: traslada ÚNICAMENTE el grado de apertura (abiertos, entrecerrados o cerrados), sin copiar la forma, tamaño, iris ni identidad de los ojos. REGLA OBLIGATORIA SOBRE GAFAS: si la foto BASE lleva gafas, conserva exactamente esas gafas. Nunca las quites, sustituyas, desplaces ni deformes; adapta el cambio de apertura de ojos detrás de los cristales existentes.",
+            "importar_mejillas": "- IMPORTAR EXPRESIÓN DE MEJILLAS: traslada ÚNICAMENTE el movimiento expresivo de las mejillas (por ejemplo, elevadas al sonreír o relajadas), no la forma de los pómulos, estructura facial, volumen ni identidad.",
+        }
+        lines = [f"REFERENCIA PARA EXPRESIONES FACIALES: utiliza la imagen {number} ({filename}) únicamente como fuente de los gestos activados a continuación. La foto BASE NUNCA puede ser fuente de expresiones. Usa la referencia solo si la zona facial correspondiente se ve con claridad; si no, conserva la expresión de la BASE y no inventes detalles."]
+        lines.extend(descriptions[key] for key in selected)
+        lines.append("LÍMITE ESTRICTO: transfiere únicamente los gestos expresivos seleccionados. Conserva la identidad, estructura facial y todos los rasgos no seleccionados de la persona BASE.")
+        return lines
+
     def pick_custom_color(self, variable, title):
         """Abre el selector nativo de color y guarda el valor hexadecimal elegido."""
         initial = variable.get().strip() or "#b07a55"
@@ -430,6 +479,25 @@ class PromptMixin:
             n = ref("tono_piel_referencia.jpg", "referencia exclusiva para el tono de piel", self.skin_reference_image)
             lines.append(f"- SKIN TONE: take ONLY the skin tone from image {n} (tono_piel_referencia.jpg), adapted naturally to the lighting of the first image. Do not copy anything else from it.")
 
+        # Importación selectiva de expresiones desde una referencia ya cargada (nunca desde BASE).
+        selected_expressions = self.selected_expression_imports()
+        if selected_expressions:
+            expression_source = self.expression_reference_key()
+            if expression_source:
+                source_filename = FILE_NAMES[expression_source]
+                source_number = next(
+                    (i + 1 for i, item in enumerate(order) if item["filename"] == source_filename),
+                    None,
+                )
+                if source_number is not None:
+                    lines.extend(self.expression_import_lines_en(
+                        source_number, source_filename, selected_expressions
+                    ))
+                else:
+                    lines.append("FACIAL EXPRESSION IMPORT: no valid non-BASE reference is available; preserve the BASE expression.")
+            else:
+                lines.append("FACIAL EXPRESSION IMPORT: no valid non-BASE reference is available; preserve the BASE expression.")
+
         # Ajustes corporales
         lines.extend(adj)
 
@@ -610,6 +678,18 @@ class PromptMixin:
             "POSE CORPORAL", "pose", self.pose_text.get(),
             "Analiza la foto de pose y extrae únicamente la postura: orientación del torso, distribución del peso, inclinación de hombros y caderas, posición de brazos/manos, separación y flexión de piernas, dirección de los pies y ángulo de cabeza. Adapta la postura a la anatomía real de la persona BASE. Si también hay texto, combínalo. No copies la identidad, rostro, complexión, ropa ni fondo de la persona de referencia."
         )
+
+        # Importaciones faciales selectivas desde Pose o, si no existe, otra referencia no BASE.
+        selected_expressions = self.selected_expression_imports()
+        if selected_expressions:
+            expression_source = self.expression_reference_key()
+            source_number = slot_ref.get(expression_source) if expression_source else None
+            if source_number is not None:
+                lines.extend(self.expression_import_lines_es(
+                    source_number, FILE_NAMES[expression_source], selected_expressions
+                ))
+            else:
+                lines.append("IMPORTACIÓN DE EXPRESIONES FACIALES: no hay una referencia válida distinta de BASE; conserva la expresión de la foto BASE.")
 
         lines.append("FIDELIDAD OBLIGATORIA: conserva la identidad, rostro y rasgos faciales de la persona. No cambies las proporciones corporales por iniciativa propia. Solo modifica las características corporales que estén expresamente seleccionadas en los controles de la aplicación.")
         lines.append("AFEITADO OBLIGATORIO EN TODAS LAS FOTOS: el resultado final debe mostrar siempre el rostro completamente afeitado, sin barba, bigote, perilla ni sombra de barba, aunque la casilla de vello facial no esté marcada. Mantén textura de piel realista y evita el suavizado artificial.")

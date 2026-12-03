@@ -3,7 +3,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from .constantes import CONFIG_FILE, CHECK_OPTIONS
+from .constantes import CONFIG_FILE, CHECK_DEFAULTS
 
 def app_folder():
     """Carpeta del EXE o, si se ejecuta desde Python, carpeta de app.py."""
@@ -29,7 +29,7 @@ def create_model_package():
 
 def load_config():
     """Carga las opciones de trabajo y las casillas iniciales; ignora claves antiguas."""
-    defaults = {key: key != "hombros" for key, _label in CHECK_OPTIONS}
+    defaults = dict(CHECK_DEFAULTS)
     try:
         data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
         stored_defaults = data.get("ajustes_iniciales", {})

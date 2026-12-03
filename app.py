@@ -28,7 +28,7 @@ from cambiador.configuracion import app_folder, create_model_package, load_confi
 from cambiador.vistas_imagen import ImageView, ZoomImageView, HairCropDialog, ImageSlot
 from cambiador.prompts import PromptMixin
 
-APP_VERSION = "0.1.20"
+APP_VERSION = "0.1.21"
 
 
 
@@ -276,7 +276,7 @@ class App(PromptMixin, BaseTk):
         self.check_vars = {}
         for i, (key, label_text) in enumerate(CHECK_OPTIONS):
             initial_checks = self.cfg.get("ajustes_iniciales", {})
-            var = tk.BooleanVar(value=bool(initial_checks.get(key, key != "hombros")))
+            var = tk.BooleanVar(value=bool(initial_checks.get(key, CHECK_DEFAULTS.get(key, False))))
             self.check_vars[key] = var
             ttk.Checkbutton(details, text=label_text, variable=var).grid(
                 row=i // 4, column=i % 4, sticky="w", pady=2)
@@ -769,7 +769,7 @@ class App(PromptMixin, BaseTk):
         """Edita las casillas que se aplican al iniciar y al restablecer el diseño."""
         win = tk.Toplevel(self)
         win.title("Ajustes iniciales")
-        win.geometry("520x410")
+        win.geometry("600x560")
         win.resizable(False, False)
         win.transient(self)
 
@@ -787,7 +787,7 @@ class App(PromptMixin, BaseTk):
         saved_defaults = self.cfg.get("ajustes_iniciales", {})
         variables = {}
         for i, (key, label_text) in enumerate(CHECK_OPTIONS):
-            var = tk.BooleanVar(value=bool(saved_defaults.get(key, key != "hombros")))
+            var = tk.BooleanVar(value=bool(saved_defaults.get(key, CHECK_DEFAULTS.get(key, False))))
             variables[key] = var
             ttk.Checkbutton(options_frame, text=label_text, variable=var).grid(
                 row=i, column=0, sticky="w", padx=5, pady=3
