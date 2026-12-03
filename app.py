@@ -29,47 +29,29 @@ from cambiador.vistas_imagen import ImageView, ZoomImageView, HairCropDialog, Im
 from cambiador.prompts import PromptMixin
 
 
-class TattooSlot(ttk.LabelFrame):
-    """Hueco superior de tatuajes con carrusel y ubicación por fotografía."""
+class TattooSlot(ImageSlot):
+    """Ranura de tatuajes con la misma estructura visual que las demás ranuras."""
     def __init__(self, master, title, app):
-        super().__init__(master, text=title, padding=5)
-        self.app = app
-        self.image = None
-        self.enabled = True
-        self.columnconfigure((0, 1, 2, 3), weight=1)
-        self.rowconfigure(0, weight=1)
-        app.tattoo_view = ImageView(self, placeholder="Añade una o varias fotos", upscale=True)
-        app.tattoo_view.grid(row=0, column=0, columnspan=4, sticky="nsew")
-        nav = ttk.Frame(self)
-        nav.grid(row=1, column=0, columnspan=4, sticky="ew", pady=(3, 0))
-        ttk.Button(nav, text="◀", width=3, command=lambda: app.navigate_tattoo(-1)).pack(side="left")
-        app.tattoo_counter_label = ttk.Label(nav, text="0 / 0", anchor="center")
-        app.tattoo_counter_label.pack(side="left", expand=True, fill="x")
-        ttk.Button(nav, text="▶", width=3, command=lambda: app.navigate_tattoo(1)).pack(side="right")
-        ttk.Label(self, text="Ubicación:").grid(row=2, column=0, sticky="w", pady=(3, 0))
-        ttk.Entry(self, textvariable=app.tattoo_location_var).grid(row=2, column=1, columnspan=3, sticky="ew", pady=(3, 0))
-        ttk.Button(self, text="Añadir fotos…", command=app.add_tattoos).grid(row=3, column=0, columnspan=2, sticky="ew", pady=(4, 0), padx=(0, 2))
-        ttk.Button(self, text="Quitar", command=app.remove_tattoo).grid(row=3, column=2, columnspan=2, sticky="ew", pady=(4, 0), padx=(2, 0))
-        self.bind("<Enter>", lambda _e: setattr(app, "active_slot", self))
+        super().__init__(master, title, app)
+        self.buttons[0].configure(text="◀", command=lambda: app.navigate_tattoo(-1))
+        self.buttons[1].configure(text="Añadir fotos", command=app.add_tattoos)
+        self.buttons[2].configure(text="▶", command=lambda: app.navigate_tattoo(1))
+        self.buttons[3].configure(text="Quitar", command=app.remove_tattoo)
+        self.counter_label = ttk.Label(self, text="0 / 0", anchor="center")
+        self.counter_label.grid(row=2, column=0, sticky="ew", padx=(0, 4), pady=(3, 0))
+        ttk.Label(self, text="Ubicación:").grid(row=2, column=1, sticky="e", pady=(3, 0))
+        ttk.Entry(self, textvariable=app.tattoo_location_var).grid(
+            row=2, column=2, columnspan=2, sticky="ew", pady=(3, 0)
+        )
 
-    def set_enabled(self, enabled):
-        self.enabled = bool(enabled)
-        state = "normal" if self.enabled else "disabled"
+    def preview_or_choose(self):
+        if not self.enabled:
+            return
+        if self.image is None:
+            self._controller().add_tattoos()
+        else:
+            self.preview()
 
-        def apply_state(widget):
-            try:
-                widget.configure(state=state)
-            except tk.TclError:
-                pass
-            for child in widget.winfo_children():
-                apply_state(child)
-
-        for child in self.winfo_children():
-            apply_state(child)
-
-    def set_image(self, _image, source_path=None):
-        # La colección completa se gestiona desde App; el hueco no contiene una sola imagen.
-        return
 
 APP_VERSION = "0.1.21"
 
@@ -575,19 +557,18 @@ class App(PromptMixin, BaseTk):
             self.tattoos[self.tattoo_index]["location"] = self.tattoo_location_var.get().strip()
 
     def _show_tattoo(self):
-        if not hasattr(self, "tattoo_view"):
-            return
+        slot = self.slots["tatuajes"]
         if not self.tattoos:
             self.tattoo_index = 0
             self.tattoo_location_var.set("")
-            self.tattoo_view.set_image(None)
-            self.tattoo_counter_label.configure(text="0 / 0")
+            slot.set_image(None)
+            slot.counter_label.configure(text="0 / 0")
             return
         self.tattoo_index = max(0, min(self.tattoo_index, len(self.tattoos) - 1))
         item = self.tattoos[self.tattoo_index]
-        self.tattoo_view.set_image(item["image"])
+        slot.set_image(item["image"])
         self.tattoo_location_var.set(item.get("location", ""))
-        self.tattoo_counter_label.configure(text=f"{self.tattoo_index + 1} / {len(self.tattoos)}")
+        slot.counter_label.configure(text=f"{self.tattoo_index + 1} / {len(self.tattoos)}")
 
     def navigate_tattoo(self, step):
         if not self.tattoos:
