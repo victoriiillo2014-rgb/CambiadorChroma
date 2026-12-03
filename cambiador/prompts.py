@@ -120,16 +120,11 @@ class PromptMixin:
             self.hair_picker.grid()
         else:
             self.hair_picker.grid_remove()
+        # «Personalizado» usa una fotografía de referencia para el tono de piel.
+        # El selector hexadecimal se reserva para el color del pelo.
         if self.skin_tone_var.get() == "Personalizado":
-            # En personalizado se permite elegir un color y también cargar
-            # una foto de referencia, como en el flujo anterior.
-            self.skin_picker.grid()
-            self.skin_ref_frame.grid()
-        elif self.skin_tone_var.get() == "Otra foto":
-            self.skin_picker.grid_remove()
             self.skin_ref_frame.grid()
         else:
-            self.skin_picker.grid_remove()
             self.skin_ref_frame.grid_remove()
 
     def choose_skin_reference(self):
@@ -197,11 +192,9 @@ class PromptMixin:
             out.append("- TONO DE PIEL: aclara ligeramente el tono de piel de la persona de la foto base, manteniendo matices naturales y uniformes.")
         elif skin == "Más oscuro":
             out.append("- TONO DE PIEL: oscurece ligeramente el tono de piel de la persona de la foto base, manteniendo matices naturales y uniformes.")
-        elif skin == "Personalizado" and self.skin_custom_var.get().strip():
-            out.append(f"- TONO DE PIEL: utiliza un tono personalizado aproximado al color {self.skin_custom_var.get().strip()}. Aplícalo de forma natural y uniforme en las zonas de piel visibles, conservando textura y sombras.")
-        elif skin == "Otra foto" and self.skin_reference_image is not None:
-            out.append("- TONO DE PIEL: toma únicamente el tono de piel de la fotografía de referencia adicional, adaptándolo de forma natural a la iluminación de la foto base. No copies ningún otro elemento de esa fotografía.")
-        elif skin == "Otra foto":
+        elif skin == "Personalizado" and self.skin_reference_image is not None:
+            out.append("- TONO DE PIEL: toma únicamente el tono de piel de la fotografía de referencia adicional, adaptándolo de forma natural a la iluminación de la foto base. No copies ningún otro elemento de esa fotografía")
+        elif skin == "Personalizado":
             out.append("- TONO DE PIEL: conserva el tono de piel de la foto base porque no se ha seleccionado una fotografía de referencia adicional.")
         v = self.check_vars
         if v["sin_bulto"].get():
@@ -337,8 +330,7 @@ class PromptMixin:
         adj = self.adjustment_lines_en()
         tone = self.skin_tone_var.get()
         tone_changes = (tone in ("Más claro", "Más oscuro")
-                        or (tone == "Personalizado" and self.skin_custom_var.get().strip())
-                        or (tone == "Otra foto" and self.skin_reference_image is not None))
+                        or (tone == "Personalizado" and self.skin_reference_image is not None))
         if tone_changes:
             lines.append("Keep the person's face identity exactly as in the first image, and keep the skin tone and the body proportions except for the adjustments listed below.")
         elif adj:
@@ -482,9 +474,7 @@ class PromptMixin:
             lines.append("- SKIN TONE: make the skin tone slightly lighter, keeping natural, even shading.")
         elif tone == "Más oscuro":
             lines.append("- SKIN TONE: make the skin tone slightly darker, keeping natural, even shading.")
-        elif tone == "Personalizado" and self.skin_custom_var.get().strip():
-            lines.append(f"- SKIN TONE: use a skin tone approximately {self.skin_custom_var.get().strip()}, applied naturally and evenly, keeping texture and shadows.")
-        elif tone == "Otra foto" and self.skin_reference_image is not None:
+        elif tone == "Personalizado" and self.skin_reference_image is not None:
             n = ref("tono_piel_referencia.jpg", "referencia exclusiva para el tono de piel", self.skin_reference_image)
             lines.append(f"- SKIN TONE: take ONLY the skin tone from image {n} (tono_piel_referencia.jpg), adapted naturally to the lighting of the first image. Do not copy anything else from it.")
 
@@ -584,7 +574,7 @@ class PromptMixin:
             lines.append(f"IMAGEN DE REFERENCIA {number}: {filename} — {label}.")
             return number
 
-        if self.skin_tone_var.get() == "Otra foto" and self.skin_reference_image is not None:
+        if self.skin_tone_var.get() == "Personalizado" and self.skin_reference_image is not None:
             add_ref("tono_piel_referencia.jpg", "referencia exclusiva para el tono de piel", self.skin_reference_image)
             lines.append("TONO DE PIEL: utiliza la fotografía tono_piel_referencia.jpg exclusivamente como referencia cromática para el tono de piel. No copies su identidad, rostro, cuerpo, pose, ropa ni iluminación.")
 
