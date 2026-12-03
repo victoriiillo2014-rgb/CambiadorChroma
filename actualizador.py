@@ -7,7 +7,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 MANIFEST_URL = "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/latest/manifest.json"
-UPDATER_VERSION = "0.1.18"
+UPDATER_VERSION = "0.1.19"
 MODULE_PREFIX = "cambiador/"
 def fresh_manifest_url() -> str:
     # Igual que MotorLocal: manifiesto desde la Release latest, con cabeceras no-cache.
@@ -58,6 +58,9 @@ def safe_module_path(raw: str, module_dir: Path) -> Path:
 
 
 def safe_install_path(raw: str, module_dir: Path, app_dir: Path) -> Path:
+    # El ejecutable principal se distribuye en la raíz, fuera de _internal/cambiador.
+    if raw == "Cambiador.exe":
+        return app_dir / "Cambiador.exe"
     if raw == "actualziacon exitosa.txt":
         target = app_dir / raw
         if target.resolve().parent != app_dir.resolve():
@@ -112,13 +115,13 @@ def preserve_latest_zip(zip_path: Path, app_dir: Path, manifest: dict) -> Path:
     """Conserva únicamente el ZIP de módulos más reciente, como MotorLocal."""
     backup_dir = Path(app_dir) / "Datos" / "Actualizador" / "CopiasZIP"
     backup_dir.mkdir(parents=True, exist_ok=True)
-    destination = backup_dir / "Cambiador-Modulos-ultimo.zip"
-    temporary = backup_dir / "Cambiador-Modulos-ultimo.zip.tmp"
+    destination = backup_dir / "Cambiador-Actualizacion-ultimo.zip"
+    temporary = backup_dir / "Cambiador-Actualizacion-ultimo.zip.tmp"
     shutil.copy2(zip_path, temporary)
     os.replace(temporary, destination)
 
     # Eliminar copias ZIP antiguas de Cambiador; no tocar las de otras aplicaciones.
-    for old_zip in backup_dir.glob("Cambiador-Modulos-*.zip"):
+    for old_zip in backup_dir.glob("Cambiador-Actualizacion-*.zip"):
         if old_zip != destination:
             old_zip.unlink(missing_ok=True)
 
@@ -299,10 +302,10 @@ def apply_update(exe_path: Path, manifest_url: str = MANIFEST_URL, report=None) 
                     return f"Cambiador ya está actualizado ({version}); todos los archivos están verificados."
                 status("La versión coincide, pero falta un archivo o está dañado. Reparando módulos…")
 
-            status(f"Descargando paquete de módulos de la versión {version}…")
-            archive = work / "modulos.zip"
-            status("Descargando ZIP completo y verificando tamaño/SHA-256…")
-            download_verified(package_url, archive, package_hash, package_size, "ZIP de módulos")
+            status(f"Descargando actualización completa de la versión {version}…")
+            archive = work / "Cambiador-Actualizacion.zip"
+            status("Descargando ZIP de ejecutable y módulos; verificando tamaño/SHA-256…")
+            download_verified(package_url, archive, package_hash, package_size, "ZIP de actualización")
 
             staging = work / "staging"
             staging.mkdir()
@@ -350,7 +353,12 @@ def apply_update(exe_path: Path, manifest_url: str = MANIFEST_URL, report=None) 
                     shutil.copy2(staged, replacement)
                     os.replace(replacement, target)
                 version_tmp = VERSION_FILE.with_suffix(".json.tmp")
-                version_tmp.write_text(json.dumps({"version": version, "updated_at": datetime.now().astimezone().isoformat(timespec="seconds")}, indent=2), encoding="utf-8")
+                version_tmp.write_text(json.dumps({
+                    "version": version,
+                    "app_version": manifest.get("app_version", version),
+                    "updater_version": manifest.get("updater", {}).get("version", UPDATER_VERSION),
+                    "updated_at": datetime.now().astimezone().isoformat(timespec="seconds"),
+                }, indent=2, ensure_ascii=False), encoding="utf-8")
                 os.replace(version_tmp, VERSION_FILE)
             except Exception:
                 status("Error durante la instalación. Restaurando la copia anterior…")
@@ -407,7 +415,7 @@ class Updater:
         self.progress.pack(fill="x", padx=24, pady=(0, 14))
         self.button = ttk.Button(root, text="Buscar y actualizar", command=self.start)
         self.button.pack(pady=(2, 14))
-        ttk.Label(root, text="Solo se actualiza cambiador/. Cambiador.exe, MotorLocal y tus datos permanecen intactos.", wraplength=660).pack(padx=24)
+        ttk.Label(root, text="Actualiza el EXE y los módulos incluidos en la entrega. MotorLocal, datos y modelos permanecen intactos.", wraplength=660).pack(padx=24)
         if initial:
             self.validate_saved()
 
@@ -441,7 +449,7 @@ class Updater:
             return
         CONFIG_DIR.mkdir(parents=True, exist_ok=True)
         CONFIG_FILE.write_text(json.dumps({"exe_path": str(exe)}, indent=2), encoding="utf-8")
-        if not messagebox.askyesno("Actualizar Cambiador", f"Instalación seleccionada:\n{exe}\n\nCierra Cambiador antes de continuar. Se actualizarán solo los módulos y se guardará una copia anterior. ¿Continuar?", parent=self.root):
+        if not messagebox.askyesno("Actualizar Cambiador", f"Instalación seleccionada:\n{exe}\n\nCierra Cambiador antes de continuar. Se actualizarán el ejecutable y los módulos que incluya esta entrega. Se guardará una copia anterior. No se tocarán tus datos ni modelos. ¿Continuar?", parent=self.root):
             return
         self.button.configure(state="disabled")
         self.progress.start(12)
