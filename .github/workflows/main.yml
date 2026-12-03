@@ -2,7 +2,7 @@ name: Crear Cambiador.exe
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, actualizador-modular]
   workflow_dispatch:
 
 permissions:
