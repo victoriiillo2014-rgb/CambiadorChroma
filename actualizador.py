@@ -7,7 +7,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 MANIFEST_URL = "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/latest/manifest.json"
-UPDATER_VERSION = "0.1.19"
+UPDATER_VERSION = "0.1.20"
 MODULE_PREFIX = "cambiador/"
 def fresh_manifest_url() -> str:
     # Igual que MotorLocal: manifiesto desde la Release latest, con cabeceras no-cache.
