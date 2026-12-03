@@ -38,9 +38,9 @@ class TattooSlot(ImageSlot):
         # Vincular las flechas con callbacks propios y directos. No depender
         # de los comandos heredados de ImageSlot, que se sustituyen aquí.
         self.buttons[0].configure(text="◀", command=self.previous_tattoo)
-        self.buttons[1].configure(text="Añadir fotos", command=self.add_tattoos)
+        self.buttons[1].configure(text="Añadir fotos", command=app.add_tattoos)
         self.buttons[2].configure(text="▶", command=self.next_tattoo)
-        self.buttons[3].configure(text="Quitar", command=self.remove_tattoo)
+        self.buttons[3].configure(text="Quitar", command=app.remove_tattoo)
         self.counter_label = ttk.Label(self, text="0 / 0", anchor="center")
         self.counter_label.grid(row=2, column=0, sticky="ew", padx=(0, 4), pady=(3, 0))
         ttk.Label(self, text="Ubicación:").grid(row=2, column=1, sticky="e", pady=(3, 0))
@@ -397,8 +397,7 @@ class App(PromptMixin, BaseTk):
 
         installed_version = APP_VERSION
         last_update_text = f"Versión: {installed_version} · Última actualización: sin registrar"
-        try:
-            version_data = json.loads((Path(app_folder()) / "version.json").read_text(encoding="utf-8"))
+        try:            version_data = json.loads((Path(app_folder()) / "version.json").read_text(encoding="utf-8"))
             installed_version = str(version_data.get("app_version") or version_data.get("version") or APP_VERSION)
             updated_at = version_data.get("updated_at")
             if updated_at:
@@ -797,7 +796,6 @@ class App(PromptMixin, BaseTk):
             "checks": {key: var.get() for key, var in self.check_vars.items()},
             "extra": self.extra.get("1.0", "end").strip(),
         }
-
     def manage_profile(self):
         choice = messagebox.askyesnocancel(
             "Perfiles de configuración",
