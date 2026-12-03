@@ -37,10 +37,10 @@ class TattooSlot(ImageSlot):
         # siempre lleguen a la instancia principal correcta.
         # Vincular las flechas con callbacks propios y directos. No depender
         # de los comandos heredados de ImageSlot, que se sustituyen aquí.
-        self.buttons[0].configure(text="◀", command=lambda: self._navigate(-1), state="normal")
-        self.buttons[1].configure(text="Añadir fotos", command=lambda: self._controller().add_tattoos())
-        self.buttons[2].configure(text="▶", command=lambda: self._navigate(1), state="normal")
-        self.buttons[3].configure(text="Quitar", command=lambda: self._controller().remove_tattoo())
+        self.buttons[0].configure(text="◀", command=lambda: app.navigate_tattoo(-1))
+        self.buttons[1].configure(text="Añadir fotos", command=app.add_tattoos)
+        self.buttons[2].configure(text="▶", command=lambda: app.navigate_tattoo(1))
+        self.buttons[3].configure(text="Quitar", command=app.remove_tattoo)
         self.counter_label = ttk.Label(self, text="0 / 0", anchor="center")
         self.counter_label.grid(row=2, column=0, sticky="ew", padx=(0, 4), pady=(3, 0))
         ttk.Label(self, text="Ubicación:").grid(row=2, column=1, sticky="e", pady=(3, 0))
@@ -51,20 +51,20 @@ class TattooSlot(ImageSlot):
         self.location_combo.grid(row=2, column=2, columnspan=2, sticky="ew", pady=(3, 0))
         self.location_combo.bind("<<ComboboxSelected>>", app.on_tattoo_location_selected)
 
-    def _navigate(self, step):
-        app = self._controller()
-        if len(app.tattoos) < 2:
-            return
-        app.navigate_tattoo(step)
-        # Reafirmar el estado de las flechas tras cada cambio de imagen.
-        self.buttons[0].configure(state="normal")
-        self.buttons[2].configure(state="normal")
+    def set_enabled(self, enabled):
+        super().set_enabled(enabled)
+        # Las flechas no deben quedar anuladas por el estado general de
+        # los botones de imagen; la navegación se activa cuando la ranura
+        # de tatuajes está disponible.
+        state = "normal" if enabled else "disabled"
+        self.buttons[0].configure(state=state)
+        self.buttons[2].configure(state=state)
 
     def previous_tattoo(self):
-        self._navigate(-1)
+        self._controller().navigate_tattoo(-1)
 
     def next_tattoo(self):
-        self._navigate(1)
+        self._controller().navigate_tattoo(1)
 
     def preview_or_choose(self):
         if not self.enabled:
