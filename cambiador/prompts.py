@@ -162,6 +162,14 @@ class PromptMixin:
             out.append("- HOMBROS: hacer los hombros ligeramente más estrechos y suaves, manteniendo la anatomía natural.")
         return out
 
+    def bare_legs_requested(self):
+        """True solo si hay una referencia superior clasificada como Body y el usuario activa la opción."""
+        return (
+            self.upper_clothing_var.get() == "Body"
+            and self.slots["parte_arriba"].image is not None
+            and bool(self.bare_legs_var.get())
+        )
+
     def build_prompt(self):
         """Devuelve el mensaje según el estilo elegido (breve o detallado)."""
         if self.prompt_style_var.get().startswith("Breve"):
@@ -319,9 +327,11 @@ class PromptMixin:
         if self.slots["parte_arriba"].image is not None:
             n = ref(FILE_NAMES["parte_arriba"], NAMES["parte_arriba"], self.slots["parte_arriba"].image)
             lines.append(f"- UPPER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_arriba']}) only for the upper garment ({self.upper_clothing_var.get()}). Reproduce its exact cut, neckline, sleeves/straps, length, fit, color, fabric, texture, pattern and details. Do not copy the reference person or background.")
-        if self.slots["parte_abajo"].image is not None:
+        if self.slots["parte_abajo"].image is not None and not self.bare_legs_requested():
             n = ref(FILE_NAMES["parte_abajo"], NAMES["parte_abajo"], self.slots["parte_abajo"].image)
             lines.append(f"- LOWER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_abajo']}) only for the lower garment ({self.lower_clothing_var.get()}). Reproduce its exact cut, waist, rise, length, fit, color, fabric, texture, pattern and details. Do not copy the reference person or background.")
+        if self.bare_legs_requested():
+            lines.append("- BARE LEGS — ABSOLUTE PRIORITY: the selected upper garment is a BODY. From the lower edge of the body downward, keep the legs bare with natural skin. Do NOT add trousers, pants, jeans, a skirt, shorts, leggings, tights or any other lower-body garment. Ignore and do not borrow lower garments from the general outfit reference, other photos or any other reference image. This instruction overrides all clothing references")
 
         # Pelo
         color = self.hair_color_var.get()
@@ -497,6 +507,8 @@ class PromptMixin:
 
         slot_ref = {}
         for key in ("ropa", "parte_arriba", "parte_abajo", "peinado", "unas", "fondo", "pose", "calzado", "maquillaje"):
+            if key == "parte_abajo" and self.bare_legs_requested():
+                continue
             img = self.slots[key].image
             if img is not None:
                 slot_ref[key] = add_ref(FILE_NAMES[key], NAMES[key], img)
@@ -545,7 +557,17 @@ class PromptMixin:
             "Aplica únicamente a la parte inferior del cuerpo. No copies la persona ni el fondo."
         )
         category_rule("PARTE DE ARRIBA", "parte_arriba", "", upper_detail)
-        category_rule("PARTE DE ABAJO", "parte_abajo", "", lower_detail)
+        if self.bare_legs_requested():
+            lines.append(
+                "PARTE DE ABAJO — PRIORIDAD ABSOLUTA: como la prenda superior seleccionada es un BODY, "
+                "deja las piernas al descubierto desde el borde inferior del body hacia abajo, con piel natural. "
+                "No añadas pantalones, vaqueros, falda, shorts, leggings, medias/tights ni ninguna otra prenda inferior. "
+                "Ignora cualquier prenda inferior que aparezca en ROPA GENERAL o en las demás fotografías de referencia. "
+                "No uses ni adjuntes la referencia específica de parte_abajo.jpg. Esta instrucción prevalece sobre todas "
+                "las referencias de vestuario."
+            )
+        else:
+            category_rule("PARTE DE ABAJO", "parte_abajo", "", lower_detail)
         hair_color = self.hair_color_var.get()
         if hair_color == "Personalizado":
             hair_color = self.hair_custom_var.get().strip() or "un color personalizado que deberá concretarse"

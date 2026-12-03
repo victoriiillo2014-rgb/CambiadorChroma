@@ -357,6 +357,8 @@ class ImageSlot(ttk.LabelFrame):
                     return
                 img = crop
             self.set_image(img, source_path=path)
+            if self is self.app.slots.get("parte_arriba"):
+                self.app.update_bare_legs_option()
             if self is self.app.slots.get("base"):
                 self.app.update_photo_mode_ui()
         except Exception as e:
@@ -394,6 +396,8 @@ class ImageSlot(ttk.LabelFrame):
                     return
                 img = crop
             self.set_image(img)
+            if self is self.app.slots.get("parte_arriba"):
+                self.app.update_bare_legs_option()
             if self is self.app.slots.get("base"):
                 self.app.update_photo_mode_ui()
         elif isinstance(data, list) and data:
@@ -409,6 +413,8 @@ class ImageSlot(ttk.LabelFrame):
         if not self.enabled:
             return
         self.set_image(None)
+        if self is self.app.slots.get("parte_arriba"):
+            self.app.update_bare_legs_option()
         if self is self.app.slots.get("ropa"):
             self.app.clothing_var.set("Otros")
         if self is self.app.slots.get("base"):

@@ -225,6 +225,7 @@ class App(PromptMixin, BaseTk):
         self.clothing_var = sv("tipo_prenda", CLOTHING_TYPES[0])
         self.upper_clothing_var = sv("tipo_prenda_arriba", UPPER_CLOTHING_TYPES[0])
         self.lower_clothing_var = sv("tipo_prenda_abajo", LOWER_CLOTHING_TYPES[0])
+        self.bare_legs_var = tk.BooleanVar(value=bool(saved.get("piernas_al_descubierto", False)))
         if self.upper_clothing_var.get() not in UPPER_CLOTHING_TYPES:
             self.upper_clothing_var.set(UPPER_CLOTHING_TYPES[0])
         if self.lower_clothing_var.get() not in LOWER_CLOTHING_TYPES:
@@ -242,6 +243,16 @@ class App(PromptMixin, BaseTk):
         self.avoid_cleavage_var = tk.BooleanVar(value=bool(saved.get("evitar_escote", False)))
         ttk.Checkbutton(clothing_f, text="Evitar escote", variable=self.avoid_cleavage_var).grid(
             row=3, column=0, columnspan=2, sticky="w", pady=(6, 0))
+
+        # Esta opción solo aparece si se ha seleccionado un body como prenda superior.
+        self.bare_legs_check = ttk.Checkbutton(
+            self.slots["parte_abajo"], text="Piernas al descubierto",
+            variable=self.bare_legs_var, command=self.save_bare_legs_setting,
+        )
+        self.bare_legs_check.grid(row=2, column=0, columnspan=4, sticky="w", pady=(4, 0))
+        self.bare_legs_check.grid_remove()
+        self.upper_clothing_var.trace_add("write", lambda *_: self.update_bare_legs_option())
+        self.update_bare_legs_option()
 
         # Los selectores de color solo aparecen cuando se elige «Personalizado» (o «Otra foto» en piel).
         self.hair_color_var.trace_add("write", lambda *_: self.update_color_controls())
@@ -563,7 +574,7 @@ class App(PromptMixin, BaseTk):
             "hair_color_var", "hair_custom_var", "bangs_var", "hairstyle_var",
             "hair_length_var", "skin_tone_var", "skin_custom_var", "nail_length_var",
             "nail_shape_var", "nail_finish_var", "clothing_var", "garment_length_var",
-            "sleeves_var", "upper_clothing_var", "lower_clothing_var",
+            "sleeves_var", "upper_clothing_var", "lower_clothing_var", "bare_legs_var",
             "avoid_cleavage_var", "output_format_var", "prompt_style_var",
             "background_text", "pose_text",
         )
@@ -604,6 +615,7 @@ class App(PromptMixin, BaseTk):
         self.base_description = state["base_description"]
         self.update_photo_mode_ui()
         self.update_color_controls()
+        self.update_bare_legs_option()
         self._undo_snapshot = None
         self.status.configure(text="Se ha recuperado el estado anterior a la última limpieza.")
 
@@ -613,7 +625,7 @@ class App(PromptMixin, BaseTk):
             "hair_color_var", "hair_custom_var", "bangs_var", "hairstyle_var",
             "hair_length_var", "skin_tone_var", "skin_custom_var", "nail_length_var",
             "nail_shape_var", "nail_finish_var", "clothing_var", "garment_length_var",
-            "sleeves_var", "upper_clothing_var", "lower_clothing_var",
+            "sleeves_var", "upper_clothing_var", "lower_clothing_var", "bare_legs_var",
             "avoid_cleavage_var", "output_format_var", "prompt_style_var",
             "background_text", "pose_text",
         )
@@ -750,6 +762,7 @@ class App(PromptMixin, BaseTk):
         self.clothing_var.set(CLOTHING_TYPES[0])
         self.upper_clothing_var.set(UPPER_CLOTHING_TYPES[0])
         self.lower_clothing_var.set(LOWER_CLOTHING_TYPES[0])
+        self.bare_legs_var.set(False)
 
         # Cuerpo.
         self.chest_var.set(CHEST_OPTIONS[0])
@@ -803,6 +816,25 @@ class App(PromptMixin, BaseTk):
         self.active_slot = None
         self.status.configure(text="Todo restablecido a los valores iniciales.")
 
+    def update_bare_legs_option(self):
+        """Muestra la opción de piernas descubiertas únicamente para una referencia superior Body."""
+        if not hasattr(self, "bare_legs_check"):
+            return
+        is_body = self.upper_clothing_var.get() == "Body"
+        has_upper_reference = self.slots["parte_arriba"].image is not None
+        if is_body and has_upper_reference:
+            self.bare_legs_check.grid()
+        else:
+            self.bare_legs_check.grid_remove()
+        if not is_body and self.bare_legs_var.get():
+            self.bare_legs_var.set(False)
+            self.save_bare_legs_setting()
+
+    def save_bare_legs_setting(self):
+        """Guarda la preferencia sin borrar el resto de ajustes."""
+        self.cfg.setdefault("ajustes", {})["piernas_al_descubierto"] = bool(self.bare_legs_var.get())
+        save_config(self.cfg)
+
     def _make_color_picker(self, parent, row, variable, button_text, title):
         """Fila con botón, muestra de color y código hexadecimal (oculta hasta que haga falta)."""
         frame = ttk.Frame(parent)
@@ -854,6 +886,7 @@ class App(PromptMixin, BaseTk):
             "tipo_prenda": self.clothing_var.get(),
             "tipo_prenda_arriba": self.upper_clothing_var.get(),
             "tipo_prenda_abajo": self.lower_clothing_var.get(),
+            "piernas_al_descubierto": self.bare_legs_var.get(),
             "altura": self.height_var.get(),
             "complexion": self.build_var.get(),
             "tono_piel": self.skin_tone_var.get(),
