@@ -3,7 +3,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from .constantes import CONFIG_FILE
+from .constantes import CONFIG_FILE, CHECK_OPTIONS
 
 def app_folder():
     """Carpeta del EXE o, si se ejecuta desde Python, carpeta de app.py."""
@@ -28,22 +28,31 @@ def create_model_package():
 
 
 def load_config():
-    """Recupera solo los ajustes visuales; ignora cualquier antigua clave/API."""
+    """Carga las opciones de trabajo y las casillas iniciales; ignora claves antiguas."""
+    defaults = {key: key != "hombros" for key, _label in CHECK_OPTIONS}
     try:
         data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
-        clean = {"ajustes": data.get("ajustes", {})}
-        # Migra el archivo antiguo y elimina del disco claves y modelos guardados.
+        stored_defaults = data.get("ajustes_iniciales", {})
+        defaults.update({key: bool(stored_defaults.get(key, value)) for key, value in defaults.items()})
+        clean = {
+            "ajustes": data.get("ajustes", {}),
+            "ajustes_iniciales": defaults,
+        }
+        # Conserva solo las preferencias reconocidas por la aplicación.
         CONFIG_FILE.write_text(json.dumps(clean, ensure_ascii=False), encoding="utf-8")
         return clean
     except Exception:
-        return {"ajustes": {}}
+        return {"ajustes": {}, "ajustes_iniciales": defaults}
 
 
 def save_config(cfg):
-    """Guarda exclusivamente preferencias de la interfaz, nunca credenciales."""
+    """Guarda preferencias de trabajo y casillas iniciales, nunca credenciales."""
     try:
         CONFIG_FILE.write_text(
-            json.dumps({"ajustes": cfg.get("ajustes", {})}, ensure_ascii=False),
+            json.dumps({
+                "ajustes": cfg.get("ajustes", {}),
+                "ajustes_iniciales": cfg.get("ajustes_iniciales", {}),
+            }, ensure_ascii=False),
             encoding="utf-8",
         )
     except Exception:
