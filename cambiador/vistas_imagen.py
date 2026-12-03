@@ -198,9 +198,10 @@ class HairCropDialog:
 class ImageSlot(ttk.LabelFrame):
     def __init__(self, master, title, app):
         super().__init__(master, text=title, padding=6)
-        # No guardar la raíz recibida: TkinterDnD/Tk puede exponerla como
-        # proxy Tcl en algunos contextos. La raíz real se recupera desde la
-        # jerarquía de widgets cuando hace falta.
+        # Guardar la instancia Python de App directamente en __dict__.
+        # No usar atributos normales de Tkinter ni winfo_toplevel(): en este
+        # proyecto pueden resolver al intérprete Tcl (_tkinter.tkapp).
+        self.__dict__["_app_instance"] = app
         self.image = None
         self.base_title = title
         self.source_path = None
@@ -228,10 +229,10 @@ class ImageSlot(ttk.LabelFrame):
             self.view.dnd_bind("<<Drop>>", self._drop_file)
 
     def _controller(self):
-        # winfo_toplevel() devuelve el objeto Python de la ventana raíz
-        # (App), no el intérprete Tcl almacenado en .tk.
-        controller = self.winfo_toplevel()
-        if not hasattr(controller, "slots"):
+        # Recuperar exactamente el objeto App que se pasó al crear el slot.
+        # La lectura directa de __dict__ evita el __getattr__ especial de Tkinter.
+        controller = self.__dict__.get("_app_instance")
+        if controller is None:
             raise RuntimeError("No se ha podido recuperar la instancia principal de Cambiador.")
         return controller
 
