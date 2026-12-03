@@ -103,6 +103,7 @@ class App(PromptMixin, BaseTk):
                    command=lambda: __import__("webbrowser").open_new_tab("https://chatgpt.com/")).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="👁 Vista previa", command=self.preview_prompt).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="🗑 Limpiar todo", command=self.clear_all).pack(side="left")
+        ttk.Button(bar, text="⚙ Ajustes iniciales", command=self.open_initial_settings).pack(side="left", padx=(6, 0))
 
         # Zona de trabajo: cuatro columnas a todo el ancho, con barra de desplazamiento
         # por si la pantalla es pequeña (así nunca se corta nada por abajo).
@@ -274,7 +275,8 @@ class App(PromptMixin, BaseTk):
         details.columnconfigure((0, 1, 2, 3), weight=1, uniform="checks")
         self.check_vars = {}
         for i, (key, label_text) in enumerate(CHECK_OPTIONS):
-            var = tk.BooleanVar(value=(key != "hombros"))
+            initial_checks = self.cfg.get("ajustes_iniciales", {})
+            var = tk.BooleanVar(value=bool(initial_checks.get(key, key != "hombros")))
             self.check_vars[key] = var
             ttk.Checkbutton(details, text=label_text, variable=var).grid(
                 row=i // 4, column=i % 4, sticky="w", pady=2)
@@ -763,8 +765,57 @@ class App(PromptMixin, BaseTk):
         except Exception as e:
             messagebox.showerror("No se pudo abrir", str(e), parent=self)
 
+    def open_initial_settings(self):
+        """Edita las casillas que se aplican al iniciar y al restablecer el diseño."""
+        win = tk.Toplevel(self)
+        win.title("Ajustes iniciales")
+        win.geometry("480x350")
+        win.resizable(False, False)
+        win.transient(self)
+
+        frame = ttk.Frame(win, padding=16)
+        frame.pack(fill="both", expand=True)
+        ttk.Label(
+            frame,
+            text="Marca las opciones que quieres activadas por defecto.",
+            wraplength=440,
+        ).pack(anchor="w", pady=(0, 10))
+        options_frame = ttk.LabelFrame(frame, text="Casillas de detalles", padding=10)
+        options_frame.pack(fill="both", expand=True)
+        options_frame.columnconfigure((0, 1), weight=1)
+
+        saved_defaults = self.cfg.get("ajustes_iniciales", {})
+        variables = {}
+        for i, (key, label_text) in enumerate(CHECK_OPTIONS):
+            var = tk.BooleanVar(value=bool(saved_defaults.get(key, key != "hombros")))
+            variables[key] = var
+            ttk.Checkbutton(options_frame, text=label_text, variable=var).grid(
+                row=i // 2, column=i % 2, sticky="w", padx=5, pady=7
+            )
+
+        ttk.Label(
+            frame,
+            text="Los cambios aquí son permanentes. Las casillas de la pantalla principal "
+                 "solo afectan al trabajo actual.",
+            wraplength=440,
+        ).pack(anchor="w", pady=(10, 4))
+        buttons = ttk.Frame(frame)
+        buttons.pack(anchor="e", pady=(8, 0))
+
+        def save_initial_settings():
+            self.cfg["ajustes_iniciales"] = {key: bool(var.get()) for key, var in variables.items()}
+            save_config(self.cfg)
+            win.destroy()
+            self.status.configure(text="Ajustes iniciales guardados.")
+
+        ttk.Button(buttons, text="Cancelar", command=win.destroy).pack(side="left", padx=(0, 8))
+        ttk.Button(buttons, text="Guardar ajustes", command=save_initial_settings).pack(side="left")
+        self._center_window(win, self)
+        win.grab_set()
+        win.bind("<Escape>", lambda _event: win.destroy())
+
     def clear_all(self):
-        """Restablece toda la aplicación a sus valores iniciales."""
+        """Restablece toda la aplicación a sus valores iniciales guardados."""
         self._undo_snapshot = self._snapshot_before_clear()
         # Vaciar todas las fotografías, incluso si algún hueco estaba desactivado.
         for slot in self.slots.values():
@@ -785,8 +836,9 @@ class App(PromptMixin, BaseTk):
         self.height_var.set(HEIGHT_OPTIONS[0])
         self.build_var.set(BUILD_OPTIONS[0])
         self.intensity_var.set(INTENSITY_OPTIONS[1])
+        initial_checks = self.cfg.get("ajustes_iniciales", {})
         for key, var in self.check_vars.items():
-            var.set(key != "hombros")
+            var.set(bool(initial_checks.get(key, key != "hombros")))
 
         # Pelo.
         self.hair_color_var.set(AUTO)
@@ -822,7 +874,7 @@ class App(PromptMixin, BaseTk):
         self.output_format_var.set(OUTPUT_FORMATS[0])
         self.prompt_style_var.set(PROMPT_STYLES[0])
 
-        # Borrar también los ajustes guardados para que no reaparezcan al reiniciar.
+        # Restablecer los ajustes de trabajo guardados, pero conservar Ajustes iniciales.
         self.cfg["ajustes"] = {}
         save_config(self.cfg)
 
