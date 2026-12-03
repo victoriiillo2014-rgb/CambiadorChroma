@@ -247,7 +247,7 @@ class App(PromptMixin, BaseTk):
         # Esta opción solo aparece si se ha seleccionado un body como prenda superior.
         self.bare_legs_check = ttk.Checkbutton(
             self.slots["parte_abajo"], text="Piernas al descubierto",
-            variable=self.bare_legs_var, command=self.save_bare_legs_setting,
+            variable=self.bare_legs_var, command=self.on_bare_legs_toggle,
         )
         self.bare_legs_check.grid(row=2, column=0, columnspan=4, sticky="w", pady=(4, 0))
         self.bare_legs_check.grid_remove()
@@ -829,6 +829,17 @@ class App(PromptMixin, BaseTk):
         if not is_body and self.bare_legs_var.get():
             self.bare_legs_var.set(False)
             self.save_bare_legs_setting()
+        # La foto inferior y «piernas al descubierto» son opciones excluyentes.
+        lower_slot = self.slots.get("parte_abajo")
+        if lower_slot is not None:
+            if self.bare_legs_var.get() and lower_slot.image is not None:
+                lower_slot.set_image(None)
+            lower_slot.set_enabled(lower_slot.enabled)
+
+    def on_bare_legs_toggle(self):
+        """Alterna entre usar foto inferior y dejar las piernas al descubierto."""
+        self.save_bare_legs_setting()
+        self.update_bare_legs_option()
 
     def save_bare_legs_setting(self):
         """Guarda la preferencia sin borrar el resto de ajustes."""
