@@ -73,7 +73,7 @@ TATTOO_LOCATION_OPTIONS = (
     "Tobillo", "Pie / dedos", "Otra ubicación (especificar)",
 )
 
-APP_VERSION = "0.1.22"
+APP_VERSION = "0.1.23"
 
 
 
@@ -266,9 +266,11 @@ class App(PromptMixin, BaseTk):
         self.nail_length_var = sv("unas_longitud", AUTO)
         self.nail_shape_var = sv("unas_forma", AUTO)
         self.nail_finish_var = sv("unas_acabado", AUTO)
-        combo_row(nails_f, 0, "Longitud:", self.nail_length_var, NAIL_LENGTH_OPTIONS)
-        combo_row(nails_f, 1, "Forma:", self.nail_shape_var, NAIL_SHAPE_OPTIONS)
-        combo_row(nails_f, 2, "Acabado:", self.nail_finish_var, NAIL_FINISH_OPTIONS)
+        ttk.Label(nails_f, text="Solo aplicable a manos").grid(
+            row=0, column=0, columnspan=2, sticky="w", pady=(0, 3))
+        combo_row(nails_f, 1, "Longitud:", self.nail_length_var, NAIL_LENGTH_OPTIONS)
+        combo_row(nails_f, 2, "Forma:", self.nail_shape_var, NAIL_SHAPE_OPTIONS)
+        combo_row(nails_f, 3, "Acabado:", self.nail_finish_var, NAIL_FINISH_OPTIONS)
 
         # ---- Fila 2 · columna 4: ropa
         clothing_f = ttk.LabelFrame(left, text="Ropa", padding=6)
