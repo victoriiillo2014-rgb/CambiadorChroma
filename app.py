@@ -134,6 +134,7 @@ class App(PromptMixin, BaseTk):
         left.rowconfigure((0, 1, 2), weight=1, uniform="slotrows", minsize=190)
         self.slots = {}
         for i, (key, slot_title) in enumerate(SLOTS):
+                        # Getter explícito: evita que TkinterDnD sustituya la referencia por Tcl.
             slot = ImageSlot(left, slot_title, lambda app=self: app)
             slot.grid(row=i // 4, column=i % 4, padx=6, pady=6, sticky="nsew")
             self.slots[key] = slot
