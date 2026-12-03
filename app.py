@@ -33,13 +33,12 @@ class TattooSlot(ImageSlot):
     """Ranura de tatuajes con la misma estructura visual que las demás ranuras."""
     def __init__(self, master, title, app):
         super().__init__(master, title, app)
-        # Usar métodos de la propia ranura para que los comandos de navegación
-        # siempre lleguen a la instancia principal correcta.
-        # Vincular las flechas con callbacks propios y directos. No depender
-        # de los comandos heredados de ImageSlot, que se sustituyen aquí.
-        self.buttons[0].configure(text="◀", command=self.previous_tattoo)
+        # Vincular directamente a la instancia principal, sin depender de
+        # callbacks heredados ni de la resolución especial de atributos Tk.
+        self.__dict__["_tattoo_app"] = app
+        self.buttons[0].configure(text="◀", command=lambda: app.navigate_tattoo(-1))
         self.buttons[1].configure(text="Añadir fotos", command=app.add_tattoos)
-        self.buttons[2].configure(text="▶", command=self.next_tattoo)
+        self.buttons[2].configure(text="▶", command=lambda: app.navigate_tattoo(1))
         self.buttons[3].configure(text="Quitar", command=app.remove_tattoo)
         self.counter_label = ttk.Label(self, text="0 / 0", anchor="center")
         self.counter_label.grid(row=2, column=0, sticky="ew", padx=(0, 4), pady=(3, 0))
@@ -56,19 +55,10 @@ class TattooSlot(ImageSlot):
         # Las flechas no deben quedar anuladas por el estado general de
         # los botones de imagen; la navegación se activa cuando la ranura
         # de tatuajes está disponible.
-        state = "normal" if enabled else "disabled"
+        app = self.__dict__["_tattoo_app"]
+        state = "normal" if enabled and len(app.tattoos) > 1 else "disabled"
         self.buttons[0].configure(state=state)
         self.buttons[2].configure(state=state)
-
-    def previous_tattoo(self):
-        app = self._controller()
-        if len(app.tattoos) > 1:
-            app.navigate_tattoo(-1)
-
-    def next_tattoo(self):
-        app = self._controller()
-        if len(app.tattoos) > 1:
-            app.navigate_tattoo(1)
 
     def preview_or_choose(self):
         if not self.enabled:
@@ -613,6 +603,9 @@ class App(PromptMixin, BaseTk):
         location = item.get("location", "")
         self.tattoo_location_var.set(location if location else "Seleccionar ubicación")
         slot.counter_label.configure(text=f"{self.tattoo_index + 1} / {len(self.tattoos)}")
+        arrow_state = "normal" if len(self.tattoos) > 1 and slot.enabled else "disabled"
+        slot.buttons[0].configure(state=arrow_state)
+        slot.buttons[2].configure(state=arrow_state)
 
     def navigate_tattoo(self, step):
         if not self.tattoos:
