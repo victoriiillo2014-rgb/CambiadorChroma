@@ -61,8 +61,8 @@ class TattooSlot(ImageSlot):
     def set_enabled(self, enabled):
         super().set_enabled(enabled)
         # No hay navegación: el tatuaje es una única referencia.
-        self.buttons[0].configure(state="normal" if self.image is not None else "disabled")
-        self.buttons[3].configure(state="normal" if self.image is not None else "disabled")
+        self.buttons[0].configure(state="normal" if enabled and self.image is not None else "disabled")
+        self.buttons[3].configure(state="normal" if enabled and self.image is not None else "disabled")
 
     def preview_or_choose(self):
         if not self.enabled:
@@ -695,8 +695,8 @@ class App(PromptMixin, BaseTk):
             slot.detail_combo.configure(values=options, state="readonly" if options else "disabled")
         self.tattoo_detail_var.set(detail or "Seleccionar lugar")
         item["location"] = f"{zone} — {detail}".strip(" —") if zone and detail else (detail or zone)
-        slot.buttons[0].configure(state="normal")
-        slot.buttons[3].configure(state="normal")
+        slot.buttons[0].configure(state="normal" if slot.enabled else "disabled")
+        slot.buttons[3].configure(state="normal" if slot.enabled else "disabled")
 
     def navigate_tattoo(self, step):
         # Compatibilidad con estados antiguos: ya no hay varias referencias.
