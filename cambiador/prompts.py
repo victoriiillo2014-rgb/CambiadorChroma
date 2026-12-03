@@ -147,8 +147,11 @@ class PromptMixin:
         hand_mode = self.base_is_normal and self.base_description.lower() == "uñas"
         for key, slot in self.slots.items():
             slot.set_enabled(not hand_mode or key in ("base", "unas_manos"))
-        panels = (self.body_frame, self.hair_frame, self.skin_frame, self.clothing_frame,
-                  self.details_frame, self.descriptions_frame, self.accessories_frame)
+        # El panel de ropa se sustituyó por Accesorios y las descripciones
+        # ahora se integran en «Instrucciones adicionales». No referenciar los
+        # antiguos atributos clothing_frame/descriptions_frame.
+        panels = (self.body_frame, self.hair_frame, self.skin_frame,
+                  self.details_frame, self.accessories_frame)
         if hand_mode:
             self.active_slot = self.slots.get("base")
             for panel in panels:
