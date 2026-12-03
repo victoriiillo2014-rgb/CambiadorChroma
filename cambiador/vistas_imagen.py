@@ -351,6 +351,7 @@ class ImageSlot(ttk.LabelFrame):
         path = filedialog.askopenfilename(
             title="Elegir imagen",
             filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
+            parent=self.winfo_toplevel(),
         )
         if path:
             self._load_path(path)
