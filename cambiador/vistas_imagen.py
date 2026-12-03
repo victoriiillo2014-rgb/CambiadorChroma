@@ -197,10 +197,9 @@ class HairCropDialog:
 class ImageSlot(ttk.LabelFrame):
     def __init__(self, master, title, app):
         super().__init__(master, text=title, padding=6)
-        # El controlador se entrega mediante una función creada en App.
-        # Así conservamos la instancia Python real y evitamos los proxies
-        # Tcl/Tk que TkinterDnD puede devolver al recorrer la jerarquía.
-        self.controller = app()
+        # La lista evita que TkinterDnD interprete el controlador como
+        # un widget/proxy Tcl. Se conserva la instancia Python original.
+        self.controller = app[0]
         self.image = None
         self.base_title = title
         self.source_path = None
