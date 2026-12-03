@@ -35,10 +35,12 @@ class TattooSlot(ImageSlot):
         super().__init__(master, title, app)
         # Usar métodos de la propia ranura para que los comandos de navegación
         # siempre lleguen a la instancia principal correcta.
-        self.buttons[0].configure(text="◀", command=self.previous_tattoo)
-        self.buttons[1].configure(text="Añadir fotos", command=self._controller().add_tattoos)
-        self.buttons[2].configure(text="▶", command=self.next_tattoo)
-        self.buttons[3].configure(text="Quitar", command=self._controller().remove_tattoo)
+        # Vincular las flechas con callbacks propios y directos. No depender
+        # de los comandos heredados de ImageSlot, que se sustituyen aquí.
+        self.buttons[0].configure(text="◀", command=lambda: self._navigate(-1), state="normal")
+        self.buttons[1].configure(text="Añadir fotos", command=lambda: self._controller().add_tattoos())
+        self.buttons[2].configure(text="▶", command=lambda: self._navigate(1), state="normal")
+        self.buttons[3].configure(text="Quitar", command=lambda: self._controller().remove_tattoo())
         self.counter_label = ttk.Label(self, text="0 / 0", anchor="center")
         self.counter_label.grid(row=2, column=0, sticky="ew", padx=(0, 4), pady=(3, 0))
         ttk.Label(self, text="Ubicación:").grid(row=2, column=1, sticky="e", pady=(3, 0))
@@ -49,11 +51,20 @@ class TattooSlot(ImageSlot):
         self.location_combo.grid(row=2, column=2, columnspan=2, sticky="ew", pady=(3, 0))
         self.location_combo.bind("<<ComboboxSelected>>", app.on_tattoo_location_selected)
 
+    def _navigate(self, step):
+        app = self._controller()
+        if len(app.tattoos) < 2:
+            return
+        app.navigate_tattoo(step)
+        # Reafirmar el estado de las flechas tras cada cambio de imagen.
+        self.buttons[0].configure(state="normal")
+        self.buttons[2].configure(state="normal")
+
     def previous_tattoo(self):
-        self._controller().navigate_tattoo(-1)
+        self._navigate(-1)
 
     def next_tattoo(self):
-        self._controller().navigate_tattoo(1)
+        self._navigate(1)
 
     def preview_or_choose(self):
         if not self.enabled:
@@ -67,10 +78,10 @@ class TattooSlot(ImageSlot):
 TATTOO_LOCATION_OPTIONS = (
     "Seleccionar ubicación", "Cabeza / cuero cabelludo", "Cara", "Oreja",
     "Cuello", "Hombro", "Brazo (parte superior)", "Codo", "Antebrazo",
-    "Muñeca", "Mano / dedos", "Pecho", "Costillas / lateral",
+    "Muñeca", "Manos", "Dedos de la mano", "Pecho", "Costillas / lateral",
     "Espalda alta", "Espalda media", "Espalda baja", "Abdomen",
     "Cintura", "Cadera", "Glúteo", "Muslo", "Rodilla", "Pantorrilla",
-    "Tobillo", "Pie / dedos", "Otra ubicación (especificar)",
+    "Tobillo", "Pies", "Dedos de los pies", "Otra ubicación (especificar)",
 )
 
 APP_VERSION = "1.01"
