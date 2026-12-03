@@ -28,7 +28,7 @@ from cambiador.configuracion import app_folder, create_model_package, load_confi
 from cambiador.vistas_imagen import ImageView, ZoomImageView, HairCropDialog, ImageSlot
 from cambiador.prompts import PromptMixin
 
-APP_VERSION = "0.1.19"
+APP_VERSION = "0.1.20"
 
 
 
