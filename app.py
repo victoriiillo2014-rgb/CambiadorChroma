@@ -769,7 +769,7 @@ class App(PromptMixin, BaseTk):
         """Edita las casillas que se aplican al iniciar y al restablecer el diseño."""
         win = tk.Toplevel(self)
         win.title("Ajustes iniciales")
-        win.geometry("480x350")
+        win.geometry("520x410")
         win.resizable(False, False)
         win.transient(self)
 
@@ -778,11 +778,11 @@ class App(PromptMixin, BaseTk):
         ttk.Label(
             frame,
             text="Marca las opciones que quieres activadas por defecto.",
-            wraplength=440,
+            wraplength=480,
         ).pack(anchor="w", pady=(0, 10))
         options_frame = ttk.LabelFrame(frame, text="Casillas de detalles", padding=10)
         options_frame.pack(fill="both", expand=True)
-        options_frame.columnconfigure((0, 1), weight=1)
+        options_frame.columnconfigure(0, weight=1)
 
         saved_defaults = self.cfg.get("ajustes_iniciales", {})
         variables = {}
@@ -790,7 +790,7 @@ class App(PromptMixin, BaseTk):
             var = tk.BooleanVar(value=bool(saved_defaults.get(key, key != "hombros")))
             variables[key] = var
             ttk.Checkbutton(options_frame, text=label_text, variable=var).grid(
-                row=i // 2, column=i % 2, sticky="w", padx=5, pady=7
+                row=i, column=0, sticky="w", padx=5, pady=3
             )
 
         ttk.Label(
