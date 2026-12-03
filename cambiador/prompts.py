@@ -466,7 +466,7 @@ class PromptMixin:
             n = ref(item["filename"], f'tattoo reference · {item.get("location") or "location not specified"}', item["image"])
             location = item.get("location", "").strip()
             if location:
-                lines.append(f'- TATTOO: use image {n} ({item["filename"]}) as the exact design reference and place it only on {location}. Preserve its design, scale and orientation; do not invent, duplicate or relocate tattoos.')
+                lines.append(f'- TATTOO: use image {n} ({item["filename"]}) as the exact design reference and place it only on {location}. Preserve the design, proportions and orientation; adapt it naturally to the skin surface, perspective, body curvature and lighting. Determine the FINAL POSE first: use the supplied pose photo when present; otherwise infer a coherent pose from the BASE and the other references. Visually identify whether the exact selected body location ({location}) is actually visible in that final pose and frame. Apply the tattoo only there if visible and uncovered; if hidden by clothing/hair, turned away, cropped out or not discernible, omit it. Never move it to another body part, duplicate it, or change a selected pose merely to show the tattoo.')
             else:
                 lines.append(f'- TATTOO: use image {n} ({item["filename"]}) as a design reference, but do not place it until its body location is clear; do not invent a location.')
 
@@ -676,7 +676,7 @@ class PromptMixin:
             n = add_ref(item["filename"], f'referencia de tatuaje · {item.get("location") or "ubicación sin indicar"}', item["image"])
             location = item.get("location", "").strip()
             if location:
-                lines.append(f'TATUAJE: utiliza {item["filename"]} (imagen {n}) como referencia exacta del diseño y colócalo exclusivamente en {location}. Conserva diseño, tamaño relativo y orientación; no inventes, dupliques ni cambies la ubicación de tatuajes.')
+                lines.append(f'TATUAJE: utiliza {item["filename"]} (imagen {n}) como referencia exacta del diseño y colócalo exclusivamente en {location}. Conserva el diseño, proporciones y orientación; intégralo de forma natural en la superficie de la piel, curvatura corporal, perspectiva e iluminación. Determina primero la POSE FINAL: si existe foto de pose, utiliza esa pose; si no, improvisa una pose coherente a partir de la BASE y las demás referencias. Reconoce visualmente si el punto exacto seleccionado ({location}) queda visible en esa pose y encuadre. Coloca el tatuaje solo si esa zona está visible y descubierta; si queda oculta por ropa/pelo, orientada hacia otro lado, fuera del encuadre o no se distingue, omítelo. Nunca lo traslades a otra parte del cuerpo, lo dupliques ni alteres una pose elegida solo para mostrarlo.')
             else:
                 lines.append(f'TATUAJE: {item["filename"]} (imagen {n}) es una referencia de diseño pendiente de ubicación. No inventes su colocación.')
 
