@@ -60,11 +60,11 @@ jobs:
       - name: Publicar ZIP modular en Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: modular-v0.1.2
-          name: Cambiador modular v0.1.2 (prueba)
+          tag_name: modular-v0.1.3
+          name: Cambiador modular v0.1.3 (prueba)
           prerelease: true
           body: |
-            Distribución modular actualizada de Cambiador: selector de tono de piel por foto abre automáticamente al elegir «Otra foto», además de las correcciones anteriores de Body y piernas al descubierto.
-            Incluye el ejecutable de arranque y los módulos externos.
-            Distribución inicial de prueba; no sustituye la versión estable.
+            Cambiador v0.1.19: selector de tono de piel por foto abre automáticamente al elegir «Otra foto»; muestra también la versión instalada y la fecha/hora de actualización.
+            Incluye Cambiador.exe y los módulos externos. El actualizador completo puede instalar ambos cuando formen parte de la entrega.
+            Distribución de prueba.
           files: Cambiador-Modular.zip
