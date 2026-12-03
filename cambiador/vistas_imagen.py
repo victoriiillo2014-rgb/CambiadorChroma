@@ -346,14 +346,41 @@ class ImageSlot(ttk.LabelFrame):
     def choose(self):
         if not self.enabled:
             return
-        if not self._ask_base_type():
+        try:
+            if not self._ask_base_type():
+                return
+        except Exception as e:
+            messagebox.showerror(
+                "No se pudo continuar",
+                f"Ha fallado la selección del tipo de foto base:\\n{e}",
+                parent=self._controller(),
+            )
             return
-        path = filedialog.askopenfilename(
-            title="Elegir imagen",
-            filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
-        )
-        if path:
-            self._load_path(path)
+
+        # En Windows, abrir el diálogo nativo de archivos dentro de la misma
+        # llamada que acaba de cerrar otro diálogo modal puede dejarlo sin abrir.
+        # Diferirlo al siguiente ciclo de eventos garantiza que el modal anterior
+        # haya terminado de liberar el foco y la captura.
+        if self is self._controller().slots.get("base"):
+            self.after(150, self._open_file_dialog)
+        else:
+            self._open_file_dialog()
+
+    def _open_file_dialog(self):
+        try:
+            path = filedialog.askopenfilename(
+                title="Elegir imagen",
+                filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
+                parent=self._controller(),
+            )
+            if path:
+                self._load_path(path)
+        except Exception as e:
+            messagebox.showerror(
+                "No se pudo elegir la imagen",
+                f"El explorador de archivos no se pudo abrir o cargar la imagen:\\n{e}",
+                parent=self._controller(),
+            )
 
     def _load_path(self, path):
         try:
