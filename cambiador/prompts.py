@@ -234,7 +234,7 @@ class PromptMixin:
         out.append("- VELLO FACIAL (OBLIGATORIO EN TODAS LAS IMÁGENES): rostro completamente afeitado, sin barba, bigote, perilla ni sombra de barba. Mantén una textura de piel realista; no suavices el rostro en exceso.")
         if v["piel_suave"].get():
             out.append("- PIEL: conseguir una piel suave y uniforme, pero realista y con textura natural.")
-        if v["maquillaje_natural"].get() and not self.makeup_references:
+        if v["maquillaje_natural"].get() and not getattr(self, "makeup_references", []):
             out.append("- MAQUILLAJE NATURAL FEMENINO: aplicar maquillaje femenino suave de diario, con acabado ligero y realista, un toque discreto de colorete, ojos y cejas suavemente definidos y labios con un tono natural. Debe aportar una apariencia femenina sin resultar recargado ni ocultar la textura real de la piel.")
         if v["hombros"].get():
             out.append("- HOMBROS: hacer los hombros ligeramente más estrechos y suaves, manteniendo la anatomía natural.")
@@ -750,7 +750,7 @@ class PromptMixin:
         out.append("- FACIAL HAIR (MANDATORY IN EVERY RESULT): make the person completely clean-shaven, with no beard, moustache, goatee or stubble. Keep realistic facial skin texture; do not over-smooth the face.")
         if v["piel_suave"].get():
             out.append("- SKIN: make the skin look soft, smooth and even, while keeping it realistic.")
-        if v["maquillaje_natural"].get() and not self.makeup_references:
+        if v["maquillaje_natural"].get() and not getattr(self, "makeup_references", []):
             out.append("- NATURAL FEMININE MAKEUP: apply subtle everyday feminine makeup with a light realistic complexion, a touch of soft blush, gently defined eyes and brows, and a natural lip tint. Keep it understated and preserve realistic skin texture.")
         if v["hombros"].get():
             out.append("- SHOULDERS: make the shoulders slightly narrower and softer, keeping the anatomy natural.")
@@ -833,7 +833,7 @@ class PromptMixin:
             "BODY SHAPE AND PHOTOGRAPHIC REALISM: keep the BASE person's anatomy and proportions unchanged except for adjustments explicitly selected by the user. Clothing must follow gravity and the real body naturally, without slimming, enlarging, reshaping or beautifying the person. Match light direction, color temperature, exposure, shadows and reflections to the BASE photo and scene.",
             "HAIR COLOR AND STRUCTURE: preserve the reference hair color, highlights, roots, tonal variation, texture, volume, length, layers, parting and direction. Hair color is independent of hairstyle: changing color must never change cut, shape, length, volume, layers, parting, direction or arrangement. Do not recolor, mirror, flatten, inflate or restyle the hair unless a specific setting requests that exact change."
         ])
-        if self.makeup_references:
+        if getattr(self, "makeup_references", []):
             lines.append("FEMININE PRESENTATION: preserve the BASE person's identity and facial features and keep the clean-shaven finish. Do not add default makeup or supplement the requested makeup; apply only the cosmetics shown in the dedicated makeup references.")
         else:
             lines.append("FEMININE PRESENTATION (DEFAULT): give the person a naturally feminine overall appearance while preserving the exact same recognizable identity and facial features. Remove all beard, moustache, goatee and beard shadow, including visible stubble. Apply subtle, natural everyday feminine makeup by default: a light realistic complexion, a touch of blush, softly defined eyes and brows, and a subtle natural lip tint. Keep it understated and photorealistic.")
@@ -946,7 +946,7 @@ class PromptMixin:
         if self.slots["calzado"].image is not None:
             n = ref(FILE_NAMES["calzado"], NAMES["calzado"], self.slots["calzado"].image)
             lines.append(f"- SHOES: inspect image {n} ({FILE_NAMES['calzado']}) and take ONLY the footwear design: shoe/sandal type, color, material, straps, heel/sole, buckles and visible details. Fit it correctly to the BASE person's feet and pose; do not copy anything else from the reference.")
-        for item in self.makeup_references:
+        for item in getattr(self, "makeup_references", []):
             n = ref(item["filename"], f'makeup reference · {item["category"]}', item["image"])
             lines.append(
                 f"- MAKEUP — {item['category'].upper()}: use image {n} ({item['filename']}) exclusively for this category. "
@@ -1064,7 +1064,7 @@ class PromptMixin:
             "INTEGRACIÓN DE LUZ Y ESCENA: iguala perspectiva, escala, dirección de luz, exposición, sombras y reflejos entre persona y fondo. Mantén los pies en contacto realista con el suelo y evita bordes recortados o aspecto de imagen pegada.",
             "REALISMO FOTOGRÁFICO PRIORITARIO: el resultado debe parecer una fotografía real tomada con cámara, no una imagen sintética ni una ilustración. Conserva textura de piel, poros y pequeñas irregularidades naturales; respeta anatomía, proporciones, gravedad, caída de tejidos, reflejos, iluminación, sombras y perspectiva. Evita piel de plástico, retoque excesivo, simetría artificial, maquillaje exagerado, contornos irreales, manos deformes y aspecto CGI.",
             ("APARIENCIA FEMENINA: conserva identidad y rasgos de la BASE y mantén el rostro afeitado. No añadas maquillaje predeterminado ni complementes el maquillaje solicitado; aplica exclusivamente los cosméticos de las referencias específicas."
-             if self.makeup_references else
+             if getattr(self, "makeup_references", []) else
              "APARIENCIA FEMENINA PREDETERMINADA: presenta a la misma persona con una apariencia general naturalmente femenina, conservando su identidad reconocible, estructura facial y rasgos propios. Elimina por completo barba, bigote, perilla y sombra de barba, incluido cualquier rastro de vello incipiente. Aplica por defecto maquillaje femenino natural de diario: piel con acabado ligero y realista, un toque suave de colorete, ojos y cejas ligeramente definidos y labios con un tono natural. Debe apreciarse un acabado femenino incluso sin foto de maquillaje, pero sin maquillaje intenso, filtros ni piel artificial."),
             f"IMAGEN BASE: {base_filename} es la única fotografía original que debes editar. Es la fuente de identidad, rostro, anatomía, proporciones corporales (salvo los ajustes expresamente seleccionados) y detalle fotográfico. Ajusta el tono de piel únicamente según la opción de tono y sus referencias. Edita directamente esta fotografía; no recrees a la persona desde cero.",
             f"CALIDAD Y RESOLUCIÓN: la imagen BASE mide {base_width} × {base_height} píxeles. Conserva su proporción, orientación, encuadre y todos los detalles. Solicita como mínimo las mismas dimensiones o una resolución superior. No reduzcas deliberadamente el tamaño, no recortes ni disminuyas la calidad. Utiliza la máxima resolución y calidad disponibles, dentro de los límites del modelo de imagen.",
@@ -1100,7 +1100,7 @@ class PromptMixin:
                 )
                 slot_ref[key] = add_ref(FILE_NAMES[key], label, img)
 
-        for makeup_item in self.makeup_references:
+        for makeup_item in getattr(self, "makeup_references", []):
             category = makeup_item["category"]
             number = add_ref(
                 makeup_item["filename"],
