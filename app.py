@@ -111,7 +111,7 @@ TATTOO_DETAIL_OPTIONS = {
 }
 
 
-APP_VERSION = "1.02"
+APP_VERSION = "1.03"
 
 
 
@@ -122,9 +122,10 @@ class MakeupSlot(ImageSlot):
         self.buttons[1].configure(text="Subir foto", command=app.add_makeup_reference)
         self.buttons[2].configure(text="Pegar", command=app.paste_makeup_reference)
         self.buttons[3].configure(text="Quitar", command=app.remove_makeup_reference)
-        self.reference_list = tk.Listbox(self, height=3, exportselection=False)
+        self.reference_list = tk.Listbox(self, height=2, exportselection=False)
         self.reference_list.grid(row=2, column=0, columnspan=4, sticky="ew", pady=(5, 0))
         self.reference_list.bind("<<ListboxSelect>>", lambda _e: self.show_selected())
+        self.reference_list.bind("<Double-Button-1>", lambda _e: self.preview())
         self.rowconfigure(0, weight=1, minsize=90)
 
     def choose(self):
@@ -146,10 +147,11 @@ class MakeupSlot(ImageSlot):
     def refresh_references(self):
         app = self._controller()
         self.reference_list.delete(0, "end")
-        for item in app.makeup_references:
-            self.reference_list.insert("end", item["category"])
+        for index, item in enumerate(app.makeup_references, 1):
+            self.reference_list.insert("end", f"{index}. {item['category']}")
         if app.makeup_references:
-            self.reference_list.selection_set(0)
+            selected = min(self.reference_list.size() - 1, max(0, self.reference_list.curselection()[0] if self.reference_list.curselection() else self.reference_list.size() - 1))
+            self.reference_list.selection_set(selected)
             self.show_selected()
             self.configure(text=f"{self.base_title} · {len(app.makeup_references)} referencia(s)")
         else:
@@ -276,6 +278,7 @@ class App(PromptMixin, BaseTk):
         left.rowconfigure((0, 1, 2), weight=1, uniform="slotrows", minsize=190)
         self.tattoos = []
         self.makeup_references = []
+        self.makeup_counter = 0
         self.tattoo_index = 0
         self.tattoo_counter = 0
         self.tattoo_location_var = tk.StringVar()
@@ -780,8 +783,11 @@ class App(PromptMixin, BaseTk):
         selected = {item["category"] for item in self.makeup_references}
         if "Facial completo" in selected:
             return []
-        return [category for category in MAKEUP_CATEGORIES
-                if category not in selected and category != "Facial completo"] if selected else list(MAKEUP_CATEGORIES)
+        if selected:
+            # Se permiten referencias ilimitadas en cualquier zona individual,
+            # incluso varias fotografías de la misma categoría.
+            return [category for category in MAKEUP_CATEGORIES if category != "Facial completo"]
+        return list(MAKEUP_CATEGORIES)
 
     def _choose_makeup_category(self):
         available = self.available_makeup_categories()
@@ -817,9 +823,31 @@ class App(PromptMixin, BaseTk):
     def _store_makeup_reference(self, category, image, path=None):
         if not category or image is None:
             return
+        selected = {item["category"] for item in self.makeup_references}
+        if category == "Facial completo" and selected:
+            messagebox.showwarning(
+                "Referencias incompatibles",
+                "Quita primero las referencias por zonas para utilizar maquillaje facial completo.",
+                parent=self,
+            )
+            return
+        if category != "Facial completo" and "Facial completo" in selected:
+            messagebox.showwarning(
+                "Referencias incompatibles",
+                "Quita primero la referencia de maquillaje facial completo para utilizar zonas individuales.",
+                parent=self,
+            )
+            return
+        self.makeup_counter += 1
+        slug = {
+            "Facial completo": "facial_completo",
+            "Rostro": "rostro",
+            "Ojos": "ojos",
+            "Labios": "labios",
+        }[category]
         self.makeup_references.append({
             "category": category,
-            "filename": MAKEUP_FILE_NAMES[category],
+            "filename": f"maquillaje_{slug}_{self.makeup_counter:03d}.jpg",
             "image": image.convert("RGB"),
             "path": str(path) if path else None,
         })
@@ -876,11 +904,11 @@ class App(PromptMixin, BaseTk):
     def remove_makeup_reference(self):
         slot = self.slots["maquillaje"]
         selection = slot.reference_list.curselection()
-        if selection:
-            del self.makeup_references[selection[0]]
-        elif self.makeup_references:
-            self.makeup_references.clear()
+        if not selection:
+            return
+        del self.makeup_references[selection[0]]
         slot.refresh_references()
+        self.status.configure(text="Referencia de maquillaje eliminada.")
 
     def _choose_accessory_type(self):
         win = tk.Toplevel(self)
