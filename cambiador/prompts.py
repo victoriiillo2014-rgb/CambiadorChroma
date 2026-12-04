@@ -643,7 +643,17 @@ class PromptMixin:
         clothing_desc = self.clothing_description()
         if clothing_desc:
             clothing_detail += " Los ajustes de largo y mangas seleccionados en la aplicación tienen prioridad sobre la referencia en esos aspectos."
-        category_rule("ROPA GENERAL", "ropa", clothing_desc, clothing_detail)
+        # En modo BODY + piernas descubiertas, la referencia superior es la única
+        # autoridad de vestuario: evitamos que una regla genérica invente otro conjunto.
+        if self.bare_legs_requested() and self.slots["parte_arriba"].image is not None:
+            lines.append(
+                "ROPA GENERAL: no utilices ni inventes un conjunto completo. "
+                "La única prenda que debe aparecer es el BODY exacto de la referencia "
+                "PARTE DE ARRIBA. La zona inferior debe quedar descubierta según la "
+                "instrucción específica de piernas."
+            )
+        else:
+            category_rule("ROPA GENERAL", "ropa", clothing_desc, clothing_detail)
         upper_detail = (
             f"La prenda superior está clasificada como {self.upper_clothing_var.get()}. "
             "La fotografía es la autoridad principal: identifica y reproduce exactamente la prenda que aparece, sin sustituirla por otra. Respeta su tipo y construcción real: si es crop top/crop, debe seguir siendo corto y dejar visible la misma zona de cintura/abdomen; si es un top de tirantes, conserva los tirantes y su anchura/posición; si es palabra de honor, manga corta, manga larga, asimétrica, body, camiseta u otro diseño, conserva exactamente esa configuración. No añadas mangas, no quites tirantes, no conviertas una prenda corta en larga ni al revés, no cierres ni abras el escote y no cambies el largo, la cobertura o el ajuste. Copia fielmente también el corte, escote, mangas o tirantes, largo, ajuste, color, tejido, textura, estampado, costuras y adornos visibles. La etiqueta de tipo es solo orientativa y NUNCA debe imponerse sobre lo que se ve en la foto. "
