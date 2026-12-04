@@ -887,6 +887,8 @@ class PromptMixin:
             if self.bare_legs_requested() and self.upper_clothing_var.get() == "Body":
                 upper_line += " Present the BODY as an ordinary sportswear or summer-fashion garment."
             lines.append(upper_line)
+        if has_upper and not has_lower and not self.bare_legs_requested():
+            lines.append("- LOWER-BODY COVERAGE: keep the legs naturally covered with a simple, neutral lower garment that completes the selected upper garment. Use other attached references as secondary inspiration when available; do not invent elaborate details.")
         if self.bare_legs_requested():
             if has_lower:
                 n = ref(FILE_NAMES["parte_abajo"], "bare-leg anatomy and positioning", self.slots["parte_abajo"].image)
@@ -1196,6 +1198,8 @@ class PromptMixin:
         )
         if not self.bare_legs_requested():
             category_rule("PARTE DE ARRIBA", "parte_arriba", "", upper_detail)
+            if self.slots["parte_arriba"].image is not None and self.slots["parte_abajo"].image is None:
+                lines.append("PARTE INFERIOR: mantén las piernas cubiertas con una prenda inferior sencilla y neutra que complete la prenda superior. Utiliza otras referencias adjuntas como inspiración secundaria cuando resulte útil, sin inventar detalles elaborados.")
         if self.bare_legs_requested():
             leg_ref_number = slot_ref.get("parte_abajo")
             if leg_ref_number is not None:
