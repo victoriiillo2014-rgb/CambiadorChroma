@@ -268,7 +268,6 @@ class PromptMixin:
             for attr in saved_text:
                 widget = getattr(self, attr)
                 widget.delete("1.0", "end")
-        try:
             prompt1, order1 = self.build_prompt()
         finally:
             # Restaurar inmediatamente todos los controles y referencias originales.
