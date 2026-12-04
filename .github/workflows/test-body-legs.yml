@@ -2,7 +2,7 @@ name: Probar opción de piernas al descubierto
 
 on:
   push:
-    branches: [mejora-body-piernas-descubiertas, actualizador-modular, mejora-prompts-referencias-20261204]
+    branches: [mejora-body-piernas-descubiertas, actualizador-modular]
   pull_request:
     branches: [actualizador-modular]
     paths:
