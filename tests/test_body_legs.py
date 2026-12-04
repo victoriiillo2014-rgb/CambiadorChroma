@@ -145,6 +145,36 @@ class BareLegsPromptTests(unittest.TestCase):
 
 
 
+class BareLegsClothingPriorityTests(unittest.TestCase):
+    def test_general_outfit_reference_is_excluded_in_both_prompt_modes(self):
+        app = FakePromptApp(bare_legs=True)
+        app.slots["ropa"].image = object()
+
+        brief, brief_order = app.build_prompt_brief()
+        detailed, detailed_order = app.build_prompt_detailed()
+
+        self.assertNotIn("ropa.jpg", brief)
+        self.assertNotIn("ropa.jpg", detailed)
+        self.assertNotIn("ropa.jpg", [item["filename"] for item in brief_order])
+        self.assertNotIn("ropa.jpg", [item["filename"] for item in detailed_order])
+        self.assertIn("This BODY is the ONLY garment", brief)
+        self.assertIn("From that edge downward to the feet", brief)
+        self.assertIn("no significa mono ni prenda de cuerpo entero", detailed)
+        self.assertIn("Desde ese borde hasta los pies", detailed)
+
+    def test_general_outfit_reference_is_preserved_when_bare_legs_are_not_selected(self):
+        app = FakePromptApp(bare_legs=False)
+        app.slots["ropa"].image = object()
+
+        brief, brief_order = app.build_prompt_brief()
+        detailed, detailed_order = app.build_prompt_detailed()
+
+        self.assertIn("ropa.jpg", brief)
+        self.assertIn("ropa.jpg", detailed)
+        self.assertIn("ropa.jpg", [item["filename"] for item in brief_order])
+        self.assertIn("ropa.jpg", [item["filename"] for item in detailed_order])
+
+
 class HairReferenceFidelityTests(unittest.TestCase):
     def test_brief_and_detailed_prompts_do_not_invent_unseen_hair_details(self):
         app = FakePromptApp(bare_legs=False)
