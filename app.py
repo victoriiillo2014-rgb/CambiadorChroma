@@ -1289,11 +1289,6 @@ class App(PromptMixin, BaseTk):
         self.status.configure(text=f"Dos fases preparadas en: {package_dir}")
         self._show_two_phase_window(package_dir, phase1_dir, phase2_dir, prompt1, prompt2, order1, order2)
 
-        try:
-            if os.name == "nt":
-                os.startfile(package_dir)
-        except Exception:
-            pass
 
     def _copy_phase_to_clipboard(self, phase_dir, prompt, references, step_number):
         """Copia texto y archivos manteniendo exactamente el orden de imágenes del prompt."""
@@ -1438,7 +1433,7 @@ class App(PromptMixin, BaseTk):
             buttons = ttk.Frame(tab)
             buttons.grid(row=3, column=0, sticky="e", pady=(8, 0))
             ttk.Button(
-                buttons, text=f"Copiar fotografías + prompt {step_number}",
+                buttons, text=f"Copiar parte {step_number} (fotos + prompt)",
                 command=lambda d=phase_dir, p=prompt, r=references, n=step_number: self._copy_phase_to_clipboard(d, p, r, n),
             ).pack(side="right", padx=(6, 0))
             ttk.Button(
@@ -1454,7 +1449,7 @@ class App(PromptMixin, BaseTk):
         footer.columnconfigure(0, weight=1)
         ttk.Label(
             footer,
-            text=f"Paquete completo guardado en: {package_dir}",
+            text="Las dos partes están preparadas. Usa «Copiar parte 1» y después «Copiar parte 2»; no se abrirán carpetas.",
             wraplength=850,
         ).grid(row=0, column=0, sticky="w")
         ttk.Button(footer, text="Cerrar", command=win.destroy).grid(row=0, column=1, padx=(8, 0))
