@@ -254,7 +254,7 @@ class PromptMixin:
         for attr in ("background_text", "pose_text"):
             widget = getattr(self, attr, None)
             if widget is not None:
-                saved_text[attr] = widget.get("1.0", "end")
+                saved_text[attr] = widget.get()
 
         try:
             for key in phase2_slot_keys:
@@ -267,7 +267,7 @@ class PromptMixin:
                 var.set(AUTO)
             for attr in saved_text:
                 widget = getattr(self, attr)
-                widget.delete("1.0", "end")
+                widget.set("")
             prompt1, order1 = self.build_prompt()
         finally:
             # Restaurar inmediatamente todos los controles y referencias originales.
@@ -281,8 +281,7 @@ class PromptMixin:
                 var.set(value)
             for attr, value in saved_text.items():
                 widget = getattr(self, attr)
-                widget.delete("1.0", "end")
-                widget.insert("1.0", value)
+                widget.set(value)
 
         # Sustituir la orden de entrega final del prompt original por una orden de etapa intermedia.
         prompt1_lines = [
@@ -380,8 +379,8 @@ class PromptMixin:
                     "visible expression. Adapt it to the person in image 1; never copy the reference "
                     "person's face, identity, body build, clothing or background."
                 )
-            elif self.pose_text.get("1.0", "end").strip():
-                lines2.append(f"1. POSE AND EXPRESSION: {self.pose_text.get('1.0', 'end').strip()}")
+            elif self.pose_text.get().strip():
+                lines2.append(f"1. POSE AND EXPRESSION: {self.pose_text.get().strip()}")
             else:
                 lines2.append("1. POSE AND EXPRESSION: preserve the pose and expression from image 1.")
 
@@ -393,8 +392,8 @@ class PromptMixin:
                     "without copying any person or clothing from it. Integrate the person from image 1 "
                     "naturally into the scene."
                 )
-            elif self.background_text.get("1.0", "end").strip():
-                lines2.append(f"2. BACKGROUND: {self.background_text.get('1.0', 'end').strip()}")
+            elif self.background_text.get().strip():
+                lines2.append(f"2. BACKGROUND: {self.background_text.get().strip()}")
             else:
                 lines2.append("2. BACKGROUND: preserve the existing background from image 1.")
 
@@ -508,8 +507,8 @@ class PromptMixin:
                     "expresión visible. Adáptala a la persona de la imagen 1; no copies rostro, identidad, "
                     "complexión, ropa ni fondo de la persona de referencia."
                 )
-            elif self.pose_text.get("1.0", "end").strip():
-                lines2.append(f"1. POSE Y EXPRESIÓN: {self.pose_text.get('1.0', 'end').strip()}")
+            elif self.pose_text.get().strip():
+                lines2.append(f"1. POSE Y EXPRESIÓN: {self.pose_text.get().strip()}")
             else:
                 lines2.append("1. POSE Y EXPRESIÓN: conserva la pose y expresión de la imagen 1.")
 
@@ -521,8 +520,8 @@ class PromptMixin:
                     "de cámara e iluminación, sin copiar personas ni ropa. Integra naturalmente a la "
                     "persona de la imagen 1."
                 )
-            elif self.background_text.get("1.0", "end").strip():
-                lines2.append(f"2. FONDO: {self.background_text.get('1.0', 'end').strip()}")
+            elif self.background_text.get().strip():
+                lines2.append(f"2. FONDO: {self.background_text.get().strip()}")
             else:
                 lines2.append("2. FONDO: conserva el fondo existente de la imagen 1.")
 
