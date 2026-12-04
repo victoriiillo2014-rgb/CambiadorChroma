@@ -184,7 +184,7 @@ class BareLegsClothingPriorityTests(unittest.TestCase):
         self.assertNotIn("ropa.jpg", [item["filename"] for item in brief_order])
         self.assertNotIn("ropa.jpg", [item["filename"] for item in detailed_order])
         self.assertIn("ordinary sportswear or summer-fashion garment", brief)
-        self.assertIn("The BODY ends at its actual lower edge. From there, show both complete legs naturally bare down to bare feet", brief)
+        self.assertIn("the BODY ends at its actual lower edge. From there, show both complete legs naturally bare down to bare feet", brief)
         self.assertIn("termina en su borde inferior real", detailed)
         self.assertIn("los pies descalzos", detailed)
         self.assertIn("Body deportivo o un bañador enterizo", detailed)
