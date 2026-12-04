@@ -177,3 +177,4 @@ jobs:
             Cambiador-Actualizacion.zip
             Cambiador-Modular.zip
             manifest.json
+# Rebuild after correcting the two-phase prompt line joining.
