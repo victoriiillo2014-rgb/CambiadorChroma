@@ -175,7 +175,7 @@ class App(PromptMixin, BaseTk):
         bar = ttk.Frame(top)
         bar.grid(row=1, column=0, sticky="ew")
         self.btn = ttk.Button(
-            bar, text="📋 Generar (2 pasos)", style="Big.TButton",
+            bar, text="📋 Generar", style="Big.TButton",
             command=self.copy_instructions,
         )
         self.btn.pack(side="left", padx=(0, 10))
