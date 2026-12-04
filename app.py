@@ -1311,7 +1311,7 @@ class App(PromptMixin, BaseTk):
                         ("pt_y", wintypes.LONG), ("fNC", wintypes.BOOL), ("fWide", wintypes.BOOL),
                     ]
 
-                drop = DROPFILES(ctypes.sizeof(drop), 0, 0, False, True)
+                drop = DROPFILES(ctypes.sizeof(DROPFILES), 0, 0, False, True)
                 user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
                 kernel32.GlobalAlloc.restype = wintypes.HGLOBAL
                 kernel32.GlobalAlloc.argtypes = [wintypes.UINT, ctypes.c_size_t]
