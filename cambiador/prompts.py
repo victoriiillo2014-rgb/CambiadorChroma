@@ -850,7 +850,17 @@ class PromptMixin:
             f"length: {self._en(GARMENT_LENGTH_EN, self.garment_length_var.get())}" if self._en(GARMENT_LENGTH_EN, self.garment_length_var.get()) else "",
             f"sleeves: {self._en(SLEEVE_EN, self.sleeves_var.get())}" if self._en(SLEEVE_EN, self.sleeves_var.get()) else "",
         ) if b]
-        if self.slots["ropa"].image is not None:
+        # En modo BODY + piernas descubiertas, no adjuntar ni utilizar la referencia
+        # de conjunto completo: podría introducir pantalones, falda o un mono.
+        if self.bare_legs_requested() and self.slots["parte_arriba"].image is not None:
+            text = (
+                "- CLOTHING: replace the chroma bodysuit ONLY with the exact upper-body BODY garment "
+                "shown in the dedicated upper-garment reference below. This BODY is the ONLY garment "
+                "in the result. Do not use any general outfit reference, do not invent a coordinated "
+                "outfit, and do not add any lower-body clothing. The BODY is not a jumpsuit or full-length "
+                "one-piece outfit."
+            )
+        elif self.slots["ropa"].image is not None:
             n = ref(FILE_NAMES["ropa"], NAMES["ropa"], self.slots["ropa"].image)
             text = f"- CLOTHING: carefully inspect image {n} ({FILE_NAMES['ropa']}) and take ONLY the outfit details: garment type, silhouette, cut, neckline, straps/sleeves, length, colors, fabric, texture, pattern, seams and visible trims. Recreate those details faithfully, fitting the clothes naturally to the BASE person's body and pose. Do not copy the reference person's identity, face, body, pose or background."
             if ctype != "Otros":
@@ -858,11 +868,8 @@ class PromptMixin:
             if bits:
                 text += f" These details take priority over the reference: {', '.join(bits)}."
         else:
-            if self.bare_legs_requested() and self.slots["parte_arriba"].image is not None:
-                text = "- CLOTHING: replace the chroma bodysuit only with the specific upper-body garment described below. Do not invent a different outfit or add any lower-body clothing."
-            else:
-                text = f"- CLOTHING: replace the {old_clothes} with {CLOTHING_EN.get(ctype, 'an appropriate outfit')}"
-                text += f" ({', '.join(bits)})." if bits else "."
+            text = f"- CLOTHING: replace the {old_clothes} with {CLOTHING_EN.get(ctype, 'an appropriate outfit')}"
+            text += f" ({', '.join(bits)})." if bits else "."
         if self.avoid_cleavage_var.get():
             text += " Use a closed, modest neckline (nothing deep or open at the chest)."
         lines.append(text)
@@ -873,7 +880,7 @@ class PromptMixin:
             if self.slots["parte_abajo"].image is not None:
                 n = ref(FILE_NAMES["parte_abajo"], "bare-leg reference: anatomy, shape, proportions and positioning ONLY", self.slots["parte_abajo"].image)
                 lines.append(f"- BARE-LEG REFERENCE: inspect image {n} ({FILE_NAMES['parte_abajo']}) exclusively for the legs' anatomy, shape, proportions and positioning. Do NOT copy its person's identity, face, upper body, skin tone, clothing, background or unrelated details. This image is NOT a clothing or skin-color reference.")
-            lines.append("- BARE LEGS — ABSOLUTE PRIORITY: the selected upper garment is a BODY. From the lower edge of the body downward, leave the legs naturally uncovered. Do NOT add trousers, pants, jeans, a skirt, shorts, leggings, tights or any other lower-body garment. Ignore lower garments in all unrelated references.")
+            lines.append("- BARE LEGS — ABSOLUTE PRIORITY: the selected upper garment is a BODY, not a jumpsuit or full-length one-piece outfit. Its actual lower edge is the exact boundary of the garment. From that edge downward to the feet, both legs must remain naturally uncovered human skin. Do NOT add trousers, pants, jeans, a skirt, shorts, leggings, tights, stockings or any other lower-body garment. Ignore and do not borrow lower garments from the general outfit reference or any unrelated reference. The BODY must not be extended down the legs.")
             lines.append("- LEG SKIN TONE — BASE PHOTO AUTHORITY: take the natural HUMAN SKIN TONE from the visible skin of the person in the BASE photograph (mono.jpg), such as the face, hands or other genuinely visible skin. Apply that human skin tone to the uncovered legs. If a leg reference is attached, use it only for anatomy, shape, proportions and positioning. Adapt the skin to realistic lighting, shadows, natural tonal variations and texture. Identify skin itself; NEVER infer skin color from the bodysuit, clothing or any garment color, regardless of what color the garment is.")
         elif self.slots["parte_abajo"].image is not None:
             n = ref(FILE_NAMES["parte_abajo"], NAMES["parte_abajo"], self.slots["parte_abajo"].image)
@@ -1097,6 +1104,10 @@ class PromptMixin:
 
         slot_ref = {}
         for key in ("ropa", "parte_arriba", "parte_abajo", "peinado", "unas_manos", "unas_pies", "fondo", "pose", "calzado"):
+            # En modo BODY + piernas descubiertas, la referencia de conjunto completo
+            # puede contradecir la prenda superior y añadir ropa sobre las piernas.
+            if key == "ropa" and self.bare_legs_requested():
+                continue
             img = self.slots[key].image
             if img is not None:
                 label = (
@@ -1160,8 +1171,10 @@ class PromptMixin:
             lines.append(
                 "ROPA GENERAL: no utilices ni inventes un conjunto completo. "
                 "La única prenda que debe aparecer es el BODY exacto de la referencia "
-                "PARTE DE ARRIBA. La zona inferior debe quedar descubierta según la "
-                "instrucción específica de piernas."
+                "PARTE DE ARRIBA. BODY significa aquí una prenda superior que termina en "
+                "su borde inferior real; no significa mono ni prenda de cuerpo entero. "
+                "Desde ese borde hasta los pies solo debe verse piel natural en ambas piernas. "
+                "No utilices ropa general ni añadas, prolongues o inventes ninguna prenda inferior."
             )
         else:
             category_rule("ROPA GENERAL", "ropa", clothing_desc, clothing_detail)
@@ -1185,10 +1198,12 @@ class PromptMixin:
                     "torso, tono de piel, ropa ni fondo de la persona de esa referencia. Esta imagen NO es una referencia de color de piel."
                 )
             lines.append(
-                "PIERNAS DESCUBIERTAS — PRIORIDAD ABSOLUTA: como la prenda superior seleccionada es un BODY, "
-                "deja las piernas al descubierto desde el borde inferior del body hacia abajo. No añadas pantalones, "
-                "vaqueros, falda, shorts, leggings, medias ni ninguna otra prenda inferior. Ignora cualquier prenda inferior "
-                "que aparezca en ROPA GENERAL o en otras referencias no asignadas a las piernas."
+                "PIERNAS DESCUBIERTAS — PRIORIDAD ABSOLUTA: la prenda superior seleccionada es un BODY, "
+                "no un mono ni una prenda de cuerpo entero. Su borde inferior real marca exactamente dónde termina "
+                "la ropa. Desde ese borde hasta los pies, ambas piernas deben quedar como piel humana natural y descubierta. "
+                "No añadas pantalones, vaqueros, falda, shorts, leggings, medias, calcetines largos ni ninguna otra "
+                "prenda inferior. No prolongues el BODY sobre las piernas. Ignora y no tomes prestada ropa inferior "
+                "de ninguna referencia de conjunto o categoría no asignada a las piernas."
             )
             lines.append(
                 "TONO DE PIEL DE LAS PIERNAS — AUTORIDAD DE LA FOTO BASE: utiliza exclusivamente el tono de piel HUMANA "
