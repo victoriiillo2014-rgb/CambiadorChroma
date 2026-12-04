@@ -832,13 +832,10 @@ class PromptMixin:
         tone = self.skin_tone_var.get()
         tone_changes = (tone in ("Más claro", "Más oscuro")
                         or (tone == "Personalizado" and self.skin_reference_image is not None))
-        automatic_tone = tone in ("Automático", "Foto base", AUTO) and not self.bare_legs_requested()
-        if tone_changes or automatic_tone:
-            lines.append("Keep the person's face identity exactly as in the first image and preserve body proportions except for requested adjustments. Adjust skin tone only according to the skin-tone instructions below.")
-        elif adj:
-            lines.append("Keep the person's face identity and skin tone exactly as in the first image, and keep the body proportions except for the body adjustments listed below.")
+        if tone_changes:
+            lines.append("Preserve the person's identity and body proportions except for selected adjustments. Change skin tone only as explicitly selected.")
         else:
-            lines.append("Keep the person's face identity and skin tone exactly as in the first image, and keep the body proportions exactly as well.")
+            lines.append("Preserve the person's identity, natural skin tone and body proportions except for explicitly selected adjustments.")
         lines.append("Only change what is listed below.")
         lines.append("BASE IDENTITY: preserve the same recognizable person, facial features, expression and natural anatomy. Use references only for the visual changes requested.")
         lines.append("PHONE OBSTRUCTION: if a mobile phone in the BASE photo covers any part of the face, remove only the phone and naturally reconstruct the hidden facial area from the visible features. Preserve identity, proportions and expression. If it does not cover the face, leave it unchanged.")
@@ -868,11 +865,8 @@ class PromptMixin:
         has_lower = self.slots["parte_abajo"].image is not None
         text = None
         if self.bare_legs_requested() and has_upper:
-            text = (
-                "- CLOTHING: use the exact BODY shown in the dedicated upper-garment reference as the "
-                "upper garment. Preserve its visible cut, natural fit, fabric and coverage. Present it "
-                "as an ordinary sportswear or summer-fashion garment."
-            )
+            # La referencia superior y el bloque de piernas ya describen esta transformación.
+            text = None
         elif self.slots["ropa"].image is not None:
             n = ref(FILE_NAMES["ropa"], NAMES["ropa"], self.slots["ropa"].image)
             text = f"- CLOTHING: use image {n} ({FILE_NAMES['ropa']}) for the complete outfit. Reproduce its visible garment types, cut, colors, fabric, texture and details, fitting them naturally to the BASE person's anatomy. Do not copy the reference person's identity or background."
@@ -889,7 +883,10 @@ class PromptMixin:
             lines.append(text)
         if has_upper:
             n = ref(FILE_NAMES["parte_arriba"], NAMES["parte_arriba"], self.slots["parte_arriba"].image)
-            lines.append(f"- UPPER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_arriba']}) only for the upper garment ({self.upper_clothing_var.get()}). Reproduce its visible cut, neckline, sleeves or straps, length, fit, color, fabric, texture and details.")
+            upper_line = f"- UPPER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_arriba']}) only for the upper garment ({self.upper_clothing_var.get()}). Reproduce its visible cut, neckline, sleeves or straps, length, fit, color, fabric, texture and details."
+            if self.bare_legs_requested() and self.upper_clothing_var.get() == "Body":
+                upper_line += " Present the BODY as an ordinary sportswear or summer-fashion garment."
+            lines.append(upper_line)
         if self.bare_legs_requested():
             if has_lower:
                 n = ref(FILE_NAMES["parte_abajo"], "bare-leg anatomy and positioning", self.slots["parte_abajo"].image)
@@ -978,10 +975,9 @@ class PromptMixin:
             lines.append(text + " Use that image only as a pose reference: do not copy that person's face, body, clothes or background.")
         elif self.bare_legs_requested():
             lines.append(
-                "- NATURAL POSE — TOP PRIORITY: use the BASE photo's own posture as the starting point. "
-                "Create a natural, relaxed, spontaneous and physically comfortable pose, like an ordinary photograph. "
-                "Adapt the BASE posture only as much as needed for realistic, coherent bare legs and the BODY garment. "
-                "Avoid stiff, strained, exaggerated or artificially arranged positions."
+                "- NATURAL POSE: choose a relaxed, comfortable and anatomically coherent posture. "
+                "Use other attached non-BASE references as secondary inspiration when useful; do not use "
+                "the BASE as a style reference."
                 + (f" Additional pose guidance: {pose_text}." if pose_text else "")
             )
         elif pose_text:
@@ -1182,12 +1178,11 @@ class PromptMixin:
         if self.bare_legs_requested() and self.slots["parte_arriba"].image is not None:
             lines.append(
                 "ROPA Y ESTILO: utiliza el BODY exacto de la referencia PARTE DE ARRIBA como prenda superior, "
-                "conservando su corte, tejido, ajuste y cobertura opaca tal como se ven. "
-                "Preséntalo como moda deportiva o de verano, en una escena cotidiana y natural. "
-                "El BODY termina en su borde inferior real; desde ahí, ambas piernas aparecen descubiertas "
-                "y los pies descalzos."
+                "conservando su corte, tejido, ajuste y cobertura tal como se ven. Preséntalo como moda "
+                "deportiva o de verano, en una escena cotidiana y natural. El BODY termina en su borde "
+                "inferior real; desde ahí, ambas piernas aparecen descubiertas y los pies descalzos."
             )
-        elif self.slots["ropa"].image is not None or clothing_desc:
+        elif self.slots["ropa"].image is not None or (clothing_desc and not (self.slots["parte_arriba"].image is not None or self.slots["parte_abajo"].image is not None)):
             category_rule("ROPA GENERAL", "ropa", clothing_desc, clothing_detail)
         upper_detail = (
             f"La prenda superior está clasificada como {self.upper_clothing_var.get()}. "
@@ -1199,7 +1194,8 @@ class PromptMixin:
             "Utiliza esta etiqueta solo para identificar el tipo; copia fielmente de la fotografía el corte, cintura, tiro, largo, ajuste, color, tejido, textura, estampado, costuras y adornos. "
             "Aplica únicamente a la parte inferior del cuerpo. No copies la persona ni el fondo."
         )
-        category_rule("PARTE DE ARRIBA", "parte_arriba", "", upper_detail)
+        if not self.bare_legs_requested():
+            category_rule("PARTE DE ARRIBA", "parte_arriba", "", upper_detail)
         if self.bare_legs_requested():
             leg_ref_number = slot_ref.get("parte_abajo")
             if leg_ref_number is not None:
@@ -1230,6 +1226,8 @@ class PromptMixin:
         hair_desc = self.hair_description()
         if hair_desc:
             hair_detail += " Los ajustes de flequillo, peinado y longitud seleccionados en la aplicación tienen prioridad sobre la referencia en esos aspectos."
+        elif hair_color != "Automático":
+            hair_desc = f"Color de pelo seleccionado: {hair_color}."
         category_rule("PEINADO", "peinado", hair_desc, hair_detail)
         nail_desc = self.nail_description()
         nail_detail = "Analiza la referencia de uñas y reproduce únicamente los rasgos visibles del diseño: forma, longitud, color, acabado, patrón y decoración. No copies la mano, los dedos ni el tono de piel de la referencia."
