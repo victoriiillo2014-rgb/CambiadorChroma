@@ -41,3 +41,5 @@ jobs:
           name: Última versión
           body: Descarga Cambiador.exe más abajo, en "Assets".
           files: dist/Cambiador.exe
+
+# Rebuild after restoring full-folder clipboard copy.
