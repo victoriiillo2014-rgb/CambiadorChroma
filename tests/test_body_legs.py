@@ -129,7 +129,8 @@ class BareLegsPromptTests(unittest.TestCase):
             ["parte_arriba.jpg", "parte_abajo.jpg"],
         )
         self.assertNotIn("AUTOMATIC SKIN TONE:", prompt)
-        self.assertIn("replace the chroma bodysuit ONLY with the exact upper-body BODY garment", prompt)
+        self.assertIn("use the exact BODY shown in the dedicated upper-garment reference", prompt)
+        self.assertIn("opaque coverage as shown", prompt)
 
     def test_pose_reference_is_authoritative(self):
         app = FakePromptApp(include_pose=True)
@@ -173,7 +174,7 @@ class BareLegsClothingPriorityTests(unittest.TestCase):
         self.assertNotIn("ropa.jpg", detailed)
         self.assertNotIn("ropa.jpg", [item["filename"] for item in brief_order])
         self.assertNotIn("ropa.jpg", [item["filename"] for item in detailed_order])
-        self.assertIn("This BODY is the ONLY garment", brief)
+        self.assertIn("ordinary sportswear or summer-fashion garment", brief)
         self.assertIn("From that edge downward to the feet", brief)
         self.assertIn("termina en su borde inferior real", detailed)
         self.assertIn("los pies descalzos", detailed)
