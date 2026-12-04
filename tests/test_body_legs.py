@@ -145,6 +145,24 @@ class BareLegsPromptTests(unittest.TestCase):
 
 
 
+class HairReferenceFidelityTests(unittest.TestCase):
+    def test_brief_and_detailed_prompts_do_not_invent_unseen_hair_details(self):
+        app = FakePromptApp(bare_legs=False)
+        app.slots["peinado"].image = object()
+
+        brief, _brief_order = app.build_prompt_brief()
+        detailed, _detailed_order = app.build_prompt_detailed()
+
+        self.assertIn(
+            "Do not invent strands, layers, volume, length, partings, separations or details",
+            brief,
+        )
+        self.assertIn(
+            "No inventes mechones, capas, volumen, longitud, separaciones",
+            detailed,
+        )
+
+
 class MakeupCategoryTests(unittest.TestCase):
     def available(self, *selected):
         fake = SimpleNamespace(
