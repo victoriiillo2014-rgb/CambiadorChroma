@@ -839,15 +839,9 @@ class App(PromptMixin, BaseTk):
             )
             return
         self.makeup_counter += 1
-        slug = {
-            "Facial completo": "facial_completo",
-            "Rostro": "rostro",
-            "Ojos": "ojos",
-            "Labios": "labios",
-        }[category]
         self.makeup_references.append({
             "category": category,
-            "filename": f"maquillaje_{slug}_{self.makeup_counter:03d}.jpg",
+            "filename": f"maquillaje_ref_{self.makeup_counter:03d}.jpg",
             "image": image.convert("RGB"),
             "path": str(path) if path else None,
         })
