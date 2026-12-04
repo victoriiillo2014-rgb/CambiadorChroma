@@ -69,3 +69,5 @@ jobs:
             Incluye Cambiador.exe y los módulos externos. El actualizador completo puede instalar ambos cuando formen parte de la entrega.
             Distribución de prueba.
           files: Cambiador-Modular.zip
+
+# Rebuild after restoring full-folder clipboard copy.
