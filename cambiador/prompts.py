@@ -361,7 +361,7 @@ class PromptMixin:
         ]
         prompt1_lines.insert(0, single_output_rule)
         prompt1_lines.append(single_output_rule)
-        prompt1 = "\\n".join(prompt1_lines)
+        prompt1 = "\n".join(prompt1_lines)
 
         # Preparar las referencias del paso 2 en el mismo orden que las instrucciones.
         order2 = []
