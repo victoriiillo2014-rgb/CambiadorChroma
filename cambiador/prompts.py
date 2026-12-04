@@ -13,6 +13,28 @@ class PromptMixin:
         return "; ".join(f"{label}: {value.lower()}" for label, value in pairs if value and value != AUTO)
 
     @staticmethod
+    def secondary_inspiration_line_en():
+        """Permite inspiración secundaria de otras referencias, nunca de la BASE."""
+        return (
+            "SECONDARY INSPIRATION: when a visual category has no dedicated reference and no explicit "
+            "app setting, use suitable visible cues from the other attached non-BASE reference images "
+            "as secondary inspiration for that missing category. Do not use the BASE as a style source. "
+            "Never copy a reference person's identity, and never override a category that has its own "
+            "dedicated reference or an explicit user-selected setting."
+        )
+
+    @staticmethod
+    def secondary_inspiration_line_es():
+        """Permite inspiración secundaria de otras referencias, nunca de la BASE."""
+        return (
+            "INSPIRACIÓN SECUNDARIA: cuando una categoría visual no tenga referencia propia ni un ajuste "
+            "explícito en la aplicación, utiliza como inspiración secundaria los rasgos adecuados que "
+            "puedan observarse en las demás referencias adjuntas, nunca en la foto BASE. No copies la "
+            "identidad de ninguna persona de referencia ni alteres una categoría que sí tenga referencia "
+            "propia o una opción seleccionada expresamente."
+        )
+
+    @staticmethod
     def image_tool_line():
         """Ordena editar las imágenes adjuntas, no redactar otro prompt."""
         return ("ORDEN DIRECTA: REALIZA AHORA LA EDICIÓN DE TODAS LAS FOTOGRAFÍAS ADJUNTAS EN UNA SOLA GENERACIÓN Y DEVUELVE UNA ÚNICA IMAGEN FINAL. "
@@ -229,15 +251,12 @@ class PromptMixin:
             out.append("- TONO DE PIEL: toma únicamente el tono de piel de la fotografía de referencia adicional, adaptándolo de forma natural a la iluminación de la foto base. No copies ningún otro elemento de esa fotografía")
         elif skin == "Personalizado":
             out.append("- TONO DE PIEL: conserva el tono de piel de la foto base porque no se ha seleccionado una fotografía de referencia adicional.")
-        elif skin in ("Automático", "Foto base", AUTO) and not self.bare_legs_requested():
-            out.append("- TONO DE PIEL AUTOMÁTICO: toma como guía las fotografías de referencia disponibles y las indicaciones seleccionadas en la aplicación. Si hay una indicación explícita de aclarar u oscurecer, respétala. Si no la hay, elige un tono natural y coherente a partir de las referencias, sin copiar la identidad ni los rasgos de sus personas. Si las referencias no aportan información útil sobre el tono, conserva el tono de la foto base")
         has_body_adjustments = bool(out)
         v = self.check_vars
         if v["sin_bulto"].get():
             out.append("- SILUETA: dejar lisa y plana la zona de la entrepierna bajo la ropa, sin bulto visible.")
         if v["sin_vello"].get():
             out.append("- VELLO CORPORAL: eliminar el vello visible de brazos, piernas y demás zonas de piel visibles, manteniendo un aspecto natural.")
-        out.append("- VELLO FACIAL (OBLIGATORIO EN TODAS LAS IMÁGENES): rostro completamente afeitado, sin barba, bigote, perilla ni sombra de barba. Mantén una textura de piel realista; no suavices el rostro en exceso.")
         if v["piel_suave"].get():
             out.append("- PIEL: conseguir una piel suave y uniforme, pero realista y con textura natural.")
         if v["maquillaje_natural"].get() and not getattr(self, "makeup_references", []):
@@ -714,8 +733,7 @@ class PromptMixin:
         return [
             "ONE-PASS GENERATION — IMPORTANT: use the BASE photo and ALL attached category references together in this single editing request. Apply all selected changes at once and return exactly ONE final photograph. Do not split the task into Part 1/Part 2, do not create an intermediate image and do not ask for a second turn.",
             "Output a single highly photorealistic, natural-looking edited photograph, not an illustration or beauty-filtered image.",
-            "Preserve realistic skin texture, pores, fine lines, natural facial asymmetry, believable body anatomy, fabric behavior, reflections, shadows and camera perspective. Avoid plastic-looking skin, excessive retouching, artificial body proportions, oversharpening, CGI appearance and exaggerated makeup.",
-            "The person must be completely clean-shaven in the final image: no beard, moustache, goatee or visible stubble.",
+            "Preserve realistic skin texture, natural facial asymmetry, believable anatomy, material behavior, reflections, shadows and camera perspective. Avoid plastic-looking skin, excessive retouching, artificial proportions, oversharpening and CGI appearance.",
             f"Keep the same orientation and framing as the first image, at least {base_w}×{base_h} pixels (or higher).",
             self.output_format_line_en(),
             "EXECUTE THE EDIT NOW: use the image generation/editing tool on the attached files and return the actual finished image. Do not offer to write or optimize another prompt. If the attachments are missing or inaccessible, explicitly ask the user to attach the listed image files; do not pretend to have them.",
@@ -753,7 +771,6 @@ class PromptMixin:
             out.append("- SILHOUETTE: make the groin area under the clothing look smooth and flat, with no visible bulge.")
         if v["sin_vello"].get():
             out.append("- BODY HAIR: remove visible hair from the arms, legs and other visible skin, leaving smooth natural-looking skin.")
-        out.append("- FACIAL HAIR (MANDATORY IN EVERY RESULT): make the person completely clean-shaven, with no beard, moustache, goatee or stubble. Keep realistic facial skin texture; do not over-smooth the face.")
         if v["piel_suave"].get():
             out.append("- SKIN: make the skin look soft, smooth and even, while keeping it realistic.")
         if v["maquillaje_natural"].get() and not getattr(self, "makeup_references", []):
@@ -823,28 +840,22 @@ class PromptMixin:
         else:
             lines.append("Keep the person's face identity and skin tone exactly as in the first image, and keep the body proportions exactly as well.")
         lines.append("Only change what is listed below.")
-        lines.append("BASE FACE FIDELITY: preserve the exact identity and facial anatomy of the BASE person, including face shape, forehead, cheekbones, jaw, chin, nose, eye shape/size/spacing/position, eyelids, natural iris color, eyebrow anatomy, lip shape/size/volume and all proportions between facial features. Makeup references provide cosmetics only; never copy or change the reference model's facial identity or anatomy.")
-        lines.append("PHONE OBSTRUCTION: if a mobile phone in the BASE photo covers any part of the face, remove only the phone from in front of the face and naturally reconstruct the hidden facial area using the visible features as reference. Preserve the same identity, facial proportions and expression. If the phone does not cover the face, leave it unchanged.")
-        lines.append("APP SETTINGS HAVE PRIORITY: every enabled checkbox, selected option and body control in the application is an explicit user requirement, not a suggestion. Apply all selected body adjustments (including bust size, waist, hips, figure, height, build and shoulders) at the chosen intensity, even when a reference photo shows different proportions. Reference photos control only their assigned visual category and must never cancel a selected app setting. Preserve all unselected body characteristics from the BASE photo.")
+        lines.append("BASE IDENTITY: preserve the same recognizable person, facial features, expression and natural anatomy. Use references only for the visual changes requested.")
+        lines.append("PHONE OBSTRUCTION: if a mobile phone in the BASE photo covers any part of the face, remove only the phone and naturally reconstruct the hidden facial area from the visible features. Preserve identity, proportions and expression. If it does not cover the face, leave it unchanged.")
+        if adj:
+            lines.append("SELECTED APP SETTINGS: apply every enabled option and body adjustment at its chosen intensity. These explicit settings take priority over conflicting proportions in references; preserve all unselected characteristics from the BASE photo.")
         lines.extend([
-            "STRICT REFERENCE SEPARATION: each reference controls ONLY its assigned category. General outfit, upper garment, lower garment or bare-leg anatomy, hairstyle, nails, makeup, background, pose, footwear and accessories must not overwrite or influence unrelated categories. Never transfer details between categories.",
-            "EXACT GARMENT FIDELITY: preserve the visible garment design exactly, including original colors and color contrast, print placement and scale, logos, buttons, zippers, seams, lace, transparency, ruffles, straps, sleeves, neckline, hems, texture, fabric and embellishments. Do not beautify, modernize, simplify, redesign, symmetrize or invent details.",
-            "NO INVENTED DETAILS: if a garment or accessory area is hidden, cropped, blurred or unclear, do not guess pockets, buttons, belts, ornaments, closures or construction. Reproduce only details that are actually visible; keep unclear areas simple and plausible.",
-            "ACCESSORY FIDELITY AND PLACEMENT: preserve every requested earring, ring, bracelet, necklace, piercing or tattoo in its specified location, orientation and realistic scale. Do not duplicate, relocate, omit or invent accessories.",
-            "NATURAL PHYSICAL INTEGRATION: fit garments to the BASE person's real anatomy and the selected pose without deforming the body. Keep straps, sleeves, waistlines and hems correctly placed. Prevent hair, hands, fingers or other objects from unnaturally intersecting clothing. Keep feet grounded with coherent contact shadows.",
-            "IDENTITY AND BASE ANATOMY: preserve the BASE person's recognizable face, facial features and natural body proportions. Adjust skin tone only as directed by the selected skin-tone setting and its reference guidance. Never borrow or substitute the face, identity or body proportions from a reference model.",
-            ("NATURAL POSE — ABSOLUTE PRIORITY: the final result MUST have a natural, relaxed, spontaneous and physically comfortable posture, like an ordinary photograph. If a pose reference is attached, use it only as inspiration and guidance, especially for the legs' arrangement and orientation; never copy it rigidly. Adapt useful elements to the BASE person's anatomy, balance and scene. If the reference would cause a stiff, strained or unnatural position, ignore that part and prioritize naturalness."
-             if self.bare_legs_requested() else
-             "POSE FIDELITY: reproduce the pose reference's exact visible body orientation, torso angle, head inclination, limb placement, hand gestures, leg position, balance and foot direction. Do not invent movements, gestures or positions that are not visible. Adapt the pose to the BASE person's anatomy without copying the reference person's identity or body shape."),
-            "LIGHTING AND IMAGE INTEGRATION: make the person and background consistent in perspective, scale, lighting direction, exposure, shadows and reflections. Keep realistic contact between feet and floor; avoid cut-out edges or a pasted-on appearance.",
-            "COLOR AND MATERIAL ACCURACY: preserve the exact visible colors, undertones, contrast and color placement of every reference. Do not shift colors to make the outfit more harmonious. Preserve fabric grain, weave, knit, lace, transparency, gloss, matte finish, embroidery and fine surface details; do not smooth away or replace textures.",
-            "BODY SHAPE AND PHOTOGRAPHIC REALISM: keep the BASE person's anatomy and proportions unchanged except for adjustments explicitly selected by the user. Clothing must follow gravity and the real body naturally, without slimming, enlarging, reshaping or beautifying the person. Match light direction, color temperature, exposure, shadows and reflections to the BASE photo and scene.",
-            "HAIR COLOR AND STRUCTURE: preserve the reference hair color, highlights, roots, tonal variation, texture, volume, length, layers, parting and direction. Hair color is independent of hairstyle: changing color must never change cut, shape, length, volume, layers, parting, direction or arrangement. Do not recolor, mirror, flatten, inflate or restyle the hair unless a specific setting requests that exact change."
+            "IDENTITY AND ANATOMY: preserve the BASE person's identity and natural proportions, except for explicitly selected adjustments.",
+            "PHOTOGRAPHIC INTEGRATION: keep perspective, scale, lighting and shadows coherent so the result looks like one natural photograph.",
         ])
-        if getattr(self, "makeup_references", []):
-            lines.append("FEMININE PRESENTATION: preserve the BASE person's identity and facial features and keep the clean-shaven finish. Do not add default makeup or supplement the requested makeup; apply only the cosmetics shown in the dedicated makeup references.")
-        else:
-            lines.append("FEMININE PRESENTATION (DEFAULT): give the person a naturally feminine overall appearance while preserving the exact same recognizable identity and facial features. Remove all beard, moustache, goatee and beard shadow, including visible stubble. Apply subtle, natural everyday feminine makeup by default: a light realistic complexion, a touch of blush, softly defined eyes and brows, and a subtle natural lip tint. Keep it understated and photorealistic.")
+        if self.slots["ropa"].image is not None or self.slots["parte_arriba"].image is not None or self.slots["parte_abajo"].image is not None:
+            lines.append("GARMENT FIDELITY: reproduce the visible cut, fit, colors, material and construction of the selected clothing references. Keep unclear or hidden details simple rather than guessing.")
+        if self.accessories or self.tattoos:
+            lines.append("ACCESSORY FIDELITY: reproduce only the selected items, in their specified locations and realistic scale.")
+        if self.slots["pose"].image is not None or self.pose_text.get().strip() or self.bare_legs_requested():
+            lines.append("NATURAL PHYSICAL INTEGRATION: adapt the selected pose and clothing to the BASE person's real anatomy and balance.")
+        if self.slots["peinado"].image is not None or self.hair_description() or self.hair_color_var.get() not in ("Automático", AUTO):
+            lines.append("HAIR FIDELITY: follow the selected hair reference and settings without inventing unseen details. A color change must not alter hairstyle structure.")
 
         # Ropa
         ctype = self.clothing_var.get() or "Otros"
@@ -1010,8 +1021,6 @@ class PromptMixin:
             n = ref("tono_piel_referencia.jpg", "referencia exclusiva para el tono de piel", self.skin_reference_image)
             lines.append(f"- SKIN TONE: take ONLY the skin tone from image {n} (tono_piel_referencia.jpg), adapted naturally to the lighting of the first image. Do not copy anything else from it.")
 
-        elif tone in ("Automático", "Foto base", AUTO) and not self.bare_legs_requested():
-            lines.append("- AUTOMATIC SKIN TONE: use the available reference photos and selected app settings as guidance. Follow any explicit lighter/darker instruction. If none is selected, infer a natural, coherent skin tone from the references without copying any reference person's identity or facial/body features. If the references provide no useful complexion guidance, retain the BASE photo's skin tone")
 
         # Importación selectiva de expresiones desde una referencia ya cargada (nunca desde BASE).
         selected_expressions = self.selected_expression_imports()
