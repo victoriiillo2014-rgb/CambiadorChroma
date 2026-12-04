@@ -315,7 +315,35 @@ class PromptMixin:
                 "las referencias de pose, fondo, calzado ni uñas. Devuelve una imagen intermedia "
                 "fotorrealista; será la nueva BASE del paso 2."
             )
-        prompt1 = "\n".join(prompt1_lines)
+        # Evitar composiciones multipanel que reduzcan la resolución útil de la persona.
+        # Las referencias adjuntas son guías independientes, nunca paneles que deban aparecer
+        # dentro de la imagen de salida.
+        prompt1_lines.append(
+            "OUTPUT COMPOSITION — CRITICAL: generate EXACTLY ONE single, full-frame photograph "
+            "of the edited subject in ONE continuous scene. The output must be a single image, "
+            "not a collage, triptych, diptych, contact sheet, split screen, grid, storyboard, "
+            "before/after comparison, or multiple panels. Never place three photos or several "
+            "views together on one canvas. Use the entire image area for the one photograph; "
+            "keep the person at a natural, sufficiently large scale in the frame. Attached "
+            "reference photos are separate guidance images only and must never be assembled "
+            "into the output. Do not create borders, gutters, frames, or inset images. This "
+            "single full-frame result will be enlarged to the working canvas in Step 2, so "
+            "preserve as much native detail as possible and do not shrink the subject into "
+            "a sub-panel."
+        )
+        prompt1_lines.append(
+            "COMPOSICIÓN DE SALIDA — IMPORTANTE: genera EXACTAMENTE UNA fotografía única, "
+            "a pantalla completa y en una sola escena continua. La salida debe ser una sola "
+            "imagen, nunca un collage, tríptico, díptico, mosaico, cuadrícula, pantalla dividida, "
+            "guion gráfico, comparativa antes/después ni varios paneles. No juntes tres fotos "
+            "ni varias vistas en un mismo lienzo. Utiliza toda el área de la imagen para esa "
+            "única fotografía y mantén a la persona a un tamaño natural y suficientemente grande. "
+            "Las fotografías adjuntas son referencias independientes y nunca deben montarse "
+            "dentro de la imagen final. No añadas marcos, separaciones ni imágenes insertadas. "
+            "El resultado único y completo será la base del paso 2: conserva todo el detalle "
+            "nativo posible y no reduzcas a la persona para encajarla en paneles."
+        )
+        prompt1 = "\\n".join(prompt1_lines)
 
         # Preparar las referencias del paso 2 en el mismo orden que las instrucciones.
         order2 = []
