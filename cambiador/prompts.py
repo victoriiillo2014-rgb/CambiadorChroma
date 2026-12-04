@@ -20,7 +20,7 @@ class PromptMixin:
             "app setting or written instruction, use suitable visible cues from the other attached non-BASE reference images "
             "as secondary inspiration for that missing category. Do not use the BASE as a style source. "
             "Never copy a reference person's identity, and never override a category that has its own "
-            "dedicated reference or an explicit user-selected setting."
+            "dedicated reference, explicit user-selected setting or written instruction."
         )
 
     @staticmethod
@@ -841,10 +841,7 @@ class PromptMixin:
         lines.append("PHONE OBSTRUCTION: if a mobile phone in the BASE photo covers any part of the face, remove only the phone and naturally reconstruct the hidden facial area from the visible features. Preserve identity, proportions and expression. If it does not cover the face, leave it unchanged.")
         if adj:
             lines.append("SELECTED APP SETTINGS: apply every enabled option and body adjustment at its chosen intensity. These explicit settings take priority over conflicting proportions in references; preserve all unselected characteristics from the BASE photo.")
-        lines.extend([
-            "IDENTITY AND ANATOMY: preserve the BASE person's identity and natural proportions, except for explicitly selected adjustments.",
-            "PHOTOGRAPHIC INTEGRATION: keep perspective, scale, lighting and shadows coherent so the result looks like one natural photograph.",
-        ])
+        lines.append("PHOTOGRAPHIC INTEGRATION: keep perspective, scale, lighting and shadows coherent so the result looks like one natural photograph.")
         if self.slots["ropa"].image is not None or self.slots["parte_arriba"].image is not None or self.slots["parte_abajo"].image is not None:
             lines.append("GARMENT FIDELITY: reproduce the visible cut, fit, colors, material and construction of the selected clothing references. Keep unclear or hidden details simple rather than guessing.")
         if self.accessories or self.tattoos:
