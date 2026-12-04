@@ -129,7 +129,7 @@ class BareLegsPromptTests(unittest.TestCase):
             ["parte_arriba.jpg", "parte_abajo.jpg"],
         )
         self.assertNotIn("AUTOMATIC SKIN TONE:", prompt)
-        self.assertIn("replace the chroma bodysuit only with the specific upper-body garment", prompt)
+        self.assertIn("replace the chroma bodysuit ONLY with the exact upper-body BODY garment", prompt)
 
     def test_pose_reference_is_authoritative(self):
         app = FakePromptApp(include_pose=True)
