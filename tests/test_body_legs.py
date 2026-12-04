@@ -46,6 +46,10 @@ class FakePromptApp(PromptMixin):
         self.nail_shape_var = Var("Automático")
         self.nail_finish_var = Var("Automático")
         self.skin_tone_var = Var("Automático")
+        self.chest_var = Var("Automático")
+        self.figure_var = Var("Automático")
+        self.height_var = Var("Automático")
+        self.build_var = Var("Automático")
         self.skin_reference_image = None
         self.check_vars = {
             key: Var(False)
