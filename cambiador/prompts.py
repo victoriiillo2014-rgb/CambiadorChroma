@@ -15,13 +15,13 @@ class PromptMixin:
     @staticmethod
     def image_tool_line():
         """Ordena editar las imágenes adjuntas, no redactar otro prompt."""
-        return ("ORDEN DIRECTA: REALIZA AHORA LA EDICIÓN DE LAS FOTOGRAFÍAS ADJUNTAS Y DEVUELVE LA IMAGEN FINAL. "
-                "No me redactes un prompt, no me expliques cómo hacerlo y no preguntes si quiero que lo redactes. "
-                "Usa la herramienta de edición/generación de imágenes disponible en esta conversación. "
-                "La primera fotografía adjunta es la BASE y los demás archivos son referencias por categoría, "
-                "identificadas por sus nombres y por la lista de este mensaje. Si no puedes ver las fotografías "
-                "adjuntas, dilo claramente y pide que se adjunten; nunca finjas haberlas recibido ni sustituyas "
-                "la edición por una propuesta de redactar un prompt.")
+        return ("ORDEN DIRECTA: REALIZA AHORA LA EDICIÓN DE TODAS LAS FOTOGRAFÍAS ADJUNTAS EN UNA SOLA GENERACIÓN Y DEVUELVE UNA ÚNICA IMAGEN FINAL. "
+                "La fotografía BASE y TODAS las referencias disponibles deben analizarse y aplicarse conjuntamente en esta misma petición. "
+                "Cada referencia tiene una función exclusiva indicada por su nombre y por la lista de este mensaje; no mezcles sus categorías ni sus identidades. "
+                "No dividas el trabajo en parte 1 y parte 2, no generes resultados intermedios y no solicites una segunda generación. "
+                "No me redactes otro prompt ni me expliques cómo hacerlo. Usa la herramienta de edición/generación de imágenes disponible en esta conversación. "
+                "La primera fotografía adjunta es la BASE y los demás archivos son referencias por categoría. Si no puedes ver las fotografías "
+                "adjuntas, dilo claramente y pide que se adjunten; nunca finjas haberlas recibido ni sustituyas la edición por una propuesta de redactar un prompt.")
 
     def output_format_line(self):
         """Pide el formato de entrega. JPEG siempre comprime algo: calidad 100 % es lo más cercano a «sin comprimir»."""
@@ -682,6 +682,7 @@ class PromptMixin:
 
     def closing_lines_en(self, base_w, base_h):
         return [
+            "ONE-PASS GENERATION — IMPORTANT: use the BASE photo and ALL attached category references together in this single editing request. Apply all selected changes at once and return exactly ONE final photograph. Do not split the task into Part 1/Part 2, do not create an intermediate image and do not ask for a second turn.",
             "Output a single highly photorealistic, natural-looking edited photograph, not an illustration or beauty-filtered image.",
             "Preserve realistic skin texture, pores, fine lines, natural facial asymmetry, believable body anatomy, fabric behavior, reflections, shadows and camera perspective. Avoid plastic-looking skin, excessive retouching, artificial body proportions, oversharpening, CGI appearance and exaggerated makeup.",
             "The person must be completely clean-shaven in the final image: no beard, moustache, goatee or visible stubble.",
@@ -1221,7 +1222,7 @@ class PromptMixin:
         if extra:
             lines.append(f"INSTRUCCIONES ADICIONALES DEL USUARIO (también deben cumplirse): {extra}")
         lines.append(self.output_format_line())
-        lines.append(f"EJECUCIÓN Y ENTREGA: edita ahora los archivos adjuntos y devuelve una única imagen final fotorrealista basada en {base_filename}. No respondas ofreciendo redactar otro prompt. Si no recibes realmente los archivos adjuntos, pide que se adjunten; no describas una edición que no has realizado. Respeta el formato seleccionado ({self.output_format_var.get()}); si la herramienta no permite fijar la codificación, devuelve la imagen en su formato nativo con la máxima resolución y calidad disponibles.")
+        lines.append(f"GENERACIÓN ÚNICA — TODAS LAS REFERENCIAS A LA VEZ: utiliza {base_filename} como BASE y analiza/aplica conjuntamente TODAS las fotografías de referencia adjuntas y todas las opciones seleccionadas en esta misma petición. Cada referencia conserva exclusivamente la función de su categoría. No dividas el trabajo en parte 1 y parte 2, no generes una imagen intermedia, no pidas un segundo turno ni descartes referencias activas. Devuelve exactamente una única imagen final fotorrealista.\nEJECUCIÓN Y ENTREGA: edita ahora los archivos adjuntos y devuelve una única imagen final fotorrealista basada en {base_filename}. No respondas ofreciendo redactar otro prompt. Si no recibes realmente los archivos adjuntos, pide que se adjunten; no describas una edición que no has realizado. Respeta el formato seleccionado ({self.output_format_var.get()}); si la herramienta no permite fijar la codificación, devuelve la imagen en su formato nativo con la máxima resolución y calidad disponibles.")
         return "\n".join(lines), order
 
     # ------------------------------------------------------------------
