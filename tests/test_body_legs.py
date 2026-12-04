@@ -215,11 +215,11 @@ class SelectedCategoryOnlyTests(unittest.TestCase):
         brief, _ = app.build_prompt_brief()
         detailed, _ = app.build_prompt_detailed()
 
+        self.assertIn("LOWER-BODY COVERAGE", brief)
+        self.assertIn("PARTE INFERIOR", detailed)
         for prompt in (brief, detailed):
             self.assertIn("parte_arriba.jpg", prompt)
             self.assertIn("BODY", prompt)
-        self.assertIn("LOWER-BODY COVERAGE", brief)
-        self.assertIn("PARTE INFERIOR", detailed)
             for unselected in (
                 "PEINADO", "UÑAS DE MANOS", "UÑAS DE PIES", "FONDO:",
                 "POSE CORPORAL", "CALZADO", "MAQUILLAJE", "PIERCING",
