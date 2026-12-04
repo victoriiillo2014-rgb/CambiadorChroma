@@ -343,6 +343,24 @@ class PromptMixin:
             "El resultado único y completo será la base del paso 2: conserva todo el detalle "
             "nativo posible y no reduzcas a la persona para encajarla en paneles."
         )
+        # En las dos fases, la instrucción de salida única debe ser inmediata y también cerrar el texto.
+        single_output_rule = (
+            "OUTPUT: Generate exactly ONE finished photograph. No alternatives, variations, triptychs, "
+            "collages, grids, contact sheets or multiple panels."
+            if self.prompt_style_var.get().startswith("Breve") else
+            "SALIDA: Genera EXACTAMENTE UNA fotografía final. No crees alternativas, variaciones, "
+            "trípticos, collages, cuadrículas, hojas de contactos ni paneles múltiples."
+        )
+        prompt1_lines = [
+            line for line in prompt1_lines
+            if "4:4:4" not in line
+            and not line.startswith("Keep the same orientation and framing as the first image, at least ")
+            and not line.startswith("Deliver the final image as")
+            and not line.startswith("FORMATO DE ENTREGA:")
+            and not line.startswith("Respect the selected output format above")
+        ]
+        prompt1_lines.insert(0, single_output_rule)
+        prompt1_lines.append(single_output_rule)
         prompt1 = "\\n".join(prompt1_lines)
 
         # Preparar las referencias del paso 2 en el mismo orden que las instrucciones.
@@ -637,6 +655,16 @@ class PromptMixin:
                 "(el resultado del paso 1), solicítala; nunca la sustituyas por mono.jpg ni finjas haberla recibido."
             ])
 
+        # Quitar de ambas fases las exigencias técnicas de codificación/resolución.
+        # La instrucción breve de una sola imagen va al principio y al final del TXT.
+        lines2 = [
+            line for line in lines2
+            if "4:4:4" not in line
+            and not line.startswith("Deliver the final image as")
+            and not line.startswith("FORMATO DE ENTREGA:")
+        ]
+        lines2.insert(0, single_output_rule)
+        lines2.append(single_output_rule)
         return prompt1, order1, "\n".join(lines2), order2
 
     # ------------------------------------------------------------------
