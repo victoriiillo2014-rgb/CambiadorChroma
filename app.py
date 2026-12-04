@@ -1300,19 +1300,10 @@ class App(PromptMixin, BaseTk):
                 import ctypes
                 from ctypes import wintypes
 
-                ordered_paths = []
-                if step_number == 1:
-                    for base_name in ("mono.jpg", "original.jpg"):
-                        candidate = phase_dir / base_name
-                        if candidate.is_file():
-                            ordered_paths.append(candidate)
-                            break
-                for item in references:
-                    candidate = phase_dir / item["filename"]
-                    if candidate.is_file() and candidate not in ordered_paths:
-                        ordered_paths.append(candidate)
-
-                file_data = ("\0".join(str(path) for path in ordered_paths) + "\0\0").encode("utf-16le")
+                # Igual que el antiguo botón «Generar»: copiar TODOS los archivos
+                # que haya dentro de la carpeta de esta fase, sin abrir el Explorador.
+                files = [str(path) for path in phase_dir.iterdir() if path.is_file()]
+                file_data = ("\0".join(files) + "\0\0").encode("utf-16le")
 
                 class DROPFILES(ctypes.Structure):
                     _fields_ = [
