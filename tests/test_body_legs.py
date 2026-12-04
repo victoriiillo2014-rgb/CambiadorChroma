@@ -187,7 +187,7 @@ class BareLegsClothingPriorityTests(unittest.TestCase):
         self.assertIn("The BODY ends at its actual lower edge. From there, show both complete legs naturally bare down to bare feet", brief)
         self.assertIn("termina en su borde inferior real", detailed)
         self.assertIn("los pies descalzos", detailed)
-        self.assertIn("moda deportiva o de verano", detailed)
+        self.assertIn("Body deportivo o un bañador enterizo", detailed)
 
     def test_general_outfit_reference_is_preserved_when_bare_legs_are_not_selected(self):
         app = FakePromptApp(bare_legs=False)
