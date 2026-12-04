@@ -52,7 +52,8 @@ def require_acceptance(root):
     if _accepted_current_version():
         return
 
-    root.withdraw()
+    # Mantener visible la ventana principal detrás del aviso. El grab modal
+    # bloquea su uso hasta que el usuario acepte las condiciones.
     first = tk.Toplevel(root)
     first.title("CONDICIONES DE USO DE CAMBIADOR")
     first.resizable(False, False)
@@ -159,6 +160,8 @@ def require_acceptance(root):
             return
         first.destroy()
         root.deiconify()
+        root.lift()
+        root.focus_force()
         try:
             root.state("zoomed")
         except tk.TclError:
@@ -172,4 +175,6 @@ def require_acceptance(root):
     x = max(0, (first.winfo_screenwidth() - width) // 2)
     y = max(0, (first.winfo_screenheight() - height) // 2)
     first.geometry(f"+{x}+{y}")
+    first.lift()
+    first.focus_force()
     first.grab_set()
