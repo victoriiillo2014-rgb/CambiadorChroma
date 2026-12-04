@@ -1128,12 +1128,10 @@ class App(PromptMixin, BaseTk):
 
         lower_slot = self.slots.get("parte_abajo")
         if lower_slot is not None:
-            if self.bare_legs_var.get() and lower_slot.image is not None:
-                # Al elegir piernas descubiertas, la foto inferior deja de formar parte
-                # de la petición y se elimina del hueco para evitar referencias accidentales.
-                lower_slot.set_image(None)
+            # Con piernas descubiertas, esta ranura admite una referencia anatómica:
+            # conserva la foto y mantenla disponible para cargarla o sustituirla.
             hand_mode = self.base_is_normal and self.base_description.lower() == "uñas"
-            lower_slot.set_enabled(not hand_mode and not (show_choice and self.bare_legs_var.get()))
+            lower_slot.set_enabled(not hand_mode)
 
     def on_bare_legs_toggle(self):
         """Alterna entre usar foto inferior y dejar las piernas al descubierto."""
