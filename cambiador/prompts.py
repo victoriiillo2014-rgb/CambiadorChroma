@@ -39,7 +39,7 @@ class PromptMixin:
         """Ordena editar las imágenes adjuntas, no redactar otro prompt."""
         return ("ORDEN DIRECTA: REALIZA AHORA LA EDICIÓN DE TODAS LAS FOTOGRAFÍAS ADJUNTAS EN UNA SOLA GENERACIÓN Y DEVUELVE UNA ÚNICA IMAGEN FINAL. "
                 "La fotografía BASE y TODAS las referencias disponibles deben analizarse y aplicarse conjuntamente en esta misma petición. "
-                "Cada referencia tiene una función exclusiva indicada por su nombre y por la lista de este mensaje; no mezcles sus categorías ni sus identidades. "
+                "Cada referencia tiene prioridad en la categoría asignada. Si otra categoría no tiene referencia propia ni instrucción, puede inspirarse secundariamente en las demás referencias no BASE, sin copiar identidades ni alterar la categoría asignada. "
                 "No dividas el trabajo en parte 1 y parte 2, no generes resultados intermedios y no solicites una segunda generación. "
                 "No me redactes otro prompt ni me expliques cómo hacerlo. Usa la herramienta de edición/generación de imágenes disponible en esta conversación. "
                 "La primera fotografía adjunta es la BASE y los demás archivos son referencias por categoría. Si no puedes ver las fotografías "
