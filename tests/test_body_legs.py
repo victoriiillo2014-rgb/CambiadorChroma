@@ -1,3 +1,4 @@
+# Disparador de verificación CI; no altera el comportamiento de las pruebas.
 import unittest
 from types import SimpleNamespace
 
