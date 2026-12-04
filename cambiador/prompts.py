@@ -296,7 +296,7 @@ class PromptMixin:
             # provocar cambios de uñas o calzado durante el paso 1.
             prompt1_lines = [
                 line for line in prompt1_lines
-                if not line.startswith("UÑAS DE LAS MANOS:")
+                if not line.startswith("UÑAS DE MANOS:")
                 and not line.startswith("UÑAS DE PIES:")
                 and not line.startswith("CALZADO:")
             ]
