@@ -135,7 +135,16 @@ class BareLegsPromptTests(unittest.TestCase):
     def test_pose_reference_is_authoritative(self):
         app = FakePromptApp(include_pose=True)
         prompt, order = app.build_prompt_brief()
-        self.assertIn("POSE — STRICT REFERENCE MATCH: use image 4 (pose.jpg)", prompt)
+        self.assertIn("NATURAL POSE — TOP PRIORITY: use image 4 (pose.jpg) as inspiration and guidance", prompt)
+        self.assertIn("Never copy the reference pose rigidly", prompt)
+        self.assertNotIn("POSE — STRICT REFERENCE MATCH: use image 4", prompt)
+
+
+    def test_body_bare_legs_without_pose_reference_prioritizes_natural_base_pose(self):
+        app = FakePromptApp(include_pose=False)
+        prompt, _order = app.build_prompt_brief()
+        self.assertIn("NATURAL POSE — TOP PRIORITY: use the BASE photo's own posture", prompt)
+        self.assertIn("Avoid stiff, strained, exaggerated or artificially arranged positions", prompt)
 
     def test_no_leg_reference_does_not_invent_an_image_number(self):
         app = FakePromptApp(include_leg_reference=False)
