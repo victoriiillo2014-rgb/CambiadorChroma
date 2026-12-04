@@ -34,6 +34,26 @@ class PromptMixin:
                 "y sin reducir la resolución. Si el sistema no permite elegir el formato, ofrece el archivo en "
                 "la mayor calidad disponible.")
 
+    @staticmethod
+    def makeup_reference_instruction_en(category):
+        instructions = {
+            "Facial completo": "Reproduce the complete visible makeup as one coherent design: complexion/base, concealer, contour, bronzer, highlighter, blush, eye makeup, brows, lips, artistic lines, face paint and decorative details such as gems, pearls, glitter, crystals or stickers. Match the actual colors, shapes, strokes, finishes, intensity and placement. This full-face reference is exclusive and must not be combined with partial makeup references.",
+            "Rostro": "Use this image ONLY for skin/complexion cosmetics: foundation, coverage, concealer, contour, bronzer, highlighter, blush, their colors, placement, blending, intensity, texture and finish. Do not take eye makeup, eyebrow styling or lip makeup from this image.",
+            "Ojos": "Use this image ONLY for eye-area cosmetics: eyeshadow colors and gradients, eyeliner, strokes, mascara, cosmetic lash appearance, and cosmetic brow definition. Do not change eye anatomy, eye shape, size, spacing, position, eyelids or natural iris color.",
+            "Labios": "Use this image ONLY for lip cosmetics: lipstick color, lip liner, gloss, matte/satin/shiny finish, texture, intensity and color placement. Do not change the BASE person's lip shape, size, contour or volume.",
+        }
+        return instructions.get(category, "")
+
+    @staticmethod
+    def makeup_reference_instruction_es(category):
+        instructions = {
+            "Facial completo": "Reproduce el maquillaje integral visible como un único diseño coherente: base y tratamiento de piel, correctores, contorno, bronceador, iluminador, colorete, maquillaje de ojos, cejas, labios, líneas artísticas, pintura facial y decoraciones como pedrería, perlas, purpurina, cristales o adhesivos. Respeta los colores, formas, trazos, acabados, intensidad y colocación reales. Esta referencia de rostro completo es exclusiva y no debe combinarse con referencias parciales.",
+            "Rostro": "Utiliza esta imagen ÚNICAMENTE para cosméticos de piel y tez: base, cobertura, correctores, contorno, bronceador, iluminador, colorete, sus colores, colocación, difuminado, intensidad, textura y acabado. No extraigas de esta imagen maquillaje de ojos, diseño cosmético de cejas ni maquillaje de labios.",
+            "Ojos": "Utiliza esta imagen ÚNICAMENTE para cosméticos de la zona de ojos: colores y degradados de sombras, delineado, trazos, máscara, aspecto cosmético de pestañas y definición cosmética de cejas. No cambies la anatomía, forma, tamaño, separación ni posición de los ojos, los párpados o el color natural del iris.",
+            "Labios": "Utiliza esta imagen ÚNICAMENTE para cosméticos de labios: color de pintalabios, perfilado, brillo, acabado mate/satinado/brillante, textura, intensidad y distribución del color. No cambies la forma, tamaño, contorno ni volumen de los labios de la persona BASE.",
+        }
+        return instructions.get(category, "")
+
     def hair_description(self):
         return self._join_bits([
             ("flequillo", self.bangs_var.get()),
@@ -210,7 +230,7 @@ class PromptMixin:
         out.append("- VELLO FACIAL (OBLIGATORIO EN TODAS LAS IMÁGENES): rostro completamente afeitado, sin barba, bigote, perilla ni sombra de barba. Mantén una textura de piel realista; no suavices el rostro en exceso.")
         if v["piel_suave"].get():
             out.append("- PIEL: conseguir una piel suave y uniforme, pero realista y con textura natural.")
-        if v["maquillaje_natural"].get():
+        if v["maquillaje_natural"].get() and not self.makeup_references:
             out.append("- MAQUILLAJE NATURAL FEMENINO: aplicar maquillaje femenino suave de diario, con acabado ligero y realista, un toque discreto de colorete, ojos y cejas suavemente definidos y labios con un tono natural. Debe aportar una apariencia femenina sin resultar recargado ni ocultar la textura real de la piel.")
         if v["hombros"].get():
             out.append("- HOMBROS: hacer los hombros ligeramente más estrechos y suaves, manteniendo la anatomía natural.")
@@ -726,7 +746,7 @@ class PromptMixin:
         out.append("- FACIAL HAIR (MANDATORY IN EVERY RESULT): make the person completely clean-shaven, with no beard, moustache, goatee or stubble. Keep realistic facial skin texture; do not over-smooth the face.")
         if v["piel_suave"].get():
             out.append("- SKIN: make the skin look soft, smooth and even, while keeping it realistic.")
-        if v["maquillaje_natural"].get():
+        if v["maquillaje_natural"].get() and not self.makeup_references:
             out.append("- NATURAL FEMININE MAKEUP: apply subtle everyday feminine makeup with a light realistic complexion, a touch of soft blush, gently defined eyes and brows, and a natural lip tint. Keep it understated and preserve realistic skin texture.")
         if v["hombros"].get():
             out.append("- SHOULDERS: make the shoulders slightly narrower and softer, keeping the anatomy natural.")
@@ -793,6 +813,8 @@ class PromptMixin:
         else:
             lines.append("Keep the person's face identity and skin tone exactly as in the first image, and keep the body proportions exactly as well.")
         lines.append("Only change what is listed below.")
+        lines.append("BASE FACE FIDELITY: preserve the exact identity and facial anatomy of the BASE person, including face shape, forehead, cheekbones, jaw, chin, nose, eye shape/size/spacing/position, eyelids, natural iris color, eyebrow anatomy, lip shape/size/volume and all proportions between facial features. Makeup references provide cosmetics only; never copy or change the reference model's facial identity or anatomy.")
+        lines.append("PHONE OBSTRUCTION: if a mobile phone in the BASE photo covers any part of the face, remove only the phone from in front of the face and naturally reconstruct the hidden facial area using the visible features as reference. Preserve the same identity, facial proportions and expression. If the phone does not cover the face, leave it unchanged.")
         lines.append("APP SETTINGS HAVE PRIORITY: every enabled checkbox, selected option and body control in the application is an explicit user requirement, not a suggestion. Apply all selected body adjustments (including bust size, waist, hips, figure, height, build and shoulders) at the chosen intensity, even when a reference photo shows different proportions. Reference photos control only their assigned visual category and must never cancel a selected app setting. Preserve all unselected body characteristics from the BASE photo.")
         lines.extend([
             "STRICT REFERENCE SEPARATION: each reference controls ONLY its assigned category. General outfit, upper garment, lower garment or bare-leg anatomy, hairstyle, nails, makeup, background, pose, footwear and accessories must not overwrite or influence unrelated categories. Never transfer details between categories.",
@@ -801,13 +823,16 @@ class PromptMixin:
             "ACCESSORY FIDELITY AND PLACEMENT: preserve every requested earring, ring, bracelet, necklace, piercing or tattoo in its specified location, orientation and realistic scale. Do not duplicate, relocate, omit or invent accessories.",
             "NATURAL PHYSICAL INTEGRATION: fit garments to the BASE person's real anatomy and the selected pose without deforming the body. Keep straps, sleeves, waistlines and hems correctly placed. Prevent hair, hands, fingers or other objects from unnaturally intersecting clothing. Keep feet grounded with coherent contact shadows.",
             "IDENTITY AND BASE ANATOMY: preserve the BASE person's recognizable face, facial features and natural body proportions. Adjust skin tone only as directed by the selected skin-tone setting and its reference guidance. Never borrow or substitute the face, identity or body proportions from a reference model.",
-            "POSE FIDELITY: reproduce the pose reference's body orientation, limb placement, balance and hand/foot direction while adapting it to the BASE person's own anatomy and proportions. Do not copy the pose model's body shape or distort the BASE person.",
+            "POSE FIDELITY: reproduce the pose reference's exact visible body orientation, torso angle, head inclination, limb placement, hand gestures, leg position, balance and foot direction. Do not invent movements, gestures or positions that are not visible. Adapt the pose to the BASE person's anatomy without copying the reference person's identity or body shape.",
             "LIGHTING AND IMAGE INTEGRATION: make the person and background consistent in perspective, scale, lighting direction, exposure, shadows and reflections. Keep realistic contact between feet and floor; avoid cut-out edges or a pasted-on appearance.",
             "COLOR AND MATERIAL ACCURACY: preserve the exact visible colors, undertones, contrast and color placement of every reference. Do not shift colors to make the outfit more harmonious. Preserve fabric grain, weave, knit, lace, transparency, gloss, matte finish, embroidery and fine surface details; do not smooth away or replace textures.",
             "BODY SHAPE AND PHOTOGRAPHIC REALISM: keep the BASE person's anatomy and proportions unchanged except for adjustments explicitly selected by the user. Clothing must follow gravity and the real body naturally, without slimming, enlarging, reshaping or beautifying the person. Match light direction, color temperature, exposure, shadows and reflections to the BASE photo and scene.",
-            "HAIR COLOR AND STRUCTURE: preserve the reference hair color, highlights, roots, tonal variation, texture, volume, length, layers, parting and direction. Do not recolor, mirror, flatten, inflate or restyle the hair unless a specific hair setting requests that exact change."
+            "HAIR COLOR AND STRUCTURE: preserve the reference hair color, highlights, roots, tonal variation, texture, volume, length, layers, parting and direction. Hair color is independent of hairstyle: changing color must never change cut, shape, length, volume, layers, parting, direction or arrangement. Do not recolor, mirror, flatten, inflate or restyle the hair unless a specific setting requests that exact change."
         ])
-        lines.append("FEMININE PRESENTATION (DEFAULT): give the person a naturally feminine overall appearance while preserving the exact same recognizable identity and facial features. Remove all beard, moustache, goatee and beard shadow, including visible stubble. Apply subtle, natural everyday feminine makeup by default: a light realistic complexion, a touch of blush, softly defined eyes and brows, and a subtle natural lip tint. Keep it understated and photorealistic. If a dedicated makeup reference is provided, follow it for the makeup style while retaining the clean-shaven feminine finish.")
+        if self.makeup_references:
+            lines.append("FEMININE PRESENTATION: preserve the BASE person's identity and facial features and keep the clean-shaven finish. Do not add default makeup or supplement the requested makeup; apply only the cosmetics shown in the dedicated makeup references.")
+        else:
+            lines.append("FEMININE PRESENTATION (DEFAULT): give the person a naturally feminine overall appearance while preserving the exact same recognizable identity and facial features. Remove all beard, moustache, goatee and beard shadow, including visible stubble. Apply subtle, natural everyday feminine makeup by default: a light realistic complexion, a touch of blush, softly defined eyes and brows, and a subtle natural lip tint. Keep it understated and photorealistic.")
 
         # Ropa
         ctype = self.clothing_var.get() or "Otros"
@@ -912,9 +937,13 @@ class PromptMixin:
         if self.slots["calzado"].image is not None:
             n = ref(FILE_NAMES["calzado"], NAMES["calzado"], self.slots["calzado"].image)
             lines.append(f"- SHOES: inspect image {n} ({FILE_NAMES['calzado']}) and take ONLY the footwear design: shoe/sandal type, color, material, straps, heel/sole, buckles and visible details. Fit it correctly to the BASE person's feet and pose; do not copy anything else from the reference.")
-        if self.slots["maquillaje"].image is not None:
-            n = ref(FILE_NAMES["maquillaje"], NAMES["maquillaje"], self.slots["maquillaje"].image)
-            lines.append(f"- MAKEUP: inspect image {n} ({FILE_NAMES['maquillaje']}) and take ONLY the makeup details: complexion finish, blush placement/tone, eye-shadow colors, eyeliner shape, mascara/lash definition, eyebrow grooming and lip color/finish. Adapt them to the BASE person's own facial features and skin tone; do not copy the reference person's identity. Keep the result wearable and natural.")
+        for item in self.makeup_references:
+            n = ref(item["filename"], f'makeup reference · {item["category"]}', item["image"])
+            lines.append(
+                f"- MAKEUP — {item['category'].upper()}: use image {n} ({item['filename']}) exclusively for this category. "
+                + self.makeup_reference_instruction_en(item["category"])
+                + " Preserve the BASE person's exact facial identity, anatomy, natural skin tone and proportions; adapt the cosmetics to the BASE face without reshaping any feature. Do not copy the reference person's face or identity."
+            )
 
         # Accesorios y tatuajes son categorías independientes.
         for item in self.accessories:
@@ -1020,10 +1049,14 @@ class PromptMixin:
             "FIDELIDAD Y COLOCACIÓN DE ACCESORIOS: conserva cada pendiente, anillo, pulsera, collar, piercing o tatuaje solicitado en su ubicación, orientación y escala correctas. No dupliques, desplaces, omitas ni inventes accesorios.",
             "INTEGRACIÓN FÍSICA NATURAL: adapta las prendas a la anatomía real de la persona BASE y a la pose sin deformar el cuerpo. Coloca correctamente tirantes, mangas, cintura y bajos. Evita que pelo, manos o dedos atraviesen la ropa de forma antinatural. Mantén los pies apoyados en el suelo con sombras de contacto coherentes.",
             "IDENTIDAD Y ANATOMÍA DE LA BASE: conserva el rostro reconocible, rasgos faciales, tono de piel y proporciones corporales naturales de la persona BASE. Nunca sustituyas su cara, identidad o complexión por las de una modelo de referencia.",
-            "FIDELIDAD DE LA POSE: reproduce orientación corporal, posición de extremidades, equilibrio y dirección de manos y pies de la referencia de pose, adaptándolos a la anatomía y proporciones propias de la persona BASE. No copies la complexión de la modelo de pose ni deformes a la persona BASE.",
+            "FISONOMÍA FACIAL INALTERABLE: conserva exactamente forma y estructura de la cara, frente, pómulos, mandíbula, barbilla, nariz, forma/tamaño/separación/posición/inclinación de los ojos, párpados, color natural del iris, anatomía de las cejas, forma/tamaño/volumen de los labios y distancias entre rasgos. Las referencias de maquillaje aportan cosméticos, nunca anatomía ni identidad.",
+            "MÓVIL DELANTE DEL ROSTRO: si un teléfono móvil de la foto BASE tapa total o parcialmente la cara, retíralo de delante del rostro y reconstruye de forma natural únicamente la zona facial que ocultaba, utilizando los rasgos visibles como guía. Conserva identidad, expresión y proporciones. Si no tapa la cara, no lo elimines.",
+            "FIDELIDAD DE LA POSE: reproduce con precisión la orientación corporal, inclinación del torso y cabeza, posición de brazos, manos, piernas y pies, gestos y distribución del peso que sean realmente visibles en la referencia. No inventes movimientos, gestos ni posiciones ausentes. Adapta la pose a la anatomía de la BASE sin copiar la identidad ni complexión de la modelo.",
             "INTEGRACIÓN DE LUZ Y ESCENA: iguala perspectiva, escala, dirección de luz, exposición, sombras y reflejos entre persona y fondo. Mantén los pies en contacto realista con el suelo y evita bordes recortados o aspecto de imagen pegada.",
             "REALISMO FOTOGRÁFICO PRIORITARIO: el resultado debe parecer una fotografía real tomada con cámara, no una imagen sintética ni una ilustración. Conserva textura de piel, poros y pequeñas irregularidades naturales; respeta anatomía, proporciones, gravedad, caída de tejidos, reflejos, iluminación, sombras y perspectiva. Evita piel de plástico, retoque excesivo, simetría artificial, maquillaje exagerado, contornos irreales, manos deformes y aspecto CGI.",
-            "APARIENCIA FEMENINA PREDETERMINADA: presenta a la misma persona con una apariencia general naturalmente femenina, conservando su identidad reconocible, estructura facial y rasgos propios. Elimina por completo barba, bigote, perilla y sombra de barba, incluido cualquier rastro de vello incipiente. Aplica por defecto maquillaje femenino natural de diario: piel con acabado ligero y realista, un toque suave de colorete, ojos y cejas ligeramente definidos y labios con un tono natural. Debe apreciarse un acabado femenino incluso sin foto de maquillaje, pero sin maquillaje intenso, filtros ni piel artificial. Si se aporta una referencia específica de maquillaje, sigue esa referencia para el estilo de maquillaje, manteniendo el rostro afeitado y la apariencia femenina.",
+            ("APARIENCIA FEMENINA: conserva identidad y rasgos de la BASE y mantén el rostro afeitado. No añadas maquillaje predeterminado ni complementes el maquillaje solicitado; aplica exclusivamente los cosméticos de las referencias específicas."
+             if self.makeup_references else
+             "APARIENCIA FEMENINA PREDETERMINADA: presenta a la misma persona con una apariencia general naturalmente femenina, conservando su identidad reconocible, estructura facial y rasgos propios. Elimina por completo barba, bigote, perilla y sombra de barba, incluido cualquier rastro de vello incipiente. Aplica por defecto maquillaje femenino natural de diario: piel con acabado ligero y realista, un toque suave de colorete, ojos y cejas ligeramente definidos y labios con un tono natural. Debe apreciarse un acabado femenino incluso sin foto de maquillaje, pero sin maquillaje intenso, filtros ni piel artificial."),
             f"IMAGEN BASE: {base_filename} es la única fotografía original que debes editar. Es la fuente de identidad, rostro, anatomía, proporciones corporales (salvo los ajustes expresamente seleccionados) y detalle fotográfico. Ajusta el tono de piel únicamente según la opción de tono y sus referencias. Edita directamente esta fotografía; no recrees a la persona desde cero.",
             f"CALIDAD Y RESOLUCIÓN: la imagen BASE mide {base_width} × {base_height} píxeles. Conserva su proporción, orientación, encuadre y todos los detalles. Solicita como mínimo las mismas dimensiones o una resolución superior. No reduzcas deliberadamente el tamaño, no recortes ni disminuyas la calidad. Utiliza la máxima resolución y calidad disponibles, dentro de los límites del modelo de imagen.",
             f"REFERENCIAS Y PRIORIDADES: {base_filename} es siempre la fuente principal de identidad, rostro y anatomía. Una fotografía específica subida para una categoría tiene prioridad ABSOLUTA para esa categoría. Si también hay texto, combina ambos. Nunca sustituyas una referencia específica por detalles de otra imagen.",
@@ -1048,7 +1081,7 @@ class PromptMixin:
             lines.append("TONO DE PIEL: utiliza la fotografía tono_piel_referencia.jpg exclusivamente como referencia cromática para el tono de piel. No copies su identidad, rostro, cuerpo, pose, ropa ni iluminación.")
 
         slot_ref = {}
-        for key in ("ropa", "parte_arriba", "parte_abajo", "peinado", "unas_manos", "unas_pies", "fondo", "pose", "calzado", "maquillaje"):
+        for key in ("ropa", "parte_arriba", "parte_abajo", "peinado", "unas_manos", "unas_pies", "fondo", "pose", "calzado"):
             img = self.slots[key].image
             if img is not None:
                 label = (
@@ -1057,6 +1090,19 @@ class PromptMixin:
                     else NAMES[key]
                 )
                 slot_ref[key] = add_ref(FILE_NAMES[key], label, img)
+
+        for makeup_item in self.makeup_references:
+            category = makeup_item["category"]
+            number = add_ref(
+                makeup_item["filename"],
+                f"referencia EXCLUSIVA de maquillaje · {category}",
+                makeup_item["image"],
+            )
+            lines.append(
+                f"MAQUILLAJE — {category.upper()}: utiliza {makeup_item['filename']} (imagen de referencia {number}) exclusivamente para esta categoría. "
+                + self.makeup_reference_instruction_es(category)
+                + " Conserva de forma absoluta la identidad, anatomía facial, tono natural de piel y proporciones de la persona BASE. Adapta los cosméticos a su rostro sin remodelar ningún rasgo y no copies el rostro ni la identidad de la persona de referencia."
+            )
 
         accessory_refs = []
         for item in self.accessories:
@@ -1142,9 +1188,14 @@ class PromptMixin:
         hair_color = self.hair_color_var.get()
         if hair_color == "Personalizado":
             hair_color = self.hair_custom_var.get().strip() or "un color personalizado que deberá concretarse"
-        hair_detail = "La referencia de PEINADO es un patrón visual ESTRICTO que debe reproducirse, no una inspiración libre. Conserva exactamente la disposición y dirección del cabello que aparecen en la imagen: lado concreto donde está la raya, recorrido y posición de la línea de la raya, hacia qué lado cae o se peina el cabello, dirección del flequillo y de los mechones delanteros, asimetría, silueta, reparto del volumen, longitud, capas, textura y ondas/rizos. Si el cabello largo cae o está peinado hacia la izquierda o la derecha en la referencia, debe caer hacia ESE MISMO LADO en el resultado. PROHIBIDO espejar, invertir, cambiar de lado, cambiar la raya, crear una raya centrada o reinterpretar libremente el peinado. No cambies la dirección del cabello para hacerlo más simétrico o estético. Replica la referencia con fidelidad y adapta solo lo imprescindible a la cabeza y perspectiva de la persona BASE. Extrae únicamente los rasgos capilares visibles; no copies la identidad, rostro ni fondo de la persona de referencia."
-        if hair_color != "Automático":
-            hair_detail += f" COLOR DE PELO SELECCIONADO: {hair_color}. Si es un código hexadecimal, úsalo como referencia cromática aproximada. Mantén el corte, forma, longitud y peinado de la referencia y modifica únicamente el color del cabello."
+        elif hair_color == "Fantasía":
+            fantasy_tone = self.hair_fantasy_var.get().strip()
+            hair_color = fantasy_tone if fantasy_tone and fantasy_tone != "Seleccionar tono" else "Fantasía sin tono seleccionado"
+        hair_detail = "La referencia de PEINADO es un patrón visual ESTRICTO que debe reproducirse, no una inspiración libre. Conserva exactamente la disposición y dirección del cabello que aparecen en la imagen: lado concreto donde está la raya, recorrido y posición de la línea de la raya, hacia qué lado cae o se peina el cabello, dirección del flequillo y de los mechones delanteros, asimetría, silueta, reparto del volumen, longitud, capas, textura y ondas/rizos. Si el cabello largo cae o está peinado hacia la izquierda o la derecha en la referencia, debe caer hacia ESE MISMO LADO en el resultado. PROHIBIDO espejar, invertir, cambiar de lado, cambiar la raya, crear una raya centrada o reinterpretar libremente el peinado. No cambies la dirección del cabello para hacerlo más simétrico o estético. Replica la referencia con fidelidad y adapta solo lo imprescindible a la cabeza y perspectiva de la persona BASE. Extrae únicamente los rasgos capilares visibles; no copies la identidad, rostro ni fondo de la persona de referencia. El color del cabello es independiente de su estructura: cambiar el color jamás debe cambiar corte, forma, longitud, volumen, capas, raya, dirección ni distribución del peinado."
+        if hair_color == "Fantasía sin tono seleccionado":
+            hair_detail += " Se ha seleccionado Fantasía, pero no un tono concreto. No inventes ni elijas un color: conserva el color de pelo de la BASE."
+        elif hair_color != "Automático":
+            hair_detail += f" COLOR DE PELO SELECCIONADO: {hair_color}. Si es un código hexadecimal, úsalo como referencia cromática aproximada. El color es independiente del peinado: modifica únicamente el color y conserva intactos corte, forma, longitud, volumen, capas, raya, dirección y distribución del cabello."
         hair_desc = self.hair_description()
         if hair_desc:
             hair_detail += " Los ajustes de flequillo, peinado y longitud seleccionados en la aplicación tienen prioridad sobre la referencia en esos aspectos."
@@ -1155,7 +1206,6 @@ class PromptMixin:
             nail_detail += " Los ajustes de longitud, forma y acabado seleccionados en la aplicación tienen prioridad sobre la referencia en esos aspectos."
         category_rule("UÑAS DE MANOS", "unas_manos", nail_desc, nail_detail)
         category_rule("UÑAS DE PIES", "unas_pies", "", "Utiliza esta fotografía exclusivamente como referencia del diseño de las uñas de los pies. Reproduce el color, acabado, patrón y decoración visibles, pero conserva exactamente la longitud, tamaño y forma natural de las uñas de los pies de la foto BASE: no las alargues, extiendas, remodeles ni alteres. Los selectores de longitud, forma y acabado de la aplicación se aplican únicamente a las uñas de las manos. Si no hay referencia específica de pies, conserva las uñas de los pies tal como aparecen en la foto BASE. No transfieras el diseño a las uñas de las manos ni copies la persona o el tono de piel de la referencia.")
-        category_rule("MAQUILLAJE", "maquillaje", detail="Examina la referencia y extrae únicamente los elementos de maquillaje que se vean: acabado de la base, colorete y su colocación, tonos y difuminado de sombras, delineado, máscara/pestañas, cejas y color/acabado de labios. Adáptalos a los rasgos faciales y tono de piel de la persona BASE; no copies la identidad de la persona de referencia. El acabado debe ser favorecedor, femenino si corresponde al estilo solicitado, sutil y fotográficamente natural, sin efecto de filtro.")
         category_rule("CALZADO", "calzado", detail="Utiliza un calzado adecuado y conserva los detalles visibles de su diseño. Colócalo correctamente en los pies.")
         if accessory_refs:
             for item, n in accessory_refs:
