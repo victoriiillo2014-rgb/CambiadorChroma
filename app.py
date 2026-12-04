@@ -1295,69 +1295,84 @@ class App(PromptMixin, BaseTk):
         except Exception:
             pass
 
-    def _copy_phase_to_clipboard(self, phase_dir, prompt):
-        """Copia el prompt como texto y las imágenes de esa fase como archivos."""
-        self.clipboard_clear()
-        self.clipboard_append(prompt)
-        self.update()
-        if os.name == "nt":
-            import ctypes
-            from ctypes import wintypes
-            image_extensions = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
-            files = [
-                str(path) for path in sorted(phase_dir.iterdir(), key=lambda p: p.name.lower())
-                if path.is_file() and path.suffix.lower() in image_extensions
-            ]
-            file_data = ("\0".join(files) + "\0\0").encode("utf-16le")
+    def _copy_phase_to_clipboard(self, phase_dir, prompt, references, step_number):
+        """Copia texto y archivos manteniendo exactamente el orden de imágenes del prompt."""
+        try:
+            self.clipboard_clear()
+            self.clipboard_append(prompt)
+            self.update()
+            if os.name == "nt":
+                import ctypes
+                from ctypes import wintypes
 
-            class DROPFILES(ctypes.Structure):
-                _fields_ = [
-                    ("pFiles", wintypes.DWORD), ("pt_x", wintypes.LONG),
-                    ("pt_y", wintypes.LONG), ("fNC", wintypes.BOOL), ("fWide", wintypes.BOOL),
-                ]
+                ordered_paths = []
+                if step_number == 1:
+                    for base_name in ("mono.jpg", "original.jpg"):
+                        candidate = phase_dir / base_name
+                        if candidate.is_file():
+                            ordered_paths.append(candidate)
+                            break
+                for item in references:
+                    candidate = phase_dir / item["filename"]
+                    if candidate.is_file() and candidate not in ordered_paths:
+                        ordered_paths.append(candidate)
 
-            drop = DROPFILES(ctypes.sizeof(DROPFILES), 0, 0, False, True)
-            user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
-            kernel32.GlobalAlloc.restype = wintypes.HGLOBAL
-            kernel32.GlobalAlloc.argtypes = [wintypes.UINT, ctypes.c_size_t]
-            kernel32.GlobalLock.restype = ctypes.c_void_p
-            kernel32.GlobalLock.argtypes = [wintypes.HGLOBAL]
-            kernel32.GlobalUnlock.argtypes = [wintypes.HGLOBAL]
-            user32.SetClipboardData.restype = wintypes.HANDLE
-            user32.SetClipboardData.argtypes = [wintypes.UINT, wintypes.HANDLE]
+                file_data = ("\0".join(str(path) for path in ordered_paths) + "\0\0").encode("utf-16le")
 
-            hdrop = kernel32.GlobalAlloc(0x0002, ctypes.sizeof(drop) + len(file_data))
-            if not hdrop:
-                raise OSError("No se pudo reservar memoria para copiar las fotografías.")
-            ptr = kernel32.GlobalLock(hdrop)
-            if not ptr:
-                raise OSError("No se pudo acceder a la memoria de las fotografías.")
-            ctypes.memmove(ptr, ctypes.byref(drop), ctypes.sizeof(drop))
-            ctypes.memmove(ptr + ctypes.sizeof(drop), file_data, len(file_data))
-            kernel32.GlobalUnlock(hdrop)
+                class DROPFILES(ctypes.Structure):
+                    _fields_ = [
+                        ("pFiles", wintypes.DWORD), ("pt_x", wintypes.LONG),
+                        ("pt_y", wintypes.LONG), ("fNC", wintypes.BOOL), ("fWide", wintypes.BOOL),
+                    ]
 
-            text_data = (prompt + "\0").encode("utf-16le")
-            htext = kernel32.GlobalAlloc(0x0002, len(text_data))
-            if not htext:
-                raise OSError("No se pudo reservar memoria para copiar el prompt.")
-            tptr = kernel32.GlobalLock(htext)
-            if not tptr:
-                raise OSError("No se pudo acceder a la memoria del prompt.")
-            ctypes.memmove(tptr, text_data, len(text_data))
-            kernel32.GlobalUnlock(htext)
+                drop = DROPFILES(ctypes.sizeof(drop), 0, 0, False, True)
+                user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
+                kernel32.GlobalAlloc.restype = wintypes.HGLOBAL
+                kernel32.GlobalAlloc.argtypes = [wintypes.UINT, ctypes.c_size_t]
+                kernel32.GlobalLock.restype = ctypes.c_void_p
+                kernel32.GlobalLock.argtypes = [wintypes.HGLOBAL]
+                kernel32.GlobalUnlock.argtypes = [wintypes.HGLOBAL]
+                user32.SetClipboardData.restype = wintypes.HANDLE
+                user32.SetClipboardData.argtypes = [wintypes.UINT, wintypes.HANDLE]
 
-            if not user32.OpenClipboard(None):
-                raise OSError("Windows no ha permitido abrir el portapapeles.")
-            try:
-                user32.EmptyClipboard()
-                if not user32.SetClipboardData(15, hdrop):
-                    raise OSError("No se pudieron copiar las fotografías.")
-                if not user32.SetClipboardData(13, htext):
-                    raise OSError("No se pudo copiar el texto del prompt.")
-            finally:
-                user32.CloseClipboard()
+                hdrop = kernel32.GlobalAlloc(0x0002, ctypes.sizeof(drop) + len(file_data))
+                if not hdrop:
+                    raise OSError("No se pudo reservar memoria para copiar las fotografías.")
+                ptr = kernel32.GlobalLock(hdrop)
+                if not ptr:
+                    raise OSError("No se pudo acceder a la memoria de las fotografías.")
+                ctypes.memmove(ptr, ctypes.byref(drop), ctypes.sizeof(drop))
+                ctypes.memmove(ptr + ctypes.sizeof(drop), file_data, len(file_data))
+                kernel32.GlobalUnlock(hdrop)
 
-        self.status.configure(text=f"Paso preparado y copiado: {phase_dir.name}")
+                text_data = (prompt + "\0").encode("utf-16le")
+                htext = kernel32.GlobalAlloc(0x0002, len(text_data))
+                if not htext:
+                    raise OSError("No se pudo reservar memoria para copiar el prompt.")
+                tptr = kernel32.GlobalLock(htext)
+                if not tptr:
+                    raise OSError("No se pudo acceder a la memoria del prompt.")
+                ctypes.memmove(tptr, text_data, len(text_data))
+                kernel32.GlobalUnlock(htext)
+
+                if not user32.OpenClipboard(None):
+                    raise OSError("Windows no ha permitido abrir el portapapeles.")
+                try:
+                    user32.EmptyClipboard()
+                    if not user32.SetClipboardData(15, hdrop):
+                        raise OSError("No se pudieron copiar las fotografías.")
+                    if not user32.SetClipboardData(13, htext):
+                        raise OSError("No se pudo copiar el texto del prompt.")
+                finally:
+                    user32.CloseClipboard()
+
+            self.status.configure(text=f"Paso preparado y copiado: {phase_dir.name}")
+        except Exception as e:
+            messagebox.showerror(
+                "No se pudo copiar el paso",
+                f"Los archivos siguen guardados en esta carpeta:\n{phase_dir}\n\nDetalle: {e}",
+                parent=self,
+            )
 
     def _show_two_phase_window(self, package_dir, phase1_dir, phase2_dir, prompt1, prompt2, order1, order2):
         """Muestra ambos prompts completos, sus referencias y sus botones de copia."""
@@ -1424,7 +1439,7 @@ class App(PromptMixin, BaseTk):
             buttons.grid(row=3, column=0, sticky="e", pady=(8, 0))
             ttk.Button(
                 buttons, text=f"Copiar fotografías + prompt {step_number}",
-                command=lambda d=phase_dir, p=prompt: self._copy_phase_to_clipboard(d, p),
+                command=lambda d=phase_dir, p=prompt, r=references, n=step_number: self._copy_phase_to_clipboard(d, p, r, n),
             ).pack(side="right", padx=(6, 0))
             ttk.Button(
                 buttons, text="Copiar solo el texto",
