@@ -175,7 +175,7 @@ class App(PromptMixin, BaseTk):
         bar = ttk.Frame(top)
         bar.grid(row=1, column=0, sticky="ew")
         self.btn = ttk.Button(
-            bar, text="📋 Copiar contenido de carpeta", style="Big.TButton",
+            bar, text="📋 Generar (2 pasos)", style="Big.TButton",
             command=self.copy_instructions,
         )
         self.btn.pack(side="left", padx=(0, 10))
@@ -1191,7 +1191,262 @@ class App(PromptMixin, BaseTk):
         self.skin_reference_image = None
         self.skin_ref_label.configure(text="Sin foto")
 
+
     def copy_instructions(self):
+        """Prepara dos carpetas de referencias y abre la ventana con los dos prompts."""
+        if not self.slots["base"].image:
+            messagebox.showwarning(
+                "Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).",
+                parent=self,
+            )
+            return
+
+        # El modo exclusivo de uñas mantiene intacto su flujo anterior de una sola fase.
+        if self.base_is_normal and self.base_description.lower() == "uñas":
+            return self._copy_instructions_single()
+
+        self.cfg["ajustes"] = {
+            "pecho": self.chest_var.get(),
+            "figura": self.figure_var.get(),
+            "tipo_prenda": self.clothing_var.get(),
+            "tipo_prenda_arriba": self.upper_clothing_var.get(),
+            "tipo_prenda_abajo": self.lower_clothing_var.get(),
+            "piernas_al_descubierto": self.bare_legs_var.get(),
+            "altura": self.height_var.get(),
+            "complexion": self.build_var.get(),
+            "tono_piel": self.skin_tone_var.get(),
+            "tono_piel_personalizado": self.skin_custom_var.get(),
+            "color_pelo": self.hair_color_var.get(),
+            "color_pelo_personalizado": self.hair_custom_var.get(),
+            "evitar_escote": self.avoid_cleavage_var.get(),
+            "intensidad": self.intensity_var.get(),
+            "formato_salida": self.output_format_var.get(),
+            "estilo_mensaje": self.prompt_style_var.get(),
+            "flequillo": self.bangs_var.get(),
+            "peinado_estilo": self.hairstyle_var.get(),
+            "longitud_pelo": self.hair_length_var.get(),
+            "unas_longitud": self.nail_length_var.get(),
+            "unas_forma": self.nail_shape_var.get(),
+            "unas_acabado": self.nail_finish_var.get(),
+            "largo_prenda": self.garment_length_var.get(),
+            "mangas": self.sleeves_var.get(),
+            **{key: var.get() for key, var in self.check_vars.items()},
+        }
+        save_config(self.cfg)
+
+        try:
+            prompt1, order1, prompt2, order2 = self.build_prompts_two_phase()
+            package_dir = create_model_package()
+            phase1_dir = package_dir / "Paso 1 - Transformacion"
+            phase2_dir = package_dir / "Paso 2 - Acabado"
+            phase1_dir.mkdir(parents=True, exist_ok=False)
+            phase2_dir.mkdir(parents=True, exist_ok=False)
+
+            base_filename = "original.jpg" if self.base_is_normal else "mono.jpg"
+            self.slots["base"].image.convert("RGB").save(
+                phase1_dir / base_filename, "JPEG", quality=100, subsampling=0, optimize=True
+            )
+            for item in order1:
+                item["image"].convert("RGB").save(
+                    phase1_dir / item["filename"], "JPEG", quality=100, subsampling=0, optimize=True
+                )
+            (phase1_dir / "mensaje.txt").write_text(prompt1, encoding="utf-8")
+
+            for item in order2:
+                item["image"].convert("RGB").save(
+                    phase2_dir / item["filename"], "JPEG", quality=100, subsampling=0, optimize=True
+                )
+            (phase2_dir / "mensaje.txt").write_text(prompt2, encoding="utf-8")
+
+            (package_dir / "INSTRUCCIONES.txt").write_text(
+                "FLUJO DE GENERACIÓN EN DOS FASES\n\n"
+                "PASO 1:\n"
+                "Abre la carpeta 'Paso 1 - Transformacion'. Adjunta primero la foto BASE y después "
+                "las referencias de esa carpeta. Copia y pega el contenido de mensaje.txt y genera "
+                "la imagen intermedia.\n\n"
+                "PASO 2:\n"
+                "Guarda la imagen generada en el paso 1. En el chat, adjunta ESA imagen primero. "
+                "Después adjunta las referencias de la carpeta 'Paso 2 - Acabado'. Copia y pega "
+                "el contenido de su mensaje.txt y genera el resultado final.\n\n"
+                "IMPORTANTE: el paso 2 no incluye la imagen intermedia porque todavía no existe "
+                "cuando se prepara este paquete. Debes adjuntarla tú como primera imagen del segundo turno.\n",
+                encoding="utf-8",
+            )
+        except Exception as e:
+            messagebox.showerror(
+                "No se pudo preparar la generación",
+                "No se han podido preparar los dos paquetes de fotografías y prompts.\n\n"
+                f"Detalle: {e}\n\nComprueba que tienes permisos para escribir junto al programa.",
+                parent=self,
+            )
+            return
+
+        self.last_package_dir = str(package_dir)
+        try:
+            self.last_package_file.write_text(self.last_package_dir, encoding="utf-8")
+        except Exception:
+            pass
+        self.status.configure(text=f"Dos fases preparadas en: {package_dir}")
+        self._show_two_phase_window(package_dir, phase1_dir, phase2_dir, prompt1, prompt2, order1, order2)
+
+        try:
+            if os.name == "nt":
+                os.startfile(package_dir)
+        except Exception:
+            pass
+
+    def _copy_phase_to_clipboard(self, phase_dir, prompt):
+        """Copia el prompt como texto y las imágenes de esa fase como archivos."""
+        self.clipboard_clear()
+        self.clipboard_append(prompt)
+        self.update()
+        if os.name == "nt":
+            import ctypes
+            from ctypes import wintypes
+            image_extensions = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
+            files = [
+                str(path) for path in sorted(phase_dir.iterdir(), key=lambda p: p.name.lower())
+                if path.is_file() and path.suffix.lower() in image_extensions
+            ]
+            file_data = ("\0".join(files) + "\0\0").encode("utf-16le")
+
+            class DROPFILES(ctypes.Structure):
+                _fields_ = [
+                    ("pFiles", wintypes.DWORD), ("pt_x", wintypes.LONG),
+                    ("pt_y", wintypes.LONG), ("fNC", wintypes.BOOL), ("fWide", wintypes.BOOL),
+                ]
+
+            drop = DROPFILES(ctypes.sizeof(DROPFILES), 0, 0, False, True)
+            user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
+            kernel32.GlobalAlloc.restype = wintypes.HGLOBAL
+            kernel32.GlobalAlloc.argtypes = [wintypes.UINT, ctypes.c_size_t]
+            kernel32.GlobalLock.restype = ctypes.c_void_p
+            kernel32.GlobalLock.argtypes = [wintypes.HGLOBAL]
+            kernel32.GlobalUnlock.argtypes = [wintypes.HGLOBAL]
+            user32.SetClipboardData.restype = wintypes.HANDLE
+            user32.SetClipboardData.argtypes = [wintypes.UINT, wintypes.HANDLE]
+
+            hdrop = kernel32.GlobalAlloc(0x0002, ctypes.sizeof(drop) + len(file_data))
+            if not hdrop:
+                raise OSError("No se pudo reservar memoria para copiar las fotografías.")
+            ptr = kernel32.GlobalLock(hdrop)
+            if not ptr:
+                raise OSError("No se pudo acceder a la memoria de las fotografías.")
+            ctypes.memmove(ptr, ctypes.byref(drop), ctypes.sizeof(drop))
+            ctypes.memmove(ptr + ctypes.sizeof(drop), file_data, len(file_data))
+            kernel32.GlobalUnlock(hdrop)
+
+            text_data = (prompt + "\0").encode("utf-16le")
+            htext = kernel32.GlobalAlloc(0x0002, len(text_data))
+            if not htext:
+                raise OSError("No se pudo reservar memoria para copiar el prompt.")
+            tptr = kernel32.GlobalLock(htext)
+            if not tptr:
+                raise OSError("No se pudo acceder a la memoria del prompt.")
+            ctypes.memmove(tptr, text_data, len(text_data))
+            kernel32.GlobalUnlock(htext)
+
+            if not user32.OpenClipboard(None):
+                raise OSError("Windows no ha permitido abrir el portapapeles.")
+            try:
+                user32.EmptyClipboard()
+                if not user32.SetClipboardData(15, hdrop):
+                    raise OSError("No se pudieron copiar las fotografías.")
+                if not user32.SetClipboardData(13, htext):
+                    raise OSError("No se pudo copiar el texto del prompt.")
+            finally:
+                user32.CloseClipboard()
+
+        self.status.configure(text=f"Paso preparado y copiado: {phase_dir.name}")
+
+    def _show_two_phase_window(self, package_dir, phase1_dir, phase2_dir, prompt1, prompt2, order1, order2):
+        """Muestra ambos prompts completos, sus referencias y sus botones de copia."""
+        win = tk.Toplevel(self)
+        win.title("Generación en dos fases — Cambiador")
+        win.geometry("1100x820")
+        win.minsize(760, 600)
+        win.transient(self)
+        win.columnconfigure(0, weight=1)
+        win.rowconfigure(1, weight=1)
+
+        ttk.Label(
+            win,
+            text=(
+                "Primero realiza el PASO 1. Cuando tengas su imagen, adjúntala como PRIMERA imagen "
+                "del segundo turno y después utiliza el PASO 2."
+            ),
+            wraplength=1040, justify="left",
+        ).grid(row=0, column=0, sticky="ew", padx=12, pady=10)
+
+        notebook = ttk.Notebook(win)
+        notebook.grid(row=1, column=0, sticky="nsew", padx=10, pady=(0, 8))
+
+        def add_tab(title, phase_dir, prompt, references, step_number):
+            tab = ttk.Frame(notebook, padding=8)
+            tab.columnconfigure(0, weight=1)
+            tab.rowconfigure(2, weight=1)
+            notebook.add(tab, text=title)
+
+            ref_names = [item["filename"] for item in references]
+            if step_number == 1:
+                ref_names.insert(0, "mono.jpg / original.jpg — foto BASE")
+            else:
+                ref_names.insert(0, "Imagen intermedia del PASO 1 — debes adjuntarla tú primero")
+            ttk.Label(
+                tab,
+                text="Fotografías de esta fase: " + (", ".join(ref_names) if ref_names else "ninguna referencia adicional"),
+                wraplength=1000, justify="left",
+            ).grid(row=0, column=0, sticky="ew", pady=(0, 8))
+
+            instruction = (
+                "Pulsa el botón para copiar el prompt y las fotografías de esta fase. "
+                "En el paso 2, adjunta primero el resultado del paso 1 en el chat; luego pega las referencias copiadas."
+                if step_number == 2 else
+                "Pulsa el botón para copiar el prompt y las fotografías del primer paso."
+            )
+            ttk.Label(tab, text=instruction, wraplength=1000, justify="left").grid(
+                row=1, column=0, sticky="ew", pady=(0, 8)
+            )
+
+            text_frame = ttk.Frame(tab)
+            text_frame.grid(row=2, column=0, sticky="nsew")
+            text_frame.rowconfigure(0, weight=1)
+            text_frame.columnconfigure(0, weight=1)
+            viewer = tk.Text(text_frame, wrap="word", font=("Consolas", 9))
+            scroll = ttk.Scrollbar(text_frame, orient="vertical", command=viewer.yview)
+            viewer.configure(yscrollcommand=scroll.set)
+            viewer.grid(row=0, column=0, sticky="nsew")
+            scroll.grid(row=0, column=1, sticky="ns")
+            viewer.insert("1.0", prompt)
+            viewer.configure(state="disabled")
+
+            buttons = ttk.Frame(tab)
+            buttons.grid(row=3, column=0, sticky="e", pady=(8, 0))
+            ttk.Button(
+                buttons, text=f"Copiar fotografías + prompt {step_number}",
+                command=lambda d=phase_dir, p=prompt: self._copy_phase_to_clipboard(d, p),
+            ).pack(side="right", padx=(6, 0))
+            ttk.Button(
+                buttons, text="Copiar solo el texto",
+                command=lambda p=prompt: self._copy_text(p),
+            ).pack(side="right")
+
+        add_tab("PASO 1 · Prenda y apariencia", phase1_dir, prompt1, order1, 1)
+        add_tab("PASO 2 · Pose y acabado", phase2_dir, prompt2, order2, 2)
+
+        footer = ttk.Frame(win, padding=(10, 4, 10, 10))
+        footer.grid(row=2, column=0, sticky="ew")
+        footer.columnconfigure(0, weight=1)
+        ttk.Label(
+            footer,
+            text=f"Paquete completo guardado en: {package_dir}",
+            wraplength=850,
+        ).grid(row=0, column=0, sticky="w")
+        ttk.Button(footer, text="Cerrar", command=win.destroy).grid(row=0, column=1, padx=(8, 0))
+
+        win.bind("<Escape>", lambda _event: win.destroy())
+
+    def _copy_instructions_single(self):
         if not self.slots["base"].image:
             messagebox.showwarning("Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).")
             return
