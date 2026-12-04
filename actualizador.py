@@ -139,6 +139,37 @@ def preserve_latest_zip(zip_path: Path, app_dir: Path, manifest: dict) -> Path:
     return destination
 
 
+
+def prune_backup_history(backup_dir: Path, keep: int = 3) -> list[Path]:
+    """Conserva las tres copias de restauración más recientes del actualizador."""
+    if keep < 1:
+        raise ValueError("Debe conservarse al menos una copia de seguridad.")
+    if not backup_dir.is_dir():
+        return []
+    # Solo se consideran carpetas de respaldo creadas con el formato UTC del actualizador.
+    backups = sorted(
+        (
+            path for path in backup_dir.iterdir()
+            if path.is_dir()
+            and len(path.name) == 16
+            and path.name[8] == "T"
+            and path.name.endswith("Z")
+            and path.name[:8].isdigit()
+            and path.name[9:15].isdigit()
+        ),
+        key=lambda path: path.name,
+        reverse=True,
+    )
+    removed = []
+    for old_backup in backups[keep:]:
+        try:
+            shutil.rmtree(old_backup)
+            removed.append(old_backup)
+        except OSError:
+            # La limpieza nunca debe invalidar una actualización ya instalada.
+            pass
+    return removed
+
 def version_tuple(value: str):
     try:
         return tuple(int(part) for part in value.split("."))
@@ -381,7 +412,12 @@ def apply_update(exe_path: Path, manifest_url: str = MANIFEST_URL, report=None) 
             test_file = safe_install_path(required_test_file, MODULE_DIR, APP_DIR)
             if not test_file.is_file() or sha256_file(test_file).lower() != files[required_test_file].lower():
                 raise RuntimeError("La instalación terminó, pero el archivo de prueba no quedó verificado.")
-            return f"Actualización aplicada: {version}.\nArchivo de prueba instalado y verificado: {test_file.name}\nÚltimo ZIP verificado guardado en:\n{zip_backup}\n\nCopia de los archivos anteriores guardada en:\n{backup}"
+            removed_backups = prune_backup_history(BACKUP_DIR, keep=3)
+            cleanup_note = (
+                f"\nSe han retirado {len(removed_backups)} copias antiguas; se conservan las 3 más recientes."
+                if removed_backups else "\nSe conservan las 3 copias de seguridad más recientes."
+            )
+            return f"Actualización aplicada: {version}.\nArchivo de prueba instalado y verificado: {test_file.name}\nÚltimo ZIP verificado guardado en:\n{zip_backup}\n\nCopia de los archivos anteriores guardada en:\n{backup}{cleanup_note}"
     finally:
         lock.unlink(missing_ok=True)
 
