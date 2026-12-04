@@ -17,7 +17,7 @@ class PromptMixin:
         """Permite inspiración secundaria de otras referencias, nunca de la BASE."""
         return (
             "SECONDARY INSPIRATION: when a visual category has no dedicated reference and no explicit "
-            "app setting, use suitable visible cues from the other attached non-BASE reference images "
+            "app setting or written instruction, use suitable visible cues from the other attached non-BASE reference images "
             "as secondary inspiration for that missing category. Do not use the BASE as a style source. "
             "Never copy a reference person's identity, and never override a category that has its own "
             "dedicated reference or an explicit user-selected setting."
@@ -28,7 +28,7 @@ class PromptMixin:
         """Permite inspiración secundaria de otras referencias, nunca de la BASE."""
         return (
             "INSPIRACIÓN SECUNDARIA: cuando una categoría visual no tenga referencia propia ni un ajuste "
-            "explícito en la aplicación, utiliza como inspiración secundaria los rasgos adecuados que "
+            "explícito en la aplicación ni una indicación escrita, utiliza como inspiración secundaria los rasgos adecuados que "
             "puedan observarse en las demás referencias adjuntas, nunca en la foto BASE. No copies la "
             "identidad de ninguna persona de referencia ni alteres una categoría que sí tenga referencia "
             "propia o una opción seleccionada expresamente."
@@ -884,8 +884,8 @@ class PromptMixin:
         if has_upper:
             n = ref(FILE_NAMES["parte_arriba"], NAMES["parte_arriba"], self.slots["parte_arriba"].image)
             upper_line = f"- UPPER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_arriba']}) only for the upper garment ({self.upper_clothing_var.get()}). Reproduce its visible cut, neckline, sleeves or straps, length, fit, color, fabric, texture and details."
-            if self.bare_legs_requested() and self.upper_clothing_var.get() == "Body":
-                upper_line += " Present the BODY as an ordinary sportswear or summer-fashion garment."
+            if self.upper_clothing_var.get() == "Body":
+                upper_line += " Present the BODY as an ordinary sportswear or summer-fashion garment (a one-piece sportswear or swimwear garment, as appropriate to its visible design)."
             lines.append(upper_line)
         if has_upper and not has_lower and not self.bare_legs_requested():
             lines.append("- LOWER-BODY COVERAGE: keep the legs naturally covered with a simple, neutral lower garment that completes the selected upper garment. Use other attached references as secondary inspiration when available; do not invent elaborate details.")
@@ -1180,8 +1180,9 @@ class PromptMixin:
         if self.bare_legs_requested() and self.slots["parte_arriba"].image is not None:
             lines.append(
                 "ROPA Y ESTILO: utiliza el BODY exacto de la referencia PARTE DE ARRIBA como prenda superior, "
-                "conservando su corte, tejido, ajuste y cobertura tal como se ven. Preséntalo como moda "
-                "deportiva o de verano, en una escena cotidiana y natural. El BODY termina en su borde "
+                "conservando su corte, tejido, ajuste y cobertura tal como se ven. Preséntalo como un Body "
+                "deportivo o un bañador enterizo, según corresponda a su diseño visible, en una escena cotidiana. "
+                "El BODY termina en su borde "
                 "inferior real; desde ahí, ambas piernas aparecen descubiertas y los pies descalzos."
             )
         elif self.slots["ropa"].image is not None or (clothing_desc and not (self.slots["parte_arriba"].image is not None or self.slots["parte_abajo"].image is not None)):
@@ -1191,6 +1192,8 @@ class PromptMixin:
             "La fotografía es la autoridad principal: identifica y reproduce exactamente la prenda que aparece, sin sustituirla por otra. Respeta su tipo y construcción real: si es crop top/crop, debe seguir siendo corto y dejar visible la misma zona de cintura/abdomen; si es un top de tirantes, conserva los tirantes y su anchura/posición; si es palabra de honor, manga corta, manga larga, asimétrica, body, camiseta u otro diseño, conserva exactamente esa configuración. No añadas mangas, no quites tirantes, no conviertas una prenda corta en larga ni al revés, no cierres ni abras el escote y no cambies el largo, la cobertura o el ajuste. Copia fielmente también el corte, escote, mangas o tirantes, largo, ajuste, color, tejido, textura, estampado, costuras y adornos visibles. La etiqueta de tipo es solo orientativa y NUNCA debe imponerse sobre lo que se ve en la foto. "
             "Aplica únicamente a la parte superior del cuerpo. No copies la persona ni el fondo."
         )
+        if self.upper_clothing_var.get() == "Body":
+            upper_detail += " Interpreta el BODY como una prenda normal de moda deportiva o de verano, o como un bañador enterizo si ese es su diseño visible."
         lower_detail = (
             f"La prenda inferior está clasificada como {self.lower_clothing_var.get()}. "
             "Utiliza esta etiqueta solo para identificar el tipo; copia fielmente de la fotografía el corte, cintura, tiro, largo, ajuste, color, tejido, textura, estampado, costuras y adornos. "
@@ -1250,7 +1253,7 @@ class PromptMixin:
             n = add_ref(item["filename"], f'referencia de tatuaje · {item.get("location") or "ubicación sin indicar"}', item["image"])
             location = item.get("location", "").strip()
             if location:
-                lines.append(f'TATUAJE: utiliza {item["filename"]} (imagen {n}) como referencia exacta del diseño y colócalo exclusivamente en {location}. Conserva el diseño, proporciones y orientación; intégralo de forma natural en la superficie de la piel, curvatura corporal, perspectiva e iluminación. Determina primero la POSE FINAL: si existe foto de pose, utiliza esa pose; si no, improvisa una pose coherente a partir de la BASE y las demás referencias. Reconoce visualmente si el punto exacto seleccionado ({location}) queda visible en esa pose y encuadre. Coloca el tatuaje solo si esa zona está visible y descubierta; si queda oculta por ropa/pelo, orientada hacia otro lado, fuera del encuadre o no se distingue, omítelo. Nunca lo traslades a otra parte del cuerpo, lo dupliques ni alteres una pose elegida solo para mostrarlo.')
+                lines.append(f'TATUAJE: utiliza {item["filename"]} (imagen {n}) como referencia exacta del diseño y colócalo exclusivamente en {location}. Conserva el diseño, proporciones y orientación; intégralo de forma natural en la superficie de la piel, curvatura corporal, perspectiva e iluminación. Determina primero la POSE FINAL: si existe una foto de pose, utiliza esa pose; si no, toma inspiración de las demás referencias no BASE. Si no aportan orientación útil, elige una postura natural y coherente sin usar la BASE como referencia de estilo. Reconoce visualmente si el punto exacto seleccionado ({location}) queda visible en esa pose y encuadre. Coloca el tatuaje solo si esa zona está visible y descubierta; si queda oculta por ropa/pelo, orientada hacia otro lado, fuera del encuadre o no se distingue, omítelo. Nunca lo traslades a otra parte del cuerpo, lo dupliques ni alteres una pose elegida solo para mostrarlo.')
             else:
                 lines.append(f'TATUAJE: {item["filename"]} (imagen {n}) es una referencia de diseño pendiente de ubicación. No inventes su colocación.')
 
