@@ -123,7 +123,7 @@ class BareLegsPromptTests(unittest.TestCase):
     def test_leg_reference_is_attached_and_assigned_only_to_leg_anatomy(self):
         app = FakePromptApp(include_leg_reference=True)
         prompt, order = app.build_prompt_brief()
-        self.assertIn("BARE-LEG REFERENCE: inspect image 3 (parte_abajo.jpg)", prompt)
+        self.assertIn("BARE-LEG REFERENCE: use image 3 (parte_abajo.jpg)", prompt)
         self.assertEqual(
             [item["filename"] for item in order[:2]],
             ["parte_arriba.jpg", "parte_abajo.jpg"],
@@ -140,7 +140,7 @@ class BareLegsPromptTests(unittest.TestCase):
         self.assertNotIn("POSE — STRICT REFERENCE MATCH: use image 4", prompt)
 
 
-    def test_body_bare_legs_without_pose_reference_prioritizes_natural_base_pose(self):
+    def test_body_bare_legs_without_pose_reference_uses_natural_pose_without_base_style(self):
         app = FakePromptApp(include_pose=False)
         prompt, _order = app.build_prompt_brief()
         self.assertIn("- NATURAL POSE: choose a relaxed, comfortable and anatomically coherent posture", prompt)
@@ -184,7 +184,7 @@ class BareLegsClothingPriorityTests(unittest.TestCase):
         self.assertNotIn("ropa.jpg", [item["filename"] for item in brief_order])
         self.assertNotIn("ropa.jpg", [item["filename"] for item in detailed_order])
         self.assertIn("ordinary sportswear or summer-fashion garment", brief)
-        self.assertIn("The BODY ends at its actual visible lower edge; from there, show both legs naturally bare down to bare feet", brief)
+        self.assertIn("The BODY ends at its actual lower edge. From there, show both complete legs naturally bare down to bare feet", brief)
         self.assertIn("termina en su borde inferior real", detailed)
         self.assertIn("los pies descalzos", detailed)
         self.assertIn("moda deportiva o de verano", detailed)
@@ -218,7 +218,8 @@ class SelectedCategoryOnlyTests(unittest.TestCase):
         for prompt in (brief, detailed):
             self.assertIn("parte_arriba.jpg", prompt)
             self.assertIn("BODY", prompt)
-            self.assertIn("LOWER-BODY COVERAGE" if prompt is brief else "PARTE INFERIOR", prompt)
+        self.assertIn("LOWER-BODY COVERAGE", brief)
+        self.assertIn("PARTE INFERIOR", detailed)
             for unselected in (
                 "PEINADO", "UÑAS DE MANOS", "UÑAS DE PIES", "FONDO:",
                 "POSE CORPORAL", "CALZADO", "MAQUILLAJE", "PIERCING",
