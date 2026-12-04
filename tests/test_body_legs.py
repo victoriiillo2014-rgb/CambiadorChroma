@@ -70,11 +70,14 @@ class FakePromptApp(PromptMixin):
 
 class BareLegsPromptTests(unittest.TestCase):
     def make_app(self, upper_type="Body", has_upper_image=True, checked=True):
-        return SimpleNamespace(
-            upper_clothing_var=SimpleNamespace(get=lambda: upper_type),
-            slots={"parte_arriba": SimpleNamespace(image=object() if has_upper_image else None)},
-            bare_legs_var=SimpleNamespace(get=lambda: checked),
+        app = FakePromptApp(
+            bare_legs=checked,
+            include_leg_reference=True,
         )
+        app.upper_clothing_var = Var(upper_type)
+        if not has_upper_image:
+            app.slots["parte_arriba"].image = None
+        return app
 
     def test_body_and_explicit_checkbox_activates_rule(self):
         self.assertTrue(PromptMixin.bare_legs_requested(self.make_app()))
