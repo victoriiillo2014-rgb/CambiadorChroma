@@ -247,15 +247,16 @@ class ImageSlot(ttk.LabelFrame):
             self.configure(text=f"{self.base_title} · {img.width}×{img.height} · {source[:22]}")
 
     def set_enabled(self, enabled):
-        # «enabled» conserva el permiso general del modo de trabajo; la opción
-        # Body/piernas puede bloquear temporalmente solo la ranura inferior.
+        # «enabled» conserva el permiso general del modo de trabajo.
+        # Si se eligen piernas descubiertas, la ranura inferior sigue disponible
+        # como referencia anatómica opcional (forma, proporciones y posición).
         self.enabled = bool(enabled)
-        bare_legs = (
+        bare_legs_reference = (
             self is self._controller().slots.get("parte_abajo")
             and bool(getattr(self._controller(), "bare_legs_var", None))
             and self._controller().bare_legs_var.get()
         )
-        available = self.enabled and not bare_legs
+        available = self.enabled
         state = "normal" if available else "disabled"
         for button in self.buttons:
             button.configure(state=state)
@@ -263,8 +264,8 @@ class ImageSlot(ttk.LabelFrame):
             bg="#e4e4e4" if available else "#d5d5d5",
             cursor="hand2" if available else "arrow"
         )
-        if bare_legs:
-            self.view.placeholder = "Piernas al descubierto\n(sin foto inferior)"
+        if bare_legs_reference:
+            self.view.placeholder = "Referencia de piernas\n(solo anatomía y forma)"
         else:
             self.view.placeholder = (
                 "Haz clic para elegir una foto\n(o pasa el ratón y Ctrl+V)"
@@ -394,7 +395,10 @@ class ImageSlot(ttk.LabelFrame):
                 if garment_type is None:
                     return
                 self._controller().upper_clothing_var.set(garment_type)
-            elif self is self._controller().slots.get("parte_abajo"):
+            elif (
+                self is self._controller().slots.get("parte_abajo")
+                and not self._controller().bare_legs_var.get()
+            ):
                 garment_type = self._controller().ask_clothing_part_type("parte_abajo")
                 if garment_type is None:
                     return
@@ -442,7 +446,10 @@ class ImageSlot(ttk.LabelFrame):
                 if garment_type is None:
                     return
                 self._controller().upper_clothing_var.set(garment_type)
-            elif self is self._controller().slots.get("parte_abajo"):
+            elif (
+                self is self._controller().slots.get("parte_abajo")
+                and not self._controller().bare_legs_var.get()
+            ):
                 garment_type = self._controller().ask_clothing_part_type("parte_abajo")
                 if garment_type is None:
                     return
