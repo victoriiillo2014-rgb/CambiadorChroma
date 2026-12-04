@@ -85,7 +85,7 @@ class PromptMixin:
         if self.slots["pose"].image is not None:
             return "pose"
         for key in ("ropa", "parte_arriba", "parte_abajo", "peinado", "unas_manos", "unas_pies",
-                    "fondo", "calzado", "maquillaje"):
+                    "fondo", "calzado"):
             if self.slots[key].image is not None:
                 return key
         return None
