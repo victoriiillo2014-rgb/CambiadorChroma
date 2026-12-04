@@ -43,3 +43,4 @@ jobs:
           files: dist/Cambiador.exe
 
 # Rebuild after restoring full-folder clipboard copy.
+# Rebuild after correcting the two-phase prompt line joining.
