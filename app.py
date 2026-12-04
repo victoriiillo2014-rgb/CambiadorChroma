@@ -785,13 +785,16 @@ class App(PromptMixin, BaseTk):
 
     def available_makeup_categories(self):
         selected = {item["category"] for item in self.makeup_references}
+        # Facial completo es exclusivo y solo admite una referencia.
         if "Facial completo" in selected:
             return []
-        if selected:
-            # Se permiten referencias ilimitadas en cualquier zona individual,
-            # incluso varias fotografías de la misma categoría.
-            return [category for category in MAKEUP_CATEGORIES if category != "Facial completo"]
-        return list(MAKEUP_CATEGORIES)
+        # Si ya hay zonas individuales, no se puede volver a elegir
+        # Facial completo ni repetir una categoría ya cubierta.
+        return [
+            category for category in MAKEUP_CATEGORIES
+            if category not in selected
+            and (not selected or category != "Facial completo")
+        ]
 
     def _choose_makeup_category(self):
         available = self.available_makeup_categories()
@@ -828,6 +831,13 @@ class App(PromptMixin, BaseTk):
         if not category or image is None:
             return
         selected = {item["category"] for item in self.makeup_references}
+        if category in selected:
+            messagebox.showwarning(
+                "Categoría ya utilizada",
+                f"Ya has añadido una fotografía para «{category}». Elimina esa referencia si quieres sustituirla.",
+                parent=self,
+            )
+            return
         if category == "Facial completo" and selected:
             messagebox.showwarning(
                 "Referencias incompatibles",
