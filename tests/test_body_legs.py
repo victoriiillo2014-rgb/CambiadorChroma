@@ -163,6 +163,26 @@ class HairReferenceFidelityTests(unittest.TestCase):
         )
 
 
+class MakeupPromptIntegrationTests(unittest.TestCase):
+    def test_selected_makeup_reference_reaches_both_prompt_modes(self):
+        app = FakePromptApp(bare_legs=False)
+        app.makeup_references = [{
+            "category": "Ojos",
+            "filename": "maquillaje_ojos.jpg",
+            "image": object(),
+        }]
+
+        brief, brief_order = app.build_prompt_brief()
+        detailed, detailed_order = app.build_prompt_detailed()
+
+        self.assertIn("MAKEUP — OJOS", brief)
+        self.assertIn("maquillaje_ojos.jpg", brief)
+        self.assertIn("MAQUILLAJE — OJOS", detailed)
+        self.assertIn("maquillaje_ojos.jpg", detailed)
+        self.assertIn("maquillaje_ojos.jpg", [item["filename"] for item in brief_order])
+        self.assertIn("maquillaje_ojos.jpg", [item["filename"] for item in detailed_order])
+
+
 class MakeupCategoryTests(unittest.TestCase):
     def available(self, *selected):
         fake = SimpleNamespace(
