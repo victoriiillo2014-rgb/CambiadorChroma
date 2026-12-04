@@ -87,6 +87,21 @@ BUILD_OPTIONS = ["Sin cambios", "Más delgado/a", "Más corpulento/a", "Más mus
 INTENSITY_OPTIONS = ["Sutil", "Moderada", "Marcada"]
 HAIR_COLORS = [AUTO, "Negro", "Castaño oscuro", "Castaño claro", "Rubio", "Rubio platino",
                "Pelirrojo", "Gris/plateado", "Fantasía", "Personalizado"]
+HAIR_FANTASY_COLORS = [
+    "Seleccionar tono", "Rosa pastel", "Rosa chicle", "Rosa neón", "Fucsia", "Magenta",
+    "Lila", "Lavanda", "Violeta", "Morado", "Azul pastel", "Azul cielo", "Azul eléctrico",
+    "Azul turquesa", "Turquesa", "Verde menta", "Verde pastel", "Verde neón",
+    "Verde esmeralda", "Amarillo", "Naranja", "Coral", "Rojo intenso", "Blanco",
+    "Gris plata", "Plateado", "Dorado", "Arcoíris", "Combinación de varios tonos",
+]
+
+MAKEUP_CATEGORIES = ("Facial completo", "Rostro", "Ojos", "Labios")
+MAKEUP_FILE_NAMES = {
+    "Facial completo": "maquillaje_facial_completo.jpg",
+    "Rostro": "maquillaje_rostro.jpg",
+    "Ojos": "maquillaje_ojos.jpg",
+    "Labios": "maquillaje_labios.jpg",
+}
 BANGS_OPTIONS = [AUTO, "Sin flequillo", "Flequillo recto", "Flequillo cortina", "Flequillo lateral",
                  "Flequillo corto", "Flequillo desfilado"]
 HAIRSTYLE_OPTIONS = [AUTO, "Suelto", "Coleta alta", "Coleta baja", "Moño alto", "Moño bajo", "Trenza",
