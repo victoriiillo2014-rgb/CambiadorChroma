@@ -8,25 +8,60 @@ class Var:
     def __init__(self, value):
         self.value = value
 
-    def get(self):
+    def get(self, *args):
         return self.value
 
 
 class FakePromptApp(PromptMixin):
-    def __init__(self, bare_legs=True):
+    def __init__(self, bare_legs=True, include_leg_reference=True, include_pose=False):
         self.upper_clothing_var = Var("Body")
         self.bare_legs_var = Var(bare_legs)
-        self.slots = {"parte_arriba": SimpleNamespace(image=object())}
-        self.chest_var = Var("")
-        self.figure_var = Var("")
-        self.height_var = Var("")
-        self.build_var = Var("")
+        self.slots = {
+            key: SimpleNamespace(image=None)
+            for key in (
+                "base", "ropa", "parte_arriba", "parte_abajo", "peinado",
+                "unas_manos", "unas_pies", "fondo", "pose", "calzado", "maquillaje"
+            )
+        }
+        self.slots["base"].image = SimpleNamespace(size=(503, 1143))
+        self.slots["parte_arriba"].image = object()
+        if include_leg_reference:
+            self.slots["parte_abajo"].image = object()
+        if include_pose:
+            self.slots["pose"].image = object()
+
+        self.base_is_normal = False
+        self.base_description = ""
+        self.clothing_var = Var("Otros")
+        self.lower_clothing_var = Var("Otros")
+        self.garment_length_var = Var("Automático")
+        self.sleeves_var = Var("Automático")
+        self.avoid_cleavage_var = Var(False)
+        self.hair_color_var = Var("Automático")
+        self.hair_custom_var = Var("")
+        self.bangs_var = Var("Automático")
+        self.hairstyle_var = Var("Automático")
+        self.hair_length_var = Var("Automático")
+        self.nail_length_var = Var("Automático")
+        self.nail_shape_var = Var("Automático")
+        self.nail_finish_var = Var("Automático")
         self.skin_tone_var = Var("Automático")
+        self.skin_reference_image = None
         self.check_vars = {
             key: Var(False)
-            for key in ("sin_bulto", "sin_vello", "piel_suave", "maquillaje_natural", "hombros")
+            for key in (
+                "sin_bulto", "sin_vello", "piel_suave", "maquillaje_natural", "hombros",
+                "importar_sonrisa", "importar_mirada", "importar_inclinacion_actitud",
+                "importar_cejas", "importar_apertura_ojos", "importar_mejillas",
+            )
         }
         self.intensity_var = Var("Moderada")
+        self.background_text = Var("")
+        self.pose_text = Var("")
+        self.accessories = []
+        self.tattoos = []
+        self.extra = Var("")
+        self.output_format_var = Var("JPEG")
 
 
 class BareLegsPromptTests(unittest.TestCase):
@@ -58,6 +93,28 @@ class BareLegsPromptTests(unittest.TestCase):
         app = FakePromptApp(bare_legs=False)
         lines = PromptMixin.adjustment_lines(app)
         self.assertTrue(any("TONO DE PIEL AUTOMÁTICO" in line for line in lines))
+
+    def test_leg_reference_is_attached_and_assigned_only_to_leg_anatomy(self):
+        app = FakePromptApp(include_leg_reference=True)
+        prompt, order = app.build_prompt_brief()
+        self.assertIn("BARE-LEG REFERENCE: inspect image 3 (parte_abajo.jpg)", prompt)
+        self.assertEqual(
+            [item["filename"] for item in order[:2]],
+            ["parte_arriba.jpg", "parte_abajo.jpg"],
+        )
+        self.assertNotIn("AUTOMATIC SKIN TONE:", prompt)
+        self.assertIn("replace the chroma bodysuit only with the specific upper-body garment", prompt)
+
+    def test_pose_reference_is_authoritative(self):
+        app = FakePromptApp(include_pose=True)
+        prompt, order = app.build_prompt_brief()
+        self.assertIn("POSE — STRICT REFERENCE MATCH: use image 4 (pose.jpg)", prompt)
+
+    def test_no_leg_reference_does_not_invent_an_image_number(self):
+        app = FakePromptApp(include_leg_reference=False)
+        prompt, order = app.build_prompt_brief()
+        self.assertNotIn("BARE-LEG REFERENCE: inspect image", prompt)
+        self.assertIn("BARE LEGS — ABSOLUTE PRIORITY", prompt)
 
 
 if __name__ == "__main__":
