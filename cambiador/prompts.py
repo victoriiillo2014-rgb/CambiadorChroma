@@ -344,7 +344,8 @@ class PromptMixin:
             lines.append("Keep the person's face identity and skin tone exactly as in the first image, and keep the body proportions exactly as well.")
         lines.append("Only change what is listed below.")
         lines.extend([
-            "STRICT REFERENCE SEPARATION: each reference controls ONLY its assigned category. General outfit, upper garment, lower garment, hairstyle, nails, makeup, background, pose, footwear and accessories must not overwrite or influence unrelated categories. Never transfer details between categories.",
+            "STRICT REFERENCE SEPARATION: each reference controls ONLY its assigned category. General outfit, upper garment, lower garment or bare-leg anatomy, hairstyle, nails, makeup, background, pose, footwear and accessories must not overwrite or influence unrelated categories. Never transfer details between categories.",
+            "LAYERED EDITING WORKFLOW: first inspect the BASE and identify its identity, visible human skin, anatomy, proportions, framing and lighting. Then inspect every reference separately and assign each only its stated role. Plan the requested edits by category, apply each change only to its target area, and finally integrate lighting, shadows, perspective and texture across the whole image. Preserve every unrelated BASE feature. Do not blend references into a single source of inspiration, and do not invent details that are not visible.",
             "EXACT GARMENT FIDELITY: preserve the visible garment design exactly, including original colors and color contrast, print placement and scale, logos, buttons, zippers, seams, lace, transparency, ruffles, straps, sleeves, neckline, hems, texture, fabric and embellishments. Do not beautify, modernize, simplify, redesign, symmetrize or invent details.",
             "NO INVENTED DETAILS: if a garment or accessory area is hidden, cropped, blurred or unclear, do not guess pockets, buttons, belts, ornaments, closures or construction. Reproduce only details that are actually visible; keep unclear areas simple and plausible.",
             "ACCESSORY FIDELITY AND PLACEMENT: preserve every requested earring, ring, bracelet, necklace, piercing or tattoo in its specified location, orientation and realistic scale. Do not duplicate, relocate, omit or invent accessories.",
@@ -380,11 +381,15 @@ class PromptMixin:
         if self.slots["parte_arriba"].image is not None:
             n = ref(FILE_NAMES["parte_arriba"], NAMES["parte_arriba"], self.slots["parte_arriba"].image)
             lines.append(f"- UPPER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_arriba']}) only for the upper garment ({self.upper_clothing_var.get()}). Reproduce its exact cut, neckline, sleeves/straps, length, fit, color, fabric, texture, pattern and details. Do not copy the reference person or background.")
-        if self.slots["parte_abajo"].image is not None and not self.bare_legs_requested():
+        if self.bare_legs_requested():
+            if self.slots["parte_abajo"].image is not None:
+                n = ref(FILE_NAMES["parte_abajo"], "bare-leg reference: anatomy, shape, proportions and positioning ONLY", self.slots["parte_abajo"].image)
+                lines.append(f"- BARE-LEG REFERENCE: inspect image {n} ({FILE_NAMES['parte_abajo']}) exclusively for the legs' anatomy, shape, proportions and positioning. Do NOT copy its person's identity, face, upper body, skin tone, clothing, background or unrelated details. This image is NOT a clothing or skin-color reference.")
+            lines.append("- BARE LEGS — ABSOLUTE PRIORITY: the selected upper garment is a BODY. From the lower edge of the body downward, leave the legs naturally uncovered. Do NOT add trousers, pants, jeans, a skirt, shorts, leggings, tights or any other lower-body garment. Ignore lower garments in all unrelated references.")
+            lines.append("- LEG SKIN TONE — BASE PHOTO AUTHORITY: take the natural HUMAN SKIN TONE from the visible skin of the person in the BASE photograph (mono.jpg), such as the face, hands or other genuinely visible skin. Apply that human skin tone to the bare legs from the leg reference, adapting it to their lighting, shadows, natural tonal variations and texture. Identify skin itself; NEVER infer skin color from the bodysuit, clothing or any garment color, regardless of what color the garment is.")
+        elif self.slots["parte_abajo"].image is not None:
             n = ref(FILE_NAMES["parte_abajo"], NAMES["parte_abajo"], self.slots["parte_abajo"].image)
             lines.append(f"- LOWER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_abajo']}) only for the lower garment ({self.lower_clothing_var.get()}). Reproduce its exact cut, waist, rise, length, fit, color, fabric, texture, pattern and details. Do not copy the reference person or background.")
-        if self.bare_legs_requested():
-            lines.append("- BARE LEGS — ABSOLUTE PRIORITY: the selected upper garment is a BODY. From the lower edge of the body downward, keep the legs bare with natural skin. Do NOT add trousers, pants, jeans, a skirt, shorts, leggings, tights or any other lower-body garment. Ignore and do not borrow lower garments from the general outfit reference, other photos or any other reference image. This instruction overrides all clothing references")
 
         # Pelo
         color = self.hair_color_var.get()
@@ -509,8 +514,11 @@ class PromptMixin:
         lines.extend(adj)
 
         if order:
-            lines.append("REFERENCE-BY-REFERENCE ANALYSIS (IMPORTANT): inspect every attached reference separately before editing. For each image, identify precisely which visible features belong to its assigned category and transfer ONLY those features. Clothing reference = clothing construction, cut, colors, fabric and pattern; hairstyle reference = hair only; nails reference = nail shape/design only; background reference = setting and scene only; pose reference = body position only; shoes reference = footwear only; makeup reference = makeup only; accessories = the specific item only. Never borrow the reference person's identity, face or unrelated body/clothing/background details. Do not guess details hidden by blur, cropping or obstruction; reproduce only what is genuinely visible.")
-        lines.append("Everything must remain fully clothed, tasteful and non-explicit: the clothing stays on and covers the body naturally.")
+            lines.append("REFERENCE-BY-REFERENCE ANALYSIS (IMPORTANT): inspect every attached reference separately before editing. For each image, identify precisely which visible features belong to its assigned category and transfer ONLY those features. Clothing reference = clothing construction, cut, colors, fabric and pattern; bare-leg reference = leg anatomy, shape, proportions and positioning ONLY; hairstyle reference = hair only; nails reference = nail shape/design only; background reference = setting and scene only; pose reference = body position only; shoes reference = footwear only; makeup reference = makeup only; accessories = the specific item only. When bare legs are requested, their skin color comes exclusively from the BASE person's visible HUMAN SKIN, never from the color of clothing or the bodysuit. Never borrow the reference person's identity, face or unrelated body/clothing/background details. Do not guess details hidden by blur, cropping or obstruction; reproduce only what is genuinely visible.")
+        if self.bare_legs_requested():
+            lines.append("Keep the result tasteful and non-explicit. The selected upper-body garment remains on; the legs are intentionally bare as specifically requested.")
+        else:
+            lines.append("Everything must remain fully clothed, tasteful and non-explicit: the clothing stays on and covers the body naturally.")
         if not self.base_is_normal:
             lines.append("If any chroma-colored areas (face-covering, hands, feet) remain after the changes, replace them with natural skin or matching clothing.")
         if extra:
@@ -553,7 +561,8 @@ class PromptMixin:
             self.image_tool_line(),
             "TAREA DE EDICIÓN FOTOGRÁFICA. Sigue cuidadosamente estas instrucciones y el listado de referencias. Usa los nombres exactos de los archivos para identificar cada imagen.",
             "ANÁLISIS VISUAL OBLIGATORIO DE CADA REFERENCIA: antes de editar, examina una por una todas las fotografías adjuntas. Para cada archivo, identifica qué elemento concreto se debe extraer y describe mentalmente sus rasgos visibles con precisión (forma, color, material, textura, proporciones, posición, orientación, detalles y contexto pertinente). Transfiere únicamente esos rasgos a la categoría asignada a esa foto. No mezcles referencias ni copies accidentalmente la identidad, rostro, cuerpo, ropa o fondo de una persona de otra categoría. Si un detalle no se distingue claramente, no lo inventes: conserva solo lo que realmente se ve.",
-            "SEPARACIÓN ESTRICTA DE REFERENCIAS: cada fotografía controla exclusivamente su categoría. Ropa general, parte superior, parte inferior, peinado, uñas, maquillaje, fondo, pose, calzado y accesorios no pueden modificar ni sustituir elementos de otras categorías. No transfieras detalles entre referencias.",
+            "SEPARACIÓN ESTRICTA DE REFERENCIAS: cada fotografía controla exclusivamente su categoría. Ropa general, parte superior, parte inferior o anatomía de piernas descubiertas, peinado, uñas, maquillaje, fondo, pose, calzado y accesorios no pueden modificar ni sustituir elementos de otras categorías. No transfieras detalles entre referencias.",
+        "FLUJO DE EDICIÓN POR CAPAS: primero identifica en la BASE la identidad, anatomía, proporciones, piel humana visible, encuadre e iluminación. Después examina cada referencia por separado y asigna a cada una únicamente su función. Planifica los cambios por categorías, modifica solo la zona correspondiente a cada una y, al final, integra perspectiva, luz, sombras y textura. Conserva intactas las zonas no solicitadas. No mezcles las referencias como si fueran una única fuente de inspiración ni inventes detalles que no se vean.",
             "FIDELIDAD EXACTA DE LAS PRENDAS: conserva colores y contrastes originales, estampados y su posición/escala, logotipos, botones, cremalleras, costuras, encajes, transparencias, volantes, tirantes, mangas, escote, bajos, tejido, textura y adornos visibles. No embellezcas, modernices, simplifiques, rediseñes, simetrices ni reinterpretes las prendas.",
             "NO INVENTAR DETALLES: si una zona está tapada, fuera del recorte, borrosa o no se distingue, no inventes bolsillos, botones, cinturones, cierres, adornos ni construcciones. Reproduce solo lo realmente visible y mantén sencillas las zonas inciertas.",
             "FIDELIDAD Y COLOCACIÓN DE ACCESORIOS: conserva cada pendiente, anillo, pulsera, collar, piercing o tatuaje solicitado en su ubicación, orientación y escala correctas. No dupliques, desplaces, omitas ni inventes accesorios.",
@@ -588,11 +597,14 @@ class PromptMixin:
 
         slot_ref = {}
         for key in ("ropa", "parte_arriba", "parte_abajo", "peinado", "unas_manos", "unas_pies", "fondo", "pose", "calzado", "maquillaje"):
-            if key == "parte_abajo" and self.bare_legs_requested():
-                continue
             img = self.slots[key].image
             if img is not None:
-                slot_ref[key] = add_ref(FILE_NAMES[key], NAMES[key], img)
+                label = (
+                    "referencia exclusiva para anatomía, forma, proporciones y posición de piernas descubiertas"
+                    if key == "parte_abajo" and self.bare_legs_requested()
+                    else NAMES[key]
+                )
+                slot_ref[key] = add_ref(FILE_NAMES[key], label, img)
 
         accessory_refs = []
         for item in self.accessories:
@@ -611,10 +623,10 @@ class PromptMixin:
             elif n:
                 lines.append(f"{title}: utiliza {filename} (imagen de referencia {n}) como referencia visual principal y prioritaria. {detail}")
             elif desc:
-                lines.append(f"{title}: no se ha proporcionado una fotografía específica; sigue esta descripción escrita: {desc}. Examina también las demás imágenes que no sean la BASE para encontrar detalles complementarios visibles. {detail}")
+                lines.append(f"{title}: no se ha proporcionado una fotografía específica; sigue esta descripción escrita: {desc}. No utilices referencias de otras categorías para inventar ni completar detalles. {detail}")
             else:
-                base_fallback = " También puedes utilizar los detalles visibles de la foto BASE porque muestra ropa normal." if self.base_is_normal else " No utilices la BASE como referencia de estilo porque muestra un mono chroma."
-                lines.append(f"{title}: no se ha proporcionado fotografía específica ni descripción escrita. {base_fallback} Busca además ejemplos en las demás referencias y utiliza únicamente detalles que realmente se vean. Si no hay ejemplos útiles, elige una solución discreta y coherente con las elecciones marcadas. {detail}")
+                base_fallback = " Conserva los detalles de la BASE cuando sean visibles." if self.base_is_normal else " La BASE es la autoridad para identidad y anatomía, no una inspiración para inventar el diseño de esta categoría."
+                lines.append(f"{title}: no se ha proporcionado fotografía específica ni descripción escrita. {base_fallback} No tomes prestados detalles de referencias de otras categorías. Si no hay información suficiente, conserva la BASE o elige únicamente una solución neutra y discreta coherente con las opciones seleccionadas. {detail}")
 
         clothing_type = self.clothing_var.get() or "Otros"
         clothing_detail = f"El tipo de prenda identificado en la referencia es {clothing_type}. Usa esta clasificación para entender la estructura general de la ropa: Vestido = una sola prenda tipo vestido; Conjunto = varias prendas coordinadas; Bikini = conjunto de dos piezas de baño; Bañador = una sola pieza de baño; Falda y top = falda más parte superior; Pantalón y top = pantalón más parte superior; Conjunto deportivo = ropa deportiva coordinada; Mono = prenda de una sola pieza tipo jumpsuit. Si es Otros, interpreta la ropa a partir de lo que realmente se ve. Esta etiqueta sirve para situar la referencia, pero NO debe sustituir ni inventar detalles: respeta fielmente el diseño, corte, color, tejido y demás características visibles en la foto. No cambies la categoría por otra."
@@ -639,13 +651,26 @@ class PromptMixin:
         )
         category_rule("PARTE DE ARRIBA", "parte_arriba", "", upper_detail)
         if self.bare_legs_requested():
+            leg_ref_number = slot_ref.get("parte_abajo")
+            if leg_ref_number is not None:
+                lines.append(
+                    f"PIERNAS DESCUBIERTAS — REFERENCIA EXCLUSIVA: utiliza parte_abajo.jpg (imagen de referencia {leg_ref_number}) "
+                    "únicamente para la anatomía, forma, proporciones y posición de las piernas. No copies la identidad, rostro, "
+                    "torso, tono de piel, ropa ni fondo de la persona de esa referencia. Esta imagen NO es una referencia de color de piel."
+                )
             lines.append(
-                "PARTE DE ABAJO — PRIORIDAD ABSOLUTA: como la prenda superior seleccionada es un BODY, "
-                "deja las piernas al descubierto desde el borde inferior del body hacia abajo, con piel natural. "
-                "No añadas pantalones, vaqueros, falda, shorts, leggings, medias/tights ni ninguna otra prenda inferior. "
-                "Ignora cualquier prenda inferior que aparezca en ROPA GENERAL o en las demás fotografías de referencia. "
-                "No uses ni adjuntes la referencia específica de parte_abajo.jpg. Esta instrucción prevalece sobre todas "
-                "las referencias de vestuario."
+                "PIERNAS DESCUBIERTAS — PRIORIDAD ABSOLUTA: como la prenda superior seleccionada es un BODY, "
+                "deja las piernas al descubierto desde el borde inferior del body hacia abajo. No añadas pantalones, "
+                "vaqueros, falda, shorts, leggings, medias ni ninguna otra prenda inferior. Ignora cualquier prenda inferior "
+                "que aparezca en ROPA GENERAL o en otras referencias no asignadas a las piernas."
+            )
+            lines.append(
+                "TONO DE PIEL DE LAS PIERNAS — AUTORIDAD DE LA FOTO BASE: utiliza exclusivamente el tono de piel HUMANA "
+                "natural de la persona que aparece en la fotografía BASE (mono.jpg), identificándolo en las zonas de piel "
+                "realmente visibles, como rostro, manos u otras zonas descubiertas. Traslada ese tono de piel humana a las "
+                "piernas de la referencia y adáptalo a su iluminación, sombras, variaciones naturales y textura. Identifica "
+                "la piel en sí: NUNCA deduzcas el tono de piel a partir del color del mono, la ropa o cualquier prenda, "
+                "sea cual sea su color."
             )
         else:
             category_rule("PARTE DE ABAJO", "parte_abajo", "", lower_detail)
@@ -723,7 +748,9 @@ class PromptMixin:
             "PROPORCIONES Y CAÍDA NATURAL: conserva la anatomía y las proporciones de la persona BASE, salvo los ajustes expresamente seleccionados. No estilices, adelgaces, ensanches ni embellezcas el cuerpo por iniciativa propia. La ropa debe seguir la gravedad y adaptarse al cuerpo sin deformaciones.",
             "COHERENCIA DE ILUMINACIÓN: integra persona, ropa, cabello y fondo con la dirección y temperatura de luz, exposición, sombras de contacto y reflejos coherentes con la fotografía BASE y la escena. Evita iluminación plana, halos y aspecto de recorte.",
             "FIDELIDAD DEL CABELLO: conserva el color de referencia, raíces, mechas, variaciones tonales, textura, volumen, longitud, capas, raya y dirección. No recolorees, espejes, aplastes, infles ni reinterpretes el peinado, salvo que un ajuste específico solicite exactamente ese cambio.",
-            "Mantén un resultado elegante, realista y completamente vestido. No alteres la identidad de la persona. No añadas objetos ajenos ni cambies categorías que se hayan especificado expresamente.",
+            ("Mantén un resultado elegante, realista y no explícito. La prenda superior seleccionada permanece puesta y las piernas quedan descubiertas únicamente porque se ha solicitado expresamente."
+             if self.bare_legs_requested() else
+             "Mantén un resultado elegante, realista y completamente vestido. No alteres la identidad de la persona. No añadas objetos ajenos ni cambies categorías que se hayan especificado expresamente."),
         ])
         extra = self.extra.get("1.0", "end").strip()
         if extra:
