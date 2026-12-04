@@ -123,9 +123,13 @@ class MakeupSlot(ImageSlot):
         self.buttons[2].configure(text="Pegar", command=app.paste_makeup_reference)
         self.buttons[3].configure(text="Quitar", command=app.remove_makeup_reference)
         self.reference_list = tk.Listbox(self, height=2, exportselection=False)
-        self.reference_list.grid(row=2, column=0, columnspan=4, sticky="ew", pady=(5, 0))
+        self.reference_list.grid(row=2, column=0, columnspan=3, sticky="ew", pady=(5, 0))
+        self.reference_scroll = ttk.Scrollbar(self, orient="vertical", command=self.reference_list.yview)
+        self.reference_scroll.grid(row=2, column=3, sticky="ns", pady=(5, 0))
+        self.reference_list.configure(yscrollcommand=self.reference_scroll.set)
         self.reference_list.bind("<<ListboxSelect>>", lambda _e: self.show_selected())
         self.reference_list.bind("<Double-Button-1>", lambda _e: self.preview())
+        self.reference_list.bind("<MouseWheel>", lambda e: self.reference_list.yview_scroll(int(-e.delta / 120), "units"))
         self.rowconfigure(0, weight=1, minsize=90)
 
     def choose(self):
