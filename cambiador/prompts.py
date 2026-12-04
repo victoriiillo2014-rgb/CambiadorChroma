@@ -344,6 +344,7 @@ class PromptMixin:
         else:
             lines.append("Keep the person's face identity and skin tone exactly as in the first image, and keep the body proportions exactly as well.")
         lines.append("Only change what is listed below.")
+        lines.append("APP SETTINGS HAVE PRIORITY: every enabled checkbox, selected option and body control in the application is an explicit user requirement, not a suggestion. Apply all selected body adjustments (including bust size, waist, hips, figure, height, build and shoulders) at the chosen intensity, even when a reference photo shows different proportions. Reference photos control only their assigned visual category and must never cancel a selected app setting. Preserve all unselected body characteristics from the BASE photo.")
         lines.extend([
             "STRICT REFERENCE SEPARATION: each reference controls ONLY its assigned category. General outfit, upper garment, lower garment or bare-leg anatomy, hairstyle, nails, makeup, background, pose, footwear and accessories must not overwrite or influence unrelated categories. Never transfer details between categories.",
             "EXACT GARMENT FIDELITY: preserve the visible garment design exactly, including original colors and color contrast, print placement and scale, logos, buttons, zippers, seams, lace, transparency, ruffles, straps, sleeves, neckline, hems, texture, fabric and embellishments. Do not beautify, modernize, simplify, redesign, symmetrize or invent details.",
@@ -745,6 +746,7 @@ class PromptMixin:
                 lines.append("IMPORTACIÓN DE EXPRESIONES FACIALES: no hay una referencia válida distinta de BASE; conserva la expresión de la foto BASE.")
 
         lines.append("FIDELIDAD OBLIGATORIA: conserva la identidad, rostro y rasgos faciales de la persona. No cambies las proporciones corporales por iniciativa propia. Solo modifica las características corporales que estén expresamente seleccionadas en los controles de la aplicación.")
+        lines.append("PRIORIDAD ABSOLUTA DE LOS AJUSTES DE LA APLICACIÓN: todas las casillas activadas y opciones seleccionadas por el usuario son instrucciones obligatorias. Aplica cada ajuste corporal seleccionado —incluidos tamaño de pecho, cintura, caderas, figura, altura, complexión y hombros— con la intensidad elegida. Estos ajustes prevalecen sobre las proporciones que aparezcan en cualquier fotografía de referencia; las referencias solo aportan los detalles de su categoría asignada. No modifiques características corporales que no estén seleccionadas.")
         lines.append("AFEITADO OBLIGATORIO EN TODAS LAS FOTOS: el resultado final debe mostrar siempre el rostro completamente afeitado, sin barba, bigote, perilla ni sombra de barba, aunque la casilla de vello facial no esté marcada. Mantén textura de piel realista y evita el suavizado artificial.")
         if adj:
             lines.append("AJUSTES CORPORALES Y DE ASPECTO SELECCIONADOS EN LA APLICACIÓN:")
