@@ -389,7 +389,7 @@ class PromptMixin:
                 n = ref(FILE_NAMES["parte_abajo"], "bare-leg reference: anatomy, shape, proportions and positioning ONLY", self.slots["parte_abajo"].image)
                 lines.append(f"- BARE-LEG REFERENCE: inspect image {n} ({FILE_NAMES['parte_abajo']}) exclusively for the legs' anatomy, shape, proportions and positioning. Do NOT copy its person's identity, face, upper body, skin tone, clothing, background or unrelated details. This image is NOT a clothing or skin-color reference.")
             lines.append("- BARE LEGS — ABSOLUTE PRIORITY: the selected upper garment is a BODY. From the lower edge of the body downward, leave the legs naturally uncovered. Do NOT add trousers, pants, jeans, a skirt, shorts, leggings, tights or any other lower-body garment. Ignore lower garments in all unrelated references.")
-            lines.append("- LEG SKIN TONE — BASE PHOTO AUTHORITY: take the natural HUMAN SKIN TONE from the visible skin of the person in the BASE photograph (mono.jpg), such as the face, hands or other genuinely visible skin. Apply that human skin tone to the bare legs from the leg reference, adapting it to their lighting, shadows, natural tonal variations and texture. Identify skin itself; NEVER infer skin color from the bodysuit, clothing or any garment color, regardless of what color the garment is.")
+            lines.append("- LEG SKIN TONE — BASE PHOTO AUTHORITY: take the natural HUMAN SKIN TONE from the visible skin of the person in the BASE photograph (mono.jpg), such as the face, hands or other genuinely visible skin. Apply that human skin tone to the uncovered legs. If a leg reference is attached, use it only for anatomy, shape, proportions and positioning. Adapt the skin to realistic lighting, shadows, natural tonal variations and texture. Identify skin itself; NEVER infer skin color from the bodysuit, clothing or any garment color, regardless of what color the garment is.")
         elif self.slots["parte_abajo"].image is not None:
             n = ref(FILE_NAMES["parte_abajo"], NAMES["parte_abajo"], self.slots["parte_abajo"].image)
             lines.append(f"- LOWER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_abajo']}) only for the lower garment ({self.lower_clothing_var.get()}). Reproduce its exact cut, waist, rise, length, fit, color, fabric, texture, pattern and details. Do not copy the reference person or background.")
@@ -634,7 +634,10 @@ class PromptMixin:
         clothing_detail = f"El tipo de prenda identificado en la referencia es {clothing_type}. Usa esta clasificación para entender la estructura general de la ropa: Vestido = una sola prenda tipo vestido; Conjunto = varias prendas coordinadas; Bikini = conjunto de dos piezas de baño; Bañador = una sola pieza de baño; Falda y top = falda más parte superior; Pantalón y top = pantalón más parte superior; Conjunto deportivo = ropa deportiva coordinada; Mono = prenda de una sola pieza tipo jumpsuit. Si es Otros, interpreta la ropa a partir de lo que realmente se ve. Esta etiqueta sirve para situar la referencia, pero NO debe sustituir ni inventar detalles: respeta fielmente el diseño, corte, color, tejido y demás características visibles en la foto. No cambies la categoría por otra."
         if self.avoid_cleavage_var.get():
             clothing_detail += " EVITAR ESCOTE: diseña la prenda sin escote pronunciado ni abertura que exponga el pecho; utiliza un corte cerrado o discreto, sin alterar el tamaño de pecho elegido."
-        clothing_detail += " Examina la referencia de ropa con atención y extrae solo la prenda: tipo, silueta, patrón de corte, escote, tirantes/mangas, largo, ajuste, colores, tejido, brillo, textura, estampado, costuras y adornos visibles. No copies a la persona, su cara, su cuerpo ni el fondo de esa referencia. Sustituye el mono chroma por la prenda o conjunto generado y ajústalo a la anatomía y pose reales de la BASE."
+        if self.bare_legs_requested() and self.slots["parte_arriba"].image is not None:
+            clothing_detail += " La referencia de parte de arriba define la única prenda superior. Sustituye el mono chroma por ese BODY exacto; no inventes un conjunto diferente ni añadas ropa en la parte inferior. Las piernas deben quedar descubiertas según la instrucción específica."
+        else:
+            clothing_detail += " Examina la referencia de ropa con atención y extrae solo la prenda: tipo, silueta, patrón de corte, escote, tirantes/mangas, largo, ajuste, colores, tejido, brillo, textura, estampado, costuras y adornos visibles. No copies a la persona, su cara, su cuerpo ni el fondo de esa referencia. Sustituye el mono chroma por la prenda o conjunto generado y ajústalo a la anatomía y pose reales de la BASE."
         if self.base_is_normal and self.slots["ropa"].image is None and clothing_type == "Otros":
             clothing_detail += " Como no hay una foto específica de ropa y se ha seleccionado Otros, toma la ropa visible en la foto BASE como referencia principal de estilo, sin copiarla de forma obligatoria si otras referencias aportan un conjunto más claro."
         clothing_desc = self.clothing_description()
@@ -669,8 +672,8 @@ class PromptMixin:
             lines.append(
                 "TONO DE PIEL DE LAS PIERNAS — AUTORIDAD DE LA FOTO BASE: utiliza exclusivamente el tono de piel HUMANA "
                 "natural de la persona que aparece en la fotografía BASE (mono.jpg), identificándolo en las zonas de piel "
-                "realmente visibles, como rostro, manos u otras zonas descubiertas. Traslada ese tono de piel humana a las "
-                "piernas de la referencia y adáptalo a su iluminación, sombras, variaciones naturales y textura. Identifica "
+                "realmente visibles, como rostro, manos u otras zonas descubiertas. Aplica ese tono de piel humana a las piernas descubiertas. "
+                "Si se ha adjuntado una referencia de piernas, úsala únicamente para anatomía, forma, proporciones y posición. Adapta la piel a la iluminación, sombras, variaciones naturales y textura. Identifica "
                 "la piel en sí: NUNCA deduzcas el tono de piel a partir del color del mono, la ropa o cualquier prenda, "
                 "sea cual sea su color."
             )
@@ -716,7 +719,7 @@ class PromptMixin:
         )
         category_rule(
             "POSE CORPORAL", "pose", self.pose_text.get(),
-            "Analiza la foto de pose y extrae únicamente la postura: orientación del torso, distribución del peso, inclinación de hombros y caderas, posición de brazos/manos, separación y flexión de piernas, dirección de los pies y ángulo de cabeza. Adapta la postura a la anatomía real de la persona BASE. Si también hay texto, combínalo. No copies la identidad, rostro, complexión, ropa ni fondo de la persona de referencia."
+            "Utiliza la foto de pose como referencia visual autoritativa y reproduce fielmente la posición, orientación y postura exactas que aparecen en ella: torso, distribución del peso, inclinación de hombros y caderas, brazos/manos, piernas, pies y cabeza. No reinterpretes, simplifiques, aproximes ni sustituyas la pose. Adáptala a la anatomía real de la persona BASE sin copiar la identidad, rostro, complexión, ropa ni fondo de la persona de referencia. Si también hay texto, combínalo."
         )
 
         # Importaciones faciales selectivas desde Pose o, si no existe, otra referencia no BASE.
