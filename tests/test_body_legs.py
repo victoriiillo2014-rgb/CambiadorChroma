@@ -11,6 +11,9 @@ class Var:
     def get(self, *args):
         return self.value
 
+    def set(self, value):
+        self.value = value
+
 
 class FakeText(Var):
     def get(self, *args):
