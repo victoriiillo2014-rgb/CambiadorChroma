@@ -115,10 +115,10 @@ class BareLegsPromptTests(unittest.TestCase):
         lines = PromptMixin.adjustment_lines(app)
         self.assertFalse(any("TONO DE PIEL AUTOMÁTICO" in line for line in lines))
 
-    def test_automatic_skin_tone_remains_for_normal_outfits(self):
+    def test_automatic_skin_tone_does_not_add_unselected_reference_instructions(self):
         app = FakePromptApp(bare_legs=False)
         lines = PromptMixin.adjustment_lines(app)
-        self.assertTrue(any("TONO DE PIEL AUTOMÁTICO" in line for line in lines))
+        self.assertFalse(any("TONO DE PIEL AUTOMÁTICO" in line for line in lines))
 
     def test_leg_reference_is_attached_and_assigned_only_to_leg_anatomy(self):
         app = FakePromptApp(include_leg_reference=True)
@@ -129,8 +129,8 @@ class BareLegsPromptTests(unittest.TestCase):
             ["parte_arriba.jpg", "parte_abajo.jpg"],
         )
         self.assertNotIn("AUTOMATIC SKIN TONE:", prompt)
-        self.assertIn("use the exact BODY shown in the dedicated upper-garment reference", prompt)
-        self.assertIn("opaque coverage as shown", prompt)
+        self.assertIn("UPPER-BODY CLOTHING: use image 2", prompt)
+        self.assertIn("BODY as an ordinary sportswear or summer-fashion garment", prompt)
 
     def test_pose_reference_is_authoritative(self):
         app = FakePromptApp(include_pose=True)
@@ -143,8 +143,8 @@ class BareLegsPromptTests(unittest.TestCase):
     def test_body_bare_legs_without_pose_reference_prioritizes_natural_base_pose(self):
         app = FakePromptApp(include_pose=False)
         prompt, _order = app.build_prompt_brief()
-        self.assertIn("NATURAL POSE — TOP PRIORITY: use the BASE photo's own posture", prompt)
-        self.assertIn("Avoid stiff, strained, exaggerated or artificially arranged positions", prompt)
+        self.assertIn("- NATURAL POSE: choose a relaxed, comfortable and anatomically coherent posture", prompt)
+        self.assertIn("do not use the BASE as a style reference", prompt)
 
     def test_no_leg_reference_does_not_invent_an_image_number(self):
         app = FakePromptApp(include_leg_reference=False)
@@ -166,7 +166,7 @@ class BareLegsPromptTests(unittest.TestCase):
             ["parte_arriba.jpg"],
         )
         self.assertIn("ordinary sportswear or summer-fashion garment", prompt)
-        self.assertIn("both legs naturally bare down to bare feet", prompt)
+        self.assertIn("both complete legs naturally bare down to bare feet", prompt)
         self.assertIn("BASE person's visible human skin", prompt)
         self.assertNotIn("BARE-LEG REFERENCE", prompt)
         self.assertNotIn("shoes.jpg", prompt)
@@ -200,6 +200,50 @@ class BareLegsClothingPriorityTests(unittest.TestCase):
         self.assertIn("ropa.jpg", detailed)
         self.assertIn("ropa.jpg", [item["filename"] for item in brief_order])
         self.assertIn("ropa.jpg", [item["filename"] for item in detailed_order])
+
+
+
+
+class SelectedCategoryOnlyTests(unittest.TestCase):
+    def make_body_only_app(self):
+        app = FakePromptApp(bare_legs=False, include_leg_reference=False, include_pose=False)
+        app.slots["parte_abajo"].image = None
+        return app
+
+    def test_brief_and_detailed_only_include_selected_body_category(self):
+        app = self.make_body_only_app()
+        brief, _ = app.build_prompt_brief()
+        detailed, _ = app.build_prompt_detailed()
+
+        for prompt in (brief, detailed):
+            self.assertIn("parte_arriba.jpg", prompt)
+            self.assertIn("BODY", prompt)
+            self.assertIn("LOWER-BODY COVERAGE" if prompt is brief else "PARTE INFERIOR", prompt)
+            for unselected in (
+                "PEINADO", "UÑAS DE MANOS", "UÑAS DE PIES", "FONDO:",
+                "POSE CORPORAL", "CALZADO", "MAQUILLAJE", "PIERCING",
+                "AFEITADO OBLIGATORIO", "FEMININE PRESENTATION", "HAIR FIDELITY",
+            ):
+                self.assertNotIn(unselected, prompt)
+
+    def test_secondary_inspiration_uses_other_references_but_never_base(self):
+        app = self.make_body_only_app()
+        app.slots["peinado"].image = object()
+        brief, _ = app.build_prompt_brief()
+        detailed, _ = app.build_prompt_detailed()
+
+        self.assertIn("SECONDARY INSPIRATION:", brief)
+        self.assertIn("non-BASE reference images", brief)
+        self.assertIn("INSPIRACIÓN SECUNDARIA:", detailed)
+        self.assertIn("nunca en la foto BASE", detailed)
+
+    def test_no_secondary_inspiration_line_when_no_references_are_attached(self):
+        app = self.make_body_only_app()
+        app.slots["parte_arriba"].image = None
+        brief, _ = app.build_prompt_brief()
+        detailed, _ = app.build_prompt_detailed()
+        self.assertNotIn("SECONDARY INSPIRATION:", brief)
+        self.assertNotIn("INSPIRACIÓN SECUNDARIA:", detailed)
 
 
 class HairReferenceFidelityTests(unittest.TestCase):
