@@ -274,6 +274,13 @@ class PromptMixin:
                   "Más musculoso/a": "a more muscular, defined build, without exaggeration"}
         if self.build_var.get() in builds:
             out.append(f"- BUILD: give the person {builds[self.build_var.get()]}.")
+        has_body_adjustments = (
+            chest in sizes
+            or self.figure_var.get() in figs
+            or height in ("Más alto/a", "Más bajo/a")
+            or self.build_var.get() in builds
+            or self.check_vars["hombros"].get()
+        )
         v = self.check_vars
         if v["sin_bulto"].get():
             out.append("- SILHOUETTE: make the groin area under the clothing look smooth and flat, with no visible bulge.")
