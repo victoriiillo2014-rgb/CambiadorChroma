@@ -30,6 +30,39 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def replace_file_with_retry(source: Path, target: Path) -> None:
+    """Reemplaza un archivo en Windows tolerando el bloqueo breve del antivirus."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.exists():
+        try:
+            # Un EXE marcado como solo lectura no puede sustituirse con os.replace.
+            target.chmod(target.stat().st_mode | 0o200)
+            if os.name == "nt":
+                import ctypes
+                get_attrs = ctypes.windll.kernel32.GetFileAttributesW
+                set_attrs = ctypes.windll.kernel32.SetFileAttributesW
+                attrs = get_attrs(str(target))
+                if attrs != 0xFFFFFFFF and attrs & 0x1:  # FILE_ATTRIBUTE_READONLY
+                    set_attrs(str(target), attrs & ~0x1)
+        except OSError:
+            pass
+
+    last_error = None
+    for attempt in range(12):
+        try:
+            os.replace(source, target)
+            return
+        except PermissionError as exc:
+            last_error = exc
+            if attempt < 11:
+                time.sleep(0.75)
+    raise PermissionError(
+        f"No se ha podido sustituir {target.name} después de varios intentos. "
+        "Windows sigue bloqueando el archivo o la protección del sistema impide modificarlo. "
+        "No se ha eliminado el ejecutable anterior."
+    ) from last_error
+
+
 def locate_installation(exe: Path):
     exe = exe.expanduser().resolve()
     if not exe.is_file() or exe.name.casefold() != "cambiador.exe":
@@ -382,7 +415,7 @@ def apply_update(exe_path: Path, manifest_url: str = MANIFEST_URL, report=None) 
                     changed.append((target, saved))
                     replacement = target.with_name(target.name + ".update_tmp")
                     shutil.copy2(staged, replacement)
-                    os.replace(replacement, target)
+                    replace_file_with_retry(replacement, target)
                 version_tmp = VERSION_FILE.with_suffix(".json.tmp")
                 version_tmp.write_text(json.dumps({
                     "version": version,
