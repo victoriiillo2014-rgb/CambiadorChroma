@@ -290,6 +290,16 @@ class PromptMixin:
             if not line.startswith("EXECUTE THE EDIT NOW:")
             and not line.startswith("EJECUCIÓN Y ENTREGA:")
         ]
+        if not self.prompt_style_var.get().startswith("Breve"):
+            # En el prompt detallado, estas reglas genéricas se generan aunque
+            # la referencia esté reservada para la segunda fase. No deben
+            # provocar cambios de uñas o calzado durante el paso 1.
+            prompt1_lines = [
+                line for line in prompt1_lines
+                if not line.startswith("UÑAS DE LAS MANOS:")
+                and not line.startswith("UÑAS DE PIES:")
+                and not line.startswith("CALZADO:")
+            ]
         if self.prompt_style_var.get().startswith("Breve"):
             prompt1_lines.append(
                 "STEP 1 — INTERMEDIATE RESULT ONLY: perform only the first-stage transformation "
