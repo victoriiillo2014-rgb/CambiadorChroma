@@ -201,6 +201,7 @@ class PromptMixin:
             out.append("- TONO DE PIEL: conserva el tono de piel de la foto base porque no se ha seleccionado una fotografía de referencia adicional.")
         elif skin in ("Automático", "Foto base", AUTO) and not self.bare_legs_requested():
             out.append("- TONO DE PIEL AUTOMÁTICO: toma como guía las fotografías de referencia disponibles y las indicaciones seleccionadas en la aplicación. Si hay una indicación explícita de aclarar u oscurecer, respétala. Si no la hay, elige un tono natural y coherente a partir de las referencias, sin copiar la identidad ni los rasgos de sus personas. Si las referencias no aportan información útil sobre el tono, conserva el tono de la foto base")
+        has_body_adjustments = bool(out)
         v = self.check_vars
         if v["sin_bulto"].get():
             out.append("- SILUETA: dejar lisa y plana la zona de la entrepierna bajo la ropa, sin bulto visible.")
@@ -285,9 +286,13 @@ class PromptMixin:
             out.append("- NATURAL FEMININE MAKEUP: apply subtle everyday feminine makeup with a light realistic complexion, a touch of soft blush, gently defined eyes and brows, and a natural lip tint. Keep it understated and preserve realistic skin texture.")
         if v["hombros"].get():
             out.append("- SHOULDERS: make the shoulders slightly narrower and softer, keeping the anatomy natural.")
-        if out and self.intensity_var.get() in ("Sutil", "Marcada"):
-            level = {"Sutil": "subtle", "Marcada": "pronounced but still natural"}[self.intensity_var.get()]
-            out.append(f"Apply these body adjustments with {level} intensity, without distorting the anatomy.")
+        if has_body_adjustments:
+            level = {
+                "Sutil": "subtle",
+                "Moderada": "moderate",
+                "Marcada": "pronounced but still natural",
+            }.get(self.intensity_var.get(), "moderate")
+            out.append(f"Apply all selected body adjustments with {level} intensity, without distorting the anatomy.")
         return out
 
     def build_prompt_brief(self):
