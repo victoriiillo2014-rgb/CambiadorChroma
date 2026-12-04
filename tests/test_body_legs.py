@@ -140,10 +140,26 @@ class BareLegsPromptTests(unittest.TestCase):
         app = FakePromptApp(include_leg_reference=False)
         prompt, order = app.build_prompt_brief()
         self.assertNotIn("BARE-LEG REFERENCE: inspect image", prompt)
-        self.assertIn("BARE LEGS — ABSOLUTE PRIORITY", prompt)
+        self.assertIn("BARE-LEG LOOK", prompt)
+        self.assertIn("bare feet", prompt)
 
 
 
+
+    def test_body_only_trial_requests_bare_legs_and_bare_feet_without_extra_references(self):
+        app = FakePromptApp(include_leg_reference=False, include_pose=False)
+        app.slots["calzado"].image = None
+        prompt, order = app.build_prompt_brief()
+
+        self.assertEqual(
+            [item["filename"] for item in order],
+            ["parte_arriba.jpg"],
+        )
+        self.assertIn("ordinary sportswear or summer-fashion garment", prompt)
+        self.assertIn("both legs naturally bare down to bare feet", prompt)
+        self.assertIn("BASE person's visible human skin", prompt)
+        self.assertNotIn("BARE-LEG REFERENCE", prompt)
+        self.assertNotIn("shoes.jpg", prompt)
 
 class BareLegsClothingPriorityTests(unittest.TestCase):
     def test_general_outfit_reference_is_excluded_in_both_prompt_modes(self):
@@ -159,8 +175,9 @@ class BareLegsClothingPriorityTests(unittest.TestCase):
         self.assertNotIn("ropa.jpg", [item["filename"] for item in detailed_order])
         self.assertIn("This BODY is the ONLY garment", brief)
         self.assertIn("From that edge downward to the feet", brief)
-        self.assertIn("no significa mono ni prenda de cuerpo entero", detailed)
-        self.assertIn("Desde ese borde hasta los pies", detailed)
+        self.assertIn("termina en su borde inferior real", detailed)
+        self.assertIn("los pies descalzos", detailed)
+        self.assertIn("moda deportiva o de verano", detailed)
 
     def test_general_outfit_reference_is_preserved_when_bare_legs_are_not_selected(self):
         app = FakePromptApp(bare_legs=False)
