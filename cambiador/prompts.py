@@ -1089,7 +1089,9 @@ class PromptMixin:
             "IDENTIDAD Y ANATOMÍA DE LA BASE: conserva el rostro reconocible, rasgos faciales, tono de piel y proporciones corporales naturales de la persona BASE. Nunca sustituyas su cara, identidad o complexión por las de una modelo de referencia.",
             "FISONOMÍA FACIAL INALTERABLE: conserva exactamente forma y estructura de la cara, frente, pómulos, mandíbula, barbilla, nariz, forma/tamaño/separación/posición/inclinación de los ojos, párpados, color natural del iris, anatomía de las cejas, forma/tamaño/volumen de los labios y distancias entre rasgos. Las referencias de maquillaje aportan cosméticos, nunca anatomía ni identidad.",
             "MÓVIL DELANTE DEL ROSTRO: si un teléfono móvil de la foto BASE tapa total o parcialmente la cara, retíralo de delante del rostro y reconstruye de forma natural únicamente la zona facial que ocultaba, utilizando los rasgos visibles como guía. Conserva identidad, expresión y proporciones. Si no tapa la cara, no lo elimines.",
-            "FIDELIDAD DE LA POSE: reproduce con precisión la orientación corporal, inclinación del torso y cabeza, posición de brazos, manos, piernas y pies, gestos y distribución del peso que sean realmente visibles en la referencia. No inventes movimientos, gestos ni posiciones ausentes. Adapta la pose a la anatomía de la BASE sin copiar la identidad ni complexión de la modelo.",
+            ("POSE NATURAL — PRIORIDAD ABSOLUTA: el resultado debe mostrar una postura NATURAL, relajada, espontánea y físicamente cómoda, como en una fotografía cotidiana. Si se adjunta una referencia de pose, inspírate en ella —especialmente en la disposición y orientación de las piernas—, pero no la copies rígidamente. Adapta sus elementos útiles a la anatomía y equilibrio de la persona BASE y a la escena. Si la referencia induce una postura forzada, rígida o incómoda, descártala y prioriza siempre la naturalidad."
+             if self.bare_legs_requested() else
+             "FIDELIDAD DE LA POSE: reproduce con precisión la orientación corporal, inclinación del torso y cabeza, posición de brazos, manos, piernas y pies, gestos y distribución del peso que sean realmente visibles en la referencia. No inventes movimientos, gestos ni posiciones ausentes. Adapta la pose a la anatomía de la BASE sin copiar la identidad ni complexión de la modelo."),
             "INTEGRACIÓN DE LUZ Y ESCENA: iguala perspectiva, escala, dirección de luz, exposición, sombras y reflejos entre persona y fondo. Mantén los pies en contacto realista con el suelo y evita bordes recortados o aspecto de imagen pegada.",
             "REALISMO FOTOGRÁFICO PRIORITARIO: el resultado debe parecer una fotografía real tomada con cámara, no una imagen sintética ni una ilustración. Conserva textura de piel, poros y pequeñas irregularidades naturales; respeta anatomía, proporciones, gravedad, caída de tejidos, reflejos, iluminación, sombras y perspectiva. Evita piel de plástico, retoque excesivo, simetría artificial, maquillaje exagerado, contornos irreales, manos deformes y aspecto CGI.",
             ("APARIENCIA FEMENINA: conserva identidad y rasgos de la BASE y mantén el rostro afeitado. No añadas maquillaje predeterminado ni complementes el maquillaje solicitado; aplica exclusivamente los cosméticos de las referencias específicas."
@@ -1275,6 +1277,14 @@ class PromptMixin:
                 "Utiliza la foto de pose como referencia visual autoritativa y reproduce fielmente la posición, orientación y postura exactas que aparecen en ella: torso, distribución del peso, inclinación de hombros y caderas, brazos/manos, piernas, pies y cabeza. No reinterpretes, simplifiques, aproximes ni sustituyas la pose. Adáptala a la anatomía real de la persona BASE sin copiar la identidad, rostro, complexión, ropa ni fondo de la persona de referencia."
             )
         )
+
+        if self.bare_legs_requested() and self.slots["pose"].image is None:
+            lines.append(
+                "POSE NATURAL — PRIORIDAD ABSOLUTA: al no haber una foto de pose, utiliza la postura de la BASE "
+                "como punto de partida. Elige o adapta una postura natural, relajada, espontánea y físicamente cómoda, "
+                "como en una fotografía cotidiana. Ajusta solo lo necesario para que las piernas descubiertas y el BODY "
+                "se integren de forma anatómicamente creíble. Evita poses rígidas, forzadas, exageradas o artificiales."
+            )
 
         # Importaciones faciales selectivas desde Pose o, si no existe, otra referencia no BASE.
         selected_expressions = self.selected_expression_imports()
