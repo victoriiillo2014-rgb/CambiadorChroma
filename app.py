@@ -27,6 +27,7 @@ from cambiador.constantes import *
 from cambiador.configuracion import app_folder, create_model_package, load_config, save_config
 from cambiador.vistas_imagen import ImageView, ZoomImageView, HairCropDialog, ImageSlot
 from cambiador.prompts import PromptMixin
+from cambiador.condiciones import require_acceptance
 
 
 class TattooSlot(ImageSlot):
@@ -112,6 +113,62 @@ TATTOO_DETAIL_OPTIONS = {
 
 APP_VERSION = "1.02"
 
+
+
+class MakeupSlot(ImageSlot):
+    """Ranura de maquillaje con una referencia independiente por categoría."""
+    def __init__(self, master, title, app):
+        super().__init__(master, title, app)
+        self.buttons[1].configure(text="Subir foto", command=app.add_makeup_reference)
+        self.buttons[2].configure(text="Pegar", command=app.paste_makeup_reference)
+        self.buttons[3].configure(text="Quitar", command=app.remove_makeup_reference)
+        self.reference_list = tk.Listbox(self, height=3, exportselection=False)
+        self.reference_list.grid(row=2, column=0, columnspan=4, sticky="ew", pady=(5, 0))
+        self.reference_list.bind("<<ListboxSelect>>", lambda _e: self.show_selected())
+        self.rowconfigure(0, weight=1, minsize=90)
+
+    def choose(self):
+        self._controller().add_makeup_reference()
+
+    def paste(self):
+        self._controller().paste_makeup_reference()
+
+    def show_selected(self):
+        app = self._controller()
+        selection = self.reference_list.curselection()
+        if selection and selection[0] < len(app.makeup_references):
+            item = app.makeup_references[selection[0]]
+            ImageSlot.set_image(self, item["image"], item.get("path"))
+            self.configure(text=f"{self.base_title} · {item['category']}")
+        elif not app.makeup_references:
+            ImageSlot.set_image(self, None)
+
+    def refresh_references(self):
+        app = self._controller()
+        self.reference_list.delete(0, "end")
+        for item in app.makeup_references:
+            self.reference_list.insert("end", item["category"])
+        if app.makeup_references:
+            self.reference_list.selection_set(0)
+            self.show_selected()
+            self.configure(text=f"{self.base_title} · {len(app.makeup_references)} referencia(s)")
+        else:
+            ImageSlot.set_image(self, None)
+            self.configure(text=self.base_title)
+
+    def preview(self):
+        if self.reference_list.curselection():
+            self.show_selected()
+        ImageSlot.preview(self)
+
+    def _drop_file(self, event):
+        try:
+            paths = self._controller().tk.splitlist(event.data)
+            if paths:
+                self._controller().add_makeup_reference(path=paths[0])
+        except Exception as exc:
+            messagebox.showerror("No se pudo cargar el maquillaje", str(exc), parent=self._controller())
+        return "break"
 
 
 # ----------------------------------------------------------------------
@@ -218,13 +275,16 @@ class App(PromptMixin, BaseTk):
         left.columnconfigure((0, 1, 2, 3), weight=1, uniform="cols")
         left.rowconfigure((0, 1, 2), weight=1, uniform="slotrows", minsize=190)
         self.tattoos = []
+        self.makeup_references = []
         self.tattoo_index = 0
         self.tattoo_counter = 0
         self.tattoo_location_var = tk.StringVar()
         self.tattoo_detail_var = tk.StringVar()
         self.slots = {}
         for i, (key, slot_title) in enumerate(SLOTS):
-            slot = TattooSlot(left, slot_title, self) if key == "tatuajes" else ImageSlot(left, slot_title, self)
+            slot = (TattooSlot(left, slot_title, self) if key == "tatuajes" else
+                    MakeupSlot(left, slot_title, self) if key == "maquillaje" else
+                    ImageSlot(left, slot_title, self))
             slot.grid(row=i // 4, column=i % 4, padx=6, pady=6, sticky="nsew")
             self.slots[key] = slot
         self.slot_original_positions = {key: (i // 4, i % 4) for i, (key, _title) in enumerate(SLOTS)}
@@ -263,15 +323,23 @@ class App(PromptMixin, BaseTk):
         hair_f.columnconfigure(1, weight=1)
         self.hair_color_var = sv("color_pelo", AUTO)
         self.hair_custom_var = sv("color_pelo_personalizado", "")
+        self.hair_fantasy_var = sv("color_pelo_fantasia", "Seleccionar tono")
         self.bangs_var = sv("flequillo", AUTO)
         self.hairstyle_var = sv("peinado_estilo", AUTO)
         self.hair_length_var = sv("longitud_pelo", AUTO)
         combo_row(hair_f, 0, "Color:", self.hair_color_var, HAIR_COLORS)
+        self.hair_fantasy_frame = ttk.Frame(hair_f)
+        self.hair_fantasy_frame.grid(row=1, column=0, columnspan=2, sticky="ew", pady=2)
+        ttk.Label(self.hair_fantasy_frame, text="Tono fantasía:").pack(side="left", padx=(0, 6))
+        ttk.Combobox(
+            self.hair_fantasy_frame, textvariable=self.hair_fantasy_var,
+            values=HAIR_FANTASY_COLORS, state="readonly", width=19,
+        ).pack(side="left", fill="x", expand=True)
         self.hair_picker = self._make_color_picker(
-            hair_f, 1, self.hair_custom_var, "Elegir color…", "Color personalizado del pelo")
-        combo_row(hair_f, 2, "Flequillo:", self.bangs_var, BANGS_OPTIONS)
-        combo_row(hair_f, 3, "Peinado:", self.hairstyle_var, HAIRSTYLE_OPTIONS)
-        combo_row(hair_f, 4, "Longitud:", self.hair_length_var, HAIR_LENGTH_OPTIONS)
+            hair_f, 2, self.hair_custom_var, "Elegir color…", "Color personalizado del pelo")
+        combo_row(hair_f, 3, "Flequillo:", self.bangs_var, BANGS_OPTIONS)
+        combo_row(hair_f, 4, "Peinado:", self.hairstyle_var, HAIRSTYLE_OPTIONS)
+        combo_row(hair_f, 5, "Longitud:", self.hair_length_var, HAIR_LENGTH_OPTIONS)
 
         # ---- Fila 2 · columna 3: piel (arriba) y uñas (abajo)
         mid = ttk.Frame(left)
@@ -441,6 +509,7 @@ class App(PromptMixin, BaseTk):
 
         self.bind("<Control-v>", self._on_paste)
         self.bind("<Control-V>", self._on_paste)
+        self.after_idle(lambda: require_acceptance(self))
 
     def _on_paste(self, _event):
         widget = self.focus_get()
@@ -707,6 +776,112 @@ class App(PromptMixin, BaseTk):
         self.tattoo_index = 0
         self._show_tattoo()
 
+    def available_makeup_categories(self):
+        selected = {item["category"] for item in self.makeup_references}
+        if "Facial completo" in selected:
+            return []
+        return [category for category in MAKEUP_CATEGORIES
+                if category not in selected and category != "Facial completo"] if selected else list(MAKEUP_CATEGORIES)
+
+    def _choose_makeup_category(self):
+        available = self.available_makeup_categories()
+        if not available:
+            messagebox.showinfo("Maquillaje completo",
+                "Ya hay una referencia de maquillaje facial completo. Quita esa referencia para añadir otras categorías.",
+                parent=self)
+            return None
+        win = tk.Toplevel(self)
+        win.title("Categoría de maquillaje")
+        win.transient(self)
+        win.resizable(False, False)
+        win.grab_set()
+        ttk.Label(win, text="¿Qué tipo de maquillaje aparece en la fotografía?").grid(
+            row=0, column=0, padx=16, pady=(14, 6), sticky="w")
+        value = tk.StringVar(value=available[0])
+        combo = ttk.Combobox(win, textvariable=value, values=available, state="readonly", width=27)
+        combo.grid(row=1, column=0, padx=16, pady=4, sticky="ew")
+        result = {"value": None}
+        def finish():
+            result["value"] = value.get()
+            win.destroy()
+        buttons = ttk.Frame(win)
+        buttons.grid(row=2, column=0, padx=16, pady=(4, 14), sticky="e")
+        ttk.Button(buttons, text="Cancelar", command=win.destroy).pack(side="right", padx=(6, 0))
+        ttk.Button(buttons, text="Continuar", command=finish).pack(side="right")
+        win.bind("<Return>", lambda _e: finish())
+        win.bind("<Escape>", lambda _e: win.destroy())
+        self._center_window(win, self)
+        self.wait_window(win)
+        return result["value"]
+
+    def _store_makeup_reference(self, category, image, path=None):
+        if not category or image is None:
+            return
+        self.makeup_references.append({
+            "category": category,
+            "filename": MAKEUP_FILE_NAMES[category],
+            "image": image.convert("RGB"),
+            "path": str(path) if path else None,
+        })
+        self.slots["maquillaje"].refresh_references()
+        self.status.configure(text=f"Referencia de maquillaje añadida: {category}")
+
+    def add_makeup_reference(self, path=None):
+        category = self._choose_makeup_category()
+        if not category:
+            return
+        if path is None:
+            path = filedialog.askopenfilename(
+                title=f"Elegir referencia de maquillaje: {category}",
+                filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
+                parent=self)
+        if not path:
+            return
+        try:
+            image = ImageOps.exif_transpose(Image.open(path))
+            image.load()
+            image = image.convert("RGB")
+            crop = HairCropDialog(self, image, f"maquillaje · {category}").result
+            if crop is not None:
+                self._store_makeup_reference(category, crop, path)
+        except Exception as exc:
+            messagebox.showerror("No se pudo cargar el maquillaje", f"Detalle: {exc}", parent=self)
+
+    def paste_makeup_reference(self):
+        category = self._choose_makeup_category()
+        if not category:
+            return
+        try:
+            data = ImageGrab.grabclipboard()
+        except Exception:
+            data = None
+        try:
+            if isinstance(data, Image.Image):
+                image, path = data.convert("RGB"), None
+            elif isinstance(data, list) and data:
+                path = data[0]
+                image = ImageOps.exif_transpose(Image.open(path))
+                image.load()
+                image = image.convert("RGB")
+            else:
+                messagebox.showinfo("Portapapeles vacío",
+                    "Copia primero una imagen o un archivo de imagen y vuelve a pulsar «Pegar».", parent=self)
+                return
+            crop = HairCropDialog(self, image, f"maquillaje · {category}").result
+            if crop is not None:
+                self._store_makeup_reference(category, crop, path)
+        except Exception as exc:
+            messagebox.showerror("No se pudo pegar el maquillaje", f"Detalle: {exc}", parent=self)
+
+    def remove_makeup_reference(self):
+        slot = self.slots["maquillaje"]
+        selection = slot.reference_list.curselection()
+        if selection:
+            del self.makeup_references[selection[0]]
+        elif self.makeup_references:
+            self.makeup_references.clear()
+        slot.refresh_references()
+
     def _choose_accessory_type(self):
         win = tk.Toplevel(self)
         win.title("Añadir accesorio")
@@ -803,7 +978,7 @@ class App(PromptMixin, BaseTk):
     def _snapshot_before_clear(self):
         names = (
             "chest_var", "figure_var", "height_var", "build_var", "intensity_var",
-            "hair_color_var", "hair_custom_var", "bangs_var", "hairstyle_var",
+            "hair_color_var", "hair_custom_var", "hair_fantasy_var", "bangs_var", "hairstyle_var",
             "hair_length_var", "skin_tone_var", "skin_custom_var", "nail_length_var",
             "nail_shape_var", "nail_finish_var", "clothing_var", "garment_length_var",
             "sleeves_var", "upper_clothing_var", "lower_clothing_var", "bare_legs_var",
@@ -812,7 +987,8 @@ class App(PromptMixin, BaseTk):
         values = {name: getattr(self, name).get() for name in names}
         values["checks"] = {key: var.get() for key, var in self.check_vars.items()}
         values["extra"] = self.extra.get("1.0", "end")
-        values["images"] = {key: slot.image for key, slot in self.slots.items() if key != "tatuajes"}
+        values["images"] = {key: slot.image for key, slot in self.slots.items() if key not in ("tatuajes", "maquillaje")}
+        values["makeup_references"] = [dict(item) for item in self.makeup_references]
         self._save_tattoo_location()
         values["accessories"] = list(self.accessories)
         values["tattoos"] = [dict(item) for item in self.tattoos]
@@ -828,7 +1004,7 @@ class App(PromptMixin, BaseTk):
             messagebox.showinfo("Deshacer", "No hay ninguna limpieza reciente que se pueda deshacer.", parent=self)
             return
         state = self._undo_snapshot
-        special = {"checks", "extra", "images", "accessories", "tattoos", "tattoo_index",
+        special = {"checks", "extra", "images", "makeup_references", "accessories", "tattoos", "tattoo_index",
                     "tattoo_counter", "skin_reference_image", "base_is_normal", "base_description"}
         for name, value in state.items():
             if name not in special:
@@ -839,6 +1015,8 @@ class App(PromptMixin, BaseTk):
         self.extra.insert("1.0", state["extra"])
         for key, img in state["images"].items():
             self.slots[key].set_image(img)
+        self.makeup_references[:] = [dict(item) for item in state.get("makeup_references", [])]
+        self.slots["maquillaje"].refresh_references()
         self.accessories[:] = state["accessories"]
         self.accessory_list.delete(0, "end")
         for item in self.accessories:
@@ -861,7 +1039,7 @@ class App(PromptMixin, BaseTk):
     def _profile_values(self):
         names = (
             "chest_var", "figure_var", "height_var", "build_var", "intensity_var",
-            "hair_color_var", "hair_custom_var", "bangs_var", "hairstyle_var",
+            "hair_color_var", "hair_custom_var", "hair_fantasy_var", "bangs_var", "hairstyle_var",
             "hair_length_var", "skin_tone_var", "skin_custom_var", "nail_length_var",
             "nail_shape_var", "nail_finish_var", "clothing_var", "garment_length_var",
             "sleeves_var", "upper_clothing_var", "lower_clothing_var", "bare_legs_var",
@@ -944,7 +1122,7 @@ class App(PromptMixin, BaseTk):
         if self.figure_var.get() != FIGURE_OPTIONS[0]: selected.append(f"Figura: {self.figure_var.get()}")
         if self.height_var.get() != HEIGHT_OPTIONS[0]: selected.append(f"Altura: {self.height_var.get()}")
         if self.build_var.get() != BUILD_OPTIONS[0]: selected.append(f"Complexión: {self.build_var.get()}")
-        summary = f"Mensaje: {len(prompt):,} caracteres · Referencias adicionales: {len(refs)} · Fotos cargadas: {sum(1 for slot in self.slots.values() if slot.image is not None) + len(self.accessories) + len(self.tattoos) + (1 if self.skin_reference_image is not None else 0)}"
+        summary = f"Mensaje: {len(prompt):,} caracteres · Referencias adicionales: {len(refs)} · Fotos cargadas: {sum(1 for key, slot in self.slots.items() if key not in ('maquillaje', 'tatuajes') and slot.image is not None) + len(self.makeup_references) + len(self.accessories) + len(self.tattoos) + (1 if self.skin_reference_image is not None else 0)}"
         if selected:
             summary += "\nCambios corporales: " + ", ".join(selected)
         if refs:
@@ -1067,6 +1245,7 @@ class App(PromptMixin, BaseTk):
         # Pelo.
         self.hair_color_var.set(AUTO)
         self.hair_custom_var.set("")
+        self.hair_fantasy_var.set("Seleccionar tono")
         self.bangs_var.set(AUTO)
         self.hairstyle_var.set(AUTO)
         self.hair_length_var.set(AUTO)
@@ -1094,6 +1273,8 @@ class App(PromptMixin, BaseTk):
         self.accessory_counter = 0
         self.accessory_list.delete(0, "end")
         self.tattoos.clear()
+        self.makeup_references.clear()
+        self.slots["maquillaje"].refresh_references()
         self.tattoo_index = 0
         self.tattoo_counter = 0
         self._show_tattoo()
@@ -1376,6 +1557,7 @@ class App(PromptMixin, BaseTk):
             "tono_piel_personalizado": self.skin_custom_var.get(),
             "color_pelo": self.hair_color_var.get(),
             "color_pelo_personalizado": self.hair_custom_var.get(),
+            "color_pelo_fantasia": self.hair_fantasy_var.get(),
             "evitar_escote": self.avoid_cleavage_var.get(),
             "intensidad": self.intensity_var.get(),
             "formato_salida": self.output_format_var.get(),
