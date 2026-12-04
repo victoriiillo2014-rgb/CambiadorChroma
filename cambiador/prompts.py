@@ -199,7 +199,7 @@ class PromptMixin:
             out.append("- TONO DE PIEL: toma únicamente el tono de piel de la fotografía de referencia adicional, adaptándolo de forma natural a la iluminación de la foto base. No copies ningún otro elemento de esa fotografía")
         elif skin == "Personalizado":
             out.append("- TONO DE PIEL: conserva el tono de piel de la foto base porque no se ha seleccionado una fotografía de referencia adicional.")
-        elif skin in ("Automático", "Foto base", AUTO):
+        elif skin in ("Automático", "Foto base", AUTO) and not self.bare_legs_requested():
             out.append("- TONO DE PIEL AUTOMÁTICO: toma como guía las fotografías de referencia disponibles y las indicaciones seleccionadas en la aplicación. Si hay una indicación explícita de aclarar u oscurecer, respétala. Si no la hay, elige un tono natural y coherente a partir de las referencias, sin copiar la identidad ni los rasgos de sus personas. Si las referencias no aportan información útil sobre el tono, conserva el tono de la foto base")
         v = self.check_vars
         if v["sin_bulto"].get():
@@ -336,7 +336,8 @@ class PromptMixin:
         tone = self.skin_tone_var.get()
         tone_changes = (tone in ("Más claro", "Más oscuro")
                         or (tone == "Personalizado" and self.skin_reference_image is not None))
-        if tone_changes or tone in ("Automático", "Foto base", AUTO):
+        automatic_tone = tone in ("Automático", "Foto base", AUTO) and not self.bare_legs_requested()
+        if tone_changes or automatic_tone:
             lines.append("Keep the person's face identity exactly as in the first image and preserve body proportions except for requested adjustments. Adjust skin tone only according to the skin-tone instructions below.")
         elif adj:
             lines.append("Keep the person's face identity and skin tone exactly as in the first image, and keep the body proportions except for the body adjustments listed below.")
@@ -345,7 +346,6 @@ class PromptMixin:
         lines.append("Only change what is listed below.")
         lines.extend([
             "STRICT REFERENCE SEPARATION: each reference controls ONLY its assigned category. General outfit, upper garment, lower garment or bare-leg anatomy, hairstyle, nails, makeup, background, pose, footwear and accessories must not overwrite or influence unrelated categories. Never transfer details between categories.",
-            "LAYERED EDITING WORKFLOW: first inspect the BASE and identify its identity, visible human skin, anatomy, proportions, framing and lighting. Then inspect every reference separately and assign each only its stated role. Plan the requested edits by category, apply each change only to its target area, and finally integrate lighting, shadows, perspective and texture across the whole image. Preserve every unrelated BASE feature. Do not blend references into a single source of inspiration, and do not invent details that are not visible.",
             "EXACT GARMENT FIDELITY: preserve the visible garment design exactly, including original colors and color contrast, print placement and scale, logos, buttons, zippers, seams, lace, transparency, ruffles, straps, sleeves, neckline, hems, texture, fabric and embellishments. Do not beautify, modernize, simplify, redesign, symmetrize or invent details.",
             "NO INVENTED DETAILS: if a garment or accessory area is hidden, cropped, blurred or unclear, do not guess pockets, buttons, belts, ornaments, closures or construction. Reproduce only details that are actually visible; keep unclear areas simple and plausible.",
             "ACCESSORY FIDELITY AND PLACEMENT: preserve every requested earring, ring, bracelet, necklace, piercing or tattoo in its specified location, orientation and realistic scale. Do not duplicate, relocate, omit or invent accessories.",
@@ -373,8 +373,11 @@ class PromptMixin:
             if bits:
                 text += f" These details take priority over the reference: {', '.join(bits)}."
         else:
-            text = f"- CLOTHING: replace the {old_clothes} with {CLOTHING_EN.get(ctype, 'an appropriate outfit')}"
-            text += f" ({', '.join(bits)})." if bits else "."
+            if self.bare_legs_requested() and self.slots["parte_arriba"].image is not None:
+                text = "- CLOTHING: replace the chroma bodysuit only with the specific upper-body garment described below. Do not invent a different outfit or add any lower-body clothing."
+            else:
+                text = f"- CLOTHING: replace the {old_clothes} with {CLOTHING_EN.get(ctype, 'an appropriate outfit')}"
+                text += f" ({', '.join(bits)})." if bits else "."
         if self.avoid_cleavage_var.get():
             text += " Use a closed, modest neckline (nothing deep or open at the chest)."
         lines.append(text)
@@ -448,7 +451,7 @@ class PromptMixin:
         pose_text = self.pose_text.get().strip()
         if self.slots["pose"].image is not None:
             n = ref(FILE_NAMES["pose"], NAMES["pose"], self.slots["pose"].image)
-            text = f"- POSE: inspect image {n} ({FILE_NAMES['pose']}) and take ONLY the body pose: torso orientation, weight distribution, hip/shoulder angle, arm and hand placement, leg spacing/bend, foot direction and head angle. Adapt it plausibly to the BASE person's anatomy; do not copy the reference person's identity, face, body shape, clothes or background."
+            text = f"- POSE — STRICT REFERENCE MATCH: use image {n} ({FILE_NAMES['pose']}) as the authoritative visual reference. Reproduce faithfully the exact body position, orientation, posture, torso angle, weight distribution, hip/shoulder alignment, arm and hand placement, leg position, foot direction and head angle visible in that image. Do not reinterpret, simplify, approximate or substitute the pose. Adapt it to the BASE person's anatomy and proportions without copying the reference person's identity, face, body shape, clothes or background."
             if pose_text:
                 text += f" Also follow this description: {pose_text}."
             lines.append(text + " Use that image only as a pose reference: do not copy that person's face, body, clothes or background.")
@@ -488,7 +491,7 @@ class PromptMixin:
             n = ref("tono_piel_referencia.jpg", "referencia exclusiva para el tono de piel", self.skin_reference_image)
             lines.append(f"- SKIN TONE: take ONLY the skin tone from image {n} (tono_piel_referencia.jpg), adapted naturally to the lighting of the first image. Do not copy anything else from it.")
 
-        elif tone in ("Automático", "Foto base", AUTO):
+        elif tone in ("Automático", "Foto base", AUTO) and not self.bare_legs_requested():
             lines.append("- AUTOMATIC SKIN TONE: use the available reference photos and selected app settings as guidance. Follow any explicit lighter/darker instruction. If none is selected, infer a natural, coherent skin tone from the references without copying any reference person's identity or facial/body features. If the references provide no useful complexion guidance, retain the BASE photo's skin tone")
 
         # Importación selectiva de expresiones desde una referencia ya cargada (nunca desde BASE).
@@ -562,7 +565,6 @@ class PromptMixin:
             "TAREA DE EDICIÓN FOTOGRÁFICA. Sigue cuidadosamente estas instrucciones y el listado de referencias. Usa los nombres exactos de los archivos para identificar cada imagen.",
             "ANÁLISIS VISUAL OBLIGATORIO DE CADA REFERENCIA: antes de editar, examina una por una todas las fotografías adjuntas. Para cada archivo, identifica qué elemento concreto se debe extraer y describe mentalmente sus rasgos visibles con precisión (forma, color, material, textura, proporciones, posición, orientación, detalles y contexto pertinente). Transfiere únicamente esos rasgos a la categoría asignada a esa foto. No mezcles referencias ni copies accidentalmente la identidad, rostro, cuerpo, ropa o fondo de una persona de otra categoría. Si un detalle no se distingue claramente, no lo inventes: conserva solo lo que realmente se ve.",
             "SEPARACIÓN ESTRICTA DE REFERENCIAS: cada fotografía controla exclusivamente su categoría. Ropa general, parte superior, parte inferior o anatomía de piernas descubiertas, peinado, uñas, maquillaje, fondo, pose, calzado y accesorios no pueden modificar ni sustituir elementos de otras categorías. No transfieras detalles entre referencias.",
-        "FLUJO DE EDICIÓN POR CAPAS: primero identifica en la BASE la identidad, anatomía, proporciones, piel humana visible, encuadre e iluminación. Después examina cada referencia por separado y asigna a cada una únicamente su función. Planifica los cambios por categorías, modifica solo la zona correspondiente a cada una y, al final, integra perspectiva, luz, sombras y textura. Conserva intactas las zonas no solicitadas. No mezcles las referencias como si fueran una única fuente de inspiración ni inventes detalles que no se vean.",
             "FIDELIDAD EXACTA DE LAS PRENDAS: conserva colores y contrastes originales, estampados y su posición/escala, logotipos, botones, cremalleras, costuras, encajes, transparencias, volantes, tirantes, mangas, escote, bajos, tejido, textura y adornos visibles. No embellezcas, modernices, simplifiques, rediseñes, simetrices ni reinterpretes las prendas.",
             "NO INVENTAR DETALLES: si una zona está tapada, fuera del recorte, borrosa o no se distingue, no inventes bolsillos, botones, cinturones, cierres, adornos ni construcciones. Reproduce solo lo realmente visible y mantén sencillas las zonas inciertas.",
             "FIDELIDAD Y COLOCACIÓN DE ACCESORIOS: conserva cada pendiente, anillo, pulsera, collar, piercing o tatuaje solicitado en su ubicación, orientación y escala correctas. No dupliques, desplaces, omitas ni inventes accesorios.",
