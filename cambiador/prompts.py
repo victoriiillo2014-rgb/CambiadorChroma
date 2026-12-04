@@ -945,10 +945,29 @@ class PromptMixin:
         pose_text = self.pose_text.get().strip()
         if self.slots["pose"].image is not None:
             n = ref(FILE_NAMES["pose"], NAMES["pose"], self.slots["pose"].image)
-            text = f"- POSE — STRICT REFERENCE MATCH: use image {n} ({FILE_NAMES['pose']}) as the authoritative visual reference. Reproduce faithfully the exact body position, orientation, posture, torso angle, weight distribution, hip/shoulder alignment, arm and hand placement, leg position, foot direction and head angle visible in that image. Do not reinterpret, simplify, approximate or substitute the pose. Adapt it to the BASE person's anatomy and proportions without copying the reference person's identity, face, body shape, clothes or background."
+            if self.bare_legs_requested():
+                text = (
+                    f"- NATURAL POSE — TOP PRIORITY: use image {n} ({FILE_NAMES['pose']}) as inspiration and guidance, "
+                    "especially for the legs' arrangement and orientation. The final pose MUST look natural, relaxed, "
+                    "spontaneous and physically comfortable, like an ordinary photograph. Never copy the reference pose "
+                    "rigidly or force an awkward position; freely adapt its useful elements to the BASE person's anatomy, "
+                    "balance, the BODY garment and the scene. If any part of the reference would make the result look "
+                    "stiff, strained or unnatural, ignore that part and prioritize a natural pose. Do not copy the "
+                    "reference person's identity, face, body shape, clothes or background."
+                )
+            else:
+                text = f"- POSE — STRICT REFERENCE MATCH: use image {n} ({FILE_NAMES['pose']}) as the authoritative visual reference. Reproduce faithfully the exact body position, orientation, posture, torso angle, weight distribution, hip/shoulder alignment, arm and hand placement, leg position, foot direction and head angle visible in that image. Do not reinterpret, simplify, approximate or substitute the pose. Adapt it to the BASE person's anatomy and proportions without copying the reference person's identity, face, body shape, clothes or background."
             if pose_text:
                 text += f" Also follow this description: {pose_text}."
             lines.append(text + " Use that image only as a pose reference: do not copy that person's face, body, clothes or background.")
+        elif self.bare_legs_requested():
+            lines.append(
+                "- NATURAL POSE — TOP PRIORITY: use the BASE photo's own posture as the starting point. "
+                "Create a natural, relaxed, spontaneous and physically comfortable pose, like an ordinary photograph. "
+                "Adapt the BASE posture only as much as needed for realistic, coherent bare legs and the BODY garment. "
+                "Avoid stiff, strained, exaggerated or artificially arranged positions."
+                + (f" Additional pose guidance: {pose_text}." if pose_text else "")
+            )
         elif pose_text:
             lines.append(f"- POSE: change the person's pose to this: {pose_text}.")
 
@@ -1245,7 +1264,16 @@ class PromptMixin:
         )
         category_rule(
             "POSE CORPORAL", "pose", self.pose_text.get(),
-            "Utiliza la foto de pose como referencia visual autoritativa y reproduce fielmente la posición, orientación y postura exactas que aparecen en ella: torso, distribución del peso, inclinación de hombros y caderas, brazos/manos, piernas, pies y cabeza. No reinterpretes, simplifiques, aproximes ni sustituyas la pose. Adáptala a la anatomía real de la persona BASE sin copiar la identidad, rostro, complexión, ropa ni fondo de la persona de referencia. Si también hay texto, combínalo."
+            (
+                "PRIORIDAD ABSOLUTA: la pose final debe ser NATURAL, relajada, espontánea y físicamente cómoda, "
+                "como en una fotografía cotidiana. Si se adjunta una foto de pose, inspírate en ella para orientar "
+                "la postura y especialmente la disposición y orientación de las piernas, pero NO la copies rígidamente. "
+                "Adapta libremente sus elementos útiles a la anatomía, equilibrio y movimiento natural de la persona BASE, "
+                "al BODY y a la escena. Si algún detalle de la referencia produce una postura forzada, rígida o incómoda, "
+                "descártalo y prioriza siempre una pose natural. No copies identidad, rostro, complexión, ropa ni fondo."
+                if self.bare_legs_requested() else
+                "Utiliza la foto de pose como referencia visual autoritativa y reproduce fielmente la posición, orientación y postura exactas que aparecen en ella: torso, distribución del peso, inclinación de hombros y caderas, brazos/manos, piernas, pies y cabeza. No reinterpretes, simplifiques, aproximes ni sustituyas la pose. Adáptala a la anatomía real de la persona BASE sin copiar la identidad, rostro, complexión, ropa ni fondo de la persona de referencia."
+            )
         )
 
         # Importaciones faciales selectivas desde Pose o, si no existe, otra referencia no BASE.
