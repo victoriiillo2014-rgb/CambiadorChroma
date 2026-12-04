@@ -1,3 +1,4 @@
+# Build refreshed for the single-image two-phase prompt.
 name: Crear ZIP modular de Cambiador
 
 on:
