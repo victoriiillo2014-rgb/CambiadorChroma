@@ -12,6 +12,17 @@ class Var:
         return self.value
 
 
+class FakeText(Var):
+    def get(self, *args):
+        return self.value
+
+    def delete(self, *_args):
+        self.value = ""
+
+    def insert(self, _index, value):
+        self.value = value
+
+
 class FakePromptApp(PromptMixin):
     def __init__(self, bare_legs=True, include_leg_reference=True, include_pose=False):
         self.upper_clothing_var = Var("Body")
@@ -60,11 +71,13 @@ class FakePromptApp(PromptMixin):
             )
         }
         self.intensity_var = Var("Moderada")
-        self.background_text = Var("")
-        self.pose_text = Var("")
+        self.background_text = FakeText("")
+        self.pose_text = FakeText("")
         self.accessories = []
         self.tattoos = []
-        self.extra = Var("")
+        self.extra = FakeText("")
+        self.prompt_style_var = Var("Breve (recomendado)")
+        self._save_tattoo_location = lambda: None
         self.output_format_var = Var("JPEG")
 
 
@@ -122,6 +135,37 @@ class BareLegsPromptTests(unittest.TestCase):
         prompt, order = app.build_prompt_brief()
         self.assertNotIn("BARE-LEG REFERENCE: inspect image", prompt)
         self.assertIn("BARE LEGS — ABSOLUTE PRIORITY", prompt)
+
+    def test_two_phase_prompts_separate_references_and_preserve_image_order(self):
+        app = FakePromptApp(bare_legs=False, include_leg_reference=False)
+        app.slots["pose"].image = object()
+        app.slots["fondo"].image = object()
+        app.slots["calzado"].image = object()
+        app.slots["unas_manos"].image = object()
+        app.check_vars["importar_sonrisa"].value = True
+
+        prompt1, order1, prompt2, order2 = app.build_prompts_two_phase()
+
+        self.assertEqual(
+            [item["filename"] for item in order2],
+            ["pose.jpg", "fondo.jpg", "calzado.jpg", "uñas_manos.jpg"],
+        )
+        self.assertNotIn("pose.jpg", prompt1)
+        self.assertNotIn("fondo.jpg", prompt1)
+        self.assertNotIn("calzado.jpg", prompt1)
+        self.assertNotIn("uñas_manos.jpg", prompt1)
+        self.assertIn("image 2 (pose.jpg)", prompt2)
+        self.assertIn("image 3 (fondo.jpg)", prompt2)
+        self.assertIn("image 4 (calzado.jpg)", prompt2)
+        self.assertIn("image 5 (uñas_manos.jpg)", prompt2)
+        self.assertIn("FIRST attached image", prompt2)
+        self.assertIn("SMILE EXPRESSION", prompt2)
+        self.assertTrue(app.check_vars["importar_sonrisa"].get())
+        self.assertIsNotNone(app.slots["pose"].image)
+        self.assertIsNotNone(app.slots["fondo"].image)
+        self.assertIsNotNone(app.slots["calzado"].image)
+        self.assertIsNotNone(app.slots["unas_manos"].image)
+
 
 
 if __name__ == "__main__":
