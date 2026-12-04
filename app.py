@@ -1193,101 +1193,12 @@ class App(PromptMixin, BaseTk):
 
 
     def copy_instructions(self):
-        """Prepara dos carpetas de referencias y abre la ventana con los dos prompts."""
-        if not self.slots["base"].image:
-            messagebox.showwarning(
-                "Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).",
-                parent=self,
-            )
-            return
-
-        # El modo exclusivo de uñas mantiene intacto su flujo anterior de una sola fase.
-        if self.base_is_normal and self.base_description.lower() == "uñas":
-            return self._copy_instructions_single()
-
-        self.cfg["ajustes"] = {
-            "pecho": self.chest_var.get(),
-            "figura": self.figure_var.get(),
-            "tipo_prenda": self.clothing_var.get(),
-            "tipo_prenda_arriba": self.upper_clothing_var.get(),
-            "tipo_prenda_abajo": self.lower_clothing_var.get(),
-            "piernas_al_descubierto": self.bare_legs_var.get(),
-            "altura": self.height_var.get(),
-            "complexion": self.build_var.get(),
-            "tono_piel": self.skin_tone_var.get(),
-            "tono_piel_personalizado": self.skin_custom_var.get(),
-            "color_pelo": self.hair_color_var.get(),
-            "color_pelo_personalizado": self.hair_custom_var.get(),
-            "evitar_escote": self.avoid_cleavage_var.get(),
-            "intensidad": self.intensity_var.get(),
-            "formato_salida": self.output_format_var.get(),
-            "estilo_mensaje": self.prompt_style_var.get(),
-            "flequillo": self.bangs_var.get(),
-            "peinado_estilo": self.hairstyle_var.get(),
-            "longitud_pelo": self.hair_length_var.get(),
-            "unas_longitud": self.nail_length_var.get(),
-            "unas_forma": self.nail_shape_var.get(),
-            "unas_acabado": self.nail_finish_var.get(),
-            "largo_prenda": self.garment_length_var.get(),
-            "mangas": self.sleeves_var.get(),
-            **{key: var.get() for key, var in self.check_vars.items()},
-        }
-        save_config(self.cfg)
-
-        try:
-            prompt1, order1, prompt2, order2 = self.build_prompts_two_phase()
-            package_dir = create_model_package()
-            phase1_dir = package_dir / "Paso 1 - Transformacion"
-            phase2_dir = package_dir / "Paso 2 - Acabado"
-            phase1_dir.mkdir(parents=True, exist_ok=False)
-            phase2_dir.mkdir(parents=True, exist_ok=False)
-
-            base_filename = "original.jpg" if self.base_is_normal else "mono.jpg"
-            self.slots["base"].image.convert("RGB").save(
-                phase1_dir / base_filename, "JPEG", quality=100, subsampling=0, optimize=True
-            )
-            for item in order1:
-                item["image"].convert("RGB").save(
-                    phase1_dir / item["filename"], "JPEG", quality=100, subsampling=0, optimize=True
-                )
-            (phase1_dir / "mensaje.txt").write_text(prompt1, encoding="utf-8")
-
-            for item in order2:
-                item["image"].convert("RGB").save(
-                    phase2_dir / item["filename"], "JPEG", quality=100, subsampling=0, optimize=True
-                )
-            (phase2_dir / "mensaje.txt").write_text(prompt2, encoding="utf-8")
-
-            (package_dir / "INSTRUCCIONES.txt").write_text(
-                "FLUJO DE GENERACIÓN EN DOS FASES\n\n"
-                "PASO 1:\n"
-                "Abre la carpeta 'Paso 1 - Transformacion'. Adjunta primero la foto BASE y después "
-                "las referencias de esa carpeta. Copia y pega el contenido de mensaje.txt y genera "
-                "la imagen intermedia.\n\n"
-                "PASO 2:\n"
-                "Guarda la imagen generada en el paso 1. En el chat, adjunta ESA imagen primero. "
-                "Después adjunta las referencias de la carpeta 'Paso 2 - Acabado'. Copia y pega "
-                "el contenido de su mensaje.txt y genera el resultado final.\n\n"
-                "IMPORTANTE: el paso 2 no incluye la imagen intermedia porque todavía no existe "
-                "cuando se prepara este paquete. Debes adjuntarla tú como primera imagen del segundo turno.\n",
-                encoding="utf-8",
-            )
-        except Exception as e:
-            messagebox.showerror(
-                "No se pudo preparar la generación",
-                "No se han podido preparar los dos paquetes de fotografías y prompts.\n\n"
-                f"Detalle: {e}\n\nComprueba que tienes permisos para escribir junto al programa.",
-                parent=self,
-            )
-            return
-
-        self.last_package_dir = str(package_dir)
-        try:
-            self.last_package_file.write_text(self.last_package_dir, encoding="utf-8")
-        except Exception:
-            pass
-        self.status.configure(text=f"Dos fases preparadas en: {package_dir}")
-        self._show_two_phase_window(package_dir, phase1_dir, phase2_dir, prompt1, prompt2, order1, order2)
+        """Prepara una única generación con la BASE y todas las referencias independientes."""
+        # El flujo original de Cambiador genera una sola imagen en una sola petición:
+        # build_prompt() reúne todas las categorías y _copy_instructions_single()
+        # empaqueta la BASE, todas las referencias activas y un único mensaje.txt.
+        # No dividir las referencias entre una fase de transformación y otra de acabado.
+        return self._copy_instructions_single()
 
 
     def _copy_phase_to_clipboard(self, phase_dir, prompt, references, step_number):
