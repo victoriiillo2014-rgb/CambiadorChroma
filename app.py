@@ -9,6 +9,7 @@ Ejecutar: python app.py
 
 import json
 import os
+import traceback
 from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk, colorchooser
@@ -1696,5 +1697,30 @@ class App(PromptMixin, BaseTk):
 
 
 
+def _report_startup_error(exc_type, exc_value, exc_tb):
+    """Deja constancia visible de cualquier fallo de arranque o callback."""
+    details = "".join(traceback.format_exception(exc_type, exc_value, exc_tb))
+    log_path = Path.home() / "Cambiador_error_arranque.txt"
+    try:
+        log_path.write_text(details, encoding="utf-8")
+    except Exception:
+        log_path = None
+    try:
+        message = (
+            "Cambiador ha encontrado un error y no puede continuar.\n\n"
+            + str(exc_value)
+        )
+        if log_path is not None:
+            message += f"\n\nSe ha guardado el detalle completo en:\n{log_path}"
+        messagebox.showerror("Error al iniciar Cambiador", message)
+    except Exception:
+        pass
+
+
 if __name__ == "__main__":
-    App().mainloop()
+    try:
+        application = App()
+        application.report_callback_exception = _report_startup_error
+        application.mainloop()
+    except Exception:
+        _report_startup_error(*__import__("sys").exc_info())
