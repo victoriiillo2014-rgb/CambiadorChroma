@@ -140,6 +140,10 @@ class PromptMixin:
             self.hair_picker.grid()
         else:
             self.hair_picker.grid_remove()
+        if self.hair_color_var.get() == "Fantasía":
+            self.hair_fantasy_frame.grid()
+        else:
+            self.hair_fantasy_frame.grid_remove()
         # «Personalizado» usa una fotografía de referencia para el tono de piel.
         # El selector hexadecimal se reserva para el color del pelo.
         if self.skin_tone_var.get() == "Personalizado":
@@ -873,6 +877,11 @@ class PromptMixin:
         color = self.hair_color_var.get()
         if color == "Personalizado":
             color_en = f"approximately {self.hair_custom_var.get().strip()}" if self.hair_custom_var.get().strip() else ""
+        elif color == "Fantasía":
+            fantasy_tone = self.hair_fantasy_var.get().strip()
+            color_en = f"fantasy shade {fantasy_tone}" if fantasy_tone and fantasy_tone != "Seleccionar tono" else ""
+            if not color_en:
+                lines.append("FANTASY HAIR COLOR: fantasy mode is selected but no shade has been chosen. Do not invent a shade; preserve the BASE hair color.")
         else:
             color_en = self._en(HAIR_COLOR_EN, color)
         bits = [b for b in (
@@ -890,7 +899,7 @@ class PromptMixin:
             text = ""
         if text:
             if color_en:
-                text += f" Hair color: {color_en}."
+                text += f" Hair color: {color_en}. Hair color changes must affect only color, never hairstyle structure, cut, length, volume, parting, direction or arrangement."
             if bits:
                 text += f" These details take priority over the reference: {', '.join(bits)}."
             lines.append(text)
