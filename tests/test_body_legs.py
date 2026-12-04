@@ -2,6 +2,7 @@ import unittest
 from types import SimpleNamespace
 
 from cambiador.prompts import PromptMixin
+from app import App
 
 
 class Var:
@@ -139,35 +140,56 @@ class BareLegsPromptTests(unittest.TestCase):
         self.assertNotIn("BARE-LEG REFERENCE: inspect image", prompt)
         self.assertIn("BARE LEGS — ABSOLUTE PRIORITY", prompt)
 
-    def test_two_phase_prompts_separate_references_and_preserve_image_order(self):
-        app = FakePromptApp(bare_legs=False, include_leg_reference=False)
-        app.slots["pose"].image = object()
-        app.slots["fondo"].image = object()
-        app.slots["calzado"].image = object()
-        app.slots["unas_manos"].image = object()
-        app.check_vars["importar_sonrisa"].value = True
 
-        prompt1, order1, prompt2, order2 = app.build_prompts_two_phase()
 
-        self.assertEqual(
-            [item["filename"] for item in order2],
-            ["pose.jpg", "fondo.jpg", "calzado.jpg", "uñas_manos.jpg"],
+
+class MakeupCategoryTests(unittest.TestCase):
+    def available(self, *selected):
+        fake = SimpleNamespace(
+            makeup_references=[{"category": category} for category in selected]
         )
-        self.assertNotIn("pose.jpg", prompt1)
-        self.assertNotIn("fondo.jpg", prompt1)
-        self.assertNotIn("calzado.jpg", prompt1)
-        self.assertNotIn("uñas_manos.jpg", prompt1)
-        self.assertIn("image 2 (pose.jpg)", prompt2)
-        self.assertIn("image 3 (fondo.jpg)", prompt2)
-        self.assertIn("image 4 (calzado.jpg)", prompt2)
-        self.assertIn("image 5 (uñas_manos.jpg)", prompt2)
-        self.assertIn("FIRST attached image", prompt2)
-        self.assertIn("SMILE EXPRESSION", prompt2)
-        self.assertTrue(app.check_vars["importar_sonrisa"].get())
-        self.assertIsNotNone(app.slots["pose"].image)
-        self.assertIsNotNone(app.slots["fondo"].image)
-        self.assertIsNotNone(app.slots["calzado"].image)
-        self.assertIsNotNone(app.slots["unas_manos"].image)
+        return list(App.available_makeup_categories(fake))
+
+    def test_all_makeup_categories_start_available(self):
+        self.assertEqual(
+            self.available(),
+            ["Facial completo", "Rostro", "Ojos", "Labios"],
+        )
+
+    def test_full_face_makeup_excludes_every_other_category(self):
+        self.assertEqual(self.available("Facial completo"), [])
+
+    def test_one_partial_category_leaves_the_other_two_available(self):
+        self.assertEqual(self.available("Rostro"), ["Ojos", "Labios"])
+        self.assertEqual(self.available("Ojos"), ["Rostro", "Labios"])
+        self.assertEqual(self.available("Labios"), ["Rostro", "Ojos"])
+
+    def test_partial_categories_can_be_combined_but_not_repeated(self):
+        self.assertEqual(self.available("Rostro", "Ojos"), ["Labios"])
+        self.assertEqual(self.available("Rostro", "Ojos", "Labios"), [])
+
+    def test_makeup_reference_is_never_used_as_expression_source(self):
+        slots = {
+            key: SimpleNamespace(image=None)
+            for key in (
+                "pose", "ropa", "parte_arriba", "parte_abajo", "peinado",
+                "unas_manos", "unas_pies", "fondo", "calzado", "maquillaje",
+            )
+        }
+        slots["maquillaje"].image = object()
+        fake = SimpleNamespace(slots=slots)
+        self.assertIsNone(PromptMixin.expression_reference_key(fake))
+
+
+class SinglePromptFlowTests(unittest.TestCase):
+    def test_generate_button_uses_one_single_package_flow(self):
+        calls = []
+        fake = SimpleNamespace(
+            _copy_instructions_single=lambda: calls.append("single") or "ok"
+        )
+        result = App.copy_instructions(fake)
+        self.assertEqual(result, "ok")
+        self.assertEqual(calls, ["single"])
 
 
 
