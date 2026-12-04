@@ -857,44 +857,47 @@ class PromptMixin:
         if self.slots["peinado"].image is not None or self.hair_description() or self.hair_color_var.get() not in ("Automático", AUTO):
             lines.append("HAIR FIDELITY: follow the selected hair reference and settings without inventing unseen details. A color change must not alter hairstyle structure.")
 
-        # Ropa
+        # Ropa: no generar un conjunto genérico si ya hay referencias específicas
+        # para las prendas superior/inferior.
         ctype = self.clothing_var.get() or "Otros"
         bits = [b for b in (
             f"length: {self._en(GARMENT_LENGTH_EN, self.garment_length_var.get())}" if self._en(GARMENT_LENGTH_EN, self.garment_length_var.get()) else "",
             f"sleeves: {self._en(SLEEVE_EN, self.sleeves_var.get())}" if self._en(SLEEVE_EN, self.sleeves_var.get()) else "",
         ) if b]
-        # En modo BODY + piernas descubiertas, no adjuntar ni utilizar la referencia
-        # de conjunto completo: podría introducir pantalones, falda o un mono.
-        if self.bare_legs_requested() and self.slots["parte_arriba"].image is not None:
+        has_upper = self.slots["parte_arriba"].image is not None
+        has_lower = self.slots["parte_abajo"].image is not None
+        text = None
+        if self.bare_legs_requested() and has_upper:
             text = (
                 "- CLOTHING: use the exact BODY shown in the dedicated upper-garment reference as the "
-                "upper garment. Preserve its visible cut, natural fit, fabric and opaque coverage as shown. "
-                "Present it as an ordinary sportswear or summer-fashion garment, with a natural everyday look."
+                "upper garment. Preserve its visible cut, natural fit, fabric and coverage. Present it "
+                "as an ordinary sportswear or summer-fashion garment."
             )
         elif self.slots["ropa"].image is not None:
             n = ref(FILE_NAMES["ropa"], NAMES["ropa"], self.slots["ropa"].image)
-            text = f"- CLOTHING: carefully inspect image {n} ({FILE_NAMES['ropa']}) and take ONLY the outfit details: garment type, silhouette, cut, neckline, straps/sleeves, length, colors, fabric, texture, pattern, seams and visible trims. Recreate those details faithfully, fitting the clothes naturally to the BASE person's body and pose. Do not copy the reference person's identity, face, body, pose or background."
+            text = f"- CLOTHING: use image {n} ({FILE_NAMES['ropa']}) for the complete outfit. Reproduce its visible garment types, cut, colors, fabric, texture and details, fitting them naturally to the BASE person's anatomy. Do not copy the reference person's identity or background."
             if ctype != "Otros":
                 text += f" Garment type: {CLOTHING_EN.get(ctype, ctype)}."
             if bits:
-                text += f" These details take priority over the reference: {', '.join(bits)}."
-        else:
+                text += f" Selected garment details: {', '.join(bits)}."
+        elif not has_upper and not has_lower:
             text = f"- CLOTHING: replace the {old_clothes} with {CLOTHING_EN.get(ctype, 'an appropriate outfit')}"
             text += f" ({', '.join(bits)})." if bits else "."
-        if self.avoid_cleavage_var.get():
-            text += " Use a closed, modest neckline (nothing deep or open at the chest)."
-        lines.append(text)
-        if self.slots["parte_arriba"].image is not None:
+        if text:
+            if self.avoid_cleavage_var.get():
+                text += " Use a closed, modest neckline."
+            lines.append(text)
+        if has_upper:
             n = ref(FILE_NAMES["parte_arriba"], NAMES["parte_arriba"], self.slots["parte_arriba"].image)
-            lines.append(f"- UPPER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_arriba']}) only for the upper garment ({self.upper_clothing_var.get()}). Reproduce its exact cut, neckline, sleeves/straps, length, fit, color, fabric, texture, pattern and details. Do not copy the reference person or background.")
+            lines.append(f"- UPPER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_arriba']}) only for the upper garment ({self.upper_clothing_var.get()}). Reproduce its visible cut, neckline, sleeves or straps, length, fit, color, fabric, texture and details.")
         if self.bare_legs_requested():
-            if self.slots["parte_abajo"].image is not None:
-                n = ref(FILE_NAMES["parte_abajo"], "bare-leg reference: anatomy, shape, proportions and positioning ONLY", self.slots["parte_abajo"].image)
-                lines.append(f"- BARE-LEG REFERENCE: inspect image {n} ({FILE_NAMES['parte_abajo']}) exclusively for the legs' anatomy, shape, proportions and positioning. Do NOT copy its person's identity, face, upper body, skin tone, clothing, background or unrelated details. This image is NOT a clothing or skin-color reference.")
-            lines.append("- BARE-LEG LOOK: create a natural everyday fashion or summer image. The BODY ends at its actual visible lower edge; from there, show both legs naturally bare down to bare feet. Use the BASE person's visible human skin, especially face and hands, as the guide for the legs' skin tone. Reconstruct realistic skin texture, natural tonal variation, lighting and shadows, keeping the pose and anatomy coherent with the scene.")
-        elif self.slots["parte_abajo"].image is not None:
+            if has_lower:
+                n = ref(FILE_NAMES["parte_abajo"], "bare-leg anatomy and positioning", self.slots["parte_abajo"].image)
+                lines.append(f"- BARE-LEG REFERENCE: use image {n} ({FILE_NAMES['parte_abajo']}) only for visible leg anatomy, proportions and positioning.")
+            lines.append("- BARE-LEG LOOK: the BODY ends at its actual lower edge. From there, show both complete legs naturally bare down to bare feet. Reconstruct them as anatomically connected to the BASE person, using the BASE person's visible human skin as the guide for skin tone. Keep natural skin texture, proportions, lighting and shadows.")
+        elif has_lower:
             n = ref(FILE_NAMES["parte_abajo"], NAMES["parte_abajo"], self.slots["parte_abajo"].image)
-            lines.append(f"- LOWER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_abajo']}) only for the lower garment ({self.lower_clothing_var.get()}). Reproduce its exact cut, waist, rise, length, fit, color, fabric, texture, pattern and details. Do not copy the reference person or background.")
+            lines.append(f"- LOWER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_abajo']}) only for the lower garment ({self.lower_clothing_var.get()}). Reproduce its visible cut, waist, length, fit, color, fabric, texture and details.")
 
         # Pelo
         color = self.hair_color_var.get()
@@ -1045,16 +1048,16 @@ class PromptMixin:
         lines.extend(adj)
 
         if order:
-            lines.append("REFERENCE-BY-REFERENCE ANALYSIS (IMPORTANT): inspect every attached reference separately before editing. For each image, identify precisely which visible features belong to its assigned category and transfer ONLY those features. Clothing reference = clothing construction, cut, colors, fabric and pattern; bare-leg reference = leg anatomy, shape, proportions and positioning ONLY; hairstyle reference = hair only; nails reference = nail shape/design only; background reference = setting and scene only; pose reference = body position only; shoes reference = footwear only; makeup reference = makeup only; accessories = the specific item only. When bare legs are requested, their skin color comes exclusively from the BASE person's visible HUMAN SKIN, never from the color of clothing or the bodysuit. Never borrow the reference person's identity, face or unrelated body/clothing/background details. Do not guess details hidden by blur, cropping or obstruction; reproduce only what is genuinely visible.")
+            lines.append(self.secondary_inspiration_line_en())
         if self.bare_legs_requested():
             lines.append("Keep the result tasteful and non-explicit. The selected upper-body garment remains on; the legs are intentionally bare as specifically requested.")
         else:
             lines.append("Everything must remain fully clothed, tasteful and non-explicit: the clothing stays on and covers the body naturally.")
         if not self.base_is_normal:
-            lines.append("If any chroma-colored areas (face-covering, hands, feet) remain after the changes, replace them with natural skin or matching clothing.")
+            lines.append("Remove the chroma suit from every area not covered by the final selected garments. Reconstruct exposed areas as natural human skin and replace covered areas with the selected clothing.")
         if extra:
             lines.append(f"Additional instructions from the user: {extra}")
-        lines.append("FINAL CHECK: before finishing, review hands, fingers, nails, ears, hair, fabrics, jewelry placement, shoes, lighting and shadows. No extra fingers, no duplicated jewelry, no deformed details, no cut-out edges and no inconsistent perspective. Do not invent details that cannot be seen in the references.")
+        lines.append("FINAL CHECK: keep anatomy, proportions, materials, lighting and perspective coherent. Avoid malformed details, duplicated elements, cut-out edges and invented features.")
         lines.extend(self.closing_lines_en(base_w, base_h))
         return "\n".join(lines), order
 
