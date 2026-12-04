@@ -42,7 +42,10 @@ class PromptMixin:
             "Ojos": "Use this image ONLY for eye-area cosmetics: eyeshadow colors and gradients, eyeliner, strokes, mascara, cosmetic lash appearance, and cosmetic brow definition. Do not change eye anatomy, eye shape, size, spacing, position, eyelids or natural iris color.",
             "Labios": "Use this image ONLY for lip cosmetics: lipstick color, lip liner, gloss, matte/satin/shiny finish, texture, intensity and color placement. Do not change the BASE person's lip shape, size, contour or volume.",
         }
-        return instructions.get(category, "")
+        return instructions.get(
+            category,
+            "Use this image only for the cosmetic element named by its selected category. Identify its visible colors, shape, finish, intensity and placement, and apply them only to that corresponding facial area. Do not alter unrelated areas.",
+        )
 
     @staticmethod
     def makeup_reference_instruction_es(category):
@@ -52,7 +55,10 @@ class PromptMixin:
             "Ojos": "Utiliza esta imagen ÚNICAMENTE para cosméticos de la zona de ojos: colores y degradados de sombras, delineado, trazos, máscara, aspecto cosmético de pestañas y definición cosmética de cejas. No cambies la anatomía, forma, tamaño, separación ni posición de los ojos, los párpados o el color natural del iris.",
             "Labios": "Utiliza esta imagen ÚNICAMENTE para cosméticos de labios: color de pintalabios, perfilado, brillo, acabado mate/satinado/brillante, textura, intensidad y distribución del color. No cambies la forma, tamaño, contorno ni volumen de los labios de la persona BASE.",
         }
-        return instructions.get(category, "")
+        return instructions.get(
+            category,
+            "Utiliza esta imagen únicamente para el elemento cosmético indicado por su categoría. Identifica sus colores, forma, acabado, intensidad y colocación visibles y aplícalos solo en la zona facial correspondiente. No alteres zonas no relacionadas.",
+        )
 
     def hair_description(self):
         return self._join_bits([
