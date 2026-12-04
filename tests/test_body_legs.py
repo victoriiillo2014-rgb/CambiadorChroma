@@ -2,6 +2,7 @@ import unittest
 from types import SimpleNamespace
 
 from cambiador.prompts import PromptMixin
+from cambiador.constantes import HAIR_FANTASY_COLORS
 from app import App
 
 
@@ -53,6 +54,7 @@ class FakePromptApp(PromptMixin):
         self.sleeves_var = Var("Automático")
         self.avoid_cleavage_var = Var(False)
         self.hair_color_var = Var("Automático")
+        self.hair_fantasy_var = Var("Fucsia")
         self.hair_custom_var = Var("")
         self.bangs_var = Var("Automático")
         self.hairstyle_var = Var("Automático")
@@ -167,6 +169,27 @@ class MakeupCategoryTests(unittest.TestCase):
     def test_partial_categories_can_be_combined_but_not_repeated(self):
         self.assertEqual(self.available("Rostro", "Ojos"), ["Labios"])
         self.assertEqual(self.available("Rostro", "Ojos", "Labios"), [])
+
+    def test_fantasy_shades_match_motorlocal_catalog(self):
+        self.assertEqual(
+            [shade for shade in HAIR_FANTASY_COLORS if shade != "Seleccionar tono"],
+            [
+                "Rosa pastel", "Rosa chicle", "Rosa neón", "Fucsia", "Magenta",
+                "Lila", "Lavanda", "Violeta", "Morado", "Azul pastel", "Azul cielo",
+                "Azul eléctrico", "Azul turquesa", "Turquesa", "Verde menta",
+                "Verde pastel", "Verde neón", "Verde esmeralda", "Amarillo",
+                "Naranja", "Coral", "Rojo intenso", "Blanco", "Gris plata",
+                "Plateado", "Dorado", "Arcoíris", "Combinación de varios tonos",
+            ],
+        )
+
+    def test_selected_fantasy_tone_is_transmitted_without_restructuring_hair(self):
+        app = FakePromptApp(bare_legs=False)
+        app.hair_color_var.set("Fantasía")
+        app.hair_fantasy_var.set("Fucsia")
+        prompt, _order = app.build_prompt_brief()
+        self.assertIn("fantasy shade Fucsia", prompt)
+        self.assertIn("Hair color changes must affect only color", prompt)
 
     def test_makeup_reference_is_never_used_as_expression_source(self):
         slots = {
