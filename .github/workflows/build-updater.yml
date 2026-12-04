@@ -86,8 +86,8 @@ jobs:
           manifest = {
               "repository": "victoriiillo2014-rgb/CambiadorChroma",
               "commit": "${{ github.sha }}",
-              "version": "1.01",
-              "app_version": "1.01",
+              "version": "1.03",
+              "app_version": "1.03",
               "package": {
                   "url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/latest/Cambiador-Actualizacion.zip",
                   "sha256": hashlib.sha256(package.read_bytes()).hexdigest(),
@@ -164,12 +164,12 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Cambiador · Actualizador completo v1.01
+          name: Cambiador · Actualizador completo v1.03
           prerelease: false
           make_latest: true
           overwrite_files: true
           body: |
-            Actualizador de Cambiador. La aplicación publicada es versión 1.01.
+            Actualizador de Cambiador. La aplicación publicada es versión 1.03.
             Cambiador-Actualizacion.zip contiene Cambiador.exe, módulos externos y el archivo de prueba. El actualizador instala los archivos incluidos y verifica tamaños y SHA-256 antes de modificar la instalación.
             Cambiador-Modular.zip es el paquete completo para instalación manual. Se conserva solo la copia ZIP verificada más reciente en Datos/Actualizador/CopiasZIP.
           files: |
@@ -177,4 +177,4 @@ jobs:
             Cambiador-Actualizacion.zip
             Cambiador-Modular.zip
             manifest.json
-# Rebuild after correcting the two-phase prompt line joining.
+# Manifiesto y publicación alineados con APP_VERSION 1.03.
