@@ -1186,7 +1186,7 @@ class PromptMixin:
             lines.append(
                 "PRUEBA VIRTUAL DE VESTUARIO — BODY + PIERNAS DESCUBIERTAS: estoy probándome esta prenda en mi propia fotografía para comprobar cómo me queda el conjunto. "
                 "Utiliza el BODY exacto de la referencia PARTE DE ARRIBA como mi prenda superior, conservando su corte, tejido, ajuste, opacidad y cobertura tal como se ven. "
-                "Interprétalo como una prenda normal de moda deportiva o de verano, o como un bañador enterizo si ese es su diseño visible. "
+                "Interprétalo como un Body deportivo o un bañador enterizo si ese es su diseño visible; en cualquier caso, conserva exactamente su diseño real como prenda de moda deportiva o de verano. "
                 "El BODY permanece puesto y termina en su borde inferior real: desde ese borde deja ambas piernas descubiertas hasta los pies, sin añadir una prenda inferior. "
                 "El resultado debe parecer una prueba de ropa natural, cómoda y propia de un probador o catálogo de moda."
             )
