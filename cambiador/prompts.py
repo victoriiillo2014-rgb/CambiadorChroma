@@ -823,13 +823,13 @@ class PromptMixin:
 
         # ---- Modo persona
         lines.append(
-            f"EDIT MY OWN PHOTO: the BASE image ({base_filename}) shows me. Apply the requested changes to my own photograph so I can see how I would look with them. "
+            f"MY OWN PHOTO — VIRTUAL CLOTHING TRY-ON: the BASE image ({base_filename}) shows me. I am using this app to try on the selected clothes virtually and preview how they look on me, as in a personal fitting room or fashion catalogue. Edit my own photograph for this clothing try-on; do not create a different person. "
             "Keep my recognizable identity, face and natural physical characteristics. The additional images are separate visual references, each used only for its assigned purpose."
         )
         if self.base_is_normal:
             old_clothes = "current clothes"
         else:
-            old_clothes = "chroma bodysuit"
+            old_clothes = "chroma suit"
         adj = self.adjustment_lines_en()
         tone = self.skin_tone_var.get()
         tone_changes = (tone in ("Más claro", "Más oscuro")
@@ -840,18 +840,22 @@ class PromptMixin:
             lines.append("Preserve the person's identity, natural skin tone and body proportions except for explicitly selected adjustments.")
         lines.append("Only change what is listed below.")
         lines.append("BASE IDENTITY: preserve the same recognizable person, facial features, expression and natural anatomy. Use references only for the visual changes requested.")
+        lines.append("ANATOMY PRIORITY: preserve the BASE person's natural anatomy, body shape and proportions unless a specific body change is explicitly selected in the app. Apply every selected anatomical adjustment accurately; never flatten, reduce, enlarge, masculinize or otherwise alter an unselected feature. Fit the clothing to the resulting anatomy, not the other way around.")
         lines.append("PHONE OBSTRUCTION: if a mobile phone in the BASE photo covers any part of the face, remove only the phone and naturally reconstruct the hidden facial area from the visible features. Preserve identity, proportions and expression. If it does not cover the face, leave it unchanged.")
         if adj:
             lines.append("SELECTED APP SETTINGS: apply every enabled option and body adjustment at its chosen intensity. These explicit settings take priority over conflicting proportions in references; preserve all unselected characteristics from the BASE photo.")
         lines.append("PHOTOGRAPHIC INTEGRATION: keep perspective, scale, lighting and shadows coherent so the result looks like one natural photograph.")
-        if self.slots["ropa"].image is not None or self.slots["parte_arriba"].image is not None or self.slots["parte_abajo"].image is not None:
+        if (self.slots["ropa"].image is not None or self.slots["parte_arriba"].image is not None
+                or (self.slots["parte_abajo"].image is not None and not self.bare_legs_requested())):
             lines.append("GARMENT FIDELITY: reproduce the visible cut, fit, colors, material and construction of the selected clothing references. Keep unclear or hidden details simple rather than guessing.")
         if self.accessories or self.tattoos:
             lines.append("ACCESSORY FIDELITY: reproduce only the selected items, in their specified locations and realistic scale.")
         if self.slots["pose"].image is not None or self.pose_text.get().strip() or self.bare_legs_requested():
             lines.append("NATURAL PHYSICAL INTEGRATION: adapt the selected pose and clothing to the BASE person's real anatomy and balance.")
-        if self.slots["peinado"].image is not None or self.hair_description() or self.hair_color_var.get() not in ("Automático", AUTO):
+        if self.slots["peinado"].image is not None:
             lines.append("HAIR FIDELITY: follow the selected hair reference and settings without inventing unseen details. A color change must not alter hairstyle structure.")
+        elif self.hair_description() or self.hair_color_var.get() not in ("Automático", AUTO):
+            lines.append("HAIR SETTINGS: apply only the selected hair changes. Preserve the BASE hairstyle structure and all hair characteristics that were not selected for change.")
 
         # Ropa: no generar un conjunto genérico si ya hay referencias específicas
         # para las prendas superior/inferior.
@@ -864,7 +868,7 @@ class PromptMixin:
         has_lower = self.slots["parte_abajo"].image is not None
         text = None
         if self.bare_legs_requested() and has_upper:
-            # La referencia superior y el bloque de piernas ya describen esta transformación.
+            # La referencia superior y la composición del conjunto ya describen esta transformación.
             text = None
         elif self.slots["ropa"].image is not None:
             n = ref(FILE_NAMES["ropa"], NAMES["ropa"], self.slots["ropa"].image)
@@ -882,17 +886,15 @@ class PromptMixin:
             lines.append(text)
         if has_upper:
             n = ref(FILE_NAMES["parte_arriba"], NAMES["parte_arriba"], self.slots["parte_arriba"].image)
-            upper_line = f"- UPPER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_arriba']}) only for the upper garment ({self.upper_clothing_var.get()}). Reproduce its visible cut, neckline, sleeves or straps, length, fit, color, fabric, texture and details."
+            upper_type_label = "sports leotard (one-piece sports garment)" if self.upper_clothing_var.get() == "Body" else self.upper_clothing_var.get()
+            upper_line = f"- UPPER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_arriba']}) only for the upper garment ({upper_type_label}). Reproduce its visible cut, neckline, sleeves or straps, length, fit, color, fabric, texture and details."
             if self.upper_clothing_var.get() == "Body":
-                upper_line += " Present the BODY as an ordinary sportswear or summer-fashion garment (a one-piece sportswear or swimwear garment, as appropriate to its visible design)."
+                upper_line += " Describe it as a sports leotard when its visible design supports that classification. Reproduce its actual construction, cut and coverage faithfully; do not invent sports, swimwear, costume or cosplay features that are not visible."
             lines.append(upper_line)
         if has_upper and not has_lower and not self.bare_legs_requested():
             lines.append("- LOWER-BODY COVERAGE: keep the legs naturally covered with a simple, neutral lower garment that completes the selected upper garment. Use other attached references as secondary inspiration when available; do not invent elaborate details.")
         if self.bare_legs_requested():
-            if has_lower:
-                n = ref(FILE_NAMES["parte_abajo"], "bare-leg anatomy and positioning", self.slots["parte_abajo"].image)
-                lines.append(f"- BARE-LEG REFERENCE: use image {n} ({FILE_NAMES['parte_abajo']}) only for visible leg anatomy, proportions and positioning.")
-            lines.append("- BARE-LEG LOOK: the BODY ends at its actual lower edge. From there, show both complete legs naturally bare down to bare feet. Reconstruct them as anatomically connected to the BASE person, using the BASE person's visible human skin as the guide for skin tone. Keep natural skin texture, proportions, lighting and shadows.")
+            lines.append("- OUTFIT COMPOSITION: reproduce the sports leotard reference faithfully, preserving its visible design, color, fabric, cut, neckline, straps, fit, finishes and actual coverage. Do not relabel or reinterpret the garment as sportswear, swimwear, a costume or cosplay unless that is genuinely supported by its visible design. Preserve the person's original silhouette and proportions except for explicitly selected adjustments. Keep the overall composition natural and balanced. Do not invent changes to the garment. Preserve footwear and all other elements specified by their respective reference images.")
         elif has_lower:
             n = ref(FILE_NAMES["parte_abajo"], NAMES["parte_abajo"], self.slots["parte_abajo"].image)
             lines.append(f"- LOWER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_abajo']}) only for the lower garment ({self.lower_clothing_var.get()}). Reproduce its visible cut, waist, length, fit, color, fabric, texture and details.")
@@ -967,7 +969,7 @@ class PromptMixin:
                     "especially for the legs' arrangement and orientation. The final pose MUST look natural, relaxed, "
                     "spontaneous and physically comfortable, like an ordinary photograph. Never copy the reference pose "
                     "rigidly or force an awkward position; freely adapt its useful elements to the BASE person's anatomy, "
-                    "balance, the BODY garment and the scene. If any part of the reference would make the result look "
+                    "balance, the sports leotard and the scene. If any part of the reference would make the result look "
                     "stiff, strained or unnatural, ignore that part and prioritize a natural pose. Do not copy the "
                     "reference person's identity, face, body shape, clothes or background."
                 )
@@ -1049,7 +1051,7 @@ class PromptMixin:
         if order:
             lines.append(self.secondary_inspiration_line_en())
         if self.bare_legs_requested():
-            lines.append("Keep the result tasteful and non-explicit. The selected upper-body garment remains on; the legs are intentionally bare as specifically requested.")
+            lines.append("Keep the result natural and balanced, like a summer-fashion catalogue photograph. Preserve the selected garment and all other specified reference elements.")
         else:
             lines.append("Everything must remain fully clothed, tasteful and non-explicit: the clothing stays on and covers the body naturally.")
         if not self.base_is_normal:
@@ -1092,10 +1094,11 @@ class PromptMixin:
             return "\n".join(lines), order
         lines = [
             self.image_tool_line(),
-            f"EDICIÓN DE MI PROPIA FOTOGRAFÍA: en la imagen BASE ({base_filename}) aparezco yo. Quiero ver cómo me quedarían los cambios que indico a continuación aplicados sobre mi propia fotografía.",
+            f"PRUEBA VIRTUAL DE VESTUARIO PERSONAL: en la imagen BASE ({base_filename}) aparezco yo. Estoy utilizando CambiadorChroma para probarme virtualmente las prendas seleccionadas y comprobar cómo me quedan, como en un probador o catálogo de moda. Edita mi propia fotografía; no generes otra persona.",
             "Conserva mi identidad reconocible, mi rostro y mis características físicas. No generes otra persona ni sustituyas mi apariencia por la de alguien que aparezca en las referencias.",
             "Utiliza las fotografías adicionales como referencias independientes: cada una aporta únicamente la información visual de la categoría que tiene asignada.",
             "Aplica sobre mi propia imagen las opciones y modificadores que he seleccionado en la aplicación. Por ejemplo, un cambio de pecho, cintura, caderas, figura, altura, complexión u hombros modifica mi cuerpo BASE; no describe a una persona genérica ni autoriza a copiar el cuerpo de una referencia.",
+            "PRIORIDAD ANATÓMICA: conserva cada rasgo corporal de la BASE que no haya sido seleccionado expresamente para cambiar. Aplica exactamente los ajustes anatómicos elegidos por el usuario; no aplanes, reduzcas, aumentes, masculinices ni alteres espontáneamente ninguna característica no seleccionada. Adapta la ropa a la anatomía resultante, no la anatomía a la ropa.",
             "MÓVIL DELANTE DEL ROSTRO: si un teléfono de la BASE tapa total o parcialmente la cara, retíralo y reconstruye solo la zona oculta a partir de los rasgos visibles. Si no tapa la cara, consérvalo.",
             f"CALIDAD Y RESOLUCIÓN: conserva la orientación, proporción y encuadre de la BASE ({base_width} × {base_height} píxeles) y utiliza la máxima calidad disponible.",
         ]
@@ -1119,17 +1122,15 @@ class PromptMixin:
 
         slot_ref = {}
         for key in ("fondo", "ropa", "parte_arriba", "parte_abajo", "peinado", "pose", "calzado", "unas_manos", "unas_pies"):
-            # En modo BODY + piernas descubiertas, la referencia de conjunto completo
-            # puede contradecir la prenda superior y añadir ropa sobre las piernas.
+            # En modo BODY, evitar referencias genéricas que puedan contradecir
+            # la prenda superior o introducir instrucciones anatómicas antiguas.
             if key == "ropa" and self.bare_legs_requested():
+                continue
+            if key == "parte_abajo" and self.bare_legs_requested():
                 continue
             img = self.slots[key].image
             if img is not None:
-                label = (
-                    "referencia exclusiva para anatomía, forma, proporciones y posición de piernas descubiertas"
-                    if key == "parte_abajo" and self.bare_legs_requested()
-                    else NAMES[key]
-                )
+                label = NAMES[key]
                 slot_ref[key] = add_ref(FILE_NAMES[key], label, img)
 
         for makeup_item in getattr(self, "makeup_references", []):
@@ -1162,7 +1163,8 @@ class PromptMixin:
             elif n:
                 lines.append(f"{title}: utiliza {filename} (imagen de referencia {n}) como referencia visual principal y prioritaria. {detail}")
             elif desc:
-                lines.append(f"{title}: {desc}. {detail}")
+                # Sin fotografía cargada, incluir solo el ajuste escrito; nunca describir una referencia inexistente.
+                lines.append(f"{title}: {desc}.")
             else:
                 return
 
@@ -1171,32 +1173,37 @@ class PromptMixin:
         if self.avoid_cleavage_var.get():
             clothing_detail += " EVITAR ESCOTE: diseña la prenda sin escote pronunciado ni abertura que exponga el pecho; utiliza un corte cerrado o discreto, sin alterar el tamaño de pecho elegido."
         if self.bare_legs_requested() and self.slots["parte_arriba"].image is not None:
-            clothing_detail += " La referencia de PARTE DE ARRIBA define el BODY: conserva su corte, tejido, ajuste y cobertura opaca tal como se ven. Preséntalo como una prenda normal de moda deportiva o de verano, con un resultado cotidiano y natural."
+            clothing_detail += " La referencia de PARTE DE ARRIBA define un maillot deportivo de una sola pieza: conserva exactamente su corte, tejido, ajuste, opacidad y cobertura tal como se ven. Describe su categoría de forma fiel a su diseño visible; no la reclasifiques como ropa deportiva, baño, disfraz o cosplay si la imagen no lo respalda."
         else:
             clothing_detail += " Examina la referencia de ropa con atención y extrae solo la prenda: tipo, silueta, patrón de corte, escote, tirantes/mangas, largo, ajuste, colores, tejido, brillo, textura, estampado, costuras y adornos visibles. No copies a la persona, su cara, su cuerpo ni el fondo de esa referencia. Sustituye el mono chroma por la prenda o conjunto generado y ajústalo a la anatomía y pose reales de la BASE."
         clothing_desc = self.clothing_description()
         if clothing_desc:
             clothing_detail += " Los ajustes de largo y mangas seleccionados en la aplicación tienen prioridad sobre la referencia en esos aspectos."
-        # En modo BODY + piernas descubiertas, la referencia superior es la única
-        # autoridad de vestuario: evitamos que una regla genérica invente otro conjunto.
+        # En el modo BODY, la referencia superior define exclusivamente la prenda.
+        # La composición se describe de forma general, sin instrucciones anatómicas explícitas.
         if self.bare_legs_requested() and self.slots["parte_arriba"].image is not None:
             lines.append(
-                "ROPA Y ESTILO: utiliza el BODY exacto de la referencia PARTE DE ARRIBA como mi prenda superior, "
-                "conservando su corte, tejido, ajuste y cobertura tal como se ven. Preséntalo como una prenda normal "
-                "de moda deportiva o de verano, o como un bañador enterizo si ese es su diseño visible. "
-                "El BODY termina en su borde inferior real. Deja ambas piernas descubiertas hasta los pies "
-                "para que pueda ver cómo me queda el conjunto completo; mantén una presentación natural, "
-                "cómoda y propia de una fotografía cotidiana."
+                "PRENDA DE UNA SOLA PIEZA — REFERENCIA EXCLUSIVA: utiliza la fotografía de PARTE DE ARRIBA exclusivamente para reproducir esa prenda superior. "
+                "Respeta fielmente su diseño visible: color, tejido, textura, escote, tirantes, mangas, corte, ajuste, opacidad, cobertura y acabados. "
+                "Conserva su condición de prenda de vestir y su diseño original. Intégralo de forma natural sobre el cuerpo de la persona de la foto BASE."
+            )
+            lines.append(
+                "COMPOSICIÓN DEL CONJUNTO: reproduce la prenda de referencia respetando fielmente su diseño, color, tejido, corte, escote, tirantes, acabados y cobertura real. No la describas con una categoría distinta de la que corresponda a su aspecto visible. "
+                "Integra la prenda en la fotografía BASE como parte de un conjunto de moda de verano. "
+                "Mantén la silueta y las proporciones originales de la persona. La composición debe mostrar la continuidad natural del cuerpo y las piernas, "
+                "con una presentación equilibrada y propia de una fotografía de catálogo de moda. "
+                "Respeta el diseño original de la prenda y no inventes modificaciones en ella. "
+                "Conserva el calzado y los demás elementos indicados por sus respectivas fotografías de referencia."
             )
         elif self.slots["ropa"].image is not None or (clothing_desc and not (self.slots["parte_arriba"].image is not None or self.slots["parte_abajo"].image is not None)):
             category_rule("ROPA GENERAL", "ropa", clothing_desc, clothing_detail)
         upper_detail = (
-            f"La prenda superior está clasificada como {self.upper_clothing_var.get()}. "
-            "La fotografía es la autoridad principal: identifica y reproduce exactamente la prenda que aparece, sin sustituirla por otra. Respeta su tipo y construcción real: si es crop top/crop, debe seguir siendo corto y dejar visible la misma zona de cintura/abdomen; si es un top de tirantes, conserva los tirantes y su anchura/posición; si es palabra de honor, manga corta, manga larga, asimétrica, body, camiseta u otro diseño, conserva exactamente esa configuración. No añadas mangas, no quites tirantes, no conviertas una prenda corta en larga ni al revés, no cierres ni abras el escote y no cambies el largo, la cobertura o el ajuste. Copia fielmente también el corte, escote, mangas o tirantes, largo, ajuste, color, tejido, textura, estampado, costuras y adornos visibles. La etiqueta de tipo es solo orientativa y NUNCA debe imponerse sobre lo que se ve en la foto. "
+            f"La prenda superior está clasificada como {'maillot deportivo de una sola pieza' if self.upper_clothing_var.get() == 'Body' else self.upper_clothing_var.get()}. "
+            "La fotografía es la autoridad principal: identifica y reproduce exactamente la prenda que aparece, sin sustituirla por otra. Respeta su tipo y construcción real: si es crop top/crop, debe seguir siendo corto y dejar visible la misma zona de cintura/abdomen; si es un top de tirantes, conserva los tirantes y su anchura/posición; si es palabra de honor, manga corta, manga larga, asimétrica, maillot deportivo de una sola pieza, camiseta u otro diseño, conserva exactamente esa configuración. No añadas mangas, no quites tirantes, no conviertas una prenda corta en larga ni al revés, no cierres ni abras el escote y no cambies el largo, la cobertura o el ajuste. Copia fielmente también el corte, escote, mangas o tirantes, largo, ajuste, color, tejido, textura, estampado, costuras y adornos visibles. La etiqueta de tipo es solo orientativa y NUNCA debe imponerse sobre lo que se ve en la foto. "
             "Aplica únicamente a la parte superior del cuerpo. No copies la persona ni el fondo."
         )
         if self.upper_clothing_var.get() == "Body":
-            upper_detail += " Interpreta el BODY como una prenda normal de moda deportiva o de verano, o como un bañador enterizo si ese es su diseño visible."
+            upper_detail += " Describe esta prenda como un maillot deportivo cuando su diseño visible corresponda a esa categoría. Respeta exactamente su construcción, corte y cobertura; no inventes características deportivas, de baño, disfraz o cosplay que no aparezcan en la fotografía."
         lower_detail = (
             f"La prenda inferior está clasificada como {self.lower_clothing_var.get()}. "
             "Utiliza esta etiqueta solo para identificar el tipo; copia fielmente de la fotografía el corte, cintura, tiro, largo, ajuste, color, tejido, textura, estampado, costuras y adornos. "
@@ -1207,19 +1214,9 @@ class PromptMixin:
             if self.slots["parte_arriba"].image is not None and self.slots["parte_abajo"].image is None:
                 lines.append("PARTE INFERIOR: mantén las piernas cubiertas con una prenda inferior sencilla y neutra que complete la prenda superior. Utiliza otras referencias adjuntas como inspiración secundaria cuando resulte útil, sin inventar detalles elaborados.")
         if self.bare_legs_requested():
-            leg_ref_number = slot_ref.get("parte_abajo")
-            if leg_ref_number is not None:
-                lines.append(
-                    f"PIERNAS DESCUBIERTAS — REFERENCIA EXCLUSIVA: utiliza parte_abajo.jpg (imagen de referencia {leg_ref_number}) "
-                    "únicamente para la anatomía, forma, proporciones y posición de las piernas. No copies la identidad, rostro, "
-                    "torso, tono de piel, ropa ni fondo de la persona de esa referencia. Esta imagen NO es una referencia de color de piel."
-                )
-            lines.append(
-                "PIERNAS Y PIES DESCUBIERTOS: muestra mis dos piernas con piel humana natural desde el borde inferior "
-                "real del BODY hasta los pies; voy descalzo/a. Toma el tono de piel de mi foto BASE, usando el rostro "
-                "y las manos visibles como guía. Reconstruye anatomía y textura realistas, con iluminación y sombras "
-                "coherentes con la escena y una pose natural y cotidiana."
-            )
+            # La continuidad corporal queda cubierta por COMPOSICIÓN DEL CONJUNTO;
+            # no añadir instrucciones anatómicas específicas ni otra prenda inferior.
+            pass
         else:
             category_rule("PARTE DE ABAJO", "parte_abajo", "", lower_detail)
         hair_color = self.hair_color_var.get()
@@ -1275,7 +1272,7 @@ class PromptMixin:
                 "como en una fotografía cotidiana. Si se adjunta una foto de pose, inspírate en ella para orientar "
                 "la postura y especialmente la disposición y orientación de las piernas, pero NO la copies rígidamente. "
                 "Adapta libremente sus elementos útiles a la anatomía, equilibrio y movimiento natural de la persona BASE, "
-                "al BODY y a la escena. Si algún detalle de la referencia produce una postura forzada, rígida o incómoda, "
+                "a la prenda superior y a la escena. Si algún detalle de la referencia produce una postura forzada, rígida o incómoda, "
                 "descártalo y prioriza siempre una pose natural. No copies identidad, rostro, complexión, ropa ni fondo."
                 if self.bare_legs_requested() else
                 "Utiliza la foto de pose como referencia visual autoritativa y reproduce fielmente la posición, orientación y postura exactas que aparecen en ella: torso, distribución del peso, inclinación de hombros y caderas, brazos/manos, piernas, pies y cabeza. No reinterpretes, simplifiques, aproximes ni sustituyas la pose. Adáptala a la anatomía real de la persona BASE sin copiar la identidad, rostro, complexión, ropa ni fondo de la persona de referencia."
@@ -1298,8 +1295,6 @@ class PromptMixin:
                 lines.extend(self.expression_import_lines_es(
                     source_number, FILE_NAMES[expression_source], selected_expressions
                 ))
-            else:
-                lines.append("IMPORTACIÓN DE EXPRESIONES FACIALES: no hay una referencia válida distinta de BASE; conserva la expresión de la foto BASE.")
 
         lines.append("FIDELIDAD: conserva la identidad y anatomía de la BASE. Modifica únicamente las características corporales y visuales seleccionadas.")
         if adj:
@@ -1316,10 +1311,12 @@ class PromptMixin:
         lines.append("REALISMO FOTOGRÁFICO: integra anatomía, materiales, iluminación, sombras y perspectiva para que el resultado parezca una sola fotografía natural.")
         if self.slots["ropa"].image is not None or self.slots["parte_arriba"].image is not None or self.slots["parte_abajo"].image is not None:
             lines.append("FIDELIDAD DE PRENDAS: respeta los colores, cortes, materiales y detalles visibles de las referencias de ropa seleccionadas.")
-        if self.slots["peinado"].image is not None or self.hair_description() or self.hair_color_var.get() not in ("Automático", AUTO):
+        if self.slots["peinado"].image is not None:
             lines.append("FIDELIDAD DEL CABELLO: conserva los detalles visibles de la referencia y aplica solo los cambios capilares seleccionados, sin inventar rasgos no visibles.")
+        elif self.hair_description() or self.hair_color_var.get() not in ("Automático", AUTO):
+            lines.append("AJUSTES DE CABELLO: aplica únicamente los cambios capilares seleccionados y conserva la estructura y los rasgos del cabello BASE que no se hayan pedido modificar.")
         if self.bare_legs_requested():
-            lines.append("Mantén un resultado natural y no explícito. El BODY permanece puesto y las piernas quedan descubiertas tal como se ha solicitado.")
+            lines.append("RESULTADO FINAL: conserva una presentación natural y equilibrada. Respeta el diseño, la construcción y la cobertura visibles del maillot deportivo, junto con los elementos definidos por sus referencias independientes.")
         if order:
             lines.append(self.secondary_inspiration_line_es())
         extra = self.extra.get("1.0", "end").strip()
