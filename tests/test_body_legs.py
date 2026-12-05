@@ -71,7 +71,7 @@ class FakePromptApp(PromptMixin):
         self.check_vars = {
             key: Var(False)
             for key in (
-                "sin_bulto", "sin_vello", "piel_suave", "maquillaje_natural", "hombros",
+                "sin_bulto", "sin_vello", "sin_vello_facial", "piel_suave", "maquillaje_natural", "hombros",
                 "importar_sonrisa", "importar_mirada", "importar_inclinacion_actitud",
                 "importar_cejas", "importar_apertura_ojos", "importar_mejillas",
             )
