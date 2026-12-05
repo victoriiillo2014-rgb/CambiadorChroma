@@ -405,8 +405,35 @@ class PromptMixin:
                 f"(9 por parte); elimina al menos {total - 18} referencias."
             )
 
-        phase1_names = {item["filename"] for item in full_order[:9]}
-        phase2_names = {item["filename"] for item in full_order[9:]}
+        accessory_kinds = {
+            "Pendientes", "Collares", "Gargantillas", "Pulseras",
+            "Anillos", "Tobilleras", "Gafas", "Reloj", "Piercing",
+        }
+
+        def reference_group_key(item):
+            label = str(item.get("label", ""))
+            prefix = label.split(":", 1)[0].strip()
+            if prefix in accessory_kinds:
+                return f"accesorio:{prefix}"
+            if label.startswith("referencia EXCLUSIVA de maquillaje"):
+                return label
+            if label.startswith("referencia de tatuaje"):
+                return "tatuaje"
+            return item["filename"]
+
+        # Mantiene juntas las referencias consecutivas de una misma categoría
+        # siempre que ambas partes sigan respetando el máximo de nueve.
+        min_cut = max(1, total - 9)
+        max_cut = min(9, total - 1)
+        cut = min(
+            range(min_cut, max_cut + 1),
+            key=lambda index: (
+                reference_group_key(full_order[index - 1]) == reference_group_key(full_order[index]),
+                abs(index - 9),
+            ),
+        )
+        phase1_names = {item["filename"] for item in full_order[:cut]}
+        phase2_names = {item["filename"] for item in full_order[cut:]}
         all_names = {item["filename"] for item in full_order}
 
         saved_slot_images = {key: slot.image for key, slot in self.slots.items()}
