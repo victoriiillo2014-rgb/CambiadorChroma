@@ -894,7 +894,7 @@ class PromptMixin:
             if has_lower:
                 n = ref(FILE_NAMES["parte_abajo"], "bare-leg anatomy and positioning", self.slots["parte_abajo"].image)
                 lines.append(f"- BARE-LEG REFERENCE: use image {n} ({FILE_NAMES['parte_abajo']}) only for visible leg anatomy, proportions and positioning.")
-            lines.append("- VIRTUAL BODY TRY-ON: this is my own personal clothing try-on. Keep the BODY on as the selected upper garment, ending at its actual lower edge. From that edge, show both complete legs naturally bare down to the feet, without adding a lower garment. The goal is to preview how this outfit looks on me, with natural anatomy, skin texture, proportions, lighting and shadows.")
+            lines.append("- BARE-LEG LOOK — VIRTUAL BODY TRY-ON: this is my own personal clothing try-on. Keep the BODY on as the selected upper garment. the BODY ends at its actual lower edge. From there, show both complete legs naturally bare down to bare feet, without adding a lower garment. Reconstruct them as anatomically connected to the BASE person, using the BASE person's visible human skin as the guide for skin tone. The goal is to preview how this outfit looks on me, with natural skin texture, proportions, lighting and shadows, as in a personal fitting room or fashion catalogue.")
         elif has_lower:
             n = ref(FILE_NAMES["parte_abajo"], NAMES["parte_abajo"], self.slots["parte_abajo"].image)
             lines.append(f"- LOWER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_abajo']}) only for the lower garment ({self.lower_clothing_var.get()}). Reproduce its visible cut, waist, length, fit, color, fabric, texture and details.")
