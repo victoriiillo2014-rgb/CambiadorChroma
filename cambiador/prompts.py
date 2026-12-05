@@ -253,6 +253,8 @@ class PromptMixin:
             out.append("- TONO DE PIEL: conserva el tono de piel de la foto base porque no se ha seleccionado una fotografía de referencia adicional.")
         has_body_adjustments = bool(out)
         v = self.check_vars
+        if v["sin_vello_facial"].get():
+            out.append("- AFEITADO FACIAL COMPLETO: elimina por completo el vello de barba, bigote, perilla, mentón, mejillas, mandíbula y patillas. No basta con retirar el pelo visible: elimina también la sombra gris, azulada u oscura, los puntos de folículos y cualquier textura o tonalidad que sugiera barba recién afeitada. Deja únicamente esas zonas de crecimiento de vello facial limpias, suaves y uniformes, con tono de piel natural y aspecto delicadamente suavizado/feminizado, sin alterar la identidad, la forma ni la estructura del rostro. No suavices ni retoques el resto de la cara.")
         if v["sin_bulto"].get():
             out.append("- SILUETA: dejar lisa y plana la zona de la entrepierna bajo la ropa, sin bulto visible.")
         if v["sin_vello"].get():
@@ -767,6 +769,8 @@ class PromptMixin:
             or self.check_vars["hombros"].get()
         )
         v = self.check_vars
+        if v["sin_vello_facial"].get():
+            out.append("- COMPLETE FACIAL SHAVE: completely remove facial hair from the beard area, moustache, goatee, chin, cheeks, jawline and sideburns. Do not merely remove visible hair: also eliminate grey, bluish or dark beard shadow, follicle dots and any texture or tone suggesting freshly shaved stubble. Leave only these facial-hair growth areas clean, smooth and even, with a natural skin tone and a delicately softened/feminized appearance, without changing the person’s identity, facial shape or structure. Do not smooth or retouch the rest of the face.")
         if v["sin_bulto"].get():
             out.append("- SILHOUETTE: make the groin area under the clothing look smooth and flat, with no visible bulge.")
         if v["sin_vello"].get():
