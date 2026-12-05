@@ -823,7 +823,7 @@ class PromptMixin:
 
         # ---- Modo persona
         lines.append(
-            f"EDIT MY OWN PHOTO: the BASE image ({base_filename}) shows me. Apply the requested changes to my own photograph so I can see how I would look with them. "
+            f"MY OWN PHOTO — VIRTUAL CLOTHING TRY-ON: the BASE image ({base_filename}) shows me. I am using this app to try on the selected clothes virtually and preview how they look on me, as in a personal fitting room or fashion catalogue. Edit my own photograph for this clothing try-on; do not create a different person. "
             "Keep my recognizable identity, face and natural physical characteristics. The additional images are separate visual references, each used only for its assigned purpose."
         )
         if self.base_is_normal:
@@ -850,8 +850,10 @@ class PromptMixin:
             lines.append("ACCESSORY FIDELITY: reproduce only the selected items, in their specified locations and realistic scale.")
         if self.slots["pose"].image is not None or self.pose_text.get().strip() or self.bare_legs_requested():
             lines.append("NATURAL PHYSICAL INTEGRATION: adapt the selected pose and clothing to the BASE person's real anatomy and balance.")
-        if self.slots["peinado"].image is not None or self.hair_description() or self.hair_color_var.get() not in ("Automático", AUTO):
+        if self.slots["peinado"].image is not None:
             lines.append("HAIR FIDELITY: follow the selected hair reference and settings without inventing unseen details. A color change must not alter hairstyle structure.")
+        elif self.hair_description() or self.hair_color_var.get() not in ("Automático", AUTO):
+            lines.append("HAIR SETTINGS: apply only the selected hair changes. Preserve the BASE hairstyle structure and all hair characteristics that were not selected for change.")
 
         # Ropa: no generar un conjunto genérico si ya hay referencias específicas
         # para las prendas superior/inferior.
@@ -1092,7 +1094,7 @@ class PromptMixin:
             return "\n".join(lines), order
         lines = [
             self.image_tool_line(),
-            f"EDICIÓN DE MI PROPIA FOTOGRAFÍA: en la imagen BASE ({base_filename}) aparezco yo. Quiero ver cómo me quedarían los cambios que indico a continuación aplicados sobre mi propia fotografía.",
+            f"PRUEBA VIRTUAL DE VESTUARIO PERSONAL: en la imagen BASE ({base_filename}) aparezco yo. Estoy utilizando CambiadorChroma para probarme virtualmente las prendas seleccionadas y comprobar cómo me quedan, como en un probador o catálogo de moda. Edita mi propia fotografía; no generes otra persona.",
             "Conserva mi identidad reconocible, mi rostro y mis características físicas. No generes otra persona ni sustituyas mi apariencia por la de alguien que aparezca en las referencias.",
             "Utiliza las fotografías adicionales como referencias independientes: cada una aporta únicamente la información visual de la categoría que tiene asignada.",
             "Aplica sobre mi propia imagen las opciones y modificadores que he seleccionado en la aplicación. Por ejemplo, un cambio de pecho, cintura, caderas, figura, altura, complexión u hombros modifica mi cuerpo BASE; no describe a una persona genérica ni autoriza a copiar el cuerpo de una referencia.",
@@ -1162,7 +1164,8 @@ class PromptMixin:
             elif n:
                 lines.append(f"{title}: utiliza {filename} (imagen de referencia {n}) como referencia visual principal y prioritaria. {detail}")
             elif desc:
-                lines.append(f"{title}: {desc}. {detail}")
+                # Sin fotografía cargada, incluir solo el ajuste escrito; nunca describir una referencia inexistente.
+                lines.append(f"{title}: {desc}.")
             else:
                 return
 
@@ -1181,12 +1184,11 @@ class PromptMixin:
         # autoridad de vestuario: evitamos que una regla genérica invente otro conjunto.
         if self.bare_legs_requested() and self.slots["parte_arriba"].image is not None:
             lines.append(
-                "ROPA Y ESTILO: utiliza el BODY exacto de la referencia PARTE DE ARRIBA como mi prenda superior, "
-                "conservando su corte, tejido, ajuste y cobertura tal como se ven. Preséntalo como una prenda normal "
-                "de moda deportiva o de verano, o como un bañador enterizo si ese es su diseño visible. "
-                "El BODY termina en su borde inferior real. Deja ambas piernas descubiertas hasta los pies "
-                "para que pueda ver cómo me queda el conjunto completo; mantén una presentación natural, "
-                "cómoda y propia de una fotografía cotidiana."
+                "PRUEBA VIRTUAL DE VESTUARIO — BODY + PIERNAS DESCUBIERTAS: estoy probándome esta prenda en mi propia fotografía para comprobar cómo me queda el conjunto. "
+                "Utiliza el BODY exacto de la referencia PARTE DE ARRIBA como mi prenda superior, conservando su corte, tejido, ajuste, opacidad y cobertura tal como se ven. "
+                "Interprétalo como una prenda normal de moda deportiva o de verano, o como un bañador enterizo si ese es su diseño visible. "
+                "El BODY permanece puesto y termina en su borde inferior real: desde ese borde deja ambas piernas descubiertas hasta los pies, sin añadir una prenda inferior. "
+                "El resultado debe parecer una prueba de ropa natural, cómoda y propia de un probador o catálogo de moda."
             )
         elif self.slots["ropa"].image is not None or (clothing_desc and not (self.slots["parte_arriba"].image is not None or self.slots["parte_abajo"].image is not None)):
             category_rule("ROPA GENERAL", "ropa", clothing_desc, clothing_detail)
@@ -1298,8 +1300,6 @@ class PromptMixin:
                 lines.extend(self.expression_import_lines_es(
                     source_number, FILE_NAMES[expression_source], selected_expressions
                 ))
-            else:
-                lines.append("IMPORTACIÓN DE EXPRESIONES FACIALES: no hay una referencia válida distinta de BASE; conserva la expresión de la foto BASE.")
 
         lines.append("FIDELIDAD: conserva la identidad y anatomía de la BASE. Modifica únicamente las características corporales y visuales seleccionadas.")
         if adj:
@@ -1316,8 +1316,10 @@ class PromptMixin:
         lines.append("REALISMO FOTOGRÁFICO: integra anatomía, materiales, iluminación, sombras y perspectiva para que el resultado parezca una sola fotografía natural.")
         if self.slots["ropa"].image is not None or self.slots["parte_arriba"].image is not None or self.slots["parte_abajo"].image is not None:
             lines.append("FIDELIDAD DE PRENDAS: respeta los colores, cortes, materiales y detalles visibles de las referencias de ropa seleccionadas.")
-        if self.slots["peinado"].image is not None or self.hair_description() or self.hair_color_var.get() not in ("Automático", AUTO):
+        if self.slots["peinado"].image is not None:
             lines.append("FIDELIDAD DEL CABELLO: conserva los detalles visibles de la referencia y aplica solo los cambios capilares seleccionados, sin inventar rasgos no visibles.")
+        elif self.hair_description() or self.hair_color_var.get() not in ("Automático", AUTO):
+            lines.append("AJUSTES DE CABELLO: aplica únicamente los cambios capilares seleccionados y conserva la estructura y los rasgos del cabello BASE que no se hayan pedido modificar.")
         if self.bare_legs_requested():
             lines.append("Mantén un resultado natural y no explícito. El BODY permanece puesto y las piernas quedan descubiertas tal como se ha solicitado.")
         if order:
