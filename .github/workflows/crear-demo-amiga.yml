@@ -1,0 +1,92 @@
+name: Preparar ZIP de prueba de Cambiador
+
+on:
+  push:
+    branches: [demo-amiga]
+    paths:
+      - ".github/workflows/crear-demo-amiga.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preparar-demo:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar el código modular más reciente
+        uses: actions/checkout@v4
+        with:
+          ref: actualizador-modular
+          path: codigo
+
+      - name: Descargar las fotografías de ejemplo
+        uses: actions/checkout@v4
+        with:
+          ref: demo-amiga
+          path: material-demo
+
+      - name: Preparar configuración aislada de la demo
+        shell: pwsh
+        run: |
+          $path = "codigo/cambiador/configuracion.py"
+          $content = Get-Content $path -Raw
+          $nl = [Environment]::NewLine
+          $content = $content.Replace("    defaults = dict(CHECK_DEFAULTS)", "    config_path = app_folder() / 'configuracion_demo.json'" + $nl + "    defaults = dict(CHECK_DEFAULTS)")
+          $content = $content.Replace("CONFIG_FILE.read_text", "config_path.read_text")
+          $content = $content.Replace("CONFIG_FILE.write_text", "config_path.write_text")
+          $content = $content.Replace("def save_config(cfg):", "def save_config(cfg):" + $nl + "    config_path = app_folder() / 'configuracion_demo.json'")
+          Set-Content -Path $path -Value $content -Encoding utf8
+
+      - name: Instalar dependencias
+        working-directory: codigo
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Comprobar sintaxis e importaciones
+        working-directory: codigo
+        run: |
+          python -m compileall -q app.py cambiador
+          python -c "import cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts, cambiador.condiciones; import app"
+
+      - name: Generar icono
+        working-directory: codigo
+        run: python generar_icono.py
+
+      - name: Crear ejecutable de Cambiador
+        working-directory: codigo
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onedir --windowed
+          --name Cambiador --icon=icono.ico --version-file version_info.txt
+          --add-data "icono.ico;."
+          --add-data "cambiador;cambiador"
+          --exclude-module cambiador
+          --collect-all google.genai app.py
+
+      - name: Montar carpeta independiente de pruebas
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "paquete-demo" | Out-Null
+          Copy-Item "codigo/dist/Cambiador/*" "paquete-demo/" -Recurse -Force
+          Copy-Item "material-demo/demo-amiga/fotos de ejemplo" "paquete-demo/fotos de ejemplo" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete-demo/Modelos" | Out-Null
+          Set-Content -Path "paquete-demo/Modelos/LEEME.txt" -Encoding utf8 -Value "Aquí se guardarán los conjuntos de prompts y fotografías que cree esta copia de demostración."
+          @"
+          CAMBIADOR — DEMO DE PRUEBAS
+
+          Ejecuta Cambiador.exe para iniciar la aplicación.
+          Esta copia es independiente y guarda su configuración y sus conjuntos en esta misma carpeta.
+          Las fotografías de ejemplo están en «fotos de ejemplo».
+          Los conjuntos de prompts se guardan en «Modelos».
+          Esta demo no incluye el actualizador ni modifica la instalación habitual de Cambiador.
+          "@ | Set-Content -Path "paquete-demo/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete-demo/*" -DestinationPath "Cambiador-Demo-Pruebas.zip" -Force
+
+      - name: Publicar ZIP como artefacto descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cambiador-Demo-Pruebas
+          path: Cambiador-Demo-Pruebas.zip
+          if-no-files-found: error
+          retention-days: 14
