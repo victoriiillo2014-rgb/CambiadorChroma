@@ -582,6 +582,12 @@ class PromptMixin:
             prompt1_lines = [
                 line for line in prompt1.splitlines()
                 if not line.startswith("ONE-PASS GENERATION — IMPORTANT:")
+                and not line.startswith("SECONDARY INSPIRATION:")
+                and not line.startswith("INSPIRACIÓN SECUNDARIA:")
+                and not (
+                    "pose.jpg" in all_names and "pose.jpg" not in phase1_names
+                    and line.startswith("- NATURAL POSE:")
+                )
             ]
             prompt1_lines.append(
                 "STEP 1 — INTERMEDIATE RESULT: apply only the changes and reference photographs included "
@@ -592,6 +598,12 @@ class PromptMixin:
             prompt2_lines = [
                 line for line in prompt2.splitlines()
                 if not line.startswith("ONE-PASS GENERATION — IMPORTANT:")
+                and not line.startswith("SECONDARY INSPIRATION:")
+                and not line.startswith("INSPIRACIÓN SECUNDARIA:")
+                and not (
+                    "pose.jpg" not in phase2_names
+                    and line.startswith("- NATURAL POSE:")
+                )
             ]
             prompt2_lines = [
                 line.replace("mono.jpg", "image 1 (the image generated in Part 1)")
@@ -619,6 +631,12 @@ class PromptMixin:
                 if not line.startswith("ORDEN DIRECTA:")
                 and not line.startswith("GENERACIÓN ÚNICA:")
                 and not line.startswith("EJECUCIÓN Y ENTREGA:")
+                and not line.startswith("SECONDARY INSPIRATION:")
+                and not line.startswith("INSPIRACIÓN SECUNDARIA:")
+                and not (
+                    "pose.jpg" in all_names and "pose.jpg" not in phase1_names
+                    and line.startswith("POSE NATURAL:")
+                )
             ]
             prompt1_lines.append(
                 "PASO 1 — RESULTADO INTERMEDIO: aplica únicamente los cambios y las fotografías de referencia "
@@ -631,6 +649,12 @@ class PromptMixin:
                 if not line.startswith("ORDEN DIRECTA:")
                 and not line.startswith("GENERACIÓN ÚNICA:")
                 and not line.startswith("EJECUCIÓN Y ENTREGA:")
+                and not line.startswith("SECONDARY INSPIRATION:")
+                and not line.startswith("INSPIRACIÓN SECUNDARIA:")
+                and not (
+                    "pose.jpg" not in phase2_names
+                    and line.startswith("POSE NATURAL:")
+                )
                 and not line.startswith("FOTO BASE:")
             ]
             prompt2_lines = [
