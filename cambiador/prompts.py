@@ -903,9 +903,11 @@ class PromptMixin:
             color_en = f"approximately {self.hair_custom_var.get().strip()}" if self.hair_custom_var.get().strip() else ""
         elif color == "Fantasía":
             fantasy_tone = self.hair_fantasy_var.get().strip()
-            color_en = f"fantasy shade {fantasy_tone}" if fantasy_tone and fantasy_tone != "Seleccionar tono" else ""
-            if not color_en:
-                lines.append("FANTASY HAIR COLOR: fantasy mode is selected but no shade has been chosen. Do not invent a shade; preserve the BASE hair color.")
+            color_en = (
+                f"fantasy shade {fantasy_tone}"
+                if fantasy_tone and fantasy_tone != "Seleccionar tono"
+                else "a suitable fantasy hair color chosen freely, with no preset shade"
+            )
         else:
             color_en = self._en(HAIR_COLOR_EN, color)
         bits = [b for b in (
@@ -1225,7 +1227,11 @@ class PromptMixin:
             hair_color = self.hair_custom_var.get().strip() or "un color personalizado que deberá concretarse"
         elif hair_color == "Fantasía":
             fantasy_tone = self.hair_fantasy_var.get().strip()
-            hair_color = fantasy_tone if fantasy_tone and fantasy_tone != "Seleccionar tono" else "Fantasía sin tono seleccionado"
+            hair_color = (
+                fantasy_tone
+                if fantasy_tone and fantasy_tone != "Seleccionar tono"
+                else "un color fantasía adecuado, elegido libremente y sin tono preseleccionado"
+            )
         hair_detail = "La referencia de PEINADO es un patrón visual ESTRICTO que debe reproducirse, no una inspiración libre. Conserva exactamente la disposición y dirección del cabello que aparecen en la imagen: lado concreto donde está la raya, recorrido y posición de la línea de la raya, hacia qué lado cae o se peina el cabello, dirección del flequillo y de los mechones delanteros, asimetría, silueta, reparto del volumen, longitud, capas, textura y ondas/rizos. Si el cabello largo cae o está peinado hacia la izquierda o la derecha en la referencia, debe caer hacia ESE MISMO LADO en el resultado. PROHIBIDO espejar, invertir, cambiar de lado, cambiar la raya, crear una raya centrada o reinterpretar libremente el peinado. No cambies la dirección del cabello para hacerlo más simétrico o estético. Replica la referencia con fidelidad y adapta solo lo imprescindible a la cabeza y perspectiva de la persona BASE. Extrae únicamente los rasgos capilares visibles; no copies la identidad, rostro ni fondo de la persona de referencia. No inventes mechones, capas, volumen, longitud, separaciones, cambios de raya ni detalles que no sean claramente visibles en la referencia; reproduce únicamente lo que realmente se ve. El color del cabello es independiente de su estructura: cambiar el color jamás debe cambiar corte, forma, longitud, volumen, capas, raya, dirección ni distribución del peinado."
         if hair_color == "Fantasía sin tono seleccionado":
             hair_detail += " Se ha seleccionado Fantasía, pero no un tono concreto. No inventes ni elijas un color: conserva el color de pelo de la BASE."
