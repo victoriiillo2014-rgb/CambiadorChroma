@@ -54,7 +54,7 @@ CHECK_OPTIONS = [
     ("maquillaje_natural", "Maquillaje natural femenino"),
     ("sin_vello", "Sin vello en brazos y piernas"),
     ("hombros", "Hombros más estrechos"),
-    ("sin_vello_facial", "Sin barba (afeitado)"),
+    ("sin_vello_facial", "Afeitado"),
     ("piel_suave", "Piel suave y uniforme"),
     ("importar_sonrisa", "Importar sonrisa"),
     ("importar_mirada", "Importar mirada"),
