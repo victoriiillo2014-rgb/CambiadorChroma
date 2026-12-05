@@ -300,7 +300,7 @@ class SplitPromptFake(PromptMixin):
 
     def build_prompt(self):
         order = list(self.accessories)
-        return "BASE image mono.jpg.\\nONE-PASS GENERATION — IMPORTANT: use attached references.\\nEXECUTE THE EDIT NOW.", order
+        return "BASE image mono.jpg.\nONE-PASS GENERATION — IMPORTANT: use attached references.\nEXECUTE THE EDIT NOW.", order
 
 
 class SplitPromptTests(unittest.TestCase):
