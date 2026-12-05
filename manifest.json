@@ -1,0 +1,59 @@
+{
+  "repository": "victoriiillo2014-rgb/CambiadorChroma",
+  "commit": "55e86289e0afaceff1836f26a8678ad9a9cdb483",
+  "version": "1.03",
+  "app_version": "1.03",
+  "package": {
+    "url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/latest/Cambiador-Actualizacion.zip",
+    "sha256": "7ee5bd53ec6363483c47b871746a3d804534d7d3a95aa63f148bc87c944f8789",
+    "size": 9855026
+  },
+  "updater": {
+    "version": "0.1.20",
+    "url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/latest/Actualizador-portable.zip",
+    "sha256": "f41d545995a8bedddee0c059eae4a1157ab44c058fd34c02be11cb2d762ed9c5",
+    "size": 12387093
+  },
+  "files": [
+    {
+      "path": "actualziacon exitosa.txt",
+      "sha256": "75e7a7afcf6ca0496d50a2fb1a4e74b3d95fdd6cb4e45eaf816ce3b5e37cb9d0",
+      "size": 158
+    },
+    {
+      "path": "cambiador/__init__.py",
+      "sha256": "9d3c1ed3c1fdba56f0e7ed4ec0a1f3cbe812bbb20ddf64aa2f7b574479e5ca2c",
+      "size": 52
+    },
+    {
+      "path": "cambiador/condiciones.py",
+      "sha256": "002d7d05c14595a50ccf768d953e209d9d16c1a1ca1300f810c7c213cb64986a",
+      "size": 8195
+    },
+    {
+      "path": "cambiador/configuracion.py",
+      "sha256": "64a3770de8e7733c4af560e799742d5fc2864db2cdddb0bdcb1c010285bfd238",
+      "size": 2163
+    },
+    {
+      "path": "cambiador/constantes.py",
+      "sha256": "c36f5de3b992c275530a4b668dd52ecfeb313b5da52daa25e7120244f5881c0c",
+      "size": 8466
+    },
+    {
+      "path": "cambiador/prompts.py",
+      "sha256": "6ab591c31ed047e1ca7234544dff5a5eb1579858990d1179deb32a33234f515d",
+      "size": 109706
+    },
+    {
+      "path": "cambiador/vistas_imagen.py",
+      "sha256": "c99cb62dd9ffa3f9607d14fb1fae662e3e78d6930ecc22d51a2746092051d215",
+      "size": 21755
+    },
+    {
+      "path": "Cambiador.exe",
+      "sha256": "f2b7ee0c74fb3839cbdb816b314175f315d8bbccc0b3981d72153c1bb5955b50",
+      "size": 10021028
+    }
+  ]
+}
