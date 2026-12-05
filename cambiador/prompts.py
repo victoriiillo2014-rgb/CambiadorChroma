@@ -822,11 +822,13 @@ class PromptMixin:
             return "\n".join(lines), order
 
         # ---- Modo persona
+        lines.append(
+            f"EDIT MY OWN PHOTO: the BASE image ({base_filename}) shows me. Apply the requested changes to my own photograph so I can see how I would look with them. "
+            "Keep my recognizable identity, face and natural physical characteristics. The additional images are separate visual references, each used only for its assigned purpose."
+        )
         if self.base_is_normal:
-            lines.append(f"Edit the FIRST image ({base_filename}). It shows the person to edit, wearing their normal clothes.")
             old_clothes = "current clothes"
         else:
-            lines.append(f"Edit the FIRST image ({base_filename}). It shows a person wearing a solid chroma-key colored bodysuit (morphsuit) that covers their body.")
             old_clothes = "chroma bodysuit"
         adj = self.adjustment_lines_en()
         tone = self.skin_tone_var.get()
@@ -1088,10 +1090,11 @@ class PromptMixin:
             return "\n".join(lines), order
         lines = [
             self.image_tool_line(),
-            "EDICIÓN FOTOGRÁFICA: edita directamente la primera imagen adjunta y aplica únicamente los cambios seleccionados en la aplicación y las instrucciones adicionales del usuario.",
-            "IDENTIDAD Y ANATOMÍA: conserva la identidad, el rostro, la expresión, el tono de piel y las proporciones naturales de la persona BASE, salvo los cambios expresamente seleccionados.",
+            f"EDICIÓN DE MI PROPIA FOTOGRAFÍA: en la imagen BASE ({base_filename}) aparezco yo. Quiero ver cómo me quedarían los cambios que indico a continuación aplicados sobre mi propia fotografía.",
+            "Conserva mi identidad reconocible, mi rostro y mis características físicas. No generes otra persona ni sustituyas mi apariencia por la de alguien que aparezca en las referencias.",
+            "Utiliza las fotografías adicionales como referencias independientes: cada una aporta únicamente la información visual de la categoría que tiene asignada.",
+            "Aplica sobre mi propia imagen las opciones y modificadores que he seleccionado en la aplicación. Por ejemplo, un cambio de pecho, cintura, caderas, figura, altura, complexión u hombros modifica mi cuerpo BASE; no describe a una persona genérica ni autoriza a copiar el cuerpo de una referencia.",
             "MÓVIL DELANTE DEL ROSTRO: si un teléfono de la BASE tapa total o parcialmente la cara, retíralo y reconstruye solo la zona oculta a partir de los rasgos visibles. Si no tapa la cara, consérvalo.",
-            f"IMAGEN BASE: {base_filename} es la fuente de identidad, rostro y anatomía. Edita esa fotografía directamente; no sustituyas a la persona ni copies la identidad de las referencias.",
             f"CALIDAD Y RESOLUCIÓN: conserva la orientación, proporción y encuadre de la BASE ({base_width} × {base_height} píxeles) y utiliza la máxima calidad disponible.",
         ]
         if self.base_is_normal:
@@ -1113,7 +1116,7 @@ class PromptMixin:
             lines.append("TONO DE PIEL: utiliza la fotografía tono_piel_referencia.jpg exclusivamente como referencia cromática para el tono de piel. No copies su identidad, rostro, cuerpo, pose, ropa ni iluminación.")
 
         slot_ref = {}
-        for key in ("ropa", "parte_arriba", "parte_abajo", "peinado", "unas_manos", "unas_pies", "fondo", "pose", "calzado"):
+        for key in ("fondo", "ropa", "parte_arriba", "parte_abajo", "peinado", "pose", "calzado", "unas_manos", "unas_pies"):
             # En modo BODY + piernas descubiertas, la referencia de conjunto completo
             # puede contradecir la prenda superior y añadir ropa sobre las piernas.
             if key == "ropa" and self.bare_legs_requested():
@@ -1176,11 +1179,12 @@ class PromptMixin:
         # autoridad de vestuario: evitamos que una regla genérica invente otro conjunto.
         if self.bare_legs_requested() and self.slots["parte_arriba"].image is not None:
             lines.append(
-                "ROPA Y ESTILO: utiliza el BODY exacto de la referencia PARTE DE ARRIBA como prenda superior, "
-                "conservando su corte, tejido, ajuste y cobertura tal como se ven. Preséntalo como un Body "
-                "deportivo o un bañador enterizo, según corresponda a su diseño visible, en una escena cotidiana. "
-                "El BODY termina en su borde "
-                "inferior real; desde ahí, ambas piernas aparecen descubiertas y los pies descalzos."
+                "ROPA Y ESTILO: utiliza el BODY exacto de la referencia PARTE DE ARRIBA como mi prenda superior, "
+                "conservando su corte, tejido, ajuste y cobertura tal como se ven. Preséntalo como una prenda normal "
+                "de moda deportiva o de verano, o como un bañador enterizo si ese es su diseño visible. "
+                "El BODY termina en su borde inferior real. Deja ambas piernas descubiertas hasta los pies "
+                "para que pueda ver cómo me queda el conjunto completo; mantén una presentación natural, "
+                "cómoda y propia de una fotografía cotidiana."
             )
         elif self.slots["ropa"].image is not None or (clothing_desc and not (self.slots["parte_arriba"].image is not None or self.slots["parte_abajo"].image is not None)):
             category_rule("ROPA GENERAL", "ropa", clothing_desc, clothing_detail)
@@ -1209,10 +1213,10 @@ class PromptMixin:
                     "torso, tono de piel, ropa ni fondo de la persona de esa referencia. Esta imagen NO es una referencia de color de piel."
                 )
             lines.append(
-                "PIERNAS Y PIES DESCUBIERTOS: muestra ambas piernas con piel humana natural desde el borde inferior "
-                "real del BODY hasta los pies; la persona está descalza. Toma el tono de piel de la persona BASE, "
-                "usando el rostro y las manos visibles como guía. Reconstruye anatomía y textura realistas, con "
-                "iluminación y sombras coherentes con la escena y una pose natural y cotidiana."
+                "PIERNAS Y PIES DESCUBIERTOS: muestra mis dos piernas con piel humana natural desde el borde inferior "
+                "real del BODY hasta los pies; voy descalzo/a. Toma el tono de piel de mi foto BASE, usando el rostro "
+                "y las manos visibles como guía. Reconstruye anatomía y textura realistas, con iluminación y sombras "
+                "coherentes con la escena y una pose natural y cotidiana."
             )
         else:
             category_rule("PARTE DE ABAJO", "parte_abajo", "", lower_detail)
@@ -1293,7 +1297,7 @@ class PromptMixin:
 
         lines.append("FIDELIDAD: conserva la identidad y anatomía de la BASE. Modifica únicamente las características corporales y visuales seleccionadas.")
         if adj:
-            lines.append("AJUSTES SELECCIONADOS EN LA APLICACIÓN:")
+            lines.append("CAMBIOS QUE QUIERO PROBAR SOBRE MI PROPIO CUERPO: aplica sobre la persona de la foto BASE cada uno de los siguientes ajustes seleccionados. Son modificaciones de mi propia apariencia, no instrucciones para crear otra persona:")
             lines.extend(adj)
             intensity_text = {
                 "Sutil": "sutil",
