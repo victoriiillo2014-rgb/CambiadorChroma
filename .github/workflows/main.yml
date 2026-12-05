@@ -1,8 +1,9 @@
+# Build refreshed for the single-image two-phase prompt.
 name: Crear Cambiador.exe
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, actualizador-modular]
   workflow_dispatch:
 
 permissions:
@@ -40,3 +41,6 @@ jobs:
           name: Última versión
           body: Descarga Cambiador.exe más abajo, en "Assets".
           files: dist/Cambiador.exe
+
+# Rebuild after restoring full-folder clipboard copy.
+# Rebuild after correcting the two-phase prompt line joining.

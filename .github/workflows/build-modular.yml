@@ -1,8 +1,16 @@
-name: Crear ZIP modular de Cambiador
+# Build refreshed for the single-image two-phase prompt.
+name: Crear ZIP modular de Cambiador v1.03
 
 on:
   push:
-    branches: [modularizacion-segura]
+    branches: [modularizacion-segura, actualizador-modular]
+    paths:
+      - "app.py"
+      - "cambiador/**"
+      - "requirements.txt"
+      - "generar_icono.py"
+      - "version_info.txt"
+      - ".github/workflows/build-modular.yml"
   workflow_dispatch:
 
 permissions:
@@ -53,11 +61,13 @@ jobs:
       - name: Publicar ZIP modular en Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: modular-v0.1.0
-          name: Cambiador modular v0.1.0 (prueba)
+          tag_name: modular-v1.01
+          name: Cambiador modular v1.03 (prueba)
           prerelease: true
           body: |
-            Primera distribución modular de Cambiador.
-            Incluye el ejecutable de arranque y los módulos externos.
-            Distribución inicial de prueba; no sustituye la versión estable.
+            Cambiador versión 1.03. Incluye las mejoras de selector y referencias múltiples de maquillaje, los ajustes del prompt base breve y detallado, el selector de tonos fantasía y la pantalla de condiciones de uso.
+            Se conserva el formato modular con Cambiador.exe y sus módulos externos.
           files: Cambiador-Modular.zip
+
+# Rebuild after restoring full-folder clipboard copy.
+# Rebuild after correcting the two-phase prompt line joining.

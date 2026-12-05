@@ -1,0 +1,180 @@
+# Publica el actualizador y un paquete único con Cambiador.exe + módulos.
+name: Crear actualizador descargable de prueba
+
+on:
+  push:
+    branches: [actualizador-modular]
+    paths:
+      - "actualizador.py"
+      - "app.py"
+      - "cambiador/**"
+      - "requirements.txt"
+      - "generar_icono.py"
+      - "version_info.txt"
+      - ".github/workflows/build-updater.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: cambiador-updater-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias de Cambiador y PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install --upgrade pyinstaller
+
+      - name: Comprobar sintaxis
+        run: |
+          python -m py_compile actualizador.py app.py
+          python -m compileall -q cambiador
+
+      - name: Generar icono
+        run: python generar_icono.py
+
+      - name: Compilar Cambiador.exe con módulos externos
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onedir --windowed
+          --name Cambiador --icon=icono.ico --version-file version_info.txt
+          --add-data "icono.ico;."
+          --add-data "cambiador;cambiador"
+          --exclude-module cambiador
+          --collect-all google.genai app.py
+
+      - name: Crear paquete completo de actualización (EXE + módulos)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path paquete/cambiador | Out-Null
+          Copy-Item cambiador/*.py paquete/cambiador/ -Force
+          Copy-Item "cambiador/actualziacon exitosa.txt" paquete/ -Force
+          Copy-Item dist/Cambiador/Cambiador.exe paquete/Cambiador.exe -Force
+          Compress-Archive -Path "paquete/*" -DestinationPath "Cambiador-Actualizacion.zip" -Force
+          Compress-Archive -Path "dist/Cambiador/*" -DestinationPath "Cambiador-Modular.zip" -Force
+
+      - name: Compilar actualizador portable
+        run: |
+          python -m PyInstaller --noconfirm --clean --onedir --windowed --name Actualizador actualizador.py
+          New-Item -ItemType Directory -Force -Path paquete_actualizador/Actualizador | Out-Null
+          Copy-Item dist/Actualizador/* paquete_actualizador/Actualizador/ -Recurse -Force
+          Compress-Archive -Path paquete_actualizador/Actualizador -DestinationPath Actualizador-portable.zip -Force
+
+      - name: Generar manifiesto con hashes reales del paquete completo
+        shell: pwsh
+        run: |
+          @'
+          import hashlib, json, pathlib
+          root = pathlib.Path("paquete")
+          files = []
+          for path in sorted(p for p in root.rglob("*") if p.is_file()):
+              rel = path.relative_to(root).as_posix()
+              files.append({"path": rel, "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "size": path.stat().st_size})
+          package = pathlib.Path("Cambiador-Actualizacion.zip")
+          updater = pathlib.Path("Actualizador-portable.zip")
+          manifest = {
+              "repository": "victoriiillo2014-rgb/CambiadorChroma",
+              "commit": "${{ github.sha }}",
+              "version": "1.03",
+              "app_version": "1.03",
+              "package": {
+                  "url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/latest/Cambiador-Actualizacion.zip",
+                  "sha256": hashlib.sha256(package.read_bytes()).hexdigest(),
+                  "size": package.stat().st_size
+              },
+              "updater": {
+                  "version": "0.1.20",
+                  "url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/latest/Actualizador-portable.zip",
+                  "sha256": hashlib.sha256(updater.read_bytes()).hexdigest(),
+                  "size": updater.stat().st_size
+              },
+              "files": files
+          }
+          pathlib.Path("manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+          '@ | Set-Content -Encoding utf8 generar_manifest.py
+          python generar_manifest.py
+
+      - name: Verificar paquete, ejecutable, marcador y hashes
+        shell: pwsh
+        run: |
+          @'
+          import hashlib, json, zipfile
+          from pathlib import Path
+          manifest = json.loads(Path("manifest.json").read_text(encoding="utf-8-sig"))
+          package = manifest["package"]
+          archive = Path("Cambiador-Actualizacion.zip")
+          data = archive.read_bytes()
+          if len(data) != package["size"] or hashlib.sha256(data).hexdigest() != package["sha256"]:
+              raise SystemExit("El ZIP no coincide con tamaño/SHA-256 del manifiesto.")
+          expected = {item["path"]: item for item in manifest["files"]}
+          with zipfile.ZipFile(archive) as zf:
+              actual = {info.filename: info for info in zf.infolist() if not info.is_dir()}
+              if set(actual) != set(expected):
+                  raise SystemExit("El contenido del ZIP no coincide con la lista del manifiesto.")
+              for name, item in expected.items():
+                  info = actual[name]
+                  if info.file_size != item["size"]:
+                      raise SystemExit(f"Tamaño incorrecto: {name}")
+                  digest = hashlib.sha256(zf.read(info)).hexdigest()
+                  if digest != item["sha256"]:
+                      raise SystemExit(f"SHA-256 incorrecto: {name}")
+          if "Cambiador.exe" not in expected:
+              raise SystemExit("El paquete no contiene Cambiador.exe.")
+          test = "actualziacon exitosa.txt"
+          if test not in expected:
+              raise SystemExit("Falta el archivo de prueba de actualización.")
+          print(f"ZIP completo verificado: {len(expected)} archivos, EXE y marcador incluidos.")
+          '@ | python -
+          New-Item -ItemType Directory -Force -Path dist/distribution | Out-Null
+          Copy-Item manifest.json dist/distribution/manifest.json -Force
+          Copy-Item Cambiador-Actualizacion.zip dist/distribution/Cambiador-Actualizacion.zip -Force
+
+      - name: Publicar manifiesto y paquete en rama distribution
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: distribution
+          publish_dir: dist/distribution
+          keep_files: false
+          force_orphan: true
+
+      - name: Publicar ejecutables y paquete como artefacto de prueba
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cambiador-Actualizacion-Completa-Windows
+          path: |
+            Cambiador-Actualizacion.zip
+            Cambiador-Modular.zip
+            Actualizador-portable.zip
+            manifest.json
+          if-no-files-found: error
+
+      - name: Publicar descarga de prueba
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Cambiador · Actualizador completo v1.03
+          prerelease: false
+          make_latest: true
+          overwrite_files: true
+          body: |
+            Actualizador de Cambiador. La aplicación publicada es versión 1.03.
+            Cambiador-Actualizacion.zip contiene Cambiador.exe, módulos externos y el archivo de prueba. El actualizador instala los archivos incluidos y verifica tamaños y SHA-256 antes de modificar la instalación.
+            Cambiador-Modular.zip es el paquete completo para instalación manual. Se conserva solo la copia ZIP verificada más reciente en Datos/Actualizador/CopiasZIP.
+          files: |
+            Actualizador-portable.zip
+            Cambiador-Actualizacion.zip
+            Cambiador-Modular.zip
+            manifest.json
+# Manifiesto y publicación alineados con APP_VERSION 1.03.

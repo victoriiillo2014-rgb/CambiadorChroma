@@ -1,5 +1,7 @@
 """Componentes reutilizables para visualizar y seleccionar imágenes."""
 import tkinter as tk
+import traceback
+import weakref
 from tkinter import filedialog, messagebox, ttk
 from PIL import Image, ImageGrab, ImageTk, ImageOps
 
@@ -196,7 +198,10 @@ class HairCropDialog:
 class ImageSlot(ttk.LabelFrame):
     def __init__(self, master, title, app):
         super().__init__(master, text=title, padding=6)
-        self.app = app
+        # Guardar la instancia Python de App directamente en __dict__.
+        # No usar atributos normales de Tkinter ni winfo_toplevel(): en este
+        # proyecto pueden resolver al intérprete Tcl (_tkinter.tkapp).
+        self.__dict__["_app_instance"] = app
         self.image = None
         self.base_title = title
         self.source_path = None
@@ -218,10 +223,18 @@ class ImageSlot(ttk.LabelFrame):
         self.rowconfigure(0, weight=1, minsize=125)
         self.columnconfigure((0, 1, 2, 3), weight=1, uniform="slotbuttons")
         for widget in (self, self.view):
-            widget.bind("<Enter>", lambda _e: setattr(self.app, "active_slot", self))
+            widget.bind("<Enter>", lambda _e: setattr(self._controller(), "active_slot", self))
         if DND_FILES is not None:
             self.view.drop_target_register(DND_FILES)
             self.view.dnd_bind("<<Drop>>", self._drop_file)
+
+    def _controller(self):
+        # Recuperar exactamente el objeto App que se pasó al crear el slot.
+        # La lectura directa de __dict__ evita el __getattr__ especial de Tkinter.
+        controller = self.__dict__.get("_app_instance")
+        if controller is None:
+            raise RuntimeError("No se ha podido recuperar la instancia principal de Cambiador.")
+        return controller
 
     def set_image(self, img, source_path=None):
         self.image = img
@@ -234,29 +247,41 @@ class ImageSlot(ttk.LabelFrame):
             self.configure(text=f"{self.base_title} · {img.width}×{img.height} · {source[:22]}")
 
     def set_enabled(self, enabled):
+        # «enabled» conserva el permiso general del modo de trabajo.
+        # Si se eligen piernas descubiertas, la ranura inferior sigue disponible
+        # como referencia anatómica opcional (forma, proporciones y posición).
         self.enabled = bool(enabled)
-        state = "normal" if self.enabled else "disabled"
+        bare_legs_reference = (
+            self is self._controller().slots.get("parte_abajo")
+            and bool(getattr(self._controller(), "bare_legs_var", None))
+            and self._controller().bare_legs_var.get()
+        )
+        available = self.enabled
+        state = "normal" if available else "disabled"
         for button in self.buttons:
             button.configure(state=state)
         self.view.configure(
-            bg="#e4e4e4" if self.enabled else "#d5d5d5",
-            cursor="hand2" if self.enabled else "arrow"
+            bg="#e4e4e4" if available else "#d5d5d5",
+            cursor="hand2" if available else "arrow"
         )
-        self.view.placeholder = (
-            "Haz clic para elegir una foto\n(o pasa el ratón y Ctrl+V)"
-            if self.enabled else "No disponible en modo uñas"
-        )
+        if bare_legs_reference:
+            self.view.placeholder = "Referencia de piernas\n(solo anatomía y forma)"
+        else:
+            self.view.placeholder = (
+                "Haz clic para elegir una foto\n(o pasa el ratón y Ctrl+V)"
+                if self.enabled else "No disponible en modo uñas"
+            )
         self.view._draw()
 
     def _drop_file(self, event):
         try:
-            paths = self.app.tk.splitlist(event.data)
+            paths = self._controller().tk.splitlist(event.data)
             if paths:
-                if self is self.app.slots.get("base") and not self._ask_base_type():
+                if self is self._controller().slots.get("base") and not self._ask_base_type():
                     return "break"
                 self._load_path(paths[0])
         except Exception as e:
-            messagebox.showerror("No se pudo cargar el archivo", str(e), parent=self.app)
+            messagebox.showerror("No se pudo cargar el archivo", str(e), parent=self._controller())
         return "break"
 
     def preview_or_choose(self):
@@ -293,74 +318,113 @@ class ImageSlot(ttk.LabelFrame):
         win.bind("<Escape>", lambda _e: win.destroy())
 
     def _ask_base_type(self):
-        if self is not self.app.slots.get("base"):
+        if self is not self._controller().slots.get("base"):
             return True
         answer = messagebox.askyesnocancel(
             "Tipo de fotografía",
             "¿La foto base muestra a una persona con mono chroma?\n\nSí = mono chroma\nNo = elegir tipo de foto",
-            parent=self.app,
+            parent=self._controller(),
         )
         if answer is None:
             return False
         if answer:
-            self.app.base_is_normal = False
-            self.app.base_description = ""
-            self.app.update_photo_mode_ui()
+            self._controller().base_is_normal = False
+            self._controller().base_description = ""
+            self._controller().update_photo_mode_ui()
             return True
 
-        mode = self.app.choose_normal_photo_mode()
+        mode = self._controller().choose_normal_photo_mode()
         if mode is None:
             return False
-        self.app.base_is_normal = True
-        self.app.base_description = mode.lower()
+        self._controller().base_is_normal = True
+        self._controller().base_description = mode.lower()
         if mode in ("Vestido", "Bikini", "Otro"):
-            self.app.clothing_var.set("Otros" if mode == "Otro" else mode)
+            self._controller().clothing_var.set("Otros" if mode == "Otro" else mode)
         # Aplicar el modo inmediatamente, sin esperar a que se cargue la foto base.
-        self.app.update_photo_mode_ui()
+        self._controller().update_photo_mode_ui()
         return True
 
     def choose(self):
         if not self.enabled:
             return
-        if not self._ask_base_type():
+        try:
+            if not self._ask_base_type():
+                return
+        except Exception as e:
+            messagebox.showerror(
+                "No se pudo continuar",
+                f"Ha fallado la selección del tipo de foto base:\\n{e}",
+                parent=self._controller(),
+            )
             return
-        path = filedialog.askopenfilename(
-            title="Elegir imagen",
-            filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
-        )
-        if path:
-            self._load_path(path)
+
+        # En Windows, abrir el diálogo nativo de archivos dentro de la misma
+        # llamada que acaba de cerrar otro diálogo modal puede dejarlo sin abrir.
+        # Diferirlo al siguiente ciclo de eventos garantiza que el modal anterior
+        # haya terminado de liberar el foco y la captura.
+        if self is self._controller().slots.get("base"):
+            self.after(150, self._open_file_dialog)
+        else:
+            self._open_file_dialog()
+
+    def _open_file_dialog(self):
+        try:
+            path = filedialog.askopenfilename(
+                title="Elegir imagen",
+                filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
+                parent=self._controller(),
+            )
+            if path:
+                self._load_path(path)
+        except Exception as e:
+            messagebox.showerror(
+                "No se pudo elegir la imagen",
+                f"El explorador de archivos no se pudo abrir o cargar la imagen:\\n{e}",
+                parent=self._controller(),
+            )
 
     def _load_path(self, path):
         try:
-            if self is self.app.slots.get("ropa"):
-                clothing_type = self.app.ask_clothing_reference_type()
+            if self is self._controller().slots.get("ropa"):
+                clothing_type = self._controller().ask_clothing_reference_type()
                 if clothing_type is None:
                     return
-                self.app.clothing_var.set(clothing_type)
-            elif self is self.app.slots.get("parte_arriba"):
-                garment_type = self.app.ask_clothing_part_type("parte_arriba")
+                self._controller().clothing_var.set(clothing_type)
+            elif self is self._controller().slots.get("parte_arriba"):
+                garment_type = self._controller().ask_clothing_part_type("parte_arriba")
                 if garment_type is None:
                     return
-                self.app.upper_clothing_var.set(garment_type)
-            elif self is self.app.slots.get("parte_abajo"):
-                garment_type = self.app.ask_clothing_part_type("parte_abajo")
+                self._controller().upper_clothing_var.set(garment_type)
+            elif (
+                self is self._controller().slots.get("parte_abajo")
+                and not self._controller().bare_legs_var.get()
+            ):
+                garment_type = self._controller().ask_clothing_part_type("parte_abajo")
                 if garment_type is None:
                     return
-                self.app.lower_clothing_var.set(garment_type)
+                self._controller().lower_clothing_var.set(garment_type)
             img = ImageOps.exif_transpose(Image.open(path))
             img.load()
             img = img.convert("RGB")
-            if self is not self.app.slots.get("base"):
+            if self is not self._controller().slots.get("base"):
                 crop = HairCropDialog(self.winfo_toplevel(), img, self.base_title).result
                 if crop is None:
                     return
                 img = crop
             self.set_image(img, source_path=path)
-            if self is self.app.slots.get("base"):
-                self.app.update_photo_mode_ui()
+            if self is self._controller().slots.get("parte_arriba"):
+                self._controller().update_bare_legs_option()
+            if self is self._controller().slots.get("base"):
+                self._controller().update_photo_mode_ui()
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo abrir la imagen:\n{e}")
+            # Mostrar el traceback completo facilita identificar errores de atributos
+            # que antes quedaban ocultos detrás de un mensaje demasiado breve.
+            details = traceback.format_exc()
+            messagebox.showerror(
+                "Error al cargar la imagen",
+                f"No se pudo abrir la imagen:\n{e}\n\nDetalles técnicos:\n{details}",
+                parent=self.winfo_toplevel(),
+            )
 
     def paste(self):
         if not self.enabled:
@@ -372,30 +436,35 @@ class ImageSlot(ttk.LabelFrame):
         except Exception:
             data = None
         if isinstance(data, Image.Image):
-            if self is self.app.slots.get("ropa"):
-                clothing_type = self.app.ask_clothing_reference_type()
+            if self is self._controller().slots.get("ropa"):
+                clothing_type = self._controller().ask_clothing_reference_type()
                 if clothing_type is None:
                     return
-                self.app.clothing_var.set(clothing_type)
-            elif self is self.app.slots.get("parte_arriba"):
-                garment_type = self.app.ask_clothing_part_type("parte_arriba")
+                self._controller().clothing_var.set(clothing_type)
+            elif self is self._controller().slots.get("parte_arriba"):
+                garment_type = self._controller().ask_clothing_part_type("parte_arriba")
                 if garment_type is None:
                     return
-                self.app.upper_clothing_var.set(garment_type)
-            elif self is self.app.slots.get("parte_abajo"):
-                garment_type = self.app.ask_clothing_part_type("parte_abajo")
+                self._controller().upper_clothing_var.set(garment_type)
+            elif (
+                self is self._controller().slots.get("parte_abajo")
+                and not self._controller().bare_legs_var.get()
+            ):
+                garment_type = self._controller().ask_clothing_part_type("parte_abajo")
                 if garment_type is None:
                     return
-                self.app.lower_clothing_var.set(garment_type)
+                self._controller().lower_clothing_var.set(garment_type)
             img = data.convert("RGB")
-            if self is not self.app.slots.get("base"):
+            if self is not self._controller().slots.get("base"):
                 crop = HairCropDialog(self.winfo_toplevel(), img, self.base_title).result
                 if crop is None:
                     return
                 img = crop
             self.set_image(img)
-            if self is self.app.slots.get("base"):
-                self.app.update_photo_mode_ui()
+            if self is self._controller().slots.get("parte_arriba"):
+                self._controller().update_bare_legs_option()
+            if self is self._controller().slots.get("base"):
+                self._controller().update_photo_mode_ui()
         elif isinstance(data, list) and data:
             self._load_path(data[0])
         else:
@@ -409,9 +478,11 @@ class ImageSlot(ttk.LabelFrame):
         if not self.enabled:
             return
         self.set_image(None)
-        if self is self.app.slots.get("ropa"):
-            self.app.clothing_var.set("Otros")
-        if self is self.app.slots.get("base"):
-            self.app.base_is_normal = False
-            self.app.base_description = ""
-            self.app.update_photo_mode_ui()
+        if self is self._controller().slots.get("parte_arriba"):
+            self._controller().update_bare_legs_option()
+        if self is self._controller().slots.get("ropa"):
+            self._controller().clothing_var.set("Otros")
+        if self is self._controller().slots.get("base"):
+            self._controller().base_is_normal = False
+            self._controller().base_description = ""
+            self._controller().update_photo_mode_ui()

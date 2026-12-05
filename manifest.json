@@ -1,0 +1,17 @@
+{
+  "version": "0.1.13-prueba",
+  "package_url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/actualizador-prueba-v0.1.13/modulos.zip",
+  "package_sha256": "6ed8b751824604102eefc8d60b6a9b5fc30c1f90eb19803151de4b83f10f5053",
+  "updater_version": "0.1.13",
+  "updater_url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/actualizador-prueba-v0.1.13/Actualizador-portable.zip",
+  "updater_sha256": "50c73d5ca4517801f3c5c965c90ab5cf0c19b9d1f533e150a27f42eff6d20e53",
+  "files": {
+    "cambiador/__init__.py": "9d3c1ed3c1fdba56f0e7ed4ec0a1f3cbe812bbb20ddf64aa2f7b574479e5ca2c",
+    "cambiador/actualziacon exitosa.txt": "1fe33e8f57bf9b087c198090fc413473ade0f4ce3e262f486eaa87cec473fa19",
+    "cambiador/configuracion.py": "a8f5f2fb60111212fe7f72a27b1532fe99f0e28200cc0e93fb7338aa239e8af0",
+    "cambiador/constantes.py": "b3018ce07ab281b156ee6643ab6d4da3bf5c8687a6d98cda5f6794a4470b03cf",
+    "cambiador/prompts.py": "07d1ed33b0b0fda671963d4b0c59c141a51ca922c3aa74f89aee87c00fade66a",
+    "cambiador/prueba actualziacion.txt": "2cee275c815ab8b79a3f35fc11a682ce2480a420823fd3591bcf0b1a3d7adea1",
+    "cambiador/vistas_imagen.py": "5921d8ac1ad51394346c9e584dc8902448baf0f00ce578ea8fd544939776e22e"
+  }
+}

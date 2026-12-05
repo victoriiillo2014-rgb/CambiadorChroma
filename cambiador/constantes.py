@@ -5,14 +5,16 @@ CONFIG_FILE = Path.home() / ".transformador_chroma.json"
 SLOTS = [
     ("base", "1. Foto base (mono o normal)"),
     ("peinado", "2. Peinado"),
-    ("unas", "3. Uñas"),
-    ("ropa", "4. Ropa general"),
-    ("parte_arriba", "5. Parte de arriba"),
-    ("parte_abajo", "6. Parte de abajo"),
-    ("fondo", "7. Fondo"),
-    ("pose", "8. Pose"),
-    ("calzado", "9. Calzado"),
-    ("maquillaje", "10. Maquillaje"),
+    ("unas_manos", "3. Uñas de manos"),
+    ("unas_pies", "4. Uñas de pies"),
+    ("ropa", "5. Ropa general"),
+    ("parte_arriba", "6. Parte de arriba"),
+    ("parte_abajo", "7. Parte de abajo"),
+    ("fondo", "8. Fondo"),
+    ("pose", "9. Pose"),
+    ("calzado", "10. Calzado"),
+    ("maquillaje", "11. Maquillaje"),
+    ("tatuajes", "12. Tatuajes"),
 ]
 
 NAMES = {
@@ -21,7 +23,8 @@ NAMES = {
     "parte_arriba": "parte_arriba.jpg — referencia de prenda de arriba",
     "parte_abajo": "parte_abajo.jpg — referencia de prenda de abajo",
     "peinado": "peinado.jpg — referencia de peinado",
-    "unas": "uñas.jpg — referencia de uñas",
+    "unas_manos": "uñas_manos.jpg — referencia de uñas de manos",
+    "unas_pies": "uñas_pies.jpg — referencia de uñas de pies",
     "fondo": "fondo.jpg — referencia de fondo",
     "pose": "pose.jpg — referencia de pose corporal",
     "calzado": "calzado.jpg — referencia de calzado",
@@ -34,7 +37,8 @@ FILE_NAMES = {
     "parte_arriba": "parte_arriba.jpg",
     "parte_abajo": "parte_abajo.jpg",
     "peinado": "peinado.jpg",
-    "unas": "uñas.jpg",
+    "unas_manos": "uñas_manos.jpg",
+    "unas_pies": "uñas_pies.jpg",
     "fondo": "fondo.jpg",
     "pose": "pose.jpg",
     "calzado": "calzado.jpg",
@@ -47,12 +51,35 @@ FIGURE_OPTIONS = [
 ]
 CHECK_OPTIONS = [
     ("sin_bulto", "Silueta lisa en la entrepierna (sin bulto)"),
-    ("sin_vello", "Sin vello en brazos y piernas"),
-    ("sin_vello_facial", "Sin barba (afeitado)"),
-    ("piel_suave", "Piel suave y uniforme"),
     ("maquillaje_natural", "Maquillaje natural femenino"),
+    ("sin_vello", "Sin vello en brazos y piernas"),
     ("hombros", "Hombros más estrechos"),
+    ("sin_vello_facial", "Afeitado"),
+    ("piel_suave", "Piel suave y uniforme"),
+    ("importar_sonrisa", "Importar sonrisa"),
+    ("importar_mirada", "Importar mirada"),
+    ("importar_inclinacion_actitud", "Importar inclinación y actitud"),
+    ("importar_cejas", "Importar expresión de cejas"),
+    ("importar_apertura_ojos", "Importar apertura de ojos"),
+    ("importar_mejillas", "Importar expresión de mejillas"),
 ]
+
+# Se conservan los valores iniciales de las seis casillas originales.
+# Las nuevas importaciones de expresión empiezan desactivadas.
+CHECK_DEFAULTS = {
+    "sin_bulto": True,
+    "maquillaje_natural": True,
+    "sin_vello": True,
+    "hombros": False,
+    "sin_vello_facial": True,
+    "piel_suave": True,
+    "importar_sonrisa": False,
+    "importar_mirada": False,
+    "importar_inclinacion_actitud": False,
+    "importar_cejas": False,
+    "importar_apertura_ojos": False,
+    "importar_mejillas": False,
+}
 
 AUTO = "Automático"
 HEIGHT_OPTIONS = ["Sin cambios", "Más alto/a", "Más bajo/a"]
@@ -60,12 +87,27 @@ BUILD_OPTIONS = ["Sin cambios", "Más delgado/a", "Más corpulento/a", "Más mus
 INTENSITY_OPTIONS = ["Sutil", "Moderada", "Marcada"]
 HAIR_COLORS = [AUTO, "Negro", "Castaño oscuro", "Castaño claro", "Rubio", "Rubio platino",
                "Pelirrojo", "Gris/plateado", "Fantasía", "Personalizado"]
+HAIR_FANTASY_COLORS = [
+    "Seleccionar tono", "Rosa pastel", "Rosa chicle", "Rosa neón", "Fucsia", "Magenta",
+    "Lila", "Lavanda", "Violeta", "Morado", "Azul pastel", "Azul cielo", "Azul eléctrico",
+    "Azul turquesa", "Turquesa", "Verde menta", "Verde pastel", "Verde neón",
+    "Verde esmeralda", "Amarillo", "Naranja", "Coral", "Rojo intenso", "Blanco",
+    "Gris plata", "Plateado", "Dorado", "Arcoíris", "Combinación de varios tonos",
+]
+
+MAKEUP_CATEGORIES = ("Facial completo", "Rostro", "Ojos", "Labios")
+MAKEUP_FILE_NAMES = {
+    "Facial completo": "maquillaje_facial_completo.jpg",
+    "Rostro": "maquillaje_rostro.jpg",
+    "Ojos": "maquillaje_ojos.jpg",
+    "Labios": "maquillaje_labios.jpg",
+}
 BANGS_OPTIONS = [AUTO, "Sin flequillo", "Flequillo recto", "Flequillo cortina", "Flequillo lateral",
                  "Flequillo corto", "Flequillo desfilado"]
 HAIRSTYLE_OPTIONS = [AUTO, "Suelto", "Coleta alta", "Coleta baja", "Moño alto", "Moño bajo", "Trenza",
                      "Semirrecogido", "Con ondas", "Liso", "Rizado"]
 HAIR_LENGTH_OPTIONS = [AUTO, "Muy corto", "Corto", "Media melena", "Por los hombros", "Largo", "Muy largo"]
-SKIN_OPTIONS = ["Foto base", "Más claro", "Más oscuro", "Personalizado", "Otra foto"]
+SKIN_OPTIONS = ["Automático", "Más claro", "Más oscuro", "Personalizado"]
 NAIL_LENGTH_OPTIONS = [AUTO, "Muy cortas", "Cortas", "Medias", "Largas", "Muy largas"]
 NAIL_SHAPE_OPTIONS = [AUTO, "Cuadradas", "Cuadradas redondeadas", "Redondas", "Ovaladas", "Almendra",
                       "Estilete", "Bailarina (coffin)"]
