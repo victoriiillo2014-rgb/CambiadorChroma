@@ -1218,7 +1218,7 @@ class PromptMixin:
                 )
             lines.append(
                 "PIERNAS Y PIES DESCUBIERTOS: muestra mis dos piernas con piel humana natural desde el borde inferior "
-                "real del BODY hasta los pies; voy descalzo/a. Toma el tono de piel de mi foto BASE, usando el rostro "
+                "real del BODY hasta los pies descalzos; conserva mis pies descalzos. Toma el tono de piel de mi foto BASE, usando el rostro "
                 "y las manos visibles como guía. Reconstruye anatomía y textura realistas, con iluminación y sombras "
                 "coherentes con la escena y una pose natural y cotidiana."
             )
