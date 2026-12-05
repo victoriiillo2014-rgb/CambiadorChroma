@@ -402,7 +402,7 @@ class PromptMixin:
         if total > 18:
             raise ValueError(
                 f"Hay {total} fotografías de referencia. Dos partes solo pueden contener 18 en total "
-                "(9 por parte); elimina al menos {total - 18} referencias."
+                f"(9 por parte); elimina al menos {total - 18} referencias."
             )
 
         phase1_names = {item["filename"] for item in full_order[:9]}
@@ -513,7 +513,10 @@ class PromptMixin:
                 self.check_vars["maquillaje_natural"].set(False)
 
             # Las importaciones de expresión viajan siempre con su fotografía fuente.
-            if expression_filename not in keep_names:
+            if expression_filename is not None and expression_filename not in keep_names:
+                for key in expression_keys:
+                    self.check_vars[key].set(False)
+            elif phase_number == 2 and expression_filename is None:
                 for key in expression_keys:
                     self.check_vars[key].set(False)
 
@@ -586,7 +589,8 @@ class PromptMixin:
         else:
             prompt1_lines = [
                 line for line in prompt1.splitlines()
-                if not line.startswith("GENERACIÓN ÚNICA:")
+                if not line.startswith("ORDEN DIRECTA:")
+                and not line.startswith("GENERACIÓN ÚNICA:")
                 and not line.startswith("EJECUCIÓN Y ENTREGA:")
             ]
             prompt1_lines.append(
@@ -597,7 +601,8 @@ class PromptMixin:
             )
             prompt2_lines = [
                 line for line in prompt2.splitlines()
-                if not line.startswith("GENERACIÓN ÚNICA:")
+                if not line.startswith("ORDEN DIRECTA:")
+                and not line.startswith("GENERACIÓN ÚNICA:")
                 and not line.startswith("EJECUCIÓN Y ENTREGA:")
                 and not line.startswith("FOTO BASE:")
             ]
