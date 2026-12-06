@@ -517,11 +517,11 @@ class PromptMixin:
             # Los ajustes escritos se aplican en la primera parte, salvo cuando
             # su fotografía de referencia pertenece a la segunda.
             if not group_is_kept(("ropa.jpg",), keep_names, phase_number):
-                reset_var("clothing_var", CLOTHING_TYPES[0])
+                reset_var("clothing_var", "Otros")
             if not group_is_kept(("parte_arriba.jpg",), keep_names, phase_number):
-                reset_var("upper_clothing_var", UPPER_CLOTHING_TYPES[0])
+                reset_var("upper_clothing_var", UPPER_"Otros")
             if not group_is_kept(("parte_abajo.jpg",), keep_names, phase_number):
-                reset_var("lower_clothing_var", LOWER_CLOTHING_TYPES[0])
+                reset_var("lower_clothing_var", LOWER_"Otros")
             clothing_refs = ("ropa.jpg", "parte_arriba.jpg", "parte_abajo.jpg")
             if not group_is_kept(clothing_refs, keep_names, phase_number):
                 reset_var("bare_legs_var", False)
