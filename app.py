@@ -1769,7 +1769,7 @@ class App(BaseTk):
                 lines.append("BARE LEGS: leave the legs uncovered from the garment's actual edge; do not add trousers, leggings, tights or any other lower-body covering. Preserve the garment's actual cut and coverage as shown in the reference.")
         if self.slots["parte_arriba"].image is not None:
             n = ref(FILE_NAMES["parte_arriba"], NAMES["parte_arriba"], self.slots["parte_arriba"].image)
-            lines.append(f"- UPPER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_arriba']}) only for the upper garment ({self.upper_clothing_var.get()}). Reproduce its exact cut, neckline, sleeves/straps, length, fit, color, fabric, texture, pattern and details. Do not copy the reference person or background.")
+            lines.append(f"- UPPER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_arriba']}) only for the upper garment ({self.upper_clothing_var.get()}). Reproduce its exact cut, neckline, sleeves/straps, length, fit, color, fabric, texture, pattern and details. Do not copy the reference person or background. If the upper garment is labelled Body, treat it as an ordinary upper-body garment; do not apply the special general-clothing Body rule or add bare-leg instructions.")
         if self.slots["parte_abajo"].image is not None:
             n = ref(FILE_NAMES["parte_abajo"], NAMES["parte_abajo"], self.slots["parte_abajo"].image)
             lines.append(f"- LOWER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_abajo']}) only for the lower garment ({self.lower_clothing_var.get()}). Reproduce its exact cut, waist, rise, length, fit, color, fabric, texture, pattern and details. Do not copy the reference person or background.")
@@ -1831,7 +1831,7 @@ class App(BaseTk):
             text = f"- POSE: inspect image {n} ({FILE_NAMES['pose']}) and take ONLY the body pose: torso orientation, weight distribution, hip/shoulder angle, arm and hand placement, leg spacing/bend, foot direction and head angle. Adapt it plausibly to the BASE person's anatomy; do not copy the reference person's identity, face, body shape, clothes or background."
             if pose_text:
                 text += f" Also follow this description: {pose_text}."
-            lines.append(text + " Use that image only as a pose reference: do not copy that person's face, body, clothes or background.")
+            lines.append(text + " Reproduce la pose y composición con la máxima fidelidad posible; no copies el rostro, cuerpo, ropa ni fondo de esa persona.")
         elif pose_text:
             lines.append(f"- POSE: change the person's pose to this: {pose_text}.")
 
@@ -2043,11 +2043,11 @@ class App(BaseTk):
 
         category_rule(
             "FONDO", "fondo", self.background_text.get(),
-            "Analiza la foto de fondo y extrae únicamente el escenario: ubicación/interior, paredes, suelo, muebles, objetos, distribución, paleta de color, perspectiva, punto de vista de cámara y tipo/dirección de luz. Si también hay texto, combínalo. Integra a la persona ajustando escala, perspectiva, iluminación, sombras y reflejos. No copies a las personas que aparezcan en la referencia."
+            "Analiza la foto de fondo y extrae únicamente el escenario: ubicación/interior, paredes, suelo, muebles, objetos, distribución, paleta de color, perspectiva, punto de vista de cámara y tipo/dirección de luz. Reproduce el fondo y la composición con la máxima fidelidad posible: conserva la distribución espacial, posición de los objetos, líneas arquitectónicas, perspectiva, punto de vista y encuadre; no cambies ni simplifiques el escenario. Si también hay texto, combínalo. Integra a la persona ajustando escala, perspectiva, iluminación, sombras y reflejos. No copies a las personas que aparezcan en la referencia."
         )
         category_rule(
             "POSE CORPORAL", "pose", self.pose_text.get(),
-            "Analiza la foto de pose y extrae únicamente la postura: orientación del torso, distribución del peso, inclinación de hombros y caderas, posición de brazos/manos, separación y flexión de piernas, dirección de los pies y ángulo de cabeza. Adapta la postura a la anatomía real de la persona BASE. Si también hay texto, combínalo. No copies la identidad, rostro, complexión, ropa ni fondo de la persona de referencia."
+            "Analiza la foto de pose y reproduce con la máxima fidelidad posible la pose y composición corporal: orientación del torso, distribución del peso, inclinación de hombros y caderas, posición exacta de brazos, manos, dedos, piernas y pies, separación y flexión de piernas, dirección de los pies, ángulo de cabeza, orientación, escala y ubicación de la persona dentro del encuadre. Mantén el mismo encuadre y composición de la referencia de pose siempre que sea compatible con la fotografía BASE. Adapta solo lo físicamente imprescindible a la anatomía real de la persona BASE. Si también hay texto, combínalo. No copies la identidad, rostro, complexión, ropa ni fondo de la persona de referencia."
         )
 
         lines.append("FIDELIDAD OBLIGATORIA: conserva la identidad, rostro y rasgos faciales de la persona. No cambies las proporciones corporales por iniciativa propia. Solo modifica las características corporales que estén expresamente seleccionadas en los controles de la aplicación.")
