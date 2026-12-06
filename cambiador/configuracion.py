@@ -17,10 +17,20 @@ def app_folder():
 def default_directories():
     models_dir = app_folder() / "Modelos"
     models_dir.mkdir(parents=True, exist_ok=True)
-    images_dir = Path.home() / "Pictures"
-    if not images_dir.is_dir():
-        images_dir = Path.home()
+    # Ruta común y neutra para cualquier usuario de Windows.
+    documents_dir = Path.home() / "Documents"
+    if not documents_dir.is_dir():
+        documents_dir = Path.home() / "Documentos"
+    images_dir = documents_dir / "Imagenes"
+    images_dir.mkdir(parents=True, exist_ok=True)
     return {"prompts": str(models_dir), "imagenes": str(images_dir)}
+
+
+def _same_path(first, second):
+    try:
+        return Path(first).expanduser().resolve() == Path(second).expanduser().resolve()
+    except (OSError, TypeError, ValueError):
+        return False
 
 
 def create_model_package(cfg=None):
@@ -50,6 +60,18 @@ def load_config():
             stored_adjustments.update(BODY_ADJUSTMENT_DEFAULTS)
         defaults.update({key: bool(stored_defaults.get(key, value)) for key, value in defaults.items()})
         stored_dirs = data.get("directorios", {})
+
+        # Migrar solo la antigua ruta predeterminada de Windows (Pictures o
+        # la carpeta personal usada como fallback). Las carpetas elegidas por
+        # el usuario se conservan sin cambios.
+        old_default_images = Path.home() / "Pictures"
+        if not old_default_images.is_dir():
+            old_default_images = Path.home()
+        saved_images = stored_dirs.get("imagenes")
+        if saved_images and _same_path(saved_images, old_default_images):
+            stored_dirs = dict(stored_dirs)
+            stored_dirs["imagenes"] = dirs["imagenes"]
+
         dirs.update({key: str(stored_dirs.get(key) or value) for key, value in dirs.items()})
         clean = {
             "ajustes": stored_adjustments,
