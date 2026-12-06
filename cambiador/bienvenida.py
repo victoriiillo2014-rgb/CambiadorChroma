@@ -32,8 +32,11 @@ def _show_wizard(app, first_run, start_page):
     win.title("Bienvenido a Cambiador")
     win.geometry("760x650")
     win.minsize(620, 520)
-    win.transient(app)
-    win.grab_set()
+    # En el primer arranque, la bienvenida debe ser independiente de la ventana
+    # principal: así podemos ocultar esta última sin que Windows oculte también
+    # el asistente. En las instrucciones posteriores sí mantenemos la relación modal.
+    if not first_run:
+        win.transient(app)
     if first_run:
         win.protocol("WM_DELETE_WINDOW", app.destroy)
     else:
@@ -228,7 +231,10 @@ def _show_wizard(app, first_run, start_page):
 
     def go_next():
         page = state["page"]
-        if page == 1:
+        if page == 0:
+            state["page"] = 1
+            render()
+        elif page == 1:
             save_quick_settings()
             state["page"] = 2
             render()
@@ -277,7 +283,20 @@ def _show_wizard(app, first_run, start_page):
     if not first_run:
         back_button.configure(text="Cerrar")
     render()
-    app.update_idletasks()
+    win.update_idletasks()
+
+    # Centrar el asistente en la pantalla, no respecto a la ventana principal.
+    width = max(win.winfo_reqwidth(), 760)
+    height = max(win.winfo_reqheight(), 650)
+    x = max(0, (win.winfo_screenwidth() - width) // 2)
+    y = max(0, (win.winfo_screenheight() - height) // 2)
+    win.geometry(f"{width}x{height}+{x}+{y}")
     win.lift()
+    win.wait_visibility()
+
+    if first_run:
+        # Ocultar la pantalla principal solo cuando la bienvenida ya está visible.
+        app.withdraw()
+    win.grab_set()
     win.focus_force()
     win.wait_window()
