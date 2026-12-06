@@ -1400,14 +1400,14 @@ class App(PromptMixin, BaseTk):
         self.status.configure(text="Todo restablecido a los valores iniciales.")
 
     def update_bare_legs_option(self):
-        """Muestra piernas descubiertas solo para Body de Ropa general, nunca para Body superior."""
+        """Muestra piernas descubiertas para Body o traje de baño en Ropa general."""
         if not hasattr(self, "bare_legs_choice_frame"):
             return
         mode = self.base_description.lower() if self.base_is_normal else "chroma"
         full_mode = mode in ("chroma", "con ropa")
-        general_body = (full_mode and self.clothing_var.get() == "Body"
-                        and self.slots["ropa"].image is not None)
-        if general_body:
+        eligible_general_garment = (self.clothing_var.get() in ("Body", "Traje de baño")
+                                    and self.slots["ropa"].image is not None)
+        if full_mode and eligible_general_garment:
             self.bare_legs_choice_frame.grid()
         else:
             self.bare_legs_choice_frame.grid_remove()
