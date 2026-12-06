@@ -1027,7 +1027,7 @@ class PromptMixin:
         base = self.slots["base"].image
         base_w, base_h = base.size
         hand = self.base_is_normal and self.base_description.lower() == "solo uñas"
-        base_filename = "mano.jpg" if hand else ("original.jpg" if self.base_is_normal else "mono.jpg")
+        base_filename = "original.jpg" if self.base_is_normal else "mono.jpg"
         order = []
 
         def ref(key_or_name, label, image):
@@ -1037,21 +1037,51 @@ class PromptMixin:
         extra = self.extra.get("1.0", "end").strip()
         lines = []
 
-        # ---- Modo mano / uñas
+        # ---- Modo exclusivo de uñas: cualquier fotografía BASE y dos referencias independientes
         if hand:
-            lines.append(f"Edit the FIRST image ({base_filename}). It shows a hand. Change ONLY the fingernails; keep the hand, fingers, skin, pose, framing and lighting exactly as they are.")
+            lines.append(
+                f"Edit the FIRST image ({base_filename}) directly. It may be ANY original photograph, "
+                "not necessarily a close-up of a hand. Preserve the exact scene, person, identity, "
+                "anatomy, pose, framing, clothing, background, perspective and lighting. Modify ONLY "
+                "the fingernails and/or toenails that are naturally visible in the BASE photo. "
+                "Never invent, add, reconstruct, reveal or reposition hands, feet or toes; never change "
+                "the pose or crop to expose hidden nails."
+            )
             if self.slots["unas_manos"].image is not None:
                 n = ref(FILE_NAMES["unas_manos"], NAMES["unas_manos"], self.slots["unas_manos"].image)
-                lines.append(f"- FINGERNAILS: copy the design (color, pattern, finish, decoration) from image {n} ({FILE_NAMES['unas_manos']}). Do not copy the hand from that image.")
+                lines.append(
+                    f"- FINGERNAILS: reproduce the exact design from image {n} ({FILE_NAMES['unas_manos']}): "
+                    "each nail's individual color, pattern, artwork, lines, decoration, placement, finish, "
+                    "texture and visible small details. Do not simplify, omit, rearrange, mirror, invent "
+                    "or reinterpret the design. Do not copy the reference hand, fingers or skin."
+                )
             else:
-                lines.append("- FINGERNAILS: create a harmonious, realistic design.")
+                lines.append("- FINGERNAILS: do not create a new design; preserve the BASE fingernails unchanged.")
+            if self.slots["unas_pies"].image is not None:
+                n = ref(FILE_NAMES["unas_pies"], NAMES["unas_pies"], self.slots["unas_pies"].image)
+                lines.append(
+                    f"- TOENAILS: reproduce the exact separate design from image {n} ({FILE_NAMES['unas_pies']}): "
+                    "each nail's individual color, pattern, artwork, lines, decoration, placement, finish, "
+                    "texture and visible small details. Do not simplify, omit, rearrange, mirror, invent "
+                    "or reinterpret it. Do not copy the reference feet, toes or skin, and never transfer "
+                    "the fingernail design to the toenails or vice versa."
+                )
+            else:
+                lines.append("- TOENAILS: do not create a new design; preserve the BASE toenails unchanged.")
             bits = [b for b in (
                 f"length: {self._en(NAIL_LENGTH_EN, self.nail_length_var.get())}" if self._en(NAIL_LENGTH_EN, self.nail_length_var.get()) else "",
                 f"shape: {self._en(NAIL_SHAPE_EN, self.nail_shape_var.get())}" if self._en(NAIL_SHAPE_EN, self.nail_shape_var.get()) else "",
                 f"finish: {self._en(NAIL_FINISH_EN, self.nail_finish_var.get())}" if self._en(NAIL_FINISH_EN, self.nail_finish_var.get()) else "",
             ) if b]
             if bits:
-                lines.append(f"- NAIL DETAILS (they take priority over the reference): {', '.join(bits)}.")
+                lines.append(f"- HAND NAIL SETTINGS ONLY (do not override the feet reference): {', '.join(bits)}.")
+            lines.append(
+                "PHOTOGRAPHIC REALISM: retain natural skin texture, visible pores and subtle tone variations; "
+                "preserve fine hair and small natural imperfections. Integrate polish and nail art onto each "
+                "curved nail surface with natural edges, realistic reflections, soft shadows and lighting "
+                "consistent with the original environment. No sticker effect, cut-out edges, plastic skin, "
+                "beauty filter or artificial over-smoothing. Keep details sharp; do not add artificial motion blur."
+            )
             if extra:
                 lines.append(f"Additional instructions from the user: {extra}")
             lines.extend(self.closing_lines_en(base_w, base_h))
@@ -1080,7 +1110,18 @@ class PromptMixin:
         lines.append("PHONE OBSTRUCTION: if a mobile phone in the BASE photo covers any part of the face, remove only the phone and naturally reconstruct the hidden facial area from the visible features. Preserve identity, proportions and expression. If it does not cover the face, leave it unchanged.")
         if adj:
             lines.append("SELECTED APP SETTINGS: apply every enabled option and body adjustment at its chosen intensity. These explicit settings take priority over conflicting proportions in references; preserve all unselected characteristics from the BASE photo.")
-        lines.append("PHOTOGRAPHIC INTEGRATION: keep perspective, scale, lighting and shadows coherent so the result looks like one natural photograph.")
+        lines.append(
+            "PHOTOGRAPHIC REALISM — APPLY TO THE ENTIRE COMPOSITION: the final result must look like an authentic, "
+            "spontaneous camera photograph (smartphone or DSLR), not an AI-polished render, beauty-filter image or "
+            "catalogue-perfect composite. Preserve natural skin texture with visible pores when resolution allows, "
+            "subtle uneven tone, fine body hair and minor real-life imperfections; retain believable hair texture, "
+            "individual loose strands and slight natural irregularity. Keep fabrics, seams, hair, hands, fingers, "
+            "nails, feet and all small details with organic edges and material-specific texture. Integrate every edit "
+            "with the BASE scene's actual perspective, scale, ambient light, reflections, soft shadows and exposure. "
+            "Allow subtle natural camera grain only when appropriate; avoid excessive sharpening, plastic skin, "
+            "uniform smoothing, artificial symmetry, sticker-like details, cut-out edges and synthetic gloss. "
+            "Do not add motion blur or reduce detail unless it is genuinely present in the BASE photograph."
+        )
         if (self.slots["ropa"].image is not None or self.slots["parte_arriba"].image is not None
                 or (self.slots["parte_abajo"].image is not None and not self.bare_legs_requested())):
             lines.append("GARMENT FIDELITY: reproduce the visible cut, fit, colors, material and construction of the selected clothing references. Keep unclear or hidden details simple rather than guessing.")
@@ -1310,24 +1351,36 @@ class PromptMixin:
         adj = self.adjustment_lines()
         base = self.slots["base"].image
         base_width, base_height = base.size
-        base_filename = "mano.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas" else ("original.jpg" if self.base_is_normal else "mono.jpg")
+        base_filename = "original.jpg" if self.base_is_normal else "mono.jpg"
         order = []
         if self.base_is_normal and self.base_description.lower() == "solo uñas":
             lines = [
                 self.image_tool_line(),
-                f"FOTO BASE: {base_filename} es la fotografía original de la mano y debe editarse directamente. Devuelve esa misma fotografía modificada.",
-                "EDICIÓN DE UÑAS DE MANOS SOBRE LA FOTO BASE. No generes una persona nueva ni una mano distinta.",
-                "Conserva exactamente la mano original, sus dedos, articulaciones, tono y textura de piel, anatomía, pose, perspectiva, iluminación y encuadre.",
-                "Modifica únicamente las uñas de esa mano. No cambies la forma ni el tamaño de los dedos, no añadas ni elimines dedos y no alteres el resto de la fotografía.",
+                f"FOTO BASE: {base_filename} es la fotografía original elegida por el usuario. Puede ser cualquier tipo de fotografía (cuerpo entero, medio cuerpo, manos, pies o una escena donde solo algunas uñas sean visibles). Edita directamente esa misma imagen y devuelve la fotografía modificada.",
+                "MODO SOLO UÑAS — EDICIÓN SELECTIVA: modifica exclusivamente las uñas de manos y/o pies que estén realmente visibles de forma natural en la BASE. No presupongas que la BASE es un primer plano de una mano.",
+                "CONSERVACIÓN ABSOLUTA: conserva identidad, rostro, anatomía, manos, dedos, pies, dedos de los pies, piel, pose, ropa, accesorios, fondo, encuadre, perspectiva e iluminación. No inventes, añadas, reconstruyas, muevas ni hagas aparecer manos, pies o dedos ocultos. No cambies pose, ropa ni recorte para mostrar uñas que no se ven.",
+                "FIDELIDAD E INTEGRACIÓN: cada diseño debe seguir la curvatura y superficie de cada uña individual. Conserva todos los colores, dibujos, líneas, patrones, decoración, distribución, acabado, textura y pequeños detalles de la referencia correspondiente. No simplifiques, omitas, inventes, reorganices, espejes ni reinterpretes ningún elemento. Los bordes deben ser naturales, sin efecto pegatina ni contornos recortados; adapta brillos, reflejos y sombras suaves a la luz real de la escena.",
             ]
             if self.slots["unas_manos"].image is not None:
                 order.append({"filename": FILE_NAMES["unas_manos"], "label": NAMES["unas_manos"], "image": self.slots["unas_manos"].image})
-                lines.append(f"REFERENCIA DE UÑAS DE MANOS: {FILE_NAMES['unas_manos']} es la referencia prioritaria del diseño. No copies la mano de la referencia, solo el estilo de las uñas.")
+                lines.append(f"REFERENCIA EXCLUSIVA DE UÑAS DE MANOS: {FILE_NAMES['unas_manos']} es la autoridad visual para las uñas de las manos. Reproduce fielmente cada diseño visible, sin copiar la mano, dedos ni piel de la referencia.")
             else:
-                lines.append("No hay foto de referencia de uñas de manos: crea un diseño armonioso y realista, sin modificar nada más.")
+                lines.append("SIN REFERENCIA DE UÑAS DE MANOS: conserva exactamente las uñas de las manos de la BASE; no inventes un diseño.")
+            if self.slots["unas_pies"].image is not None:
+                order.append({"filename": FILE_NAMES["unas_pies"], "label": NAMES["unas_pies"], "image": self.slots["unas_pies"].image})
+                lines.append(f"REFERENCIA EXCLUSIVA DE UÑAS DE PIES: {FILE_NAMES['unas_pies']} es la autoridad visual para las uñas de los pies. Reproduce fielmente cada diseño visible, sin copiar los pies, dedos ni piel de la referencia.")
+            else:
+                lines.append("SIN REFERENCIA DE UÑAS DE PIES: conserva exactamente las uñas de los pies de la BASE; no inventes un diseño.")
             nail_desc = self.nail_description()
             if nail_desc:
-                lines.append(f"AJUSTES DE UÑAS SELECCIONADOS EN LA APLICACIÓN ({nail_desc}). Tienen prioridad sobre la referencia en esos aspectos; en lo demás, sigue la referencia.")
+                lines.append(f"AJUSTES DE UÑAS DE LA APLICACIÓN ({nail_desc}): se aplican exclusivamente a las uñas de las manos y solo en los aspectos indicados; no deben alterar ni sustituir el diseño de la referencia de pies.")
+            lines.append(
+                "REALISMO FOTOGRÁFICO: conserva la textura real de la piel, poros visibles cuando la resolución lo permita, "
+                "variaciones naturales de tono, vello fino e imperfecciones leves. Evita filtros de belleza, piel plástica "
+                "y suavizado uniforme. Integra esmalte y decoración con reflejos, brillo, desgaste sutil y sombras "
+                "coherentes con la iluminación ambiental original. Mantén bordes orgánicos y detalles nítidos; "
+                "no añadas desenfoque de movimiento artificial ni grano excesivo."
+            )
             extra = self.extra.get("1.0", "end").strip()
             if extra:
                 lines.append(f"INSTRUCCIONES ADICIONALES DEL USUARIO (también deben cumplirse): {extra}")
@@ -1572,7 +1625,20 @@ class PromptMixin:
             lines.append(f"Aplica los cambios seleccionados con intensidad {intensity_text}, manteniendo una anatomía natural.")
         if not self.base_is_normal:
             lines.append("ELIMINACIÓN DEL CHROMA: retira el mono chroma de todas las zonas no cubiertas por las prendas finales. Reconstruye como piel humana natural las zonas descubiertas y como ropa las zonas cubiertas.")
-        lines.append("REALISMO FOTOGRÁFICO: integra anatomía, materiales, iluminación, sombras y perspectiva para que el resultado parezca una sola fotografía natural.")
+        lines.append(
+            "REALISMO FOTOGRÁFICO GENERAL — OBLIGATORIO EN TODA LA COMPOSICIÓN: el resultado debe parecer una "
+            "fotografía auténtica y espontánea tomada con móvil o cámara DSLR, no un render pulido por IA ni una "
+            "imagen pasada por un filtro de belleza. Conserva la textura natural de la piel, poros visibles cuando "
+            "la resolución lo permita, pequeñas variaciones de tono, vello fino e imperfecciones leves. El pelo debe "
+            "mantener textura, mechones individuales y pequeñas irregularidades naturales, sin acabado uniforme "
+            "artificial. Reproduce texturas propias de cada material en ropa, tejidos, costuras, cabello, piel, manos, "
+            "dedos, uñas y pies; evita bordes recortados o demasiado perfectos. Integra todos los elementos con la "
+            "perspectiva, escala, exposición, luz ambiental, reflejos y sombras reales de la escena BASE. Puede haber "
+            "un grano fotográfico muy sutil si resulta coherente con la imagen original, nunca excesivo. Evita piel "
+            "plástica, suavizado uniforme, nitidez artificial, simetría perfecta, brillo sintético y efecto pegatina. "
+            "No añadas desenfoque de movimiento ni reduzcas la nitidez de los detalles si no existen en la BASE. "
+            "Este criterio se aplica a TODAS las composiciones y modificaciones, no solo a uñas o piel."
+        )
         if self.slots["ropa"].image is not None or self.slots["parte_arriba"].image is not None or self.slots["parte_abajo"].image is not None:
             lines.append("FIDELIDAD DE PRENDAS: respeta los colores, cortes, materiales y detalles visibles de las referencias de ropa seleccionadas.")
         if self.slots["peinado"].image is not None:
