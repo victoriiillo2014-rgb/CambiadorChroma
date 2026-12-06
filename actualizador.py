@@ -175,6 +175,16 @@ def app_update(exe, report, progress):
         m=manifest()
         report("Comprobando si hay nueva versión",2,7,str(m.get("version","")))
         files=validate_files(m,modules,root)
+        version=m.get("version")
+        try: installed_version=json.loads((root/"version.json").read_text(encoding="utf-8")).get("version")
+        except Exception: installed_version=None
+        if installed_version==version:
+            intact=True
+            for name,(expected_sha,expected_size) in files.items():
+                target=target_path(name,modules,root)
+                if not target.is_file() or target.stat().st_size!=expected_size or sha256(target).lower()!=expected_sha.lower():
+                    intact=False; break
+            if intact: return "ALREADY:"+str(version)
         package=m.get("package",{})
         url=package.get("url"); digest=package.get("sha256"); size=package.get("size")
         if not isinstance(url,str) or not url.startswith("https://") or not isinstance(size,int) or size<=0:
@@ -375,7 +385,9 @@ class Updater:
                     self.files["maximum"]=max(1,total); self.files["value"]=current
                 elif kind=="done":
                     self.runbtn.config(state="normal"); self.stage.set(item[1])
-                    if item[1]=="OK":
+                    if item[1].startswith("ALREADY:"):
+                        messagebox.showinfo("Actualizador",f"Cambiador ya está actualizado ({item[1].split(':',1)[1]}). Los archivos están verificados.")
+                    elif item[1]=="OK":
                         if messagebox.askyesno("Actualización exitosa","Actualización exitosa. ¿Deseas ejecutarlo ahora?"):
                             self.root.destroy()
                             p=Path(self.exe.get())
