@@ -1,10 +1,12 @@
 """Asistente de primer arranque y acceso directo a las instrucciones."""
 import tkinter as tk
+import ctypes
+from ctypes import wintypes
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
 from .configuracion import app_folder, save_config
-from .constantes import CHECK_OPTIONS, CHECK_DEFAULTS
+from .constantes import CHECK_OPTIONS
 from .condiciones import accept_current_terms, TERMS_TEXT
 
 
@@ -28,6 +30,31 @@ CHECK_HELP = {
 
 def _marker_path():
     return app_folder() / WELCOME_MARKER
+
+
+def _monitor_bounds(window):
+    """Límites del monitor donde está la ventana; usa la API de Windows si existe."""
+    try:
+        class RECT(ctypes.Structure):
+            _fields_ = [("left", wintypes.LONG), ("top", wintypes.LONG),
+                        ("right", wintypes.LONG), ("bottom", wintypes.LONG)]
+
+        class MONITORINFO(ctypes.Structure):
+            _fields_ = [("cbSize", wintypes.DWORD), ("rcMonitor", RECT),
+                        ("rcWork", RECT), ("dwFlags", wintypes.DWORD)]
+
+        hwnd = wintypes.HWND(int(window.winfo_id()))
+        user32 = ctypes.windll.user32
+        monitor = user32.MonitorFromWindow(hwnd, 2)
+        info = MONITORINFO()
+        info.cbSize = ctypes.sizeof(MONITORINFO)
+        if monitor and user32.GetMonitorInfoW(monitor, ctypes.byref(info)):
+            r = info.rcWork
+            return r.left, r.top, r.right - r.left, r.bottom - r.top
+    except Exception:
+        pass
+    return (window.winfo_vrootx(), window.winfo_vrooty(),
+            window.winfo_vrootwidth(), window.winfo_vrootheight())
 
 
 def show_first_run(app):
@@ -90,11 +117,6 @@ def _show_wizard(app, first_run, start_page):
     directory_row(directories, 0, "Carpeta para guardar los prompts y paquetes generados (Modelos):", prompts_var, "Elegir carpeta para guardar los prompts")
     directory_row(directories, 2, "Carpeta predeterminada para buscar e importar imágenes:", images_var, "Elegir carpeta de imágenes")
 
-    # Botón visible dentro del propio panel de directorios para confirmar las rutas.
-    ttk.Button(directories, text="Aceptar", command=lambda: go_next()).grid(
-        row=4, column=0, sticky="e", pady=(8, 0)
-    )
-
     settings_frame = ttk.LabelFrame(outer, text="Ajustes rápidos", padding=10)
     settings_canvas = tk.Canvas(settings_frame, highlightthickness=0, height=285)
     settings_scroll = ttk.Scrollbar(settings_frame, orient="vertical", command=settings_canvas.yview)
@@ -107,20 +129,16 @@ def _show_wizard(app, first_run, start_page):
     settings_scroll.pack(side="right", fill="y")
 
     settings_vars = {}
-    saved_defaults = app.cfg.get("ajustes_iniciales", {})
     for key, label in CHECK_OPTIONS:
-        settings_vars[key] = tk.BooleanVar(
-            master=win, value=bool(saved_defaults.get(key, CHECK_DEFAULTS.get(key, False)))
-        )
+        # En el primer arranque todas las opciones parten desmarcadas.
+        settings_vars[key] = tk.BooleanVar(master=win, value=False)
 
     text_frame = ttk.Frame(outer)
     text_frame.pack(fill="both", expand=True)
     text_frame.rowconfigure(0, weight=1)
     text_frame.columnconfigure(0, weight=1)
     viewer = tk.Text(text_frame, wrap="word", padx=12, pady=10, font=("Segoe UI", 10))
-    scroll = ttk.Scrollbar(text_frame, orient="vertical", command=viewer.yview)
     viewer.grid(row=0, column=0, sticky="nsew")
-    scroll.grid(row=0, column=1, sticky="ns")
 
     buttons = ttk.Frame(outer)
     buttons.pack(fill="x", pady=(14, 0))
@@ -129,7 +147,7 @@ def _show_wizard(app, first_run, start_page):
     terms_button = ttk.Button(buttons, text="Abrir condiciones")
     terms_button.pack(side="left")
     terms_button.pack_forget()
-    next_button = ttk.Button(buttons, text="Aceptar")
+    next_button = ttk.Button(buttons, text="Continuar")
     next_button.pack(side="right")
 
     state = {"page": start_page, "part": 1}
@@ -146,7 +164,7 @@ def _show_wizard(app, first_run, start_page):
         "después utilizarás en una inteligencia artificial externa para transformar imágenes.\n\n"
         "Para generar imágenes necesitarás conexión a Internet y una cuenta activa de "
         "Google/Gemini o ChatGPT en tu navegador.\n\n"
-        "Pulsa «Aceptar» para leer las condiciones de uso y configurar la aplicación."
+        "Pulsa «Continuar» para leer las condiciones de uso y configurar la aplicación."
     )
     tutorial_a = (
         "1. ELIGE LA FOTOGRAFÍA DE PARTIDA\n\n"
@@ -184,8 +202,25 @@ def _show_wizard(app, first_run, start_page):
         "desde la fotografía original.\n\n"
         "Cambiador mantiene cada bloque de instrucciones unido a su fotografía de referencia "
         "y respeta el orden de los bloques, para que no tengas que ordenarlos manualmente.\n\n"
-        "¡Y eso es todo! Al pulsar «Aceptar», entrarás en la pantalla principal."
+        "¡Y eso es todo! Al pulsar «Continuar», entrarás en la pantalla principal."
     )
+
+    def _bind_settings_wheel(widget):
+        """Activa la rueda del ratón sobre el panel y todos sus controles."""
+        def on_mousewheel(event):
+            if getattr(event, "num", None) == 4:
+                settings_canvas.yview_scroll(-3, "units")
+            elif getattr(event, "num", None) == 5:
+                settings_canvas.yview_scroll(3, "units")
+            elif getattr(event, "delta", 0):
+                settings_canvas.yview_scroll(-1 if event.delta > 0 else 1, "units")
+            return "break"
+
+        widget.bind("<MouseWheel>", on_mousewheel, add="+")
+        widget.bind("<Button-4>", on_mousewheel, add="+")
+        widget.bind("<Button-5>", on_mousewheel, add="+")
+        for child in widget.winfo_children():
+            _bind_settings_wheel(child)
 
     def populate_settings():
         for child in settings_inner.winfo_children():
@@ -198,6 +233,8 @@ def _show_wizard(app, first_run, start_page):
                 item, text=CHECK_HELP.get(key, ""), wraplength=700,
                 justify="left", foreground="#555555",
             ).pack(anchor="w", padx=(26, 0))
+        _bind_settings_wheel(settings_canvas)
+        _bind_settings_wheel(settings_inner)
 
     def save_quick_settings():
         values = {key: bool(var.get()) for key, var in settings_vars.items()}
@@ -230,6 +267,7 @@ def _show_wizard(app, first_run, start_page):
         reader = tk.Toplevel(win)
         reader.title("Condiciones de uso de Cambiador")
         screen_w, screen_h = reader.winfo_screenwidth(), reader.winfo_screenheight()
+        monitor_x, monitor_y, screen_w, screen_h = _monitor_bounds(win)
         reader.geometry(f"{min(720, screen_w - 60)}x{min(620, screen_h - 80)}")
         reader.minsize(min(520, screen_w - 40), min(420, screen_h - 60))
         reader.transient(win)
@@ -301,7 +339,7 @@ def _show_wizard(app, first_run, start_page):
         reader.bind("<Escape>", lambda _event: accept_terms() if str(accept_button["state"]) == "normal" else None)
         reader.update_idletasks()
         rw, rh = reader.winfo_width(), reader.winfo_height()
-        reader.geometry(f"+{max(0, (screen_w-rw)//2)}+{max(0, (screen_h-rh)//2)}")
+        reader.geometry(f"+{monitor_x + max(0, (screen_w-rw)//2)}+{monitor_y + max(0, (screen_h-rh)//2)}")
         reader.grab_set()
         reader.focus_force()
         reader.after(120, check_end)
@@ -313,7 +351,7 @@ def _show_wizard(app, first_run, start_page):
         viewer.configure(state="normal")
         viewer.delete("1.0", "end")
         intro.configure(text="")
-        next_button.configure(state="normal", text="Aceptar")
+        next_button.configure(state="normal", text="Continuar")
         back_button.configure(text="Atrás")
         terms_button.pack_forget()
 
@@ -410,12 +448,12 @@ def _show_wizard(app, first_run, start_page):
     render()
     win.update_idletasks()
 
-    screen_w, screen_h = win.winfo_screenwidth(), win.winfo_screenheight()
+    monitor_x, monitor_y, screen_w, screen_h = _monitor_bounds(app)
     width = min(max(win.winfo_reqwidth(), 820), max(420, screen_w - 60))
     height = min(max(win.winfo_reqheight(), 650), max(360, screen_h - 80))
     win.minsize(min(680, width), min(560, height))
-    x = max(0, (screen_w - width) // 2)
-    y = max(0, (screen_h - height) // 2)
+    x = monitor_x + max(0, (screen_w - width) // 2)
+    y = monitor_y + max(0, (screen_h - height) // 2)
     win.geometry(f"{width}x{height}+{x}+{y}")
     win.lift()
     win.wait_visibility()
