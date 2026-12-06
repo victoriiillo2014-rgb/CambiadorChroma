@@ -1763,6 +1763,10 @@ class App(BaseTk):
         if self.avoid_cleavage_var.get():
             text += " Use a closed, modest neckline (nothing deep or open at the chest)."
         lines.append(text)
+        if ctype == "Body":
+            lines.append("BODY — GENERAL CLOTHING: describe it as a one-piece athletic bodysuit only when that genuinely matches the visible garment. The photograph is authoritative: preserve its exact cut, fabric, texture, neckline, straps, fit, finish and coverage. Do not turn it into a dress, tunic, jumpsuit, costume or cosplay, and do not invent construction details.")
+            if self.legs_bare_var.get():
+                lines.append("BARE LEGS: leave the legs uncovered from the garment's actual edge; do not add trousers, leggings, tights or any other lower-body covering. Preserve the garment's actual cut and coverage as shown in the reference.")
         if self.slots["parte_arriba"].image is not None:
             n = ref(FILE_NAMES["parte_arriba"], NAMES["parte_arriba"], self.slots["parte_arriba"].image)
             lines.append(f"- UPPER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_arriba']}) only for the upper garment ({self.upper_clothing_var.get()}). Reproduce its exact cut, neckline, sleeves/straps, length, fit, color, fabric, texture, pattern and details. Do not copy the reference person or background.")
@@ -1971,7 +1975,23 @@ class App(BaseTk):
                 lines.append(f"{title}: no se ha proporcionado fotografía específica ni descripción escrita. {base_fallback} Busca además ejemplos en las demás referencias y utiliza únicamente detalles que realmente se vean. Si no hay ejemplos útiles, elige una solución discreta y coherente con las elecciones marcadas. {detail}")
 
         clothing_type = self.clothing_var.get() or "Otros"
-        clothing_detail = f"El tipo de prenda identificado en la referencia es {clothing_type}. Usa esta clasificación para entender la estructura general de la ropa: Vestido = una sola prenda tipo vestido; Conjunto = varias prendas coordinadas; Bikini = conjunto de dos piezas de baño; Bañador = una sola pieza de baño; Falda y top = falda más parte superior; Pantalón y top = pantalón más parte superior; Conjunto deportivo = ropa deportiva coordinada; Mono = prenda de una sola pieza tipo jumpsuit. Si es Otros, interpreta la ropa a partir de lo que realmente se ve. Esta etiqueta sirve para situar la referencia, pero NO debe sustituir ni inventar detalles: respeta fielmente el diseño, corte, color, tejido y demás características visibles en la foto. No cambies la categoría por otra."
+        clothing_descriptions = {
+            "Vestido": "una prenda única tipo vestido",
+            "Conjunto de dos prendas": "dos prendas coordinadas, por ejemplo falda y top o pantalón y top",
+            "Traje de baño": "un traje de baño de una o dos piezas, exactamente como aparece en la referencia",
+            "Conjunto deportivo": "un conjunto deportivo coordinado",
+            "Mono": "una prenda de una sola pieza tipo jumpsuit",
+            "Body": "un maillot deportivo de una sola pieza cuando corresponda realmente a la prenda visible",
+            "Otros": "la ropa que realmente aparece en la fotografía",
+        }
+        clothing_detail = (f"El tipo de prenda identificado en la referencia es {clothing_type}: "
+                          f"{clothing_descriptions.get(clothing_type, 'la prenda visible')}. "
+                          "Esta clasificación orienta la estructura general, pero la fotografía es la autoridad principal. "
+                          "No sustituyas ni inventes detalles: respeta fielmente el diseño, corte, color, tejido y demás características visibles. No cambies la categoría por otra.")
+        if clothing_type == "Body":
+            clothing_detail += " BODY — ROPA GENERAL: cuando corresponda realmente a la prenda visible, descríbelo como un maillot deportivo de una sola pieza. Conserva exactamente el corte, tejido, textura, escote, tirantes, ajuste, acabados y cobertura de la referencia. No lo conviertas en vestido, túnica, mono, disfraz o cosplay ni inventes detalles."
+            if self.legs_bare_var.get():
+                clothing_detail += " PIERNAS DESCUBIERTAS: deja las piernas descubiertas desde el borde real de la prenda; no añadas pantalón, leggings, medias ni otra cobertura inferior. Respeta el corte y la cobertura que muestra la referencia."
         if self.avoid_cleavage_var.get():
             clothing_detail += " EVITAR ESCOTE: diseña la prenda sin escote pronunciado ni abertura que exponga el pecho; utiliza un corte cerrado o discreto, sin alterar el tamaño de pecho elegido."
         clothing_detail += " Examina la referencia de ropa con atención y extrae solo la prenda: tipo, silueta, patrón de corte, escote, tirantes/mangas, largo, ajuste, colores, tejido, brillo, textura, estampado, costuras y adornos visibles. No copies a la persona, su cara, su cuerpo ni el fondo de esa referencia. Sustituye el mono chroma por la prenda o conjunto generado y ajústalo a la anatomía y pose reales de la BASE."
