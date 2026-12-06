@@ -61,6 +61,7 @@ def load_config():
 
 def save_config(cfg):
     """Guarda la configuración de forma atómica y comunica si se pudo completar."""
+    # El booleano permite al asistente impedir el avance si el disco rechaza el guardado.
     temporary_file = CONFIG_FILE.with_name(CONFIG_FILE.name + ".tmp")
     try:
         clean = {
