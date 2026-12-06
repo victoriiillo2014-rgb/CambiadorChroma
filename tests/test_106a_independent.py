@@ -22,7 +22,7 @@ class Independent106aTests(unittest.TestCase):
         self.assertEqual(CONFIG_FILE.name, ".cambiador_chroma_106a.json")
         self.assertNotEqual(CONFIG_FILE.name, ".transformador_chroma.json")
 
-    def test_independent_entrypoint_uses_a_new_clean_configuration_file(self):
+    def test_independent_entrypoint_uses_clean_first_run_mode(self):
         entry = (ROOT / "app_independiente.py").read_text(encoding="utf-8")
         workflow = (ROOT / ".github" / "workflows" / "build-106a-independiente.yml").read_text(encoding="utf-8")
         self.assertIn(".cambiador_chroma_106a.json", entry)
