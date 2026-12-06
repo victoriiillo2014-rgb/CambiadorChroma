@@ -64,11 +64,12 @@ def load_config():
         # Migrar solo la antigua ruta predeterminada de Windows (Pictures o
         # la carpeta personal usada como fallback). Las carpetas elegidas por
         # el usuario se conservan sin cambios.
-        old_default_images = Path.home() / "Pictures"
-        if not old_default_images.is_dir():
-            old_default_images = Path.home()
+        legacy_default_images = (
+            Path.home() / "Pictures",
+            Path.home(),
+        )
         saved_images = stored_dirs.get("imagenes")
-        if saved_images and _same_path(saved_images, old_default_images):
+        if saved_images and any(_same_path(saved_images, old_path) for old_path in legacy_default_images):
             stored_dirs = dict(stored_dirs)
             stored_dirs["imagenes"] = dirs["imagenes"]
 
