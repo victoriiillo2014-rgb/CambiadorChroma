@@ -2,9 +2,9 @@ name: Probar opción de piernas al descubierto
 
 on:
   push:
-    branches: [mejora-body-piernas-descubiertas, actualizador-modular]
+    branches: [mejora-body-piernas-descubiertas, actualizador-modular, version-1.04-clean-install]
   pull_request:
-    branches: [actualizador-modular]
+    branches: [actualizador-modular, main]
     paths:
       - "app.py"
       - "cambiador/**"
