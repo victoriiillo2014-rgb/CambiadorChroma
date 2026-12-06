@@ -248,7 +248,6 @@ def _show_wizard(app, first_run, start_page):
                 justify="left", foreground="#555555",
             ).pack(anchor="w", padx=(26, 0))
         _bind_settings_wheel(settings_canvas)
-        _bind_settings_wheel(settings_inner)
 
     def save_quick_settings():
         values = {key: bool(var.get()) for key, var in settings_vars.items()}
