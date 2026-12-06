@@ -266,6 +266,8 @@ def updater_update(report, progress):
         cmd+=f'move "{newdir}" "{current}" || (echo ERROR: no se pudo instalar; restaurando & move "{backup}" "{current}" & pause & exit /b 4)\r\n'
         cmd+=f'start "" "{current / "Actualizador.exe"}" --resume-updater\r\n'
         cmd+=f'if not exist "{current / "Actualizador.exe"}" (echo ERROR: no se encuentra el nuevo ejecutable & pause & exit /b 5)\r\n'
+        cmd+='timeout /t 3 /nobreak >nul\r\n'
+        cmd+='tasklist /FI "IMAGENAME eq Actualizador.exe" /NH | find /I "Actualizador.exe" >nul || (echo ERROR: el nuevo actualizador no se mantuvo abierto; restaurando la copia & move "'+str(current)+'" "'+str(current)+'.failed" & move "'+str(backup)+'" "'+str(current)+'" & start "" "'+str(current / "Actualizador.exe")+'" & pause & exit /b 6)\r\n'
         cmd+='echo Reemplazo terminado; el nuevo actualizador reanudara la verificacion.\r\n'
         cmd+='exit /b 0\r\n'
         helper.write_text(cmd,encoding="utf-8")
