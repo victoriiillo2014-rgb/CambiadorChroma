@@ -125,10 +125,11 @@ def write_json_atomic(path, data):
     tmp.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf-8")
     os.replace(tmp,path)
 
-def make_backup(root, modules, expected, recovery):
+def make_backup(root, modules, expected, recovery, progress=None):
     recovery.mkdir(parents=True,exist_ok=False)
     records=[]
-    for name in sorted(expected):
+    for i,name in enumerate(sorted(expected),1):
+        if progress: progress("Creando copia de seguridad",i,len(expected))
         target=target_path(name,modules,root)
         existed=target.is_file()
         rel=PurePosixPath(name)
@@ -186,7 +187,7 @@ def app_update(exe, report, progress):
             staging=work/"staging"
             extract_checked(archive,staging,files)
             report("Creando copia de seguridad",5,7,"")
-            records=make_backup(root,modules,files,recovery)
+            records=make_backup(root,modules,files,recovery,progress)
             write_json_atomic(STATE_FILE,{"kind":"app","root":str(root),"recovery":str(recovery),"version":m.get("version")})
             try:
                 for i,name in enumerate(sorted(files),1):
@@ -247,7 +248,8 @@ def updater_update(report, progress):
         close_signal.unlink(missing_ok=True)
         cmd='@echo off\r\nsetlocal\r\nchcp 65001 >nul\r\necho Actualizador auxiliar: esperando cierre limpio...\r\n'
         cmd+=f'echo close>"{close_signal}"\r\n'
-        cmd+=f'for /l %%i in (1,1,60) do (if not exist "{current / "Actualizador.exe"}" goto waitdone\r\n timeout /t 1 /nobreak >nul)\r\n'
+        pid=os.getpid()
+        cmd+=f'for /l %%i in (1,1,120) do (tasklist /FI "PID eq {pid}" /NH | find "{pid}" >nul || goto waitdone\r\n timeout /t 1 /nobreak >nul)\r\n'
         cmd+=':waitdone\r\n'
         cmd+=f'if exist "{backup}" (echo ERROR: existe copia previa & pause & exit /b 2)\r\n'
         cmd+=f'move "{current}" "{backup}" || (echo ERROR: no se pudo crear copia & pause & exit /b 3)\r\n'
@@ -290,8 +292,16 @@ class Updater:
         if self.recovery_available(): self.restorebtn.pack(side="left",padx=8)
         ttk.Button(buttons,text="Cerrar",command=root.destroy).pack(side="right")
         root.after(100,self.poll)
+        root.after(150,self.check_close_signal)
         if len(sys.argv)>1 and sys.argv[1]=="--resume-updater": self.resume_updater()
 
+    def check_close_signal(self):
+        signal=CONFIG_DIR/"close_updater.signal"
+        if signal.exists():
+            signal.unlink(missing_ok=True)
+            self.root.destroy()
+            return
+        self.root.after(150,self.check_close_signal)
     def recovery_available(self):
         try:
             state=json.loads(STATE_FILE.read_text(encoding="utf-8"))
