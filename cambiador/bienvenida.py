@@ -155,7 +155,7 @@ def _show_wizard(app, first_run, start_page):
     viewer.bind("<Button-5>", scroll_viewer)
 
     buttons = ttk.Frame(outer)
-    buttons.pack(fill="x", pady=(14, 0))
+    # El pie de navegación queda anclado al borde inferior para que el visor\n    # expansible no pueda empujarlo fuera de la ventana en ninguna pantalla.\n    buttons.pack(side="bottom", fill="x", pady=(14, 0))
     back_button = ttk.Button(buttons, text="Atrás")
     back_button.pack(side="left")
     terms_button = ttk.Button(buttons, text="Abrir condiciones")
