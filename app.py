@@ -1490,41 +1490,29 @@ class App(PromptMixin, BaseTk):
 
 
     def copy_instructions(self):
-        """Comprueba las referencias reales y conserva intacto el flujo normal hasta 9."""
+        """Genera un paquete único o un número ilimitado de partes de hasta 9 fotos."""
         if not self.slots["base"].image:
-            messagebox.showwarning("Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).")
+            messagebox.showwarning("Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).", parent=self)
             return
-
         try:
             _prompt, references = self.build_prompt()
         except Exception as e:
-            messagebox.showerror("No se pudo preparar la generación", f"Detalle: {e}")
+            messagebox.showerror("No se pudo preparar la generación", f"Detalle: {e}", parent=self)
             return
 
-        # La foto BASE también cuenta: Gemini recibe BASE + referencias en cada paso.
-        # Por eso, cada parte admite como máximo 8 referencias además de su imagen BASE.
         reference_count = len(references)
         total_photo_count = reference_count + 1
-        if total_photo_count <= 9:
-            # No alterar el recorrido actual: preparación, portapapeles, aviso y apertura de carpeta.
+        hand_mode = self.base_is_normal and self.base_description.lower() == "solo uñas"
+        if total_photo_count <= 9 or hand_mode:
             return self._copy_instructions_single()
 
-        if reference_count > 16:
-            messagebox.showwarning(
-                "Demasiadas fotografías",
-                f"Hay {total_photo_count} fotografías contando la foto BASE. En dos partes caben "
-                "como máximo 9 imágenes por paso (1 BASE + 8 referencias).\n\n"
-                f"Elimina al menos {reference_count - 16} referencias y vuelve a pulsar Generar.",
-                parent=self,
-            )
-            return
-
+        part_count = (reference_count + 7) // 8
         accepted = messagebox.askokcancel(
-            "Generación en dos partes",
-            f"Hay {total_photo_count} fotografías contando la foto BASE. Esto lo podemos hacer en dos partes.\n\n"
-            "Cada parte tendrá un máximo de 9 imágenes: la foto BASE y hasta 8 referencias. "
-            "Para la segunda parte, Gemini continuará desde la imagen que haya generado en la primera.\n\n"
-            "¿Quieres preparar las dos partes?",
+            "Generación en varias partes",
+            f"Hay {total_photo_count} fotografías contando la foto BASE. Cambiador lo dividirá en {part_count} partes.\n\n"
+            "Cada parte tendrá un máximo de 9 fotografías: la BASE en la primera parte y hasta 8 referencias por parte. "
+            "Copia cada parte en orden y continúa siempre en la misma conversación de la IA; cada parte posterior "
+            "continuará desde el resultado generado en la parte anterior.\n\n¿Quieres preparar las partes?",
             parent=self,
         )
         if not accepted:
@@ -1532,7 +1520,7 @@ class App(PromptMixin, BaseTk):
         return self._copy_instructions_split(references)
 
     def _copy_instructions_split(self, full_order):
-        """Prepara las dos carpetas sin copiar nada al portapapeles."""
+        """Prepara todas las partes manteniendo cada referencia con su bloque de instrucciones."""
         self.cfg["ajustes"] = {
             "pecho": self.chest_var.get(),
             "figura": self.figure_var.get(),
@@ -1563,40 +1551,43 @@ class App(PromptMixin, BaseTk):
         }
         save_config(self.cfg)
 
-        package_dir = None
         try:
-            prompt1, order1, prompt2, order2 = self.build_prompts_two_phase(full_order)
-            if len(order1) > 8 or len(order2) > 8 or len(order1) + len(order2) != len(full_order):
+            parts = self.build_prompts_multi_phase(full_order)
+            if len(parts) < 2:
+                raise RuntimeError("La generación no necesita dividirse en varias partes.")
+            flattened = [item["filename"] for _prompt, order in parts for item in order]
+            expected = [item["filename"] for item in full_order]
+            if flattened != expected:
                 raise RuntimeError(
-                    "La división no respeta el máximo de 9 imágenes por paso "
-                    "(1 foto BASE + un máximo de 8 referencias)."
+                    "La distribución no conserva el orden original de las referencias. "
+                    f"Esperado: {expected}; obtenido: {flattened}"
                 )
+            if any(len(order) > 8 for _prompt, order in parts):
+                raise RuntimeError("Una parte supera el máximo de 8 referencias más la foto BASE.")
 
             package_dir = create_model_package()
-            phase1_dir = package_dir / "Parte_1"
-            phase2_dir = package_dir / "Parte_2"
-            phase1_dir.mkdir(parents=True, exist_ok=False)
-            phase2_dir.mkdir(parents=True, exist_ok=False)
-
-            base_filename = "mano.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas" else ("original.jpg" if self.base_is_normal else "mono.jpg")
-            self.slots["base"].image.convert("RGB").save(
-                phase1_dir / base_filename, "JPEG", quality=100, subsampling=0, optimize=True
-            )
-            for item in order1:
-                item["image"].convert("RGB").save(
-                    phase1_dir / item["filename"], "JPEG", quality=100, subsampling=0, optimize=True
-                )
-            (phase1_dir / "mensaje.txt").write_text(prompt1, encoding="utf-8")
-
-            for item in order2:
-                item["image"].convert("RGB").save(
-                    phase2_dir / item["filename"], "JPEG", quality=100, subsampling=0, optimize=True
-                )
-            (phase2_dir / "mensaje.txt").write_text(prompt2, encoding="utf-8")
+            phase_dirs = []
+            for part_number, (prompt, order) in enumerate(parts, start=1):
+                phase_dir = package_dir / f"Parte_{part_number}"
+                phase_dir.mkdir(parents=True, exist_ok=False)
+                phase_dirs.append(phase_dir)
+                if part_number == 1:
+                    base_filename = (
+                        "mano.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas"
+                        else ("original.jpg" if self.base_is_normal else "mono.jpg")
+                    )
+                    self.slots["base"].image.convert("RGB").save(
+                        phase_dir / base_filename, "JPEG", quality=100, subsampling=0, optimize=True
+                    )
+                for item in order:
+                    item["image"].convert("RGB").save(
+                        phase_dir / item["filename"], "JPEG", quality=100, subsampling=0, optimize=True
+                    )
+                (phase_dir / "mensaje.txt").write_text(prompt, encoding="utf-8")
         except Exception as e:
             messagebox.showerror(
                 "No se pudo preparar la generación",
-                "No se han podido preparar las dos partes de fotografías y prompts.\n\n"
+                "No se han podido preparar todas las partes de fotografías y prompts.\n\n"
                 f"Detalle: {e}",
                 parent=self,
             )
@@ -1607,11 +1598,8 @@ class App(PromptMixin, BaseTk):
             self.last_package_file.write_text(self.last_package_dir, encoding="utf-8")
         except Exception:
             pass
-        self.status.configure(text=f"Dos partes preparadas en: {package_dir}")
-        self._show_two_phase_window(package_dir, phase1_dir, phase2_dir, prompt1, prompt2, order1, order2)
-
-
-
+        self.status.configure(text=f"{len(parts)} partes preparadas en: {package_dir}")
+        self._show_multi_phase_window(package_dir, phase_dirs, parts)
 
     def _copy_phase_to_clipboard(self, phase_dir, prompt, references, step_number):
         """Copia el prompt y las fotografías de una parte en el orden exacto del mensaje."""
@@ -1697,41 +1685,41 @@ class App(PromptMixin, BaseTk):
                 parent=self,
             )
 
-    def _show_two_phase_window(self, package_dir, phase1_dir, phase2_dir, prompt1, prompt2, order1, order2):
-        """Ventana sencilla para copiar cada parte cuando el usuario lo decida."""
+    def _show_multi_phase_window(self, package_dir, phase_dirs, parts):
+        """Ventana con un botón de copia por cada parte generada."""
         win = tk.Toplevel(self)
+        height = min(680, 230 + len(parts) * 42)
         win.title("Copiar generación — Cambiador")
-        win.geometry("460x260")
-        win.minsize(420, 240)
-        win.resizable(False, False)
+        win.geometry(f"500x{height}")
+        win.minsize(440, min(320, height))
+        win.resizable(True, True)
         win.transient(self)
 
         ttk.Label(
-            win, text="Pulsar para copiar",
+            win, text=f"Generación preparada en {len(parts)} partes",
             font=("Segoe UI", 13, "bold"),
         ).pack(padx=18, pady=(16, 5))
 
         ttk.Label(
             win,
-            text="Elige qué parte quieres copiar. Para la parte 2, continúa en la misma conversación de Gemini: utilizará su propia imagen generada en la parte 1. No vuelvas a adjuntar la foto original ni la imagen generada; copia únicamente los archivos de la parte 2.",
-            wraplength=410, justify="center",
+            text="Pulsa cada parte en orden. Pega y envía la parte 1; después continúa en la misma conversación "
+                 "de la IA con la parte 2 y las siguientes. No vuelvas a adjuntar la foto original en las partes "
+                 "posteriores: la IA debe continuar desde su último resultado generado.",
+            wraplength=455, justify="center",
         ).pack(padx=18, pady=(0, 12))
 
-        ttk.Button(
-            win, text="Copiar parte 1",
-            command=lambda: self._copy_phase_to_clipboard(phase1_dir, prompt1, order1, 1),
-        ).pack(fill="x", padx=28, pady=4)
+        buttons_frame = ttk.Frame(win)
+        buttons_frame.pack(fill="both", expand=True, padx=24, pady=4)
+        for index, (prompt, order) in enumerate(parts):
+            ttk.Button(
+                buttons_frame,
+                text=f"Copiar parte {index + 1}",
+                command=lambda i=index: self._copy_phase_to_clipboard(
+                    phase_dirs[i], parts[i][0], parts[i][1], i + 1
+                ),
+            ).pack(fill="x", pady=3)
 
-        ttk.Button(
-            win, text="Copiar parte 2",
-            command=lambda: self._copy_phase_to_clipboard(phase2_dir, prompt2, order2, 2),
-        ).pack(fill="x", padx=28, pady=4)
-
-        ttk.Button(
-            win, text="Volver al selector",
-            command=win.destroy,
-        ).pack(padx=28, pady=(12, 14), anchor="center")
-
+        ttk.Button(win, text="Cerrar", command=win.destroy).pack(padx=24, pady=(10, 14), anchor="center")
         win.bind("<Escape>", lambda _event: win.destroy())
         self._center_window(win, self)
         win.grab_set()
