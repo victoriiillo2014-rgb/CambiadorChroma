@@ -957,7 +957,7 @@ class PromptMixin:
         bg_text = self.background_text.get().strip()
         if self.slots["fondo"].image is not None:
             n = ref(FILE_NAMES["fondo"], NAMES["fondo"], self.slots["fondo"].image)
-            text = f"- BACKGROUND: inspect image {n} ({FILE_NAMES['fondo']}) and use ONLY its environment: room/location, wall and floor details, furniture, objects, colors, layout, perspective, camera viewpoint and lighting mood. Recreate that setting around the BASE person; do not copy people or clothing from the reference."
+            text = f"- BACKGROUND: inspect image {n} ({FILE_NAMES['fondo']}) and use ONLY its environment: room/location, wall and floor details, furniture, objects, colors, layout, perspective, camera viewpoint and lighting mood. Recreate the scene and composition as faithfully as possible, preserving spatial arrangement, object placement, architecture, perspective, camera viewpoint and framing. Do not redesign, simplify or move elements; do not copy people or clothing from the reference."
             if bg_text:
                 text += f" Also follow this description: {bg_text}."
             lines.append(text + f" Adjust the lighting, shadows and color on the person so it looks natural and photorealistic. Do not copy any people that appear in image {n}.")
@@ -966,28 +966,10 @@ class PromptMixin:
         pose_text = self.pose_text.get().strip()
         if self.slots["pose"].image is not None:
             n = ref(FILE_NAMES["pose"], NAMES["pose"], self.slots["pose"].image)
-            if self.bare_legs_requested():
-                text = (
-                    f"- NATURAL POSE — TOP PRIORITY: use image {n} ({FILE_NAMES['pose']}) as inspiration and guidance, "
-                    "especially for the legs' arrangement and orientation. The final pose MUST look natural, relaxed, "
-                    "spontaneous and physically comfortable, like an ordinary photograph. Never copy the reference pose "
-                    "rigidly or force an awkward position; freely adapt its useful elements to the BASE person's anatomy, "
-                    "balance, the sports leotard and the scene. If any part of the reference would make the result look "
-                    "stiff, strained or unnatural, ignore that part and prioritize a natural pose. Do not copy the "
-                    "reference person's identity, face, body shape, clothes or background."
-                )
-            else:
-                text = f"- POSE — STRICT REFERENCE MATCH: use image {n} ({FILE_NAMES['pose']}) as the authoritative visual reference. Reproduce faithfully the exact body position, orientation, posture, torso angle, weight distribution, hip/shoulder alignment, arm and hand placement, leg position, foot direction and head angle visible in that image. Do not reinterpret, simplify, approximate or substitute the pose. Adapt it to the BASE person's anatomy and proportions without copying the reference person's identity, face, body shape, clothes or background."
+            text = f"- POSE — STRICT REFERENCE MATCH: use image {n} ({FILE_NAMES['pose']}) as the authoritative visual reference. Reproduce faithfully the exact body position, orientation, posture, torso angle, weight distribution, hip/shoulder alignment, arm and hand placement, leg position, foot direction and head angle visible in that image. Do not reinterpret, simplify, approximate or substitute the pose. Adapt it only as physically necessary to the BASE person's anatomy and proportions; preserve the pose's direction and composition even when the outfit is a Body with bare legs. Do not copy the reference person's identity, face, body shape, clothes or background."
             if pose_text:
                 text += f" Also follow this description: {pose_text}."
             lines.append(text + " Use that image only as a pose reference: do not copy that person's face, body, clothes or background.")
-        elif self.bare_legs_requested():
-            lines.append(
-                "- NATURAL POSE: choose a relaxed, comfortable and anatomically coherent posture. "
-                "Use other attached non-BASE references as secondary inspiration when useful; do not use "
-                "the BASE as a style reference."
-                + (f" Additional pose guidance: {pose_text}." if pose_text else "")
-            )
         elif pose_text:
             lines.append(f"- POSE: change the person's pose to this: {pose_text}.")
 
@@ -1293,7 +1275,7 @@ class PromptMixin:
 
         category_rule(
             "FONDO", "fondo", self.background_text.get(),
-            "Analiza la foto de fondo y extrae únicamente el escenario: ubicación/interior, paredes, suelo, muebles, objetos, distribución, paleta de color, perspectiva, punto de vista de cámara y tipo/dirección de luz. Si también hay texto, combínalo. Integra a la persona ajustando escala, perspectiva, iluminación, sombras y reflejos. No copies a las personas que aparezcan en la referencia."
+            "Analiza la foto de fondo y extrae únicamente el escenario: ubicación/interior, paredes, suelo, muebles, objetos, distribución, paleta de color, perspectiva, punto de vista de cámara y tipo/dirección de luz. Reproduce el fondo y la composición con la máxima fidelidad posible: conserva la distribución espacial, posición de los objetos, líneas arquitectónicas, perspectiva, punto de vista y encuadre; no cambies ni simplifiques el escenario. Si también hay texto, combínalo. Integra a la persona ajustando escala, perspectiva, iluminación, sombras y reflejos. No copies a las personas que aparezcan en la referencia."
         )
         category_rule(
             "POSE CORPORAL", "pose", self.pose_text.get(),
