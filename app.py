@@ -250,6 +250,7 @@ class App(PromptMixin, BaseTk):
         ttk.Button(bar, text="🗑 Limpiar todo", command=self.clear_all).pack(side="left")
         ttk.Button(bar, text="⚙ Ajustes iniciales", command=self.open_initial_settings).pack(side="left", padx=(6, 0))
         ttk.Button(bar, text="📂 Carpeta de imágenes", command=self.change_image_directory).pack(side="left", padx=(6, 0))
+        ttk.Button(bar, text="📁 Carpeta de prompts", command=self.change_prompt_directory).pack(side="left", padx=(6, 0))
 
         # Zona de trabajo: cuatro columnas a todo el ancho, con barra de desplazamiento
         # por si la pantalla es pequeña (así nunca se corta nada por abajo).
@@ -703,6 +704,28 @@ class App(PromptMixin, BaseTk):
             )
             return
         self.status.configure(text=f"Carpeta de imágenes actualizada: {selected}")
+
+    def change_prompt_directory(self):
+        """Cambia la carpeta donde se guardan los paquetes con fotografías y prompts."""
+        current = self.cfg.get("directorios", {}).get("prompts", str(app_folder() / "Modelos"))
+        selected = filedialog.askdirectory(
+            parent=self,
+            title="Carpeta para guardar los prompts",
+            initialdir=current if Path(current).is_dir() else str(app_folder()),
+            mustexist=True,
+        )
+        if not selected:
+            return
+        self.cfg.setdefault("directorios", {})["prompts"] = str(Path(selected).resolve())
+        if not save_config(self.cfg):
+            messagebox.showerror(
+                "No se pudo guardar la carpeta",
+                "La carpeta se ha seleccionado, pero no se pudo guardar la preferencia. "
+                "Comprueba los permisos de escritura e inténtalo de nuevo.",
+                parent=self,
+            )
+            return
+        self.status.configure(text=f"Carpeta de prompts actualizada: {selected}")
 
     def choose_image_path(self, **kwargs):
         """Abre cualquier selector de imágenes desde la carpeta preferida."""
