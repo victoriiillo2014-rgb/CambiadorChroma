@@ -1,8 +1,13 @@
 from pathlib import Path
+import json
+import os
+import tempfile
 import unittest
+from unittest import mock
 
 from cambiador.constantes import CONFIG_FILE
 from cambiador.prompts import PromptMixin
+import cambiador.configuracion as configuracion
 import app
 
 
@@ -16,6 +21,37 @@ class Independent106aTests(unittest.TestCase):
     def test_configuration_file_is_separate_from_105(self):
         self.assertEqual(CONFIG_FILE.name, ".cambiador_chroma_106a.json")
         self.assertNotEqual(CONFIG_FILE.name, ".transformador_chroma.json")
+
+    def test_independent_entrypoint_uses_a_new_clean_configuration_file(self):
+        entry = (ROOT / "app_independiente.py").read_text(encoding="utf-8")
+        workflow = (ROOT / ".github" / "workflows" / "build-106a-independiente.yml").read_text(encoding="utf-8")
+        self.assertIn(".cambiador_chroma_106a_independiente.json", entry)
+        self.assertIn('CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"', entry)
+        self.assertIn("app_independiente.py", workflow)
+        self.assertIn("--collect-all google.genai app_independiente.py", workflow)
+
+    def test_independent_first_configuration_is_blank_then_persists_user_choices(self):
+        with tempfile.TemporaryDirectory() as folder:
+            config_path = Path(folder) / ".cambiador_chroma_106a_independiente.json"
+            directories = {"prompts": str(Path(folder) / "Modelos"),
+                           "imagenes": str(Path(folder) / "Imagenes")}
+            with mock.patch.dict(os.environ, {"CAMBIADOR_INDEPENDIENTE_LIMPIO": "1"}), \\
+                 mock.patch.object(configuracion, "CONFIG_FILE", config_path), \\
+                 mock.patch.object(configuracion, "default_directories", return_value=directories):
+                first = configuracion.load_config()
+                self.assertEqual(first["ajustes"], {})
+                self.assertTrue(all(value is False for value in first["ajustes_iniciales"].values()))
+                self.assertTrue(config_path.is_file())
+                first["ajustes"] = {"pecho": "Mediano", "color_pelo": "Castaño oscuro"}
+                first["ajustes_iniciales"]["hombros"] = True
+                self.assertTrue(configuracion.save_config(first))
+
+                second = configuracion.load_config()
+                self.assertEqual(second["ajustes"], first["ajustes"])
+                self.assertTrue(second["ajustes_iniciales"]["hombros"])
+                self.assertFalse(second["ajustes_iniciales"]["sin_bulto"])
+                stored = json.loads(config_path.read_text(encoding="utf-8"))
+                self.assertEqual(stored["ajustes"], first["ajustes"])
 
     def test_prompt_output_directory_can_be_changed_from_main_window(self):
         source = (ROOT / "app.py").read_text(encoding="utf-8")
