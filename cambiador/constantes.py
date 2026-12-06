@@ -1,6 +1,7 @@
+import os
 from pathlib import Path
 
-CONFIG_FILE = Path.home() / ".cambiador_chroma_106a.json"
+CONFIG_FILE = Path(os.environ.get("CAMBIADOR_CONFIG_FILE", str(Path.home() / ".cambiador_chroma_106a.json")) )
 
 SLOTS = [
     ("base", "1. Foto base (mono o normal)"),
