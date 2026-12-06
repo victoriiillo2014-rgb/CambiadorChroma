@@ -17,6 +17,14 @@ class Independent106aTests(unittest.TestCase):
         self.assertEqual(CONFIG_FILE.name, ".cambiador_chroma_106a.json")
         self.assertNotEqual(CONFIG_FILE.name, ".transformador_chroma.json")
 
+    def test_prompt_output_directory_can_be_changed_from_main_window(self):
+        source = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn('text="📂 Carpeta de imágenes", command=self.change_image_directory', source)
+        self.assertIn('text="📁 Carpeta de prompts", command=self.change_prompt_directory', source)
+        self.assertIn('def change_prompt_directory(self):', source)
+        self.assertIn('["prompts"] = str(Path(selected).resolve())', source)
+        self.assertIn('Carpeta de prompts actualizada:', source)
+
     def test_app_starts_without_first_run_or_terms_flow(self):
         source = (ROOT / "app.py").read_text(encoding="utf-8")
         self.assertNotIn("require_acceptance", source)
