@@ -273,7 +273,7 @@ class ImageSlot(ttk.LabelFrame):
         else:
             self.view.placeholder = (
                 "Haz clic para elegir una foto\n(o pasa el ratón y Ctrl+V)"
-                if self.enabled else "No disponible en modo uñas"
+                if self.enabled else "No disponible en este modo"
             )
         self.view._draw()
 
