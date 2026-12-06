@@ -2,7 +2,7 @@ name: Cambiador 1.06a-Vic · actualización completa
 
 on:
   push:
-    branches: [main, vic-106a-import-completo]
+    branches: [main, vic-106a-import-completo, vic-preserve-config-dirs]
     paths:
       - "app.py"
       - "app_vic.py"
