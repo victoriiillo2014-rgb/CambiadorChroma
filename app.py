@@ -15,6 +15,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk, colorchooser
 
 from PIL import Image, ImageGrab, ImageTk, ImageOps
+from accesorios import (available_accessory_kinds, can_add_accessory, available_piercing_areas, available_piercing_sides, PIERCING_SIDE_AREAS, accessory_prompt_en, accessory_prompt_es)
 
 try:
     from tkinterdnd2 import DND_FILES, TkinterDnD
@@ -1022,25 +1023,29 @@ class App(BaseTk):
         self.wait_window(win)
         return result["value"]
 
-    def _choose_accessory_type(self):
+    def _choose_from_options(self, title, question, choices, width=28):
+        if not choices:
+            return None
         win = tk.Toplevel(self)
-        win.title("Añadir accesorio")
+        win.title(title)
         win.transient(self)
         win.resizable(False, False)
         win.grab_set()
-        ttk.Label(win, text="¿Qué vas a subir?").grid(row=0, column=0, padx=12, pady=(12, 4), sticky="w")
-        value = tk.StringVar(value="Pendientes")
-        choices = ["Pendientes", "Collares", "Gargantillas", "Pulseras", "Anillos", "Tobilleras", "Piercing", "Tatuaje"]
-        combo = ttk.Combobox(win, textvariable=value, values=choices, state="readonly", width=24)
-        combo.grid(row=1, column=0, padx=12, pady=4, sticky="ew")
+        ttk.Label(win, text=question).grid(row=0, column=0, padx=14, pady=(12, 5), sticky="w")
+        value = tk.StringVar(value=choices[0])
+        combo = ttk.Combobox(win, textvariable=value, values=choices, state="readonly", width=width)
+        combo.grid(row=1, column=0, padx=14, pady=4, sticky="ew")
         result = {"value": None}
         def accept():
+            if value.get() not in choices:
+                messagebox.showwarning("Selección necesaria", "Elige una opción de la lista.", parent=win)
+                return
             result["value"] = value.get()
             win.destroy()
         def cancel():
             win.destroy()
         buttons = ttk.Frame(win)
-        buttons.grid(row=2, column=0, padx=12, pady=(4, 12), sticky="e")
+        buttons.grid(row=2, column=0, padx=14, pady=(5, 12), sticky="e")
         ttk.Button(buttons, text="Cancelar", command=cancel).pack(side="right", padx=(6, 0))
         ttk.Button(buttons, text="Continuar", command=accept).pack(side="right")
         win.bind("<Return>", lambda _e: accept())
@@ -1049,12 +1054,39 @@ class App(BaseTk):
         self.wait_window(win)
         return result["value"]
 
+    def _choose_accessory_type(self):
+        choices = available_accessory_kinds(self.accessories, self.slots["unas"].image is not None)
+        if not choices:
+            messagebox.showinfo("Sin accesorios disponibles", "No quedan categorías compatibles. Quita una referencia para liberar sus opciones.", parent=self)
+            return None
+        return self._choose_from_options("Añadir accesorio", "¿Qué vas a subir?", choices)
+
+    def _choose_piercing_location(self):
+        area = self._choose_from_options("Ubicación del piercing", "¿En qué zona quieres colocarlo?", available_piercing_areas(self.accessories))
+        if not area:
+            return None
+        if area not in PIERCING_SIDE_AREAS:
+            return area
+        side = self._choose_from_options(f"Lado del piercing · {area.lower()}", f"¿En qué lado quieres el piercing de {area.lower()}?", available_piercing_sides(self.accessories, area))
+        return f"{area} · {side}" if side else None
+
+    def _choose_accessory_position(self, kind):
+        if kind == "Reloj":
+            question, choices = "¿En qué muñeca quieres colocar el reloj?", ["Izquierda", "Derecha"]
+        elif kind == "Pulseras":
+            question, choices = "¿En qué muñeca quieres colocar las pulseras?", ["Izquierda", "Derecha", "Ambas"]
+        else:
+            question, choices = "¿En qué tobillo quieres colocar la tobillera?", ["Izquierda", "Derecha", "Ambas"]
+        return self._choose_from_options(f"Posición · {kind.lower()}", question, choices)
+
     def add_accessory(self):
         kind = self._choose_accessory_type()
         if not kind:
             return
-        label = kind
-        location = ""
+        if not can_add_accessory(kind, self.accessories, self.slots["unas"].image is not None):
+            messagebox.showinfo("Categoría no disponible", "Esta categoría está bloqueada por una referencia ya añadida o por una incompatibilidad.", parent=self)
+            return
+        label, location = kind, ""
         if kind == "Tatuaje":
             label = simpledialog.askstring("Tatuaje", "¿Qué diseño muestra la referencia? (breve descripción)", parent=self)
             if not label or not label.strip():
@@ -1063,8 +1095,12 @@ class App(BaseTk):
             if not location or not location.strip():
                 return
         elif kind == "Piercing":
-            location = simpledialog.askstring("Ubicación del piercing", "¿Dónde quieres colocarlo? (por ejemplo, nariz, ceja, ombligo u oreja)", parent=self)
-            if not location or not location.strip():
+            location = self._choose_piercing_location()
+            if not location:
+                return
+        elif kind in ("Reloj", "Pulseras", "Tobilleras"):
+            location = self._choose_accessory_position(kind)
+            if not location:
                 return
         path = filedialog.askopenfilename(
             title=f"Elegir referencia: {kind}",
@@ -1076,8 +1112,12 @@ class App(BaseTk):
             img = ImageOps.exif_transpose(Image.open(path))
             img.load()
             img = img.convert("RGB")
+            crop = HairCropDialog(self, img, f"accesorio: {kind}").result
+            if crop is None:
+                return
+            img = crop
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo abrir la imagen:\n{e}")
+            messagebox.showerror("Error", f"No se pudo abrir o recortar la imagen:\\n{e}")
             return
         import re, unicodedata
         stem = unicodedata.normalize("NFKD", label).encode("ascii", "ignore").decode("ascii").lower()
@@ -1853,12 +1893,7 @@ class App(BaseTk):
         # Accesorios
         for item in self.accessories:
             n = ref(item["filename"], f'{item["kind"]}: {item["label"]}', item["image"])
-            if item["kind"] == "Tatuaje":
-                lines.append(f'- TATTOO: place the design from image {n} ({item["filename"]}) only on {item["location"]}, keeping its design, relative size and orientation.')
-            elif item["kind"] == "Piercing":
-                lines.append(f'- PIERCING: place the piercing from image {n} ({item["filename"]}) only on {item["location"]}, respecting anatomy and scale.')
-            else:
-                lines.append(f'- ACCESSORY ({item["kind"]}): reproduce the piece shown in image {n} ({item["filename"]}) faithfully and wear it correctly.')
+            lines.append(accessory_prompt_en(item["kind"], item.get("location", ""), item["filename"], n))
 
         # Tono de piel
         tone = self.skin_tone_var.get()
@@ -2058,12 +2093,7 @@ class App(BaseTk):
         category_rule("CALZADO", "calzado", detail="Utiliza un calzado adecuado y conserva los detalles visibles de su diseño. Colócalo correctamente en los pies.")
         if accessory_refs:
             for item, n in accessory_refs:
-                if item["kind"] == "Tatuaje":
-                    lines.append(f'TATUAJE: {item["filename"]} (imagen {n}) contiene el diseño «{item["label"]}». Colócalo exclusivamente en {item["location"]}. Conserva fielmente diseño, tamaño relativo y orientación; no inventes tatuajes adicionales ni cambies su ubicación.')
-                elif item["kind"] == "Piercing":
-                    lines.append(f'PIERCING: {item["filename"]} (imagen {n}) es la referencia del piercing. Colócalo exclusivamente en {item["location"]}, respetando anatomía y escala. No añadas piercings adicionales ni cambies su ubicación.')
-                else:
-                    lines.append(f'ACCESORIO / JOYERÍA: {item["filename"]} (imagen {n}) es una referencia de {item["kind"].lower()}. Reproduce esa pieza con fidelidad y colócala correctamente. No la sustituyas ni añadas piezas no solicitadas.')
+                lines.append(accessory_prompt_es(item["kind"], item.get("location", ""), item["filename"], n))
         else:
             lines.append("ACCESORIOS Y JOYERÍA: no añadas piezas innecesarias ni inventes piercings o tatuajes.")
 
