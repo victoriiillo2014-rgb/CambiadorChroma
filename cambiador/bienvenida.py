@@ -378,8 +378,10 @@ def _show_wizard(app, first_run, start_page):
 
     def render():
         page = state["page"]
-        directories.grid_remove()
-        settings_frame.grid_remove()
+        if directories.winfo_manager() == "grid":
+            directories.grid_remove()
+        if settings_frame.winfo_manager() == "grid":
+            settings_frame.grid_remove()
         viewer.configure(state="normal")
         viewer.delete("1.0", "end")
         intro.configure(text="")
