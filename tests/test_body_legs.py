@@ -360,6 +360,8 @@ class SinglePromptFlowTests(unittest.TestCase):
     def test_generate_button_keeps_the_existing_single_package_flow_for_nine_or_fewer(self):
         calls = []
         fake = SimpleNamespace(
+            base_is_normal=False,
+            base_description="",
             slots={"base": SimpleNamespace(image=object())},
             build_prompt=lambda: ("prompt", [{"filename": f"ref_{i}.jpg"} for i in range(8)]),
             _copy_instructions_single=lambda: calls.append("single") or "ok",
