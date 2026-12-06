@@ -25,22 +25,30 @@ class Independent106aTests(unittest.TestCase):
     def test_independent_entrypoint_uses_a_new_clean_configuration_file(self):
         entry = (ROOT / "app_independiente.py").read_text(encoding="utf-8")
         workflow = (ROOT / ".github" / "workflows" / "build-106a-independiente.yml").read_text(encoding="utf-8")
-        self.assertIn(".cambiador_chroma_106a_independiente.json", entry)
+        self.assertIn(".cambiador_chroma_106a.json", entry)
         self.assertIn('CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"', entry)
         self.assertIn("app_independiente.py", workflow)
         self.assertIn("--collect-all google.genai app_independiente.py", workflow)
 
     def test_independent_first_configuration_is_blank_then_persists_user_choices(self):
         with tempfile.TemporaryDirectory() as folder:
-            config_path = Path(folder) / ".cambiador_chroma_106a_independiente.json"
+            config_path = Path(folder) / ".cambiador_chroma_106a.json"
             directories = {"prompts": str(Path(folder) / "Modelos"),
                            "imagenes": str(Path(folder) / "Imagenes")}
             with mock.patch.dict(os.environ, {"CAMBIADOR_INDEPENDIENTE_LIMPIO": "1"}):
                 with mock.patch.object(configuracion, "CONFIG_FILE", config_path):
                     with mock.patch.object(configuracion, "default_directories", return_value=directories):
+                        config_path.write_text(json.dumps({
+                            "ajustes": {"pecho": "Grande", "color_pelo": "Rubio"},
+                            "ajustes_iniciales": {key: True for key in configuracion.CHECK_DEFAULTS},
+                            "directorios": directories,
+                            "ajustes_cuerpo_neutros_v1": True,
+                        }), encoding="utf-8")
                         first = configuracion.load_config()
                         self.assertEqual(first["ajustes"], {})
                         self.assertTrue(all(value is False for value in first["ajustes_iniciales"].values()))
+                        self.assertEqual(first["directorios"], directories)
+                        self.assertTrue(first["independiente_memoria_limpia_v1"])
                         self.assertTrue(config_path.is_file())
                         first["ajustes"] = {"pecho": "Mediano", "color_pelo": "Castaño oscuro"}
                         first["ajustes_iniciales"]["hombros"] = True
