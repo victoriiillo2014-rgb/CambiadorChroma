@@ -299,9 +299,17 @@ class App(PromptMixin, BaseTk):
         self.slot_original_positions = {key: (i // 4, i % 4) for i, (key, _title) in enumerate(SLOTS)}
 
         saved = self.cfg.get("ajustes", {})
+        # En la primera apertura limpia de la Independiente, los selectores
+        # específicos deben verse vacíos, no mostrando opciones sugeridas.
+        independent_blank_settings = (
+            os.environ.get("CAMBIADOR_INDEPENDIENTE_LIMPIO") == "1"
+            and self.cfg.get("independiente_memoria_limpia_v1", False)
+            and not saved
+        )
 
         def sv(key, default):
-            return tk.StringVar(value=saved.get(key, default))
+            initial_value = saved.get(key, "" if independent_blank_settings else default)
+            return tk.StringVar(value=initial_value)
 
         def combo_row(parent, row, label, var, values, width=17):
             ttk.Label(parent, text=label).grid(row=row, column=0, sticky="w", padx=(0, 6), pady=2)
