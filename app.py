@@ -1480,26 +1480,29 @@ class App(PromptMixin, BaseTk):
             messagebox.showerror("No se pudo preparar la generación", f"Detalle: {e}")
             return
 
+        # La foto BASE también cuenta: Gemini recibe BASE + referencias en cada paso.
+        # Por eso, cada parte admite como máximo 8 referencias además de su imagen BASE.
         reference_count = len(references)
-        if reference_count <= 9:
+        total_photo_count = reference_count + 1
+        if total_photo_count <= 9:
             # No alterar el recorrido actual: preparación, portapapeles, aviso y apertura de carpeta.
             return self._copy_instructions_single()
 
-        if reference_count > 18:
+        if reference_count > 16:
             messagebox.showwarning(
-                "Demasiadas fotografías de referencia",
-                f"Hay {reference_count} fotografías de referencia. En dos partes solo caben 18 "
-                "(máximo 9 por parte).\n\nElimina al menos {reference_count - 18} referencias "
-                "y vuelve a pulsar Generar.",
+                "Demasiadas fotografías",
+                f"Hay {total_photo_count} fotografías contando la foto BASE. En dos partes caben "
+                "como máximo 9 imágenes por paso (1 BASE + 8 referencias).\n\n"
+                f"Elimina al menos {reference_count - 16} referencias y vuelve a pulsar Generar.",
                 parent=self,
             )
             return
 
         accepted = messagebox.askokcancel(
             "Generación en dos partes",
-            f"Hay {reference_count} fotografías de referencia. Esto lo podemos hacer en dos partes.\n\n"
-            "Cada parte tendrá un máximo de 9 fotografías de referencia. La primera utilizará la foto BASE; "
-            "para la segunda tendrás que adjuntar primero en Gemini la imagen generada en la parte 1.\n\n"
+            f"Hay {total_photo_count} fotografías contando la foto BASE. Esto lo podemos hacer en dos partes.\n\n"
+            "Cada parte tendrá un máximo de 9 imágenes: la foto BASE y hasta 8 referencias. "
+            "Para la segunda parte, Gemini continuará desde la imagen que haya generado en la primera.\n\n"
             "¿Quieres preparar las dos partes?",
             parent=self,
         )
@@ -1542,8 +1545,11 @@ class App(PromptMixin, BaseTk):
         package_dir = None
         try:
             prompt1, order1, prompt2, order2 = self.build_prompts_two_phase(full_order)
-            if len(order1) > 9 or len(order2) > 9 or len(order1) + len(order2) != len(full_order):
-                raise RuntimeError("La división no respeta el máximo de 9 fotografías de referencia por parte.")
+            if len(order1) > 8 or len(order2) > 8 or len(order1) + len(order2) != len(full_order):
+                raise RuntimeError(
+                    "La división no respeta el máximo de 9 imágenes por paso "
+                    "(1 foto BASE + un máximo de 8 referencias)."
+                )
 
             package_dir = create_model_package()
             phase1_dir = package_dir / "Parte_1"
