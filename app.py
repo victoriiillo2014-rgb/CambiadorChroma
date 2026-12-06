@@ -392,13 +392,13 @@ class App(PromptMixin, BaseTk):
         # Se mantienen las variables internas de ropa para no romper el prompt ni
         # la selección de tipo de prenda al importar las referencias.
         self.clothing_var = sv("tipo_prenda", "Otros")
-        self.upper_clothing_var = sv("tipo_prenda_arriba", UPPER_"Otros")
-        self.lower_clothing_var = sv("tipo_prenda_abajo", LOWER_"Otros")
+        self.upper_clothing_var = sv("tipo_prenda_arriba", UPPER_CLOTHING_TYPES[0])
+        self.lower_clothing_var = sv("tipo_prenda_abajo", LOWER_CLOTHING_TYPES[0])
         self.bare_legs_var = tk.BooleanVar(value=bool(saved.get("piernas_al_descubierto", False)))
         if self.upper_clothing_var.get() not in UPPER_CLOTHING_TYPES:
-            self.upper_clothing_var.set(UPPER_"Otros")
+            self.upper_clothing_var.set(UPPER_CLOTHING_TYPES[0])
         if self.lower_clothing_var.get() not in LOWER_CLOTHING_TYPES:
-            self.lower_clothing_var.set(LOWER_"Otros")
+            self.lower_clothing_var.set(LOWER_CLOTHING_TYPES[0])
         if self.clothing_var.get() not in CLOTHING_TYPES:
             self.clothing_var.set("Otros")
         self.garment_length_var = sv("largo_prenda", AUTO)
@@ -1335,8 +1335,8 @@ class App(PromptMixin, BaseTk):
         self.base_is_normal = False
         self.base_description = ""
         self.clothing_var.set("Otros")
-        self.upper_clothing_var.set(UPPER_"Otros")
-        self.lower_clothing_var.set(LOWER_"Otros")
+        self.upper_clothing_var.set(UPPER_CLOTHING_TYPES[0])
+        self.lower_clothing_var.set(LOWER_CLOTHING_TYPES[0])
         self.bare_legs_var.set(False)
 
         # Cuerpo.
