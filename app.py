@@ -389,14 +389,14 @@ class App(PromptMixin, BaseTk):
         # ---- Fila 2 · columna 4: accesorios (sustituye el panel de personalización de ropa)
         # Se mantienen las variables internas de ropa para no romper el prompt ni
         # la selección de tipo de prenda al importar las referencias.
-        self.clothing_var = sv("tipo_prenda", CLOTHING_TYPES[0])
-        self.upper_clothing_var = sv("tipo_prenda_arriba", UPPER_CLOTHING_TYPES[0])
-        self.lower_clothing_var = sv("tipo_prenda_abajo", LOWER_CLOTHING_TYPES[0])
-        self.bare_legs_var = tk.BooleanVar(value=False)
+        self.clothing_var = sv("tipo_prenda", "Otros")
+        self.upper_clothing_var = sv("tipo_prenda_arriba", UPPER_"Otros")
+        self.lower_clothing_var = sv("tipo_prenda_abajo", LOWER_"Otros")
+        self.bare_legs_var = tk.BooleanVar(value=bool(saved.get("piernas_al_descubierto", False)))
         if self.upper_clothing_var.get() not in UPPER_CLOTHING_TYPES:
-            self.upper_clothing_var.set(UPPER_CLOTHING_TYPES[0])
+            self.upper_clothing_var.set(UPPER_"Otros")
         if self.lower_clothing_var.get() not in LOWER_CLOTHING_TYPES:
-            self.lower_clothing_var.set(LOWER_CLOTHING_TYPES[0])
+            self.lower_clothing_var.set(LOWER_"Otros")
         if self.clothing_var.get() not in CLOTHING_TYPES:
             self.clothing_var.set("Otros")
         self.garment_length_var = sv("largo_prenda", AUTO)
@@ -417,6 +417,7 @@ class App(PromptMixin, BaseTk):
         ).pack(side="left", padx=(10, 0))
         self.bare_legs_choice_frame.grid_remove()
         self.upper_clothing_var.trace_add("write", lambda *_: self.update_bare_legs_option())
+        self.clothing_var.trace_add("write", lambda *_: self.update_bare_legs_option())
         self.update_bare_legs_option()
 
         # Los selectores de color solo aparecen cuando se elige «Personalizado» (o «Otra foto» en piel).
@@ -1324,9 +1325,9 @@ class App(PromptMixin, BaseTk):
         # Restablecer el tipo de foto base y el tipo de ropa.
         self.base_is_normal = False
         self.base_description = ""
-        self.clothing_var.set(CLOTHING_TYPES[0])
-        self.upper_clothing_var.set(UPPER_CLOTHING_TYPES[0])
-        self.lower_clothing_var.set(LOWER_CLOTHING_TYPES[0])
+        self.clothing_var.set("Otros")
+        self.upper_clothing_var.set(UPPER_"Otros")
+        self.lower_clothing_var.set(LOWER_"Otros")
         self.bare_legs_var.set(False)
 
         # Cuerpo.
