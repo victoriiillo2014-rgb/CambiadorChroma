@@ -85,11 +85,43 @@ jobs:
           "@ | Set-Content -Path "paquete-106a/LEEME.txt" -Encoding utf8
           Compress-Archive -Path "paquete-106a/*" -DestinationPath "CambiadorChroma-1.06a-Independiente.zip" -Force
 
-      - name: Publicar ZIP de instalación independiente
+          # Paquete limpio para compartir con otras personas: no contiene
+          # configuraciones personales ni datos del equipo que compila.
+          New-Item -ItemType Directory -Force -Path "paquete-compartir" | Out-Null
+          Copy-Item "dist/Cambiador/*" "paquete-compartir/" -Recurse -Force
+          Copy-Item -LiteralPath $examples -Destination "paquete-compartir/fotos de ejemplo" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete-compartir/Modelos" | Out-Null
+          Set-Content -Path "paquete-compartir/Modelos/LEEME.txt" -Encoding utf8 -Value "Carpeta de salida de prompts y paquetes creados por cada persona que use esta copia."
+          @"
+          CAMBIADORCHROMA 1.06a — MODO COMPARTIR
+
+          1. Descomprime este ZIP en una carpeta de tu elección.
+          2. Abre la carpeta y ejecuta Cambiador.exe.
+          3. La aplicación arranca directamente, sin asistente de primer inicio.
+          4. Las fotografías de ejemplo están en «fotos de ejemplo».
+          5. Los paquetes de prompts se guardan inicialmente en «Modelos».
+          6. Puedes cambiar las carpetas de imágenes y prompts desde los botones de la ventana principal.
+
+          Esta copia es independiente: no sustituye otras versiones instaladas.
+          No incluye configuraciones personales ni archivos privados del equipo que preparó el paquete.
+          Cada usuario tendrá su propia configuración local.
+          No necesitas instalar Python para ejecutar esta versión.
+          "@ | Set-Content -Path "paquete-compartir/LEEME.txt" -Encoding utf8
+          @"
+          PAQUETE PREPARADO PARA COMPARTIR
+
+          Comparte el ZIP completo. La otra persona solo tiene que descomprimirlo
+          y ejecutar Cambiador.exe. No debe separar ni borrar los archivos incluidos.
+          "@ | Set-Content -Path "paquete-compartir/LEEME-COMPARTIR.txt" -Encoding utf8
+          Compress-Archive -Path "paquete-compartir/*" -DestinationPath "CambiadorChroma-1.06a-Compartir.zip" -Force
+
+      - name: Publicar ZIPs de instalación y compartir
         uses: actions/upload-artifact@v4
         with:
-          name: CambiadorChroma-1.06a-Independiente
-          path: CambiadorChroma-1.06a-Independiente.zip
+          name: CambiadorChroma-1.06a-Paquetes
+          path: |
+            CambiadorChroma-1.06a-Independiente.zip
+            CambiadorChroma-1.06a-Compartir.zip
           if-no-files-found: error
 
       - name: Publicar versión de prueba independiente
@@ -104,4 +136,8 @@ jobs:
             Versión independiente de pruebas CambiadorChroma 1.06a.
 
             No sustituye ni modifica la versión 1.05 estable. Incluye configuración separada y arranque directo, sin asistente de primer inicio.
-          files: CambiadorChroma-1.06a-Independiente.zip
+
+            También incluye un paquete «Modo compartir», limpio y preparado para entregar a otra persona, con fotografías de ejemplo e instrucciones.
+          files: |
+            CambiadorChroma-1.06a-Independiente.zip
+            CambiadorChroma-1.06a-Compartir.zip
