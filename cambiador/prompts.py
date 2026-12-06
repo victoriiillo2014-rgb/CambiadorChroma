@@ -283,9 +283,9 @@ class PromptMixin:
         return out
 
     def bare_legs_requested(self):
-        """True solo para Body de Ropa general con la opción de piernas descubiertas activada."""
+        """True para Body o traje de baño en Ropa general con la opción activada."""
         return (
-            self.clothing_var.get() == "Body"
+            self.clothing_var.get() in ("Body", "Traje de baño")
             and self.slots["ropa"].image is not None
             and bool(self.bare_legs_var.get())
         )
@@ -1080,7 +1080,10 @@ class PromptMixin:
         text = None
         if self.bare_legs_requested() and self.slots["ropa"].image is not None:
             n = ref(FILE_NAMES["ropa"], NAMES["ropa"], self.slots["ropa"].image)
-            text = f"- GENERAL CLOTHING — BODY: use image {n} ({FILE_NAMES['ropa']}) as the complete outfit reference. Describe it as a one-piece athletic bodysuit only when that genuinely matches the visible garment. Preserve its exact cut, fabric, texture, neckline, straps, fit, opacity, finish and coverage; do not turn it into a dress, tunic, jumpsuit, costume or cosplay. Leave the legs uncovered from the garment's actual edge, without adding trousers, leggings, tights or other lower-body covering. Do not copy the reference person's identity or background."
+            if self.clothing_var.get() == "Body":
+                text = f"- GENERAL CLOTHING — BODY: use image {n} ({FILE_NAMES['ropa']}) as the complete outfit reference. Describe it as a one-piece athletic bodysuit only when that genuinely matches the visible garment. Preserve its exact cut, fabric, texture, neckline, straps, fit, opacity, finish and coverage; do not turn it into a dress, tunic, jumpsuit, costume or cosplay. Leave the legs uncovered from the garment's actual edge, without adding trousers, leggings, tights or other lower-body covering. Do not copy the reference person's identity or background."
+            else:
+                text = f"- GENERAL CLOTHING — SWIMWEAR: use image {n} ({FILE_NAMES['ropa']}) as the exact swimwear reference. If the visible garment is a bikini, identify and preserve it unequivocally as a two-piece beach/pool swimsuit, regardless of the scene, pose, setting or activity. It is NOT panties, briefs, underwear, lingerie or a spa/depilation outfit; never reinterpret or replace the bikini bottom as ordinary underwear. Preserve the actual bikini design, top and bottom, cut, coverage, colors, fabric, fit, straps, ties, seams and details. If the reference is a one-piece swimsuit, keep it one-piece. Leave the legs uncovered from the garment's actual edge, without adding trousers, leggings, tights or other lower-body covering. Do not copy the reference person's identity or background."
             if bits:
                 text += f" Selected garment details: {', '.join(bits)}."
         elif self.slots["ropa"].image is not None:
@@ -1105,7 +1108,11 @@ class PromptMixin:
         if has_upper and not has_lower and not self.bare_legs_requested():
             lines.append("- LOWER-BODY COVERAGE: keep the legs naturally covered with a simple, neutral lower garment that completes the selected upper garment. Use other attached references as secondary inspiration when available; do not invent elaborate details.")
         if self.bare_legs_requested():
-            lines.append("- GENERAL BODY OUTFIT COMPOSITION: reproduce the ROPA GENERAL Body reference faithfully as a one-piece athletic bodysuit only when the visible design supports that classification. Preserve its exact design, color, fabric, cut, neckline, straps, fit, finishes and actual coverage. Leave the legs uncovered from the garment's actual edge; do not add lower-body clothing. Preserve the BASE person's identity, silhouette and proportions except for explicitly selected adjustments. Keep the composition natural and balanced, and preserve footwear and all other elements specified by their respective references.")
+            if self.clothing_var.get() == "Body":
+                lines.append("- GENERAL BODY OUTFIT COMPOSITION: reproduce the ROPA GENERAL Body reference faithfully as a one-piece athletic bodysuit only when the visible design supports that classification. Preserve its exact design, color, fabric, cut, neckline, straps, fit, finishes and actual coverage. Leave the legs uncovered from the garment's actual edge; do not add lower-body clothing.")
+            else:
+                lines.append("- GENERAL SWIMWEAR OUTFIT COMPOSITION: reproduce the ROPA GENERAL swimwear reference faithfully. If it is a bikini, keep it a bikini swimsuit for beach/pool use, not panties, briefs, underwear, lingerie or a spa/depilation outfit, whatever the scene or activity. Preserve its exact design and actual coverage. Leave the legs uncovered from the garment's actual edge; do not add lower-body clothing.")
+            lines.append("Preserve the BASE person's identity, silhouette and proportions except for explicitly selected adjustments. Keep the composition natural and balanced, and preserve footwear and all other elements specified by their respective references.")
         elif has_lower:
             n = ref(FILE_NAMES["parte_abajo"], NAMES["parte_abajo"], self.slots["parte_abajo"].image)
             lines.append(f"- LOWER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_abajo']}) only for the lower garment ({self.lower_clothing_var.get()}). Reproduce its visible cut, waist, length, fit, color, fabric, texture and details.")
@@ -1391,6 +1398,10 @@ class PromptMixin:
             clothing_detail += " BODY — ROPA GENERAL: cuando corresponda realmente a la prenda visible, descríbelo como un maillot deportivo de una sola pieza. Conserva exactamente el corte, tejido, textura, escote, tirantes, ajuste, acabados, opacidad y cobertura de la referencia. No lo conviertas en vestido, túnica, mono, disfraz o cosplay ni inventes detalles."
             if self.bare_legs_requested():
                 clothing_detail += " PIERNAS DESCUBIERTAS: deja las piernas descubiertas desde el borde real de la prenda; no añadas pantalón, leggings, medias ni otra cobertura inferior. Respeta el corte y la cobertura que muestra la referencia."
+        elif clothing_type == "Traje de baño" and self.slots["ropa"].image is not None:
+            clothing_detail += " TRAJE DE BAÑO — ROPA GENERAL: interpreta la prenda como ropa de baño para playa o piscina. Si la referencia muestra un bikini, debe seguir siendo un bikini de baño de dos piezas, sea cual sea el contexto, escenario, pose o actividad. No lo conviertas ni lo interpretes como braguitas, calzoncillos, ropa interior, lencería o conjunto de spa/depilación. Conserva exactamente el diseño, top y parte inferior, corte, cobertura, colores, tejido, ajuste, tirantes, lazos, costuras y detalles visibles. Si la referencia muestra un bañador de una pieza, conserva esa construcción. No copies a la persona ni el fondo de la referencia."
+            if self.bare_legs_requested():
+                clothing_detail += " PIERNAS DESCUBIERTAS: aplica la misma regla de piernas descubiertas que en Body: deja las piernas al descubierto desde el borde real de la prenda de baño, sin añadir pantalón, leggings, medias ni otra cobertura inferior. Respeta exactamente el corte y la cobertura del bikini o bañador de referencia."
         else:
             clothing_detail += " Examina la referencia de ropa con atención y extrae solo la prenda: tipo, silueta, patrón de corte, escote, tirantes/mangas, largo, ajuste, colores, tejido, brillo, textura, estampado, costuras y adornos visibles. No copies a la persona, su cara, su cuerpo ni el fondo de esa referencia. Sustituye el mono chroma por la prenda o conjunto generado y ajústalo a la anatomía y pose reales de la BASE."
         clothing_desc = self.clothing_description()
@@ -1404,6 +1415,10 @@ class PromptMixin:
                 lines.append("BODY — ROPA GENERAL: cuando la referencia lo confirme, interprétalo como un maillot deportivo de una sola pieza. Conserva su corte, tejido, textura, escote, tirantes, ajuste, opacidad, acabados y cobertura visibles; no lo conviertas en otra prenda ni inventes detalles.")
                 if self.bare_legs_requested():
                     lines.append("PIERNAS DESCUBIERTAS: deja las piernas descubiertas desde el borde real del maillot, sin añadir pantalón, leggings, medias ni otra cobertura inferior.")
+            elif clothing_type == "Traje de baño" and self.slots["ropa"].image is not None:
+                lines.append("TRAJE DE BAÑO — ROPA GENERAL: si la referencia muestra un bikini, interprétalo siempre como bikini de baño para playa o piscina, nunca como braguitas, ropa interior, lencería o conjunto de spa/depilación, independientemente del contexto. Conserva exactamente su diseño y cobertura; si es bañador de una pieza, conserva esa construcción.")
+                if self.bare_legs_requested():
+                    lines.append("PIERNAS DESCUBIERTAS: aplica la misma regla que con Body; deja las piernas descubiertas desde el borde real del bikini o bañador, sin añadir pantalón, leggings, medias ni otra cobertura inferior.")
         upper_detail = (
             f"La prenda superior está clasificada como {self.upper_clothing_var.get()}. "
             "La fotografía es la autoridad principal: identifica y reproduce exactamente la prenda que aparece, sin sustituirla por otra. Respeta su tipo y construcción real: si es crop top/crop, debe seguir siendo corto y dejar visible la misma zona de cintura/abdomen; si es un top de tirantes, conserva los tirantes y su anchura/posición; si es palabra de honor, manga corta, manga larga, asimétrica, maillot deportivo de una sola pieza, camiseta u otro diseño, conserva exactamente esa configuración. No añadas mangas, no quites tirantes, no conviertas una prenda corta en larga ni al revés, no cierres ni abras el escote y no cambies el largo, la cobertura o el ajuste. Copia fielmente también el corte, escote, mangas o tirantes, largo, ajuste, color, tejido, textura, estampado, costuras y adornos visibles. La etiqueta de tipo es solo orientativa y NUNCA debe imponerse sobre lo que se ve en la foto. "
@@ -1533,7 +1548,8 @@ class PromptMixin:
         elif self.hair_description() or self.hair_color_var.get() not in ("Automático", AUTO):
             lines.append("AJUSTES DE CABELLO: aplica únicamente los cambios capilares seleccionados y conserva la estructura y los rasgos del cabello BASE que no se hayan pedido modificar.")
         if self.bare_legs_requested():
-            lines.append("RESULTADO FINAL: conserva una presentación natural y equilibrada. Respeta el diseño, la construcción y la cobertura visibles del maillot deportivo, junto con los elementos definidos por sus referencias independientes.")
+            garment_result = ("maillot deportivo" if self.clothing_var.get() == "Body" else "bikini o bañador")
+            lines.append(f"RESULTADO FINAL: conserva una presentación natural y equilibrada. Respeta el diseño, la construcción y la cobertura visibles del {garment_result}, junto con los elementos definidos por sus referencias independientes.")
         if order:
             lines.append(self.secondary_inspiration_line_es())
         extra = self.extra.get("1.0", "end").strip()
