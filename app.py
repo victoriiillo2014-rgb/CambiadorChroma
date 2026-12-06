@@ -28,6 +28,8 @@ BaseTk = TkinterDnD.Tk if TkinterDnD is not None else tk.Tk
 
 CONFIG_FILE = Path.home() / ".transformador_chroma.json"
 
+APP_VERSION = "1.06a Vic"
+
 SLOTS = [
     ("base", "1. Foto base (mono o normal)"),
     ("peinado", "2. Peinado"),
@@ -610,7 +612,7 @@ class ImageSlot(ttk.LabelFrame):
 class App(BaseTk):
     def __init__(self):
         super().__init__()
-        self.title("Cambiador")
+        self.title("Cambiador 1.06a Vic")
         # Generar el icono actualizado al ejecutar desde el código fuente.
         import sys
         if not getattr(sys, "frozen", False):
