@@ -1,5 +1,6 @@
 """Rutas locales, paquetes de modelos y preferencias de interfaz."""
 import json
+import os
 from datetime import datetime
 from pathlib import Path
 
@@ -49,8 +50,12 @@ def create_model_package(cfg=None):
 
 
 def load_config():
-    """Carga preferencias conocidas y conserva los directorios configurados."""
-    defaults = dict(CHECK_DEFAULTS)
+    """Carga preferencias conocidas; la Independiente puede iniciar con memoria vacía."""
+    clean_independent = os.environ.get("CAMBIADOR_INDEPENDIENTE_LIMPIO") == "1"
+    defaults = (
+        {key: False for key in CHECK_DEFAULTS}
+        if clean_independent else dict(CHECK_DEFAULTS)
+    )
     dirs = default_directories()
     try:
         data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
@@ -83,8 +88,22 @@ def load_config():
         CONFIG_FILE.write_text(json.dumps(clean, ensure_ascii=False), encoding="utf-8")
         return clean
     except Exception:
-        return {"ajustes": {}, "ajustes_iniciales": defaults, "directorios": dirs,
-                "ajustes_cuerpo_neutros_v1": True}
+        clean = {
+            "ajustes": {},
+            "ajustes_iniciales": defaults,
+            "directorios": dirs,
+            "ajustes_cuerpo_neutros_v1": True,
+        }
+        # En la instalación independiente se crea su archivo exclusivo en el
+        # primer arranque. Así no se leen preferencias antiguas ni se reinicia
+        # la configuración en los arranques posteriores.
+        if clean_independent:
+            try:
+                CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
+                CONFIG_FILE.write_text(json.dumps(clean, ensure_ascii=False), encoding="utf-8")
+            except OSError:
+                pass
+        return clean
 
 
 def save_config(cfg):
