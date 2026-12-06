@@ -40,7 +40,7 @@ class AccessoryRulesTests(unittest.TestCase):
     def test_piercing_asks_area_then_available_side(self):
         existing = [{"kind": "Piercing", "location": "Ceja · Izquierda"}]
         self.assertIn("Ceja", available_piercing_areas(existing))
-        self.assertEqual(available_piercing_sides(existing, "Ceja"), ["Derecha", "Ambas"])
+        self.assertEqual(available_piercing_sides(existing, "Ceja"), ["Derecha"])
 
     def test_both_sides_occupy_the_piercing_area(self):
         existing = [{"kind": "Piercing", "location": "Oreja · Ambas"}]
