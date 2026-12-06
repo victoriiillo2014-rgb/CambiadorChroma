@@ -195,24 +195,39 @@ class PromptMixin:
             messagebox.showerror("Error", f"No se pudo abrir la imagen:\n{e}")
 
     def update_photo_mode_ui(self):
-        """En modo uñas solo quedan activas la base y la referencia de uñas."""
-        hand_mode = self.base_is_normal and self.base_description.lower() == "uñas"
-        for key, slot in self.slots.items():
-            slot.set_enabled(not hand_mode or key in ("base", "unas_manos"))
-        # El panel de ropa se sustituyó por Accesorios y las descripciones
-        # ahora se integran en «Instrucciones adicionales». No referenciar los
-        # antiguos atributos clothing_frame/descriptions_frame.
-        panels = (self.body_frame, self.hair_frame, self.skin_frame,
-                  self.details_frame, self.accessories_frame)
-        if hand_mode:
+        """Aplica las restricciones de Chroma, Con ropa, Solo peinado y Solo uñas."""
+        mode = self.base_description.lower() if self.base_is_normal else "chroma"
+        if mode == "solo peinado":
+            allowed_slots = {"base", "peinado"}
+            self.active_slot = self.slots.get("peinado")
+        elif mode == "solo uñas":
+            allowed_slots = {"base", "unas_manos", "unas_pies"}
             self.active_slot = self.slots.get("base")
-            for panel in panels:
-                panel.grid_remove()
         else:
+            allowed_slots = set(self.slots)
+
+        for key, slot in self.slots.items():
+            slot.set_enabled(key in allowed_slots)
+
+        full_mode = mode in ("chroma", "con ropa")
+        panels = (self.body_frame, self.hair_frame, self.skin_frame,
+                  self.details_frame, self.accessories_frame, self.extra_frame)
+        for panel in panels:
+            panel.grid_remove()
+        self.nails_frame.grid_remove()
+
+        if full_mode:
             for panel in panels:
                 panel.grid()
-        # En modo uñas quedan visibles el panel de uñas y las instrucciones adicionales.
-        # Las demás casillas permanecen visibles pero inactivas; no se borran sus fotos.
+            self.nails_frame.grid()
+        elif mode == "solo peinado":
+            self.hair_frame.grid()
+        elif mode == "solo uñas":
+            self.nails_frame.grid()
+
+        if hasattr(self, "bare_legs_choice_frame"):
+            self.bare_legs_choice_frame.grid_remove()
+        self.update_bare_legs_option()
 
     def adjustment_lines(self):
         """Devuelve en español los ajustes corporales y de aspecto seleccionados."""
@@ -268,10 +283,10 @@ class PromptMixin:
         return out
 
     def bare_legs_requested(self):
-        """True solo si hay una referencia superior clasificada como Body y el usuario activa la opción."""
+        """True solo para Body de Ropa general con la opción de piernas descubiertas activada."""
         return (
-            self.upper_clothing_var.get() == "Body"
-            and self.slots["parte_arriba"].image is not None
+            self.clothing_var.get() == "Body"
+            and self.slots["ropa"].image is not None
             and bool(self.bare_legs_var.get())
         )
 
