@@ -43,7 +43,9 @@ jobs:
         run: python -m compileall -q app.py app_independiente.py app_compartir.py cambiador
 
       - name: Verificar importaciones
-        run: python -c "import cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts; import app_independiente"\n          python -c "import app_compartir"
+        run: |
+          python -c "import cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts; import app_independiente"
+          python -c "import app_compartir"
 
       - name: Ejecutar pruebas de regresión
         run: python -m unittest discover -s tests -v
