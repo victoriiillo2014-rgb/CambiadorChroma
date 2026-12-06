@@ -208,6 +208,10 @@ class PromptMixin:
 
         for key, slot in self.slots.items():
             slot.set_enabled(key in allowed_slots)
+        # Los guantes cubren las uñas de las manos: no se permite cargar
+        # una referencia de uñas mientras haya una referencia de guantes.
+        if any(item.get("kind") == "Guantes" for item in getattr(self, "accessories", [])):
+            self.slots["unas_manos"].set_enabled(False)
 
         full_mode = mode in ("chroma", "con ropa")
         panels = (self.body_frame, self.hair_frame, self.skin_frame,
@@ -341,8 +345,18 @@ class PromptMixin:
                 f"Do not move it to another position, merge it with another reference or replace another anklet.{both}"
             )
         if kind == "Piercing":
-            return f"- PIERCING: place the piercing from image {number} ({filename}) only on {location}, respecting anatomy and scale."
-        return f"- ACCESSORY ({kind}): reproduce the piece shown in image {number} ({filename}) faithfully and wear it correctly."
+            return f"- PIERCING: place the piercing from image {number} ({filename}) only on {location}, respecting the selected side, anatomy and realistic scale."
+        if kind == "Complementos de cabeza":
+            return f"- HEAD ACCESSORY: reproduce image {number} ({filename}) faithfully and place it naturally on the head. Preserve the BASE person's face, head shape and hairstyle; do not invent or alter hair to expose the accessory."
+        if kind == "Complementos de pelo":
+            return f"- HAIR ACCESSORY: reproduce image {number} ({filename}) faithfully in the corresponding hair area. Preserve the BASE hairstyle's cut, parting, length, direction and volume; add only the accessory itself."
+        if kind == "Bolsos y riñoneras":
+            return f"- BAG / WAIST BAG: reproduce image {number} ({filename}) faithfully. Keep the BASE person's original pose, arm and hand positions, body anatomy and clothing unchanged. Adapt only the strap placement and bag position as needed to fit the existing pose naturally; never change the pose to display the bag."
+        if kind in ("Calcetines", "Medias"):
+            return f"- {kind.upper()}: reproduce image {number} ({filename}) faithfully only where naturally visible. Omit the item if it would be hidden or unnecessary under high boots or a long garment; never alter shoes, clothing, pose or anatomy to reveal it."
+        if kind == "Guantes":
+            return f"- GLOVES: reproduce image {number} ({filename}) faithfully. Respect whether the reference shows one glove or a pair: do not invent a second glove when only one is shown, and do not omit either glove when a pair is shown. Fit them naturally to the BASE hands without changing hand anatomy or pose."
+        return f"- ACCESSORY ({kind}): reproduce the piece shown in image {number} ({filename}) faithfully and wear it correctly. Show it only if its location is naturally visible; if hidden by the pose, clothing or framing, omit it rather than changing the pose, clothing or anatomy."
 
     @staticmethod
     def _accessory_prompt_es(item, number):
@@ -392,8 +406,18 @@ class PromptMixin:
                 f"No la cambies de posición, no mezcles su diseño con otra referencia ni sustituyas otra tobillera.{both}"
             )
         if kind == "Piercing":
-            return f"PIERCING: utiliza la imagen {number} ({filename}) como referencia del piercing y colócalo exclusivamente en {location}, respetando la anatomía y la escala."
-        return f"ACCESORIO / JOYERÍA ({kind}): utiliza la imagen {number} ({filename}) como referencia de esta pieza. Reprodúcela fielmente y colócala correctamente, sin sustituirla ni añadir piezas no solicitadas."
+            return f"PIERCING: utiliza la imagen {number} ({filename}) como referencia del piercing y colócalo exclusivamente en {location}, respetando el lado seleccionado, la anatomía y una escala realista."
+        if kind == "Complementos de cabeza":
+            return f"COMPLEMENTO DE CABEZA: reproduce fielmente la imagen {number} ({filename}) y colócala de forma natural sobre la cabeza. Conserva el rostro, la forma de la cabeza y el peinado de la BASE; no inventes ni alteres el pelo para hacer visible el complemento."
+        if kind == "Complementos de pelo":
+            return f"COMPLEMENTO DE PELO: reproduce fielmente la imagen {number} ({filename}) en la zona correspondiente del cabello. Conserva intactos el corte, la raya, la longitud, la dirección y el volumen del peinado de la BASE; añade únicamente el complemento."
+        if kind == "Bolsos y riñoneras":
+            return f"BOLSO / RIÑONERA: reproduce fielmente la imagen {number} ({filename}). Conserva sin cambios la pose original de la BASE, la posición de brazos y manos, la anatomía y la ropa. Adapta únicamente la colocación de la correa y del bolso para ajustarlos naturalmente a la pose existente; nunca cambies la pose para mostrar el bolso."
+        if kind in ("Calcetines", "Medias"):
+            return f"{kind.upper()}: reproduce fielmente la imagen {number} ({filename}) solo en las zonas que queden visibles de forma natural. Omite la prenda si queda oculta o resulta innecesaria bajo botas altas o una prenda larga; nunca modifiques el calzado, la ropa, la pose ni la anatomía para mostrarla."
+        if kind == "Guantes":
+            return f"GUANTES: reproduce fielmente la imagen {number} ({filename}). Respeta si la referencia muestra un solo guante o un par: no inventes el segundo si solo aparece uno y no omitas ninguno si aparece el par. Ajústalos naturalmente a las manos de la BASE sin cambiar su anatomía ni su pose."
+        return f"ACCESORIO / JOYERÍA ({kind}): utiliza la imagen {number} ({filename}) como referencia de esta pieza. Reprodúcela fielmente y colócala correctamente, sin sustituirla ni añadir piezas no solicitadas. Muéstrala solo si su ubicación queda visible de forma natural; si la pose, la ropa o el encuadre la ocultan, omítela en lugar de modificar la pose, la ropa o la anatomía."
 
     def build_prompt(self):
         """Devuelve el mensaje según el estilo elegido (breve o detallado)."""
@@ -424,8 +448,9 @@ class PromptMixin:
             )
 
         accessory_kinds = {
-            "Pendientes", "Collares", "Gargantillas", "Pulseras",
-            "Anillos", "Tobilleras", "Gafas", "Reloj", "Piercing",
+            "Complementos de cabeza", "Complementos de pelo", "Gafas", "Pendientes",
+            "Piercing", "Collares", "Pulseras", "Reloj", "Anillos",
+            "Bolsos y riñoneras", "Guantes", "Calcetines", "Medias", "Tobilleras",
         }
 
         def reference_group_key(item):
@@ -1156,13 +1181,14 @@ class PromptMixin:
             f"shape: {self._en(NAIL_SHAPE_EN, self.nail_shape_var.get())}" if self._en(NAIL_SHAPE_EN, self.nail_shape_var.get()) else "",
             f"finish: {self._en(NAIL_FINISH_EN, self.nail_finish_var.get())}" if self._en(NAIL_FINISH_EN, self.nail_finish_var.get()) else "",
         ) if b]
-        if self.slots["unas_manos"].image is not None:
+        gloves_selected = any(item.get("kind") == "Guantes" for item in self.accessories)
+        if self.slots["unas_manos"].image is not None and not gloves_selected:
             n = ref(FILE_NAMES["unas_manos"], NAMES["unas_manos"], self.slots["unas_manos"].image)
             text = f"- FINGERNAILS: apply the design (shape, length, color, pattern) shown in image {n} ({FILE_NAMES['unas_manos']}) to the person's fingernails only, if visible."
             if bits:
                 text += f" These details take priority over the reference: {', '.join(bits)}."
             lines.append(text)
-        elif bits:
+        elif bits and not gloves_selected:
             lines.append(f"- FINGERNAILS: give the person's fingernails this look: {', '.join(bits)} (only if visible).")
         if self.slots["unas_pies"].image is not None:
             n = ref(FILE_NAMES["unas_pies"], NAMES["unas_pies"], self.slots["unas_pies"].image)
@@ -1465,9 +1491,11 @@ class PromptMixin:
         nail_detail = "Analiza la referencia de uñas y reproduce únicamente los rasgos visibles del diseño: forma, longitud, color, acabado, patrón y decoración. No copies la mano, los dedos ni el tono de piel de la referencia."
         if nail_desc:
             nail_detail += " Los ajustes de longitud, forma y acabado seleccionados en la aplicación tienen prioridad sobre la referencia en esos aspectos."
-        category_rule("UÑAS DE MANOS", "unas_manos", nail_desc, nail_detail)
+        if not any(item.get("kind") == "Guantes" for item in self.accessories):
+            category_rule("UÑAS DE MANOS", "unas_manos", nail_desc, nail_detail)
         category_rule("UÑAS DE PIES", "unas_pies", "", "Utiliza esta fotografía exclusivamente como referencia del diseño de las uñas de los pies. Reproduce el color, acabado, patrón y decoración visibles, pero conserva exactamente la longitud, tamaño y forma natural de las uñas de los pies de la foto BASE: no las alargues, extiendas, remodeles ni alteres. Los selectores de longitud, forma y acabado de la aplicación se aplican únicamente a las uñas de las manos. Si no hay referencia específica de pies, conserva las uñas de los pies tal como aparecen en la foto BASE. No transfieras el diseño a las uñas de las manos ni copies la persona o el tono de piel de la referencia.")
         category_rule("CALZADO", "calzado", detail="Utiliza un calzado adecuado y conserva los detalles visibles de su diseño. Colócalo correctamente en los pies.")
+        lines.append("PRIORIDAD DEL CALZADO: el calzado seleccionado tiene prioridad sobre el diseño de las uñas de los pies. Si los zapatos cubren los dedos, mantenlos puestos y no descubras, expongas ni remodeles los pies para mostrar las uñas. Aplica detalles de uñas de pies únicamente a los dedos que queden visibles de forma natural.")
         if accessory_refs:
             for item, n in accessory_refs:
                 lines.append(self._accessory_prompt_es(item, n))

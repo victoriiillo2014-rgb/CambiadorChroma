@@ -963,9 +963,23 @@ class App(PromptMixin, BaseTk):
         win.grab_set()
         ttk.Label(win, text="¿Qué vas a subir?").grid(row=0, column=0, padx=12, pady=(12, 4), sticky="w")
         value = tk.StringVar(value="Pendientes")
-        choices = ["Pendientes", "Collares", "Gargantillas", "Pulseras", "Anillos", "Tobilleras", "Gafas", "Reloj", "Piercing"]
-        if any(item.get("kind") == "Reloj" for item in getattr(self, "accessories", [])):
+        choices = [
+            "Complementos de cabeza", "Complementos de pelo", "Gafas", "Pendientes",
+            "Piercing", "Collares", "Pulseras", "Reloj", "Anillos",
+            "Bolsos y riñoneras", "Guantes", "Calcetines", "Medias", "Tobilleras",
+        ]
+        existing = {item.get("kind") for item in getattr(self, "accessories", [])}
+        if "Reloj" in existing:
             choices.remove("Reloj")
+        # Evitar referencias incompatibles o duplicadas: al quitar la referencia,
+        # la categoría vuelve a estar disponible automáticamente.
+        if existing.intersection({"Complementos de cabeza", "Complementos de pelo"}):
+            choices = [x for x in choices if x not in ("Complementos de cabeza", "Complementos de pelo")]
+        for exclusive in ("Collares", "Bolsos y riñoneras", "Guantes"):
+            if exclusive in existing and exclusive in choices:
+                choices.remove(exclusive)
+        if existing.intersection({"Calcetines", "Medias", "Tobilleras"}):
+            choices = [x for x in choices if x not in ("Calcetines", "Medias", "Tobilleras")]
         combo = ttk.Combobox(win, textvariable=value, values=choices, state="readonly", width=24)
         combo.grid(row=1, column=0, padx=12, pady=4, sticky="ew")
         result = {"value": None}
@@ -1030,6 +1044,42 @@ class App(PromptMixin, BaseTk):
         self.wait_window(win)
         return result["value"]
 
+    def _choose_piercing_position(self):
+        win = tk.Toplevel(self)
+        win.title("Ubicación del piercing")
+        win.transient(self)
+        win.resizable(False, False)
+        win.grab_set()
+        ttk.Label(win, text="¿En qué zona del cuerpo va el piercing?").grid(
+            row=0, column=0, padx=14, pady=(12, 5), sticky="w")
+        site = tk.StringVar(value="Nariz")
+        side = tk.StringVar(value="Centro")
+        ttk.Combobox(
+            win, textvariable=site,
+            values=["Nariz", "Ceja", "Labio", "Lengua", "Oreja", "Ombligo", "Otra zona"],
+            state="readonly", width=22,
+        ).grid(row=1, column=0, padx=14, pady=4, sticky="ew")
+        ttk.Label(win, text="Lado o posición:").grid(
+            row=2, column=0, padx=14, pady=(6, 2), sticky="w")
+        ttk.Combobox(
+            win, textvariable=side,
+            values=["Izquierda", "Derecha", "Centro", "Ambos lados"],
+            state="readonly", width=22,
+        ).grid(row=3, column=0, padx=14, pady=4, sticky="ew")
+        result = {"value": None}
+        def accept():
+            result["value"] = f"{site.get()} · {side.get().lower()}"
+            win.destroy()
+        buttons = ttk.Frame(win)
+        buttons.grid(row=4, column=0, padx=14, pady=(5, 12), sticky="e")
+        ttk.Button(buttons, text="Cancelar", command=win.destroy).pack(side="right", padx=(0, 6))
+        ttk.Button(buttons, text="Continuar", command=accept).pack(side="right")
+        win.bind("<Return>", lambda _e: accept())
+        win.bind("<Escape>", lambda _e: win.destroy())
+        self._center_window(win, self)
+        self.wait_window(win)
+        return result["value"]
+
     def add_accessory(self):
         kind = self._choose_accessory_type()
         if not kind:
@@ -1044,8 +1094,8 @@ class App(PromptMixin, BaseTk):
             if not location:
                 return
         if kind == "Piercing":
-            location = simpledialog.askstring("Ubicación del piercing", "¿Dónde quieres colocarlo? (por ejemplo, nariz, ceja, ombligo u oreja)", parent=self)
-            if not location or not location.strip():
+            location = self._choose_piercing_position()
+            if not location:
                 return
         path = self.choose_image_path(
             title=f"Elegir referencia: {kind}",
@@ -1079,6 +1129,7 @@ class App(PromptMixin, BaseTk):
         if selection:
             del self.accessories[selection[0]]
             self.accessory_list.delete(selection[0])
+            self.update_photo_mode_ui()
 
     def preview_accessory(self):
         selection = self.accessory_list.curselection()
