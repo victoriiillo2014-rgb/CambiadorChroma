@@ -63,9 +63,22 @@ def load_config():
         legacy_file = Path.home() / ".transformador_chroma.json"
         try:
             legacy_data = json.loads(legacy_file.read_text(encoding="utf-8"))
+            if not isinstance(legacy_data, dict):
+                raise ValueError("El archivo de configuración antiguo no contiene un objeto.")
             legacy_adjustments = legacy_data.get("ajustes", {})
             if not isinstance(legacy_adjustments, dict):
                 legacy_adjustments = {}
+            legacy_dirs = legacy_data.get("directorios", {})
+            if not isinstance(legacy_dirs, dict):
+                legacy_dirs = {}
+            # Mantener las carpetas que el usuario había elegido en 1.05.
+            # Solo migrar una ruta predeterminada antigua a la nueva ruta común.
+            saved_images = legacy_dirs.get("imagenes")
+            legacy_default_images = (Path.home() / "Pictures", Path.home())
+            if saved_images and any(_same_path(saved_images, old_path) for old_path in legacy_default_images):
+                legacy_dirs = dict(legacy_dirs)
+                legacy_dirs["imagenes"] = dirs["imagenes"]
+            dirs.update({key: str(legacy_dirs.get(key) or value) for key, value in dirs.items()})
             migrated = {
                 "ajustes": legacy_adjustments,
                 "ajustes_iniciales": dict(defaults),
