@@ -98,22 +98,19 @@ NAIL_SHAPE_OPTIONS = [AUTO, "Cuadradas", "Cuadradas redondeadas", "Redondas", "O
 NAIL_FINISH_OPTIONS = [AUTO, "Brillo", "Mate", "Efecto gel", "Glitter", "Cromado / espejo", "Francesa",
                        "Perlado", "Degradado"]
 # El tipo se pregunta al cargar la foto del hueco «Ropa», no en un selector permanente.
-CLOTHING_TYPES = ["Otros", "Vestido", "Conjunto", "Bikini", "Bañador", "Falda y top",
-                  "Pantalón y top", "Conjunto deportivo", "Mono"]
-UPPER_CLOTHING_TYPES = ["Camiseta", "Top", "Blusa", "Camisa", "Jersey", "Sudadera",
-                        "Chaqueta", "Abrigo", "Chaleco", "Body", "Sujetador", "Otra"]
-LOWER_CLOTHING_TYPES = ["Pantalón", "Vaqueros", "Shorts", "Bermudas", "Falda",
-                        "Leggings", "Mallas", "Pantalón corto", "Otra"]
+CLOTHING_TYPES = ["Vestido", "Conjunto de dos prendas", "Traje de baño", "Conjunto deportivo", "Mono", "Body", "Otros"]
+UPPER_CLOTHING_TYPES = ["Camiseta", "Top", "Polo", "Blusa", "Camisa", "Body", "Chaleco", "Jersey",
+                        "Sudadera", "Chaqueta", "Abrigo", "Otra"]
+LOWER_CLOTHING_TYPES = ["Shorts", "Pantalón corto", "Falda", "Pantalón", "Leggings", "Mallas", "Otra"]
 GARMENT_LENGTH_OPTIONS = [AUTO, "Corto", "Por encima de la rodilla", "Midi", "Largo"]
 SLEEVE_OPTIONS = [AUTO, "Sin mangas", "Tirantes", "Mangas cortas", "Tres cuartos", "Mangas largas"]
 OUTPUT_FORMATS = ["JPEG, calidad máxima", "PNG (sin pérdida)"]
 PROMPT_STYLES = ["Breve (recomendado)", "Detallado"]
 
 # Traducciones para el mensaje breve (en inglés, como la versión que mejor funcionó).
-CLOTHING_EN = {"Otros": "an appropriate outfit", "Vestido": "a dress", "Conjunto": "a coordinated outfit/set",
-               "Bikini": "a bikini", "Bañador": "a one-piece swimsuit", "Falda y top": "a skirt and top",
-               "Pantalón y top": "trousers and a top", "Conjunto deportivo": "a sportswear set",
-               "Mono": "a one-piece jumpsuit"}
+CLOTHING_EN = {"Otros": "an appropriate outfit", "Vestido": "a dress", "Conjunto de dos prendas": "a coordinated two-piece outfit",
+               "Traje de baño": "a swimsuit (bikini or one-piece, exactly as shown)", "Conjunto deportivo": "a coordinated sportswear set",
+               "Mono": "a one-piece jumpsuit", "Body": "a one-piece athletic bodysuit when appropriate to the visible garment"}
 GARMENT_LENGTH_EN = {"Corto": "short", "Por encima de la rodilla": "above the knee", "Midi": "midi", "Largo": "long"}
 SLEEVE_EN = {"Sin mangas": "sleeveless", "Tirantes": "thin straps", "Mangas cortas": "short sleeves",
              "Tres cuartos": "three-quarter sleeves", "Mangas largas": "long sleeves"}
@@ -418,6 +415,9 @@ class ImageSlot(ttk.LabelFrame):
         else:
             source = Path(self.source_path).name if self.source_path else "imagen pegada"
             self.configure(text=f"{self.base_title} · {img.width}×{img.height} · {source[:22]}")
+        if self is self.app.slots.get("ropa") or self is self.app.slots.get("parte_arriba") or self is self.app.slots.get("parte_abajo"):
+            self.app.update_clothing_slot_states()
+            self.app.update_body_legs_control()
 
     def set_enabled(self, enabled):
         self.enabled = bool(enabled)
@@ -499,9 +499,7 @@ class ImageSlot(ttk.LabelFrame):
             return False
         self.app.base_is_normal = True
         self.app.base_description = mode.lower()
-        if mode in ("Vestido", "Bikini", "Otro"):
-            self.app.clothing_var.set("Otros" if mode == "Otro" else mode)
-        # Aplicar el modo inmediatamente, sin esperar a que se cargue la foto base.
+        # El modo de fotografía se aplica inmediatamente, sin esperar a cargar la imagen.
         self.app.update_photo_mode_ui()
         return True
 
@@ -597,10 +595,13 @@ class ImageSlot(ttk.LabelFrame):
         self.set_image(None)
         if self is self.app.slots.get("ropa"):
             self.app.clothing_var.set("Otros")
+            self.app.legs_bare_var.set(False)
         if self is self.app.slots.get("base"):
             self.app.base_is_normal = False
             self.app.base_description = ""
             self.app.update_photo_mode_ui()
+        elif self is self.app.slots.get("parte_arriba") or self is self.app.slots.get("parte_abajo"):
+            self.app.update_clothing_slot_states()
 
 
 # ----------------------------------------------------------------------
@@ -815,6 +816,10 @@ class App(BaseTk):
         self.avoid_cleavage_var = tk.BooleanVar(value=bool(saved.get("evitar_escote", False)))
         ttk.Checkbutton(clothing_f, text="Evitar escote", variable=self.avoid_cleavage_var).grid(
             row=3, column=0, columnspan=2, sticky="w", pady=(6, 0))
+        self.legs_bare_var = tk.BooleanVar(value=bool(saved.get("piernas_desnudas", False)))
+        self.legs_bare_checkbox = ttk.Checkbutton(clothing_f, text="Piernas desnudas", variable=self.legs_bare_var)
+        self.legs_bare_checkbox.grid(row=4, column=0, columnspan=2, sticky="w", pady=(4, 0))
+        self.clothing_var.trace_add("write", lambda *_: self.update_body_legs_control())
 
         # Los selectores de color solo aparecen cuando se elige «Personalizado» (o «Otra foto» en piel).
         self.hair_color_var.trace_add("write", lambda *_: self.update_color_controls())
@@ -996,10 +1001,10 @@ class App(BaseTk):
         ttk.Label(win, text="¿Qué tipo de foto vas a utilizar?").grid(
             row=0, column=0, padx=16, pady=(14, 6), sticky="w"
         )
-        value = tk.StringVar(value="Vestido")
+        value = tk.StringVar(value="Con ropa")
         combo = ttk.Combobox(
             win, textvariable=value,
-            values=["Vestido", "Bikini", "Uñas", "Otro"],
+            values=["Con ropa", "Solo peinado", "Solo uñas"],
             state="readonly", width=22,
         )
         combo.grid(row=1, column=0, padx=16, pady=4, sticky="ew")
@@ -1122,7 +1127,7 @@ class App(BaseTk):
             "hair_length_var", "skin_tone_var", "skin_custom_var", "nail_length_var",
             "nail_shape_var", "nail_finish_var", "clothing_var", "garment_length_var",
             "sleeves_var", "upper_clothing_var", "lower_clothing_var",
-            "avoid_cleavage_var", "output_format_var", "prompt_style_var",
+            "avoid_cleavage_var", "legs_bare_var", "output_format_var", "prompt_style_var",
             "background_text", "pose_text",
         )
         values = {name: getattr(self, name).get() for name in names}
@@ -1172,7 +1177,7 @@ class App(BaseTk):
             "hair_length_var", "skin_tone_var", "skin_custom_var", "nail_length_var",
             "nail_shape_var", "nail_finish_var", "clothing_var", "garment_length_var",
             "sleeves_var", "upper_clothing_var", "lower_clothing_var",
-            "avoid_cleavage_var", "output_format_var", "prompt_style_var",
+            "avoid_cleavage_var", "legs_bare_var", "output_format_var", "prompt_style_var",
             "background_text", "pose_text",
         )
         return {
@@ -1231,7 +1236,9 @@ class App(BaseTk):
         prompt, order = self.build_prompt()
         refs = [f'{item["filename"]} — {item["label"]}' for item in order]
         missing = []
-        if self.slots["ropa"].image is None:
+        clothes_from_parts = (self.slots["parte_arriba"].image is not None and
+                               self.slots["parte_abajo"].image is not None)
+        if self.slots["ropa"].image is None and not clothes_from_parts:
             missing.append("Ropa: no hay foto específica; se usarán las instrucciones y referencias disponibles.")
         if self.slots["pose"].image is None and not self.pose_text.get().strip():
             missing.append("Pose: no hay referencia ni descripción; se mantendrá una pose coherente.")
@@ -1337,6 +1344,7 @@ class App(BaseTk):
         self.garment_length_var.set(AUTO)
         self.sleeves_var.set(AUTO)
         self.avoid_cleavage_var.set(False)
+        self.legs_bare_var.set(False)
 
         # Descripciones e instrucciones adicionales.
         self.background_text.set("")
@@ -1491,21 +1499,62 @@ class App(BaseTk):
             messagebox.showerror("Error", f"No se pudo abrir la imagen:\n{e}")
 
     def update_photo_mode_ui(self):
-        """En modo uñas solo quedan activas la base y la referencia de uñas."""
-        hand_mode = self.base_is_normal and self.base_description.lower() == "uñas"
-        for key, slot in self.slots.items():
-            slot.set_enabled(not hand_mode or key in ("base", "unas"))
-        panels = (self.body_frame, self.hair_frame, self.skin_frame, self.clothing_frame,
-                  self.details_frame, self.descriptions_frame, self.accessories_frame)
-        if hand_mode:
+        """Aplica las restricciones de Chroma, Con ropa, Solo peinado y Solo uñas."""
+        mode = self.base_description.lower() if self.base_is_normal else "chroma"
+        if mode == "solo peinado":
+            allowed = {"base", "peinado"}
+            self.active_slot = self.slots.get("peinado")
+        elif mode == "solo uñas":
+            allowed = {"base", "unas"}
             self.active_slot = self.slots.get("base")
-            for panel in panels:
-                panel.grid_remove()
         else:
+            allowed = set(self.slots)
+        for key, slot in self.slots.items():
+            slot.set_enabled(key in allowed)
+
+        full_mode = mode in ("chroma", "con ropa")
+        panels = (self.body_frame, self.hair_frame, self.skin_frame, self.clothing_frame,
+                  self.details_frame, self.descriptions_frame, self.accessories_frame, self.extra_frame)
+        for panel in panels:
+            panel.grid_remove()
+        self.skin_frame.grid_remove()
+        self.nails_frame.grid_remove()
+        if full_mode:
             for panel in panels:
                 panel.grid()
-        # En modo uñas quedan visibles el panel de uñas y las instrucciones adicionales.
-        # Las demás casillas permanecen visibles pero inactivas; no se borran sus fotos.
+            self.skin_frame.grid()
+            self.nails_frame.grid()
+        elif mode == "solo peinado":
+            self.hair_frame.grid()
+        elif mode == "solo uñas":
+            self.nails_frame.grid()
+        self.update_clothing_slot_states()
+        self.update_body_legs_control()
+
+    def update_clothing_slot_states(self):
+        """Evita mezclar Ropa general con referencias separadas de arriba/abajo."""
+        mode = self.base_description.lower() if self.base_is_normal else "chroma"
+        if mode not in ("chroma", "con ropa"):
+            for key in ("ropa", "parte_arriba", "parte_abajo"):
+                self.slots[key].set_enabled(False)
+            return
+        general_has = self.slots["ropa"].image is not None
+        upper_has = self.slots["parte_arriba"].image is not None
+        lower_has = self.slots["parte_abajo"].image is not None
+        self.slots["ropa"].set_enabled(not (upper_has or lower_has))
+        self.slots["parte_arriba"].set_enabled(not general_has)
+        self.slots["parte_abajo"].set_enabled(not general_has)
+
+    def update_body_legs_control(self):
+        """Piernas desnudas solo es seleccionable para Body de Ropa general."""
+        if not hasattr(self, "legs_bare_checkbox"):
+            return
+        mode = self.base_description.lower() if self.base_is_normal else "chroma"
+        allowed = (mode in ("chroma", "con ropa") and self.clothing_var.get() == "Body"
+                   and self.slots["ropa"].image is not None)
+        self.legs_bare_checkbox.configure(state="normal" if allowed else "disabled")
+        if not allowed:
+            self.legs_bare_var.set(False)
 
     def adjustment_lines(self):
         """Devuelve en español los ajustes corporales y de aspecto seleccionados."""
@@ -2021,6 +2070,7 @@ class App(BaseTk):
             "pecho": self.chest_var.get(),
             "figura": self.figure_var.get(),
             "tipo_prenda": self.clothing_var.get(),
+            "piernas_desnudas": self.legs_bare_var.get(),
             "tipo_prenda_arriba": self.upper_clothing_var.get(),
             "tipo_prenda_abajo": self.lower_clothing_var.get(),
             "altura": self.height_var.get(),
