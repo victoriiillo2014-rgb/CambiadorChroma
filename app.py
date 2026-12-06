@@ -1648,7 +1648,7 @@ class App(PromptMixin, BaseTk):
                 phase_dirs.append(phase_dir)
                 if part_number == 1:
                     base_filename = (
-                        "mano.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas"
+                        "original.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas"
                         else ("original.jpg" if self.base_is_normal else "mono.jpg")
                     )
                     self.slots["base"].image.convert("RGB").save(
@@ -1688,7 +1688,7 @@ class App(PromptMixin, BaseTk):
 
                 files = []
                 if step_number == 1:
-                    for base_name in ("mano.jpg", "original.jpg", "mono.jpg"):
+                    for base_name in ("original.jpg", "original.jpg", "mono.jpg"):
                         base_path = phase_dir / base_name
                         if base_path.is_file():
                             files.append(str(base_path))
@@ -1854,7 +1854,7 @@ class App(PromptMixin, BaseTk):
         }
         save_config(self.cfg)
         prompt, order = self.build_prompt()
-        base_filename = "mano.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas" else ("original.jpg" if self.base_is_normal else "mono.jpg")
+        base_filename = "original.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas" else ("original.jpg" if self.base_is_normal else "mono.jpg")
         listing = "\n".join([f"  1. {base_filename} — foto BASE original"] + [
             f'  {i}. {item["filename"]} — {item["label"]}' for i, item in enumerate(order, 2)
         ])
