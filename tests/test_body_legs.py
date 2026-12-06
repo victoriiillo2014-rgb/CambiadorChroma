@@ -339,7 +339,7 @@ class SinglePromptFlowTests(unittest.TestCase):
         calls = []
         fake = SimpleNamespace(
             slots={"base": SimpleNamespace(image=object())},
-            build_prompt=lambda: ("prompt", []),
+            build_prompt=lambda: ("prompt", [{"filename": f"ref_{i}.jpg"} for i in range(9)]),
             _copy_instructions_single=lambda: calls.append("single") or "ok",
         )
         result = App.copy_instructions(fake)
