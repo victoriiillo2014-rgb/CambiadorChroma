@@ -25,7 +25,7 @@ jobs:
         run: python generar_icono.py
 
       - name: Crear el .exe
-        run: python -m PyInstaller --onefile --windowed --name Cambiador --icon=icono.ico --version-file version_info.txt --add-data "icono.ico;." --collect-all google.genai app.py
+        run: python -m PyInstaller --onefile --windowed --name Cambiador --icon=icono.ico --version-file version_info.txt --add-data "icono.ico;." --collect-all google.genai app_vic.py
 
       - name: Guardar copia como artefacto
         uses: actions/upload-artifact@v4
