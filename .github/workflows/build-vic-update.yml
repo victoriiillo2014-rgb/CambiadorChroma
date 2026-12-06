@@ -2,7 +2,7 @@ name: Cambiador 1.06a-Vic · actualización completa
 
 on:
   push:
-    branches: [main, vic-106a-import-completo, vic-preserve-config-dirs]
+    branches: [main, vic-106a-import-completo, vic-preserve-config-dirs, vic-nuevo-actualizador-transaccional]
     paths:
       - "app.py"
       - "app_vic.py"
@@ -68,7 +68,7 @@ jobs:
           Compress-Archive -Path "update-payload/*" -DestinationPath "Cambiador-Actualizacion.zip" -Force
           Compress-Archive -Path "dist/Cambiador/*" -DestinationPath "Cambiador-Modular.zip" -Force
 
-      - name: Compilar actualizador portable 0.1.21
+      - name: Compilar actualizador portable 0.2.0
         run: |
           python -m PyInstaller --noconfirm --clean --onedir --windowed --name Actualizador actualizador.py
           New-Item -ItemType Directory -Force -Path "paquete_actualizador/Actualizador" | Out-Null
@@ -107,7 +107,7 @@ jobs:
                   "size": package.stat().st_size
               },
               "updater": {
-                  "version": "0.1.21",
+                  "version": "0.2.0",
                   "url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/latest/Actualizador-portable.zip",
                   "sha256": sha(updater),
                   "size": updater.stat().st_size
