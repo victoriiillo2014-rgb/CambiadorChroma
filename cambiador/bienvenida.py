@@ -81,14 +81,17 @@ def _show_wizard(app, first_run, start_page):
     win.minsize(680, 560)
     if not first_run:
         win.transient(app)
-    win.protocol("WM_DELETE_WINDOW", app.destroy if first_run else win.destroy)
+    # Durante el primer arranque no se puede cerrar el asistente por la X.
+    win.protocol("WM_DELETE_WINDOW", (lambda: None) if first_run else win.destroy)
 
     outer = ttk.Frame(win, padding=18)
     outer.pack(fill="both", expand=True)
+    outer.columnconfigure(0, weight=1)
+    outer.rowconfigure(3, weight=1)
     heading = ttk.Label(outer, text="", font=("Segoe UI", 16, "bold"))
-    heading.pack(anchor="w", pady=(0, 8))
+    heading.grid(row=0, column=0, sticky="w", pady=(0, 8))
     intro = ttk.Label(outer, text="", wraplength=760, justify="left")
-    intro.pack(anchor="w", fill="x", pady=(0, 8))
+    intro.grid(row=1, column=0, sticky="ew", pady=(0, 8))
 
     # Panel de directorios
     directories = ttk.LabelFrame(outer, text="Carpetas de trabajo", padding=10)
@@ -153,16 +156,17 @@ def _show_wizard(app, first_run, start_page):
     viewer.bind("<Button-4>", scroll_viewer)
     viewer.bind("<Button-5>", scroll_viewer)
 
+    # La navegación ocupa una fila fija de la cuadrícula: nunca compite por
+    # espacio con el visor, los directorios o los ajustes.
+    text_frame.grid(row=3, column=0, sticky="nsew")
     buttons = ttk.Frame(outer)
-    # El pie de navegación queda anclado al borde inferior para que el visor\n    # expansible no pueda empujarlo fuera de la ventana en ninguna pantalla.\n    buttons.pack(side="bottom", fill="x", pady=(14, 0))
-    # El visor se empaqueta después del pie para reservar siempre el espacio de los botones.
-    text_frame.pack(fill="both", expand=True)
-    back_button = ttk.Button(buttons, text="Atrás")
+    buttons.grid(row=4, column=0, sticky="ew", pady=(14, 0))
+    back_button = ttk.Button(buttons, text="Atrás", width=14)
     back_button.pack(side="left")
-    terms_button = ttk.Button(buttons, text="Abrir condiciones")
-    terms_button.pack(side="left")
+    terms_button = ttk.Button(buttons, text="Abrir condiciones", width=20)
+    terms_button.pack(side="left", padx=(8, 0))
     terms_button.pack_forget()
-    next_button = ttk.Button(buttons, text="Continuar")
+    next_button = ttk.Button(buttons, text="Continuar", width=16)
     next_button.pack(side="right")
 
     state = {"page": start_page, "part": 1}
@@ -249,14 +253,22 @@ def _show_wizard(app, first_run, start_page):
                 justify="left", foreground="#555555",
             ).pack(anchor="w", padx=(26, 0))
         _bind_settings_wheel(settings_canvas)
+        _bind_settings_wheel(settings_inner)
 
     def save_quick_settings():
         values = {key: bool(var.get()) for key, var in settings_vars.items()}
         app.cfg["ajustes_iniciales"] = values
-        save_config(app.cfg)
+        if not save_config(app.cfg):
+            messagebox.showerror(
+                "No se pudieron guardar los ajustes",
+                "Cambiador no ha podido guardar las preferencias. Comprueba que tienes permisos de escritura y vuelve a intentarlo.",
+                parent=win,
+            )
+            return False
         for key, var in app.check_vars.items():
             if key in values:
                 var.set(values[key])
+        return True
 
     def save_directories():
         prompt_dir = Path(prompts_var.get()).expanduser()
@@ -273,7 +285,13 @@ def _show_wizard(app, first_run, start_page):
             messagebox.showerror("Carpeta no válida", "La carpeta de imágenes debe existir y ser accesible.", parent=win)
             return False
         app.cfg["directorios"] = {"prompts": str(prompt_dir.resolve()), "imagenes": str(image_dir.resolve())}
-        save_config(app.cfg)
+        if not save_config(app.cfg):
+            messagebox.showerror(
+                "No se pudieron guardar las carpetas",
+                "Cambiador no ha podido guardar las rutas seleccionadas. Comprueba que tienes permisos de escritura y vuelve a intentarlo.",
+                parent=win,
+            )
+            return False
         return True
 
     def open_terms_window():
@@ -360,8 +378,8 @@ def _show_wizard(app, first_run, start_page):
 
     def render():
         page = state["page"]
-        directories.pack_forget()
-        settings_frame.pack_forget()
+        directories.grid_remove()
+        settings_frame.grid_remove()
         viewer.configure(state="normal")
         viewer.delete("1.0", "end")
         intro.configure(text="")
@@ -382,12 +400,12 @@ def _show_wizard(app, first_run, start_page):
         elif page == 2:
             heading.configure(text="Selección de directorios")
             intro.configure(text="Elige dónde se guardarán los paquetes generados y desde qué carpeta comenzarán los cuadros de selección de imágenes. La carpeta «Modelos» se crea automáticamente y aparece seleccionada por defecto; puedes conservarla o elegir otra.")
-            directories.pack(fill="x", pady=(0, 8), before=text_frame)
+            directories.grid(row=2, column=0, sticky="ew", pady=(0, 8))
             viewer.insert("1.0", "La carpeta de imágenes se guardará como preferencia permanente y será el punto de partida de todos los botones «Subir». También podrás cambiarla más adelante desde el acceso independiente de carpeta; ambos lugares utilizarán siempre la misma preferencia.")
         elif page == 3:
             heading.configure(text="Ajustes rápidos")
             intro.configure(text="Cambiador está diseñado para que, tanto si eres hombre como mujer, puedas dar rienda suelta a tu imaginación y experimentar libremente con tu imagen, tu vestimenta y tu estilo, sin limitaciones.\n\nSelecciona las opciones que quieras tener marcadas por defecto al comenzar cada nuevo trabajo. Podrás cambiarlas más adelante desde «Ajustes iniciales».")
-            settings_frame.pack(fill="both", expand=False, pady=(0, 8), before=text_frame)
+            settings_frame.grid(row=2, column=0, sticky="ew", pady=(0, 8))
             populate_settings()
             viewer.insert("1.0", "Estos ajustes se aplicarán al iniciar un nuevo trabajo y al utilizar «Limpiar todo».")
         elif page == 4:
@@ -401,6 +419,7 @@ def _show_wizard(app, first_run, start_page):
             heading.configure(text="Cómo funciona Cambiador · 2/2")
             intro.configure(text="Genera el paquete y envíalo a la IA.")
             viewer.insert("1.0", tutorial_b)
+            next_button.configure(text="Aceptar")
         viewer.configure(state="disabled")
         viewer.yview_moveto(0)
 
@@ -433,7 +452,8 @@ def _show_wizard(app, first_run, start_page):
                 return
             state["page"] = 3
         elif page == 3:
-            save_quick_settings()
+            if not save_quick_settings():
+                return
             state["page"] = 4
         elif page == 4:
             state["page"] = 5
