@@ -2241,10 +2241,13 @@ class App(BaseTk):
             if "tono_piel_referencia.jpg" not in keep_names:
                 self.skin_tone_var.set(SKIN_OPTIONS[0])
                 self.skin_custom_var.set("")
-            if not any(name in keep_names for name in ("ropa.jpg", "parte_arriba.jpg", "parte_abajo.jpg")):
+            if "ropa.jpg" not in keep_names:
                 self.clothing_var.set("Otros")
+            if "parte_arriba.jpg" not in keep_names:
                 self.upper_clothing_var.set(UPPER_CLOTHING_TYPES[0])
+            if "parte_abajo.jpg" not in keep_names:
                 self.lower_clothing_var.set(LOWER_CLOTHING_TYPES[0])
+            if not any(name in keep_names for name in ("ropa.jpg", "parte_arriba.jpg", "parte_abajo.jpg")):
                 self.garment_length_var.set(AUTO)
                 self.sleeves_var.set(AUTO)
                 self.avoid_cleavage_var.set(False)
