@@ -690,8 +690,15 @@ class App(PromptMixin, BaseTk):
         except Exception as e:
             messagebox.showerror("Error", f"No se pudo pegar o recortar la imagen:\\n{e}", parent=self)
 
+    def choose_image_path(self, **kwargs):
+        """Abre cualquier selector de imágenes desde la carpeta preferida."""
+        initialdir = self.cfg.get("directorios", {}).get("imagenes")
+        if not initialdir or not Path(initialdir).is_dir():
+            initialdir = str(Path.home())
+        return filedialog.askopenfilename(initialdir=initialdir, **kwargs)
+
     def add_tattoos(self):
-        path = filedialog.askopenfilename(
+        path = self.choose_image_path(
             title="Elegir referencia de tatuaje",
             filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
         )
@@ -883,7 +890,7 @@ class App(PromptMixin, BaseTk):
         if not category:
             return
         if path is None:
-            path = filedialog.askopenfilename(
+            path = self.choose_image_path(
                 title=f"Elegir referencia de maquillaje: {category}",
                 filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
                 parent=self)
@@ -1026,7 +1033,7 @@ class App(PromptMixin, BaseTk):
             location = simpledialog.askstring("Ubicación del piercing", "¿Dónde quieres colocarlo? (por ejemplo, nariz, ceja, ombligo u oreja)", parent=self)
             if not location or not location.strip():
                 return
-        path = filedialog.askopenfilename(
+        path = self.choose_image_path(
             title=f"Elegir referencia: {kind}",
             filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
         )
@@ -1567,7 +1574,7 @@ class App(PromptMixin, BaseTk):
             if any(len(order) > 8 for _prompt, order in parts):
                 raise RuntimeError("Una parte supera el máximo de 8 referencias más la foto BASE.")
 
-            package_dir = create_model_package()
+            package_dir = create_model_package(self.cfg)
             phase_dirs = []
             for part_number, (prompt, order) in enumerate(parts, start=1):
                 phase_dir = package_dir / f"Parte_{part_number}"
