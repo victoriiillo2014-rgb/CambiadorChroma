@@ -79,7 +79,7 @@ class Independent106aTests(unittest.TestCase):
         source = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
         self.assertIn("PHOTOGRAPHIC REALISM — APPLY TO THE ENTIRE COMPOSITION", source)
         self.assertIn("REALISMO FOTOGRÁFICO GENERAL — OBLIGATORIO EN TODA LA COMPOSICIÓN", source)
-        self.assertIn("no añadas desenfoque de movimiento", source)
+        self.assertIn("No añadas desenfoque de movimiento", source)
 
     def test_bag_prompt_preserves_original_pose(self):
         text = PromptMixin._accessory_prompt_es(
