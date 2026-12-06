@@ -135,7 +135,6 @@ def _show_wizard(app, first_run, start_page):
         settings_vars[key] = tk.BooleanVar(master=win, value=False)
 
     text_frame = ttk.Frame(outer)
-    text_frame.pack(fill="both", expand=True)
     text_frame.rowconfigure(0, weight=1)
     text_frame.columnconfigure(0, weight=1)
     viewer = tk.Text(text_frame, wrap="word", padx=12, pady=10, font=("Segoe UI", 10))
@@ -156,6 +155,8 @@ def _show_wizard(app, first_run, start_page):
 
     buttons = ttk.Frame(outer)
     # El pie de navegación queda anclado al borde inferior para que el visor\n    # expansible no pueda empujarlo fuera de la ventana en ninguna pantalla.\n    buttons.pack(side="bottom", fill="x", pady=(14, 0))
+    # El visor se empaqueta después del pie para reservar siempre el espacio de los botones.
+    text_frame.pack(fill="both", expand=True)
     back_button = ttk.Button(buttons, text="Atrás")
     back_button.pack(side="left")
     terms_button = ttk.Button(buttons, text="Abrir condiciones")
