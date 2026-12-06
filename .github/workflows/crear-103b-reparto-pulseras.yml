@@ -4,7 +4,9 @@ on:
   push:
     branches: [pruebas-reparto-referencias-pulseras]
     paths:
-      - ".github/workflows/crear-103b-pruebas.yml"
+      - ".github/workflows/crear-103b-reparto-pulseras.yml"
+      - "app.py"
+      - "cambiador/prompts.py"
   workflow_dispatch:
 
 permissions:
