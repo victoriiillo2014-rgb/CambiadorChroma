@@ -1,0 +1,109 @@
+name: CambiadorChroma 1.06a — independiente
+
+on:
+  push:
+    branches: [version-1.06a-independiente]
+    paths:
+      - "app.py"
+      - "cambiador/**"
+      - "demo-amiga/fotos de ejemplo/**"
+      - "tests/**"
+      - "requirements.txt"
+      - "generar_icono.py"
+      - "version_info.txt"
+      - ".github/workflows/build-106a-independiente.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar código de 1.06a
+        uses: actions/checkout@v4
+
+      - name: Descargar fotografías de ejemplo
+        uses: actions/checkout@v4
+        with:
+          ref: demo-amiga
+          path: demo-amiga-source
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements.txt
+
+      - name: Comprobar sintaxis
+        run: python -m compileall -q app.py cambiador
+
+      - name: Verificar importaciones
+        run: python -c "import cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts; import app"
+
+      - name: Ejecutar pruebas de regresión
+        run: python -m unittest discover -s tests -v
+
+      - name: Generar icono
+        run: python generar_icono.py
+
+      - name: Crear ejecutable independiente
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onedir --windowed
+          --name Cambiador --icon=icono.ico --version-file version_info.txt
+          --add-data "icono.ico;."
+          --add-data "cambiador;cambiador"
+          --exclude-module cambiador
+          --collect-all google.genai app.py
+
+      - name: Preparar instalación 1.06a independiente
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $examples = "demo-amiga-source/demo-amiga/fotos de ejemplo"
+          if (-not (Test-Path -LiteralPath $examples -PathType Container)) {
+            throw "No se ha encontrado la carpeta de fotografías de ejemplo."
+          }
+          $imageFiles = Get-ChildItem -LiteralPath $examples -File | Where-Object { @(".jpg", ".jpeg", ".jfif", ".webp", ".png", ".bmp") -contains $_.Extension.ToLowerInvariant() }
+          $photoCount = @($imageFiles).Count
+          if ($photoCount -lt 1) { throw "La carpeta de fotografías de ejemplo está vacía." }
+
+          New-Item -ItemType Directory -Force -Path "paquete-106a" | Out-Null
+          Copy-Item "dist/Cambiador/*" "paquete-106a/" -Recurse -Force
+          Copy-Item -LiteralPath $examples -Destination "paquete-106a/fotos de ejemplo" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete-106a/Modelos" | Out-Null
+          Set-Content -Path "paquete-106a/Modelos/LEEME.txt" -Encoding utf8 -Value "Aquí se guardarán los conjuntos de prompts y fotografías creados por esta instalación independiente 1.06a."
+          @"
+          CAMBIADORCHROMA 1.06a — INSTALACIÓN INDEPENDIENTE
+
+          Ejecuta Cambiador.exe para iniciar esta versión.
+          Esta instalación no modifica ni sustituye CambiadorChroma 1.05.
+          Incluye $photoCount fotografías de ejemplo en «fotos de ejemplo».
+          Los conjuntos creados se guardarán en «Modelos».
+          Esta versión arranca directamente, sin asistente de bienvenida, aceptación de condiciones, selección inicial de directorios ni tutorial de primer inicio.
+          Su configuración se guarda separadamente de otras versiones.
+          "@ | Set-Content -Path "paquete-106a/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete-106a/*" -DestinationPath "CambiadorChroma-1.06a-Independiente.zip" -Force
+
+      - name: Publicar ZIP de instalación independiente
+        uses: actions/upload-artifact@v4
+        with:
+          name: CambiadorChroma-1.06a-Independiente
+          path: CambiadorChroma-1.06a-Independiente.zip
+          if-no-files-found: error
+
+      - name: Publicar versión de prueba independiente
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: 1.06a-independiente
+          name: CambiadorChroma 1.06a independiente
+          prerelease: true
+          draft: false
+          overwrite_files: true
+          body: |
+            Versión independiente de pruebas CambiadorChroma 1.06a.
+
+            No sustituye ni modifica la versión 1.05 estable. Incluye configuración separada y arranque directo, sin asistente de primer inicio.
+          files: CambiadorChroma-1.06a-Independiente.zip
