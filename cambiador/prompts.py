@@ -804,6 +804,13 @@ class PromptMixin:
             ) if b]
             if bits:
                 lines.append(f"- NAIL DETAILS (they take priority over the reference): {', '.join(bits)}.")
+            if self.slots["unas_manos"].image is not None or bits:
+            lines.append(
+                "HAND-AND-NAIL PHOTO REALISM: preserve the exact original hand, finger anatomy, skin texture, pose and lighting. "
+                "At close range, check clean nail edges, natural finger separation, realistic nail shape, consistent polish and "
+                "the exact requested colors. Avoid fused or malformed fingers, blurred edges, color stains, gray/blue shadows "
+                "and uneven shading. Change nothing outside the nails."
+            )
             if extra:
                 lines.append(f"Additional instructions from the user: {extra}")
             lines.extend(self.closing_lines_en(base_w, base_h))
@@ -841,9 +848,9 @@ class PromptMixin:
         if self.slots["pose"].image is not None or self.pose_text.get().strip() or self.bare_legs_requested():
             lines.append("NATURAL PHYSICAL INTEGRATION: adapt the selected pose and clothing to the BASE person's real anatomy and balance.")
         if self.slots["peinado"].image is not None:
-            lines.append("HAIR FIDELITY: follow the selected hair reference and settings without inventing unseen details. A color change must not alter hairstyle structure.")
+            lines.append("HAIR FIDELITY: preserve the exact visible hairstyle reference, including cut, length, layers, volume, silhouette, parting, direction, distribution, fall and texture. Do not mirror or change sides. Reconstruct only missing sections required by the final pose as a natural continuation of the same hairstyle; do not redesign visible parts or invent unrelated details. A color change must not alter hairstyle structure.")
         elif self.hair_description() or self.hair_color_var.get() not in ("Automático", AUTO):
-            lines.append("HAIR SETTINGS: apply only the selected hair changes. Preserve the BASE hairstyle structure and all hair characteristics that were not selected for change.")
+            lines.append("HAIR SETTINGS: apply only the selected hair changes. Preserve the BASE hairstyle structure and all hair characteristics that were not selected for change. If the final pose reveals hidden sections, reconstruct only the missing continuation coherently; do not redesign visible hair.")
 
         # Ropa: no generar un conjunto genérico si ya hay referencias específicas
         # para las prendas superior/inferior.
@@ -1056,6 +1063,44 @@ class PromptMixin:
             lines.append("Everything must remain fully clothed, tasteful and non-explicit: the clothing stays on and covers the body naturally.")
         if not self.base_is_normal:
             lines.append("Remove the chroma suit from every area not covered by the final selected garments. Reconstruct exposed areas as natural human skin and replace covered areas with the selected clothing.")
+        lines.append(
+            "PHOTOGRAPHIC REALISM — GLOBAL QUALITY STANDARD: the result must look like an authentic, natural photograph, "
+            "not merely like a high-quality AI image. It must remain convincing when viewed closely and enlarged. "
+            "Integrate every requested change imperceptibly into the complete photograph: person, face, hair, body, "
+            "clothing, accessories, background, lighting, colors, shadows and textures. Do not make gratuitous changes "
+            "to details that are already correct. Avoid plastic or airbrushed skin, artificial perfection, waxy textures, "
+            "unrealistic sharpness, halos, cut-out edges, inconsistent perspective, anatomy errors, duplicated or fused "
+            "objects, and any visible generation or editing artifacts. "
+            "IDENTITY AND FACE: the BASE photo remains the authority for identity. Preserve recognizable facial structure "
+            "and individual features — face shape, eyes, nose, lips, jaw, cheekbones and their proportions. Expression or "
+            "makeup references may change only the requested expression or cosmetic details; they must never replace identity. "
+            "Keep natural skin texture, pores, fine details and realistic tonal transitions. Do not add makeup, beautify or "
+            "idealize the person unless explicitly requested. "
+            "REFERENCE FIDELITY AND RECONSTRUCTION: each reference has only its assigned role and must be followed faithfully. "
+            "Reconstruct what is missing; do not change what already exists. If the selected pose, angle or framing reveals "
+            "a part of a referenced feature that is not visible in its reference, generate only the missing continuation, "
+            "consistent with the visible design, structure, direction, material and style. Do not invent unrelated details. "
+            "HAIR: preserve the reference hairstyle's cut, length, layers, volume, silhouette, parting, direction, distribution, "
+            "fall, texture, waves or curls and visible details. Never mirror it or change the side or direction. If the new "
+            "pose exposes hidden sections, reconstruct the necessary strands and sections as a natural continuation of the "
+            "same hairstyle; do not redesign the visible parts. A requested hair-color change must not alter hairstyle structure. "
+            "INTEGRATION OF BODY MODIFIERS: integrate selected changes such as chest, figure, build, height, shoulders or fringe "
+            "into the whole photograph, with natural anatomy, smooth transitions and consistency with pose, clothing, fabric, "
+            "accessories, perspective and lighting. Make only the secondary adjustments strictly needed for coherence; do not "
+            "change unrelated features. Several selected modifiers must work together as one coherent result, not as separate "
+            "overlaid edits. "
+            "DETAIL CHECK AT CLOSE RANGE: inspect visible tattoos for faithful lines, small symbols, continuity and orientation; "
+            "do not merge, cross confusingly, interrupt, invent or reinterpret their designs. Inspect hands, fingers and fingernails "
+            "for clear edges, natural separation and shape, correct manicure and exact selected colors. Pay special attention to "
+            "the hand resting on the hip and the hand hanging beside the thigh, including multicolored painted nails and the wrist "
+            "with its watch and bracelets. Inspect ankles and bare feet too. Remove color stains, gray or bluish shadows, uneven "
+            "shading and artifacts. Check toes and toenails for natural separation, shape and clean contours. Check rings, bracelets, "
+            "watches, piercings and other jewelry for complete shapes, continuity, realistic reflections and no fusion or deformation. "
+            "Check clothing-to-skin boundaries, cuffs, seams, sleeves, folds and fabric edges for clean, natural transitions rather "
+            "than blurred, warped or unnaturally uniform shapes. Finally inspect skin tones, color patches, gray/blue shadows, "
+            "uneven shading and lighting transitions throughout the image, especially when enlarged. Correct visible defects "
+            "without changing details that are already accurate."
+        )
         if extra:
             lines.append(f"Additional instructions from the user: {extra}")
         lines.append("FINAL CHECK: keep anatomy, proportions, materials, lighting and perspective coherent. Avoid malformed details, duplicated elements, cut-out edges and invented features.")
@@ -1088,6 +1133,12 @@ class PromptMixin:
             if nail_desc:
                 lines.append(f"AJUSTES DE UÑAS SELECCIONADOS EN LA APLICACIÓN ({nail_desc}). Tienen prioridad sobre la referencia en esos aspectos; en lo demás, sigue la referencia.")
             extra = self.extra.get("1.0", "end").strip()
+            lines.append(
+                "REALISMO DE MANO Y UÑAS: conserva exactamente la mano original, la anatomía de los dedos, la textura de piel, "
+                "la pose y la iluminación. Al ampliar, comprueba bordes limpios de las uñas, separación natural de los dedos, "
+                "forma realista, esmalte uniforme y colores solicitados exactos. Evita dedos fusionados o deformados, bordes "
+                "borrosos, manchas de color, sombras grises/azuladas y sombreado irregular. No cambies nada fuera de las uñas."
+            )
             if extra:
                 lines.append(f"INSTRUCCIONES ADICIONALES DEL USUARIO (también deben cumplirse): {extra}")
             lines.append(self.output_format_line())
@@ -1229,7 +1280,7 @@ class PromptMixin:
                 if fantasy_tone and fantasy_tone != "Seleccionar tono"
                 else "un color fantasía adecuado, elegido libremente y sin tono preseleccionado"
             )
-        hair_detail = "La referencia de PEINADO es un patrón visual ESTRICTO que debe reproducirse, no una inspiración libre. Conserva exactamente la disposición y dirección del cabello que aparecen en la imagen: lado concreto donde está la raya, recorrido y posición de la línea de la raya, hacia qué lado cae o se peina el cabello, dirección del flequillo y de los mechones delanteros, asimetría, silueta, reparto del volumen, longitud, capas, textura y ondas/rizos. Si el cabello largo cae o está peinado hacia la izquierda o la derecha en la referencia, debe caer hacia ESE MISMO LADO en el resultado. PROHIBIDO espejar, invertir, cambiar de lado, cambiar la raya, crear una raya centrada o reinterpretar libremente el peinado. No cambies la dirección del cabello para hacerlo más simétrico o estético. Replica la referencia con fidelidad y adapta solo lo imprescindible a la cabeza y perspectiva de la persona BASE. Extrae únicamente los rasgos capilares visibles; no copies la identidad, rostro ni fondo de la persona de referencia. No inventes mechones, capas, volumen, longitud, separaciones, cambios de raya ni detalles que no sean claramente visibles en la referencia; reproduce únicamente lo que realmente se ve. El color del cabello es independiente de su estructura: cambiar el color jamás debe cambiar corte, forma, longitud, volumen, capas, raya, dirección ni distribución del peinado."
+        hair_detail = "La referencia de PEINADO es un patrón visual ESTRICTO que debe reproducirse, no una inspiración libre. Conserva exactamente la disposición y dirección del cabello que aparecen en la imagen: lado concreto donde está la raya, recorrido y posición de la línea de la raya, hacia qué lado cae o se peina el cabello, dirección del flequillo y de los mechones delanteros, asimetría, silueta, reparto del volumen, longitud, capas, textura y ondas/rizos. Si el cabello largo cae o está peinado hacia la izquierda o la derecha en la referencia, debe caer hacia ESE MISMO LADO en el resultado. PROHIBIDO espejar, invertir, cambiar de lado, cambiar la raya, crear una raya centrada o reinterpretar libremente el peinado. No cambies la dirección del cabello para hacerlo más simétrico o estético. Replica la referencia con fidelidad y adapta solo lo imprescindible a la cabeza y perspectiva de la persona BASE. Extrae únicamente los rasgos capilares visibles; no copies la identidad, rostro ni fondo de la persona de referencia. No inventes mechones, capas, volumen, longitud, separaciones, cambios de raya ni detalles arbitrarios o sin fundamento. Si la pose, el ángulo o el encuadre final hacen visibles zonas del peinado que no aparecen en la referencia, reconstruye únicamente los mechones y secciones que faltan como continuación natural del mismo peinado, respetando su estructura, dirección, caída, volumen, textura y estilo. No alteres ni rediseñes las partes que sí son visibles. El color del cabello es independiente de su estructura: cambiar el color jamás debe cambiar corte, forma, longitud, volumen, capas, raya, dirección ni distribución del peinado."
         if hair_color == "Fantasía sin tono seleccionado":
             hair_detail += " Se ha seleccionado Fantasía, pero no un tono concreto. No inventes ni elijas un color: conserva el color de pelo de la BASE."
         elif hair_color != "Automático":
@@ -1323,13 +1374,55 @@ class PromptMixin:
         if self.slots["ropa"].image is not None or self.slots["parte_arriba"].image is not None or self.slots["parte_abajo"].image is not None:
             lines.append("FIDELIDAD DE PRENDAS: respeta los colores, cortes, materiales y detalles visibles de las referencias de ropa seleccionadas.")
         if self.slots["peinado"].image is not None:
-            lines.append("FIDELIDAD DEL CABELLO: conserva los detalles visibles de la referencia y aplica solo los cambios capilares seleccionados, sin inventar rasgos no visibles.")
+            lines.append("FIDELIDAD DEL CABELLO: conserva exactamente los detalles visibles de la referencia y aplica solo los cambios capilares seleccionados. Si la pose o el encuadre revelan zonas que estaban ocultas, reconstruye únicamente las partes que faltan como continuación natural del mismo peinado; no rediseñes lo que ya se ve ni inventes detalles sin fundamento.")
         elif self.hair_description() or self.hair_color_var.get() not in ("Automático", AUTO):
             lines.append("AJUSTES DE CABELLO: aplica únicamente los cambios capilares seleccionados y conserva la estructura y los rasgos del cabello BASE que no se hayan pedido modificar.")
         if self.bare_legs_requested():
             lines.append("RESULTADO FINAL: conserva una presentación natural y equilibrada. Respeta el diseño, la construcción y la cobertura visibles del maillot deportivo, junto con los elementos definidos por sus referencias independientes.")
         if order:
             lines.append(self.secondary_inspiration_line_es())
+        lines.append(
+            "CRITERIO GLOBAL DE FOTORREALISMO: el resultado debe parecer una fotografía auténtica, natural y creíble, "
+            "no simplemente una imagen de IA de gran calidad. Debe seguir resultando convincente al observarla de cerca "
+            "y al ampliarla. Integra cada cambio solicitado de forma imperceptible en la fotografía completa: persona, "
+            "rostro, pelo, cuerpo, ropa, accesorios, fondo, iluminación, colores, sombras y texturas. No hagas cambios "
+            "gratuitos en elementos que ya estén correctos. Evita piel plástica o excesivamente retocada, perfección "
+            "artificial, texturas cerosas, nitidez irreal, halos, bordes recortados, perspectiva incoherente, errores "
+            "anatómicos, objetos duplicados o fusionados y cualquier artefacto visible de generación o edición. "
+            "IDENTIDAD Y ROSTRO: la foto BASE es la autoridad de identidad. Conserva la estructura facial reconocible y "
+            "los rasgos particulares: forma del rostro, ojos, nariz, labios, mandíbula, pómulos y sus proporciones. Las "
+            "referencias de expresión o maquillaje solo pueden modificar la expresión o los cosméticos solicitados; nunca "
+            "deben sustituir la identidad. Mantén textura natural de piel, poros, pequeños detalles y transiciones tonales "
+            "realistas. No añadas maquillaje, embellezcas ni idealices a la persona salvo que se solicite expresamente. "
+            "FIDELIDAD Y RECONSTRUCCIÓN DE REFERENCIAS: cada fotografía tiene una función concreta y debe reproducirse "
+            "con fidelidad. Reconstruye lo que falta; no cambies lo que ya existe. Si la pose, el ángulo o el encuadre "
+            "final hacen visible una parte de un elemento que no aparece en su referencia, genera únicamente la "
+            "continuación que falta, coherente con el diseño, estructura, dirección, material y estilo visibles. No "
+            "inventes detalles ajenos a la referencia. "
+            "PELO: conserva el corte, longitud, capas, volumen, silueta, raya, dirección, distribución, caída, textura, "
+            "ondas o rizos y detalles visibles del peinado de referencia. Nunca lo espejes ni cambies de lado o dirección. "
+            "Si la nueva pose deja visibles zonas que estaban ocultas, reconstruye los mechones y secciones necesarios "
+            "como continuación natural del mismo peinado; no rediseñes las partes que sí son visibles. Un cambio de color "
+            "solicitado no debe alterar la estructura del peinado. "
+            "INTEGRACIÓN DE MODIFICADORES CORPORALES: integra los cambios seleccionados —pecho, figura, complexión, "
+            "altura, hombros, flequillo u otros— en la fotografía completa, con anatomía natural, transiciones suaves y "
+            "coherencia con pose, ropa, tejido, accesorios, perspectiva e iluminación. Realiza solo los ajustes secundarios "
+            "imprescindibles para mantener la coherencia; no alteres rasgos ajenos al cambio. Varios modificadores deben "
+            "funcionar juntos como un único resultado coherente, no como ediciones superpuestas e independientes. "
+            "REVISIÓN DE DETALLES AL AMPLIAR: comprueba que los tatuajes conserven fielmente líneas, símbolos pequeños, "
+            "continuidad y orientación; no mezcles, cruces confusamente, interrumpas, inventes ni reinterpretes sus diseños. "
+            "Revisa manos, dedos y uñas para que tengan bordes definidos, separación y forma naturales, manicura correcta "
+            "y colores exactos. Presta especial atención a la mano apoyada en la cadera y a la mano que cuelga junto al "
+            "muslo, incluidos los dedos con uñas pintadas de varios colores y la muñeca con reloj y pulseras. Revisa también "
+            "tobillos y pies descalzos. Elimina manchas de color, sombras grisáceas o azuladas, sombreado irregular y "
+            "artefactos. Comprueba que los dedos de los pies y sus uñas tengan separación, forma y contornos naturales. "
+            "Revisa anillos, pulseras, relojes, piercings y demás joyería para que estén completos, sean continuos, tengan "
+            "reflejos realistas y no aparezcan fusionados ni deformados. Comprueba los límites entre ropa y piel, puños, "
+            "costuras, mangas, pliegues y bordes del tejido: deben tener transiciones limpias y naturales, sin formas "
+            "borrosas, deformadas o excesivamente uniformes. Por último, revisa en toda la imagen los tonos de piel, "
+            "manchas de color, sombras grises/azuladas, sombreado irregular y transiciones de iluminación, especialmente "
+            "al ampliar. Corrige los defectos visibles sin modificar los detalles que ya sean correctos."
+        )
         extra = self.extra.get("1.0", "end").strip()
         if extra:
             lines.append(f"INSTRUCCIONES ADICIONALES DEL USUARIO (también deben cumplirse): {extra}")
