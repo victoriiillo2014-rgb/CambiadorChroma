@@ -275,6 +275,111 @@ class PromptMixin:
             and bool(self.bare_legs_var.get())
         )
 
+
+    @staticmethod
+    def _accessory_prompt_en(item, number):
+        kind = item.get("kind", "")
+        filename = item["filename"]
+        location = item.get("location", "").strip()
+        if kind == "Gafas":
+            return (
+                f"- GLASSES — EXACT REPLACEMENT: use image {number} ({filename}) as the only and exact glasses reference. "
+                "If the BASE person already wears glasses, completely remove the original pair and replace it with this reference; "
+                "if the BASE person wears no glasses, add this pair. Do not keep the original glasses, combine them with the reference, "
+                "overlay a second pair, duplicate frames or leave remnants. The reference glasses must be the ONLY glasses in the final image. "
+                "This specific replacement instruction overrides any general instruction to preserve the BASE glasses. "
+                "Preserve the person's identity and fit the glasses naturally."
+            )
+        if kind == "Reloj":
+            wrist = ("the person's own left wrist (the model's left side, not the viewer's)"
+                     if location == "Izquierda" else
+                     "the person's own right wrist (the model's right side, not the viewer's)")
+            return (
+                f"- WATCH — SINGLE REPLACEMENT: use image {number} ({filename}) as the only watch reference. "
+                f"Place it only on {wrist}, regardless of which wrist has a watch in the BASE. "
+                "If the BASE already contains any watch, remove it completely and replace it with this reference watch at the selected wrist. "
+                "Do not retain the original watch, add another watch, duplicate it or overlay watches. "
+                "The final image must contain exactly this one reference watch and no other watch."
+            )
+        if kind == "Pulseras":
+            placement = {
+                "Izquierda": "the person's own left wrist only",
+                "Derecha": "the person's own right wrist only",
+                "Ambas": "both wrists (left and right)",
+            }.get(location, "the wrist position selected for this reference")
+            both = " Reproduce this same bracelet on both wrists." if location == "Ambas" else ""
+            return (
+                f"- BRACELET: use image {number} ({filename}) as the exact design reference for this independent bracelet. "
+                f"Place it on {placement}; left and right refer to the model's own sides, not the viewer's. "
+                f"Do not move it to another position, merge it with another reference or replace another bracelet.{both}"
+            )
+        if kind == "Tobilleras":
+            placement = {
+                "Izquierda": "the person's own left ankle only",
+                "Derecha": "the person's own right ankle only",
+                "Ambas": "both ankles (left and right)",
+            }.get(location, "the ankle position selected for this reference")
+            both = " Reproduce this same anklet on both ankles." if location == "Ambas" else ""
+            return (
+                f"- ANKLET: use image {number} ({filename}) as the exact design reference for this independent anklet. "
+                f"Place it on {placement}; left and right refer to the model's own sides, not the viewer's. "
+                f"Do not move it to another position, merge it with another reference or replace another anklet.{both}"
+            )
+        if kind == "Piercing":
+            return f"- PIERCING: place the piercing from image {number} ({filename}) only on {location}, respecting anatomy and scale."
+        return f"- ACCESSORY ({kind}): reproduce the piece shown in image {number} ({filename}) faithfully and wear it correctly."
+
+    @staticmethod
+    def _accessory_prompt_es(item, number):
+        kind = item.get("kind", "")
+        filename = item["filename"]
+        location = item.get("location", "").strip()
+        if kind == "Gafas":
+            return (
+                f"ACCESORIO — GAFAS, SUSTITUCIÓN OBLIGATORIA: utiliza la imagen {number} ({filename}) como única referencia exacta de las gafas. "
+                "Si la foto BASE ya lleva gafas, retira completamente las originales y sustitúyelas por las de esta referencia; "
+                "si no lleva gafas, añádelas. No conserves las originales, no combines ambos diseños, no superpongas otro par, "
+                "no dupliques monturas ni dejes restos. Las gafas de referencia deben ser las ÚNICAS gafas del resultado. "
+                "Esta instrucción específica tiene prioridad sobre cualquier regla general que indique conservar las gafas de la BASE. "
+                "Mantén la identidad de la persona y adapta las gafas de forma natural."
+            )
+        if kind == "Reloj":
+            wrist = "la muñeca izquierda de la persona (su propio lado izquierdo, no el del espectador)" if location == "Izquierda" else "la muñeca derecha de la persona (su propio lado derecho, no el del espectador)"
+            return (
+                f"ACCESORIO — RELOJ, SUSTITUCIÓN ÚNICA: utiliza la imagen {number} ({filename}) como única referencia del reloj. "
+                f"Colócalo exclusivamente en {wrist}, independientemente de en qué muñeca aparezca un reloj en la BASE. "
+                "Si la BASE ya lleva cualquier reloj, retíralo por completo y sustitúyelo por el de esta referencia en la muñeca elegida. "
+                "No conserves el reloj original, no añadas otro, no lo dupliques ni superpongas relojes. "
+                "El resultado debe contener únicamente este reloj de referencia y ningún otro."
+            )
+        if kind == "Pulseras":
+            placement = {
+                "Izquierda": "solo en la muñeca izquierda de la persona",
+                "Derecha": "solo en la muñeca derecha de la persona",
+                "Ambas": "en ambas muñecas, izquierda y derecha",
+            }.get(location, "en la posición de muñeca elegida para esta referencia")
+            both = " Reproduce esta misma pulsera en las dos muñecas." if location == "Ambas" else ""
+            return (
+                f"PULSERA: utiliza la imagen {number} ({filename}) como referencia exacta e independiente de esta pulsera. "
+                f"Colócala {placement}; izquierda y derecha se refieren a los lados de la propia persona, no a los del espectador. "
+                f"No la cambies de posición, no mezcles su diseño con otra referencia ni sustituyas otra pulsera.{both}"
+            )
+        if kind == "Tobilleras":
+            placement = {
+                "Izquierda": "solo en el tobillo izquierdo de la persona",
+                "Derecha": "solo en el tobillo derecho de la persona",
+                "Ambas": "en ambos tobillos, izquierdo y derecho",
+            }.get(location, "en la posición de tobillo elegida para esta referencia")
+            both = " Reproduce esta misma tobillera en los dos tobillos." if location == "Ambas" else ""
+            return (
+                f"TOBILLERA: utiliza la imagen {number} ({filename}) como referencia exacta e independiente de esta tobillera. "
+                f"Colócala {placement}; izquierda y derecha se refieren a los lados de la propia persona, no a los del espectador. "
+                f"No la cambies de posición, no mezcles su diseño con otra referencia ni sustituyas otra tobillera.{both}"
+            )
+        if kind == "Piercing":
+            return f"PIERCING: utiliza la imagen {number} ({filename}) como referencia del piercing y colócalo exclusivamente en {location}, respetando la anatomía y la escala."
+        return f"ACCESORIO / JOYERÍA ({kind}): utiliza la imagen {number} ({filename}) como referencia de esta pieza. Reprodúcela fielmente y colócala correctamente, sin sustituirla ni añadir piezas no solicitadas."
+
     def build_prompt(self):
         """Devuelve el mensaje según el estilo elegido (breve o detallado)."""
         self._save_tattoo_location()
@@ -283,440 +388,319 @@ class PromptMixin:
         return self.build_prompt_detailed()
 
 
-    def build_prompts_two_phase(self):
-        """Prepara dos prompts encadenados: transformación inicial y acabado final."""
+
+    def build_prompts_two_phase(self, full_order=None):
+        """Divide las referencias en dos partes consecutivas, respetando el orden real del prompt."""
         if self.base_is_normal and self.base_description.lower() == "uñas":
             raise ValueError("El modo de edición exclusiva de uñas conserva su flujo de una sola fase.")
 
-        # Fase 1: ropa, peinado, maquillaje, tono de piel y ajustes corporales.
-        # Fase 2: pose/expresión, fondo, calzado, uñas, accesorios y tatuajes.
-        phase2_slot_keys = ("unas_manos", "unas_pies", "fondo", "pose", "calzado")
-        saved_images = {key: self.slots[key].image for key in phase2_slot_keys}
+        if full_order is None:
+            _full_prompt, full_order = self.build_prompt()
+        total = len(full_order)
+        if total <= 8:
+            raise ValueError(
+                "Hay 9 imágenes o menos contando la foto BASE; debe utilizarse el flujo normal."
+            )
+        if total > 16:
+            raise ValueError(
+                f"Hay {total + 1} imágenes contando la foto BASE. Dos partes admiten como máximo "
+                "9 imágenes por paso (1 BASE + 8 referencias); elimina al menos "
+                f"{total - 16} referencias."
+            )
+
+        accessory_kinds = {
+            "Pendientes", "Collares", "Gargantillas", "Pulseras",
+            "Anillos", "Tobilleras", "Gafas", "Reloj", "Piercing",
+        }
+
+        def reference_group_key(item):
+            label = str(item.get("label", ""))
+            prefix = label.split(":", 1)[0].strip()
+            if prefix in accessory_kinds:
+                return f"accesorio:{prefix}"
+            if label.startswith("referencia EXCLUSIVA de maquillaje"):
+                return label
+            if label.startswith("referencia de tatuaje"):
+                return "tatuaje"
+            return item["filename"]
+
+        # Mantiene juntas las referencias consecutivas de una misma categoría
+        # siempre que ambas partes sigan respetando el máximo de nueve.
+        # La BASE cuenta como una de las 9 imágenes de cada paso:
+        # Parte 1: mono/original + hasta 8 referencias.
+        # Parte 2: resultado generado en Parte 1 + hasta 8 referencias.
+        min_cut = max(1, total - 8)
+        max_cut = min(8, total - 1)
+        if min_cut > max_cut:
+            raise ValueError(
+                "No se pueden repartir las referencias en dos pasos de máximo 9 imágenes "
+                "incluida la foto BASE."
+            )
+        cut = min(
+            range(min_cut, max_cut + 1),
+            key=lambda index: (
+                reference_group_key(full_order[index - 1]) == reference_group_key(full_order[index]),
+                abs(index - 8),
+            ),
+        )
+        phase1_names = {item["filename"] for item in full_order[:cut]}
+        phase2_names = {item["filename"] for item in full_order[cut:]}
+        all_names = {item["filename"] for item in full_order}
+
+        saved_slot_images = {key: slot.image for key, slot in self.slots.items()}
+        saved_makeup = self.makeup_references
         saved_accessories = self.accessories
         saved_tattoos = self.tattoos
+        saved_skin_reference = self.skin_reference_image
+
+        variable_names = (
+            "chest_var", "figure_var", "height_var", "build_var", "intensity_var",
+            "hair_color_var", "hair_custom_var", "hair_fantasy_var", "bangs_var",
+            "hairstyle_var", "hair_length_var", "skin_tone_var", "skin_custom_var",
+            "nail_length_var", "nail_shape_var", "nail_finish_var", "clothing_var",
+            "upper_clothing_var", "lower_clothing_var", "bare_legs_var",
+            "garment_length_var", "sleeves_var", "avoid_cleavage_var",
+        )
+        saved_vars = {name: getattr(self, name).get() for name in variable_names}
+        saved_checks = {key: var.get() for key, var in self.check_vars.items()}
+        saved_text = {
+            "background_text": self.background_text.get(),
+            "pose_text": self.pose_text.get(),
+        }
+
         expression_keys = (
             "importar_sonrisa", "importar_mirada", "importar_inclinacion_actitud",
             "importar_cejas", "importar_apertura_ojos", "importar_mejillas",
         )
-        saved_expressions = {key: self.check_vars[key].get() for key in expression_keys}
-        nail_vars = (self.nail_length_var, self.nail_shape_var, self.nail_finish_var)
-        saved_nails = [var.get() for var in nail_vars]
-        saved_text = {}
-        for attr in ("background_text", "pose_text"):
-            widget = getattr(self, attr, None)
-            if widget is not None:
-                saved_text[attr] = widget.get()
+        expression_source = self.expression_reference_key() if self.selected_expression_imports() else None
+        expression_filename = FILE_NAMES.get(expression_source) if expression_source else None
+        makeup_names = {item["filename"] for item in saved_makeup}
+
+        def group_is_kept(filenames, keep_names, phase_number):
+            has_original_reference = any(name in all_names for name in filenames)
+            has_reference_here = any(name in keep_names for name in filenames)
+            if phase_number == 1:
+                return has_reference_here or not has_original_reference
+            return has_reference_here
+
+        def reset_var(name, value):
+            getattr(self, name).set(value)
+
+        def prepare_phase(keep_names, phase_number):
+            for key, slot in self.slots.items():
+                filename = FILE_NAMES.get(key)
+                if filename and key != "base":
+                    slot.image = saved_slot_images[key] if filename in keep_names else None
+
+            self.makeup_references = [item for item in saved_makeup if item["filename"] in keep_names]
+            self.accessories = [item for item in saved_accessories if item["filename"] in keep_names]
+            self.tattoos = [item for item in saved_tattoos if item["filename"] in keep_names]
+            self.skin_reference_image = (
+                saved_skin_reference if "tono_piel_referencia.jpg" in keep_names else None
+            )
+
+            # Los ajustes escritos se aplican en la primera parte, salvo cuando
+            # su fotografía de referencia pertenece a la segunda.
+            if not group_is_kept(("ropa.jpg",), keep_names, phase_number):
+                reset_var("clothing_var", CLOTHING_TYPES[0])
+            if not group_is_kept(("parte_arriba.jpg",), keep_names, phase_number):
+                reset_var("upper_clothing_var", UPPER_CLOTHING_TYPES[0])
+            if not group_is_kept(("parte_abajo.jpg",), keep_names, phase_number):
+                reset_var("lower_clothing_var", LOWER_CLOTHING_TYPES[0])
+            clothing_refs = ("ropa.jpg", "parte_arriba.jpg", "parte_abajo.jpg")
+            if not group_is_kept(clothing_refs, keep_names, phase_number):
+                reset_var("bare_legs_var", False)
+                reset_var("garment_length_var", AUTO)
+                reset_var("sleeves_var", AUTO)
+                reset_var("avoid_cleavage_var", False)
+
+            if not group_is_kept(("peinado.jpg",), keep_names, phase_number):
+                reset_var("hair_color_var", AUTO)
+                reset_var("hair_custom_var", "")
+                reset_var("hair_fantasy_var", "Seleccionar tono")
+                reset_var("bangs_var", AUTO)
+                reset_var("hairstyle_var", AUTO)
+                reset_var("hair_length_var", AUTO)
+
+            if not group_is_kept(("tono_piel_referencia.jpg",), keep_names, phase_number):
+                reset_var("skin_tone_var", SKIN_OPTIONS[0])
+                reset_var("skin_custom_var", "")
+
+            nail_refs = ("uñas_manos.jpg", "uñas_pies.jpg")
+            if not group_is_kept(nail_refs, keep_names, phase_number):
+                reset_var("nail_length_var", AUTO)
+                reset_var("nail_shape_var", AUTO)
+                reset_var("nail_finish_var", AUTO)
+
+            if not group_is_kept(("pose.jpg",), keep_names, phase_number):
+                self.pose_text.set("")
+            if not group_is_kept(("fondo.jpg",), keep_names, phase_number):
+                self.background_text.set("")
+
+            # Los cambios corporales generales se realizan en la primera parte.
+            if phase_number == 2:
+                reset_var("chest_var", CHEST_OPTIONS[0])
+                reset_var("figure_var", FIGURE_OPTIONS[0])
+                reset_var("height_var", HEIGHT_OPTIONS[0])
+                reset_var("build_var", BUILD_OPTIONS[0])
+                reset_var("intensity_var", INTENSITY_OPTIONS[1])
+                for key in ("sin_bulto", "maquillaje_natural", "sin_vello", "hombros", "sin_vello_facial", "piel_suave"):
+                    if key in self.check_vars:
+                        self.check_vars[key].set(False)
+            elif makeup_names and not any(item["filename"] in keep_names for item in saved_makeup):
+                self.check_vars["maquillaje_natural"].set(False)
+
+            # Las importaciones de expresión viajan siempre con su fotografía fuente.
+            if expression_filename is not None and expression_filename not in keep_names:
+                for key in expression_keys:
+                    self.check_vars[key].set(False)
+            elif phase_number == 2 and expression_filename is None:
+                for key in expression_keys:
+                    self.check_vars[key].set(False)
+
+        def build_phase(keep_names, phase_number):
+            prepare_phase(keep_names, phase_number)
+            prompt, order = self.build_prompt()
+            expected = [item["filename"] for item in full_order
+                        if item["filename"] in keep_names]
+            actual = [item["filename"] for item in order]
+            if actual != expected:
+                raise RuntimeError(
+                    f"El orden de referencias de la parte {phase_number} no coincide con el prompt original. "
+                    f"Esperado: {expected}; obtenido: {actual}"
+                )
+            return prompt, order
 
         try:
-            for key in phase2_slot_keys:
-                self.slots[key].image = None
-            self.accessories = []
-            self.tattoos = []
-            for key in expression_keys:
-                self.check_vars[key].set(False)
-            for var in nail_vars:
-                var.set(AUTO)
-            for attr in saved_text:
-                widget = getattr(self, attr)
-                widget.set("")
-            prompt1, order1 = self.build_prompt()
+            prompt1, order1 = build_phase(phase1_names, 1)
+            prompt2, order2 = build_phase(phase2_names, 2)
         finally:
-            # Restaurar inmediatamente todos los controles y referencias originales.
-            for key, image in saved_images.items():
+            for key, image in saved_slot_images.items():
                 self.slots[key].image = image
+            self.makeup_references = saved_makeup
             self.accessories = saved_accessories
             self.tattoos = saved_tattoos
-            for key, value in saved_expressions.items():
+            self.skin_reference_image = saved_skin_reference
+            for name, value in saved_vars.items():
+                getattr(self, name).set(value)
+            for key, value in saved_checks.items():
                 self.check_vars[key].set(value)
-            for var, value in zip(nail_vars, saved_nails):
-                var.set(value)
-            for attr, value in saved_text.items():
-                widget = getattr(self, attr)
-                widget.set(value)
-
-        # Sustituir la orden de entrega final del prompt original por una orden de etapa intermedia.
-        prompt1_lines = [
-            line for line in prompt1.splitlines()
-            if not line.startswith("EXECUTE THE EDIT NOW:")
-            and not line.startswith("EJECUCIÓN Y ENTREGA:")
-        ]
-        if not self.prompt_style_var.get().startswith("Breve"):
-            # En el prompt detallado, estas reglas genéricas se generan aunque
-            # la referencia esté reservada para la segunda fase. No deben
-            # provocar cambios de uñas o calzado durante el paso 1.
-            prompt1_lines = [
-                line for line in prompt1_lines
-                if not line.startswith("UÑAS DE MANOS:")
-                and not line.startswith("UÑAS DE PIES:")
-                and not line.startswith("CALZADO:")
-            ]
-        if self.prompt_style_var.get().startswith("Breve"):
-            prompt1_lines.append(
-                "STEP 1 — INTERMEDIATE RESULT ONLY: perform only the first-stage transformation "
-                "(clothing, hairstyle, makeup and selected appearance/body settings). Keep the original "
-                "BASE pose, camera framing and background unchanged. Do NOT apply the pose, background, "
-                "footwear, fingernail or toenail references in this stage. Return one photorealistic "
-                "intermediate image; it will be used as the BASE for Step 2."
-            )
-        else:
-            prompt1_lines.append(
-                "PASO 1 — SOLO RESULTADO INTERMEDIO: realiza únicamente la primera transformación "
-                "(ropa, peinado, maquillaje y ajustes corporales/de apariencia seleccionados). Conserva "
-                "sin cambios la pose, el encuadre y el fondo originales de la BASE. NO apliques todavía "
-                "las referencias de pose, fondo, calzado ni uñas. Devuelve una imagen intermedia "
-                "fotorrealista; será la nueva BASE del paso 2."
-            )
-        # Evitar composiciones multipanel que reduzcan la resolución útil de la persona.
-        # Las referencias adjuntas son guías independientes, nunca paneles que deban aparecer
-        # dentro de la imagen de salida.
-        prompt1_lines.append(
-            "OUTPUT COMPOSITION — CRITICAL: generate EXACTLY ONE single, full-frame photograph "
-            "of the edited subject in ONE continuous scene. The output must be a single image, "
-            "not a collage, triptych, diptych, contact sheet, split screen, grid, storyboard, "
-            "before/after comparison, or multiple panels. Never place three photos or several "
-            "views together on one canvas. Use the entire image area for the one photograph; "
-            "keep the person at a natural, sufficiently large scale in the frame. Attached "
-            "reference photos are separate guidance images only and must never be assembled "
-            "into the output. Do not create borders, gutters, frames, or inset images. This "
-            "single full-frame result will be enlarged to the working canvas in Step 2, so "
-            "preserve as much native detail as possible and do not shrink the subject into "
-            "a sub-panel."
-        )
-        prompt1_lines.append(
-            "COMPOSICIÓN DE SALIDA — IMPORTANTE: genera EXACTAMENTE UNA fotografía única, "
-            "a pantalla completa y en una sola escena continua. La salida debe ser una sola "
-            "imagen, nunca un collage, tríptico, díptico, mosaico, cuadrícula, pantalla dividida, "
-            "guion gráfico, comparativa antes/después ni varios paneles. No juntes tres fotos "
-            "ni varias vistas en un mismo lienzo. Utiliza toda el área de la imagen para esa "
-            "única fotografía y mantén a la persona a un tamaño natural y suficientemente grande. "
-            "Las fotografías adjuntas son referencias independientes y nunca deben montarse "
-            "dentro de la imagen final. No añadas marcos, separaciones ni imágenes insertadas. "
-            "El resultado único y completo será la base del paso 2: conserva todo el detalle "
-            "nativo posible y no reduzcas a la persona para encajarla en paneles."
-        )
-        # En las dos fases, la instrucción de salida única debe ser inmediata y también cerrar el texto.
-        single_output_rule = (
-            "OUTPUT: Generate exactly ONE finished photograph. No alternatives, variations, triptychs, "
-            "collages, grids, contact sheets or multiple panels."
-            if self.prompt_style_var.get().startswith("Breve") else
-            "SALIDA: Genera EXACTAMENTE UNA fotografía final. No crees alternativas, variaciones, "
-            "trípticos, collages, cuadrículas, hojas de contactos ni paneles múltiples."
-        )
-        prompt1_lines = [
-            line for line in prompt1_lines
-            if "4:4:4" not in line
-            and not line.startswith("Keep the same orientation and framing as the first image, at least ")
-            and not line.startswith("Deliver the final image as")
-            and not line.startswith("FORMATO DE ENTREGA:")
-            and not line.startswith("Respect the selected output format above")
-        ]
-        prompt1_lines.insert(0, single_output_rule)
-        prompt1_lines.append(single_output_rule)
-        prompt1 = "\n".join(prompt1_lines)
-
-        # Preparar las referencias del paso 2 en el mismo orden que las instrucciones.
-        order2 = []
-        ref_numbers = {}
-
-        def add_phase2_ref(filename, label, image, key=None):
-            if key and key in ref_numbers:
-                return ref_numbers[key]
-            number = len(order2) + 2  # La imagen 1 será el resultado generado en el paso 1.
-            order2.append({"filename": filename, "label": label, "image": image})
-            if key:
-                ref_numbers[key] = number
-            return number
-
-        for key in ("pose", "fondo", "calzado", "unas_manos", "unas_pies"):
-            image = self.slots[key].image
-            if image is not None:
-                add_phase2_ref(FILE_NAMES[key], NAMES[key], image, key)
-
-        selected_expressions = self.selected_expression_imports()
-        expression_source = self.expression_reference_key() if selected_expressions else None
-        if expression_source and expression_source not in ref_numbers:
-            image = self.slots.get(expression_source)
-            if image is not None and image.image is not None:
-                add_phase2_ref(
-                    FILE_NAMES[expression_source], NAMES[expression_source],
-                    image.image, expression_source
-                )
-
-        accessory_refs = []
-        for item in self.accessories:
-            label = f'{item["kind"]}: {item["label"]}'
-            if item.get("location"):
-                label += f' · ubicación: {item["location"]}'
-            number = add_phase2_ref(item["filename"], label, item["image"])
-            accessory_refs.append((item, number))
-
-        tattoo_refs = []
-        for item in self.tattoos:
-            label = f'referencia de tatuaje · {item.get("location") or "ubicación sin indicar"}'
-            number = add_phase2_ref(item["filename"], label, item["image"])
-            tattoo_refs.append((item, number))
+            self.background_text.set(saved_text["background_text"])
+            self.pose_text.set(saved_text["pose_text"])
 
         brief = self.prompt_style_var.get().startswith("Breve")
         if brief:
-            lines2 = [
-                "STEP 2 — CONTINUE EDITING THE RESULT FROM STEP 1.",
-                "The FIRST attached image (image 1) is the exact intermediate image generated by Step 1. "
-                "It is now the ONLY BASE image. Edit that image directly; do not go back to mono.jpg "
-                "and do not recreate the person from scratch.",
-                "PRESERVE STEP 1: keep the exact same recognizable person and facial identity, glasses, "
-                "skin tone, hairstyle, garment design and fit, body settings, body proportions and all "
-                "successful changes from Step 1. Do not redo, replace, reinterpret or undo any of them. "
-                "Only apply the additional Step 2 changes listed below.",
+            prompt1_lines = [
+                line for line in prompt1.splitlines()
+                if not line.startswith("ONE-PASS GENERATION — IMPORTANT:")
+                and not line.startswith("SECONDARY INSPIRATION:")
+                and not line.startswith("INSPIRACIÓN SECUNDARIA:")
+                and not (
+                    "pose.jpg" in all_names and "pose.jpg" not in phase1_names
+                    and line.startswith("- NATURAL POSE:")
+                )
             ]
-            if "pose" in ref_numbers:
-                n = ref_numbers["pose"]
-                lines2.append(
-                    f"1. POSE AND EXPRESSION: use image {n} (pose.jpg) only as the reference for the "
-                    "standing pose, body orientation, arm/hand placement, leg position, balance and "
-                    "visible expression. Adapt it to the person in image 1; never copy the reference "
-                    "person's face, identity, body build, clothing or background."
+            prompt1_lines.append(
+                "STEP 1 — INTERMEDIATE RESULT: apply only the changes and reference photographs included "
+                "in this first part. Return exactly one complete, photorealistic image. This image will "
+                "become the only BASE for Part 2; do not attempt changes whose references are reserved "
+                "for the second part."
+            )
+            prompt2_lines = [
+                line for line in prompt2.splitlines()
+                if not line.startswith("ONE-PASS GENERATION — IMPORTANT:")
+                and not line.startswith("SECONDARY INSPIRATION:")
+                and not line.startswith("INSPIRACIÓN SECUNDARIA:")
+                and not (
+                    "pose.jpg" not in phase2_names
+                    and line.startswith("- NATURAL POSE:")
                 )
-            elif self.pose_text.get().strip():
-                lines2.append(f"1. POSE AND EXPRESSION: {self.pose_text.get().strip()}")
-            else:
-                lines2.append("1. POSE AND EXPRESSION: preserve the pose and expression from image 1.")
-
-            if "fondo" in ref_numbers:
-                n = ref_numbers["fondo"]
-                lines2.append(
-                    f"2. BACKGROUND: use image {n} (fondo.jpg) exclusively as the environment reference. "
-                    "Reproduce its room, walls, floor, objects, perspective, camera viewpoint and lighting "
-                    "without copying any person or clothing from it. Integrate the person from image 1 "
-                    "naturally into the scene."
-                )
-            elif self.background_text.get().strip():
-                lines2.append(f"2. BACKGROUND: {self.background_text.get().strip()}")
-            else:
-                lines2.append("2. BACKGROUND: preserve the existing background from image 1.")
-
-            if "calzado" in ref_numbers:
-                n = ref_numbers["calzado"]
-                lines2.append(
-                    f"3. FOOTWEAR: use image {n} (calzado.jpg) exclusively for the footwear design. "
-                    "Reproduce its visible shape, color, materials and details, fitting it naturally to "
-                    "the feet and final pose."
-                )
-            else:
-                lines2.append("3. FOOTWEAR: preserve the footwear already present in image 1; do not invent new shoes.")
-
-            nail_bits = [
-                f"length: {self._en(NAIL_LENGTH_EN, self.nail_length_var.get())}"
-                if self._en(NAIL_LENGTH_EN, self.nail_length_var.get()) else "",
-                f"shape: {self._en(NAIL_SHAPE_EN, self.nail_shape_var.get())}"
-                if self._en(NAIL_SHAPE_EN, self.nail_shape_var.get()) else "",
-                f"finish: {self._en(NAIL_FINISH_EN, self.nail_finish_var.get())}"
-                if self._en(NAIL_FINISH_EN, self.nail_finish_var.get()) else "",
             ]
-            nail_bits = [bit for bit in nail_bits if bit]
-            if "unas_manos" in ref_numbers:
-                n = ref_numbers["unas_manos"]
-                nail_line = (
-                    f"4. FINGERNAILS: use image {n} (uñas_manos.jpg) exclusively for the fingernail "
-                    "design. Apply it only to the person's visible fingernails; do not copy the hand "
-                    "or skin from the reference."
-                )
-                if nail_bits:
-                    nail_line += f" The app's selected nail settings take priority: {', '.join(nail_bits)}."
-                lines2.append(nail_line)
-            elif nail_bits:
-                lines2.append(f"4. FINGERNAILS: apply these selected details if visible: {', '.join(nail_bits)}.")
-            else:
-                lines2.append("4. FINGERNAILS: preserve the fingernails from image 1.")
-
-            if "unas_pies" in ref_numbers:
-                n = ref_numbers["unas_pies"]
-                lines2.append(
-                    f"5. TOENAILS: use image {n} (uñas_pies.jpg) exclusively for the toenail design. "
-                    "Do not alter the natural length, size or shape of the toenails."
-                )
-
-            if selected_expressions:
-                if expression_source in ref_numbers:
-                    lines2.extend(self.expression_import_lines_en(
-                        ref_numbers[expression_source], FILE_NAMES[expression_source], selected_expressions
-                    ))
-                else:
-                    lines2.append("FACIAL EXPRESSION: no valid expression reference is attached; preserve image 1.")
-
-            for item, number in accessory_refs:
-                if item["kind"] == "Piercing":
-                    lines2.append(
-                        f"ACCESSORY: use image {number} ({item['filename']}) only for the piercing. "
-                        f"Place it exclusively at {item['location']}, respecting anatomy and scale."
-                    )
-                else:
-                    lines2.append(
-                        f"ACCESSORY: reproduce the {item['kind'].lower()} shown in image {number} "
-                        f"({item['filename']}) faithfully and place it naturally."
-                    )
-            for item, number in tattoo_refs:
-                location = item.get("location", "").strip()
-                if location:
-                    lines2.append(
-                        f"TATTOO: use image {number} ({item['filename']}) as the exact design reference "
-                        f"and place it only on {location}. Adapt it to the final pose, visible skin, "
-                        "perspective and lighting. Do not relocate or duplicate it."
-                    )
-                else:
-                    lines2.append(
-                        f"TATTOO: image {number} ({item['filename']}) is a design reference without a "
-                        "confirmed location. Do not invent its placement."
-                    )
-            extra = self.extra.get("1.0", "end").strip()
-            if extra:
-                lines2.append(
-                    "ADDITIONAL USER INSTRUCTIONS: apply any parts relevant to this second-stage edit, "
-                    "without undoing or changing the successful Step 1 result: " + extra
-                )
-            lines2.extend([
-                "FINAL CONTINUITY CHECK: the result must look like a continuation of image 1, not a new "
-                "independent generation. Preserve Step 1 identity, glasses, hairstyle, clothing, body "
-                "settings and all unchanged details. Only make the Step 2 changes requested above.",
-                "Integrate pose, person and background with realistic perspective, lighting, skin texture, "
-                "fabric behavior, natural shadows and contact with the floor. Do not copy the identity or "
-                "body of any reference person.",
-                self.output_format_line_en(),
-                "EXECUTE STEP 2 NOW: edit image 1 using the attached Step 2 references and return one "
-                "finished, photorealistic vertical photograph. If image 1 (the Step 1 result) is missing, "
-                "ask for it; never substitute the original mono.jpg or pretend it was attached."
-            ])
+            prompt2_lines = [
+                line.replace("mono.jpg", "image 1 (the image generated in Part 1)")
+                    .replace("original.jpg", "image 1 (the image generated in Part 1)")
+                for line in prompt2_lines
+                if not line.startswith("FOTO BASE:")
+            ]
+            prompt2_lines.insert(0,
+                "STEP 2 — CONTINUE FROM PART 1. Use YOUR OWN MOST RECENTLY GENERATED FINAL IMAGE from Part 1 "
+                "in this same conversation as the ONLY BASE image. You have already generated that image; retrieve "
+                "and continue editing that result directly. The images attached with this Part 2 request are ONLY "
+                "the additional visual references prepared for the remaining instructions; they are NOT the BASE. "
+                "Apply those references only to their corresponding requested changes. Do not use or request the "
+                "original photograph, do not treat a reference image as the BASE, and do not recreate the person "
+                "from scratch. PRESERVE PART 1: keep the same identity, face, body proportions, clothing, hairstyle "
+                "and every successful change from Part 1. Apply only the additional changes represented by the "
+                "references attached in this second part. Explicit accessory replacement instructions in this part "
+                "take priority over preserving the corresponding original accessory. If you cannot access your own "
+                "final generated image from Part 1 in this conversation, say so explicitly instead of substituting "
+                "another attached image."
+            )
+            prompt2_lines.append(
+                "EXECUTE PART 2 NOW: edit image 1 (the Part 1 result) using only the references attached "
+                "for this second part. Preserve all successful Part 1 changes and return one finished photograph. "
+                "If image 1 is missing, ask for it; never substitute the original photo."
+            )
         else:
-            lines2 = [
-                "PASO 2 — CONTINUAR LA EDICIÓN DEL RESULTADO DEL PASO 1.",
-                "La PRIMERA imagen adjunta (imagen 1) es exactamente el resultado intermedio generado en el paso 1. "
-                "Ahora es la ÚNICA fotografía BASE. Edita directamente esa imagen; no vuelvas a mono.jpg "
-                "ni reconstruyas a la persona desde cero.",
-                "CONSERVAR EL PASO 1: mantén exactamente la misma persona e identidad facial reconocible, "
-                "gafas, tono de piel, peinado, diseño y ajuste de la ropa, ajustes corporales, proporciones "
-                "y todos los cambios que hayan quedado bien en el paso 1. No rehagas, sustituyas, reinterpretes "
-                "ni deshagas nada de lo anterior. Aplica únicamente los cambios adicionales de esta segunda fase."
+            prompt1_lines = [
+                line for line in prompt1.splitlines()
+                if not line.startswith("ORDEN DIRECTA:")
+                and not line.startswith("GENERACIÓN ÚNICA:")
+                and not line.startswith("EJECUCIÓN Y ENTREGA:")
+                and not line.startswith("SECONDARY INSPIRATION:")
+                and not line.startswith("INSPIRACIÓN SECUNDARIA:")
+                and not (
+                    "pose.jpg" in all_names and "pose.jpg" not in phase1_names
+                    and line.startswith("POSE NATURAL:")
+                )
             ]
-            if "pose" in ref_numbers:
-                n = ref_numbers["pose"]
-                lines2.append(
-                    f"1. POSE Y EXPRESIÓN: utiliza la imagen {n} (pose.jpg) únicamente como referencia "
-                    "de postura, orientación corporal, posición de brazos/manos, piernas, equilibrio y "
-                    "expresión visible. Adáptala a la persona de la imagen 1; no copies rostro, identidad, "
-                    "complexión, ropa ni fondo de la persona de referencia."
+            prompt1_lines.append(
+                "PASO 1 — RESULTADO INTERMEDIO: aplica únicamente los cambios y las fotografías de referencia "
+                "incluidos en esta primera parte. Devuelve una sola imagen completa y fotorrealista. Esa imagen "
+                "será la única FOTO BASE de la parte 2; no intentes aplicar cambios cuyas referencias se han "
+                "reservado para la segunda parte."
+            )
+            prompt2_lines = [
+                line for line in prompt2.splitlines()
+                if not line.startswith("ORDEN DIRECTA:")
+                and not line.startswith("GENERACIÓN ÚNICA:")
+                and not line.startswith("EJECUCIÓN Y ENTREGA:")
+                and not line.startswith("SECONDARY INSPIRATION:")
+                and not line.startswith("INSPIRACIÓN SECUNDARIA:")
+                and not (
+                    "pose.jpg" not in phase2_names
+                    and line.startswith("POSE NATURAL:")
                 )
-            elif self.pose_text.get().strip():
-                lines2.append(f"1. POSE Y EXPRESIÓN: {self.pose_text.get().strip()}")
-            else:
-                lines2.append("1. POSE Y EXPRESIÓN: conserva la pose y expresión de la imagen 1.")
+                and not line.startswith("FOTO BASE:")
+            ]
+            prompt2_lines = [
+                line.replace("mono.jpg", "imagen 1 (resultado generado en la parte 1)")
+                    .replace("original.jpg", "imagen 1 (resultado generado en la parte 1)")
+                for line in prompt2_lines
+            ]
+            prompt2_lines.insert(0,
+                "PASO 2 — CONTINUAR SOBRE LA IMAGEN GENERADA EN LA PARTE 1. Utiliza TU PROPIA ÚLTIMA IMAGEN "
+                "FINAL GENERADA EN LA PARTE 1 de esta misma conversación como ÚNICA FOTO BASE. Tú mismo acabas "
+                "de generar esa imagen; recupérala del historial de esta conversación y continúa editándola "
+                "directamente. Las imágenes adjuntas en esta solicitud de Parte 2 son ÚNICAMENTE las referencias "
+                "visuales adicionales preparadas para las instrucciones restantes; NO son la FOTO BASE. Utiliza "
+                "cada referencia solo para el cambio que le corresponde. No utilices ni solicites la fotografía "
+                "original, no confundas ninguna referencia con la FOTO BASE y no reconstruyas a la persona desde "
+                "cero. CONSERVA LA PARTE 1: mantén la misma identidad, rostro, proporciones corporales, ropa, "
+                "peinado y todos los cambios correctos de la primera parte. Aplica únicamente las modificaciones "
+                "adicionales de esta segunda parte. Si no puedes acceder a tu propia imagen final generada en la "
+                "Parte 1 dentro de esta conversación, dilo expresamente; no la sustituyas por otra imagen adjunta. "
+                "Las instrucciones específicas de sustitución de accesorios de esta parte tienen prioridad "
+                "sobre la conservación del accesorio original correspondiente."
+            )
+            prompt2_lines.append(
+                "EJECUTA LA PARTE 2 AHORA: edita la imagen 1 (resultado de la parte 1) utilizando únicamente "
+                "las referencias adjuntas de esta segunda parte. Conserva todos los cambios correctos de la parte 1 "
+                "y devuelve una única fotografía final. Si falta la imagen 1, solicítala; nunca la sustituyas por "
+                "la fotografía original."
+            )
 
-            if "fondo" in ref_numbers:
-                n = ref_numbers["fondo"]
-                lines2.append(
-                    f"2. FONDO: utiliza la imagen {n} (fondo.jpg) exclusivamente como referencia del "
-                    "escenario. Reproduce habitación, paredes, suelo, objetos, perspectiva, punto de vista "
-                    "de cámara e iluminación, sin copiar personas ni ropa. Integra naturalmente a la "
-                    "persona de la imagen 1."
-                )
-            elif self.background_text.get().strip():
-                lines2.append(f"2. FONDO: {self.background_text.get().strip()}")
-            else:
-                lines2.append("2. FONDO: conserva el fondo existente de la imagen 1.")
-
-            if "calzado" in ref_numbers:
-                n = ref_numbers["calzado"]
-                lines2.append(
-                    f"3. CALZADO: utiliza la imagen {n} (calzado.jpg) exclusivamente como referencia "
-                    "del diseño del calzado. Reproduce su forma, color, materiales y detalles visibles, "
-                    "adaptándolo correctamente a los pies y a la pose final."
-                )
-            else:
-                lines2.append("3. CALZADO: conserva el calzado de la imagen 1; no inventes zapatos nuevos.")
-
-            nail_bits = self.nail_description()
-            if "unas_manos" in ref_numbers:
-                n = ref_numbers["unas_manos"]
-                line = (
-                    f"4. UÑAS DE LAS MANOS: utiliza la imagen {n} (uñas_manos.jpg) exclusivamente "
-                    "como referencia del diseño de las uñas. Aplícalo solo a las uñas visibles; no copies "
-                    "la mano ni la piel de la referencia."
-                )
-                if nail_bits:
-                    line += f" Los ajustes de uñas seleccionados en la aplicación tienen prioridad: {nail_bits}."
-                lines2.append(line)
-            elif nail_bits:
-                lines2.append(f"4. UÑAS DE LAS MANOS: aplica estos detalles seleccionados si son visibles: {nail_bits}.")
-            else:
-                lines2.append("4. UÑAS DE LAS MANOS: conserva las uñas de la imagen 1.")
-
-            if "unas_pies" in ref_numbers:
-                n = ref_numbers["unas_pies"]
-                lines2.append(
-                    f"5. UÑAS DE LOS PIES: utiliza la imagen {n} (uñas_pies.jpg) exclusivamente "
-                    "como referencia del diseño. No alteres la longitud, tamaño ni forma natural de las uñas."
-                )
-
-            if selected_expressions:
-                if expression_source in ref_numbers:
-                    lines2.extend(self.expression_import_lines_es(
-                        ref_numbers[expression_source], FILE_NAMES[expression_source], selected_expressions
-                    ))
-                else:
-                    lines2.append("EXPRESIÓN FACIAL: no hay una referencia válida adjunta; conserva la de la imagen 1.")
-
-            for item, number in accessory_refs:
-                if item["kind"] == "Piercing":
-                    lines2.append(
-                        f"ACCESORIO: utiliza la imagen {number} ({item['filename']}) únicamente como "
-                        f"referencia del piercing. Colócalo exclusivamente en {item['location']}, respetando anatomía y escala."
-                    )
-                else:
-                    lines2.append(
-                        f"ACCESORIO: reproduce fielmente el {item['kind'].lower()} de la imagen "
-                        f"{number} ({item['filename']}) y colócalo de forma natural."
-                    )
-            for item, number in tattoo_refs:
-                location = item.get("location", "").strip()
-                if location:
-                    lines2.append(
-                        f"TATUAJE: utiliza la imagen {number} ({item['filename']}) como referencia "
-                        f"exacta del diseño y colócalo exclusivamente en {location}. Adáptalo a la pose "
-                        "final, la piel visible, la perspectiva y la iluminación. No lo desplaces ni dupliques."
-                    )
-                else:
-                    lines2.append(
-                        f"TATUAJE: la imagen {number} ({item['filename']}) es una referencia de diseño "
-                        "sin ubicación confirmada. No inventes dónde colocarlo."
-                    )
-            extra = self.extra.get("1.0", "end").strip()
-            if extra:
-                lines2.append(
-                    "INSTRUCCIONES ADICIONALES DEL USUARIO: aplica las partes relacionadas con esta "
-                    "segunda fase, sin deshacer ni modificar el resultado correcto del paso 1: " + extra
-                )
-            lines2.extend([
-                "REVISIÓN DE CONTINUIDAD: el resultado debe parecer una continuación de la imagen 1, "
-                "no una generación independiente. Conserva identidad, gafas, peinado, ropa, ajustes "
-                "corporales y todos los detalles que no se hayan solicitado cambiar en esta fase.",
-                "Integra pose, persona y fondo con perspectiva, iluminación, textura de piel, caída de "
-                "tejidos, sombras naturales y contacto realista con el suelo. No copies la identidad ni "
-                "la complexión de ninguna persona de referencia.",
-                self.output_format_line(),
-                "EJECUTA EL PASO 2 AHORA: edita la imagen 1 utilizando las referencias adjuntas de esta "
-                "segunda fase y devuelve una única fotografía vertical fotorrealista. Si falta la imagen 1 "
-                "(el resultado del paso 1), solicítala; nunca la sustituyas por mono.jpg ni finjas haberla recibido."
-            ])
-
-        # Quitar de ambas fases las exigencias técnicas de codificación/resolución.
-        # La instrucción breve de una sola imagen va al principio y al final del TXT.
-        lines2 = [
-            line for line in lines2
-            if "4:4:4" not in line
-            and not line.startswith("Deliver the final image as")
-            and not line.startswith("FORMATO DE ENTREGA:")
-        ]
-        lines2.insert(0, single_output_rule)
-        lines2.append(single_output_rule)
-        return prompt1, order1, "\n".join(lines2), order2
+        return "\n".join(prompt1_lines), order1, "\n".join(prompt2_lines), order2
 
     # ------------------------------------------------------------------
     # MENSAJE BREVE (en inglés): mismas instrucciones, mucho menos texto
@@ -1005,12 +989,24 @@ class PromptMixin:
             )
 
         # Accesorios y tatuajes son categorías independientes.
+        bracelet_positions = []
         for item in self.accessories:
             n = ref(item["filename"], f'{item["kind"]}: {item["label"]}', item["image"])
-            if item["kind"] == "Piercing":
-                lines.append(f'- PIERCING: place the piercing from image {n} ({item["filename"]}) only on {item["location"]}, respecting anatomy and scale.')
-            else:
-                lines.append(f'- ACCESSORY ({item["kind"]}): reproduce the piece shown in image {n} ({item["filename"]}) faithfully and wear it correctly.')
+            lines.append(self._accessory_prompt_en(item, n))
+            if item.get("kind") == "Pulseras":
+                bracelet_positions.append(
+                    f"image {n} ({item['filename']}): {item.get('location', '').strip() or 'position unspecified'}"
+                )
+        if bracelet_positions:
+            lines.append(
+                "BRACELET DISTRIBUTION — COORDINATE ALL SELECTED BRACELETS TOGETHER: "
+                + "; ".join(bracelet_positions)
+                + ". Treat this list as one combined placement map. First identify the model's own left and right "
+                "wrists, then place EACH referenced bracelet only on its assigned wrist. Different references "
+                "assigned to opposite wrists must remain on opposite wrists; never gather all bracelets on one "
+                "wrist, swap their sides, merge their designs or duplicate them. 'Left' and 'right' always mean "
+                "the person's own anatomical sides, not the viewer's."
+            )
         for item in self.tattoos:
             n = ref(item["filename"], f'tattoo reference · {item.get("location") or "location not specified"}', item["image"])
             location = item.get("location", "").strip()
@@ -1253,10 +1249,22 @@ class PromptMixin:
         category_rule("CALZADO", "calzado", detail="Utiliza un calzado adecuado y conserva los detalles visibles de su diseño. Colócalo correctamente en los pies.")
         if accessory_refs:
             for item, n in accessory_refs:
-                if item["kind"] == "Piercing":
-                    lines.append(f'PIERCING: {item["filename"]} (imagen {n}) es la referencia del piercing. Colócala exclusivamente en {item["location"]}, respetando anatomía y escala. No añadas piercings adicionales ni cambies su ubicación.')
-                else:
-                    lines.append(f'ACCESORIO / JOYERÍA: {item["filename"]} (imagen {n}) es una referencia de {item["kind"].lower()}. Reproduce esa pieza con fidelidad y colócala correctamente. No la sustituyas ni añadas piezas no solicitadas.')
+                lines.append(self._accessory_prompt_es(item, n))
+            bracelet_positions = [
+                f"imagen {n} ({item['filename']}): {item.get('location', '').strip() or 'posición sin especificar'}"
+                for item, n in accessory_refs if item.get("kind") == "Pulseras"
+            ]
+            if bracelet_positions:
+                lines.append(
+                    "DISTRIBUCIÓN CONJUNTA DE PULSERAS — COORDINA TODAS LAS REFERENCIAS COMO UN ÚNICO CONJUNTO: "
+                    + "; ".join(bracelet_positions)
+                    + ". Trata esta lista como un mapa conjunto de colocación. Identifica primero las muñecas "
+                    "izquierda y derecha anatómicas de la persona y coloca CADA pulsera de referencia únicamente "
+                    "en la muñeca que tiene asignada. Las referencias asignadas a muñecas opuestas deben quedar "
+                    "en muñecas opuestas: nunca acumules todas las pulseras en una sola muñeca, intercambies sus "
+                    "lados, mezcles sus diseños ni las dupliques. Izquierda y derecha siempre se refieren a los "
+                    "lados anatómicos de la propia persona, no a los del espectador."
+                )
         for item in self.tattoos:
             n = add_ref(item["filename"], f'referencia de tatuaje · {item.get("location") or "ubicación sin indicar"}', item["image"])
             location = item.get("location", "").strip()

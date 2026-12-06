@@ -112,7 +112,7 @@ TATTOO_DETAIL_OPTIONS = {
 }
 
 
-APP_VERSION = "1.03"
+APP_VERSION = "1.04"
 
 
 
@@ -451,7 +451,10 @@ class App(PromptMixin, BaseTk):
         extras.columnconfigure(0, weight=1)
         extras.rowconfigure(0, weight=1)
         self.accessory_list = tk.Listbox(extras, height=4, exportselection=False)
-        self.accessory_list.grid(row=0, column=0, columnspan=2, sticky="nsew")
+        self.accessory_list.grid(row=0, column=0, sticky="nsew")
+        self.accessory_scroll = ttk.Scrollbar(extras, orient="vertical", command=self.accessory_list.yview)
+        self.accessory_scroll.grid(row=0, column=1, sticky="ns")
+        self.accessory_list.configure(yscrollcommand=self.accessory_scroll.set)
         ttk.Button(extras, text="Añadir accesorio", command=self.add_accessory).grid(row=1, column=0, sticky="ew", pady=(4, 0))
         ttk.Button(extras, text="Quitar", command=self.remove_accessory).grid(row=1, column=1, sticky="ew", padx=(4, 0), pady=(4, 0))
         self.accessories = []
@@ -927,7 +930,9 @@ class App(PromptMixin, BaseTk):
         win.grab_set()
         ttk.Label(win, text="¿Qué vas a subir?").grid(row=0, column=0, padx=12, pady=(12, 4), sticky="w")
         value = tk.StringVar(value="Pendientes")
-        choices = ["Pendientes", "Collares", "Gargantillas", "Pulseras", "Anillos", "Tobilleras", "Piercing"]
+        choices = ["Pendientes", "Collares", "Gargantillas", "Pulseras", "Anillos", "Tobilleras", "Gafas", "Reloj", "Piercing"]
+        if any(item.get("kind") == "Reloj" for item in getattr(self, "accessories", [])):
+            choices.remove("Reloj")
         combo = ttk.Combobox(win, textvariable=value, values=choices, state="readonly", width=24)
         combo.grid(row=1, column=0, padx=12, pady=4, sticky="ew")
         result = {"value": None}
@@ -946,12 +951,65 @@ class App(PromptMixin, BaseTk):
         self.wait_window(win)
         return result["value"]
 
+
+    def _choose_accessory_position(self, kind):
+        if kind == "Reloj":
+            title = "Posición del reloj"
+            question = "¿En qué muñeca quieres colocar el reloj?"
+            choices = ["Izquierda", "Derecha"]
+        elif kind == "Pulseras":
+            title = "Posición de la pulsera"
+            question = "¿En qué muñeca quieres colocar esta pulsera?"
+            choices = ["Izquierda", "Derecha", "Ambas"]
+        else:
+            title = "Posición de la tobillera"
+            question = "¿En qué tobillo quieres colocar esta tobillera?"
+            choices = ["Izquierda", "Derecha", "Ambas"]
+
+        win = tk.Toplevel(self)
+        win.title(title)
+        win.transient(self)
+        win.resizable(False, False)
+        win.grab_set()
+        ttk.Label(win, text=question).grid(row=0, column=0, padx=14, pady=(12, 5), sticky="w")
+        value = tk.StringVar(value="")
+        combo = ttk.Combobox(win, textvariable=value, values=choices, state="readonly", width=22)
+        combo.grid(row=1, column=0, padx=14, pady=4, sticky="ew")
+        result = {"value": None}
+
+        def accept():
+            if value.get() not in choices:
+                messagebox.showwarning("Falta elegir la posición", "Selecciona izquierda, derecha o ambas antes de cargar la fotografía.", parent=win)
+                return
+            result["value"] = value.get()
+            win.destroy()
+
+        def cancel():
+            win.destroy()
+
+        buttons = ttk.Frame(win)
+        buttons.grid(row=2, column=0, padx=14, pady=(5, 12), sticky="e")
+        ttk.Button(buttons, text="Cancelar", command=cancel).pack(side="right", padx=(6, 0))
+        ttk.Button(buttons, text="Continuar", command=accept).pack(side="right")
+        win.bind("<Return>", lambda _e: accept())
+        win.bind("<Escape>", lambda _e: cancel())
+        self._center_window(win, self)
+        self.wait_window(win)
+        return result["value"]
+
     def add_accessory(self):
         kind = self._choose_accessory_type()
         if not kind:
             return
+        if kind == "Reloj" and any(item.get("kind") == "Reloj" for item in self.accessories):
+            messagebox.showinfo("Reloj ya añadido", "Solo se permite un reloj por modelo. Quita el reloj actual si quieres sustituir su referencia.", parent=self)
+            return
         label = kind
         location = ""
+        if kind in ("Reloj", "Pulseras", "Tobilleras"):
+            location = self._choose_accessory_position(kind)
+            if not location:
+                return
         if kind == "Piercing":
             location = simpledialog.askstring("Ubicación del piercing", "¿Dónde quieres colocarlo? (por ejemplo, nariz, ceja, ombligo u oreja)", parent=self)
             if not location or not location.strip():
@@ -1411,16 +1469,131 @@ class App(PromptMixin, BaseTk):
 
 
     def copy_instructions(self):
-        """Prepara una única generación con la BASE y todas las referencias independientes."""
-        # El flujo original de Cambiador genera una sola imagen en una sola petición:
-        # build_prompt() reúne todas las categorías y _copy_instructions_single()
-        # empaqueta la BASE, todas las referencias activas y un único mensaje.txt.
-        # No dividir las referencias entre una fase de transformación y otra de acabado.
-        return self._copy_instructions_single()
+        """Comprueba las referencias reales y conserva intacto el flujo normal hasta 9."""
+        if not self.slots["base"].image:
+            messagebox.showwarning("Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).")
+            return
+
+        try:
+            _prompt, references = self.build_prompt()
+        except Exception as e:
+            messagebox.showerror("No se pudo preparar la generación", f"Detalle: {e}")
+            return
+
+        # La foto BASE también cuenta: Gemini recibe BASE + referencias en cada paso.
+        # Por eso, cada parte admite como máximo 8 referencias además de su imagen BASE.
+        reference_count = len(references)
+        total_photo_count = reference_count + 1
+        if total_photo_count <= 9:
+            # No alterar el recorrido actual: preparación, portapapeles, aviso y apertura de carpeta.
+            return self._copy_instructions_single()
+
+        if reference_count > 16:
+            messagebox.showwarning(
+                "Demasiadas fotografías",
+                f"Hay {total_photo_count} fotografías contando la foto BASE. En dos partes caben "
+                "como máximo 9 imágenes por paso (1 BASE + 8 referencias).\n\n"
+                f"Elimina al menos {reference_count - 16} referencias y vuelve a pulsar Generar.",
+                parent=self,
+            )
+            return
+
+        accepted = messagebox.askokcancel(
+            "Generación en dos partes",
+            f"Hay {total_photo_count} fotografías contando la foto BASE. Esto lo podemos hacer en dos partes.\n\n"
+            "Cada parte tendrá un máximo de 9 imágenes: la foto BASE y hasta 8 referencias. "
+            "Para la segunda parte, Gemini continuará desde la imagen que haya generado en la primera.\n\n"
+            "¿Quieres preparar las dos partes?",
+            parent=self,
+        )
+        if not accepted:
+            return
+        return self._copy_instructions_split(references)
+
+    def _copy_instructions_split(self, full_order):
+        """Prepara las dos carpetas sin copiar nada al portapapeles."""
+        self.cfg["ajustes"] = {
+            "pecho": self.chest_var.get(),
+            "figura": self.figure_var.get(),
+            "tipo_prenda": self.clothing_var.get(),
+            "tipo_prenda_arriba": self.upper_clothing_var.get(),
+            "tipo_prenda_abajo": self.lower_clothing_var.get(),
+            "piernas_al_descubierto": self.bare_legs_var.get(),
+            "altura": self.height_var.get(),
+            "complexion": self.build_var.get(),
+            "tono_piel": self.skin_tone_var.get(),
+            "tono_piel_personalizado": self.skin_custom_var.get(),
+            "color_pelo": self.hair_color_var.get(),
+            "color_pelo_personalizado": self.hair_custom_var.get(),
+            "color_pelo_fantasia": self.hair_fantasy_var.get(),
+            "evitar_escote": self.avoid_cleavage_var.get(),
+            "intensidad": self.intensity_var.get(),
+            "formato_salida": self.output_format_var.get(),
+            "estilo_mensaje": self.prompt_style_var.get(),
+            "flequillo": self.bangs_var.get(),
+            "peinado_estilo": self.hairstyle_var.get(),
+            "longitud_pelo": self.hair_length_var.get(),
+            "unas_longitud": self.nail_length_var.get(),
+            "unas_forma": self.nail_shape_var.get(),
+            "unas_acabado": self.nail_finish_var.get(),
+            "largo_prenda": self.garment_length_var.get(),
+            "mangas": self.sleeves_var.get(),
+            **{key: var.get() for key, var in self.check_vars.items()},
+        }
+        save_config(self.cfg)
+
+        package_dir = None
+        try:
+            prompt1, order1, prompt2, order2 = self.build_prompts_two_phase(full_order)
+            if len(order1) > 8 or len(order2) > 8 or len(order1) + len(order2) != len(full_order):
+                raise RuntimeError(
+                    "La división no respeta el máximo de 9 imágenes por paso "
+                    "(1 foto BASE + un máximo de 8 referencias)."
+                )
+
+            package_dir = create_model_package()
+            phase1_dir = package_dir / "Parte_1"
+            phase2_dir = package_dir / "Parte_2"
+            phase1_dir.mkdir(parents=True, exist_ok=False)
+            phase2_dir.mkdir(parents=True, exist_ok=False)
+
+            base_filename = "mano.jpg" if self.base_is_normal and self.base_description.lower() == "uñas" else ("original.jpg" if self.base_is_normal else "mono.jpg")
+            self.slots["base"].image.convert("RGB").save(
+                phase1_dir / base_filename, "JPEG", quality=100, subsampling=0, optimize=True
+            )
+            for item in order1:
+                item["image"].convert("RGB").save(
+                    phase1_dir / item["filename"], "JPEG", quality=100, subsampling=0, optimize=True
+                )
+            (phase1_dir / "mensaje.txt").write_text(prompt1, encoding="utf-8")
+
+            for item in order2:
+                item["image"].convert("RGB").save(
+                    phase2_dir / item["filename"], "JPEG", quality=100, subsampling=0, optimize=True
+                )
+            (phase2_dir / "mensaje.txt").write_text(prompt2, encoding="utf-8")
+        except Exception as e:
+            messagebox.showerror(
+                "No se pudo preparar la generación",
+                "No se han podido preparar las dos partes de fotografías y prompts.\n\n"
+                f"Detalle: {e}",
+                parent=self,
+            )
+            return
+
+        self.last_package_dir = str(package_dir)
+        try:
+            self.last_package_file.write_text(self.last_package_dir, encoding="utf-8")
+        except Exception:
+            pass
+        self.status.configure(text=f"Dos partes preparadas en: {package_dir}")
+        self._show_two_phase_window(package_dir, phase1_dir, phase2_dir, prompt1, prompt2, order1, order2)
+
+
 
 
     def _copy_phase_to_clipboard(self, phase_dir, prompt, references, step_number):
-        """Copia texto y archivos manteniendo exactamente el orden de imágenes del prompt."""
+        """Copia el prompt y las fotografías de una parte en el orden exacto del mensaje."""
         try:
             self.clipboard_clear()
             self.clipboard_append(prompt)
@@ -1429,9 +1602,23 @@ class App(PromptMixin, BaseTk):
                 import ctypes
                 from ctypes import wintypes
 
-                # Igual que el antiguo botón «Generar»: copiar TODOS los archivos
-                # que haya dentro de la carpeta de esta fase, sin abrir el Explorador.
-                files = [str(path) for path in phase_dir.iterdir() if path.is_file()]
+                files = []
+                if step_number == 1:
+                    for base_name in ("mano.jpg", "original.jpg", "mono.jpg"):
+                        base_path = phase_dir / base_name
+                        if base_path.is_file():
+                            files.append(str(base_path))
+                            break
+                for item in references:
+                    reference_path = phase_dir / item["filename"]
+                    if reference_path.is_file():
+                        files.append(str(reference_path))
+                message_path = phase_dir / "mensaje.txt"
+                if message_path.is_file():
+                    files.append(str(message_path))
+                if not files:
+                    raise OSError("No se encontraron archivos para copiar en esta parte.")
+
                 file_data = ("\0".join(files) + "\0\0").encode("utf-16le")
 
                 class DROPFILES(ctypes.Structure):
@@ -1481,100 +1668,53 @@ class App(PromptMixin, BaseTk):
                 finally:
                     user32.CloseClipboard()
 
-            self.status.configure(text=f"Paso preparado y copiado: {phase_dir.name}")
+            self.status.configure(text=f"Parte {step_number} copiada al portapapeles: {phase_dir}")
         except Exception as e:
             messagebox.showerror(
-                "No se pudo copiar el paso",
+                "No se pudo copiar la parte",
                 f"Los archivos siguen guardados en esta carpeta:\n{phase_dir}\n\nDetalle: {e}",
                 parent=self,
             )
 
     def _show_two_phase_window(self, package_dir, phase1_dir, phase2_dir, prompt1, prompt2, order1, order2):
-        """Muestra ambos prompts completos, sus referencias y sus botones de copia."""
+        """Ventana sencilla para copiar cada parte cuando el usuario lo decida."""
         win = tk.Toplevel(self)
-        win.title("Generación en dos fases — Cambiador")
-        win.geometry("1100x820")
-        win.minsize(760, 600)
+        win.title("Copiar generación — Cambiador")
+        win.geometry("460x260")
+        win.minsize(420, 240)
+        win.resizable(False, False)
         win.transient(self)
-        win.columnconfigure(0, weight=1)
-        win.rowconfigure(1, weight=1)
+
+        ttk.Label(
+            win, text="Pulsar para copiar",
+            font=("Segoe UI", 13, "bold"),
+        ).pack(padx=18, pady=(16, 5))
 
         ttk.Label(
             win,
-            text=(
-                "Primero realiza el PASO 1. Cuando tengas su imagen, adjúntala como PRIMERA imagen "
-                "del segundo turno y después utiliza el PASO 2."
-            ),
-            wraplength=1040, justify="left",
-        ).grid(row=0, column=0, sticky="ew", padx=12, pady=10)
+            text="Elige qué parte quieres copiar. Para la parte 2, continúa en la misma conversación de Gemini: utilizará su propia imagen generada en la parte 1. No vuelvas a adjuntar la foto original ni la imagen generada; copia únicamente los archivos de la parte 2.",
+            wraplength=410, justify="center",
+        ).pack(padx=18, pady=(0, 12))
 
-        notebook = ttk.Notebook(win)
-        notebook.grid(row=1, column=0, sticky="nsew", padx=10, pady=(0, 8))
+        ttk.Button(
+            win, text="Copiar parte 1",
+            command=lambda: self._copy_phase_to_clipboard(phase1_dir, prompt1, order1, 1),
+        ).pack(fill="x", padx=28, pady=4)
 
-        def add_tab(title, phase_dir, prompt, references, step_number):
-            tab = ttk.Frame(notebook, padding=8)
-            tab.columnconfigure(0, weight=1)
-            tab.rowconfigure(2, weight=1)
-            notebook.add(tab, text=title)
+        ttk.Button(
+            win, text="Copiar parte 2",
+            command=lambda: self._copy_phase_to_clipboard(phase2_dir, prompt2, order2, 2),
+        ).pack(fill="x", padx=28, pady=4)
 
-            ref_names = [item["filename"] for item in references]
-            if step_number == 1:
-                ref_names.insert(0, "mono.jpg / original.jpg — foto BASE")
-            else:
-                ref_names.insert(0, "Imagen intermedia del PASO 1 — debes adjuntarla tú primero")
-            ttk.Label(
-                tab,
-                text="Fotografías de esta fase: " + (", ".join(ref_names) if ref_names else "ninguna referencia adicional"),
-                wraplength=1000, justify="left",
-            ).grid(row=0, column=0, sticky="ew", pady=(0, 8))
-
-            instruction = (
-                "Pulsa el botón para copiar el prompt y las fotografías de esta fase. "
-                "En el paso 2, adjunta primero el resultado del paso 1 en el chat; luego pega las referencias copiadas."
-                if step_number == 2 else
-                "Pulsa el botón para copiar el prompt y las fotografías del primer paso."
-            )
-            ttk.Label(tab, text=instruction, wraplength=1000, justify="left").grid(
-                row=1, column=0, sticky="ew", pady=(0, 8)
-            )
-
-            text_frame = ttk.Frame(tab)
-            text_frame.grid(row=2, column=0, sticky="nsew")
-            text_frame.rowconfigure(0, weight=1)
-            text_frame.columnconfigure(0, weight=1)
-            viewer = tk.Text(text_frame, wrap="word", font=("Consolas", 9))
-            scroll = ttk.Scrollbar(text_frame, orient="vertical", command=viewer.yview)
-            viewer.configure(yscrollcommand=scroll.set)
-            viewer.grid(row=0, column=0, sticky="nsew")
-            scroll.grid(row=0, column=1, sticky="ns")
-            viewer.insert("1.0", prompt)
-            viewer.configure(state="disabled")
-
-            buttons = ttk.Frame(tab)
-            buttons.grid(row=3, column=0, sticky="e", pady=(8, 0))
-            ttk.Button(
-                buttons, text=f"Copiar parte {step_number} (fotos + prompt)",
-                command=lambda d=phase_dir, p=prompt, r=references, n=step_number: self._copy_phase_to_clipboard(d, p, r, n),
-            ).pack(side="right", padx=(6, 0))
-            ttk.Button(
-                buttons, text="Copiar solo el texto",
-                command=lambda p=prompt: self._copy_text(p),
-            ).pack(side="right")
-
-        add_tab("PASO 1 · Prenda y apariencia", phase1_dir, prompt1, order1, 1)
-        add_tab("PASO 2 · Pose y acabado", phase2_dir, prompt2, order2, 2)
-
-        footer = ttk.Frame(win, padding=(10, 4, 10, 10))
-        footer.grid(row=2, column=0, sticky="ew")
-        footer.columnconfigure(0, weight=1)
-        ttk.Label(
-            footer,
-            text="Las dos partes están preparadas. Usa «Copiar parte 1» y después «Copiar parte 2»; no se abrirán carpetas.",
-            wraplength=850,
-        ).grid(row=0, column=0, sticky="w")
-        ttk.Button(footer, text="Cerrar", command=win.destroy).grid(row=0, column=1, padx=(8, 0))
+        ttk.Button(
+            win, text="Volver al selector",
+            command=win.destroy,
+        ).pack(padx=28, pady=(12, 14), anchor="center")
 
         win.bind("<Escape>", lambda _event: win.destroy())
+        self._center_window(win, self)
+        win.grab_set()
+        win.focus_set()
 
     def _copy_instructions_single(self):
         if not self.slots["base"].image:

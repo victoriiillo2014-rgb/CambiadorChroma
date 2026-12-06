@@ -1,0 +1,109 @@
+name: Crear Cambiador 1.03b — reparto y pulseras
+
+on:
+  push:
+    branches: [pruebas-reparto-referencias-pulseras]
+    paths:
+      - ".github/workflows/crear-103b-reparto-pulseras.yml"
+      - "app.py"
+      - "cambiador/prompts.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preparar-pruebas:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar el código de la versión 1.03b
+        uses: actions/checkout@v4
+        with:
+          ref: pruebas-reparto-referencias-pulseras
+          path: codigo
+
+      - name: Descargar las fotografías de ejemplo
+        uses: actions/checkout@v4
+        with:
+          ref: demo-amiga
+          path: material-demo
+
+      - name: Preparar configuración independiente
+        shell: pwsh
+        working-directory: codigo
+        run: |
+          $path = "cambiador/configuracion.py"
+          $content = Get-Content $path -Raw
+          $nl = [Environment]::NewLine
+          $content = $content.Replace("    defaults = dict(CHECK_DEFAULTS)", "    config_path = app_folder() / 'configuracion_prueba.json'" + $nl + "    defaults = dict(CHECK_DEFAULTS)")
+          $content = $content.Replace("CONFIG_FILE.read_text", "config_path.read_text")
+          $content = $content.Replace("CONFIG_FILE.write_text", "config_path.write_text")
+          $content = $content.Replace("def save_config(cfg):", "def save_config(cfg):" + $nl + "    config_path = app_folder() / 'configuracion_prueba.json'")
+          Set-Content -Path $path -Value $content -Encoding utf8
+
+          $app = Get-Content "app.py" -Raw
+          $app = $app.Replace('APP_VERSION = "1.04"', 'APP_VERSION = "1.03b"')
+          if ($app -notmatch 'APP_VERSION = "1.03b"') { throw "No se pudo fijar la versión de prueba 1.03b." }
+          Set-Content -Path "app.py" -Value $app -Encoding utf8
+
+          $version = Get-Content "version_info.txt" -Raw
+          $version = $version.Replace("StringStruct('ProductName', 'Cambiador')", "StringStruct('ProductName', 'Cambiador 1.03b - Pruebas')")
+          $version = $version.Replace("StringStruct('FileDescription', 'Cambiador')", "StringStruct('FileDescription', 'Cambiador 1.03b independiente para pruebas')")
+          Set-Content -Path "version_info.txt" -Value $version -Encoding utf8
+
+      - name: Instalar dependencias
+        working-directory: codigo
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Comprobar sintaxis e importaciones
+        working-directory: codigo
+        run: |
+          python -m compileall -q app.py cambiador
+          python -c "import cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts, cambiador.condiciones; import app"
+
+      - name: Generar icono
+        working-directory: codigo
+        run: python generar_icono.py
+
+      - name: Crear ejecutable sin actualizador
+        working-directory: codigo
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onedir --windowed
+          --name Cambiador --icon=icono.ico --version-file version_info.txt
+          --add-data "icono.ico;."
+          --add-data "cambiador;cambiador"
+          --exclude-module cambiador
+          --collect-all google.genai app.py
+
+      - name: Montar carpeta independiente de pruebas
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "paquete-103b" | Out-Null
+          Copy-Item "codigo/dist/Cambiador/*" "paquete-103b/" -Recurse -Force
+          $samplePhotos = "material-demo/demo-amiga/fotos de ejemplo"
+          if (-not (Test-Path $samplePhotos)) { throw "No se encontraron las fotografías de ejemplo." }
+          Copy-Item $samplePhotos "paquete-103b/fotos de ejemplo" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete-103b/Modelos" | Out-Null
+          Set-Content -Path "paquete-103b/Modelos/LEEME.txt" -Encoding utf8 -Value "Aquí se guardarán los conjuntos de prompts y fotografías de esta copia de pruebas."
+          @"
+          CAMBIADOR 1.03b — PRUEBAS INDEPENDIENTES
+
+          Ejecuta Cambiador.exe para iniciar esta copia.
+          Esta carpeta es independiente de tu instalación habitual.
+          La configuración se guarda aquí, en configuracion_prueba.json.
+          Los conjuntos de prompts y fotografías se guardan en Modelos.
+          Incluye el recuento de BASE + referencias, la división por bloques y la distribución de pulseras.
+          Esta copia NO incluye actualizador y no modifica otras instalaciones de Cambiador.
+          Las fotografías de ejemplo están en «fotos de ejemplo».
+          "@ | Set-Content -Path "paquete-103b/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete-103b/*" -DestinationPath "Cambiador-1.03b-Pruebas.zip" -Force
+
+      - name: Publicar ZIP como artefacto descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cambiador-1.03b-Pruebas
+          path: Cambiador-1.03b-Pruebas.zip
+          if-no-files-found: error
+          retention-days: 14
