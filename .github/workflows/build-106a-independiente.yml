@@ -54,8 +54,6 @@ jobs:
           python -m PyInstaller --noconfirm --clean --onedir --windowed
           --name Cambiador --icon=icono.ico --version-file version_info.txt
           --add-data "icono.ico;."
-          --add-data "cambiador;cambiador"
-          --exclude-module cambiador
           --collect-all google.genai app.py
 
       - name: Preparar instalación 1.06a independiente
