@@ -255,10 +255,11 @@ def updater_update(report, progress):
         cmd+=f'move "{current}" "{backup}" || (echo ERROR: no se pudo crear copia & pause & exit /b 3)\r\n'
         cmd+=f'move "{newdir}" "{current}" || (echo ERROR: no se pudo instalar; restaurando & move "{backup}" "{current}" & pause & exit /b 4)\r\n'
         cmd+=f'start "" "{current / "Actualizador.exe"}" --resume-updater\r\n'
+        cmd+=f'if not exist "{current / "Actualizador.exe"}" (echo ERROR: no se encuentra el nuevo ejecutable & pause & exit /b 5)\r\n'
         cmd+='echo Reemplazo terminado; el nuevo actualizador reanudara la verificacion.\r\n'
         cmd+='exit /b 0\r\n'
         helper.write_text(cmd,encoding="utf-8")
-        subprocess.Popen(["cmd.exe","/k",str(helper)],creationflags=getattr(subprocess,"CREATE_NEW_CONSOLE",0),close_fds=True)
+        subprocess.Popen(["cmd.exe","/c",str(helper)],creationflags=getattr(subprocess,"CREATE_NEW_CONSOLE",0),close_fds=True)
         return "HANDOFF"
     except Exception:
         shutil.rmtree(work,ignore_errors=True)
