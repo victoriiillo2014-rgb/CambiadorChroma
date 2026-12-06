@@ -306,7 +306,9 @@ class Updater:
     def recovery_available(self):
         try:
             state=json.loads(STATE_FILE.read_text(encoding="utf-8"))
-            return state.get("kind")=="app" and Path(state.get("recovery","")) .joinpath("backup.json").is_file()
+            if state.get("kind")=="app": return Path(state.get("recovery","")) .joinpath("backup.json").is_file()
+            if state.get("kind")=="updater": return Path(state.get("backup","" )).exists() or Path(state.get("current","" )).exists()
+            return False
         except Exception: return False
     def browse(self):
         p=filedialog.askopenfilename(title="Selecciona Cambiador.exe",filetypes=[("Cambiador","Cambiador.exe"),("Ejecutables","*.exe")])
@@ -334,14 +336,33 @@ class Updater:
     def restore(self):
         try:
             state=json.loads(STATE_FILE.read_text(encoding="utf-8"))
-            app,modules,root=locate(state["root"]/APP_EXE_NAME)
-            recovery=Path(state["recovery"])
             if not messagebox.askyesno("Recuperar versión anterior","¿Restaurar los archivos de la versión anterior?"): return
             self.runbtn.config(state="disabled")
+            if state.get("kind")=="updater":
+                threading.Thread(target=self.restore_updater_worker,args=(state,),daemon=True).start()
+                return
+            app,modules,root=locate(Path(state["root"])/APP_EXE_NAME)
+            recovery=Path(state["recovery"])
             threading.Thread(target=self.restore_worker,args=(root,modules,recovery),daemon=True).start()
         except Exception as e: messagebox.showerror("Recuperación",str(e))
+    def restore_updater_worker(self,state):
+        try:
+            current=Path(state["current"]); backup=Path(state["backup"])
+            if backup.exists():
+                if current.exists(): shutil.rmtree(current)
+                current.parent.mkdir(parents=True,exist_ok=True); os.replace(backup,current)
+            elif not (current/"Actualizador.exe").is_file():
+                raise RuntimeError("No se encuentra ni la copia anterior ni un actualizador válido.")
+            shutil.rmtree(Path(state.get("archive_work","")),ignore_errors=True)
+            STATE_FILE.unlink(missing_ok=True)
+            self.q.put(("done","Versión anterior del actualizador restaurada correctamente."))
+        except Exception as e: self.q.put(("error","No se pudo restaurar el actualizador. La copia se conserva.\\n"+str(e)))
     def restore_worker(self,root,modules,recovery):
-        try: self.q.put(("done",restore_backup(root,modules,recovery,self.report))); STATE_FILE.unlink(missing_ok=True)
+        try:
+            self.report("Restaurando versión anterior",1,1,"")
+            result=restore_backup(root,modules,recovery,lambda label,i,total,name:self.progress(label,i,total))
+            STATE_FILE.unlink(missing_ok=True)
+            self.q.put(("done",result))
         except Exception as e: self.q.put(("error","No se pudo restaurar. La copia se conserva.\n"+str(e)))
     def poll(self):
         try:
@@ -365,6 +386,7 @@ class Updater:
                     else: messagebox.showinfo("Actualizador",item[1])
                 elif kind=="error":
                     self.runbtn.config(state="normal"); self.stage.set("La operación no terminó correctamente.")
+                    if self.recovery_available() and not self.restorebtn.winfo_ismapped(): self.restorebtn.pack(side="left",padx=8)
                     messagebox.showerror("Actualizador",item[1])
         except queue.Empty: pass
         self.root.after(100,self.poll)
