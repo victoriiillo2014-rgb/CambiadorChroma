@@ -56,6 +56,14 @@ jobs:
           --add-data "icono.ico;."
           --collect-all google.genai app.py
 
+      - name: Crear ejecutable Modo compartir con asistente
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onedir --windowed
+          --name Cambiador --distpath dist-compartir --workpath build-compartir
+          --icon=icono.ico --version-file version_info.txt
+          --add-data "icono.ico;."
+          --collect-all google.genai app_compartir.py
+
       - name: Preparar instalación 1.06a independiente
         shell: pwsh
         run: |
@@ -88,7 +96,7 @@ jobs:
           # Paquete limpio para compartir con otras personas: no contiene
           # configuraciones personales ni datos del equipo que compila.
           New-Item -ItemType Directory -Force -Path "paquete-compartir" | Out-Null
-          Copy-Item "dist/Cambiador/*" "paquete-compartir/" -Recurse -Force
+          Copy-Item "dist-compartir/Cambiador/*" "paquete-compartir/" -Recurse -Force
           Copy-Item -LiteralPath $examples -Destination "paquete-compartir/fotos de ejemplo" -Recurse -Force
           New-Item -ItemType Directory -Force -Path "paquete-compartir/Modelos" | Out-Null
           Set-Content -Path "paquete-compartir/Modelos/LEEME.txt" -Encoding utf8 -Value "Carpeta de salida de prompts y paquetes creados por cada persona que use esta copia."
@@ -97,14 +105,14 @@ jobs:
 
           1. Descomprime este ZIP en una carpeta de tu elección.
           2. Abre la carpeta y ejecuta Cambiador.exe.
-          3. La aplicación arranca directamente, sin asistente de primer inicio.
+          3. En el primer inicio aparece el asistente: bienvenida, lectura y aceptación de condiciones, elección de carpetas, ajustes iniciales y tutorial.
           4. Las fotografías de ejemplo están en «fotos de ejemplo».
           5. Los paquetes de prompts se guardan inicialmente en «Modelos».
           6. Puedes cambiar las carpetas de imágenes y prompts desde los botones de la ventana principal.
 
-          Esta copia es independiente: no sustituye otras versiones instaladas.
+          Esta copia es independiente: no sustituye otras versiones instaladas. Incluye el asistente completo de primer arranque.
           No incluye configuraciones personales ni archivos privados del equipo que preparó el paquete.
-          Cada usuario tendrá su propia configuración local.
+          Cada usuario tendrá su propia configuración local, separada también de la versión independiente.
           No necesitas instalar Python para ejecutar esta versión.
           "@ | Set-Content -Path "paquete-compartir/LEEME.txt" -Encoding utf8
           @"
