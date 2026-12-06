@@ -310,8 +310,8 @@ class SplitPromptTests(unittest.TestCase):
         original_names = [item["filename"] for item in fake.accessories]
         prompt1, order1, prompt2, order2 = PromptMixin.build_prompts_two_phase(fake, fake.accessories)
 
-        self.assertEqual([item["filename"] for item in order1], original_names[:9])
-        self.assertEqual([item["filename"] for item in order2], original_names[9:])
+        self.assertEqual([item["filename"] for item in order1], original_names[:8])
+        self.assertEqual([item["filename"] for item in order2], original_names[8:])
         self.assertIn("STEP 1 — INTERMEDIATE RESULT", prompt1)
         self.assertIn("image 1 (the image generated in Part 1)", prompt2)
         self.assertNotIn("mono.jpg", prompt2)
