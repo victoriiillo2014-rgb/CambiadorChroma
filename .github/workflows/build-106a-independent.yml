@@ -1,0 +1,71 @@
+name: CambiadorChroma 1.06a — instalación independiente
+on:
+  push:
+    branches: [feature-cambiador-1.06a]
+    paths: ["app.py", "cambiador/**", "demo-amiga/fotos de ejemplo/**", "tests/**", "requirements.txt", "generar_icono.py", "version_info.txt", ".github/workflows/build-106a-independent.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar código de Cambiador
+        uses: actions/checkout@v4
+      - name: Descargar fotografías de ejemplo
+        uses: actions/checkout@v4
+        with:
+          ref: demo-amiga
+          path: demo-amiga-source
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements.txt
+      - name: Comprobar sintaxis
+        run: python -m compileall -q app.py cambiador
+      - name: Verificar importaciones
+        run: python -c "import cambiador.accesorios, cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts; import app"
+      - name: Ejecutar pruebas de regresión
+        run: python -m unittest discover -s tests -v
+      - name: Generar icono
+        run: python generar_icono.py
+      - name: Crear ejecutable modular
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onedir --windowed
+          --name Cambiador --icon=icono.ico --version-file version_info.txt
+          --add-data "icono.ico;."
+          --add-data "cambiador;cambiador"
+          --exclude-module cambiador
+          --collect-all google.genai app.py
+      - name: Preparar instalación independiente 1.06a
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $examples = "demo-amiga-source/demo-amiga/fotos de ejemplo"
+          if (-not (Test-Path -LiteralPath $examples -PathType Container)) { throw "No se ha encontrado la carpeta de fotografías de ejemplo." }
+          $imageFiles = Get-ChildItem -LiteralPath $examples -File | Where-Object { @(".jpg", ".jpeg", ".jfif", ".webp", ".png", ".bmp") -contains $_.Extension.ToLowerInvariant() }
+          $photoCount = @($imageFiles).Count
+          if ($photoCount -lt 1) { throw "La carpeta de fotografías de ejemplo está vacía." }
+          New-Item -ItemType Directory -Force -Path "paquete-106a" | Out-Null
+          Copy-Item "dist/Cambiador/*" "paquete-106a/" -Recurse -Force
+          Copy-Item -LiteralPath $examples -Destination "paquete-106a/fotos de ejemplo" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete-106a/Modelos" | Out-Null
+          Set-Content -Path "paquete-106a/Modelos/LEEME.txt" -Encoding utf8 -Value "Aquí se guardarán los conjuntos de prompts y fotografías que cree esta instalación."
+          @"
+          CAMBIADORCHROMA 1.06a — INSTALACIÓN INDEPENDIENTE
+
+          Ejecuta Cambiador.exe para iniciar la aplicación.
+          Se incluyen $photoCount fotografías de ejemplo en «fotos de ejemplo».
+          Los conjuntos de prompts y fotografías generados se guardarán en «Modelos».
+          No incluye el asistente de primer arranque.
+          Se mantienen las condiciones de uso, que solo aparecerán si aún no han sido aceptadas.
+          "@ | Set-Content -Path "paquete-106a/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete-106a/*" -DestinationPath "CambiadorChroma-1.06a-Instalacion-independiente.zip" -Force
+          Write-Host "Fotografías de ejemplo incluidas: $photoCount"
+      - name: Publicar instalación independiente
+        uses: actions/upload-artifact@v4
+        with:
+          name: CambiadorChroma-1.06a-Instalacion-independiente
+          path: CambiadorChroma-1.06a-Instalacion-independiente.zip
+          if-no-files-found: error

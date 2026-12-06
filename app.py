@@ -29,7 +29,8 @@ from cambiador.configuracion import app_folder, create_model_package, load_confi
 from cambiador.vistas_imagen import ImageView, ZoomImageView, HairCropDialog, ImageSlot
 from cambiador.prompts import PromptMixin
 from cambiador.condiciones import require_acceptance
-from cambiador.bienvenida import show_first_run, show_relearn_instructions
+from cambiador.bienvenida import show_relearn_instructions
+from cambiador.accesorios import available_accessory_kinds, available_piercing_locations, can_add_accessory
 
 
 class TattooSlot(ImageSlot):
@@ -113,7 +114,7 @@ TATTOO_DETAIL_OPTIONS = {
 }
 
 
-APP_VERSION = "1.05"
+APP_VERSION = "1.06a"
 
 
 
@@ -526,14 +527,9 @@ class App(PromptMixin, BaseTk):
         self.bind("<Control-V>", self._on_paste)
         self.update_photo_mode_ui()
         self.update_bare_legs_option()
-        welcome_marker = app_folder() / ".cambiador_primer_arranque_completado"
-        if welcome_marker.exists():
-            self.after_idle(lambda: require_acceptance(self))
-        else:
-            # Mantener la ventana principal visible mientras se abre el asistente.
-            # Si la ventana modal de bienvenida falla al mostrarse, la aplicación
-            # no debe quedar oculta ni dar la impresión de cerrarse al arrancar.
-            self.after_idle(lambda: show_first_run(self))
+        # Instalación independiente 1.06a: sin asistente de primer arranque.
+        # Se mantienen las condiciones de uso, independientes del tutorial.
+        self.after_idle(lambda: require_acceptance(self))
 
     def _on_paste(self, _event):
         widget = self.focus_get()
@@ -964,18 +960,33 @@ class App(PromptMixin, BaseTk):
         slot.refresh_references()
         self.status.configure(text="Referencia de maquillaje eliminada.")
 
+    def update_accessory_availability(self):
+        """Actualiza los bloqueos que afectan a los selectores de la interfaz."""
+        if not hasattr(self, "accessories") or not hasattr(self, "slots"):
+            return
+        mode = self.base_description.lower() if self.base_is_normal else "chroma"
+        nails_allowed = mode in ("chroma", "con ropa", "solo uñas")
+        gloves_selected = any(item.get("kind") == "Guantes" for item in self.accessories)
+        self.slots["unas_manos"].set_enabled(nails_allowed and not gloves_selected)
+
     def _choose_accessory_type(self):
+        choices = available_accessory_kinds(
+            self.accessories,
+            nails_hands_present=self.slots["unas_manos"].image is not None,
+        )
+        if not choices:
+            messagebox.showinfo("Sin accesorios disponibles",
+                "No quedan categorías compatibles disponibles. Quita una referencia para liberar sus opciones.",
+                parent=self)
+            return None
         win = tk.Toplevel(self)
         win.title("Añadir accesorio")
         win.transient(self)
         win.resizable(False, False)
         win.grab_set()
         ttk.Label(win, text="¿Qué vas a subir?").grid(row=0, column=0, padx=12, pady=(12, 4), sticky="w")
-        value = tk.StringVar(value="Pendientes")
-        choices = ["Pendientes", "Collares", "Gargantillas", "Pulseras", "Anillos", "Tobilleras", "Gafas", "Reloj", "Piercing"]
-        if any(item.get("kind") == "Reloj" for item in getattr(self, "accessories", [])):
-            choices.remove("Reloj")
-        combo = ttk.Combobox(win, textvariable=value, values=choices, state="readonly", width=24)
+        value = tk.StringVar(value=choices[0])
+        combo = ttk.Combobox(win, textvariable=value, values=choices, state="readonly", width=27)
         combo.grid(row=1, column=0, padx=12, pady=4, sticky="ew")
         result = {"value": None}
         def accept():
@@ -993,6 +1004,41 @@ class App(PromptMixin, BaseTk):
         self.wait_window(win)
         return result["value"]
 
+    def _choose_piercing_location(self):
+        choices = available_piercing_locations(self.accessories)
+        if not choices:
+            messagebox.showinfo("Ubicaciones ocupadas",
+                "Ya has utilizado todas las ubicaciones disponibles para Piercing. Quita una referencia para liberarla.",
+                parent=self)
+            return None
+        win = tk.Toplevel(self)
+        win.title("Ubicación del piercing")
+        win.transient(self)
+        win.resizable(False, False)
+        win.grab_set()
+        ttk.Label(win, text="¿Dónde quieres colocar el piercing?").grid(
+            row=0, column=0, padx=14, pady=(12, 5), sticky="w")
+        value = tk.StringVar(value=choices[0])
+        combo = ttk.Combobox(win, textvariable=value, values=choices, state="readonly", width=25)
+        combo.grid(row=1, column=0, padx=14, pady=4, sticky="ew")
+        result = {"value": None}
+        def accept():
+            if value.get() not in choices:
+                messagebox.showwarning("Falta elegir ubicación", "Selecciona una ubicación.", parent=win)
+                return
+            result["value"] = value.get()
+            win.destroy()
+        def cancel():
+            win.destroy()
+        buttons = ttk.Frame(win)
+        buttons.grid(row=2, column=0, padx=14, pady=(5, 12), sticky="e")
+        ttk.Button(buttons, text="Cancelar", command=cancel).pack(side="right", padx=(6, 0))
+        ttk.Button(buttons, text="Continuar", command=accept).pack(side="right")
+        win.bind("<Return>", lambda _e: accept())
+        win.bind("<Escape>", lambda _e: cancel())
+        self._center_window(win, self)
+        self.wait_window(win)
+        return result["value"]
 
     def _choose_accessory_position(self, kind):
         if kind == "Reloj":
@@ -1043,8 +1089,11 @@ class App(PromptMixin, BaseTk):
         kind = self._choose_accessory_type()
         if not kind:
             return
-        if kind == "Reloj" and any(item.get("kind") == "Reloj" for item in self.accessories):
-            messagebox.showinfo("Reloj ya añadido", "Solo se permite un reloj por modelo. Quita el reloj actual si quieres sustituir su referencia.", parent=self)
+        if not can_add_accessory(kind, self.accessories,
+                nails_hands_present=self.slots["unas_manos"].image is not None):
+            messagebox.showinfo("Categoría no disponible",
+                "Esta categoría está bloqueada por una referencia ya añadida o por una incompatibilidad.",
+                parent=self)
             return
         label = kind
         location = ""
@@ -1052,9 +1101,9 @@ class App(PromptMixin, BaseTk):
             location = self._choose_accessory_position(kind)
             if not location:
                 return
-        if kind == "Piercing":
-            location = simpledialog.askstring("Ubicación del piercing", "¿Dónde quieres colocarlo? (por ejemplo, nariz, ceja, ombligo u oreja)", parent=self)
-            if not location or not location.strip():
+        elif kind == "Piercing":
+            location = self._choose_piercing_location()
+            if not location:
                 return
         path = self.choose_image_path(
             title=f"Elegir referencia: {kind}",
@@ -1071,7 +1120,7 @@ class App(PromptMixin, BaseTk):
                 return
             img = crop
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo abrir o recortar la imagen:\n{e}")
+            messagebox.showerror("Error", f"No se pudo abrir o recortar la imagen:\\n{e}")
             return
         import re, unicodedata
         stem = unicodedata.normalize("NFKD", label).encode("ascii", "ignore").decode("ascii").lower()
@@ -1082,12 +1131,14 @@ class App(PromptMixin, BaseTk):
         self.accessories.append(item)
         suffix = f" · {location.strip()}" if location else ""
         self.accessory_list.insert("end", f"{kind}: {label.strip()}{suffix}")
+        self.update_accessory_availability()
 
     def remove_accessory(self):
         selection = self.accessory_list.curselection()
         if selection:
             del self.accessories[selection[0]]
             self.accessory_list.delete(selection[0])
+            self.update_accessory_availability()
 
     def preview_accessory(self):
         selection = self.accessory_list.curselection()

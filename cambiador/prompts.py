@@ -1,4 +1,5 @@
 from .constantes import *
+from .accesorios import ACCESSORY_ORDER
 
 from pathlib import Path
 from tkinter import filedialog, messagebox, colorchooser
@@ -228,6 +229,8 @@ class PromptMixin:
         if hasattr(self, "bare_legs_choice_frame"):
             self.bare_legs_choice_frame.grid_remove()
         self.update_bare_legs_option()
+        if hasattr(self, "update_accessory_availability"):
+            self.update_accessory_availability()
 
     def adjustment_lines(self):
         """Devuelve en español los ajustes corporales y de aspecto seleccionados."""
@@ -340,9 +343,15 @@ class PromptMixin:
                 f"Place it on {placement}; left and right refer to the model's own sides, not the viewer's. "
                 f"Do not move it to another position, merge it with another reference or replace another anklet.{both}"
             )
+        if kind == "Bolsos y riñoneras":
+            return (f"- BAG / BELT BAG: use image {number} ({filename}) as the exact reference for the bag or belt bag. "
+                    "Respect the selected pose and natural arm/hand placement. If the bag would not be visible in that composition, omit it rather than turning the body, moving arms or repositioning hands to display it. "
+                    "If only part is naturally visible, reproduce only that visible part; never invent hidden structure or straps.")
         if kind == "Piercing":
-            return f"- PIERCING: place the piercing from image {number} ({filename}) only on {location}, respecting anatomy and scale."
-        return f"- ACCESSORY ({kind}): reproduce the piece shown in image {number} ({filename}) faithfully and wear it correctly."
+            return (f"- PIERCING: use image {number} ({filename}) only for the piercing design and place it exclusively at {location}. "
+                    "For left/right/both ear or eyebrow choices, follow the selected side exactly; 'both' means the same piercing on both sides. "
+                    "Only add it if that exact area is naturally visible in the final pose and framing. Do not change pose, clothing or anatomy to reveal it; do not invent extra piercings.")
+        return f"- ACCESSORY ({kind}): reproduce the piece shown in image {number} ({filename}) faithfully and wear it correctly only if its location is naturally visible in the final pose. Do not change pose, clothing, footwear or anatomy to reveal it."
 
     @staticmethod
     def _accessory_prompt_es(item, number):
@@ -391,9 +400,15 @@ class PromptMixin:
                 f"Colócala {placement}; izquierda y derecha se refieren a los lados de la propia persona, no a los del espectador. "
                 f"No la cambies de posición, no mezcles su diseño con otra referencia ni sustituyas otra tobillera.{both}"
             )
+        if kind == "Bolsos y riñoneras":
+            return (f"BOLSO / RIÑONERA: utiliza la imagen {number} ({filename}) como referencia exacta del bolso o riñonera. "
+                    "Respeta la pose final y la colocación original de brazos y manos. Si el accesorio no sería visible de forma natural en esa composición, omítelo: no gires el cuerpo, no muevas brazos ni recoloces manos para enseñarlo. "
+                    "Si solo se ve una parte, reproduce únicamente esa parte visible; no inventes estructuras, asas ni correas ocultas.")
         if kind == "Piercing":
-            return f"PIERCING: utiliza la imagen {number} ({filename}) como referencia del piercing y colócalo exclusivamente en {location}, respetando la anatomía y la escala."
-        return f"ACCESORIO / JOYERÍA ({kind}): utiliza la imagen {number} ({filename}) como referencia de esta pieza. Reprodúcela fielmente y colócala correctamente, sin sustituirla ni añadir piezas no solicitadas."
+            return (f"PIERCING: utiliza la imagen {number} ({filename}) exclusivamente como referencia del diseño y colócalo solo en {location}. "
+                    "En oreja y ceja respeta exactamente el lado seleccionado; «Ambas» significa reproducir el mismo piercing en los dos lados. "
+                    "Añádelo únicamente si esa zona concreta queda visible de forma natural en la pose y el encuadre finales. No cambies pose, ropa ni anatomía para mostrarlo y no inventes perforaciones adicionales.")
+        return f"ACCESORIO / JOYERÍA ({kind}): utiliza la imagen {number} ({filename}) como referencia de esta pieza. Reprodúcela fielmente y colócala correctamente solo si su ubicación queda visible de forma natural en la composición final. No modifiques pose, ropa, calzado ni anatomía para mostrarla; no inventes partes ocultas."
 
     def build_prompt(self):
         """Devuelve el mensaje según el estilo elegido (breve o detallado)."""
@@ -423,10 +438,7 @@ class PromptMixin:
                 f"{total - 16} referencias."
             )
 
-        accessory_kinds = {
-            "Pendientes", "Collares", "Gargantillas", "Pulseras",
-            "Anillos", "Tobilleras", "Gafas", "Reloj", "Piercing",
-        }
+        accessory_kinds = set(ACCESSORY_ORDER)
 
         def reference_group_key(item):
             label = str(item.get("label", ""))
@@ -1051,6 +1063,8 @@ class PromptMixin:
             lines.append("Preserve the person's identity, natural skin tone and body proportions except for explicitly selected adjustments.")
         lines.append("Only change what is listed below.")
         lines.append("BASE IDENTITY: preserve the same recognizable person, facial features, expression and natural anatomy. Use references only for the visual changes requested.")
+        if self.base_is_normal and self.base_description.lower() == "con ropa":
+            lines.append("NORMAL BASE PHOTO — STRICT PRESERVATION: preserve the exact original identity, head, face and facial features; preserve the original hairstyle structure, haircut, length, direction and distribution; preserve the person's natural body build, anatomy and proportions. Do not redesign, reshape, beautify or reinterpret these features. Keep the body unchanged unless a specific body modifier is selected in the app; then change only that requested characteristic and preserve everything else.")
         lines.append("ANATOMY PRIORITY: preserve the BASE person's natural anatomy, body shape and proportions unless a specific body change is explicitly selected in the app. Apply every selected anatomical adjustment accurately; never flatten, reduce, enlarge, masculinize or otherwise alter an unselected feature. Fit the clothing to the resulting anatomy, not the other way around.")
         lines.append("PHONE OBSTRUCTION: if a mobile phone in the BASE photo covers any part of the face, remove only the phone and naturally reconstruct the hidden facial area from the visible features. Preserve identity, proportions and expression. If it does not cover the face, leave it unchanged.")
         if adj:
@@ -1061,6 +1075,9 @@ class PromptMixin:
             lines.append("GARMENT FIDELITY: reproduce the visible cut, fit, colors, material and construction of the selected clothing references. Keep unclear or hidden details simple rather than guessing.")
         if self.accessories or self.tattoos:
             lines.append("ACCESSORY FIDELITY: reproduce only the selected items, in their specified locations and realistic scale.")
+            lines.append("ACCESSORY VISIBILITY AND POSE PRIORITY: determine the final pose, framing and clothing coverage first. Add an accessory only when its exact location would naturally be visible in that composition. If hidden, cropped out, covered or turned away, omit it; never alter pose, body orientation, hands, clothing, footwear or anatomy merely to reveal it. For bags and belt bags, preserve the original/selected pose and hand placement; do not turn the body, move arms or reposition hands to display the bag. If only part is naturally visible, show only that part without inventing hidden details.")
+        if self.slots["unas_pies"].image is not None or self.slots["calzado"].image is not None:
+            lines.append("POSE, FOOTWEAR AND TOENAIL PRIORITY: the selected POSE reference controls the final foot direction and posture. If the pose means footwear is not visible, preserve the pose; do not rotate or reposition feet to display shoes. Preserve the selected footwear exactly. If closed footwear covers the toes, do not remove, open, reshape or replace it to reveal toenails, and do not invent visible toenails through the shoes. Apply toenail design only where toes are naturally visible in the final composition.")
         if self.slots["pose"].image is not None or self.pose_text.get().strip() or self.bare_legs_requested():
             lines.append("NATURAL PHYSICAL INTEGRATION: adapt the selected pose and clothing to the BASE person's real anatomy and balance.")
         if self.slots["peinado"].image is not None:
@@ -1316,6 +1333,8 @@ class PromptMixin:
         ]
         if self.base_is_normal:
             lines.append(f"TIPO DE FOTO SIN CHROMA INDICADO POR EL USUARIO: {self.base_description or 'persona con ropa normal'}.")
+            if self.base_description.lower() == "con ropa":
+                lines.append("FOTO NORMAL BASE — CONSERVACIÓN ESTRICTA: conserva exactamente la identidad, cabeza, rostro y rasgos faciales originales. Conserva también la estructura del peinado original: forma, corte, longitud, dirección y distribución; no inventes ni reorganices mechones, capas, volumen o separaciones. Conserva la constitución, anatomía y proporciones corporales originales. No remodeles ni reinterpretes estos rasgos. El cuerpo permanece sin cambios salvo que se active expresamente un modificador corporal en la aplicación; en ese caso modifica únicamente la característica solicitada y conserva todo lo demás.")
             if self.base_description.lower() == "solo uñas":
                 lines.append("MODO MANO / UÑAS: la fotografía base muestra una mano. No conviertas la mano en mono chroma ni generes una persona de cuerpo entero. Conserva mano, dedos, anatomía, tono de piel, encuadre y pose originales. Edita únicamente las uñas siguiendo la referencia específica y las instrucciones de uñas; no cambies nada más de la imagen.")
             else:
@@ -1471,6 +1490,7 @@ class PromptMixin:
         if accessory_refs:
             for item, n in accessory_refs:
                 lines.append(self._accessory_prompt_es(item, n))
+            lines.append("VISIBILIDAD NATURAL DE ACCESORIOS — PRIORIDAD DE LA COMPOSICIÓN: determina primero la pose, el encuadre y la cobertura de la ropa finales. Incorpora cada accesorio únicamente si su ubicación exacta quedaría visible de forma natural. Si queda oculto, fuera del encuadre o girado hacia otro lado, omítelo; nunca alteres pose, orientación corporal, manos, ropa, calzado ni anatomía para enseñarlo. En bolsos y riñoneras conserva especialmente la pose y la colocación de brazos y manos; no gires el cuerpo ni recoloces las manos para mostrar el bolso. Si solo se ve una parte, muestra únicamente esa parte sin inventar detalles ocultos.")
             bracelet_positions = [
                 f"imagen {n} ({item['filename']}): {item.get('location', '').strip() or 'posición sin especificar'}"
                 for item, n in accessory_refs if item.get("kind") == "Pulseras"
@@ -1486,6 +1506,8 @@ class PromptMixin:
                     "lados, mezcles sus diseños ni las dupliques. Izquierda y derecha siempre se refieren a los "
                     "lados anatómicos de la propia persona, no a los del espectador."
                 )
+        if self.slots["unas_pies"].image is not None or self.slots["calzado"].image is not None:
+            lines.append("PRIORIDAD ENTRE POSE, CALZADO Y UÑAS DE PIES: la referencia de POSE determina la orientación y postura finales de los pies. Si esa pose hace que el calzado no se vea, respeta la pose y no gires ni recoloces los pies para enseñar los zapatos. Conserva el calzado seleccionado sin abrirlo, transformarlo ni sustituirlo. Si el calzado cerrado tapa los dedos, no lo retires ni lo modifiques para mostrar las uñas y no inventes uñas visibles a través del calzado. Aplica el diseño de uñas de pies únicamente en los dedos que queden naturalmente visibles en la composición final.")
         for item in self.tattoos:
             n = add_ref(item["filename"], f'referencia de tatuaje · {item.get("location") or "ubicación sin indicar"}', item["image"])
             location = item.get("location", "").strip()
