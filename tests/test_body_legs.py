@@ -317,6 +317,27 @@ class SplitPromptTests(unittest.TestCase):
         self.assertNotIn("mono.jpg", prompt2)
         self.assertEqual([item["filename"] for item in fake.accessories], original_names)
 
+    def test_multi_phase_supports_more_than_two_parts_without_reordering(self):
+        fake = SplitPromptFake()
+        fake.accessories = [
+            {"kind": "Pulseras", "label": "Pulseras: Pulseras", "filename": f"ref_{i}.jpg",
+             "image": object(), "location": "Izquierda"}
+            for i in range(20)
+        ]
+        original_names = [item["filename"] for item in fake.accessories]
+        parts = PromptMixin.build_prompts_multi_phase(fake, fake.accessories)
+
+        self.assertEqual(len(parts), 3)
+        self.assertEqual([len(order) for _prompt, order in parts], [8, 8, 4])
+        self.assertEqual(
+            [item["filename"] for _prompt, order in parts for item in order],
+            original_names,
+        )
+        self.assertIn("STEP 1 — INTERMEDIATE RESULT", parts[0][0])
+        self.assertIn("PART 2 — CONTINUE FROM PART 1", parts[1][0])
+        self.assertIn("Part 2", parts[2][0])
+        self.assertEqual([item["filename"] for item in fake.accessories], original_names)
+
     def test_related_accessory_group_stays_together_when_both_parts_fit(self):
         fake = SplitPromptFake()
         earlier = [
