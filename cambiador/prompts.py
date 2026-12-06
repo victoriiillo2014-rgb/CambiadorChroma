@@ -406,7 +406,7 @@ class PromptMixin:
 
     def build_prompts_two_phase(self, full_order=None):
         """Divide las referencias en dos partes consecutivas, respetando el orden real del prompt."""
-        if self.base_is_normal and self.base_description.lower() == "uñas":
+        if self.base_is_normal and self.base_description.lower() == "solo uñas":
             raise ValueError("El modo de edición exclusiva de uñas conserva su flujo de una sola fase.")
 
         if full_order is None:
@@ -793,7 +793,7 @@ class PromptMixin:
         """Mensaje corto con la estructura del que funcionó: misma información, menos reglas."""
         base = self.slots["base"].image
         base_w, base_h = base.size
-        hand = self.base_is_normal and self.base_description.lower() == "uñas"
+        hand = self.base_is_normal and self.base_description.lower() == "solo uñas"
         base_filename = "mano.jpg" if hand else ("original.jpg" if self.base_is_normal else "mono.jpg")
         order = []
 
@@ -1084,9 +1084,9 @@ class PromptMixin:
         adj = self.adjustment_lines()
         base = self.slots["base"].image
         base_width, base_height = base.size
-        base_filename = "mano.jpg" if self.base_is_normal and self.base_description.lower() == "uñas" else ("original.jpg" if self.base_is_normal else "mono.jpg")
+        base_filename = "mano.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas" else ("original.jpg" if self.base_is_normal else "mono.jpg")
         order = []
-        if self.base_is_normal and self.base_description.lower() == "uñas":
+        if self.base_is_normal and self.base_description.lower() == "solo uñas":
             lines = [
                 self.image_tool_line(),
                 f"FOTO BASE: {base_filename} es la fotografía original de la mano y debe editarse directamente. Devuelve esa misma fotografía modificada.",
@@ -1119,7 +1119,7 @@ class PromptMixin:
         ]
         if self.base_is_normal:
             lines.append(f"TIPO DE FOTO SIN CHROMA INDICADO POR EL USUARIO: {self.base_description or 'persona con ropa normal'}.")
-            if self.base_description.lower() == "uñas":
+            if self.base_description.lower() == "solo uñas":
                 lines.append("MODO MANO / UÑAS: la fotografía base muestra una mano. No conviertas la mano en mono chroma ni generes una persona de cuerpo entero. Conserva mano, dedos, anatomía, tono de piel, encuadre y pose originales. Edita únicamente las uñas siguiendo la referencia específica y las instrucciones de uñas; no cambies nada más de la imagen.")
             else:
                 lines.append("PASO PREVIO OBLIGATORIO — CONVERTIR LA ROPA EN MONO CHROMA: sustituye las prendas de la persona por un mono enterizo verde chroma uniforme y mate. Conserva identidad, rostro, cabello, piel visible, anatomía, proporciones, postura, manos, pies, iluminación, encuadre y fondo. No conviertas la piel en verde. El mono es una base técnica temporal, no el vestuario final.")
