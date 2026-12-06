@@ -31,7 +31,7 @@ class DirectoryConfigurationTests(unittest.TestCase):
                     "prompts": str(selected_prompts),
                     "imagenes": str(selected_images),
                 }
-                configuracion.save_config(cfg)
+                self.assertTrue(configuracion.save_config(cfg))
                 loaded = configuracion.load_config()
                 package = configuracion.create_model_package(loaded)
 
@@ -39,6 +39,20 @@ class DirectoryConfigurationTests(unittest.TestCase):
             self.assertEqual(Path(loaded["directorios"]["imagenes"]), selected_images)
             self.assertTrue(package.is_dir())
             self.assertEqual(package.parent, selected_prompts)
+
+
+    def test_save_config_reports_write_failure(self):
+        with tempfile.TemporaryDirectory() as temp:
+            config_file = Path(temp) / "settings.json"
+            with patch.object(configuracion, "CONFIG_FILE", config_file), \
+                 patch.object(Path, "replace", side_effect=OSError("disk unavailable")):
+                result = configuracion.save_config({
+                    "ajustes": {},
+                    "ajustes_iniciales": {},
+                    "directorios": {},
+                })
+            self.assertFalse(result)
+            self.assertFalse(config_file.exists())
 
     def test_multiple_packages_never_overwrite_each_other(self):
         with tempfile.TemporaryDirectory() as temp:
