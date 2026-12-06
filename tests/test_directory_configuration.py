@@ -59,8 +59,7 @@ class DirectoryConfigurationTests(unittest.TestCase):
                 "directorios": {},
             }), encoding="utf-8")
 
-            with patch.object(configuracion, "app_folder", return_value=app_root), \\
-                 patch.object(configuracion, "CONFIG_FILE", config_file):
+            with patch.object(configuracion, "app_folder", return_value=app_root), patch.object(configuracion, "CONFIG_FILE", config_file):
                 loaded = configuracion.load_config()
                 for key, expected in configuracion.BODY_ADJUSTMENT_DEFAULTS.items():
                     self.assertEqual(loaded["ajustes"][key], expected)
