@@ -77,3 +77,4 @@ jobs:
 # Rebuild after correcting the two-phase prompt line joining.
 
 # Rebuild with the latest swimwear identity and bare-legs changes.
+# Regression suite also covers persisted folder preferences.
