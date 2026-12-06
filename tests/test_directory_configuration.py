@@ -12,6 +12,7 @@ class DirectoryConfigurationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             app_root = root / "app"
+            (root / "Documents").mkdir()
             with patch.object(configuracion, "app_folder", return_value=app_root), \
                  patch.object(configuracion.Path, "home", return_value=root):
                 dirs = configuracion.default_directories()
@@ -51,6 +52,7 @@ class DirectoryConfigurationTests(unittest.TestCase):
             app_root = root / "app"
             legacy_images = root / "Pictures"
             legacy_images.mkdir()
+            (root / "Documents").mkdir()
             config_file = root / "settings.json"
             config_file.write_text(json.dumps({
                 "ajustes": {},
