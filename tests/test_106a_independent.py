@@ -35,23 +35,23 @@ class Independent106aTests(unittest.TestCase):
             config_path = Path(folder) / ".cambiador_chroma_106a_independiente.json"
             directories = {"prompts": str(Path(folder) / "Modelos"),
                            "imagenes": str(Path(folder) / "Imagenes")}
-            with mock.patch.dict(os.environ, {"CAMBIADOR_INDEPENDIENTE_LIMPIO": "1"}), \\
-                 mock.patch.object(configuracion, "CONFIG_FILE", config_path), \\
-                 mock.patch.object(configuracion, "default_directories", return_value=directories):
-                first = configuracion.load_config()
-                self.assertEqual(first["ajustes"], {})
-                self.assertTrue(all(value is False for value in first["ajustes_iniciales"].values()))
-                self.assertTrue(config_path.is_file())
-                first["ajustes"] = {"pecho": "Mediano", "color_pelo": "Castaño oscuro"}
-                first["ajustes_iniciales"]["hombros"] = True
-                self.assertTrue(configuracion.save_config(first))
+            with mock.patch.dict(os.environ, {"CAMBIADOR_INDEPENDIENTE_LIMPIO": "1"}):
+                with mock.patch.object(configuracion, "CONFIG_FILE", config_path):
+                    with mock.patch.object(configuracion, "default_directories", return_value=directories):
+                        first = configuracion.load_config()
+                        self.assertEqual(first["ajustes"], {})
+                        self.assertTrue(all(value is False for value in first["ajustes_iniciales"].values()))
+                        self.assertTrue(config_path.is_file())
+                        first["ajustes"] = {"pecho": "Mediano", "color_pelo": "Castaño oscuro"}
+                        first["ajustes_iniciales"]["hombros"] = True
+                        self.assertTrue(configuracion.save_config(first))
 
-                second = configuracion.load_config()
-                self.assertEqual(second["ajustes"], first["ajustes"])
-                self.assertTrue(second["ajustes_iniciales"]["hombros"])
-                self.assertFalse(second["ajustes_iniciales"]["sin_bulto"])
-                stored = json.loads(config_path.read_text(encoding="utf-8"))
-                self.assertEqual(stored["ajustes"], first["ajustes"])
+                        second = configuracion.load_config()
+                        self.assertEqual(second["ajustes"], first["ajustes"])
+                        self.assertTrue(second["ajustes_iniciales"]["hombros"])
+                        self.assertFalse(second["ajustes_iniciales"]["sin_bulto"])
+                        stored = json.loads(config_path.read_text(encoding="utf-8"))
+                        self.assertEqual(stored["ajustes"], first["ajustes"])
 
     def test_prompt_output_directory_can_be_changed_from_main_window(self):
         source = (ROOT / "app.py").read_text(encoding="utf-8")
