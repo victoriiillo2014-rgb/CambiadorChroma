@@ -2284,7 +2284,7 @@ class App(BaseTk):
                     prompt = prompt.replace("original.jpg", f"imagen 1 (resultado generado en la parte {previous})")
                     prompt_lines = [
                         line for line in prompt.splitlines()
-                        if not line.startswith("FOTO BASE:") and not line.startswith("IMAGEN BASE:")
+                        if not line.startswith("ORDEN DIRECTA:") and not line.startswith("FOTO BASE:") and not line.startswith("IMAGEN BASE:")
                     ]
                     prompt = "\n".join(prompt_lines)
                     prefix = (
