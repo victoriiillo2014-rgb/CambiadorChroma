@@ -64,6 +64,23 @@ class Independent106aTests(unittest.TestCase):
         self.assertFalse(fake.slots["unas_manos"].enabled)
         self.assertTrue(fake.slots["unas_pies"].enabled)
 
+
+    def test_solo_nails_accepts_any_base_and_both_independent_references(self):
+        source = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
+        self.assertIn('allowed_slots = {"base", "unas_manos", "unas_pies"}', source)
+        self.assertIn('REFERENCIA EXCLUSIVA DE UÑAS DE MANOS', source)
+        self.assertIn('REFERENCIA EXCLUSIVA DE UÑAS DE PIES', source)
+        self.assertIn('SIN REFERENCIA DE UÑAS DE MANOS', source)
+        self.assertIn('SIN REFERENCIA DE UÑAS DE PIES', source)
+        self.assertIn('cualquier tipo de fotografía', source)
+        self.assertNotIn('"mano.jpg"', source)
+
+    def test_photographic_realism_is_global_in_both_prompt_styles(self):
+        source = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
+        self.assertIn("PHOTOGRAPHIC REALISM — APPLY TO THE ENTIRE COMPOSITION", source)
+        self.assertIn("REALISMO FOTOGRÁFICO GENERAL — OBLIGATORIO EN TODA LA COMPOSICIÓN", source)
+        self.assertIn("no añadas desenfoque de movimiento", source)
+
     def test_bag_prompt_preserves_original_pose(self):
         text = PromptMixin._accessory_prompt_es(
             {"kind": "Bolsos y riñoneras", "filename": "bolso.jpg", "location": ""},
