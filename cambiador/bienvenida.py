@@ -221,7 +221,7 @@ def _show_wizard(app, first_run, start_page):
         "desde la fotografía original.\n\n"
         "Cambiador mantiene cada bloque de instrucciones unido a su fotografía de referencia "
         "y respeta el orden de los bloques, para que no tengas que ordenarlos manualmente.\n\n"
-        "¡Y eso es todo! Al pulsar «Continuar», entrarás en la pantalla principal."
+        "¡Y eso es todo! Al pulsar «Aceptar», entrarás en la pantalla principal."
     )
 
     def _bind_settings_wheel(widget):
