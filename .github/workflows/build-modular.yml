@@ -1,5 +1,5 @@
 # Build refreshed for the single-image two-phase prompt.
-name: Crear ZIP modular de Cambiador v1.03
+name: Crear ZIP modular de Cambiador v1.04
 
 on:
   push:
@@ -59,13 +59,14 @@ jobs:
           if-no-files-found: error
 
       - name: Publicar ZIP modular en Releases
+        if: github.ref != 'refs/heads/version-1.04-clean-install'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: modular-v1.04-test
           name: Cambiador modular v1.04 (prueba)
           prerelease: true
           body: |
-            Cambiador versión 1.03. Incluye las mejoras de selector y referencias múltiples de maquillaje, los ajustes del prompt base breve y detallado, el selector de tonos fantasía y la pantalla de condiciones de uso.
+            Cambiador versión 1.04 en pruebas. Incluye las mejoras de selector y referencias múltiples de maquillaje, los ajustes del prompt base breve y detallado, el selector de tonos fantasía y la pantalla de condiciones de uso.
             Se conserva el formato modular con Cambiador.exe y sus módulos externos.
           files: Cambiador-Modular.zip
 
