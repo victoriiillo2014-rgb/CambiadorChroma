@@ -29,6 +29,7 @@ from cambiador.configuracion import app_folder, create_model_package, load_confi
 from cambiador.vistas_imagen import ImageView, ZoomImageView, HairCropDialog, ImageSlot
 from cambiador.prompts import PromptMixin
 from cambiador.condiciones import require_acceptance
+from cambiador.bienvenida import show_first_run, show_relearn_instructions
 
 
 class TattooSlot(ImageSlot):
@@ -250,6 +251,7 @@ class App(PromptMixin, BaseTk):
         ttk.Button(bar, text="👁 Vista previa", command=self.preview_prompt).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="🗑 Limpiar todo", command=self.clear_all).pack(side="left")
         ttk.Button(bar, text="⚙ Ajustes iniciales", command=self.open_initial_settings).pack(side="left", padx=(6, 0))
+        ttk.Button(bar, text="📖 Releer instrucciones", command=lambda: show_relearn_instructions(self)).pack(side="left", padx=(6, 0))
 
         # Zona de trabajo: cuatro columnas a todo el ancho, con barra de desplazamiento
         # por si la pantalla es pequeña (así nunca se corta nada por abajo).
@@ -521,7 +523,14 @@ class App(PromptMixin, BaseTk):
 
         self.bind("<Control-v>", self._on_paste)
         self.bind("<Control-V>", self._on_paste)
-        self.after_idle(lambda: require_acceptance(self))
+        self.update_photo_mode_ui()
+        self.update_bare_legs_option()
+        welcome_marker = app_folder() / ".cambiador_primer_arranque_completado"
+        if welcome_marker.exists():
+            self.after_idle(lambda: require_acceptance(self))
+        else:
+            self.withdraw()
+            self.after(150, lambda: show_first_run(self))
 
     def _on_paste(self, _event):
         widget = self.focus_get()
