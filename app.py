@@ -28,8 +28,6 @@ from cambiador.constantes import *
 from cambiador.configuracion import app_folder, create_model_package, load_config, save_config
 from cambiador.vistas_imagen import ImageView, ZoomImageView, HairCropDialog, ImageSlot
 from cambiador.prompts import PromptMixin
-from cambiador.condiciones import require_acceptance
-from cambiador.bienvenida import show_first_run, show_relearn_instructions
 
 
 class TattooSlot(ImageSlot):
@@ -113,7 +111,7 @@ TATTOO_DETAIL_OPTIONS = {
 }
 
 
-APP_VERSION = "1.05"
+APP_VERSION = "1.06a"
 
 
 
@@ -252,7 +250,6 @@ class App(PromptMixin, BaseTk):
         ttk.Button(bar, text="🗑 Limpiar todo", command=self.clear_all).pack(side="left")
         ttk.Button(bar, text="⚙ Ajustes iniciales", command=self.open_initial_settings).pack(side="left", padx=(6, 0))
         ttk.Button(bar, text="📂 Carpeta de imágenes", command=self.change_image_directory).pack(side="left", padx=(6, 0))
-        ttk.Button(bar, text="📖 Releer instrucciones", command=lambda: show_relearn_instructions(self)).pack(side="left", padx=(6, 0))
 
         # Zona de trabajo: cuatro columnas a todo el ancho, con barra de desplazamiento
         # por si la pantalla es pequeña (así nunca se corta nada por abajo).
@@ -526,14 +523,8 @@ class App(PromptMixin, BaseTk):
         self.bind("<Control-V>", self._on_paste)
         self.update_photo_mode_ui()
         self.update_bare_legs_option()
-        welcome_marker = app_folder() / ".cambiador_primer_arranque_completado"
-        if welcome_marker.exists():
-            self.after_idle(lambda: require_acceptance(self))
-        else:
-            # Mantener la ventana principal visible mientras se abre el asistente.
-            # Si la ventana modal de bienvenida falla al mostrarse, la aplicación
-            # no debe quedar oculta ni dar la impresión de cerrarse al arrancar.
-            self.after_idle(lambda: show_first_run(self))
+        # 1.06a es una instalación independiente y arranca directamente:
+        # no muestra bienvenida, aceptación de condiciones ni tutorial inicial.
 
     def _on_paste(self, _event):
         widget = self.focus_get()

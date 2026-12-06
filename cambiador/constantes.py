@@ -1,6 +1,6 @@
 from pathlib import Path
 
-CONFIG_FILE = Path.home() / ".transformador_chroma.json"
+CONFIG_FILE = Path.home() / ".cambiador_chroma_106a.json"
 
 SLOTS = [
     ("base", "1. Foto base (mono o normal)"),
