@@ -1895,7 +1895,7 @@ class App(BaseTk):
         base_width, base_height = base.size
         base_filename = "mano.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas" else ("original.jpg" if self.base_is_normal else "mono.jpg")
         order = []
-        if self.base_is_normal and self.base_description.lower() == "uñas":
+        if self.base_is_normal and self.base_description.lower() == "solo uñas":
             lines = [
                 self.image_tool_line(),
                 f"FOTO BASE: {base_filename} es la fotografía original de la mano y debe editarse directamente. Devuelve esa misma fotografía modificada.",
@@ -1972,7 +1972,7 @@ class App(BaseTk):
         ]
         if self.base_is_normal:
             lines.append(f"TIPO DE FOTO SIN CHROMA INDICADO POR EL USUARIO: {self.base_description or 'persona con ropa normal'}.")
-            if self.base_description.lower() == "uñas":
+            if self.base_description.lower() == "solo uñas":
                 lines.append("MODO MANO / UÑAS: la fotografía base muestra una mano. No conviertas la mano en mono chroma ni generes una persona de cuerpo entero. Conserva mano, dedos, anatomía, tono de piel, encuadre y pose originales. Edita únicamente las uñas siguiendo la referencia específica y las instrucciones de uñas; no cambies nada más de la imagen.")
             else:
                 lines.append("PASO PREVIO OBLIGATORIO — CONVERTIR LA ROPA EN MONO CHROMA: sustituye las prendas de la persona por un mono enterizo verde chroma uniforme y mate. Conserva identidad, rostro, cabello, piel visible, anatomía, proporciones, postura, manos, pies, iluminación, encuadre y fondo. No conviertas la piel en verde. El mono es una base técnica temporal, no el vestuario final.")
@@ -2140,7 +2140,7 @@ class App(BaseTk):
         }
         save_config(self.cfg)
         prompt, order = self.build_prompt()
-        base_filename = "mano.jpg" if self.base_is_normal and self.base_description.lower() == "uñas" else ("original.jpg" if self.base_is_normal else "mono.jpg")
+        base_filename = "mano.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas" else ("original.jpg" if self.base_is_normal else "mono.jpg")
         listing = "\n".join([f"  1. {base_filename} — foto BASE original"] + [
             f'  {i}. {item["filename"]} — {item["label"]}' for i, item in enumerate(order, 2)
         ])
