@@ -2,7 +2,7 @@ name: Cambiador 1.06a-Vic · actualización completa
 
 on:
   push:
-    branches: [main, vic-106a-import-completo]
+    branches: [main, vic-106a-import-completo, vic-preserve-config-dirs]
     paths:
       - "app.py"
       - "app_vic.py"
@@ -154,6 +154,16 @@ jobs:
             Actualizador-portable.zip
             manifest.json
           if-no-files-found: error
+
+      - name: Comprobar que esta compilación sigue siendo la última de main
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        run: |
+          $remote = git ls-remote origin refs/heads/main
+          $currentSha = $remote.Substring(0,40)
+          if ($currentSha -ne $env:GITHUB_SHA) {
+            throw "Esta compilación quedó obsoleta; no se publicará sobre una revisión más nueva."
+          }
 
       - name: Publicar en Release latest para el actualizador habitual
         if: github.ref == 'refs/heads/main'

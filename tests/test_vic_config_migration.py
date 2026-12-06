@@ -20,7 +20,12 @@ class VicConfigurationMigrationTests(unittest.TestCase):
             root = Path(folder)
             legacy = root / ".transformador_chroma.json"
             new_config = root / ".cambiador_chroma_vic.json"
-            old_data = {"ajustes": {"color_pelo": "Castaño oscuro", "pecho": "Mediano"}}
+            old_data = {
+                "ajustes": {"color_pelo": "Castaño oscuro", "pecho": "Mediano"},
+                "ajustes_iniciales": {"hombros": True, "sin_bulto": False},
+                "ajustes_cuerpo_neutros_v1": True,
+                "directorios": {"prompts": str(root / "PromptsElegidos"), "imagenes": str(root / "FotosElegidas")},
+            }
             original_bytes = json.dumps(old_data, ensure_ascii=False).encode("utf-8")
             legacy.write_bytes(original_bytes)
             directories = {"prompts": str(root / "Modelos"), "imagenes": str(root / "Imagenes")}
@@ -30,6 +35,9 @@ class VicConfigurationMigrationTests(unittest.TestCase):
                         with mock.patch("pathlib.Path.home", return_value=root):
                             result = configuracion.load_config()
             self.assertEqual(result["ajustes"], old_data["ajustes"])
+            self.assertEqual(result["directorios"], old_data["directorios"])
+            self.assertTrue(result["ajustes_iniciales"]["hombros"])
+            self.assertFalse(result["ajustes_iniciales"]["sin_bulto"])
             self.assertEqual(legacy.read_bytes(), original_bytes)
             self.assertTrue(new_config.is_file())
             stored = json.loads(new_config.read_text(encoding="utf-8"))
