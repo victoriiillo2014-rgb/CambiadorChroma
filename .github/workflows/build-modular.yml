@@ -3,7 +3,7 @@ name: Crear ZIP modular de Cambiador v1.03
 
 on:
   push:
-    branches: [modularizacion-segura, actualizador-modular]
+    branches: [modularizacion-segura, actualizador-modular, version-1.04-clean-install]
     paths:
       - "app.py"
       - "cambiador/**"
@@ -61,8 +61,8 @@ jobs:
       - name: Publicar ZIP modular en Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: modular-v1.01
-          name: Cambiador modular v1.03 (prueba)
+          tag_name: modular-v1.04-test
+          name: Cambiador modular v1.04 (prueba)
           prerelease: true
           body: |
             Cambiador versión 1.03. Incluye las mejoras de selector y referencias múltiples de maquillaje, los ajustes del prompt base breve y detallado, el selector de tonos fantasía y la pantalla de condiciones de uso.
