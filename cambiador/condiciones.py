@@ -39,6 +39,22 @@ Utiliza esta aplicación exclusivamente para la finalidad para la que ha sido cr
 """
 
 
+def accept_current_terms():
+    """Registra la aceptación de la versión actual de las condiciones."""
+    try:
+        TERMS_FILE.write_text(
+            json.dumps(
+                {"accepted": True, "version": TERMS_VERSION},
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+        return True
+    except OSError:
+        return False
+
+
 def _accepted_current_version():
     try:
         data = json.loads(TERMS_FILE.read_text(encoding="utf-8"))
