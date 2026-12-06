@@ -7,6 +7,7 @@ on:
     paths:
       - "app.py"
       - "cambiador/**"
+      - "demo-amiga/fotos de ejemplo/**"
       - "tests/**"
       - "requirements.txt"
       - "generar_icono.py"
@@ -51,15 +52,29 @@ jobs:
           --exclude-module cambiador
           --collect-all google.genai app.py
 
-      - name: Crear ZIP completo
+      - name: Preparar instalación limpia 1.04b con fotografías de ejemplo
         shell: pwsh
-        run: Compress-Archive -Path "dist/Cambiador/*" -DestinationPath "Cambiador-Modular.zip" -Force
+        run: |
+          New-Item -ItemType Directory -Force -Path "paquete-104b" | Out-Null
+          Copy-Item "dist/Cambiador/*" "paquete-104b/" -Recurse -Force
+          Copy-Item "demo-amiga/fotos de ejemplo" "paquete-104b/fotos de ejemplo" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete-104b/Modelos" | Out-Null
+          Set-Content -Path "paquete-104b/Modelos/LEEME.txt" -Encoding utf8 -Value "Aquí se guardarán los conjuntos de prompts y fotografías que cree esta instalación."
+          @"
+          CAMBIADORCHROMA 1.04b — INSTALACIÓN LIMPIA
+
+          Ejecuta Cambiador.exe para iniciar la aplicación.
+          Esta copia incluye las 33 fotografías de ejemplo en «fotos de ejemplo».
+          Los conjuntos de prompts se guardan en «Modelos».
+          La configuración inicial se creará al ejecutar la aplicación.
+          "@ | Set-Content -Path "paquete-104b/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete-104b/*" -DestinationPath "CambiadorChroma-1.04b-Instalacion-limpia.zip" -Force
 
       - name: Publicar ZIP como artefacto de prueba
         uses: actions/upload-artifact@v4
         with:
-          name: Cambiador-Modular
-          path: Cambiador-Modular.zip
+          name: CambiadorChroma-1.04b-Instalacion-limpia
+          path: CambiadorChroma-1.04b-Instalacion-limpia.zip
           if-no-files-found: error
 
       - name: Publicar ZIP modular en Releases
@@ -72,7 +87,7 @@ jobs:
           body: |
             Cambiador versión 1.04 en pruebas. Incluye las mejoras de selector y referencias múltiples de maquillaje, los ajustes del prompt base breve y detallado, el selector de tonos fantasía y la pantalla de condiciones de uso.
             Se conserva el formato modular con Cambiador.exe y sus módulos externos.
-          files: Cambiador-Modular.zip
+          files: CambiadorChroma-1.04b-Instalacion-limpia.zip
 
 # Rebuild after restoring full-folder clipboard copy.
 # Rebuild after correcting the two-phase prompt line joining.
