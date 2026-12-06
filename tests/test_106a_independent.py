@@ -46,6 +46,14 @@ class Independent106aTests(unittest.TestCase):
         self.assertIn("dist-compartir/Cambiador", source)
         self.assertIn("CambiadorChroma-1.06a-Compartir.zip", source)
 
+    def test_example_photos_are_only_in_share_package(self):
+        source = (ROOT / ".github" / "workflows" / "build-106a-independiente.yml").read_text(encoding="utf-8")
+        independent_section = source.split("# Paquete limpio para compartir", 1)[0]
+        share_section = source.split("# Paquete limpio para compartir", 1)[1]
+        self.assertNotIn('Destination "paquete-106a/fotos de ejemplo"', independent_section)
+        self.assertIn('Destination "paquete-compartir/fotos de ejemplo"', share_section)
+        self.assertIn("No incluye fotografías de ejemplo", independent_section)
+
     def test_old_choker_category_is_removed_and_new_categories_exist(self):
         source = (ROOT / "app.py").read_text(encoding="utf-8")
         self.assertNotIn('"Gargantillas"', source)
