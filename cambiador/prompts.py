@@ -870,9 +870,11 @@ class PromptMixin:
         has_upper = self.slots["parte_arriba"].image is not None
         has_lower = self.slots["parte_abajo"].image is not None
         text = None
-        if self.bare_legs_requested() and has_upper:
-            # La referencia superior y la composición del conjunto ya describen esta transformación.
-            text = None
+        if self.bare_legs_requested() and self.slots["ropa"].image is not None:
+            n = ref(FILE_NAMES["ropa"], NAMES["ropa"], self.slots["ropa"].image)
+            text = f"- GENERAL CLOTHING — BODY: use image {n} ({FILE_NAMES['ropa']}) as the complete outfit reference. Describe it as a one-piece athletic bodysuit only when that genuinely matches the visible garment. Preserve its exact cut, fabric, texture, neckline, straps, fit, opacity, finish and coverage; do not turn it into a dress, tunic, jumpsuit, costume or cosplay. Leave the legs uncovered from the garment's actual edge, without adding trousers, leggings, tights or other lower-body covering. Do not copy the reference person's identity or background."
+            if bits:
+                text += f" Selected garment details: {', '.join(bits)}."
         elif self.slots["ropa"].image is not None:
             n = ref(FILE_NAMES["ropa"], NAMES["ropa"], self.slots["ropa"].image)
             text = f"- CLOTHING: use image {n} ({FILE_NAMES['ropa']}) for the complete outfit. Reproduce its visible garment types, cut, colors, fabric, texture and details, fitting them naturally to the BASE person's anatomy. Do not copy the reference person's identity or background."
@@ -889,15 +891,13 @@ class PromptMixin:
             lines.append(text)
         if has_upper:
             n = ref(FILE_NAMES["parte_arriba"], NAMES["parte_arriba"], self.slots["parte_arriba"].image)
-            upper_type_label = "sports leotard (one-piece sports garment)" if self.upper_clothing_var.get() == "Body" else self.upper_clothing_var.get()
-            upper_line = f"- UPPER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_arriba']}) only for the upper garment ({upper_type_label}). Reproduce its visible cut, neckline, sleeves or straps, length, fit, color, fabric, texture and details."
-            if self.upper_clothing_var.get() == "Body":
-                upper_line += " Describe it as a sports leotard when its visible design supports that classification. Reproduce its actual construction, cut and coverage faithfully; do not invent sports, swimwear, costume or cosplay features that are not visible."
+            upper_type_label = self.upper_clothing_var.get()
+            upper_line = f"- UPPER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_arriba']}) only for the upper garment ({upper_type_label}). Reproduce its visible cut, neckline, sleeves or straps, length, fit, color, fabric, texture and details. Treat Body as an ordinary upper-body garment, without the special general-clothing Body rule or bare-leg instructions."
             lines.append(upper_line)
         if has_upper and not has_lower and not self.bare_legs_requested():
             lines.append("- LOWER-BODY COVERAGE: keep the legs naturally covered with a simple, neutral lower garment that completes the selected upper garment. Use other attached references as secondary inspiration when available; do not invent elaborate details.")
         if self.bare_legs_requested():
-            lines.append("- OUTFIT COMPOSITION: reproduce the sports leotard reference faithfully, preserving its visible design, color, fabric, cut, neckline, straps, fit, finishes and actual coverage. Do not relabel or reinterpret the garment as sportswear, swimwear, a costume or cosplay unless that is genuinely supported by its visible design. Preserve the person's original silhouette and proportions except for explicitly selected adjustments. Keep the overall composition natural and balanced. Do not invent changes to the garment. Preserve footwear and all other elements specified by their respective reference images.")
+            lines.append("- GENERAL BODY OUTFIT COMPOSITION: reproduce the ROPA GENERAL Body reference faithfully as a one-piece athletic bodysuit only when the visible design supports that classification. Preserve its exact design, color, fabric, cut, neckline, straps, fit, finishes and actual coverage. Leave the legs uncovered from the garment's actual edge; do not add lower-body clothing. Preserve the BASE person's identity, silhouette and proportions except for explicitly selected adjustments. Keep the composition natural and balanced, and preserve footwear and all other elements specified by their respective references.")
         elif has_lower:
             n = ref(FILE_NAMES["parte_abajo"], NAMES["parte_abajo"], self.slots["parte_abajo"].image)
             lines.append(f"- LOWER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_abajo']}) only for the lower garment ({self.lower_clothing_var.get()}). Reproduce its visible cut, waist, length, fit, color, fabric, texture and details.")
@@ -1184,11 +1184,25 @@ class PromptMixin:
                 return
 
         clothing_type = self.clothing_var.get() or "Otros"
-        clothing_detail = f"El tipo de prenda identificado en la referencia es {clothing_type}. Usa esta clasificación para entender la estructura general de la ropa: Vestido = una sola prenda tipo vestido; Conjunto = varias prendas coordinadas; Bikini = conjunto de dos piezas de baño; Bañador = una sola pieza de baño; Falda y top = falda más parte superior; Pantalón y top = pantalón más parte superior; Conjunto deportivo = ropa deportiva coordinada; Mono = prenda de una sola pieza tipo jumpsuit. Si es Otros, interpreta la ropa a partir de lo que realmente se ve. Esta etiqueta sirve para situar la referencia, pero NO debe sustituir ni inventar detalles: respeta fielmente el diseño, corte, color, tejido y demás características visibles en la foto. No cambies la categoría por otra."
+        clothing_descriptions = {
+            "Vestido": "una prenda única tipo vestido",
+            "Conjunto de dos prendas": "dos prendas coordinadas, por ejemplo falda y top o pantalón y top",
+            "Traje de baño": "un traje de baño de una o dos piezas, exactamente como aparece en la referencia",
+            "Conjunto deportivo": "un conjunto deportivo coordinado",
+            "Mono": "una prenda de una sola pieza tipo jumpsuit",
+            "Body": "un maillot deportivo de una sola pieza cuando corresponda realmente a la prenda visible",
+            "Otros": "la ropa que realmente aparece en la fotografía",
+        }
+        clothing_detail = (f"El tipo de prenda identificado en la referencia es {clothing_type}: "
+                          f"{clothing_descriptions.get(clothing_type, 'la prenda visible')}. "
+                          "Esta clasificación orienta la estructura general, pero la fotografía es la autoridad principal. "
+                          "No sustituyas ni inventes detalles: respeta fielmente el diseño, corte, color, tejido y demás características visibles. No cambies la categoría por otra.")
         if self.avoid_cleavage_var.get():
             clothing_detail += " EVITAR ESCOTE: diseña la prenda sin escote pronunciado ni abertura que exponga el pecho; utiliza un corte cerrado o discreto, sin alterar el tamaño de pecho elegido."
-        if self.bare_legs_requested() and self.slots["parte_arriba"].image is not None:
-            clothing_detail += " La referencia de PARTE DE ARRIBA define un maillot deportivo de una sola pieza: conserva exactamente su corte, tejido, ajuste, opacidad y cobertura tal como se ven. Describe su categoría de forma fiel a su diseño visible; no la reclasifiques como ropa deportiva, baño, disfraz o cosplay si la imagen no lo respalda."
+        if clothing_type == "Body" and self.slots["ropa"].image is not None:
+            clothing_detail += " BODY — ROPA GENERAL: cuando corresponda realmente a la prenda visible, descríbelo como un maillot deportivo de una sola pieza. Conserva exactamente el corte, tejido, textura, escote, tirantes, ajuste, acabados, opacidad y cobertura de la referencia. No lo conviertas en vestido, túnica, mono, disfraz o cosplay ni inventes detalles."
+            if self.bare_legs_requested():
+                clothing_detail += " PIERNAS DESCUBIERTAS: deja las piernas descubiertas desde el borde real de la prenda; no añadas pantalón, leggings, medias ni otra cobertura inferior. Respeta el corte y la cobertura que muestra la referencia."
         else:
             clothing_detail += " Examina la referencia de ropa con atención y extrae solo la prenda: tipo, silueta, patrón de corte, escote, tirantes/mangas, largo, ajuste, colores, tejido, brillo, textura, estampado, costuras y adornos visibles. No copies a la persona, su cara, su cuerpo ni el fondo de esa referencia. Sustituye el mono chroma por la prenda o conjunto generado y ajústalo a la anatomía y pose reales de la BASE."
         clothing_desc = self.clothing_description()
@@ -1196,29 +1210,18 @@ class PromptMixin:
             clothing_detail += " Los ajustes de largo y mangas seleccionados en la aplicación tienen prioridad sobre la referencia en esos aspectos."
         # En el modo BODY, la referencia superior define exclusivamente la prenda.
         # La composición se describe de forma general, sin instrucciones anatómicas explícitas.
-        if self.bare_legs_requested() and self.slots["parte_arriba"].image is not None:
-            lines.append(
-                "PRENDA DE UNA SOLA PIEZA — REFERENCIA EXCLUSIVA: utiliza la fotografía de PARTE DE ARRIBA exclusivamente para reproducir esa prenda superior. "
-                "Respeta fielmente su diseño visible: color, tejido, textura, escote, tirantes, mangas, corte, ajuste, opacidad, cobertura y acabados. "
-                "Conserva su condición de prenda de vestir y su diseño original. Intégralo de forma natural sobre el cuerpo de la persona de la foto BASE."
-            )
-            lines.append(
-                "COMPOSICIÓN DEL CONJUNTO: reproduce la prenda de referencia respetando fielmente su diseño, color, tejido, corte, escote, tirantes, acabados y cobertura real. No la describas con una categoría distinta de la que corresponda a su aspecto visible. "
-                "Integra la prenda en la fotografía BASE como parte de un conjunto de moda de verano. "
-                "Mantén la silueta y las proporciones originales de la persona. La composición debe mostrar la continuidad natural del cuerpo y las piernas, "
-                "con una presentación equilibrada y propia de una fotografía de catálogo de moda. "
-                "Respeta el diseño original de la prenda y no inventes modificaciones en ella. "
-                "Conserva el calzado y los demás elementos indicados por sus respectivas fotografías de referencia."
-            )
-        elif self.slots["ropa"].image is not None or (clothing_desc and not (self.slots["parte_arriba"].image is not None or self.slots["parte_abajo"].image is not None)):
+        if self.slots["ropa"].image is not None or (clothing_desc and not (self.slots["parte_arriba"].image is not None or self.slots["parte_abajo"].image is not None)):
             category_rule("ROPA GENERAL", "ropa", clothing_desc, clothing_detail)
+            if clothing_type == "Body" and self.slots["ropa"].image is not None:
+                lines.append("BODY — ROPA GENERAL: cuando la referencia lo confirme, interprétalo como un maillot deportivo de una sola pieza. Conserva su corte, tejido, textura, escote, tirantes, ajuste, opacidad, acabados y cobertura visibles; no lo conviertas en otra prenda ni inventes detalles.")
+                if self.bare_legs_requested():
+                    lines.append("PIERNAS DESCUBIERTAS: deja las piernas descubiertas desde el borde real del maillot, sin añadir pantalón, leggings, medias ni otra cobertura inferior.")
         upper_detail = (
-            f"La prenda superior está clasificada como {'maillot deportivo de una sola pieza' if self.upper_clothing_var.get() == 'Body' else self.upper_clothing_var.get()}. "
+            f"La prenda superior está clasificada como {self.upper_clothing_var.get()}. "
             "La fotografía es la autoridad principal: identifica y reproduce exactamente la prenda que aparece, sin sustituirla por otra. Respeta su tipo y construcción real: si es crop top/crop, debe seguir siendo corto y dejar visible la misma zona de cintura/abdomen; si es un top de tirantes, conserva los tirantes y su anchura/posición; si es palabra de honor, manga corta, manga larga, asimétrica, maillot deportivo de una sola pieza, camiseta u otro diseño, conserva exactamente esa configuración. No añadas mangas, no quites tirantes, no conviertas una prenda corta en larga ni al revés, no cierres ni abras el escote y no cambies el largo, la cobertura o el ajuste. Copia fielmente también el corte, escote, mangas o tirantes, largo, ajuste, color, tejido, textura, estampado, costuras y adornos visibles. La etiqueta de tipo es solo orientativa y NUNCA debe imponerse sobre lo que se ve en la foto. "
             "Aplica únicamente a la parte superior del cuerpo. No copies la persona ni el fondo."
         )
-        if self.upper_clothing_var.get() == "Body":
-            upper_detail += " Describe esta prenda como un maillot deportivo cuando su diseño visible corresponda a esa categoría. Respeta exactamente su construcción, corte y cobertura; no inventes características deportivas, de baño, disfraz o cosplay que no aparezcan en la fotografía."
+        # Body en Parte de arriba es una prenda superior normal; la regla especial solo corresponde a Ropa general.
         lower_detail = (
             f"La prenda inferior está clasificada como {self.lower_clothing_var.get()}. "
             "Utiliza esta etiqueta solo para identificar el tipo; copia fielmente de la fotografía el corte, cintura, tiro, largo, ajuste, color, tejido, textura, estampado, costuras y adornos. "
