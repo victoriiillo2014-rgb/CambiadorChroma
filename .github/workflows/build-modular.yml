@@ -66,7 +66,8 @@ jobs:
           if (-not (Test-Path -LiteralPath $examples -PathType Container)) {
             throw "No se ha encontrado la carpeta de fotografías de ejemplo en la rama demo-amiga."
           }
-          $photoCount = @(Get-ChildItem -LiteralPath $examples -File | Where-Object { $_.Extension -match '^\.(jpg|jpeg|jfif|webp|png|bmp)
+          $imageFiles = Get-ChildItem -LiteralPath $examples -File | Where-Object { $_.Extension.ToLowerInvariant() -in @(".jpg", ".jpeg", ".jfif", ".webp", ".png", ".bmp") }
+          $photoCount = @($imageFiles).Count
           if ($photoCount -lt 1) {
             throw "La carpeta de fotografías de ejemplo está vacía."
           }
