@@ -61,6 +61,13 @@ class Independent106aTests(unittest.TestCase):
                         stored = json.loads(config_path.read_text(encoding="utf-8"))
                         self.assertEqual(stored["ajustes"], first["ajustes"])
 
+    def test_independent_specific_selectors_start_blank_without_changing_other_modes(self):
+        source = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn('independent_blank_settings = (', source)
+        self.assertIn('and self.cfg.get("independiente_memoria_limpia_v1", False)', source)
+        self.assertIn('saved.get(key, "" if independent_blank_settings else default)', source)
+        self.assertIn('CAMBIADOR_INDEPENDIENTE_LIMPIO', source)
+
     def test_prompt_output_directory_can_be_changed_from_main_window(self):
         source = (ROOT / "app.py").read_text(encoding="utf-8")
         self.assertIn('text="📂 Carpeta de imágenes", command=self.change_image_directory', source)
