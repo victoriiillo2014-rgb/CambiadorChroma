@@ -30,7 +30,7 @@ from cambiador.vistas_imagen import ImageView, ZoomImageView, HairCropDialog, Im
 from cambiador.prompts import PromptMixin
 from cambiador.condiciones import require_acceptance
 from cambiador.bienvenida import show_relearn_instructions
-from cambiador.accesorios import available_accessory_kinds, available_piercing_locations, can_add_accessory
+from cambiador.accesorios import available_accessory_kinds, available_piercing_areas, available_piercing_sides, can_add_accessory
 
 
 class TattooSlot(ImageSlot):
@@ -1005,8 +1005,8 @@ class App(PromptMixin, BaseTk):
         return result["value"]
 
     def _choose_piercing_location(self):
-        choices = available_piercing_locations(self.accessories)
-        if not choices:
+        areas = available_piercing_areas(self.accessories)
+        if not areas:
             messagebox.showinfo("Ubicaciones ocupadas",
                 "Ya has utilizado todas las ubicaciones disponibles para Piercing. Quita una referencia para liberarla.",
                 parent=self)
@@ -1016,15 +1016,15 @@ class App(PromptMixin, BaseTk):
         win.transient(self)
         win.resizable(False, False)
         win.grab_set()
-        ttk.Label(win, text="¿Dónde quieres colocar el piercing?").grid(
+        ttk.Label(win, text="¿En qué zona quieres colocar el piercing?").grid(
             row=0, column=0, padx=14, pady=(12, 5), sticky="w")
-        value = tk.StringVar(value=choices[0])
-        combo = ttk.Combobox(win, textvariable=value, values=choices, state="readonly", width=25)
+        value = tk.StringVar(value=areas[0])
+        combo = ttk.Combobox(win, textvariable=value, values=areas, state="readonly", width=25)
         combo.grid(row=1, column=0, padx=14, pady=4, sticky="ew")
         result = {"value": None}
         def accept():
-            if value.get() not in choices:
-                messagebox.showwarning("Falta elegir ubicación", "Selecciona una ubicación.", parent=win)
+            if value.get() not in areas:
+                messagebox.showwarning("Falta elegir ubicación", "Selecciona una zona.", parent=win)
                 return
             result["value"] = value.get()
             win.destroy()
@@ -1038,7 +1038,42 @@ class App(PromptMixin, BaseTk):
         win.bind("<Escape>", lambda _e: cancel())
         self._center_window(win, self)
         self.wait_window(win)
-        return result["value"]
+        area = result["value"]
+        if not area:
+            return None
+        if area not in ("Ceja", "Oreja"):
+            return area
+        sides = available_piercing_sides(self.accessories, area)
+        if not sides:
+            return None
+        side_win = tk.Toplevel(self)
+        side_win.title(f"Lado del piercing · {area.lower()}")
+        side_win.transient(self)
+        side_win.resizable(False, False)
+        side_win.grab_set()
+        ttk.Label(side_win, text=f"¿En qué lado quieres el piercing de {area.lower()}?").grid(
+            row=0, column=0, padx=14, pady=(12, 5), sticky="w")
+        side_value = tk.StringVar(value=sides[0])
+        side_combo = ttk.Combobox(side_win, textvariable=side_value, values=sides, state="readonly", width=22)
+        side_combo.grid(row=1, column=0, padx=14, pady=4, sticky="ew")
+        side_result = {"value": None}
+        def accept_side():
+            if side_value.get() not in sides:
+                messagebox.showwarning("Falta elegir lado", "Selecciona izquierda, derecha o ambas.", parent=side_win)
+                return
+            side_result["value"] = side_value.get()
+            side_win.destroy()
+        def cancel_side():
+            side_win.destroy()
+        side_buttons = ttk.Frame(side_win)
+        side_buttons.grid(row=2, column=0, padx=14, pady=(5, 12), sticky="e")
+        ttk.Button(side_buttons, text="Cancelar", command=cancel_side).pack(side="right", padx=(6, 0))
+        ttk.Button(side_buttons, text="Continuar", command=accept_side).pack(side="right")
+        side_win.bind("<Return>", lambda _e: accept_side())
+        side_win.bind("<Escape>", lambda _e: cancel_side())
+        self._center_window(side_win, self)
+        self.wait_window(side_win)
+        return f"{area} · {side_result['value']}" if side_result["value"] else None
 
     def _choose_accessory_position(self, kind):
         if kind == "Reloj":

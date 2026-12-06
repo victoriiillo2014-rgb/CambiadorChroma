@@ -7,6 +7,7 @@ ACCESSORY_ORDER = [
 HEAD_HAIR_GROUP = {"Complementos de cabeza", "Complementos de pelo"}
 LEG_ACCESSORY_GROUP = {"Tobilleras", "Medias", "Calcetines"}
 SINGLE_REFERENCE_KINDS = {"Collares", "Reloj", "Bolsos y riñoneras", "Guantes", "Medias", "Calcetines"}
+PIERCING_AREA_ORDER = ("Nariz", "Ceja", "Labio", "Lengua", "Oreja", "Ombligo")
 PIERCING_FIXED_LOCATIONS = ("Nariz", "Labio", "Lengua", "Ombligo")
 PIERCING_SIDE_AREAS = ("Ceja", "Oreja")
 
@@ -44,3 +45,20 @@ def can_add_accessory(kind, accessories, nails_hands_present=False):
 
 def available_accessory_kinds(accessories, nails_hands_present=False):
     return [kind for kind in ACCESSORY_ORDER if can_add_accessory(kind, accessories, nails_hands_present=nails_hands_present)]
+
+def available_piercing_areas(accessories):
+    """Devuelve primero la zona anatómica; el lado se pregunta en un segundo paso."""
+    available = set(available_piercing_locations(accessories))
+    return [
+        area for area in PIERCING_AREA_ORDER
+        if area in available or any(option.startswith(f"{area} ·") for option in available)
+    ]
+
+
+def available_piercing_sides(accessories, area):
+    """Devuelve solo los lados compatibles de Ceja u Oreja."""
+    available = set(available_piercing_locations(accessories))
+    return [
+        side for side in ("Izquierda", "Derecha", "Ambas")
+        if f"{area} · {side}" in available
+    ]

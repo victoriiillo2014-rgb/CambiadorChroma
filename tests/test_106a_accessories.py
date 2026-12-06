@@ -1,5 +1,5 @@
 import unittest
-from cambiador.accesorios import ACCESSORY_ORDER, available_accessory_kinds, available_piercing_locations, can_add_accessory
+from cambiador.accesorios import ACCESSORY_ORDER, available_accessory_kinds, available_piercing_areas, available_piercing_locations, available_piercing_sides, can_add_accessory
 from cambiador.prompts import PromptMixin
 
 def item(kind, location=""):
@@ -28,11 +28,16 @@ class AccessoryAvailabilityTests(unittest.TestCase):
     def test_watch_and_bracelet_can_coexist(self):
         self.assertTrue(can_add_accessory("Pulseras", [item("Reloj")]))
         self.assertTrue(can_add_accessory("Reloj", [item("Pulseras")]))
+    def test_piercing_location_is_selected_before_side(self):
+        self.assertEqual(available_piercing_areas([]), ["Nariz", "Ceja", "Labio", "Lengua", "Oreja", "Ombligo"])
+        self.assertEqual(available_piercing_sides([], "Oreja"), ["Izquierda", "Derecha", "Ambas"])
+
     def test_piercing_left_blocks_left_and_both_but_keeps_right(self):
         options = available_piercing_locations([item("Piercing", "Oreja · Izquierda")])
         self.assertNotIn("Oreja · Izquierda", options)
         self.assertNotIn("Oreja · Ambas", options)
         self.assertIn("Oreja · Derecha", options)
+        self.assertEqual(available_piercing_sides(items, "Oreja"), ["Derecha"])
     def test_piercing_right_blocks_right_and_both_but_keeps_left(self):
         options = available_piercing_locations([item("Piercing", "Ceja · Derecha")])
         self.assertNotIn("Ceja · Derecha", options)
