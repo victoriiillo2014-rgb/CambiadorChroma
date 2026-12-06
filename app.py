@@ -529,8 +529,10 @@ class App(PromptMixin, BaseTk):
         if welcome_marker.exists():
             self.after_idle(lambda: require_acceptance(self))
         else:
-            self.withdraw()
-            self.after(150, lambda: show_first_run(self))
+            # Mantener la ventana principal visible mientras se abre el asistente.
+            # Si la ventana modal de bienvenida falla al mostrarse, la aplicación
+            # no debe quedar oculta ni dar la impresión de cerrarse al arrancar.
+            self.after_idle(lambda: show_first_run(self))
 
     def _on_paste(self, _event):
         widget = self.focus_get()
