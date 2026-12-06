@@ -45,6 +45,10 @@ def _monitor_bounds(window):
 
         hwnd = wintypes.HWND(int(window.winfo_id()))
         user32 = ctypes.windll.user32
+        user32.MonitorFromWindow.argtypes = [wintypes.HWND, wintypes.DWORD]
+        user32.MonitorFromWindow.restype = ctypes.c_void_p
+        user32.GetMonitorInfoW.argtypes = [ctypes.c_void_p, ctypes.POINTER(MONITORINFO)]
+        user32.GetMonitorInfoW.restype = wintypes.BOOL
         monitor = user32.MonitorFromWindow(hwnd, 2)
         info = MONITORINFO()
         info.cbSize = ctypes.sizeof(MONITORINFO)
@@ -119,14 +123,11 @@ def _show_wizard(app, first_run, start_page):
 
     settings_frame = ttk.LabelFrame(outer, text="Ajustes rápidos", padding=10)
     settings_canvas = tk.Canvas(settings_frame, highlightthickness=0, height=285)
-    settings_scroll = ttk.Scrollbar(settings_frame, orient="vertical", command=settings_canvas.yview)
     settings_inner = ttk.Frame(settings_canvas)
     settings_window = settings_canvas.create_window((0, 0), window=settings_inner, anchor="nw")
     settings_inner.bind("<Configure>", lambda _e: settings_canvas.configure(scrollregion=settings_canvas.bbox("all")))
     settings_canvas.bind("<Configure>", lambda e: settings_canvas.itemconfigure(settings_window, width=e.width))
-    settings_canvas.configure(yscrollcommand=settings_scroll.set)
-    settings_canvas.pack(side="left", fill="both", expand=True)
-    settings_scroll.pack(side="right", fill="y")
+    settings_canvas.pack(fill="both", expand=True)
 
     settings_vars = {}
     for key, label in CHECK_OPTIONS:
@@ -139,6 +140,19 @@ def _show_wizard(app, first_run, start_page):
     text_frame.columnconfigure(0, weight=1)
     viewer = tk.Text(text_frame, wrap="word", padx=12, pady=10, font=("Segoe UI", 10))
     viewer.grid(row=0, column=0, sticky="nsew")
+
+    def scroll_viewer(event):
+        if getattr(event, "num", None) == 4:
+            viewer.yview_scroll(-3, "units")
+        elif getattr(event, "num", None) == 5:
+            viewer.yview_scroll(3, "units")
+        elif getattr(event, "delta", 0):
+            viewer.yview_scroll(-1 if event.delta > 0 else 1, "units")
+        return "break"
+
+    viewer.bind("<MouseWheel>", scroll_viewer)
+    viewer.bind("<Button-4>", scroll_viewer)
+    viewer.bind("<Button-5>", scroll_viewer)
 
     buttons = ttk.Frame(outer)
     buttons.pack(fill="x", pady=(14, 0))
