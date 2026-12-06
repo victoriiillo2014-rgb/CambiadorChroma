@@ -245,6 +245,10 @@ class ImageSlot(ttk.LabelFrame):
         else:
             source = Path(self.source_path).name if self.source_path else "imagen pegada"
             self.configure(text=f"{self.base_title} · {img.width}×{img.height} · {source[:22]}")
+        app = self._controller()
+        if self in (app.slots.get("ropa"), app.slots.get("parte_arriba"), app.slots.get("parte_abajo")):
+            app.update_clothing_slot_states()
+            app.update_bare_legs_option()
 
     def set_enabled(self, enabled):
         # «enabled» conserva el permiso general del modo de trabajo.
@@ -338,8 +342,6 @@ class ImageSlot(ttk.LabelFrame):
             return False
         self._controller().base_is_normal = True
         self._controller().base_description = mode.lower()
-        if mode in ("Vestido", "Bikini", "Otro"):
-            self._controller().clothing_var.set("Otros" if mode == "Otro" else mode)
         # Aplicar el modo inmediatamente, sin esperar a que se cargue la foto base.
         self._controller().update_photo_mode_ui()
         return True
@@ -478,10 +480,12 @@ class ImageSlot(ttk.LabelFrame):
         if not self.enabled:
             return
         self.set_image(None)
-        if self is self._controller().slots.get("parte_arriba"):
-            self._controller().update_bare_legs_option()
         if self is self._controller().slots.get("ropa"):
             self._controller().clothing_var.set("Otros")
+        app = self._controller()
+        if self in (app.slots.get("ropa"), app.slots.get("parte_arriba"), app.slots.get("parte_abajo")):
+            app.update_clothing_slot_states()
+            app.update_bare_legs_option()
         if self is self._controller().slots.get("base"):
             self._controller().base_is_normal = False
             self._controller().base_description = ""
