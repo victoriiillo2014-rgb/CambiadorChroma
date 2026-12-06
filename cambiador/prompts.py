@@ -1195,6 +1195,7 @@ class PromptMixin:
         if self.slots["unas_pies"].image is not None:
             n = ref(FILE_NAMES["unas_pies"], NAMES["unas_pies"], self.slots["unas_pies"].image)
             lines.append(f"- TOENAILS: use image {n} ({FILE_NAMES['unas_pies']}) only as the toenail design reference, if visible. Preserve the BASE person's natural toenail length, size and shape exactly; do not lengthen, extend, reshape or otherwise alter the toenails. Do not transfer this design to fingernails or other areas.")
+        lines.append("FOOTWEAR PRIORITY: the selected footwear takes precedence over toenail styling. If shoes cover the toes, keep the shoes on and do not expose, uncover or reshape the feet to show toenails. Apply toenail details only to toes that are naturally visible.")
 
         # Fondo y pose
         bg_text = self.background_text.get().strip()
