@@ -2148,6 +2148,298 @@ class App(BaseTk):
         if not self.slots["base"].image:
             messagebox.showwarning("Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).")
             return
+        try:
+            _prompt, order = self.build_prompt()
+        except Exception as e:
+            messagebox.showerror("No se pudo preparar la generación", f"Detalle: {e}", parent=self)
+            return
+        if len(order) + 1 <= 9 or (self.base_is_normal and self.base_description.lower() == "solo uñas"):
+            return self._copy_instructions_single()
+        part_count = (len(order) + 7) // 8
+        accepted = messagebox.askokcancel(
+            "Generación en varias partes",
+            f"Hay {len(order) + 1} fotografías contando la foto BASE. Se dividirá en {part_count} partes.\n\n"
+            "La primera parte incluirá la BASE y hasta 8 referencias; las siguientes incluirán hasta 8 referencias "
+            "cada una. Copia y envía las partes en orden, siempre en la misma conversación de la IA.\n\n¿Preparar las partes?",
+            parent=self,
+        )
+        if accepted:
+            self._copy_instructions_split(order)
+
+    def _copy_instructions_split(self, full_order):
+        """Divide las referencias en bloques completos, conservando el orden de build_prompt()."""
+        self.cfg["ajustes"] = {
+            "pecho": self.chest_var.get(),
+            "figura": self.figure_var.get(),
+            "tipo_prenda": self.clothing_var.get(),
+            "tipo_prenda_arriba": self.upper_clothing_var.get(),
+            "tipo_prenda_abajo": self.lower_clothing_var.get(),
+            "altura": self.height_var.get(),
+            "complexion": self.build_var.get(),
+            "tono_piel": self.skin_tone_var.get(),
+            "tono_piel_personalizado": self.skin_custom_var.get(),
+            "color_pelo": self.hair_color_var.get(),
+            "color_pelo_personalizado": self.hair_custom_var.get(),
+            "evitar_escote": self.avoid_cleavage_var.get(),
+            "intensidad": self.intensity_var.get(),
+            "formato_salida": self.output_format_var.get(),
+            "estilo_mensaje": self.prompt_style_var.get(),
+            "flequillo": self.bangs_var.get(),
+            "peinado_estilo": self.hairstyle_var.get(),
+            "longitud_pelo": self.hair_length_var.get(),
+            "unas_longitud": self.nail_length_var.get(),
+            "unas_forma": self.nail_shape_var.get(),
+            "unas_acabado": self.nail_finish_var.get(),
+            "largo_prenda": self.garment_length_var.get(),
+            "mangas": self.sleeves_var.get(),
+            **{key: var.get() for key, var in self.check_vars.items()},
+        }
+        save_config(self.cfg)
+
+        chunks = [full_order[i:i + 8] for i in range(0, len(full_order), 8)]
+        saved_slots = {key: slot.image for key, slot in self.slots.items()}
+        saved_accessories = list(self.accessories)
+        saved_skin_reference = self.skin_reference_image
+        saved_vars = {
+            name: getattr(self, name).get()
+            for name in (
+                "chest_var", "figure_var", "height_var", "build_var", "intensity_var",
+                "hair_color_var", "hair_custom_var", "bangs_var", "hairstyle_var", "hair_length_var",
+                "skin_tone_var", "skin_custom_var", "nail_length_var", "nail_shape_var", "nail_finish_var",
+                "clothing_var", "upper_clothing_var", "lower_clothing_var", "garment_length_var",
+                "sleeves_var", "avoid_cleavage_var",
+            )
+        }
+        saved_checks = {key: var.get() for key, var in self.check_vars.items()}
+        saved_text = (self.background_text.get(), self.pose_text.get())
+        parts = []
+        phase_dirs = []
+        base_filename = (
+            "mano.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas"
+            else ("original.jpg" if self.base_is_normal else "mono.jpg")
+        )
+
+        def prepare_part(keep_names, part_number):
+            for key, slot in self.slots.items():
+                if key != "base":
+                    filename = FILE_NAMES.get(key)
+                    slot.image = saved_slots[key] if filename in keep_names else None
+            self.accessories = [item for item in saved_accessories if item["filename"] in keep_names]
+            self.skin_reference_image = saved_skin_reference if "tono_piel_referencia.jpg" in keep_names else None
+
+            if "peinado.jpg" not in keep_names:
+                self.hair_color_var.set(AUTO)
+                self.hair_custom_var.set("")
+                self.bangs_var.set(AUTO)
+                self.hairstyle_var.set(AUTO)
+                self.hair_length_var.set(AUTO)
+            if "uñas.jpg" not in keep_names:
+                self.nail_length_var.set(AUTO)
+                self.nail_shape_var.set(AUTO)
+                self.nail_finish_var.set(AUTO)
+            if "tono_piel_referencia.jpg" not in keep_names:
+                self.skin_tone_var.set(SKIN_OPTIONS[0])
+                self.skin_custom_var.set("")
+            if not any(name in keep_names for name in ("ropa.jpg", "parte_arriba.jpg", "parte_abajo.jpg")):
+                self.clothing_var.set("Otros")
+                self.upper_clothing_var.set(UPPER_CLOTHING_TYPES[0])
+                self.lower_clothing_var.set(LOWER_CLOTHING_TYPES[0])
+                self.garment_length_var.set(AUTO)
+                self.sleeves_var.set(AUTO)
+                self.avoid_cleavage_var.set(False)
+            if "pose.jpg" not in keep_names and part_number > 1:
+                self.pose_text.set("")
+            if "fondo.jpg" not in keep_names and part_number > 1:
+                self.background_text.set("")
+            if part_number > 1:
+                self.chest_var.set(CHEST_OPTIONS[0])
+                self.figure_var.set(FIGURE_OPTIONS[0])
+                self.height_var.set(HEIGHT_OPTIONS[0])
+                self.build_var.set(BUILD_OPTIONS[0])
+                self.intensity_var.set(INTENSITY_OPTIONS[1])
+                for var in self.check_vars.values():
+                    var.set(False)
+
+        try:
+            for part_number, chunk in enumerate(chunks, start=1):
+                keep_names = {item["filename"] for item in chunk}
+                prepare_part(keep_names, part_number)
+                prompt, part_order = self.build_prompt()
+                expected = [item["filename"] for item in chunk]
+                actual = [item["filename"] for item in part_order]
+                if actual != expected:
+                    raise RuntimeError(
+                        f"El orden de referencias de la parte {part_number} no coincide. "
+                        f"Esperado: {expected}; obtenido: {actual}"
+                    )
+                if part_number == 1:
+                    prompt += (
+                        "\n\nPASO 1 — RESULTADO INTERMEDIO: aplica únicamente los cambios y referencias "
+                        "incluidos en esta parte. Devuelve una imagen completa que será la BASE de la parte siguiente. "
+                        "No apliques cambios cuyas referencias se han reservado para partes posteriores."
+                    )
+                else:
+                    previous = part_number - 1
+                    prompt = prompt.replace("mono.jpg", f"imagen 1 (resultado generado en la parte {previous})")
+                    prompt = prompt.replace("original.jpg", f"imagen 1 (resultado generado en la parte {previous})")
+                    prompt_lines = [
+                        line for line in prompt.splitlines()
+                        if not line.startswith("FOTO BASE:") and not line.startswith("IMAGEN BASE:")
+                    ]
+                    prompt = "\n".join(prompt_lines)
+                    prefix = (
+                        f"PARTE {part_number} — CONTINUAR SOBRE EL RESULTADO DE LA PARTE {previous}. "
+                        "Utiliza la última imagen generada en esta misma conversación como única BASE. "
+                        "Los archivos adjuntos de esta parte son solo referencias, no una nueva fotografía BASE. "
+                        "Conserva identidad, rostro, anatomía y todos los cambios correctos anteriores. "
+                        "Aplica únicamente las instrucciones y referencias de esta parte; no reconstruyas a la persona desde cero."
+                    )
+                    prompt = prefix + "\n\n" + prompt
+                    prompt += (
+                        f"\n\nEJECUTA LA PARTE {part_number}: edita el resultado de la parte anterior con las referencias "
+                        "de esta parte. Conserva los cambios previos y devuelve una sola imagen. Si falta el resultado "
+                        "anterior en la conversación, solicítalo; nunca lo sustituyas por la foto original."
+                    )
+                parts.append((prompt, part_order))
+        except Exception as e:
+            messagebox.showerror("No se pudo dividir el prompt", f"No se han preparado las partes.\n\nDetalle: {e}", parent=self)
+            return
+        finally:
+            for key, image in saved_slots.items():
+                self.slots[key].image = image
+            self.accessories = saved_accessories
+            self.skin_reference_image = saved_skin_reference
+            for name, value in saved_vars.items():
+                getattr(self, name).set(value)
+            for key, value in saved_checks.items():
+                self.check_vars[key].set(value)
+            self.background_text.set(saved_text[0])
+            self.pose_text.set(saved_text[1])
+
+        try:
+            package_dir = create_model_package()
+            for part_number, (prompt, part_order) in enumerate(parts, start=1):
+                phase_dir = package_dir / f"Parte_{part_number}"
+                phase_dir.mkdir(parents=True, exist_ok=False)
+                phase_dirs.append(phase_dir)
+                if part_number == 1:
+                    self.slots["base"].image.convert("RGB").save(
+                        phase_dir / base_filename, "JPEG", quality=100, subsampling=0, optimize=True
+                    )
+                for item in part_order:
+                    item["image"].convert("RGB").save(
+                        phase_dir / item["filename"], "JPEG", quality=100, subsampling=0, optimize=True
+                    )
+                (phase_dir / "mensaje.txt").write_text(prompt, encoding="utf-8")
+        except Exception as e:
+            messagebox.showerror("No se pudo guardar la generación", f"Detalle: {e}", parent=self)
+            return
+
+        self.last_package_dir = str(package_dir)
+        try:
+            self.last_package_file.write_text(self.last_package_dir, encoding="utf-8")
+        except Exception:
+            pass
+        self.status.configure(text=f"{len(parts)} partes preparadas en: {package_dir}")
+        self._show_multi_phase_window(package_dir, phase_dirs, parts)
+
+    def _copy_phase_to_clipboard(self, phase_dir, prompt, references, step_number):
+        try:
+            self.clipboard_clear()
+            self.clipboard_append(prompt)
+            self.update()
+            if os.name == "nt":
+                import ctypes
+                from ctypes import wintypes
+                files = []
+                if step_number == 1:
+                    for name in ("mano.jpg", "original.jpg", "mono.jpg"):
+                        base_path = phase_dir / name
+                        if base_path.is_file():
+                            files.append(str(base_path))
+                            break
+                files.extend(str(phase_dir / item["filename"]) for item in references)
+                message_path = phase_dir / "mensaje.txt"
+                if message_path.is_file():
+                    files.append(str(message_path))
+                file_data = ("\0".join(files) + "\0\0").encode("utf-16le")
+
+                class DROPFILES(ctypes.Structure):
+                    _fields_ = [("pFiles", wintypes.DWORD), ("pt_x", wintypes.LONG),
+                                ("pt_y", wintypes.LONG), ("fNC", wintypes.BOOL), ("fWide", wintypes.BOOL)]
+                drop = DROPFILES(ctypes.sizeof(DROPFILES), 0, 0, False, True)
+                user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
+                kernel32.GlobalAlloc.restype = wintypes.HGLOBAL
+                kernel32.GlobalAlloc.argtypes = [wintypes.UINT, ctypes.c_size_t]
+                kernel32.GlobalLock.restype = ctypes.c_void_p
+                kernel32.GlobalLock.argtypes = [wintypes.HGLOBAL]
+                kernel32.GlobalUnlock.argtypes = [wintypes.HGLOBAL]
+                user32.SetClipboardData.restype = wintypes.HANDLE
+                user32.SetClipboardData.argtypes = [wintypes.UINT, wintypes.HANDLE]
+                hdrop = kernel32.GlobalAlloc(0x0002, ctypes.sizeof(drop) + len(file_data))
+                if not hdrop:
+                    raise OSError("No se pudo reservar memoria para las fotografías.")
+                ptr = kernel32.GlobalLock(hdrop)
+                if not ptr:
+                    raise OSError("No se pudo acceder a la memoria de las fotografías.")
+                ctypes.memmove(ptr, ctypes.byref(drop), ctypes.sizeof(drop))
+                ctypes.memmove(ptr + ctypes.sizeof(drop), file_data, len(file_data))
+                kernel32.GlobalUnlock(hdrop)
+                text_data = (prompt + "\0").encode("utf-16le")
+                htext = kernel32.GlobalAlloc(0x0002, len(text_data))
+                if not htext:
+                    raise OSError("No se pudo reservar memoria para el prompt.")
+                tptr = kernel32.GlobalLock(htext)
+                if not tptr:
+                    raise OSError("No se pudo acceder a la memoria del prompt.")
+                ctypes.memmove(tptr, text_data, len(text_data))
+                kernel32.GlobalUnlock(htext)
+                if not user32.OpenClipboard(None):
+                    raise OSError("Windows no ha permitido abrir el portapapeles.")
+                try:
+                    user32.EmptyClipboard()
+                    if not user32.SetClipboardData(15, hdrop):
+                        raise OSError("No se pudieron copiar las fotografías.")
+                    if not user32.SetClipboardData(13, htext):
+                        raise OSError("No se pudo copiar el texto del prompt.")
+                finally:
+                    user32.CloseClipboard()
+            self.status.configure(text=f"Parte {step_number} copiada al portapapeles.")
+        except Exception as e:
+            messagebox.showerror("No se pudo copiar la parte", f"Los archivos siguen guardados en:\n{phase_dir}\n\nDetalle: {e}", parent=self)
+
+    def _show_multi_phase_window(self, package_dir, phase_dirs, parts):
+        win = tk.Toplevel(self)
+        win.title("Copiar generación — Cambiador")
+        height = min(680, 210 + len(parts) * 44)
+        win.geometry(f"520x{height}")
+        win.minsize(440, 300)
+        win.transient(self)
+        ttk.Label(win, text=f"Generación preparada en {len(parts)} partes", font=("Segoe UI", 13, "bold")).pack(padx=16, pady=(16, 6))
+        ttk.Label(
+            win,
+            text="Pulsa cada parte en orden y envíala en la misma conversación de la IA. La parte siguiente continúa desde el resultado anterior.",
+            wraplength=480, justify="center",
+        ).pack(padx=16, pady=(0, 12))
+        buttons = ttk.Frame(win)
+        buttons.pack(fill="both", expand=True, padx=24, pady=4)
+        for index, (prompt, refs) in enumerate(parts):
+            ttk.Button(
+                buttons, text=f"Copiar parte {index + 1}",
+                command=lambda i=index: self._copy_phase_to_clipboard(
+                    phase_dirs[i], parts[i][0], parts[i][1], i + 1
+                ),
+            ).pack(fill="x", pady=3)
+        ttk.Button(win, text="Abrir carpeta de partes", command=lambda: os.startfile(package_dir)).pack(pady=(8, 4))
+        ttk.Button(win, text="Cerrar", command=win.destroy).pack(pady=(4, 12))
+        self._center_window(win, self)
+        win.grab_set()
+        win.focus_set()
+
+    def _copy_instructions_single(self):
+        if not self.slots["base"].image:
+            messagebox.showwarning("Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).")
+            return
 
         self.cfg["ajustes"] = {
             "pecho": self.chest_var.get(),
