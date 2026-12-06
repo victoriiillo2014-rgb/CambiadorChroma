@@ -114,22 +114,19 @@ NAIL_SHAPE_OPTIONS = [AUTO, "Cuadradas", "Cuadradas redondeadas", "Redondas", "O
 NAIL_FINISH_OPTIONS = [AUTO, "Brillo", "Mate", "Efecto gel", "Glitter", "Cromado / espejo", "Francesa",
                        "Perlado", "Degradado"]
 # El tipo se pregunta al cargar la foto del hueco «Ropa», no en un selector permanente.
-CLOTHING_TYPES = ["Otros", "Vestido", "Conjunto", "Bikini", "Bañador", "Falda y top",
-                  "Pantalón y top", "Conjunto deportivo", "Mono"]
-UPPER_CLOTHING_TYPES = ["Camiseta", "Top", "Blusa", "Camisa", "Jersey", "Sudadera",
-                        "Chaqueta", "Abrigo", "Chaleco", "Body", "Sujetador", "Otra"]
-LOWER_CLOTHING_TYPES = ["Pantalón", "Vaqueros", "Shorts", "Bermudas", "Falda",
-                        "Leggings", "Mallas", "Pantalón corto", "Otra"]
+CLOTHING_TYPES = ["Vestido", "Conjunto de dos prendas", "Traje de baño", "Conjunto deportivo", "Mono", "Body", "Otros"]
+UPPER_CLOTHING_TYPES = ["Camiseta", "Top", "Polo", "Blusa", "Camisa", "Body", "Chaleco", "Jersey",
+                        "Sudadera", "Chaqueta", "Abrigo", "Otra"]
+LOWER_CLOTHING_TYPES = ["Shorts", "Pantalón corto", "Falda", "Pantalón", "Leggings", "Mallas", "Otra"]
 GARMENT_LENGTH_OPTIONS = [AUTO, "Corto", "Por encima de la rodilla", "Midi", "Largo"]
 SLEEVE_OPTIONS = [AUTO, "Sin mangas", "Tirantes", "Mangas cortas", "Tres cuartos", "Mangas largas"]
 OUTPUT_FORMATS = ["JPEG, calidad máxima", "PNG (sin pérdida)"]
 PROMPT_STYLES = ["Breve (recomendado)", "Detallado"]
 
 # Traducciones para el mensaje breve (en inglés, como la versión que mejor funcionó).
-CLOTHING_EN = {"Otros": "an appropriate outfit", "Vestido": "a dress", "Conjunto": "a coordinated outfit/set",
-               "Bikini": "a bikini", "Bañador": "a one-piece swimsuit", "Falda y top": "a skirt and top",
-               "Pantalón y top": "trousers and a top", "Conjunto deportivo": "a sportswear set",
-               "Mono": "a one-piece jumpsuit"}
+CLOTHING_EN = {"Otros": "an appropriate outfit", "Vestido": "a dress", "Conjunto de dos prendas": "a coordinated two-piece outfit",
+               "Traje de baño": "a swimsuit (bikini or one-piece, exactly as shown)", "Conjunto deportivo": "a coordinated sportswear set",
+               "Mono": "a one-piece jumpsuit", "Body": "a one-piece athletic bodysuit when appropriate to the visible garment"}
 GARMENT_LENGTH_EN = {"Corto": "short", "Por encima de la rodilla": "above the knee", "Midi": "midi", "Largo": "long"}
 SLEEVE_EN = {"Sin mangas": "sleeveless", "Tirantes": "thin straps", "Mangas cortas": "short sleeves",
              "Tres cuartos": "three-quarter sleeves", "Mangas largas": "long sleeves"}
