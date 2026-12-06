@@ -79,7 +79,6 @@ jobs:
 
           New-Item -ItemType Directory -Force -Path "paquete-106a" | Out-Null
           Copy-Item "dist/Cambiador/*" "paquete-106a/" -Recurse -Force
-          Copy-Item -LiteralPath $examples -Destination "paquete-106a/fotos de ejemplo" -Recurse -Force
           New-Item -ItemType Directory -Force -Path "paquete-106a/Modelos" | Out-Null
           Set-Content -Path "paquete-106a/Modelos/LEEME.txt" -Encoding utf8 -Value "Aquí se guardarán los conjuntos de prompts y fotografías creados por esta instalación independiente 1.06a."
           @"
@@ -87,7 +86,7 @@ jobs:
 
           Ejecuta Cambiador.exe para iniciar esta versión.
           Esta instalación no modifica ni sustituye CambiadorChroma 1.05.
-          Incluye $photoCount fotografías de ejemplo en «fotos de ejemplo».
+          No incluye fotografías de ejemplo; es una instalación limpia.
           Los conjuntos creados se guardarán en «Modelos».
           Esta versión arranca directamente, sin asistente de bienvenida, aceptación de condiciones, selección inicial de directorios ni tutorial de primer inicio.
           Su configuración se guarda separadamente de otras versiones.
