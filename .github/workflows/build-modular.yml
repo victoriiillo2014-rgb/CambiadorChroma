@@ -66,7 +66,7 @@ jobs:
           if (-not (Test-Path -LiteralPath $examples -PathType Container)) {
             throw "No se ha encontrado la carpeta de fotografías de ejemplo en la rama demo-amiga."
           }
-          $imageFiles = Get-ChildItem -LiteralPath $examples -File | Where-Object { $_.Extension.ToLowerInvariant() -in @(".jpg", ".jpeg", ".jfif", ".webp", ".png", ".bmp") }
+          $imageFiles = Get-ChildItem -LiteralPath $examples -File | Where-Object { @(".jpg", ".jpeg", ".jfif", ".webp", ".png", ".bmp") -contains $_.Extension.ToLowerInvariant() }
           $photoCount = @($imageFiles).Count
           if ($photoCount -lt 1) {
             throw "La carpeta de fotografías de ejemplo está vacía."
@@ -142,7 +142,7 @@ jobs:
               "files": files,
           }
           Path("manifest.json").write_text(
-              json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+              json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n",
               encoding="utf-8",
           )
           print(f"Manifiesto generado: {len(files)} archivos verificados.")
@@ -184,124 +184,3 @@ jobs:
             Cambiador-Actualizacion.zip
             CambiadorChroma-1.05-Instalacion-independiente.zip
             manifest.json
-
-# Re-run after correcting the localized Documents test paths.
- }).Count
-          if ($photoCount -lt 1) {
-            throw "La carpeta de fotografías de ejemplo está vacía."
-          }
-
-          New-Item -ItemType Directory -Force -Path "paquete-105" | Out-Null
-          Copy-Item "dist/Cambiador/*" "paquete-105/" -Recurse -Force
-          Copy-Item -LiteralPath $examples -Destination "paquete-105/fotos de ejemplo" -Recurse -Force
-          New-Item -ItemType Directory -Force -Path "paquete-105/Modelos" | Out-Null
-          Set-Content -Path "paquete-105/Modelos/LEEME.txt" -Encoding utf8 -Value "Aquí se guardarán los conjuntos de prompts y fotografías que cree esta instalación."
-          @"
-          CAMBIADORCHROMA 1.05 — INSTALACIÓN INDEPENDIENTE
-
-          Ejecuta Cambiador.exe para iniciar la aplicación.
-          Se incluyen $photoCount fotografías de ejemplo en la carpeta «fotos de ejemplo».
-          Los conjuntos de prompts y fotografías generados se guardarán en «Modelos».
-          La carpeta de selección de imágenes comienza en Documentos/Imagenes y puede cambiarse desde «Carpeta de imágenes».
-          La configuración inicial se creará al ejecutar la aplicación.
-          "@ | Set-Content -Path "paquete-105/LEEME.txt" -Encoding utf8
-          Compress-Archive -Path "paquete-105/*" -DestinationPath "CambiadorChroma-1.05-Instalacion-independiente.zip" -Force
-
-          New-Item -ItemType Directory -Force -Path "update-payload/cambiador" | Out-Null
-          Copy-Item "dist/Cambiador/Cambiador.exe" "update-payload/Cambiador.exe" -Force
-          Copy-Item "cambiador/*.py" "update-payload/cambiador/" -Force
-          Set-Content -Path "update-payload/actualziacon exitosa.txt" -Encoding utf8 -Value "Cambiador 1.05: actualización instalada correctamente."
-          Compress-Archive -Path "update-payload/*" -DestinationPath "Cambiador-Actualizacion.zip" -Force
-
-          Write-Host "Fotografías de ejemplo incluidas: $photoCount"
-          Write-Host "Paquetes 1.05 preparados."
-
-      - name: Generar manifiesto verificado para el actualizador existente
-        shell: bash
-        run: |
-          python - <<'PY'
-          import hashlib
-          import json
-          import os
-          from pathlib import Path
-
-          def sha256(path):
-              digest = hashlib.sha256()
-              with path.open("rb") as stream:
-                  for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-                      digest.update(chunk)
-              return digest.hexdigest()
-
-          payload = Path("update-payload")
-          files = []
-          for path in sorted(p for p in payload.rglob("*") if p.is_file()):
-              files.append({
-                  "path": path.relative_to(payload).as_posix(),
-                  "sha256": sha256(path),
-                  "size": path.stat().st_size,
-              })
-
-          package_path = Path("Cambiador-Actualizacion.zip")
-          manifest = {
-              "repository": "victoriiillo2014-rgb/CambiadorChroma",
-              "commit": os.environ["GITHUB_SHA"],
-              "version": "1.05",
-              "app_version": "1.05",
-              "package": {
-                  "url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/latest/Cambiador-Actualizacion.zip",
-                  "sha256": sha256(package_path),
-                  "size": package_path.stat().st_size,
-              },
-              "updater": {
-                  "version": "0.1.20",
-                  "url": "https://github.com/victoriiillo2014-rgb/CambiadorChroma/releases/download/latest/Actualizador-portable.zip",
-                  "sha256": "f41d545995a8bedddee0c059eae4a1157ab44c058fd34c02be11cb2d762ed9c5",
-                  "size": 12387093,
-              },
-              "files": files,
-          }
-          Path("manifest.json").write_text(
-              json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
-              encoding="utf-8",
-          )
-          print(f"Manifiesto generado: {len(files)} archivos verificados.")
-          PY
-
-      - name: Publicar ZIP de instalación independiente
-        uses: actions/upload-artifact@v4
-        with:
-          name: CambiadorChroma-1.05-Instalacion-independiente
-          path: CambiadorChroma-1.05-Instalacion-independiente.zip
-          if-no-files-found: error
-
-      - name: Publicar paquete para actualizar la instalación existente
-        uses: actions/upload-artifact@v4
-        with:
-          name: CambiadorChroma-1.05-Actualizacion
-          path: |
-            Cambiador-Actualizacion.zip
-            manifest.json
-          if-no-files-found: error
-
-      - name: Publicar versión estable 1.05 para el actualizador
-        if: github.ref == 'refs/heads/fix-primer-arranque-completo'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
-          name: CambiadorChroma 1.05
-          make_latest: true
-          prerelease: false
-          draft: false
-          overwrite_files: true
-          body: |
-            CambiadorChroma 1.05 estable.
-
-            Incluye el asistente de primer arranque, ajustes de cuerpo neutros al iniciar, carpeta de imágenes predeterminada Documentos/Imagenes y selección de carpeta editable.
-
-            Se conserva intacto el comportamiento del generador, incluida la generación en una y dos partes. El paquete independiente incluye las fotografías de ejemplo de demo-amiga.
-          files: |
-            Cambiador-Actualizacion.zip
-            CambiadorChroma-1.05-Instalacion-independiente.zip
-            manifest.json
-
-# Re-run after correcting the localized Documents test paths.
