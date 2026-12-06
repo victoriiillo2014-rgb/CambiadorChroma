@@ -3,7 +3,7 @@ name: Crear ZIP modular de Cambiador v1.04
 
 on:
   push:
-    branches: [modularizacion-segura, actualizador-modular, version-1.04-clean-install]
+    branches: [modularizacion-segura, actualizador-modular, version-1.04-clean-install, fix-primer-arranque-completo]
     paths:
       - "app.py"
       - "cambiador/**"
@@ -62,7 +62,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publicar ZIP modular en Releases
-        if: github.ref != 'refs/heads/version-1.04-clean-install'
+        if: github.ref != 'refs/heads/version-1.04-clean-install' && github.ref != 'refs/heads/fix-primer-arranque-completo'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: modular-v1.04-test
