@@ -519,9 +519,9 @@ class PromptMixin:
             if not group_is_kept(("ropa.jpg",), keep_names, phase_number):
                 reset_var("clothing_var", "Otros")
             if not group_is_kept(("parte_arriba.jpg",), keep_names, phase_number):
-                reset_var("upper_clothing_var", UPPER_"Otros")
+                reset_var("upper_clothing_var", UPPER_CLOTHING_TYPES[0])
             if not group_is_kept(("parte_abajo.jpg",), keep_names, phase_number):
-                reset_var("lower_clothing_var", LOWER_"Otros")
+                reset_var("lower_clothing_var", LOWER_CLOTHING_TYPES[0])
             clothing_refs = ("ropa.jpg", "parte_arriba.jpg", "parte_abajo.jpg")
             if not group_is_kept(clothing_refs, keep_names, phase_number):
                 reset_var("bare_legs_var", False)
