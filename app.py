@@ -1123,6 +1123,7 @@ class App(PromptMixin, BaseTk):
         self.accessories.append(item)
         suffix = f" · {location.strip()}" if location else ""
         self.accessory_list.insert("end", f"{kind}: {label.strip()}{suffix}")
+        self.update_photo_mode_ui()
 
     def remove_accessory(self):
         selection = self.accessory_list.curselection()

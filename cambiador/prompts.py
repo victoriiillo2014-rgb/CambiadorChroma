@@ -1086,6 +1086,8 @@ class PromptMixin:
             lines.append("GARMENT FIDELITY: reproduce the visible cut, fit, colors, material and construction of the selected clothing references. Keep unclear or hidden details simple rather than guessing.")
         if self.accessories or self.tattoos:
             lines.append("ACCESSORY FIDELITY: reproduce only the selected items, in their specified locations and realistic scale.")
+        if self.accessories:
+            lines.append("ACCESSORY VISIBILITY: show each selected accessory only when its exact location is naturally visible in the final pose and framing. If clothing, hair, the pose or the crop hides it, omit it. Never change the person's pose, clothing, anatomy or framing merely to reveal an accessory.")
         if self.slots["pose"].image is not None or self.pose_text.get().strip() or self.bare_legs_requested():
             lines.append("NATURAL PHYSICAL INTEGRATION: adapt the selected pose and clothing to the BASE person's real anatomy and balance.")
         if self.slots["peinado"].image is not None:
@@ -1497,6 +1499,7 @@ class PromptMixin:
         category_rule("CALZADO", "calzado", detail="Utiliza un calzado adecuado y conserva los detalles visibles de su diseño. Colócalo correctamente en los pies.")
         lines.append("PRIORIDAD DEL CALZADO: el calzado seleccionado tiene prioridad sobre el diseño de las uñas de los pies. Si los zapatos cubren los dedos, mantenlos puestos y no descubras, expongas ni remodeles los pies para mostrar las uñas. Aplica detalles de uñas de pies únicamente a los dedos que queden visibles de forma natural.")
         if accessory_refs:
+            lines.append("VISIBILIDAD NATURAL DE ACCESORIOS: muestra cada accesorio únicamente si su ubicación queda visible de forma natural con la pose y el encuadre finales. Si la ropa, el pelo, la postura o el recorte lo ocultan, omítelo. Nunca cambies la pose, la ropa, la anatomía ni el encuadre para mostrar un accesorio.")
             for item, n in accessory_refs:
                 lines.append(self._accessory_prompt_es(item, n))
             bracelet_positions = [
