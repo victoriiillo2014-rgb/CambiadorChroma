@@ -183,3 +183,5 @@ jobs:
             Cambiador-Actualizacion.zip
             CambiadorChroma-1.05-Instalacion-independiente.zip
             manifest.json
+
+# Re-run after correcting the localized Documents test paths.
