@@ -8,14 +8,17 @@ from cambiador import configuracion
 
 
 class DirectoryConfigurationTests(unittest.TestCase):
-    def test_default_models_folder_is_created_and_images_folder_exists(self):
+    def test_default_models_and_images_folders_are_created_under_documents(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp) / "app"
-            with patch.object(configuracion, "app_folder", return_value=root):
+            root = Path(temp)
+            app_root = root / "app"
+            with patch.object(configuracion, "app_folder", return_value=app_root), \
+                 patch.object(configuracion.Path, "home", return_value=root):
                 dirs = configuracion.default_directories()
-            self.assertTrue((root / "Modelos").is_dir())
-            self.assertEqual(Path(dirs["prompts"]), root / "Modelos")
-            self.assertTrue(Path(dirs["imagenes"]).is_dir())
+            self.assertTrue((app_root / "Modelos").is_dir())
+            self.assertEqual(Path(dirs["prompts"]), app_root / "Modelos")
+            self.assertEqual(Path(dirs["imagenes"]), root / "Documents" / "Imagenes")
+            self.assertTrue((root / "Documents" / "Imagenes").is_dir())
 
     def test_selected_directories_are_saved_and_used_for_packages(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -26,6 +29,7 @@ class DirectoryConfigurationTests(unittest.TestCase):
             selected_images.mkdir()
             config_file = root / "settings.json"
             with patch.object(configuracion, "app_folder", return_value=app_root), \
+                 patch.object(configuracion.Path, "home", return_value=root), \
                  patch.object(configuracion, "CONFIG_FILE", config_file):
                 cfg = configuracion.load_config()
                 cfg["directorios"] = {
@@ -41,6 +45,56 @@ class DirectoryConfigurationTests(unittest.TestCase):
             self.assertTrue(package.is_dir())
             self.assertEqual(package.parent, selected_prompts)
 
+    def test_legacy_pictures_default_migrates_to_documents_images(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            app_root = root / "app"
+            legacy_images = root / "Pictures"
+            legacy_images.mkdir()
+            config_file = root / "settings.json"
+            config_file.write_text(json.dumps({
+                "ajustes": {},
+                "ajustes_iniciales": {},
+                "directorios": {
+                    "prompts": str(app_root / "Modelos"),
+                    "imagenes": str(legacy_images),
+                },
+                "ajustes_cuerpo_neutros_v1": True,
+            }), encoding="utf-8")
+
+            with patch.object(configuracion, "app_folder", return_value=app_root), \
+                 patch.object(configuracion.Path, "home", return_value=root), \
+                 patch.object(configuracion, "CONFIG_FILE", config_file):
+                loaded = configuracion.load_config()
+
+            self.assertEqual(
+                Path(loaded["directorios"]["imagenes"]),
+                root / "Documents" / "Imagenes",
+            )
+
+    def test_custom_image_directory_is_not_overwritten_during_migration(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            app_root = root / "app"
+            custom_images = root / "Fotos propias"
+            custom_images.mkdir()
+            config_file = root / "settings.json"
+            config_file.write_text(json.dumps({
+                "ajustes": {},
+                "ajustes_iniciales": {},
+                "directorios": {
+                    "prompts": str(app_root / "Modelos"),
+                    "imagenes": str(custom_images),
+                },
+                "ajustes_cuerpo_neutros_v1": True,
+            }), encoding="utf-8")
+
+            with patch.object(configuracion, "app_folder", return_value=app_root), \
+                 patch.object(configuracion.Path, "home", return_value=root), \
+                 patch.object(configuracion, "CONFIG_FILE", config_file):
+                loaded = configuracion.load_config()
+
+            self.assertEqual(Path(loaded["directorios"]["imagenes"]), custom_images)
 
     def test_legacy_body_defaults_are_reset_once_and_later_choices_are_preserved(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -59,7 +113,9 @@ class DirectoryConfigurationTests(unittest.TestCase):
                 "directorios": {},
             }), encoding="utf-8")
 
-            with patch.object(configuracion, "app_folder", return_value=app_root), patch.object(configuracion, "CONFIG_FILE", config_file):
+            with patch.object(configuracion, "app_folder", return_value=app_root), \
+                 patch.object(configuracion.Path, "home", return_value=root), \
+                 patch.object(configuracion, "CONFIG_FILE", config_file):
                 loaded = configuracion.load_config()
                 for key, expected in configuracion.BODY_ADJUSTMENT_DEFAULTS.items():
                     self.assertEqual(loaded["ajustes"][key], expected)
