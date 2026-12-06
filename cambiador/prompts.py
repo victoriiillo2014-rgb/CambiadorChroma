@@ -804,7 +804,6 @@ class PromptMixin:
             ) if b]
             if bits:
                 lines.append(f"- NAIL DETAILS (they take priority over the reference): {', '.join(bits)}.")
-            if self.slots["unas_manos"].image is not None or bits:
             lines.append(
                 "HAND-AND-NAIL PHOTO REALISM: preserve the exact original hand, finger anatomy, skin texture, pose and lighting. "
                 "At close range, check clean nail edges, natural finger separation, realistic nail shape, consistent polish and "
