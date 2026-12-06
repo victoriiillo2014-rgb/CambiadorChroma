@@ -258,6 +258,13 @@ def _show_wizard(app, first_run, start_page):
             except tk.TclError:
                 pass
 
+        def update_terms_scroll(first, last):
+            terms_scroll.set(first, last)
+            if float(last) >= 0.999:
+                check_end()
+
+        terms_view.configure(yscrollcommand=update_terms_scroll)
+
         def scroll_terms(*args):
             terms_view.yview(*args)
             reader.after_idle(check_end)
@@ -280,6 +287,8 @@ def _show_wizard(app, first_run, start_page):
                 return
             terms_accepted["value"] = True
             reader.destroy()
+            win.grab_set()
+            win.focus_force()
             next_button.configure(state="normal")
 
         accept_button.configure(command=accept_terms)
