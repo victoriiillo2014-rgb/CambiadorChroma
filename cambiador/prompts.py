@@ -1119,10 +1119,8 @@ class PromptMixin:
 
         slot_ref = {}
         for key in ("fondo", "ropa", "parte_arriba", "parte_abajo", "peinado", "pose", "calzado", "unas_manos", "unas_pies"):
-            # En modo BODY, evitar referencias genéricas que puedan contradecir
-            # la prenda superior o introducir instrucciones anatómicas antiguas.
-            if key == "ropa" and self.bare_legs_requested():
-                continue
+            # Body de Ropa general conserva su fotografía de vestuario.
+            # Solo se omite una referencia inferior cuando se han marcado piernas descubiertas.
             if key == "parte_abajo" and self.bare_legs_requested():
                 continue
             img = self.slots[key].image
