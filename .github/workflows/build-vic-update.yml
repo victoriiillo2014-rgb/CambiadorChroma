@@ -6,6 +6,9 @@ on:
     paths:
       - "app.py"
       - "app_vic.py"
+      - "app_independiente.py"
+      - "app_compartir.py"
+      - ".github/workflows/build-106a-independiente.yml"
       - "cambiador/**"
       - "actualizador.py"
       - "tests/**"
