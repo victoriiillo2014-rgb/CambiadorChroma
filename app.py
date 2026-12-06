@@ -501,8 +501,9 @@ class ImageSlot(ttk.LabelFrame):
             return False
         self.app.base_is_normal = True
         self.app.base_description = mode.lower()
-        if mode in ("Vestido", "Bikini", "Otro"):
-            self.app.clothing_var.set("Otros" if mode == "Otro" else mode)
+        if mode == "Con ropa":
+            # Con ropa conserva los selectores y la categoría de vestuario actuales.
+            pass
         # Aplicar el modo inmediatamente, sin esperar a que se cargue la foto base.
         self.app.update_photo_mode_ui()
         return True
@@ -998,10 +999,10 @@ class App(BaseTk):
         ttk.Label(win, text="¿Qué tipo de foto vas a utilizar?").grid(
             row=0, column=0, padx=16, pady=(14, 6), sticky="w"
         )
-        value = tk.StringVar(value="Vestido")
+        value = tk.StringVar(value="Con ropa")
         combo = ttk.Combobox(
             win, textvariable=value,
-            values=["Vestido", "Bikini", "Uñas", "Otro"],
+            values=["Con ropa", "Solo peinado", "Solo uñas"],
             state="readonly", width=22,
         )
         combo.grid(row=1, column=0, padx=16, pady=4, sticky="ew")
@@ -1493,21 +1494,47 @@ class App(BaseTk):
             messagebox.showerror("Error", f"No se pudo abrir la imagen:\n{e}")
 
     def update_photo_mode_ui(self):
-        """En modo uñas solo quedan activas la base y la referencia de uñas."""
-        hand_mode = self.base_is_normal and self.base_description.lower() == "uñas"
-        for key, slot in self.slots.items():
-            slot.set_enabled(not hand_mode or key in ("base", "unas"))
-        panels = (self.body_frame, self.hair_frame, self.skin_frame, self.clothing_frame,
-                  self.details_frame, self.descriptions_frame, self.accessories_frame)
-        if hand_mode:
-            self.active_slot = self.slots.get("base")
-            for panel in panels:
-                panel.grid_remove()
+        """Activa solo los selectores correspondientes al modo de foto normal."""
+        mode = self.base_description.lower() if self.base_is_normal else "chroma"
+        hair_only = self.base_is_normal and mode == "solo peinado"
+        nail_only = self.base_is_normal and mode == "solo uñas"
+
+        if hair_only:
+            allowed = {"base", "peinado"}
+        elif nail_only:
+            allowed = {"base", "unas"}
         else:
-            for panel in panels:
-                panel.grid()
-        # En modo uñas quedan visibles el panel de uñas y las instrucciones adicionales.
-        # Las demás casillas permanecen visibles pero inactivas; no se borran sus fotos.
+            allowed = set(self.slots)
+
+        for key, slot in self.slots.items():
+            slot.set_enabled(key in allowed)
+
+        panels = (
+            self.body_frame, self.hair_frame, self.skin_frame, self.clothing_frame,
+            self.details_frame, self.descriptions_frame, self.accessories_frame,
+        )
+        for panel in panels:
+            panel.grid()
+
+        # En los modos exclusivos se ocultan los controles ajenos a la tarea.
+        if hair_only:
+            for panel in (
+                self.body_frame, self.skin_frame, self.clothing_frame,
+                self.details_frame, self.descriptions_frame, self.accessories_frame,
+            ):
+                panel.grid_remove()
+            self.active_slot = self.slots.get("peinado")
+        elif nail_only:
+            for panel in (
+                self.body_frame, self.hair_frame, self.clothing_frame,
+                self.details_frame, self.descriptions_frame, self.accessories_frame,
+            ):
+                panel.grid_remove()
+            self.skin_frame.grid_remove()
+            self.nails_frame.grid()
+            self.active_slot = self.slots.get("unas")
+        else:
+            self.active_slot = self.slots.get("base")
 
     def adjustment_lines(self):
         """Devuelve en español los ajustes corporales y de aspecto seleccionados."""
@@ -1632,7 +1659,8 @@ class App(BaseTk):
         """Mensaje corto con la estructura del que funcionó: misma información, menos reglas."""
         base = self.slots["base"].image
         base_w, base_h = base.size
-        hand = self.base_is_normal and self.base_description.lower() == "uñas"
+        hand = self.base_is_normal and self.base_description.lower() == "solo uñas"
+        hair_only = self.base_is_normal and self.base_description.lower() == "solo peinado"
         base_filename = "mano.jpg" if hand else ("original.jpg" if self.base_is_normal else "mono.jpg")
         order = []
 
@@ -1661,6 +1689,33 @@ class App(BaseTk):
             if extra:
                 lines.append(f"Additional instructions from the user: {extra}")
             lines.extend(self.closing_lines_en(base_w, base_h))
+            return "\n".join(lines), order
+
+        # ---- Modo exclusivo de peinado: editar únicamente el cabello
+        if hair_only:
+            lines.append(f"Edit the FIRST image ({base_filename}). Change ONLY the person's hair; preserve the same person and the entire rest of the photograph.")
+            if self.slots["peinado"].image is not None:
+                n = ref(FILE_NAMES["peinado"], NAMES["peinado"], self.slots["peinado"].image)
+                lines.append(f"- HAIR REFERENCE: reproduce the exact hairstyle from image {n} ({FILE_NAMES['peinado']}), including cut, length, parting, direction, silhouette, volume distribution, layers, texture and wave/curl pattern. Do not mirror or reinterpret it; do not copy the reference person's face.")
+            color = self.hair_color_var.get()
+            color_en = f"approximately {self.hair_custom_var.get().strip()}" if color == "Personalizado" and self.hair_custom_var.get().strip() else self._en(HAIR_COLOR_EN, color)
+            hair_bits = [b for b in (
+                f"bangs: {self._en(BANGS_EN, self.bangs_var.get())}" if self._en(BANGS_EN, self.bangs_var.get()) else "",
+                f"style: {self._en(HAIRSTYLE_EN, self.hairstyle_var.get())}" if self._en(HAIRSTYLE_EN, self.hairstyle_var.get()) else "",
+                f"length: {self._en(HAIR_LENGTH_EN, self.hair_length_var.get())}" if self._en(HAIR_LENGTH_EN, self.hair_length_var.get()) else "",
+            ) if b]
+            if color_en:
+                lines.append(f"- HAIR COLOR: change only the hair color to {color_en}; preserve hair structure and direction.")
+            if hair_bits:
+                lines.append(f"- HAIR DETAILS: {', '.join(hair_bits)}.")
+            if extra:
+                lines.append(f"Additional instructions from the user: {extra}")
+            lines.extend([
+                "Do not change the face, identity, facial expression, skin, body, clothes, pose, hands, background, lighting, framing or any non-hair pixels unless a tiny adjustment is necessary to blend the hair naturally.",
+                f"Keep the original image dimensions ({base_w}×{base_h}), orientation and composition. Return the same photograph with only the requested hair edit.",
+                self.output_format_line_en(),
+                "EXECUTE THE HAIR EDIT NOW and return the actual edited image. If the image is unavailable, ask for it; do not pretend to have edited it.",
+            ])
             return "\n".join(lines), order
 
         # ---- Modo persona
@@ -1858,6 +1913,41 @@ class App(BaseTk):
                 lines.append(f"INSTRUCCIONES ADICIONALES DEL USUARIO (también deben cumplirse): {extra}")
             lines.append(self.output_format_line())
             return "\n".join(lines), order
+
+        # ---- Modo exclusivo de peinado
+        if self.base_is_normal and self.base_description.lower() == "solo peinado":
+            lines = [
+                self.image_tool_line(),
+                f"FOTO BASE: {base_filename} es la fotografía original que debes editar directamente.",
+                "MODO SOLO PEINADO: modifica exclusivamente el cabello de la persona de la foto BASE. No generes otra persona ni una imagen nueva.",
+                "Conserva exactamente la identidad, rostro, rasgos faciales, expresión, piel, cuerpo, ropa, pose, manos, fondo, iluminación, perspectiva, encuadre y composición de la foto BASE.",
+            ]
+            if self.slots["peinado"].image is not None:
+                order.append({"filename": FILE_NAMES["peinado"], "label": NAMES["peinado"], "image": self.slots["peinado"].image})
+                lines.append(
+                    f"REFERENCIA DE PEINADO: {FILE_NAMES['peinado']} es la referencia exclusiva para el cabello. "
+                    "Reproduce fielmente corte, longitud, raya, dirección, distribución de mechones, silueta, volumen, capas, textura y patrón de ondas/rizos. "
+                    "No espejes, inviertas ni reinterpretes el peinado. No copies el rostro ni la identidad de la persona de referencia."
+                )
+            color = self.hair_color_var.get()
+            if color == "Personalizado" and self.hair_custom_var.get().strip():
+                lines.append(f"COLOR DEL PELO: cambia únicamente el color del cabello a {self.hair_custom_var.get().strip()}, conservando su estructura.")
+            elif color != AUTO:
+                lines.append(f"COLOR DEL PELO: cambia únicamente el color del cabello a {color}, conservando su estructura.")
+            hair_desc = self.hair_description()
+            if hair_desc:
+                lines.append(f"AJUSTES DE PEINADO: {hair_desc}.")
+            extra = self.extra.get("1.0", "end").strip()
+            if extra:
+                lines.append(f"INSTRUCCIONES ADICIONALES: {extra}")
+            lines.extend([
+                "No retoques ni modifiques ninguna zona ajena al cabello. Si un detalle no se ve en la referencia, no lo inventes.",
+                f"Conserva orientación, encuadre y resolución de la BASE ({base_width} × {base_height} píxeles).",
+                self.output_format_line(),
+                "REALIZA AHORA LA EDICIÓN DEL CABELLO Y DEVUELVE LA MISMA FOTOGRAFÍA MODIFICADA.",
+            ])
+            return "\n".join(lines), order
+
         lines = [
             self.image_tool_line(),
             "TAREA DE EDICIÓN FOTOGRÁFICA. Sigue cuidadosamente estas instrucciones y el listado de referencias. Usa los nombres exactos de los archivos para identificar cada imagen.",
