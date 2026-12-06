@@ -432,7 +432,7 @@ class ImageSlot(ttk.LabelFrame):
         )
         self.view.placeholder = (
             "Haz clic para elegir una foto\n(o pasa el ratón y Ctrl+V)"
-            if self.enabled else "No disponible en modo uñas"
+            if self.enabled else "No disponible en este modo"
         )
         self.view._draw()
 
@@ -1523,6 +1523,7 @@ class App(BaseTk):
                 self.details_frame, self.descriptions_frame, self.accessories_frame,
             ):
                 panel.grid_remove()
+            self.nails_frame.grid_remove()
             self.active_slot = self.slots.get("peinado")
         elif nail_only:
             for panel in (
@@ -1534,6 +1535,8 @@ class App(BaseTk):
             self.nails_frame.grid()
             self.active_slot = self.slots.get("unas")
         else:
+            self.skin_frame.grid()
+            self.nails_frame.grid()
             self.active_slot = self.slots.get("base")
 
     def adjustment_lines(self):
@@ -1890,7 +1893,7 @@ class App(BaseTk):
         adj = self.adjustment_lines()
         base = self.slots["base"].image
         base_width, base_height = base.size
-        base_filename = "mano.jpg" if self.base_is_normal and self.base_description.lower() == "uñas" else ("original.jpg" if self.base_is_normal else "mono.jpg")
+        base_filename = "mano.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas" else ("original.jpg" if self.base_is_normal else "mono.jpg")
         order = []
         if self.base_is_normal and self.base_description.lower() == "uñas":
             lines = [
