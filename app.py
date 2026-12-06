@@ -1692,7 +1692,7 @@ class App(PromptMixin, BaseTk):
 
         ttk.Label(
             win,
-            text="Elige qué parte quieres copiar. Para la parte 2, adjunta primero en Gemini la imagen generada en la parte 1.",
+            text="Elige qué parte quieres copiar. Para la parte 2, continúa en la misma conversación de Gemini: utilizará su propia imagen generada en la parte 1. No vuelvas a adjuntar la foto original ni la imagen generada; copia únicamente los archivos de la parte 2.",
             wraplength=410, justify="center",
         ).pack(padx=18, pady=(0, 12))
 
