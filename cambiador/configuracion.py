@@ -5,55 +5,68 @@ from pathlib import Path
 
 from .constantes import CONFIG_FILE, CHECK_DEFAULTS
 
+
 def app_folder():
     """Carpeta del EXE o, si se ejecuta desde Python, carpeta de app.py."""
     import sys
     if getattr(sys, "frozen", False):
         return Path(sys.executable).resolve().parent
-    return Path(__file__).resolve().parent
+    return Path(__file__).resolve().parent.parent
 
 
-def create_model_package():
-    """Crea Modelos/fecha_hora junto al programa, sin sobrescribir paquetes."""
+def default_directories():
     models_dir = app_folder() / "Modelos"
     models_dir.mkdir(parents=True, exist_ok=True)
+    images_dir = Path.home() / "Pictures"
+    if not images_dir.is_dir():
+        images_dir = Path.home()
+    return {"prompts": str(models_dir), "imagenes": str(images_dir)}
+
+
+def create_model_package(cfg=None):
+    """Crea un paquete con fotos y prompt en el directorio de salida elegido."""
+    directories = (cfg or {}).get("directorios", {})
+    output_root = Path(directories.get("prompts") or default_directories()["prompts"]).expanduser()
+    output_root.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    package_dir = models_dir / stamp
+    package_dir = output_root / stamp
     counter = 2
     while package_dir.exists():
-        package_dir = models_dir / f"{stamp}_{counter}"
+        package_dir = output_root / f"{stamp}_{counter}"
         counter += 1
     package_dir.mkdir(parents=True, exist_ok=False)
     return package_dir
 
 
 def load_config():
-    """Carga las opciones de trabajo y las casillas iniciales; ignora claves antiguas."""
+    """Carga preferencias conocidas y conserva los directorios configurados."""
     defaults = dict(CHECK_DEFAULTS)
+    dirs = default_directories()
     try:
         data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
         stored_defaults = data.get("ajustes_iniciales", {})
         defaults.update({key: bool(stored_defaults.get(key, value)) for key, value in defaults.items()})
+        stored_dirs = data.get("directorios", {})
+        dirs.update({key: str(stored_dirs.get(key) or value) for key, value in dirs.items()})
         clean = {
             "ajustes": data.get("ajustes", {}),
             "ajustes_iniciales": defaults,
+            "directorios": dirs,
         }
-        # Conserva solo las preferencias reconocidas por la aplicación.
         CONFIG_FILE.write_text(json.dumps(clean, ensure_ascii=False), encoding="utf-8")
         return clean
     except Exception:
-        return {"ajustes": {}, "ajustes_iniciales": defaults}
+        return {"ajustes": {}, "ajustes_iniciales": defaults, "directorios": dirs}
 
 
 def save_config(cfg):
-    """Guarda preferencias de trabajo y casillas iniciales, nunca credenciales."""
+    """Guarda preferencias de trabajo, directorios y casillas iniciales."""
     try:
-        CONFIG_FILE.write_text(
-            json.dumps({
-                "ajustes": cfg.get("ajustes", {}),
-                "ajustes_iniciales": cfg.get("ajustes_iniciales", {}),
-            }, ensure_ascii=False),
-            encoding="utf-8",
-        )
+        clean = {
+            "ajustes": cfg.get("ajustes", {}),
+            "ajustes_iniciales": cfg.get("ajustes_iniciales", {}),
+            "directorios": cfg.get("directorios", default_directories()),
+        }
+        CONFIG_FILE.write_text(json.dumps(clean, ensure_ascii=False), encoding="utf-8")
     except Exception:
         pass
