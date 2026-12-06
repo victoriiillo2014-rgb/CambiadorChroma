@@ -397,12 +397,15 @@ class PromptMixin:
         if full_order is None:
             _full_prompt, full_order = self.build_prompt()
         total = len(full_order)
-        if total <= 9:
-            raise ValueError("No hay más de 9 fotografías de referencia; debe utilizarse el flujo normal.")
-        if total > 18:
+        if total <= 8:
             raise ValueError(
-                f"Hay {total} fotografías de referencia. Dos partes solo pueden contener 18 en total "
-                f"(9 por parte); elimina al menos {total - 18} referencias."
+                "Hay 9 imágenes o menos contando la foto BASE; debe utilizarse el flujo normal."
+            )
+        if total > 16:
+            raise ValueError(
+                f"Hay {total + 1} imágenes contando la foto BASE. Dos partes admiten como máximo "
+                "9 imágenes por paso (1 BASE + 8 referencias); elimina al menos "
+                f"{total - 16} referencias."
             )
 
         accessory_kinds = {
@@ -423,13 +426,21 @@ class PromptMixin:
 
         # Mantiene juntas las referencias consecutivas de una misma categoría
         # siempre que ambas partes sigan respetando el máximo de nueve.
-        min_cut = max(1, total - 9)
-        max_cut = min(9, total - 1)
+        # La BASE cuenta como una de las 9 imágenes de cada paso:
+        # Parte 1: mono/original + hasta 8 referencias.
+        # Parte 2: resultado generado en Parte 1 + hasta 8 referencias.
+        min_cut = max(1, total - 8)
+        max_cut = min(8, total - 1)
+        if min_cut > max_cut:
+            raise ValueError(
+                "No se pueden repartir las referencias en dos pasos de máximo 9 imágenes "
+                "incluida la foto BASE."
+            )
         cut = min(
             range(min_cut, max_cut + 1),
             key=lambda index: (
                 reference_group_key(full_order[index - 1]) == reference_group_key(full_order[index]),
-                abs(index - 9),
+                abs(index - 8),
             ),
         )
         phase1_names = {item["filename"] for item in full_order[:cut]}
@@ -612,13 +623,18 @@ class PromptMixin:
                 if not line.startswith("FOTO BASE:")
             ]
             prompt2_lines.insert(0,
-                "STEP 2 — CONTINUE FROM PART 1. The FIRST image attached in this request (image 1) "
-                "is the exact image just generated in Part 1 and is now the ONLY BASE. Edit that image "
-                "directly. Do not use or request the original photo and do not recreate the person from scratch. "
-                "PRESERVE PART 1: keep the same identity, face, body proportions, clothing, hairstyle and every "
-                "successful change from Part 1. Apply only the additional changes represented by the references "
-                "attached in this second part. Explicit accessory replacement instructions in this part take priority "
-                "over preserving the corresponding original accessory."
+                "STEP 2 — CONTINUE FROM PART 1. Use YOUR OWN MOST RECENTLY GENERATED FINAL IMAGE from Part 1 "
+                "in this same conversation as the ONLY BASE image. You have already generated that image; retrieve "
+                "and continue editing that result directly. The images attached with this Part 2 request are ONLY "
+                "the additional visual references prepared for the remaining instructions; they are NOT the BASE. "
+                "Apply those references only to their corresponding requested changes. Do not use or request the "
+                "original photograph, do not treat a reference image as the BASE, and do not recreate the person "
+                "from scratch. PRESERVE PART 1: keep the same identity, face, body proportions, clothing, hairstyle "
+                "and every successful change from Part 1. Apply only the additional changes represented by the "
+                "references attached in this second part. Explicit accessory replacement instructions in this part "
+                "take priority over preserving the corresponding original accessory. If you cannot access your own "
+                "final generated image from Part 1 in this conversation, say so explicitly instead of substituting "
+                "another attached image."
             )
             prompt2_lines.append(
                 "EXECUTE PART 2 NOW: edit image 1 (the Part 1 result) using only the references attached "
@@ -663,14 +679,19 @@ class PromptMixin:
                 for line in prompt2_lines
             ]
             prompt2_lines.insert(0,
-                "PASO 2 — CONTINUAR SOBRE EL RESULTADO DE LA PARTE 1. La PRIMERA imagen adjunta en esta "
-                "solicitud (imagen 1) es exactamente la imagen recién generada en la parte 1 y ahora es la "
-                "ÚNICA FOTO BASE. Edita directamente esa imagen. No utilices ni solicites la fotografía original "
-                "y no reconstruyas a la persona desde cero. CONSERVAR LA PARTE 1: mantén la misma identidad, "
-                "rostro, proporciones corporales, ropa, peinado y todos los cambios correctos de la primera parte. "
-                "Aplica únicamente las modificaciones adicionales representadas por las referencias adjuntas "
-                "en esta segunda parte. Las instrucciones específicas de sustitución de accesorios de esta parte "
-                "tienen prioridad sobre la conservación del accesorio original correspondiente."
+                "PASO 2 — CONTINUAR SOBRE LA IMAGEN GENERADA EN LA PARTE 1. Utiliza TU PROPIA ÚLTIMA IMAGEN "
+                "FINAL GENERADA EN LA PARTE 1 de esta misma conversación como ÚNICA FOTO BASE. Tú mismo acabas "
+                "de generar esa imagen; recupérala del historial de esta conversación y continúa editándola "
+                "directamente. Las imágenes adjuntas en esta solicitud de Parte 2 son ÚNICAMENTE las referencias "
+                "visuales adicionales preparadas para las instrucciones restantes; NO son la FOTO BASE. Utiliza "
+                "cada referencia solo para el cambio que le corresponde. No utilices ni solicites la fotografía "
+                "original, no confundas ninguna referencia con la FOTO BASE y no reconstruyas a la persona desde "
+                "cero. CONSERVA LA PARTE 1: mantén la misma identidad, rostro, proporciones corporales, ropa, "
+                "peinado y todos los cambios correctos de la primera parte. Aplica únicamente las modificaciones "
+                "adicionales de esta segunda parte. Si no puedes acceder a tu propia imagen final generada en la "
+                "Parte 1 dentro de esta conversación, dilo expresamente; no la sustituyas por otra imagen adjunta. "
+                "Las instrucciones específicas de sustitución de accesorios de esta parte tienen prioridad "
+                "sobre la conservación del accesorio original correspondiente."
             )
             prompt2_lines.append(
                 "EJECUTA LA PARTE 2 AHORA: edita la imagen 1 (resultado de la parte 1) utilizando únicamente "
@@ -968,9 +989,24 @@ class PromptMixin:
             )
 
         # Accesorios y tatuajes son categorías independientes.
+        bracelet_positions = []
         for item in self.accessories:
             n = ref(item["filename"], f'{item["kind"]}: {item["label"]}', item["image"])
             lines.append(self._accessory_prompt_en(item, n))
+            if item.get("kind") == "Pulseras":
+                bracelet_positions.append(
+                    f"image {n} ({item['filename']}): {item.get('location', '').strip() or 'position unspecified'}"
+                )
+        if bracelet_positions:
+            lines.append(
+                "BRACELET DISTRIBUTION — COORDINATE ALL SELECTED BRACELETS TOGETHER: "
+                + "; ".join(bracelet_positions)
+                + ". Treat this list as one combined placement map. First identify the model's own left and right "
+                "wrists, then place EACH referenced bracelet only on its assigned wrist. Different references "
+                "assigned to opposite wrists must remain on opposite wrists; never gather all bracelets on one "
+                "wrist, swap their sides, merge their designs or duplicate them. 'Left' and 'right' always mean "
+                "the person's own anatomical sides, not the viewer's."
+            )
         for item in self.tattoos:
             n = ref(item["filename"], f'tattoo reference · {item.get("location") or "location not specified"}', item["image"])
             location = item.get("location", "").strip()
@@ -1214,6 +1250,21 @@ class PromptMixin:
         if accessory_refs:
             for item, n in accessory_refs:
                 lines.append(self._accessory_prompt_es(item, n))
+            bracelet_positions = [
+                f"imagen {n} ({item['filename']}): {item.get('location', '').strip() or 'posición sin especificar'}"
+                for item, n in accessory_refs if item.get("kind") == "Pulseras"
+            ]
+            if bracelet_positions:
+                lines.append(
+                    "DISTRIBUCIÓN CONJUNTA DE PULSERAS — COORDINA TODAS LAS REFERENCIAS COMO UN ÚNICO CONJUNTO: "
+                    + "; ".join(bracelet_positions)
+                    + ". Trata esta lista como un mapa conjunto de colocación. Identifica primero las muñecas "
+                    "izquierda y derecha anatómicas de la persona y coloca CADA pulsera de referencia únicamente "
+                    "en la muñeca que tiene asignada. Las referencias asignadas a muñecas opuestas deben quedar "
+                    "en muñecas opuestas: nunca acumules todas las pulseras en una sola muñeca, intercambies sus "
+                    "lados, mezcles sus diseños ni las dupliques. Izquierda y derecha siempre se refieren a los "
+                    "lados anatómicos de la propia persona, no a los del espectador."
+                )
         for item in self.tattoos:
             n = add_ref(item["filename"], f'referencia de tatuaje · {item.get("location") or "ubicación sin indicar"}', item["image"])
             location = item.get("location", "").strip()
