@@ -405,7 +405,7 @@ class App(PromptMixin, BaseTk):
 
         # El espacio del panel «Ropa» queda ocupado por el panel de accesorios.
         # En el propio hueco inferior se elige entre usar una foto o dejar las piernas al descubierto.
-        self.bare_legs_choice_frame = ttk.Frame(self.slots["parte_abajo"])
+        self.bare_legs_choice_frame = ttk.Frame(self.slots["ropa"])
         self.bare_legs_choice_frame.grid(row=2, column=0, columnspan=4, sticky="w", pady=(4, 0))
         ttk.Radiobutton(
             self.bare_legs_choice_frame, text="Foto",
@@ -625,10 +625,10 @@ class App(PromptMixin, BaseTk):
         ttk.Label(win, text="¿Qué tipo de foto vas a utilizar?").grid(
             row=0, column=0, padx=16, pady=(14, 6), sticky="w"
         )
-        value = tk.StringVar(value="Vestido")
+        value = tk.StringVar(value="Con ropa")
         combo = ttk.Combobox(
             win, textvariable=value,
-            values=["Vestido", "Bikini", "Uñas", "Otro"],
+            values=["Con ropa", "Solo peinado", "Solo uñas"],
             state="readonly", width=22,
         )
         combo.grid(row=1, column=0, padx=16, pady=4, sticky="ew")
@@ -1199,7 +1199,9 @@ class App(PromptMixin, BaseTk):
         prompt, order = self.build_prompt()
         refs = [f'{item["filename"]} — {item["label"]}' for item in order]
         missing = []
-        if self.slots["ropa"].image is None:
+        clothes_from_parts = (self.slots["parte_arriba"].image is not None and
+                               self.slots["parte_abajo"].image is not None)
+        if self.slots["ropa"].image is None and not clothes_from_parts:
             missing.append("Ropa: no hay foto específica; se usarán las instrucciones y referencias disponibles.")
         if self.slots["pose"].image is None:
             missing.append("Pose: no hay foto de referencia; puedes indicar matices en Instrucciones adicionales.")
@@ -1388,26 +1390,35 @@ class App(PromptMixin, BaseTk):
         self.status.configure(text="Todo restablecido a los valores iniciales.")
 
     def update_bare_legs_option(self):
-        """Gestiona las dos opciones del hueco inferior cuando la prenda superior es un Body."""
+        """Muestra piernas descubiertas solo para Body de Ropa general, nunca para Body superior."""
         if not hasattr(self, "bare_legs_choice_frame"):
             return
-        is_body = self.upper_clothing_var.get() == "Body"
-        has_upper_reference = self.slots["parte_arriba"].image is not None
-        show_choice = is_body and has_upper_reference
-        if show_choice:
+        mode = self.base_description.lower() if self.base_is_normal else "chroma"
+        full_mode = mode in ("chroma", "con ropa")
+        general_body = (full_mode and self.clothing_var.get() == "Body"
+                        and self.slots["ropa"].image is not None)
+        if general_body:
             self.bare_legs_choice_frame.grid()
         else:
             self.bare_legs_choice_frame.grid_remove()
-        if not is_body and self.bare_legs_var.get():
-            self.bare_legs_var.set(False)
-            self.save_bare_legs_setting()
+            if self.bare_legs_var.get():
+                self.bare_legs_var.set(False)
+                self.save_bare_legs_setting()
+        self.update_clothing_slot_states()
 
-        lower_slot = self.slots.get("parte_abajo")
-        if lower_slot is not None:
-            # Con piernas descubiertas, esta ranura admite una referencia anatómica:
-            # conserva la foto y mantenla disponible para cargarla o sustituirla.
-            hand_mode = self.base_is_normal and self.base_description.lower() == "uñas"
-            lower_slot.set_enabled(not hand_mode)
+    def update_clothing_slot_states(self):
+        """Hace excluyentes Ropa general y las referencias separadas de arriba/abajo."""
+        mode = self.base_description.lower() if self.base_is_normal else "chroma"
+        if mode not in ("chroma", "con ropa"):
+            for key in ("ropa", "parte_arriba", "parte_abajo"):
+                self.slots[key].set_enabled(False)
+            return
+        general_has = self.slots["ropa"].image is not None
+        upper_has = self.slots["parte_arriba"].image is not None
+        lower_has = self.slots["parte_abajo"].image is not None
+        self.slots["ropa"].set_enabled(not (upper_has or lower_has))
+        self.slots["parte_arriba"].set_enabled(not general_has)
+        self.slots["parte_abajo"].set_enabled(not general_has)
 
     def on_bare_legs_toggle(self):
         """Alterna entre usar foto inferior y dejar las piernas al descubierto."""
