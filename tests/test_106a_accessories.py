@@ -33,7 +33,8 @@ class AccessoryAvailabilityTests(unittest.TestCase):
         self.assertEqual(available_piercing_sides([], "Oreja"), ["Izquierda", "Derecha", "Ambas"])
 
     def test_piercing_left_blocks_left_and_both_but_keeps_right(self):
-        options = available_piercing_locations([item("Piercing", "Oreja · Izquierda")])
+        items = [item("Piercing", "Oreja · Izquierda")]
+        options = available_piercing_locations(items)
         self.assertNotIn("Oreja · Izquierda", options)
         self.assertNotIn("Oreja · Ambas", options)
         self.assertIn("Oreja · Derecha", options)
@@ -53,6 +54,11 @@ class AccessoryAvailabilityTests(unittest.TestCase):
         self.assertNotIn("Nariz", available_piercing_locations([item("Piercing", "Nariz")]))
 
 class PromptTests(unittest.TestCase):
+    def test_generic_accessory_prompt_is_not_mislabeled_as_jewelry(self):
+        text = PromptMixin._accessory_prompt_es({"kind":"Calcetines","filename":"socks.jpg","location":""}, 2)
+        self.assertIn("ACCESORIO (Calcetines)", text)
+        self.assertNotIn("JOYERÍA", text)
+
     def test_bag_prompt_respects_pose(self):
         text = PromptMixin._accessory_prompt_es({"kind":"Bolsos y riñoneras","filename":"bag.jpg","location":""}, 2)
         self.assertIn("no gires el cuerpo", text)

@@ -408,7 +408,7 @@ class PromptMixin:
             return (f"PIERCING: utiliza la imagen {number} ({filename}) exclusivamente como referencia del diseño y colócalo solo en {location}. "
                     "En oreja y ceja respeta exactamente el lado seleccionado; «Ambas» significa reproducir el mismo piercing en los dos lados. "
                     "Añádelo únicamente si esa zona concreta queda visible de forma natural en la pose y el encuadre finales. No cambies pose, ropa ni anatomía para mostrarlo y no inventes perforaciones adicionales.")
-        return f"ACCESORIO / JOYERÍA ({kind}): utiliza la imagen {number} ({filename}) como referencia de esta pieza. Reprodúcela fielmente y colócala correctamente solo si su ubicación queda visible de forma natural en la composición final. No modifiques pose, ropa, calzado ni anatomía para mostrarla; no inventes partes ocultas."
+        return f"ACCESORIO ({kind}): utiliza la imagen {number} ({filename}) como referencia exacta de esta pieza. Reprodúcela fielmente y colócala correctamente solo si su ubicación queda visible de forma natural en la composición final. No modifiques pose, ropa, calzado ni anatomía para mostrarla; no inventes partes ocultas."
 
     def build_prompt(self):
         """Devuelve el mensaje según el estilo elegido (breve o detallado)."""
