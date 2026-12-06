@@ -59,6 +59,21 @@ def load_config():
     dirs = default_directories()
     try:
         data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+        # La primera ejecución de la Independiente limpia solo las preferencias.
+        # Conserva las carpetas que ya estaban elegidas en esta instalación.
+        if clean_independent and not data.get("independiente_memoria_limpia_v1", False):
+            stored_dirs = data.get("directorios", {})
+            dirs.update({key: str(stored_dirs.get(key) or value) for key, value in dirs.items()})
+            clean = {
+                "ajustes": {},
+                "ajustes_iniciales": defaults,
+                "directorios": dirs,
+                "ajustes_cuerpo_neutros_v1": True,
+                "independiente_memoria_limpia_v1": True,
+            }
+            CONFIG_FILE.write_text(json.dumps(clean, ensure_ascii=False), encoding="utf-8")
+            return clean
+
         stored_defaults = data.get("ajustes_iniciales", {})
         stored_adjustments = data.get("ajustes", {})
         if not data.get("ajustes_cuerpo_neutros_v1", False):
@@ -85,6 +100,8 @@ def load_config():
             "directorios": dirs,
             "ajustes_cuerpo_neutros_v1": True,
         }
+        if clean_independent:
+            clean["independiente_memoria_limpia_v1"] = True
         CONFIG_FILE.write_text(json.dumps(clean, ensure_ascii=False), encoding="utf-8")
         return clean
     except Exception:
@@ -94,9 +111,10 @@ def load_config():
             "directorios": dirs,
             "ajustes_cuerpo_neutros_v1": True,
         }
-        # En la instalación independiente se crea su archivo exclusivo en el
-        # primer arranque. Así no se leen preferencias antiguas ni se reinicia
-        # la configuración en los arranques posteriores.
+        if clean_independent:
+            clean["independiente_memoria_limpia_v1"] = True
+        # El primer arranque independiente guarda una marca para no vaciar
+        # de nuevo las preferencias que el usuario configure posteriormente.
         if clean_independent:
             try:
                 CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
@@ -117,6 +135,8 @@ def save_config(cfg):
             "directorios": cfg.get("directorios", default_directories()),
             "ajustes_cuerpo_neutros_v1": bool(cfg.get("ajustes_cuerpo_neutros_v1", True)),
         }
+        if "independiente_memoria_limpia_v1" in cfg:
+            clean["independiente_memoria_limpia_v1"] = bool(cfg["independiente_memoria_limpia_v1"])
         temporary_file.write_text(
             json.dumps(clean, ensure_ascii=False, indent=2),
             encoding="utf-8",
