@@ -60,13 +60,23 @@ def load_config():
 
 
 def save_config(cfg):
-    """Guarda preferencias de trabajo, directorios y casillas iniciales."""
+    """Guarda la configuración de forma atómica y comunica si se pudo completar."""
+    temporary_file = CONFIG_FILE.with_name(CONFIG_FILE.name + ".tmp")
     try:
         clean = {
             "ajustes": cfg.get("ajustes", {}),
             "ajustes_iniciales": cfg.get("ajustes_iniciales", {}),
             "directorios": cfg.get("directorios", default_directories()),
         }
-        CONFIG_FILE.write_text(json.dumps(clean, ensure_ascii=False), encoding="utf-8")
+        temporary_file.write_text(
+            json.dumps(clean, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+        temporary_file.replace(CONFIG_FILE)
+        return True
     except Exception:
-        pass
+        try:
+            temporary_file.unlink(missing_ok=True)
+        except OSError:
+            pass
+        return False
