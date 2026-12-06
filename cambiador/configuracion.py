@@ -68,6 +68,13 @@ def load_config():
             legacy_adjustments = legacy_data.get("ajustes", {})
             if not isinstance(legacy_adjustments, dict):
                 legacy_adjustments = {}
+            legacy_adjustments = dict(legacy_adjustments)
+            legacy_defaults = legacy_data.get("ajustes_iniciales", {})
+            if not isinstance(legacy_defaults, dict):
+                legacy_defaults = {}
+            defaults.update({key: bool(legacy_defaults.get(key, value)) for key, value in defaults.items()})
+            if not legacy_data.get("ajustes_cuerpo_neutros_v1", False):
+                legacy_adjustments.update(BODY_ADJUSTMENT_DEFAULTS)
             legacy_dirs = legacy_data.get("directorios", {})
             if not isinstance(legacy_dirs, dict):
                 legacy_dirs = {}
@@ -81,7 +88,7 @@ def load_config():
             dirs.update({key: str(legacy_dirs.get(key) or value) for key, value in dirs.items()})
             migrated = {
                 "ajustes": legacy_adjustments,
-                "ajustes_iniciales": dict(defaults),
+                "ajustes_iniciales": defaults,
                 "directorios": dirs,
                 "ajustes_cuerpo_neutros_v1": True,
                 "vic_config_migrated_v1": True,
