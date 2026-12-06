@@ -14,7 +14,8 @@ class ReferencePackageTests(unittest.TestCase):
         self.assertEqual([item for chunk in chunks for item in chunk], full_order)
         for chunk in chunks:
             for item in chunk:
-                self.assertEqual(item["filename"].replace("ref_", "block-").replace(".jpg", ""), item["instruction"])
+                index = int(item["filename"].split("_")[1].split(".")[0])
+                self.assertEqual(item["instruction"], f"block-{index}")
 
     def test_base_plus_eight_references_is_nine_photos(self):
         chunks = split_reference_order([{"filename": f"r{i}.jpg"} for i in range(9)], max_refs=8)
