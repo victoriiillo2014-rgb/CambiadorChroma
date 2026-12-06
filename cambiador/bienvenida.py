@@ -121,10 +121,14 @@ def _show_wizard(app, first_run, start_page):
     buttons.pack(fill="x", pady=(14, 0))
     back_button = ttk.Button(buttons, text="Atrás")
     back_button.pack(side="left")
+    terms_button = ttk.Button(buttons, text="Abrir condiciones")
+    terms_button.pack(side="left")
+    terms_button.pack_forget()
     next_button = ttk.Button(buttons, text="Aceptar")
     next_button.pack(side="right")
 
     state = {"page": start_page, "part": 1}
+    terms_accepted = {"value": False}
 
     welcome_text = (
         "¡Bienvenido/a a Cambiador!\n\n"
@@ -169,9 +173,12 @@ def _show_wizard(app, first_run, start_page):
         "contendrá un máximo de 9 fotografías, contando la imagen base.\n\n"
         "Pulsa «Copiar parte 1», pega el contenido en la IA y envía la consulta. Después "
         "vuelve a Cambiador, pulsa «Copiar parte 2» y repite el proceso. Continúa con las "
-        "siguientes partes si las hay, siempre en orden y dentro de la misma conversación.\n\n"
-        "Cambiador organiza las instrucciones y sus fotografías correspondientes para "
-        "que no tengas que ordenarlas manualmente.\n\n"
+        "siguientes partes si las hay, siempre en orden y dentro de la misma conversación. "
+        "En las partes posteriores, la IA debe continuar a partir de la última imagen que "
+        "haya generado, conservando lo conseguido en la fase anterior; no vuelvas a empezar "
+        "desde la fotografía original.\n\n"
+        "Cambiador mantiene cada bloque de instrucciones unido a su fotografía de referencia "
+        "y respeta el orden de los bloques, para que no tengas que ordenarlos manualmente.\n\n"
         "¡Y eso es todo! Al pulsar «Aceptar», entrarás en la pantalla principal."
     )
 
@@ -213,19 +220,77 @@ def _show_wizard(app, first_run, start_page):
         save_config(app.cfg)
         return True
 
-    def scroll_changed(first, last):
-        scroll.set(first, last)
-        if state["page"] == 1 and float(last) >= 0.999:
+    def open_terms_window():
+        """Abre las condiciones en una ventana separada y exige llegar al final."""
+        reader = tk.Toplevel(win)
+        reader.title("Condiciones de uso de Cambiador")
+        screen_w, screen_h = reader.winfo_screenwidth(), reader.winfo_screenheight()
+        reader.geometry(f"{min(720, screen_w - 60)}x{min(620, screen_h - 80)}")
+        reader.minsize(min(520, screen_w - 40), min(420, screen_h - 60))
+        reader.transient(win)
+        reader.columnconfigure(0, weight=1)
+        reader.rowconfigure(0, weight=1)
+
+        area = ttk.Frame(reader, padding=12)
+        area.grid(row=0, column=0, sticky="nsew")
+        area.rowconfigure(0, weight=1)
+        area.columnconfigure(0, weight=1)
+        terms_view = tk.Text(area, wrap="word", padx=12, pady=10, font=("Segoe UI", 10))
+        terms_scroll = ttk.Scrollbar(area, orient="vertical")
+        terms_view.configure(yscrollcommand=terms_scroll.set)
+        terms_view.grid(row=0, column=0, sticky="nsew")
+        terms_scroll.grid(row=0, column=1, sticky="ns")
+        terms_view.insert("1.0", TERMS_TEXT)
+        terms_view.configure(state="disabled")
+
+        footer = ttk.Frame(reader, padding=(12, 0, 12, 12))
+        footer.grid(row=1, column=0, sticky="ew")
+        status_label = ttk.Label(footer, text="Desplázate hasta el final para habilitar «Aceptar».")
+        status_label.pack(side="left", fill="x", expand=True)
+        accept_button = ttk.Button(footer, text="Aceptar", state="disabled")
+        accept_button.pack(side="right")
+
+        def check_end(_event=None):
+            try:
+                if terms_view.yview()[1] >= 0.999:
+                    accept_button.configure(state="normal")
+                    status_label.configure(text="Has llegado al final. Ya puedes aceptar las condiciones.")
+            except tk.TclError:
+                pass
+
+        def scroll_terms(*args):
+            terms_view.yview(*args)
+            reader.after_idle(check_end)
+
+        terms_scroll.configure(command=scroll_terms)
+        terms_view.bind("<MouseWheel>", lambda _event: reader.after_idle(check_end))
+        terms_view.bind("<Button-4>", lambda _event: reader.after_idle(check_end))
+        terms_view.bind("<Button-5>", lambda _event: reader.after_idle(check_end))
+        terms_view.bind("<KeyRelease>", lambda _event: reader.after_idle(check_end))
+
+        def accept_terms():
+            if terms_view.yview()[1] < 0.999:
+                return
+            if not accept_current_terms():
+                messagebox.showerror(
+                    "No se pudo guardar la aceptación",
+                    "No se ha podido guardar la aceptación de las condiciones. La aplicación seguirá bloqueada.",
+                    parent=reader,
+                )
+                return
+            terms_accepted["value"] = True
+            reader.destroy()
             next_button.configure(state="normal")
 
-    viewer.configure(yscrollcommand=scroll_changed)
-
-    def update_terms_gate():
-        if state["page"] == 1:
-            try:
-                next_button.configure(state="normal" if viewer.yview()[1] >= 0.999 else "disabled")
-            except tk.TclError:
-                next_button.configure(state="disabled")
+        accept_button.configure(command=accept_terms)
+        reader.protocol("WM_DELETE_WINDOW", lambda: None)
+        reader.bind("<Escape>", lambda _event: accept_terms() if str(accept_button["state"]) == "normal" else None)
+        reader.update_idletasks()
+        rw, rh = reader.winfo_width(), reader.winfo_height()
+        reader.geometry(f"+{max(0, (screen_w-rw)//2)}+{max(0, (screen_h-rh)//2)}")
+        reader.grab_set()
+        reader.focus_force()
+        reader.after(120, check_end)
 
     def render():
         page = state["page"]
@@ -236,6 +301,7 @@ def _show_wizard(app, first_run, start_page):
         intro.configure(text="")
         next_button.configure(state="normal", text="Aceptar")
         back_button.configure(text="Atrás")
+        terms_button.pack_forget()
 
         if page == 0:
             heading.configure(text="Bienvenida")
@@ -243,9 +309,10 @@ def _show_wizard(app, first_run, start_page):
             viewer.insert("1.0", welcome_text)
         elif page == 1:
             heading.configure(text="Condiciones de uso")
-            intro.configure(text="Lee las condiciones hasta el final. El botón «Aceptar» se habilitará cuando llegues al final del texto.\n\nSi decides aceptarlas sin leer, yo ya he cumplido con la legalidad vigente, allá tú.")
-            viewer.insert("1.0", TERMS_TEXT)
-            next_button.configure(state="disabled")
+            intro.configure(text="Para continuar, debes consultar y aceptar las condiciones de uso. Pulsa «Abrir condiciones» para leer el documento completo en una ventana independiente. El botón «Continuar» solo se habilitará después de llegar al final del texto y pulsar «Aceptar» en esa ventana.")
+            viewer.insert("1.0", "La lectura se abrirá en una ventana separada. Desplázate hasta el final del documento; entonces podrás aceptar y regresar aquí para continuar.")
+            terms_button.pack(side="left")
+            next_button.configure(text="Continuar", state="normal" if terms_accepted["value"] else "disabled")
         elif page == 2:
             heading.configure(text="Selección de directorios")
             intro.configure(text="Elige dónde se guardarán los paquetes generados y desde qué carpeta comenzarán los cuadros de selección de imágenes. La carpeta «Modelos» se crea automáticamente y aparece seleccionada por defecto; puedes conservarla o elegir otra.")
@@ -270,9 +337,6 @@ def _show_wizard(app, first_run, start_page):
             viewer.insert("1.0", tutorial_b)
         viewer.configure(state="disabled")
         viewer.yview_moveto(0)
-        if page == 1:
-            next_button.configure(state="disabled")
-            win.after(120, update_terms_gate)
 
     def go_back():
         page = state["page"]
@@ -295,10 +359,7 @@ def _show_wizard(app, first_run, start_page):
         if page == 0:
             state["page"] = 1
         elif page == 1:
-            if viewer.yview()[1] < 0.999:
-                return
-            if not accept_current_terms():
-                messagebox.showerror("No se pudo guardar la aceptación", "No se ha podido guardar la aceptación de las condiciones. La aplicación seguirá bloqueada.", parent=win)
+            if not terms_accepted["value"]:
                 return
             state["page"] = 2
         elif page == 2:
@@ -330,14 +391,17 @@ def _show_wizard(app, first_run, start_page):
         render()
 
     back_button.configure(command=go_back)
+    terms_button.configure(command=open_terms_window)
     next_button.configure(command=go_next)
     render()
     win.update_idletasks()
 
-    width = max(win.winfo_reqwidth(), 820)
-    height = max(win.winfo_reqheight(), 700)
-    x = max(0, (win.winfo_screenwidth() - width) // 2)
-    y = max(0, (win.winfo_screenheight() - height) // 2)
+    screen_w, screen_h = win.winfo_screenwidth(), win.winfo_screenheight()
+    width = min(max(win.winfo_reqwidth(), 820), max(420, screen_w - 60))
+    height = min(max(win.winfo_reqheight(), 650), max(360, screen_h - 80))
+    win.minsize(min(680, width), min(560, height))
+    x = max(0, (screen_w - width) // 2)
+    y = max(0, (screen_h - height) // 2)
     win.geometry(f"{width}x{height}+{x}+{y}")
     win.lift()
     win.wait_visibility()
