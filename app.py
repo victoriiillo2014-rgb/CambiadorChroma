@@ -703,7 +703,14 @@ class App(PromptMixin, BaseTk):
         if not selected:
             return
         self.cfg.setdefault("directorios", {})["imagenes"] = str(Path(selected).resolve())
-        save_config(self.cfg)
+        if not save_config(self.cfg):
+            messagebox.showerror(
+                "No se pudo guardar la carpeta",
+                "La carpeta se ha seleccionado, pero no se pudo guardar la preferencia. "
+                "Comprueba los permisos de escritura e inténtalo de nuevo.",
+                parent=self,
+            )
+            return
         self.status.configure(text=f"Carpeta de imágenes actualizada: {selected}")
 
     def choose_image_path(self, **kwargs):
