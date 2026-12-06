@@ -371,7 +371,7 @@ class ImageSlot(ttk.LabelFrame):
 
     def _open_file_dialog(self):
         try:
-            path = filedialog.askopenfilename(
+            path = self._controller().choose_image_path(
                 title="Elegir imagen",
                 filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
                 parent=self._controller(),
