@@ -5,6 +5,7 @@ on:
     branches: [version-1.06a-independiente]
     paths:
       - "app.py"
+      - "app_compartir.py"
       - "cambiador/**"
       - "demo-amiga/fotos de ejemplo/**"
       - "tests/**"
