@@ -16,6 +16,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk, colorchooser
 
 from PIL import Image, ImageGrab, ImageTk, ImageOps
 from accesorios import (available_accessory_kinds, can_add_accessory, available_piercing_areas, available_piercing_sides, PIERCING_SIDE_AREAS, accessory_prompt_en, accessory_prompt_es)
+from paquetes import split_reference_order
 
 try:
     from tkinterdnd2 import DND_FILES, TkinterDnD
@@ -2196,7 +2197,7 @@ class App(BaseTk):
         }
         save_config(self.cfg)
 
-        chunks = [full_order[i:i + 8] for i in range(0, len(full_order), 8)]
+        chunks = split_reference_order(full_order, max_refs=8)
         saved_slots = {key: slot.image for key, slot in self.slots.items()}
         saved_accessories = list(self.accessories)
         saved_skin_reference = self.skin_reference_image
