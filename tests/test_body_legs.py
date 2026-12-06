@@ -100,6 +100,18 @@ class BareLegsPromptTests(unittest.TestCase):
     def test_general_body_and_explicit_choice_activates_rule(self):
         self.assertTrue(PromptMixin.bare_legs_requested(self.make_app()))
 
+    def test_general_swimwear_and_explicit_choice_activates_rule(self):
+        app = self.make_app(general_type="Traje de baño")
+        self.assertTrue(PromptMixin.bare_legs_requested(app))
+
+    def test_bikini_prompt_keeps_swimwear_identity_and_bare_legs(self):
+        app = self.make_app(general_type="Traje de baño")
+        prompt, _order = app.build_prompt_brief()
+        self.assertIn("GENERAL CLOTHING — SWIMWEAR", prompt)
+        self.assertIn("two-piece beach/pool swimsuit", prompt)
+        self.assertIn("NOT panties, briefs, underwear, lingerie", prompt)
+        self.assertIn("leave the legs uncovered", prompt.lower())
+
     def test_body_in_upper_slot_does_not_activate_general_body_rule(self):
         app = self.make_app(general_type="Otros", has_general_image=False, checked=True)
         app.upper_clothing_var = Var("Body")
