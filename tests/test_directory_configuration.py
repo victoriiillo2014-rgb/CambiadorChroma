@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -40,6 +41,38 @@ class DirectoryConfigurationTests(unittest.TestCase):
             self.assertTrue(package.is_dir())
             self.assertEqual(package.parent, selected_prompts)
 
+
+    def test_legacy_body_defaults_are_reset_once_and_later_choices_are_preserved(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            app_root = root / "app"
+            config_file = root / "settings.json"
+            config_file.write_text(json.dumps({
+                "ajustes": {
+                    "pecho": "Mediano",
+                    "figura": "Reloj de arena",
+                    "altura": "Más alto/a",
+                    "complexion": "Más delgado/a",
+                    "intensidad": "Moderada",
+                },
+                "ajustes_iniciales": {},
+                "directorios": {},
+            }), encoding="utf-8")
+
+            with patch.object(configuracion, "app_folder", return_value=app_root), \\
+                 patch.object(configuracion, "CONFIG_FILE", config_file):
+                loaded = configuracion.load_config()
+                for key, expected in configuracion.BODY_ADJUSTMENT_DEFAULTS.items():
+                    self.assertEqual(loaded["ajustes"][key], expected)
+
+                loaded["ajustes"]["pecho"] = "Grande"
+                loaded["ajustes"]["intensidad"] = "Marcada"
+                self.assertTrue(configuracion.save_config(loaded))
+                reloaded = configuracion.load_config()
+
+            self.assertEqual(reloaded["ajustes"]["pecho"], "Grande")
+            self.assertEqual(reloaded["ajustes"]["intensidad"], "Marcada")
+            self.assertTrue(reloaded["ajustes_cuerpo_neutros_v1"])
 
     def test_save_config_reports_write_failure(self):
         with tempfile.TemporaryDirectory() as temp:

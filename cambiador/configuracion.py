@@ -3,7 +3,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from .constantes import CONFIG_FILE, CHECK_DEFAULTS
+from .constantes import CONFIG_FILE, CHECK_DEFAULTS, BODY_ADJUSTMENT_DEFAULTS
 
 
 def app_folder():
@@ -45,18 +45,23 @@ def load_config():
     try:
         data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
         stored_defaults = data.get("ajustes_iniciales", {})
+        stored_adjustments = data.get("ajustes", {})
+        if not data.get("ajustes_cuerpo_neutros_v1", False):
+            stored_adjustments.update(BODY_ADJUSTMENT_DEFAULTS)
         defaults.update({key: bool(stored_defaults.get(key, value)) for key, value in defaults.items()})
         stored_dirs = data.get("directorios", {})
         dirs.update({key: str(stored_dirs.get(key) or value) for key, value in dirs.items()})
         clean = {
-            "ajustes": data.get("ajustes", {}),
+            "ajustes": stored_adjustments,
             "ajustes_iniciales": defaults,
             "directorios": dirs,
+            "ajustes_cuerpo_neutros_v1": True,
         }
         CONFIG_FILE.write_text(json.dumps(clean, ensure_ascii=False), encoding="utf-8")
         return clean
     except Exception:
-        return {"ajustes": {}, "ajustes_iniciales": defaults, "directorios": dirs}
+        return {"ajustes": {}, "ajustes_iniciales": defaults, "directorios": dirs,
+                "ajustes_cuerpo_neutros_v1": True}
 
 
 def save_config(cfg):
@@ -68,6 +73,7 @@ def save_config(cfg):
             "ajustes": cfg.get("ajustes", {}),
             "ajustes_iniciales": cfg.get("ajustes_iniciales", {}),
             "directorios": cfg.get("directorios", default_directories()),
+            "ajustes_cuerpo_neutros_v1": bool(cfg.get("ajustes_cuerpo_neutros_v1", True)),
         }
         temporary_file.write_text(
             json.dumps(clean, ensure_ascii=False, indent=2),

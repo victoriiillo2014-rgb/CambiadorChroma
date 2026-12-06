@@ -46,6 +46,13 @@ FILE_NAMES = {
 }
 
 CHEST_OPTIONS = ["Sin cambios", "Pequeño", "Mediano", "Grande"]
+BODY_ADJUSTMENT_DEFAULTS = {
+    "pecho": "Sin cambios",
+    "figura": "Sin cambios",
+    "altura": "Sin cambios",
+    "complexion": "Sin cambios",
+    "intensidad": "",
+}
 FIGURE_OPTIONS = [
     "Sin cambios", "Cintura más marcada", "Caderas más anchas", "Reloj de arena",
 ]

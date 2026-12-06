@@ -558,7 +558,7 @@ class PromptMixin:
                 reset_var("figure_var", FIGURE_OPTIONS[0])
                 reset_var("height_var", HEIGHT_OPTIONS[0])
                 reset_var("build_var", BUILD_OPTIONS[0])
-                reset_var("intensity_var", INTENSITY_OPTIONS[1])
+                reset_var("intensity_var", BODY_ADJUSTMENT_DEFAULTS["intensidad"])
                 for key in ("sin_bulto", "maquillaje_natural", "sin_vello", "hombros", "sin_vello_facial", "piel_suave"):
                     if key in self.check_vars:
                         self.check_vars[key].set(False)
@@ -805,7 +805,7 @@ class PromptMixin:
                 self.figure_var.set(FIGURE_OPTIONS[0])
                 self.height_var.set(HEIGHT_OPTIONS[0])
                 self.build_var.set(BUILD_OPTIONS[0])
-                self.intensity_var.set(INTENSITY_OPTIONS[1])
+                self.intensity_var.set(BODY_ADJUSTMENT_DEFAULTS["intensidad"])
                 for key in ("sin_bulto", "maquillaje_natural", "sin_vello", "hombros", "sin_vello_facial", "piel_suave"):
                     if key in self.check_vars:
                         self.check_vars[key].set(False)
