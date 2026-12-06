@@ -32,6 +32,19 @@ class Independent106aTests(unittest.TestCase):
         self.assertNotIn("show_relearn_instructions", source)
         self.assertNotIn(".cambiador_primer_arranque_completado", source)
 
+
+    def test_share_entrypoint_runs_full_first_start_wizard(self):
+        source = (ROOT / "app_compartir.py").read_text(encoding="utf-8")
+        self.assertIn("from cambiador.bienvenida import show_first_run", source)
+        self.assertIn("show_first_run(application)", source)
+        self.assertIn("application.mainloop()", source)
+
+    def test_share_package_builds_from_dedicated_entrypoint(self):
+        source = (ROOT / ".github" / "workflows" / "build-106a-independiente.yml").read_text(encoding="utf-8")
+        self.assertIn("app_compartir.py", source)
+        self.assertIn("dist-compartir/Cambiador", source)
+        self.assertIn("CambiadorChroma-1.06a-Compartir.zip", source)
+
     def test_old_choker_category_is_removed_and_new_categories_exist(self):
         source = (ROOT / "app.py").read_text(encoding="utf-8")
         self.assertNotIn('"Gargantillas"', source)
