@@ -12,6 +12,7 @@ class AccessoryAvailabilityTests(unittest.TestCase):
         self.assertNotIn("Gargantillas", ACCESSORY_ORDER)
     def test_head_and_hair_exclusion(self):
         self.assertFalse(can_add_accessory("Complementos de pelo", [item("Complementos de cabeza")]))
+        self.assertTrue(can_add_accessory("Complementos de cabeza", [item("Complementos de cabeza")]))
         self.assertTrue(can_add_accessory("Gafas", [item("Complementos de cabeza")]))
     def test_single_categories(self):
         for kind in ("Collares", "Reloj", "Bolsos y riñoneras", "Guantes", "Medias", "Calcetines"):
@@ -23,6 +24,7 @@ class AccessoryAvailabilityTests(unittest.TestCase):
         for selected in ("Calcetines", "Medias", "Tobilleras"):
             for blocked in {"Calcetines", "Medias", "Tobilleras"} - {selected}:
                 self.assertFalse(can_add_accessory(blocked, [item(selected)]))
+        self.assertTrue(can_add_accessory("Tobilleras", [item("Tobilleras", "Izquierda")]))
     def test_watch_and_bracelet_can_coexist(self):
         self.assertTrue(can_add_accessory("Pulseras", [item("Reloj")]))
         self.assertTrue(can_add_accessory("Reloj", [item("Pulseras")]))

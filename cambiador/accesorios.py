@@ -34,9 +34,9 @@ def can_add_accessory(kind, accessories, nails_hands_present=False):
         return False
     if kind in SINGLE_REFERENCE_KINDS and kind in kinds:
         return False
-    if kind in HEAD_HAIR_GROUP and any(k in HEAD_HAIR_GROUP for k in kinds):
+    if kind in HEAD_HAIR_GROUP and any(k in HEAD_HAIR_GROUP and k != kind for k in kinds):
         return False
-    if kind in LEG_ACCESSORY_GROUP and any(k in LEG_ACCESSORY_GROUP for k in kinds):
+    if kind in LEG_ACCESSORY_GROUP and any(k in LEG_ACCESSORY_GROUP and k != kind for k in kinds):
         return False
     if kind == "Piercing" and not available_piercing_locations(accessories):
         return False
