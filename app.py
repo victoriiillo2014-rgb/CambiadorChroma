@@ -1708,9 +1708,28 @@ class App(PromptMixin, BaseTk):
             wraplength=455, justify="center",
         ).pack(padx=18, pady=(0, 12))
 
-        buttons_frame = ttk.Frame(win)
-        buttons_frame.pack(fill="both", expand=True, padx=24, pady=4)
-        for index, (prompt, order) in enumerate(parts):
+        list_frame = ttk.Frame(win)
+        list_frame.pack(fill="both", expand=True, padx=24, pady=4)
+        list_frame.rowconfigure(0, weight=1)
+        list_frame.columnconfigure(0, weight=1)
+        list_canvas = tk.Canvas(list_frame, highlightthickness=0, height=min(360, len(parts) * 38))
+        list_scroll = ttk.Scrollbar(list_frame, orient="vertical", command=list_canvas.yview)
+        list_canvas.configure(yscrollcommand=list_scroll.set)
+        list_canvas.grid(row=0, column=0, sticky="nsew")
+        list_scroll.grid(row=0, column=1, sticky="ns")
+        buttons_frame = ttk.Frame(list_canvas)
+        buttons_window = list_canvas.create_window((0, 0), window=buttons_frame, anchor="nw")
+
+        def update_list_region(_event=None):
+            list_canvas.configure(scrollregion=list_canvas.bbox("all"))
+
+        def fit_buttons_width(event):
+            list_canvas.itemconfigure(buttons_window, width=event.width)
+
+        buttons_frame.bind("<Configure>", update_list_region)
+        list_canvas.bind("<Configure>", fit_buttons_width)
+        list_canvas.bind("<MouseWheel>", lambda event: list_canvas.yview_scroll(int(-event.delta / 120), "units"))
+        for index, (_prompt, _order) in enumerate(parts):
             ttk.Button(
                 buttons_frame,
                 text=f"Copiar parte {index + 1}",
