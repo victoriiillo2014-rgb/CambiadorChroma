@@ -762,6 +762,7 @@ class App(BaseTk):
 
         # ---- Fila 2 · columna 3: piel (arriba) y uñas (abajo)
         mid = ttk.Frame(left)
+        self.mid_frame = mid
         mid.grid(row=3, column=2, padx=6, pady=4, sticky="nsew")
         mid.columnconfigure(0, weight=1)
 
@@ -1556,6 +1557,7 @@ class App(BaseTk):
         for panel in panels:
             panel.grid()
 
+        self.mid_frame.grid()
         # En los modos exclusivos se ocultan los controles ajenos a la tarea.
         if hair_only:
             for panel in (
@@ -1564,6 +1566,7 @@ class App(BaseTk):
             ):
                 panel.grid_remove()
             self.nails_frame.grid_remove()
+            self.mid_frame.grid_remove()
             self.active_slot = self.slots.get("peinado")
         elif nail_only:
             for panel in (
@@ -1894,6 +1897,8 @@ class App(BaseTk):
         for item in self.accessories:
             n = ref(item["filename"], f'{item["kind"]}: {item["label"]}', item["image"])
             lines.append(accessory_prompt_en(item["kind"], item.get("location", ""), item["filename"], n))
+            if item["kind"] == "Tatuaje":
+                lines.append(f"TATTOO DESIGN: {item['label']}.")
 
         # Tono de piel
         tone = self.skin_tone_var.get()
@@ -2094,6 +2099,8 @@ class App(BaseTk):
         if accessory_refs:
             for item, n in accessory_refs:
                 lines.append(accessory_prompt_es(item["kind"], item.get("location", ""), item["filename"], n))
+                if item["kind"] == "Tatuaje":
+                    lines.append(f"DISEÑO DEL TATUAJE: {item['label']}.")
         else:
             lines.append("ACCESORIOS Y JOYERÍA: no añadas piezas innecesarias ni inventes piercings o tatuajes.")
 
