@@ -1,0 +1,86 @@
+from pathlib import Path
+import unittest
+
+from cambiador.constantes import CONFIG_FILE
+from cambiador.prompts import PromptMixin
+import app
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class Independent106aTests(unittest.TestCase):
+    def test_version_is_independent_106a(self):
+        self.assertEqual(app.APP_VERSION, "1.06a")
+
+    def test_configuration_file_is_separate_from_105(self):
+        self.assertEqual(CONFIG_FILE.name, ".cambiador_chroma_106a.json")
+        self.assertNotEqual(CONFIG_FILE.name, ".transformador_chroma.json")
+
+    def test_app_starts_without_first_run_or_terms_flow(self):
+        source = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertNotIn("require_acceptance", source)
+        self.assertNotIn("show_first_run", source)
+        self.assertNotIn("show_relearn_instructions", source)
+        self.assertNotIn(".cambiador_primer_arranque_completado", source)
+
+    def test_old_choker_category_is_removed_and_new_categories_exist(self):
+        source = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertNotIn('"Gargantillas"', source)
+        for category in (
+            "Complementos de cabeza", "Complementos de pelo",
+            "Bolsos y riñoneras", "Guantes", "Calcetines", "Medias",
+        ):
+            self.assertIn(f'"{category}"', source)
+
+    def test_gloves_lock_hand_nail_reference_slot(self):
+        class Slot:
+            def __init__(self):
+                self.enabled = None
+            def set_enabled(self, value):
+                self.enabled = bool(value)
+
+        class Panel:
+            def grid_remove(self):
+                pass
+            def grid(self):
+                pass
+
+        fake = type("Fake", (), {})()
+        fake.base_is_normal = False
+        fake.base_description = ""
+        fake.active_slot = None
+        fake.slots = {key: Slot() for key in (
+            "base", "peinado", "unas_manos", "unas_pies", "ropa",
+            "parte_arriba", "parte_abajo", "fondo", "pose", "calzado",
+            "maquillaje", "tatuajes",
+        )}
+        fake.accessories = [{"kind": "Guantes"}]
+        for name in ("body_frame", "hair_frame", "skin_frame", "details_frame",
+                     "accessories_frame", "extra_frame", "nails_frame"):
+            setattr(fake, name, Panel())
+        fake.update_bare_legs_option = lambda: None
+        PromptMixin.update_photo_mode_ui(fake)
+        self.assertFalse(fake.slots["unas_manos"].enabled)
+        self.assertTrue(fake.slots["unas_pies"].enabled)
+
+    def test_bag_prompt_preserves_original_pose(self):
+        text = PromptMixin._accessory_prompt_es(
+            {"kind": "Bolsos y riñoneras", "filename": "bolso.jpg", "location": ""},
+            2,
+        )
+        self.assertIn("pose original", text)
+        self.assertIn("nunca cambies la pose", text)
+
+    def test_socks_and_tights_may_be_omitted_when_hidden(self):
+        for kind in ("Calcetines", "Medias"):
+            text = PromptMixin._accessory_prompt_es(
+                {"kind": kind, "filename": "referencia.jpg", "location": ""},
+                2,
+            )
+            self.assertIn("botas altas", text)
+            self.assertIn("Omite", text)
+
+
+if __name__ == "__main__":
+    unittest.main()
