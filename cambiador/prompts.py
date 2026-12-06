@@ -717,6 +717,214 @@ class PromptMixin:
 
         return "\n".join(prompt1_lines), order1, "\n".join(prompt2_lines), order2
 
+    def build_prompts_multi_phase(self, full_order=None):
+        """Genera tantas partes como hagan falta, con hasta 8 referencias por parte."""
+        if self.base_is_normal and self.base_description.lower() == "solo uñas":
+            raise ValueError("El modo Solo uñas conserva su flujo de una sola fase.")
+
+        if full_order is None:
+            _full_prompt, full_order = self.build_prompt()
+        total = len(full_order)
+        if total <= 8:
+            prompt, order = self.build_prompt()
+            return [(prompt, order)]
+
+        chunks = [full_order[index:index + 8] for index in range(0, total, 8)]
+        all_names = {item["filename"] for item in full_order}
+        saved_slot_images = {key: slot.image for key, slot in self.slots.items()}
+        saved_makeup = self.makeup_references
+        saved_accessories = self.accessories
+        saved_tattoos = self.tattoos
+        saved_skin_reference = self.skin_reference_image
+
+        variable_names = (
+            "chest_var", "figure_var", "height_var", "build_var", "intensity_var",
+            "hair_color_var", "hair_custom_var", "hair_fantasy_var", "bangs_var",
+            "hairstyle_var", "hair_length_var", "skin_tone_var", "skin_custom_var",
+            "nail_length_var", "nail_shape_var", "nail_finish_var", "clothing_var",
+            "upper_clothing_var", "lower_clothing_var", "bare_legs_var",
+            "garment_length_var", "sleeves_var", "avoid_cleavage_var",
+        )
+        saved_vars = {name: getattr(self, name).get() for name in variable_names}
+        saved_checks = {key: var.get() for key, var in self.check_vars.items()}
+        saved_text = {
+            "background_text": self.background_text.get(),
+            "pose_text": self.pose_text.get(),
+        }
+        expression_keys = (
+            "importar_sonrisa", "importar_mirada", "importar_inclinacion_actitud",
+            "importar_cejas", "importar_apertura_ojos", "importar_mejillas",
+        )
+        expression_source = self.expression_reference_key() if self.selected_expression_imports() else None
+        expression_filename = FILE_NAMES.get(expression_source) if expression_source else None
+
+        def prepare_part(keep_names, part_number):
+            for key, slot in self.slots.items():
+                filename = FILE_NAMES.get(key)
+                if filename and key != "base":
+                    slot.image = saved_slot_images[key] if filename in keep_names else None
+            self.makeup_references = [item for item in saved_makeup if item["filename"] in keep_names]
+            self.accessories = [item for item in saved_accessories if item["filename"] in keep_names]
+            self.tattoos = [item for item in saved_tattoos if item["filename"] in keep_names]
+            self.skin_reference_image = saved_skin_reference if "tono_piel_referencia.jpg" in keep_names else None
+
+            if "ropa.jpg" not in keep_names:
+                self.clothing_var.set("Otros")
+            if "parte_arriba.jpg" not in keep_names:
+                self.upper_clothing_var.set(UPPER_CLOTHING_TYPES[0])
+            if "parte_abajo.jpg" not in keep_names:
+                self.lower_clothing_var.set(LOWER_CLOTHING_TYPES[0])
+            if not any(name in keep_names for name in ("ropa.jpg", "parte_arriba.jpg", "parte_abajo.jpg")):
+                self.bare_legs_var.set(False)
+                self.garment_length_var.set(AUTO)
+                self.sleeves_var.set(AUTO)
+                self.avoid_cleavage_var.set(False)
+
+            if "peinado.jpg" not in keep_names:
+                self.hair_color_var.set(AUTO)
+                self.hair_custom_var.set("")
+                self.hair_fantasy_var.set("Seleccionar tono")
+                self.bangs_var.set(AUTO)
+                self.hairstyle_var.set(AUTO)
+                self.hair_length_var.set(AUTO)
+            if "tono_piel_referencia.jpg" not in keep_names:
+                self.skin_tone_var.set(SKIN_OPTIONS[0])
+                self.skin_custom_var.set("")
+            if not any(name in keep_names for name in ("uñas_manos.jpg", "uñas_pies.jpg")):
+                self.nail_length_var.set(AUTO)
+                self.nail_shape_var.set(AUTO)
+                self.nail_finish_var.set(AUTO)
+            if "pose.jpg" not in keep_names and part_number > 1:
+                self.pose_text.set("")
+            if "fondo.jpg" not in keep_names and part_number > 1:
+                self.background_text.set("")
+
+            # Los ajustes corporales generales se aplican solo en la primera parte.
+            if part_number > 1:
+                self.chest_var.set(CHEST_OPTIONS[0])
+                self.figure_var.set(FIGURE_OPTIONS[0])
+                self.height_var.set(HEIGHT_OPTIONS[0])
+                self.build_var.set(BUILD_OPTIONS[0])
+                self.intensity_var.set(INTENSITY_OPTIONS[1])
+                for key in ("sin_bulto", "maquillaje_natural", "sin_vello", "hombros", "sin_vello_facial", "piel_suave"):
+                    if key in self.check_vars:
+                        self.check_vars[key].set(False)
+
+            if expression_filename is not None and expression_filename not in keep_names:
+                for key in expression_keys:
+                    self.check_vars[key].set(False)
+            elif part_number > 1 and expression_filename is None:
+                for key in expression_keys:
+                    self.check_vars[key].set(False)
+
+        def build_part(chunk, part_number):
+            keep_names = {item["filename"] for item in chunk}
+            prepare_part(keep_names, part_number)
+            prompt, order = self.build_prompt()
+            expected = [item["filename"] for item in full_order if item["filename"] in keep_names]
+            actual = [item["filename"] for item in order]
+            if actual != expected:
+                raise RuntimeError(
+                    f"El orden de referencias de la parte {part_number} no coincide con el prompt original. "
+                    f"Esperado: {expected}; obtenido: {actual}"
+                )
+            return prompt, order, keep_names
+
+        parts = []
+        try:
+            for part_number, chunk in enumerate(chunks, start=1):
+                prompt, order, keep_names = build_part(chunk, part_number)
+                brief = self.prompt_style_var.get().startswith("Breve")
+                if brief:
+                    lines = [
+                        line for line in prompt.splitlines()
+                        if not line.startswith("ONE-PASS GENERATION — IMPORTANT:")
+                        and not line.startswith("SECONDARY INSPIRATION:")
+                        and not line.startswith("INSPIRACIÓN SECUNDARIA:")
+                    ]
+                    if "pose.jpg" not in keep_names and part_number > 1:
+                        lines = [line for line in lines if not line.startswith("- POSE") and not line.startswith("- NATURAL POSE")]
+                    if part_number == 1:
+                        lines.append(
+                            "STEP 1 — INTERMEDIATE RESULT: apply only the changes and reference photographs included "
+                            "in this part. Return one complete photorealistic image. This image becomes the BASE "
+                            "for Part 2; do not apply changes whose references are reserved for later parts."
+                        )
+                    else:
+                        lines = [
+                            line.replace("mono.jpg", f"image 1 (the result generated in Part {part_number - 1})")
+                                .replace("original.jpg", f"image 1 (the result generated in Part {part_number - 1})")
+                            for line in lines if not line.startswith("FOTO BASE:")
+                        ]
+                        lines.insert(0,
+                            f"PART {part_number} — CONTINUE FROM PART {part_number - 1}. Use your own most recently "
+                            f"generated final image from Part {part_number - 1} in this same conversation as the ONLY BASE. "
+                            "The attached files in this request are only the additional references for this part, not the BASE. "
+                            "Preserve the same identity, face, body proportions and all successful previous changes. "
+                            "Apply only the instructions and references included in this part. Do not recreate the person "
+                            "from scratch or substitute an attached reference for the previous result."
+                        )
+                        lines.append(
+                            f"EXECUTE PART {part_number}: edit the previous part's generated image using only the references "
+                            "attached for this part. Preserve all prior successful changes and return one image. "
+                            "If the previous result is unavailable in this conversation, ask for it; never use the original photo instead."
+                        )
+                else:
+                    lines = [
+                        line for line in prompt.splitlines()
+                        if not line.startswith("ORDEN DIRECTA:")
+                        and not line.startswith("GENERACIÓN ÚNICA:")
+                        and not line.startswith("EJECUCIÓN Y ENTREGA:")
+                        and not line.startswith("SECONDARY INSPIRATION:")
+                        and not line.startswith("INSPIRACIÓN SECUNDARIA:")
+                    ]
+                    if "pose.jpg" not in keep_names and part_number > 1:
+                        lines = [line for line in lines if not line.startswith("POSE NATURAL:") and not line.startswith("POSE CORPORAL")]
+                    if part_number == 1:
+                        lines.append(
+                            "PASO 1 — RESULTADO INTERMEDIO: aplica únicamente los cambios y las fotografías de referencia "
+                            "incluidos en esta primera parte. Devuelve una sola imagen completa y fotorrealista. Esa imagen "
+                            "será la única FOTO BASE de la parte 2; no intentes aplicar cambios cuyas referencias se han "
+                            "reservado para partes posteriores."
+                        )
+                    else:
+                        lines = [
+                            line.replace("mono.jpg", f"imagen 1 (resultado generado en la parte {part_number - 1})")
+                                .replace("original.jpg", f"imagen 1 (resultado generado en la parte {part_number - 1})")
+                            for line in lines if not line.startswith("FOTO BASE:")
+                        ]
+                        lines.insert(0,
+                            f"PARTE {part_number} — CONTINUAR SOBRE EL RESULTADO DE LA PARTE {part_number - 1}. "
+                            f"Utiliza TU PROPIA ÚLTIMA IMAGEN FINAL GENERADA EN LA PARTE {part_number - 1} de esta misma "
+                            "conversación como ÚNICA FOTO BASE. Las imágenes adjuntas en esta solicitud son solo las "
+                            "referencias adicionales de esta parte, no la FOTO BASE. Conserva la misma identidad, rostro, "
+                            "proporciones y todos los cambios correctos de las partes anteriores. Aplica únicamente las "
+                            "instrucciones y referencias de esta parte; no reconstruyas a la persona desde cero ni sustituyas "
+                            "el resultado anterior por una referencia adjunta."
+                        )
+                        lines.append(
+                            f"EJECUTA LA PARTE {part_number}: edita la imagen generada en la parte anterior utilizando "
+                            "únicamente las referencias adjuntas de esta parte. Conserva todos los cambios previos y "
+                            "devuelve una sola imagen. Si falta el resultado anterior en esta conversación, solicítalo; "
+                            "nunca lo sustituyas por la fotografía original."
+                        )
+                parts.append(("\n".join(lines), order))
+        finally:
+            for key, image in saved_slot_images.items():
+                self.slots[key].image = image
+            self.makeup_references = saved_makeup
+            self.accessories = saved_accessories
+            self.tattoos = saved_tattoos
+            self.skin_reference_image = saved_skin_reference
+            for name, value in saved_vars.items():
+                getattr(self, name).set(value)
+            for key, value in saved_checks.items():
+                self.check_vars[key].set(value)
+            self.background_text.set(saved_text["background_text"])
+            self.pose_text.set(saved_text["pose_text"])
+
+        return parts
+
     # ------------------------------------------------------------------
     # MENSAJE BREVE (en inglés): mismas instrucciones, mucho menos texto
     def _en(self, table, value):
