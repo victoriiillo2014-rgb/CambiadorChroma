@@ -40,7 +40,6 @@ class FakePromptApp(PromptMixin):
             )
         }
         self.slots["base"].image = SimpleNamespace(size=(503, 1143))
-        self.slots["parte_arriba"].image = object()
         if include_leg_reference:
             self.slots["parte_abajo"].image = object()
         if include_pose:
@@ -48,7 +47,9 @@ class FakePromptApp(PromptMixin):
 
         self.base_is_normal = False
         self.base_description = ""
-        self.clothing_var = Var("Otros")
+        self.clothing_var = Var("Body" if bare_legs else "Otros")
+        if bare_legs:
+            self.slots["ropa"].image = object()
         self.lower_clothing_var = Var("Otros")
         self.garment_length_var = Var("Automático")
         self.sleeves_var = Var("Automático")
@@ -88,24 +89,28 @@ class FakePromptApp(PromptMixin):
 
 
 class BareLegsPromptTests(unittest.TestCase):
-    def make_app(self, upper_type="Body", has_upper_image=True, checked=True):
-        app = FakePromptApp(
-            bare_legs=checked,
-            include_leg_reference=True,
-        )
-        app.upper_clothing_var = Var(upper_type)
-        if not has_upper_image:
-            app.slots["parte_arriba"].image = None
+    def make_app(self, general_type="Body", has_general_image=True, checked=True):
+        app = FakePromptApp(bare_legs=checked, include_leg_reference=False)
+        app.clothing_var = Var(general_type)
+        app.slots["ropa"].image = object() if has_general_image else None
+        app.slots["parte_arriba"].image = None
+        app.slots["parte_abajo"].image = None
         return app
 
-    def test_body_and_explicit_checkbox_activates_rule(self):
+    def test_general_body_and_explicit_choice_activates_rule(self):
         self.assertTrue(PromptMixin.bare_legs_requested(self.make_app()))
 
-    def test_other_upper_garment_does_not_activate_rule(self):
-        self.assertFalse(PromptMixin.bare_legs_requested(self.make_app(upper_type="Top")))
+    def test_body_in_upper_slot_does_not_activate_general_body_rule(self):
+        app = self.make_app(general_type="Otros", has_general_image=False, checked=True)
+        app.upper_clothing_var = Var("Body")
+        app.slots["parte_arriba"].image = object()
+        self.assertFalse(PromptMixin.bare_legs_requested(app))
 
-    def test_missing_upper_reference_does_not_activate_rule(self):
-        self.assertFalse(PromptMixin.bare_legs_requested(self.make_app(has_upper_image=False)))
+    def test_other_general_clothing_does_not_activate_rule(self):
+        self.assertFalse(PromptMixin.bare_legs_requested(self.make_app(general_type="Otros")))
+
+    def test_missing_general_reference_does_not_activate_rule(self):
+        self.assertFalse(PromptMixin.bare_legs_requested(self.make_app(has_general_image=False)))
 
     def test_unchecked_option_does_not_activate_rule(self):
         self.assertFalse(PromptMixin.bare_legs_requested(self.make_app(checked=False)))
@@ -121,30 +126,26 @@ class BareLegsPromptTests(unittest.TestCase):
         lines = PromptMixin.adjustment_lines(app)
         self.assertTrue(any("TONO DE PIEL AUTOMÁTICO" in line for line in lines))
 
-    @unittest.expectedFailure  # Prueba heredada que ya fallaba en actualizador-modular; queda fuera del alcance 1.04.
-    def test_leg_reference_is_attached_and_assigned_only_to_leg_anatomy(self):
-        app = FakePromptApp(include_leg_reference=True)
+    def test_general_body_reference_is_kept_and_lower_reference_is_not_used(self):
+        app = FakePromptApp(bare_legs=True, include_leg_reference=True)
         prompt, order = app.build_prompt_brief()
-        self.assertIn("BARE-LEG REFERENCE: inspect image 3 (parte_abajo.jpg)", prompt)
-        self.assertEqual(
-            [item["filename"] for item in order[:2]],
-            ["parte_arriba.jpg", "parte_abajo.jpg"],
-        )
+        self.assertIn("GENERAL CLOTHING — BODY", prompt)
+        self.assertIn("leave the legs uncovered", prompt.lower())
+        names = [item["filename"] for item in order]
+        self.assertIn("ropa.jpg", names)
+        self.assertNotIn("parte_abajo.jpg", names)
         self.assertNotIn("AUTOMATIC SKIN TONE:", prompt)
-        self.assertIn("replace the chroma bodysuit only with the specific upper-body garment", prompt)
 
     def test_pose_reference_is_authoritative(self):
         app = FakePromptApp(bare_legs=False, include_pose=True)
         prompt, order = app.build_prompt_brief()
-        self.assertIn("POSE — STRICT REFERENCE MATCH: use image 4 (pose.jpg)", prompt)
+        self.assertIn("POSE — STRICT REFERENCE MATCH", prompt)
 
-    @unittest.expectedFailure  # Prueba heredada que ya fallaba en actualizador-modular; queda fuera del alcance 1.04.
-    def test_no_leg_reference_does_not_invent_an_image_number(self):
-        app = FakePromptApp(include_leg_reference=False)
+    def test_bare_legs_without_lower_reference_does_not_invent_image_number(self):
+        app = FakePromptApp(bare_legs=True, include_leg_reference=False)
         prompt, order = app.build_prompt_brief()
-        self.assertNotIn("BARE-LEG REFERENCE: inspect image", prompt)
-        self.assertIn("BARE LEGS — ABSOLUTE PRIORITY", prompt)
-
+        self.assertNotIn("parte_abajo.jpg", [item["filename"] for item in order])
+        self.assertIn("GENERAL CLOTHING — BODY", prompt)
 
 
 
@@ -339,7 +340,7 @@ class SinglePromptFlowTests(unittest.TestCase):
         calls = []
         fake = SimpleNamespace(
             slots={"base": SimpleNamespace(image=object())},
-            build_prompt=lambda: ("prompt", [{"filename": f"ref_{i}.jpg"} for i in range(9)]),
+            build_prompt=lambda: ("prompt", [{"filename": f"ref_{i}.jpg"} for i in range(8)]),
             _copy_instructions_single=lambda: calls.append("single") or "ok",
         )
         result = App.copy_instructions(fake)
