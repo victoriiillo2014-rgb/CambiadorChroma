@@ -251,6 +251,7 @@ class App(PromptMixin, BaseTk):
         ttk.Button(bar, text="👁 Vista previa", command=self.preview_prompt).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="🗑 Limpiar todo", command=self.clear_all).pack(side="left")
         ttk.Button(bar, text="⚙ Ajustes iniciales", command=self.open_initial_settings).pack(side="left", padx=(6, 0))
+        ttk.Button(bar, text="📂 Carpeta de imágenes", command=self.change_image_directory).pack(side="left", padx=(6, 0))
         ttk.Button(bar, text="📖 Releer instrucciones", command=lambda: show_relearn_instructions(self)).pack(side="left", padx=(6, 0))
 
         # Zona de trabajo: cuatro columnas a todo el ancho, con barra de desplazamiento
@@ -689,6 +690,21 @@ class App(PromptMixin, BaseTk):
             self._show_tattoo()
         except Exception as e:
             messagebox.showerror("Error", f"No se pudo pegar o recortar la imagen:\\n{e}", parent=self)
+
+    def change_image_directory(self):
+        """Cambia la carpeta común usada como inicio por todos los botones Subir."""
+        current = self.cfg.get("directorios", {}).get("imagenes", str(Path.home()))
+        selected = filedialog.askdirectory(
+            parent=self,
+            title="Carpeta predeterminada de imágenes",
+            initialdir=current if Path(current).is_dir() else str(Path.home()),
+            mustexist=True,
+        )
+        if not selected:
+            return
+        self.cfg.setdefault("directorios", {})["imagenes"] = str(Path(selected).resolve())
+        save_config(self.cfg)
+        self.status.configure(text=f"Carpeta de imágenes actualizada: {selected}")
 
     def choose_image_path(self, **kwargs):
         """Abre cualquier selector de imágenes desde la carpeta preferida."""
@@ -1793,7 +1809,7 @@ class App(PromptMixin, BaseTk):
             f'  {i}. {item["filename"]} — {item["label"]}' for i, item in enumerate(order, 2)
         ])
         try:
-            package_dir = create_model_package()
+            package_dir = create_model_package(self.cfg)
             self.slots["base"].image.convert("RGB").save(
                 package_dir / base_filename, "JPEG", quality=100, subsampling=0, optimize=True
             )
