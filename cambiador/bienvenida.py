@@ -90,6 +90,11 @@ def _show_wizard(app, first_run, start_page):
     directory_row(directories, 0, "Carpeta para guardar los prompts y paquetes generados (Modelos):", prompts_var, "Elegir carpeta para guardar los prompts")
     directory_row(directories, 2, "Carpeta predeterminada para buscar e importar imágenes:", images_var, "Elegir carpeta de imágenes")
 
+    # Botón visible dentro del propio panel de directorios para confirmar las rutas.
+    ttk.Button(directories, text="Aceptar", command=lambda: go_next()).grid(
+        row=4, column=0, sticky="e", pady=(8, 0)
+    )
+
     settings_frame = ttk.LabelFrame(outer, text="Ajustes rápidos", padding=10)
     settings_canvas = tk.Canvas(settings_frame, highlightthickness=0, height=285)
     settings_scroll = ttk.Scrollbar(settings_frame, orient="vertical", command=settings_canvas.yview)
