@@ -29,5 +29,5 @@ jobs:
       - name: Verificar imports
         run: python -c "import cambiador.vistas_imagen, cambiador.prompts; import app"
       - name: Probar condición de activación
-        run: python -m unittest discover -s tests -p "test_body_legs.py"
+        run: python -m unittest discover -s tests
 # Rebuild after correcting the two-phase prompt line joining.
