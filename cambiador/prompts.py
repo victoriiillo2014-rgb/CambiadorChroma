@@ -606,24 +606,33 @@ class PromptMixin:
                 )
             ]
             prompt2_lines = [
-                line.replace("mono.jpg", "image 1 (the image generated in Part 1)")
-                    .replace("original.jpg", "image 1 (the image generated in Part 1)")
+                line.replace("mono.jpg", "the final image you generated in Part 1 in this same conversation")
+                    .replace("original.jpg", "the final image you generated in Part 1 in this same conversation")
+                    .replace("the first image", "the Part 1 generated BASE image")
                 for line in prompt2_lines
                 if not line.startswith("FOTO BASE:")
             ]
             prompt2_lines.insert(0,
-                "STEP 2 — CONTINUE FROM PART 1. The FIRST image attached in this request (image 1) "
-                "is the exact image just generated in Part 1 and is now the ONLY BASE. Edit that image "
-                "directly. Do not use or request the original photo and do not recreate the person from scratch. "
-                "PRESERVE PART 1: keep the same identity, face, body proportions, clothing, hairstyle and every "
-                "successful change from Part 1. Apply only the additional changes represented by the references "
-                "attached in this second part. Explicit accessory replacement instructions in this part take priority "
-                "over preserving the corresponding original accessory."
+                "STEP 2 — CONTINUE FROM THE IMAGE YOU GENERATED IN PART 1. In this same Gemini conversation, use the "
+                "final image YOU generated in your immediately preceding Part 1 response. That image is already "
+                "in this conversation's history: retrieve it from there and use it as the ONLY BASE for this step. "
+                "It is NOT one of the new reference files in the Part 2 folder. The files supplied for Part 2 are "
+                "only the additional reference images for the remaining changes, together with this message. "
+                "First use your own Part 1 result as the BASE; then use each Part 2 reference only for its assigned "
+                "change below. Do not treat any Part 2 reference as the BASE. Do not use or request the original "
+                "photograph and do not recreate the person from scratch. If you cannot access your own final Part 1 "
+                "image in this conversation's history, explicitly ask for that generated result; never substitute "
+                "the original photograph or a reference image. PRESERVE PART 1: keep the same identity, face, body "
+                "proportions, clothing, hairstyle and every successful change from Part 1. Apply only the additional "
+                "changes represented by the references attached in this second part. Explicit accessory replacement "
+                "instructions in this part take priority over preserving the corresponding original accessory."
             )
             prompt2_lines.append(
-                "EXECUTE PART 2 NOW: edit image 1 (the Part 1 result) using only the references attached "
-                "for this second part. Preserve all successful Part 1 changes and return one finished photograph. "
-                "If image 1 is missing, ask for it; never substitute the original photo."
+                "EXECUTE PART 2 NOW: edit the final image you generated in Part 1 and retrieve from this same conversation's "
+                "history, using the additional reference images supplied in the Part 2 folder only for their assigned "
+                "changes. Preserve all successful Part 1 changes and return one finished photograph. If you cannot "
+                "access your Part 1 result in the conversation history, ask the user to attach that generated result; "
+                "never substitute the original photograph or a reference image."
             )
         else:
             prompt1_lines = [
@@ -658,25 +667,34 @@ class PromptMixin:
                 and not line.startswith("FOTO BASE:")
             ]
             prompt2_lines = [
-                line.replace("mono.jpg", "imagen 1 (resultado generado en la parte 1)")
-                    .replace("original.jpg", "imagen 1 (resultado generado en la parte 1)")
+                line.replace("mono.jpg", "la imagen final que generaste en la Parte 1 en esta misma conversación")
+                    .replace("original.jpg", "la imagen final que generaste en la Parte 1 en esta misma conversación")
+                    .replace("la primera imagen", "la imagen BASE generada en la Parte 1")
                 for line in prompt2_lines
             ]
             prompt2_lines.insert(0,
-                "PASO 2 — CONTINUAR SOBRE EL RESULTADO DE LA PARTE 1. La PRIMERA imagen adjunta en esta "
-                "solicitud (imagen 1) es exactamente la imagen recién generada en la parte 1 y ahora es la "
-                "ÚNICA FOTO BASE. Edita directamente esa imagen. No utilices ni solicites la fotografía original "
-                "y no reconstruyas a la persona desde cero. CONSERVAR LA PARTE 1: mantén la misma identidad, "
-                "rostro, proporciones corporales, ropa, peinado y todos los cambios correctos de la primera parte. "
-                "Aplica únicamente las modificaciones adicionales representadas por las referencias adjuntas "
-                "en esta segunda parte. Las instrucciones específicas de sustitución de accesorios de esta parte "
-                "tienen prioridad sobre la conservación del accesorio original correspondiente."
+                "PASO 2 — CONTINUAR SOBRE LA IMAGEN GENERADA POR TI EN LA PARTE 1. En esta misma conversación de "
+                "Gemini, recupera tu última imagen final generada al terminar la Parte 1. Esa imagen ya está en "
+                "el historial de esta conversación y debe ser la ÚNICA FOTO BASE de este segundo paso. NO es una "
+                "de las nuevas fotografías de referencia de la carpeta Parte 2. Los archivos de Parte 2 contienen "
+                "únicamente las referencias adicionales para los cambios que faltan y este mensaje. Primero utiliza "
+                "tu propio resultado de la Parte 1 como FOTO BASE; después consulta las nuevas referencias de Parte 2 "
+                "y aplica cada una exclusivamente al cambio que le corresponde según las instrucciones siguientes. "
+                "No confundas ninguna referencia de Parte 2 con la FOTO BASE. No utilices ni solicites la fotografía "
+                "original y no reconstruyas a la persona desde cero. Si no puedes acceder a tu propia imagen final "
+                "de la Parte 1 en el historial de esta conversación, pide expresamente que se adjunte ese resultado "
+                "generado; nunca lo sustituyas por la fotografía original ni por una referencia. CONSERVAR LA PARTE 1: "
+                "mantén la misma identidad, rostro, proporciones corporales, ropa, peinado y todos los cambios "
+                "correctos de la primera parte. Aplica únicamente las modificaciones adicionales representadas por "
+                "las referencias adjuntas en esta segunda parte. Las instrucciones específicas de sustitución de "
+                "accesorios de esta parte tienen prioridad sobre la conservación del accesorio original correspondiente."
             )
             prompt2_lines.append(
-                "EJECUTA LA PARTE 2 AHORA: edita la imagen 1 (resultado de la parte 1) utilizando únicamente "
-                "las referencias adjuntas de esta segunda parte. Conserva todos los cambios correctos de la parte 1 "
-                "y devuelve una única fotografía final. Si falta la imagen 1, solicítala; nunca la sustituyas por "
-                "la fotografía original."
+                "EJECUTA LA PARTE 2 AHORA: edita tu imagen final generada en la Parte 1 y recuperada del historial de "
+                "esta misma conversación. Utiliza las fotografías de referencia de la carpeta Parte 2 únicamente "
+                "para los cambios que les corresponden. Conserva todos los cambios correctos de la Parte 1 y devuelve "
+                "una única fotografía final. Si no puedes acceder a tu resultado de la Parte 1 en esta conversación, "
+                "pide que se adjunte esa imagen generada; nunca la sustituyas por la fotografía original ni por una referencia."
             )
 
         return "\n".join(prompt1_lines), order1, "\n".join(prompt2_lines), order2
