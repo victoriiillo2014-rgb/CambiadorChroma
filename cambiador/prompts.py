@@ -1920,6 +1920,20 @@ class PromptMixin:
             "Utiliza esta etiqueta solo para identificar el tipo; copia fielmente de la fotografía el corte, cintura, tiro, largo, ajuste, color, tejido, textura, estampado, costuras y adornos. "
             "Aplica únicamente a la parte inferior del cuerpo. No copies la persona ni el fondo."
         )
+        lower_type = str(self.lower_clothing_var.get() or "").strip().lower()
+        shorts_selected = any(term in lower_type for term in ("short", "pantalón corto", "pantalon corto", "bermuda"))
+        # Natural, casual shorts styling for beach/beauty-room scenes only when
+        # no exact lower-garment photo reference is supplied.
+        if shorts_selected and self.slots["parte_abajo"].image is None:
+            lower_detail += (
+                " ESTILISMO NATURAL DE SHORTS: cuando la escena sea una playa, piscina o cabina/sala de belleza "
+                "y los shorts encajen con el contexto, utiliza unos shorts deportivos muy cortos de tiro bajo, "
+                "con corte tipo culotte corto o short deportivo ajustado, como una prenda casual realista y no como ropa interior. "
+                "Deja el abdomen y el ombligo completamente al descubierto para que se vean con claridad. "
+                "Si la persona BASE lleva un piercing en el ombligo, conserva exactamente ese piercing y haz que resulte visible "
+                "de forma natural; no lo inventes si no aparece en la BASE. "
+                "Esta preferencia no debe cambiar la pose, anatomía ni el encuadre."
+            )
         if not self.bare_legs_requested():
             category_rule("PARTE DE ARRIBA", "parte_arriba", "", upper_detail)
             if self.slots["parte_arriba"].image is not None and self.slots["parte_abajo"].image is None:
