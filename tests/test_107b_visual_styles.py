@@ -56,6 +56,7 @@ class VisualStylePromptTests(unittest.TestCase):
         self.assertIn("Coleccionista", english)
         self.assertIn("3:4", spanish)
         self.assertIn("85–90%", spanish)
+        self.assertIn("Funko Pop figure", english)
 
 
 if __name__ == "__main__":
