@@ -15,17 +15,33 @@ def app_folder():
     return Path(__file__).resolve().parent.parent
 
 
+def windows_pictures_directory():
+    """Devuelve la carpeta Imágenes/Pictures estándar del usuario de Windows."""
+    if os.name == "nt":
+        try:
+            import ctypes
+            from ctypes import wintypes
+            # CSIDL_MYPICTURES = 0x0027; SHGFP_TYPE_CURRENT = 0
+            buffer = ctypes.create_unicode_buffer(wintypes.MAX_PATH)
+            result = ctypes.windll.shell32.SHGetFolderPathW(
+                None, 0x0027, None, 0, buffer
+            )
+            if result == 0 and buffer.value:
+                return Path(buffer.value)
+        except Exception:
+            pass
+    candidates = (Path.home() / "Pictures", Path.home() / "Imágenes", Path.home() / "Images")
+    for candidate in candidates:
+        if candidate.is_dir():
+            return candidate
+    return Path.home() / "Pictures"
+
+
 def default_directories():
     models_dir = app_folder() / "Modelos"
     models_dir.mkdir(parents=True, exist_ok=True)
-    # En la instalación 1.07c independiente no se preselecciona carpeta de búsqueda.
-    if os.environ.get("CAMBIADOR_INDEPENDIENTE_LIMPIO") == "1":
-        return {"prompts": str(models_dir), "imagenes": ""}
-    # Ruta común y neutra para las instalaciones normales.
-    documents_dir = Path.home() / "Documents"
-    if not documents_dir.is_dir():
-        documents_dir = Path.home() / "Documentos"
-    images_dir = documents_dir / "Imagenes"
+    # La independiente 1.09 parte de la carpeta Imágenes estándar de Windows.
+    images_dir = windows_pictures_directory()
     images_dir.mkdir(parents=True, exist_ok=True)
     return {"prompts": str(models_dir), "imagenes": str(images_dir)}
 
