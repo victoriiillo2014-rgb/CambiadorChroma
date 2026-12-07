@@ -1972,9 +1972,10 @@ class App(PromptMixin, BaseTk):
 
         ttk.Label(
             win,
-            text="Pulsa cada parte en orden. Pega y envía la parte 1; después continúa en la misma conversación "
-                 "de la IA con la parte 2 y las siguientes. No vuelvas a adjuntar la foto original en las partes "
-                 "posteriores: la IA debe continuar desde su último resultado generado.",
+            text="Pulsa cada parte en orden. Pega y envía la parte 1. La IA debe devolverte una imagen intermedia y pedirte "
+                 "«Pégame ahora la parte 2 y terminamos la composición». Entonces copia y envía la parte 2 en esa misma "
+                 "conversación. No adjuntes de nuevo la foto original en las partes posteriores: la IA debe continuar "
+                 "desde su último resultado generado.",
             wraplength=455, justify="center",
         ).pack(padx=18, pady=(0, 12))
 
