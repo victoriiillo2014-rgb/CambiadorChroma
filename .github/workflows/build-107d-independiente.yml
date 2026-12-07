@@ -106,6 +106,8 @@ jobs:
             CambiadorChroma 1.07d Independiente.
 
             Incluye las correcciones de salida única en Pixar, preservación de detalles del calzado, selección de mano para anillos y el botón «Abrir Google IA».
+            Incluye reglas de texto Funko: el nombre de la serie conserva exactamente la capitalización escrita; el tipo y el nombre de la figura se imprimen en MAYÚSCULAS.
+            En generación dividida, la Parte 1 pide pegar la Parte 2 antes de finalizar la composición.
             Instalación independiente; no sustituye versiones anteriores.
           files: |
             CambiadorChroma-1.07d-Independiente.zip
