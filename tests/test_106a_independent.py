@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class Independent108bTests(unittest.TestCase):
     def test_version_is_independent_108b(self):
-        self.assertEqual(app.APP_VERSION, "1.09 independiente")
+        self.assertEqual(app.APP_VERSION, "1.09b independiente")
 
     def test_configuration_file_is_separate_from_105(self):
         self.assertEqual(CONFIG_FILE.name, ".cambiador_chroma_107c.json")
@@ -25,7 +25,7 @@ class Independent108bTests(unittest.TestCase):
     def test_independent_entrypoint_uses_clean_first_run_mode(self):
         entry = (ROOT / "app_independiente.py").read_text(encoding="utf-8")
         workflow = (ROOT / ".github" / "workflows" / "build-109-independiente.yml").read_text(encoding="utf-8")
-        self.assertIn(".cambiador_109_independiente.json", entry)
+        self.assertIn(".cambiador_109b_independiente.json", entry)
         self.assertIn('CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"', entry)
         self.assertIn("app_independiente.py", workflow)
         self.assertIn("--collect-all google.genai app_independiente.py", workflow)
@@ -96,7 +96,7 @@ class Independent108bTests(unittest.TestCase):
     def test_share_package_builds_from_dedicated_entrypoint(self):
         source = (ROOT / ".github" / "workflows" / "build-109-independiente.yml").read_text(encoding="utf-8")
         self.assertIn("app_independiente.py", source)
-        self.assertIn("Cambiador_v1.09_independiente.zip", source)
+        self.assertIn("Cambiador_v1.09b_independiente.zip", source)
         self.assertNotIn("dist-compartir/Cambiador", source)
         self.assertNotIn("app_compartir.py", source)
 
@@ -186,7 +186,7 @@ class Independent108bTests(unittest.TestCase):
         source = (ROOT / "app.py").read_text(encoding="utf-8")
         self.assertIn('text="🎨 Estilo de imagen", command=self.open_image_style_dialog', source)
         self.assertIn('("Fotorealista", "Anime", "Funko", "Pixar", "Pixel Art", "LEGO", "GTA")', source)
-        self.assertIn('APP_VERSION = "1.09 independiente"', source)
+        self.assertIn('APP_VERSION = "1.09b independiente"', source)
         self.assertNotIn("os.startfile(package_dir)", source)
 
     def test_all_visual_styles_have_prompt_instructions_and_funko_fields(self):
