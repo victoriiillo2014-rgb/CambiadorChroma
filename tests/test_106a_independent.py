@@ -178,12 +178,22 @@ class Independent107Tests(unittest.TestCase):
             self.assertIn("botas altas", text)
             self.assertIn("Omite", text)
 
-    def test_anime_option_defaults_off_and_has_separate_initial_setting(self):
-        from cambiador.constantes import CHECK_DEFAULTS, CHECK_OPTIONS
-        self.assertIn(("version_anime", "Versión anime"), CHECK_OPTIONS)
-        self.assertFalse(CHECK_DEFAULTS["version_anime"])
+    def test_image_style_selector_replaces_old_anime_checkbox(self):
+        from cambiador.constantes import CHECK_OPTIONS
+        self.assertNotIn(("version_anime", "Versión anime"), CHECK_OPTIONS)
         source = (ROOT / "app.py").read_text(encoding="utf-8")
-        self.assertIn('initial_checks.get(key, CHECK_DEFAULTS.get(key, key != "hombros"))', source)
+        self.assertIn('text="🎨 Estilo de imagen", command=self.open_image_style_dialog', source)
+        self.assertIn('("Fotorealista", "Anime", "Funko", "Pixar", "Pixel Art", "LEGO", "GTA")', source)
+        self.assertIn('APP_VERSION = "1.07b - Independiente"', source)
+        self.assertNotIn("os.startfile(package_dir)", source)
+
+    def test_all_visual_styles_have_prompt_instructions_and_funko_fields(self):
+        source = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
+        for style in ("Funko", "Pixar", "Pixel Art", "LEGO", "GTA"):
+            self.assertIn('if style == "' + style + '"', source)
+        self.assertIn("self.anime_style_line_es()", source)
+        self.assertIn("Front name strip text", source)
+        self.assertIn("Texto de la franja inferior frontal", source)
 
     def test_prompt_anime_changes_style_only_and_fidelity_rules_exist(self):
         source = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
