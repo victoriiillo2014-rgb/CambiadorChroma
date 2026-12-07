@@ -21,10 +21,10 @@ class PromptMixin:
         if style == "Anime":
             return self.anime_style_line_en()
         if style == "Funko":
-            name = getattr(self, "funko_name", "") or "[NOMBRE_FUNKO]"
-            category = getattr(self, "funko_type", "") or "[CATEGORÍA_FUNKO — invent a fitting category such as FASHION, URBAN, GAMES or ICONS]"
+            name = getattr(self, "funko_name", "") or "invent a creative name inspired by the outfit and attitude"
+            category = getattr(self, "funko_type", "") or "invent a fitting category such as FASHION, URBAN, GAMES or ICONS"
             series = getattr(self, "funko_series", "") or "Cambiador de Vic"
-            number = getattr(self, "funko_number", "") or "[choose a random two-digit number]"
+            number = getattr(self, "funko_number", "") or "choose a random two-digit number"
             return (
                 "FUNKO POP VISUAL STYLE ONLY: transform the BASE person and their complete look into a collectible vinyl "
                 "Funko Pop figure (oversized square head, round black button eyes, chibi proportions and vinyl finish), "
@@ -83,10 +83,10 @@ class PromptMixin:
         if style == "Anime":
             return self.anime_style_line_es()
         if style == "Funko":
-            name = getattr(self, "funko_name", "") or "[NOMBRE_FUNKO — inventa uno según el look y la actitud]"
-            category = getattr(self, "funko_type", "") or "[CATEGORÍA_FUNKO — inventa una categoría adecuada como FASHION, URBAN, GAMES o ICONS]"
+            name = getattr(self, "funko_name", "") or "inventa un nombre creativo basado en el conjunto y la actitud"
+            category = getattr(self, "funko_type", "") or "inventa una categoría adecuada como FASHION, URBAN, GAMES o ICONS"
             series = getattr(self, "funko_series", "") or "Cambiador de Vic"
-            number = getattr(self, "funko_number", "") or "[elige un número aleatorio de dos cifras]"
+            number = getattr(self, "funko_number", "") or "elige un número aleatorio de dos cifras"
             return (
                 "ESTILO VISUAL FUNKO POP ÚNICAMENTE: transforma a la persona de la BASE y su conjunto en una figura "
                 "coleccionable de vinilo estilo Funko Pop (cabeza grande y cuadrada, ojos negros redondos tipo botón, "
