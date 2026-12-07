@@ -3,7 +3,7 @@ name: Cambiador versión 1.09c independiente
 
 on:
   push:
-    branches: [version-1.09c-independiente]
+    branches: [1.09c-trabajo]
     paths:
       - "app.py"
       - "app_independiente.py"
