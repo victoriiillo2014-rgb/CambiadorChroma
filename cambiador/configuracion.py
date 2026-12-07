@@ -100,6 +100,10 @@ def load_config():
             "ajustes_iniciales": defaults,
             "directorios": dirs,
             "ajustes_cuerpo_neutros_v1": True,
+            "funko_name": data.get("funko_name", ""),
+            "funko_type": data.get("funko_type", ""),
+            "funko_series": data.get("funko_series", "Cambiador de Vic"),
+            "funko_number": data.get("funko_number", ""),
         }
         if clean_independent:
             clean["independiente_memoria_limpia_v2"] = True
@@ -111,6 +115,10 @@ def load_config():
             "ajustes_iniciales": defaults,
             "directorios": dirs,
             "ajustes_cuerpo_neutros_v1": True,
+            "funko_name": "",
+            "funko_type": "",
+            "funko_series": "Cambiador de Vic",
+            "funko_number": "",
         }
         if clean_independent:
             clean["independiente_memoria_limpia_v1"] = True
@@ -135,6 +143,10 @@ def save_config(cfg):
             "ajustes_iniciales": cfg.get("ajustes_iniciales", {}),
             "directorios": cfg.get("directorios", default_directories()),
             "ajustes_cuerpo_neutros_v1": bool(cfg.get("ajustes_cuerpo_neutros_v1", True)),
+            "funko_name": cfg.get("funko_name", ""),
+            "funko_type": cfg.get("funko_type", ""),
+            "funko_series": cfg.get("funko_series", "Cambiador de Vic"),
+            "funko_number": cfg.get("funko_number", ""),
         }
         if "independiente_memoria_limpia_v1" in cfg:
             clean["independiente_memoria_limpia_v1"] = bool(cfg["independiente_memoria_limpia_v1"])
