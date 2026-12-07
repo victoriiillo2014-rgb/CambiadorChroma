@@ -220,7 +220,7 @@ class App(PromptMixin, BaseTk):
         self.funko_series = self.cfg.get("funko_series", "Cambiador de Vic")
         self.funko_number = self.cfg.get("funko_number", "")
         self.funko_chase = bool(self.cfg.get("funko_chase", False))
-        self.funko_edition = self.cfg.get("funko_edition", "Chase" if self.funko_chase else "Normal")
+        self.funko_edition = self.cfg.get("funko_edition", "Normal")
         self.funko_units = int(self.cfg.get("funko_units", 1000))
         self.active_slot = None
         self.base_is_normal = False
