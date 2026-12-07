@@ -120,6 +120,8 @@ def load_config():
             "funko_type": data.get("funko_type", ""),
             "funko_series": data.get("funko_series", "Cambiador de Vic"),
             "funko_number": data.get("funko_number", ""),
+            "catalogador_instalado": bool(data.get("catalogador_instalado", False)),
+            "catalogador_exe": data.get("catalogador_exe", ""),
         }
         if clean_independent:
             clean["independiente_memoria_limpia_v2"] = True
@@ -163,6 +165,8 @@ def save_config(cfg):
             "funko_type": cfg.get("funko_type", ""),
             "funko_series": cfg.get("funko_series", "Cambiador de Vic"),
             "funko_number": cfg.get("funko_number", ""),
+            "catalogador_instalado": bool(cfg.get("catalogador_instalado", False)),
+            "catalogador_exe": cfg.get("catalogador_exe", ""),
         }
         if "independiente_memoria_limpia_v1" in cfg:
             clean["independiente_memoria_limpia_v1"] = bool(cfg["independiente_memoria_limpia_v1"])
