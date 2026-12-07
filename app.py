@@ -114,7 +114,7 @@ TATTOO_DETAIL_OPTIONS = {
 }
 
 
-APP_VERSION = "1.07"
+APP_VERSION = "1.07b - Independiente"
 
 
 
@@ -214,6 +214,9 @@ class App(PromptMixin, BaseTk):
         except tk.TclError:
             pass
         self.cfg = load_config()
+        self.image_style_var = tk.StringVar(value=self.cfg.get("estilo_imagen", "Fotorealista"))
+        self.funko_name = self.cfg.get("funko_name", "")
+        self.funko_type = self.cfg.get("funko_type", "")
         self.active_slot = None
         self.base_is_normal = False
         self.base_description = ""
@@ -245,6 +248,7 @@ class App(PromptMixin, BaseTk):
             command=self.copy_instructions,
         )
         self.btn.pack(side="left", padx=(0, 10))
+        ttk.Button(bar, text="🎨 Estilo de imagen", command=self.open_image_style_dialog).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="🌐 Abrir Gemini",
                    command=lambda: __import__("webbrowser").open_new_tab("https://gemini.google.com/")).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="🤖 Abrir ChatGPT",
@@ -1477,6 +1481,34 @@ class App(PromptMixin, BaseTk):
         except Exception as e:
             messagebox.showerror("No se pudo abrir", str(e), parent=self)
 
+    def open_image_style_dialog(self):
+        """Selector independiente de estilo visual para la generación."""
+        win = tk.Toplevel(self)
+        win.title("Estilo de imagen")
+        win.transient(self)
+        win.resizable(False, False)
+        frame = ttk.Frame(win, padding=16)
+        frame.pack(fill="both", expand=True)
+        ttk.Label(frame, text="Elige el estilo visual de la próxima generación:",
+                  font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(0, 10))
+        choices = ("Fotorealista", "Anime", "Funko", "Pixar", "Pixel Art", "LEGO", "GTA")
+        selected = tk.StringVar(value=self.image_style_var.get() if self.image_style_var.get() in choices else "Fotorealista")
+        for choice in choices:
+            ttk.Radiobutton(frame, text=choice, value=choice, variable=selected).pack(anchor="w", pady=2)
+        buttons = ttk.Frame(frame)
+        buttons.pack(fill="x", pady=(14, 0))
+        def accept():
+            self.image_style_var.set(selected.get())
+            self.cfg["estilo_imagen"] = selected.get()
+            save_config(self.cfg)
+            self.status.configure(text=f"Estilo de imagen seleccionado: {selected.get()}")
+            win.destroy()
+        ttk.Button(buttons, text="Cancelar", command=win.destroy).pack(side="right", padx=(6, 0))
+        ttk.Button(buttons, text="Aceptar", command=accept).pack(side="right")
+        self._center_window(win, self)
+        win.grab_set()
+        win.bind("<Escape>", lambda _event: win.destroy())
+
     def open_initial_settings(self):
         """Edita las casillas que se aplican al iniciar y al restablecer el diseño."""
         win = tk.Toplevel(self)
@@ -1697,6 +1729,21 @@ class App(PromptMixin, BaseTk):
         if not self.slots["base"].image:
             messagebox.showwarning("Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).", parent=self)
             return
+        if self.image_style_var.get() == "Funko":
+            name = simpledialog.askstring("Figura Funko", "¿Qué nombre quieres en la franja inferior frontal?",
+                                         initialvalue=self.funko_name, parent=self)
+            if name is None:
+                return
+            kind = simpledialog.askstring("Figura Funko", "¿Qué tipo de Funko quieres debajo del logotipo POP!?",
+                                         initialvalue=self.funko_type, parent=self)
+            if kind is None:
+                return
+            self.funko_name = name.strip() or "Funko"
+            self.funko_type = kind.strip() or "Funko"
+            self.cfg["funko_name"] = self.funko_name
+            self.cfg["funko_type"] = self.funko_type
+            self.cfg["estilo_imagen"] = "Funko"
+            save_config(self.cfg)
         try:
             _prompt, references = self.build_prompt()
         except Exception as e:
@@ -1724,6 +1771,7 @@ class App(PromptMixin, BaseTk):
 
     def _copy_instructions_split(self, full_order):
         """Prepara todas las partes manteniendo cada referencia con su bloque de instrucciones."""
+        self.cfg["estilo_imagen"] = self.image_style_var.get()
         self.cfg["ajustes"] = {
             "pecho": self.chest_var.get(),
             "figura": self.figure_var.get(),
@@ -1952,6 +2000,7 @@ class App(PromptMixin, BaseTk):
             messagebox.showwarning("Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).")
             return
 
+        self.cfg["estilo_imagen"] = self.image_style_var.get()
         self.cfg["ajustes"] = {
             "pecho": self.chest_var.get(),
             "figura": self.figure_var.get(),
@@ -2061,10 +2110,6 @@ class App(PromptMixin, BaseTk):
             f"Carpeta: {package_dir}\n\n"
             f"Contenido: {listing}",
         )
-        try:
-            os.startfile(package_dir)
-        except Exception:
-            pass
 
 
 
