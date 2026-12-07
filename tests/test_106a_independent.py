@@ -15,8 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class Independent108bTests(unittest.TestCase):
-    def test_version_is_independent_108b(self):
-        self.assertEqual(app.APP_VERSION, "1.09b independiente")
+    def test_version_is_independent_109c(self):
+        self.assertEqual(app.APP_VERSION, "1.09c independiente")
 
     def test_configuration_file_is_separate_from_105(self):
         self.assertEqual(CONFIG_FILE.name, ".cambiador_chroma_107c.json")
@@ -51,12 +51,12 @@ class Independent108bTests(unittest.TestCase):
                         self.assertTrue(first["independiente_memoria_limpia_v2"])
                         self.assertTrue(config_path.is_file())
                         first["ajustes"] = {"pecho": "Mediano", "color_pelo": "Castaño oscuro"}
-                        first["ajustes_iniciales"]["hombros"] = True
+                        first["ajustes_iniciales"]["reducir_falda_shorts"] = True
                         self.assertTrue(configuracion.save_config(first))
 
                         second = configuracion.load_config()
                         self.assertEqual(second["ajustes"], first["ajustes"])
-                        self.assertTrue(second["ajustes_iniciales"]["hombros"])
+                        self.assertTrue(second["ajustes_iniciales"]["reducir_falda_shorts"])
                         self.assertFalse(second["ajustes_iniciales"]["sin_bulto"])
                         stored = json.loads(config_path.read_text(encoding="utf-8"))
                         self.assertEqual(stored["ajustes"], first["ajustes"])
@@ -70,7 +70,7 @@ class Independent108bTests(unittest.TestCase):
 
     def test_prompt_output_directory_can_be_changed_from_main_window(self):
         source = (ROOT / "app.py").read_text(encoding="utf-8")
-        self.assertIn('text="📂 Carpeta de imágenes", command=self.change_image_directory', source)
+        self.assertIn('text="📂 Imágenes", style="Top.TButton", command=self.change_image_directory', source)
         self.assertIn('text="📁 Prompts", command=self.open_prompts_menu', source)
         self.assertIn('text="📁 Carpeta de prompts", command=lambda: run_action(self.change_prompt_directory)', source)
         self.assertIn('text="🧹 Limpieza de prompts", command=lambda: run_action(self.cleanup_prompts)', source)
@@ -184,9 +184,9 @@ class Independent108bTests(unittest.TestCase):
         from cambiador.constantes import CHECK_OPTIONS
         self.assertNotIn(("version_anime", "Versión anime"), CHECK_OPTIONS)
         source = (ROOT / "app.py").read_text(encoding="utf-8")
-        self.assertIn('text="🎨 Estilo de imagen", command=self.open_image_style_dialog', source)
+        self.assertIn('text="🎨 Estilo", style="Top.TButton", command=self.open_image_style_dialog', source)
         self.assertIn('("Fotorealista", "Anime", "Funko", "Pixar", "Pixel Art", "LEGO", "GTA")', source)
-        self.assertIn('APP_VERSION = "1.09b independiente"', source)
+        self.assertIn('APP_VERSION = "1.09c independiente"', source)
         self.assertNotIn("os.startfile(package_dir)", source)
 
     def test_all_visual_styles_have_prompt_instructions_and_funko_fields(self):
