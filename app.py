@@ -12,6 +12,8 @@ import os
 import re
 import shutil
 import traceback
+import zipfile
+import io
 from datetime import datetime, timedelta
 from pathlib import Path
 import tkinter as tk
@@ -114,7 +116,7 @@ TATTOO_DETAIL_OPTIONS = {
 }
 
 
-APP_VERSION = "1.08a - Independiente"
+APP_VERSION = "1.08b - Independiente"
 
 
 
@@ -265,8 +267,8 @@ class App(PromptMixin, BaseTk):
         ttk.Button(bar, text="🗑 Limpiar todo", command=self.clear_all).pack(side="left")
         ttk.Button(bar, text="⚙ Ajustes iniciales", command=self.open_initial_settings).pack(side="left", padx=(6, 0))
         ttk.Button(bar, text="📂 Carpeta de imágenes", command=self.change_image_directory).pack(side="left", padx=(6, 0))
-        ttk.Button(bar, text="📁 Carpeta de prompts", command=self.change_prompt_directory).pack(side="left", padx=(6, 0))
-        ttk.Button(bar, text="🧹 Limpieza de prompts", command=self.cleanup_prompts).pack(side="left", padx=(6, 0))
+        ttk.Button(bar, text="📁 Prompts", command=self.open_prompts_menu).pack(side="left", padx=(6, 0))
+        ttk.Button(bar, text="🧩 Precargar diseño", command=self.precargar_diseno).pack(side="left", padx=(6, 0))
 
         # Zona de trabajo: cuatro columnas a todo el ancho, con barra de desplazamiento
         # por si la pantalla es pequeña (así nunca se corta nada por abajo).
@@ -728,6 +730,180 @@ class App(PromptMixin, BaseTk):
             )
             return
         self.status.configure(text=f"Carpeta de imágenes actualizada: {selected}")
+
+    def open_prompts_menu(self):
+        """Agrupa los dos accesos existentes sin alterar sus funciones."""
+        win = tk.Toplevel(self)
+        win.title("Prompts")
+        win.geometry("340x150")
+        win.resizable(False, False)
+        win.transient(self)
+        frame = ttk.Frame(win, padding=16)
+        frame.pack(fill="both", expand=True)
+        ttk.Label(frame, text="Gestión de la carpeta de prompts", font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(0, 12))
+        def run_action(action):
+            win.destroy()
+            self.after_idle(action)
+        ttk.Button(frame, text="📁 Carpeta de prompts", command=lambda: run_action(self.change_prompt_directory)).pack(fill="x", pady=3)
+        ttk.Button(frame, text="🧹 Limpieza de prompts", command=lambda: run_action(self.cleanup_prompts)).pack(fill="x", pady=3)
+        win.bind("<Escape>", lambda _event: win.destroy())
+        self._center_window(win, self)
+        win.grab_set()
+
+    def _design_state(self):
+        """Captura el diseño completo, con imágenes embebidas y sin depender de rutas externas."""
+        from cambiador.disenos import image_to_png_bytes
+        variables = {}
+        for name, value in self.__dict__.items():
+            if isinstance(value, tk.Variable):
+                try:
+                    variables[name] = value.get()
+                except (tk.TclError, RuntimeError):
+                    pass
+        variables["checks"] = {key: var.get() for key, var in self.check_vars.items()}
+        images = {}
+        for key, slot in self.slots.items():
+            if key not in ("tatuajes", "maquillaje") and slot.image is not None:
+                images[f"slot:{key}"] = image_to_png_bytes(slot.image)
+        if self.skin_reference_image is not None:
+            images["skin_reference"] = image_to_png_bytes(self.skin_reference_image)
+
+        def records(items, prefix):
+            result = []
+            for index, item in enumerate(items):
+                record = {key: value for key, value in item.items() if key != "image"}
+                image = item.get("image")
+                if image is not None:
+                    image_key = f"{prefix}:{index}"
+                    images[image_key] = image_to_png_bytes(image)
+                    record["image_key"] = image_key
+                result.append(record)
+            return result
+
+        return {
+            "version": 1,
+            "app_version": APP_VERSION,
+            "variables": variables,
+            "base_is_normal": bool(self.base_is_normal),
+            "base_description": self.base_description,
+            "funko": {
+                "name": self.funko_name, "type": self.funko_type,
+                "series": self.funko_series, "number": self.funko_number,
+                "chase": self.funko_chase, "edition": self.funko_edition,
+                "units": self.funko_units,
+                "moments_respect_background_pose": self.funko_moments_respect_background_pose,
+            },
+            "extra_text": self.extra.get("1.0", "end-1c"),
+            "accessories": records(self.accessories, "accessory"),
+            "tattoos": records(self.tattoos, "tattoo"),
+            "makeup_references": records(self.makeup_references, "makeup"),
+            "accessory_counter": self.accessory_counter,
+            "makeup_counter": self.makeup_counter,
+            "tattoo_counter": self.tattoo_counter,
+            "images": sorted(images),
+        }, images
+
+    def save_current_design(self):
+        """Guarda una única receta completa antes de preparar paquetes o partes."""
+        from cambiador.disenos import write_design_archive
+        root_value = self.cfg.get("directorios", {}).get("prompts")
+        if not root_value:
+            raise RuntimeError("No hay una carpeta de Prompts configurada.")
+        root = Path(root_value).expanduser()
+        root.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        path = root / f"Diseno_{stamp}.cdesign"
+        counter = 2
+        while path.exists():
+            path = root / f"Diseno_{stamp}_{counter}.cdesign"
+            counter += 1
+        state, images = self._design_state()
+        write_design_archive(path, state, images)
+        return path
+
+    def precargar_diseno(self):
+        """Carga un archivo .cdesign y reconstruye el diseño editable completo."""
+        from cambiador.disenos import read_design_archive
+        root_value = self.cfg.get("directorios", {}).get("prompts")
+        initialdir = root_value if root_value and Path(root_value).is_dir() else str(Path.home())
+        selected = filedialog.askopenfilename(
+            parent=self, title="Precargar diseño guardado", initialdir=initialdir,
+            filetypes=[("Diseños de Cambiador", "*.cdesign"), ("Todos los archivos", "*.*")],
+        )
+        if not selected:
+            return
+        try:
+            state, images = read_design_archive(selected)
+            if state.get("version") != 1:
+                raise ValueError("La versión del archivo de diseño no es compatible.")
+            from cambiador.disenos import png_bytes_to_image
+            # Primero se vacía el contenido anterior sin ejecutar la limpieza de preferencias.
+            for slot in self.slots.values():
+                slot.set_image(None)
+                slot.set_enabled(True)
+            for collection in (self.accessories, self.tattoos, self.makeup_references):
+                collection.clear()
+            self.accessory_list.delete(0, "end")
+            self.extra.delete("1.0", "end")
+            for name, value in state.get("variables", {}).items():
+                if name == "checks" or name not in self.__dict__:
+                    continue
+                variable = self.__dict__[name]
+                if isinstance(variable, tk.Variable):
+                    variable.set(value)
+            for key, value in state.get("variables", {}).get("checks", {}).items():
+                if key in self.check_vars:
+                    self.check_vars[key].set(bool(value))
+            self.base_is_normal = bool(state.get("base_is_normal", False))
+            self.base_description = state.get("base_description", "")
+            funko = state.get("funko", {})
+            self.funko_name = funko.get("name", "")
+            self.funko_type = funko.get("type", "")
+            self.funko_series = funko.get("series", "Cambiador de Vic")
+            self.funko_number = funko.get("number", "")
+            self.funko_chase = bool(funko.get("chase", False))
+            self.funko_edition = funko.get("edition", "Normal")
+            self.funko_units = int(funko.get("units", 1000) or 1000)
+            self.funko_moments_respect_background_pose = bool(funko.get("moments_respect_background_pose", True))
+            self.extra.insert("1.0", state.get("extra_text", ""))
+            for key, slot in self.slots.items():
+                image_data = images.get(f"slot:{key}")
+                if image_data and key not in ("tatuajes", "maquillaje"):
+                    slot.set_image(png_bytes_to_image(image_data))
+            self.skin_reference_image = (
+                png_bytes_to_image(images["skin_reference"]) if "skin_reference" in images else None
+            )
+            self.skin_ref_label.configure(text="Referencia cargada" if self.skin_reference_image else "Sin foto")
+            def restore_records(records, image_prefix):
+                restored = []
+                for item in records:
+                    record = dict(item)
+                    image_key = record.pop("image_key", None)
+                    if image_key and image_key in images:
+                        record["image"] = png_bytes_to_image(images[image_key])
+                    restored.append(record)
+                return restored
+            self.accessories[:] = restore_records(state.get("accessories", []), "accessory")
+            for item in self.accessories:
+                suffix = f' · {item.get("location", "")}' if item.get("location") else ""
+                self.accessory_list.insert("end", f'{item.get("kind", "Accesorio")}: {item.get("label", "")}{suffix}')
+            self.tattoos[:] = restore_records(state.get("tattoos", []), "tattoo")
+            self.makeup_references[:] = restore_records(state.get("makeup_references", []), "makeup")
+            self.accessory_counter = int(state.get("accessory_counter", len(self.accessories)))
+            self.makeup_counter = int(state.get("makeup_counter", len(self.makeup_references)))
+            self.tattoo_counter = int(state.get("tattoo_counter", len(self.tattoos)))
+            self.tattoo_index = 0
+            self.slots["maquillaje"].refresh_references()
+            self._show_tattoo()
+            self.update_photo_mode_ui()
+            self.update_color_controls()
+            self.update_bare_legs_option()
+            self._undo_snapshot = None
+            self.status.configure(text=f"Diseño precargado: {Path(selected).name}. Puedes editarlo y generar uno nuevo.")
+        except Exception as exc:
+            messagebox.showerror("No se pudo precargar el diseño", f"El archivo no se ha aplicado.
+
+Detalle: {exc}", parent=self)
 
     def change_prompt_directory(self):
         """Cambia la carpeta donde se guardan los paquetes con fotografías y prompts."""
@@ -1884,6 +2060,13 @@ class App(PromptMixin, BaseTk):
             _prompt, references = self.build_prompt()
         except Exception as e:
             messagebox.showerror("No se pudo preparar la generación", f"Detalle: {e}", parent=self)
+            return
+
+        try:
+            design_path = self.save_current_design()
+            self.status.configure(text=f"Diseño guardado: {design_path.name}")
+        except Exception as e:
+            messagebox.showerror("No se pudo guardar el diseño", f"No se ha preparado la generación para evitar perder la configuración completa.\n\nDetalle: {e}", parent=self)
             return
 
         reference_count = len(references)
