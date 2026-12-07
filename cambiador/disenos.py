@@ -63,3 +63,12 @@ def read_design_archive(path) -> tuple[dict, dict[str, bytes]]:
         if missing:
             raise ValueError("Faltan imágenes dentro del diseño: " + ", ".join(sorted(missing)))
         return state, images
+
+
+def attach_final_photo(path, image: Image.Image) -> Path:
+    """Adjunta la imagen final a un diseño existente sin alterar sus referencias."""
+    state, images = read_design_archive(path)
+    images["final_photo"] = image_to_png_bytes(image.convert("RGB"))
+    state["images"] = sorted(images)
+    state["final_photo_key"] = "final_photo"
+    return write_design_archive(path, state, images)
