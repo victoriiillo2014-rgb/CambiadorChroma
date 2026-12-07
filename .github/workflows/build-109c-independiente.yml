@@ -1,0 +1,115 @@
+name: Cambiador versión 1.09c independiente
+# Build includes version metadata 1.09c.
+
+on:
+  push:
+    branches: [version-1.09c-independiente]
+    paths:
+      - "app.py"
+      - "app_independiente.py"
+      - "cambiador/**"
+      - "tests/**"
+      - "requirements.txt"
+      - "generar_icono.py"
+      - "version_info.txt"
+      - ".github/workflows/build-109c-independiente.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cambiador-109c-independiente-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar código 1.09c independiente
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements.txt
+
+      - name: Comprobar sintaxis
+        run: python -m compileall -q app.py app_independiente.py cambiador
+
+      - name: Verificar importaciones
+        run: python -c "import cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts, cambiador.disenos, cambiador.referencias; import app_independiente"
+
+      - name: Ejecutar pruebas de regresión y guardar informe
+        shell: pwsh
+        run: |
+          python -m unittest discover -s tests -v 2>&1 | Tee-Object -FilePath unittest.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Conservar informe de pruebas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-pruebas-1.09c
+          path: unittest.log
+          if-no-files-found: warn
+
+      - name: Generar icono
+        run: python generar_icono.py
+
+      - name: Crear ejecutable independiente
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onedir --windowed
+          --name Cambiador --icon=icono.ico --version-file version_info.txt
+          --add-data "icono.ico;."
+          --collect-all google.genai app_independiente.py
+
+      - name: Preparar instalación 1.09c independiente
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path "paquete-109c" | Out-Null
+          Copy-Item "dist/Cambiador/*" "paquete-109c/" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete-109c/Modelos" | Out-Null
+          Set-Content -Path "paquete-109c/Modelos/LEEME.txt" -Encoding utf8 -Value "Aquí se guardarán los conjuntos de prompts y fotografías creados por esta instalación independiente 1.09c."
+          @"
+          CAMBIADOR VERSIÓN 1.09c INDEPENDIENTE
+
+          Ejecuta Cambiador.exe para iniciar esta versión.
+          Esta instalación no modifica ni sustituye las instalaciones anteriores.
+          No incluye fotografías de ejemplo; es una instalación limpia.
+          Los conjuntos creados se guardarán en «Modelos».
+          Esta versión arranca directamente, sin asistente de bienvenida ni tutorial de primer inicio.
+          Su configuración se guarda separadamente de otras versiones.
+          "@ | Set-Content -Path "paquete-109c/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete-109c/*" -DestinationPath "Cambiador_v1.09c_independiente.zip" -Force
+
+      - name: Publicar ZIP de instalación
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cambiador_v1.09c_independiente
+          path: Cambiador_v1.09c_independiente.zip
+          if-no-files-found: error
+
+      - name: Publicar versión independiente
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: cambiador-1.09c-independiente
+          target_commitish: ${{ github.sha }}
+          name: Cambiador versión 1.09c independiente
+          prerelease: true
+          draft: false
+          overwrite_files: true
+          body: |
+            Cambiador versión 1.09c independiente — VERSIÓN DE PRUEBAS.
+
+            Esta compilación independiente 1.09c reúne los cambios confirmados de generación y diseño: reducción condicionada de falda/shorts, modo crop, textura natural de piel, adjuntar la foto final al diseño y revisión antes de precargar.
+            Nombre de la aplicación y del generador: Cambiador. Ejecutable: Cambiador.exe.
+            Configuración aislada de las versiones anteriores; no las sustituye ni modifica.
+            La carpeta inicial de imágenes utiliza la carpeta Imágenes/Pictures estándar del usuario de Windows.
+            Incluye guardar y precargar diseños completos con nombre, la nueva distribución de botones, vinculación inicial de Catalogador y selección directa desde su Repositorio de fotos en las ranuras de referencia compatibles.
+            Se han reforzado las instrucciones de fidelidad de referencias, especialmente el fondo y la pose, sin cambiar el prompt específico Anime 1.07.
+          files: |
+            Cambiador_v1.09c_independiente.zip
