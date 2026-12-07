@@ -1729,7 +1729,8 @@ class App(PromptMixin, BaseTk):
         if not self.slots["base"].image:
             messagebox.showwarning("Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).", parent=self)
             return
-        if self.image_style_var.get() == "Funko":
+        style_var = getattr(self, "image_style_var", None)
+        if style_var is not None and style_var.get() == "Funko":
             name = simpledialog.askstring("Figura Funko", "¿Qué nombre quieres en la franja inferior frontal?",
                                          initialvalue=self.funko_name, parent=self)
             if name is None:
