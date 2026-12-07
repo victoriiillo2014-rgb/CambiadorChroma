@@ -101,7 +101,7 @@ class Independent108bTests(unittest.TestCase):
         self.assertNotIn("app_compartir.py", source)
 
     def test_example_photos_are_only_in_share_package(self):
-        source = (ROOT / ".github" / "workflows" / "build-108a-independiente.yml").read_text(encoding="utf-8")
+        source = (ROOT / ".github" / "workflows" / "build-108b-independiente.yml").read_text(encoding="utf-8")
         self.assertNotIn("demo-amiga-source", source)
         self.assertNotIn("fotos de ejemplo", source)
         self.assertIn("No incluye fotografías de ejemplo", source)
