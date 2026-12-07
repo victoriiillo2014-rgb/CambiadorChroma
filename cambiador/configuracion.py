@@ -15,18 +15,30 @@ def app_folder():
     return Path(__file__).resolve().parent.parent
 
 
+def _windows_pictures_directory():
+    """Devuelve la carpeta especial Imágenes configurada por Windows."""
+    if os.name == "nt":
+        try:
+            import ctypes
+            from ctypes import wintypes
+            buffer = ctypes.create_unicode_buffer( wintypes.MAX_PATH )
+            result = ctypes.windll.shell32.SHGetFolderPathW(
+                None, 0x27, None, 0, buffer  # CSIDL_MYPICTURES
+            )
+            if result == 0 and buffer.value:
+                return Path(buffer.value)
+        except (AttributeError, OSError, TypeError):
+            pass
+    # Fallback para otros sistemas o si Windows no devuelve la ruta.
+    return Path.home() / "Pictures"
+
+
 def default_directories():
     models_dir = app_folder() / "Modelos"
     models_dir.mkdir(parents=True, exist_ok=True)
-    # Todas las instalaciones, incluidas las independientes, parten de una
-    # carpeta de imágenes preestablecida dentro de Documentos del usuario.
-    # Si Windows usa el nombre localizado, se admite también «Documentos».
-    documents_dir = Path.home() / "Documents"
-    if not documents_dir.is_dir():
-        localized_documents = Path.home() / "Documentos"
-        if localized_documents.is_dir():
-            documents_dir = localized_documents
-    images_dir = documents_dir / "Imagenes"
+    # Usar la carpeta especial Imágenes del perfil de Windows. Así se respeta
+    # su nombre localizado y cualquier redirección (por ejemplo, OneDrive).
+    images_dir = _windows_pictures_directory()
     images_dir.mkdir(parents=True, exist_ok=True)
     return {"prompts": str(models_dir), "imagenes": str(images_dir)}
 
@@ -83,11 +95,13 @@ def load_config():
         defaults.update({key: bool(stored_defaults.get(key, value)) for key, value in defaults.items()})
         stored_dirs = data.get("directorios", {})
 
-        # Migrar solo la antigua ruta predeterminada de Windows (Pictures o
-        # la carpeta personal usada como fallback). Las carpetas elegidas por
-        # el usuario se conservan sin cambios.
+        # Migrar la ruta predeterminada anterior (incluida la carpeta
+        # Documentos/Imagenes añadida por error). Las rutas personalizadas
+        # elegidas por el usuario se conservan sin cambios.
         legacy_default_images = (
             Path.home() / "Pictures",
+            Path.home() / "Documents" / "Imagenes",
+            Path.home() / "Documentos" / "Imagenes",
             Path.home(),
         )
         saved_images = stored_dirs.get("imagenes")
