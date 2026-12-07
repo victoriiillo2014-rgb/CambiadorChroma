@@ -1,0 +1,94 @@
+name: CambiadorChroma 1.07 — independiente
+
+on:
+  push:
+    branches: [version-1.07-independiente]
+    paths:
+      - "app.py"
+      - "app_independiente.py"
+      - "cambiador/**"
+      - "tests/**"
+      - "requirements.txt"
+      - "generar_icono.py"
+      - "version_info.txt"
+      - ".github/workflows/build-107-independiente.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar código de 1.07 independiente
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements.txt
+
+      - name: Comprobar sintaxis
+        run: python -m compileall -q app.py app_independiente.py cambiador
+
+      - name: Verificar importaciones
+        run: python -c "import cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts; import app_independiente"
+
+      - name: Ejecutar pruebas de regresión
+        run: python -m unittest discover -s tests -v
+
+      - name: Generar icono
+        run: python generar_icono.py
+
+      - name: Crear ejecutable independiente
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onedir --windowed
+          --name Cambiador --icon=icono.ico --version-file version_info.txt
+          --add-data "icono.ico;."
+          --collect-all google.genai app_independiente.py
+
+      - name: Preparar instalación 1.07 independiente
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path "paquete-107" | Out-Null
+          Copy-Item "dist/Cambiador/*" "paquete-107/" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete-107/Modelos" | Out-Null
+          Set-Content -Path "paquete-107/Modelos/LEEME.txt" -Encoding utf8 -Value "Aquí se guardarán los conjuntos de prompts y fotografías creados por esta instalación independiente 1.07."
+          @"
+          CAMBIADORCHROMA 1.07 — INSTALACIÓN INDEPENDIENTE
+
+          Ejecuta Cambiador.exe para iniciar esta versión.
+          Esta instalación no modifica ni sustituye las instalaciones 1.06a.
+          No incluye fotografías de ejemplo; es una instalación limpia.
+          Los conjuntos creados se guardarán en «Modelos».
+          Esta versión arranca directamente, sin asistente de bienvenida ni tutorial de primer inicio.
+          Su configuración se guarda separadamente de otras versiones.
+          "@ | Set-Content -Path "paquete-107/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete-107/*" -DestinationPath "CambiadorChroma-1.07-Independiente.zip" -Force
+
+      - name: Publicar ZIP de instalación
+        uses: actions/upload-artifact@v4
+        with:
+          name: CambiadorChroma-1.07-Independiente
+          path: CambiadorChroma-1.07-Independiente.zip
+          if-no-files-found: error
+
+      - name: Publicar versión de prueba independiente
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: 1.07-independiente
+          name: CambiadorChroma 1.07 independiente
+          prerelease: true
+          draft: false
+          overwrite_files: true
+          body: |
+            Versión independiente de pruebas CambiadorChroma 1.07.
+
+            Se compila y distribuye por separado. No modifica ni sustituye ninguna instalación 1.06a.
+            Esta compilación incluye únicamente la versión independiente; el paquete Compartir se adaptará después de validar esta versión.
+          files: |
+            CambiadorChroma-1.07-Independiente.zip
