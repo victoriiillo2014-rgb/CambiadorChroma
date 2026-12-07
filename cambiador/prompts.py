@@ -804,6 +804,29 @@ class PromptMixin:
                     "sobre/alrededor de la capa cosmética cuando existan."
                 )
 
+        # Cuando hay fondo y pose, conservar el escenario y la identidad de secundarios,
+        # pero transferir la acción corporal desde la referencia de pose.
+        if self.slots["fondo"].image is not None and self.slots["pose"].image is not None:
+            if english:
+                prompt += (
+                    "\\n\\nBACKGROUND & POSE ACTION TRANSFER (SECONDARY PEOPLE): "
+                    "When fondo.jpg shows the environment and secondary people (e.g., an aesthetician or companion), "
+                    "preserve the room, props, and the secondary person's identity/appearance from fondo.jpg, BUT "
+                    "update their posture, gaze, hand position, and tools to match the interaction shown in pose.jpg "
+                    "(e.g., applying a facial brush to the face instead of treating an underarm). "
+                    "Never keep an old tool or gesture from fondo.jpg if it conflicts with pose.jpg or touches covered clothing."
+                )
+            else:
+                prompt += (
+                    "\\n\\nTRANSFERENCIA DE ACCIÓN ENTRE FONDO Y POSE (PERSONAS SECUNDARIAS): "
+                    "Cuando fondo.jpg muestre el entorno y personas secundarias (por ejemplo, una esteticista o acompañante), "
+                    "conserva la habitación, los objetos y la identidad/aspecto de esa persona secundaria de fondo.jpg, "
+                    "PERO adapta su postura, mirada, posición de las manos y herramientas para que coincidan con la "
+                    "interacción mostrada en pose.jpg (por ejemplo, aplicar un pincel facial en el rostro en lugar de "
+                    "tratar una axila). Nunca mantengas una herramienta o un gesto anterior de fondo.jpg si entra en "
+                    "conflicto con pose.jpg o toca ropa que debe permanecer cubierta."
+                )
+
         from .referencias import image_index_manifest
         base_filename = (
             "original.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas"
