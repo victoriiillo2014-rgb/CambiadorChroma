@@ -2,7 +2,7 @@ name: CambiadorChroma 1.07c — independiente
 
 on:
   push:
-    branches: [version-1.07c-independiente-estilos]
+    branches: [version-1.07c-independiente-gta-y-config-limpia]
     paths:
       - "app.py"
       - "app_independiente.py"
