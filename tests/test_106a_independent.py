@@ -192,8 +192,8 @@ class Independent107Tests(unittest.TestCase):
         for style in ("Funko", "Pixar", "Pixel Art", "LEGO", "GTA"):
             self.assertIn('if style == "' + style + '"', source)
         self.assertIn("self.anime_style_line_es()", source)
-        self.assertIn("Front name strip text", source)
-        self.assertIn("Texto de la franja inferior frontal", source)
+        self.assertIn("Main title on lower front name strip", source)
+        self.assertIn("título principal de la franja inferior frontal", source)
 
     def test_prompt_anime_changes_style_only_and_fidelity_rules_exist(self):
         source = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
