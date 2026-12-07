@@ -508,6 +508,22 @@ class PromptMixin:
                 "Do not retain the original watch, add another watch, duplicate it or overlay watches. "
                 "The final image must contain exactly this one reference watch and no other watch."
             )
+        if kind == "Anillos":
+            hand = ("the person's own left hand only" if location == "Izquierda" else
+                    "the person's own right hand only")
+            return (
+                f"- RINGS: use image {number} ({filename}) as the exact reference for the ring(s). "
+                f"Place the referenced ring(s) only on {hand}; left and right refer to the model's own sides, not the viewer's. "
+                "Keep the ring design and number shown in the reference; do not duplicate them on the other hand or invent additional rings."
+            )
+        if kind == "Anillos":
+            hand = ("solo en la mano izquierda de la persona" if location == "Izquierda" else
+                    "solo en la mano derecha de la persona")
+            return (
+                f"ANILLOS: utiliza la imagen {number} ({filename}) como referencia exacta de los anillos. "
+                f"Coloca los anillos de referencia {hand}; izquierda y derecha se refieren a los lados de la propia persona, no a los del espectador. "
+                "Conserva el diseño y la cantidad de anillos que aparecen en la referencia; no los dupliques en la otra mano ni inventes anillos adicionales."
+            )
         if kind == "Pulseras":
             placement = {
                 "Izquierda": "the person's own left wrist only",
