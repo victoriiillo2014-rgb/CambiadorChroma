@@ -8,9 +8,15 @@ import os
 from pathlib import Path
 import sys
 
-os.environ.setdefault(
-    "CAMBIADOR_CONFIG_FILE",
-    str(Path.home() / ".cambiador_109c_independiente.json"),
+# Cada instalación guarda sus ajustes en su propia carpeta. No usa archivos
+# ocultos del perfil de Windows, así borrar la carpeta de la app elimina
+# también su configuración y evita recuperar preferencias antiguas.
+if getattr(sys, "frozen", False):
+    _installation_dir = Path(sys.executable).resolve().parent
+else:
+    _installation_dir = Path(__file__).resolve().parent
+os.environ["CAMBIADOR_CONFIG_FILE"] = str(
+    _installation_dir / "Cambiador_1.09c_configuracion.json"
 )
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 
