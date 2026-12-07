@@ -9,7 +9,10 @@ Ejecutar: python app.py
 
 import json
 import os
+import re
+import shutil
 import traceback
+from datetime import datetime, timedelta
 from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk, colorchooser
@@ -111,7 +114,7 @@ TATTOO_DETAIL_OPTIONS = {
 }
 
 
-APP_VERSION = "1.06a"
+APP_VERSION = "1.07"
 
 
 
@@ -251,6 +254,7 @@ class App(PromptMixin, BaseTk):
         ttk.Button(bar, text="⚙ Ajustes iniciales", command=self.open_initial_settings).pack(side="left", padx=(6, 0))
         ttk.Button(bar, text="📂 Carpeta de imágenes", command=self.change_image_directory).pack(side="left", padx=(6, 0))
         ttk.Button(bar, text="📁 Carpeta de prompts", command=self.change_prompt_directory).pack(side="left", padx=(6, 0))
+        ttk.Button(bar, text="🧹 Limpieza de prompts", command=self.cleanup_prompts).pack(side="left", padx=(6, 0))
 
         # Zona de trabajo: cuatro columnas a todo el ancho, con barra de desplazamiento
         # por si la pantalla es pequeña (así nunca se corta nada por abajo).
@@ -734,6 +738,99 @@ class App(PromptMixin, BaseTk):
             )
             return
         self.status.configure(text=f"Carpeta de prompts actualizada: {selected}")
+
+
+    def cleanup_prompts(self):
+        """Elimina únicamente paquetes de prompts antiguos con nombre de fecha válido."""
+        root_value = self.cfg.get("directorios", {}).get("prompts")
+        if not root_value:
+            messagebox.showwarning("Limpieza de prompts", "No hay una carpeta de prompts configurada.", parent=self)
+            return
+        root = Path(root_value).expanduser().resolve()
+        if not root.is_dir():
+            messagebox.showerror("Limpieza de prompts", f"No existe la carpeta configurada:\n{root}", parent=self)
+            return
+
+        win = tk.Toplevel(self)
+        win.title("Limpieza de prompts")
+        win.geometry("390x190")
+        win.resizable(False, False)
+        win.transient(self)
+        frame = ttk.Frame(win, padding=16)
+        frame.pack(fill="both", expand=True)
+        ttk.Label(frame, text="¿Qué antigüedad quieres conservar?").pack(anchor="w", pady=(0, 8))
+        retention = tk.StringVar(value="Últimas 24 horas")
+        choices = ttk.Combobox(
+            frame, textvariable=retention, state="readonly",
+            values=("Últimas 24 horas", "Últimos 7 días", "Últimos 30 días"),
+        )
+        choices.pack(fill="x", pady=(0, 14))
+        buttons = ttk.Frame(frame)
+        buttons.pack(anchor="e")
+
+        def confirm_cleanup():
+            selected = retention.get()
+            hours = {"Últimas 24 horas": 24, "Últimos 7 días": 168, "Últimos 30 días": 720}.get(selected)
+            if hours is None:
+                return
+            cutoff = datetime.now() - timedelta(hours=hours)
+            candidates = []
+            for child in root.iterdir():
+                if child.is_symlink() or not child.is_dir():
+                    continue
+                if not re.fullmatch(r"\d{8}_\d{6}", child.name):
+                    continue
+                try:
+                    created = datetime.strptime(child.name, "%Y%m%d_%H%M%S")
+                except ValueError:
+                    continue
+                if created < cutoff:
+                    candidates.append(child)
+
+            if not candidates:
+                win.destroy()
+                messagebox.showinfo("Limpieza de prompts", "No hay carpetas antiguas que eliminar.", parent=self)
+                return
+            question = (
+                f"Se eliminarán {len(candidates)} carpeta(s) con fecha anterior a "
+                f"{cutoff.strftime('%d/%m/%Y %H:%M:%S')}.\n\n"
+                "Solo se borrarán carpetas directamente dentro de la carpeta de prompts "
+                "cuyo nombre tenga el formato AAAAMMDD_HHMMSS. Los demás archivos y carpetas "
+                "no se tocarán.\n\n¿Quieres continuar?"
+            )
+            if not messagebox.askyesno("Confirmar limpieza de prompts", question, parent=win):
+                return
+            deleted = 0
+            errors = []
+            for folder in candidates:
+                try:
+                    resolved = folder.resolve()
+                    if resolved.parent != root or folder.is_symlink():
+                        continue
+                    shutil.rmtree(folder)
+                    deleted += 1
+                except OSError as exc:
+                    errors.append(f"{folder.name}: {exc}")
+            win.destroy()
+            if errors:
+                messagebox.showwarning(
+                    "Limpieza parcialmente completada",
+                    f"Se eliminaron {deleted} carpeta(s).\n\nNo se pudieron eliminar:\n" + "\n".join(errors),
+                    parent=self,
+                )
+            else:
+                messagebox.showinfo(
+                    "Limpieza de prompts",
+                    "Ya lo he hecho, acepta para volver a la ventana principal.",
+                    parent=self,
+                )
+            self.status.configure(text=f"Limpieza de prompts: {deleted} carpeta(s) eliminada(s).")
+
+        ttk.Button(buttons, text="Cancelar", command=win.destroy).pack(side="left", padx=(0, 8))
+        ttk.Button(buttons, text="Continuar", command=confirm_cleanup).pack(side="left")
+        self._center_window(win, self)
+        win.grab_set()
+        win.bind("<Escape>", lambda _event: win.destroy())
 
     def choose_image_path(self, **kwargs):
         """Abre cualquier selector de imágenes desde la carpeta preferida."""
@@ -1384,7 +1481,7 @@ class App(PromptMixin, BaseTk):
         """Edita las casillas que se aplican al iniciar y al restablecer el diseño."""
         win = tk.Toplevel(self)
         win.title("Ajustes iniciales")
-        win.geometry("600x560")
+        win.geometry("600x610")
         win.resizable(False, False)
         win.transient(self)
 
@@ -1453,7 +1550,7 @@ class App(PromptMixin, BaseTk):
         self.intensity_var.set(BODY_ADJUSTMENT_DEFAULTS["intensidad"])
         initial_checks = self.cfg.get("ajustes_iniciales", {})
         for key, var in self.check_vars.items():
-            var.set(bool(initial_checks.get(key, key != "hombros")))
+            var.set(bool(initial_checks.get(key, CHECK_DEFAULTS.get(key, key != "hombros"))))
 
         # Pelo.
         self.hair_color_var.set(AUTO)
