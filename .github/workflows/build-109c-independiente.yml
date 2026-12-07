@@ -26,6 +26,13 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
+      - name: Verificar rama de versión
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF -ne "refs/heads/1.09c-trabajo") {
+            throw "Este workflow solo debe compilar la rama independiente 1.09c."
+          }
+
       - name: Descargar código 1.09c independiente
         uses: actions/checkout@v4
 
