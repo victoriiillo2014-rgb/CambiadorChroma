@@ -1564,7 +1564,10 @@ class PromptMixin:
             text = f"- POSE — STRICT REFERENCE MATCH: use image {n} ({FILE_NAMES['pose']}) as the authoritative visual reference. Reproduce faithfully the exact body position, orientation, posture, torso angle, weight distribution, hip/shoulder alignment, arm and hand placement, leg position, foot direction and head angle visible in that image. Do not reinterpret, simplify, approximate or substitute the pose. Adapt it only as physically necessary to the BASE person's anatomy and proportions; preserve the pose's direction and composition even when the outfit is a Body with bare legs. Do not copy the reference person's identity, face, body shape, clothes or background."
             if pose_text:
                 text += f" Also follow this description: {pose_text}."
-            lines.append(text + " Use that image only as a pose reference: do not copy that person's face, body, clothes or background.")
+            if moments_mode:
+                lines.append(text + " For Funko Pop! Moments, use this image only for body posture. Ignore the reference person's location, scale, camera distance, framing and composition; the background person's exact location in fondo.jpg is always authoritative.")
+            else:
+                lines.append(text + " Use that image only as a pose reference: do not copy that person's face, body, clothes or background.")
         elif pose_text and (not moments_mode or not respect_background_pose):
             lines.append(f"- POSE: change the person's pose to this: {pose_text}.")
         if self.slots["calzado"].image is not None:
@@ -1906,9 +1909,15 @@ class PromptMixin:
                 "FONDO", "fondo", self.background_text.get(),
                 "Analiza la foto de fondo y extrae únicamente el escenario: ubicación/interior, paredes, suelo, muebles, objetos, distribución, paleta de color, perspectiva, punto de vista de cámara y tipo/dirección de luz. Reproduce el fondo y la composición con la máxima fidelidad posible: conserva la distribución espacial, posición de los objetos, líneas arquitectónicas, perspectiva, punto de vista y encuadre; no cambies ni simplifiques el escenario. Si también hay texto, combínalo. Integra a la persona ajustando escala, perspectiva, iluminación, sombras y reflejos. No copies a las personas que aparezcan en la referencia."
             )
-            if not moments_mode or not respect_background_pose:
-                category_rule(
+            if moments_mode:
+                if not respect_background_pose:
+                    category_rule(
                         "POSE CORPORAL", "pose", self.pose_text.get(),
+                        "Utiliza la fotografía pose.jpg exclusivamente para copiar la postura corporal (orientación del torso, hombros, brazos, manos, piernas, pies, cabeza y distribución del peso). NO copies la ubicación de esa persona dentro de su fotografía, ni su escala, distancia a cámara, encuadre, recorte o composición. La ubicación, altura, escala y relación espacial de la figura en el diorama deben proceder siempre de la persona que aparece en fondo.jpg y conservarse exactamente."
+                    )
+            else:
+                category_rule(
+                    "POSE CORPORAL", "pose", self.pose_text.get(),
                     (
                         "REFERENCIA AUTORITATIVA DE POSE Y COMPOSICIÓN: si se adjunta una fotografía de POSE, reproduce lo más fielmente posible tanto la postura corporal como la composición de esa imagen. Respeta la posición de la persona dentro del encuadre, su escala y distancia aparente a cámara, orientación, inclinación, ubicación relativa (izquierda/derecha/centro y altura en el cuadro), encuadre, recorte visible y relación espacial con el entorno. Reproduce con precisión la posición y orientación del torso, hombros, caderas, brazos, manos, piernas, pies y cabeza, así como la distribución del peso. No reinterpretes, simplifiques, aproximes ni cambies libremente la pose o la composición por razones estéticas. "
                         "INTEGRACIÓN EN EL FONDO: coloca a la persona en el fondo seleccionado manteniendo, en la medida más fiel posible, la misma composición y ubicación que muestra la referencia de POSE. La referencia de FONDO aporta exclusivamente el escenario y sus elementos; la referencia de POSE aporta la postura, encuadre y composición de la persona. Si la foto de POSE contiene otro fondo, no lo copies: traslada su composición al escenario seleccionado y ajusta de forma coherente perspectiva, escala, iluminación y sombras. "
