@@ -552,13 +552,20 @@ class PromptMixin:
         if v["sin_bulto"].get():
             out.append("- SILUETA: dejar lisa y plana la zona de la entrepierna bajo la ropa, sin bulto visible.")
         if v["sin_vello"].get():
-            out.append("- VELLO CORPORAL: eliminar el vello visible de brazos, piernas y demás zonas de piel visibles, manteniendo un aspecto natural.")
+            out.append("- VELLO CORPORAL: primero elimina por completo el vello corporal visible de brazos, piernas y demás zonas de piel visibles, conservando la anatomía y un aspecto natural.")
         if v["piel_suave"].get():
-            out.append("- PIEL: conseguir una piel suave y uniforme, pero realista y con textura natural.")
+            out.append("- PIEL: después de eliminar el vello corporal (si está seleccionado), aplica el modificador de piel suave y uniforme, conservando textura realista")
+        else:
+            out.append("- TEXTURA NATURAL DE PIEL: si no se ha seleccionado suavizar piel, conserva la textura natural de la BASE: poros, pequeñas imperfecciones, variaciones reales y brillo natural. No apliques filtro de belleza, suavizado automático ni efecto de piel plástica")
         if v["maquillaje_natural"].get() and not getattr(self, "makeup_references", []):
             out.append("- MAQUILLAJE NATURAL FEMENINO: aplicar maquillaje femenino suave de diario, con acabado ligero y realista, un toque discreto de colorete, ojos y cejas suavemente definidos y labios con un tono natural. Debe aportar una apariencia femenina sin resultar recargado ni ocultar la textura real de la piel.")
-        if v["hombros"].get():
-            out.append("- HOMBROS: hacer los hombros ligeramente más estrechos y suaves, manteniendo la anatomía natural.")
+        lower_garment = getattr(self, "lower_clothing_var", None)
+        lower_garment = lower_garment.get() if lower_garment is not None else ""
+        if v.get("reducir_falda_shorts") and v["reducir_falda_shorts"].get() and lower_garment in ("Falda", "Shorts", "Pantalón corto"):
+            out.append("- REDUCCIÓN DE FALDA / SHORTS: acorta y reduce ligeramente la longitud de la falda o los shorts seleccionados, manteniendo el diseño, tejido, cintura, ajuste y proporciones naturales. No lo apliques a pantalones largos ni a otras prendas")
+        crop_var = getattr(self, "crop_mode_var", None)
+        if crop_var is not None and crop_var.get() and getattr(self, "upper_clothing_var", None) is not None and self.upper_clothing_var.get() in ("Camiseta", "Top", "Sudadera"):
+            out.append("- MODO CROP: convierte la camiseta, top o sudadera seleccionada en una versión crop/cropped, más corta y terminando por encima de la cintura, con un borde de prenda creíble. Si el ombligo de la BASE está visible, conserva exactamente su forma y ubicación; si la BASE tiene piercing de ombligo, intégralo naturalmente en la misma ubicación. No inventes piercing si no existe en la BASE o no se ha solicitado.")
         return out
 
     def bare_legs_requested(self):
@@ -1372,7 +1379,7 @@ class PromptMixin:
             or self.figure_var.get() in figs
             or height in ("Más alto/a", "Más bajo/a")
             or self.build_var.get() in builds
-            or self.check_vars["hombros"].get()
+            or (self.check_vars.get("reducir_falda_shorts") is not None and self.check_vars["reducir_falda_shorts"].get() and getattr(self, "lower_clothing_var", None) is not None and self.lower_clothing_var.get() in ("Falda", "Shorts", "Pantalón corto"))
         )
         v = self.check_vars
         if v["sin_vello_facial"].get():
@@ -1380,13 +1387,20 @@ class PromptMixin:
         if v["sin_bulto"].get():
             out.append("- SILHOUETTE: make the groin area under the clothing look smooth and flat, with no visible bulge.")
         if v["sin_vello"].get():
-            out.append("- BODY HAIR: remove visible hair from the arms, legs and other visible skin, leaving smooth natural-looking skin.")
+            out.append("- BODY HAIR: first completely remove visible body hair from the arms, legs and other visible skin, preserving anatomy and a natural appearance")
         if v["piel_suave"].get():
-            out.append("- SKIN: make the skin look soft, smooth and even, while keeping it realistic.")
+            out.append("- SKIN: after body-hair removal (if selected), apply the soft-skin modifier while retaining realistic texture")
+        else:
+            out.append("- NATURAL SKIN TEXTURE: when skin softening is not selected, preserve the BASE skin's natural pores, minor imperfections, real tonal variation and natural sheen. Do not apply automatic beauty smoothing or plastic skin")
         if v["maquillaje_natural"].get() and not getattr(self, "makeup_references", []):
             out.append("- NATURAL FEMININE MAKEUP: apply subtle everyday feminine makeup with a light realistic complexion, a touch of soft blush, gently defined eyes and brows, and a natural lip tint. Keep it understated and preserve realistic skin texture.")
-        if v["hombros"].get():
-            out.append("- SHOULDERS: make the shoulders slightly narrower and softer, keeping the anatomy natural.")
+        lower_garment = getattr(self, "lower_clothing_var", None)
+        lower_garment = lower_garment.get() if lower_garment is not None else ""
+        if v.get("reducir_falda_shorts") and v["reducir_falda_shorts"].get() and lower_garment in ("Falda", "Shorts", "Pantalón corto"):
+            out.append("- SKIRT / SHORTS REDUCTION: slightly shorten and reduce the selected skirt or shorts while preserving its design, fabric, waistband, fit and natural proportions. Do not apply to long trousers or other garments")
+        crop_var = getattr(self, "crop_mode_var", None)
+        if crop_var is not None and crop_var.get() and getattr(self, "upper_clothing_var", None) is not None and self.upper_clothing_var.get() in ("Camiseta", "Top", "Sudadera"):
+            out.append("- CROP MODE: turn the selected T-shirt, top or sweatshirt into a cropped version ending above the waist, with a believable garment edge. If the BASE navel is visible, preserve its exact appearance and location; if the BASE has a navel piercing, integrate it naturally in the same location. Do not invent a piercing if it is absent from the BASE or not requested.")
         if has_body_adjustments:
             level = {
                 "Sutil": "subtle",
