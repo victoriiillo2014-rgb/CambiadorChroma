@@ -1142,11 +1142,18 @@ class App(PromptMixin, BaseTk):
         win.grab_set()
         win.bind("<Escape>", lambda _event: win.destroy())
 
-    def choose_image_path(self, **kwargs):
-        """Abre cualquier selector de imágenes desde la carpeta preferida."""
+    def choose_image_path(self, catalogador=True, **kwargs):
+        """Abre un selector: banco Catalogador si se solicita, o carpeta normal."""
+        self._catalogador_last_selection = False
+        if catalogador:
+            use_bank, catalogador_path = self.select_catalogador_reference()
+            if use_bank:
+                self._catalogador_last_selection = bool(catalogador_path)
+                return catalogador_path or ""
         initialdir = self.cfg.get("directorios", {}).get("imagenes")
         if not initialdir or not Path(initialdir).is_dir():
-            initialdir = str(Path.home())
+            from cambiador.configuracion import windows_pictures_directory
+            initialdir = str(windows_pictures_directory())
         return filedialog.askopenfilename(initialdir=initialdir, **kwargs)
 
     def add_tattoos(self):
