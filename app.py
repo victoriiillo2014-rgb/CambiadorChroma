@@ -1836,7 +1836,6 @@ class App(PromptMixin, BaseTk):
                     )
                     return
                 self.funko_number = collection_number
-                self.funko_type = "MOMENTS"
                 self.funko_moments_respect_background_pose = messagebox.askyesno(
                     "Funko Pop! Moments",
                     "¿Quieres respetar la pose de la persona que aparece en la fotografía de fondo?",
