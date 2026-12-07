@@ -7,10 +7,133 @@ from PIL import Image, ImageOps
 """Generación de instrucciones y descripciones para la edición de imágenes."""
 
 class PromptMixin:
-    def anime_style_enabled(self):
-        option = getattr(self, "check_vars", {}).get("version_anime")
-        return bool(option is not None and option.get())
+    def image_style_enabled(self):
+        style_var = getattr(self, "image_style_var", None)
+        style = style_var.get() if style_var is not None else "Fotorealista"
+        return style != "Fotorealista"
 
+    def selected_image_style(self):
+        style_var = getattr(self, "image_style_var", None)
+        return style_var.get() if style_var is not None else "Fotorealista"
+
+    def image_style_line_en(self):
+        style = self.selected_image_style()
+        if style == "Anime":
+            return self.image_style_line_en()
+        if style == "Funko":
+            name = getattr(self, "funko_name", "") or "NAME"
+            kind = getattr(self, "funko_type", "") or "TYPE"
+            return (
+                "FUNKO POP VISUAL STYLE ONLY: transform the BASE person and their complete look into a collectible vinyl "
+                "Funko Pop figure (oversized square head, round black button eyes, chibi proportions, vinyl finish), "
+                "placed ONLY inside its closed display box with a transparent plastic window. Never show a figure outside "
+                "the box. Preserve recognizable identity and all look details (clothing, shoes, nails, colors, hair and "
+                "accessories) on the figure and on the 2D printed illustration on the side and lower front corner. "
+                f"Front name strip text: {name}. Upper-left label below POP! logo: {kind}. "
+                "Use a standard vertical 3:4 composition, ignoring the BASE portrait aspect ratio. Close-up of the box "
+                "on a wooden table; box fills 85–90% of canvas height with small even margins, no excess empty space "
+                "above. Keep the chosen background very close and cropped behind the box."
+            )
+        if style == "Pixar":
+            return (
+                "HIGH-QUALITY 3D ANIMATION VISUAL STYLE ONLY (Pixar/DreamWorks-like): change ONLY visual rendering. "
+                "Do not add, remove, redesign, reinterpret or alter any content. Preserve identity, facial features, "
+                "anatomy, body proportions, hands, feet, pose, left/right laterality, clothing, hair, colors, accessories, "
+                "glasses, makeup, nails, objects, complete background, framing, camera angle and all references. Translate "
+                "the whole scene into stylized 3D models with soft volumes, tactile materials, strand-like hair, expressive "
+                "eyes with natural catchlights and warm cinematic enveloping light."
+            )
+        if style == "Pixel Art":
+            return (
+                "PIXEL ART VISUAL STYLE ONLY: render the same image as high-quality retro 16-bit/32-bit game pixel art. "
+                "Change ONLY the visual style; preserve all content and identity, anatomy, proportions, hands, feet, pose, "
+                "laterality, clothes, hair, colors, accessories, glasses, makeup, nails, objects, background, framing, "
+                "camera angle and references. Build the entire scene from crisp visible pixels with dithering, defined "
+                "pixelated edges and a vibrant harmonious palette. No modern smoothing or blur filters."
+            )
+        if style == "LEGO":
+            return (
+                "LEGO MINIFIGURE VISUAL STYLE ONLY: transform the person and their complete look into a shiny articulated "
+                "plastic construction-brick minifigure with cylindrical head, stylized friendly face, trapezoid torso, "
+                "articulated arms, clip hands and rectangular articulated legs. Preserve recognizable identity and outfit "
+                "details adapted to molded hair and printed glasses, clothing design, footwear and colors. Use a vertical "
+                "3:4 composition; figure stands on a construction baseplate and fills 80–85% of canvas height, with small "
+                "even margins and no empty space above. Close macro background built from plastic bricks, close-cropped "
+                "and softly out of focus; studio lighting highlights realistic plastic reflections and seams."
+            )
+        if style == "GTA":
+            return (
+                "GRAND THEFT AUTO (GTA) VISUAL STYLE ONLY: render the same image in the characteristic semi-realistic "
+                "illustrated loading-screen/concept-art aesthetic. Change ONLY rendering; preserve identity, facial "
+                "features, anatomy, proportions, hands, feet, pose, left/right laterality, clothes, hair, colors, "
+                "accessories, glasses, makeup, nails, objects, complete background, framing, camera angle and references. "
+                "Use clean defined black contours, painterly cel-shading blocks, high contrast, pronounced fabric/glasses "
+                "highlights and a warm, vibrant, saturated palette."
+            )
+        return ""
+
+    def image_style_line_es(self):
+        style = self.selected_image_style()
+        if style == "Anime":
+            return self.image_style_line_es()
+        if style == "Funko":
+            name = getattr(self, "funko_name", "") or "NOMBRE"
+            kind = getattr(self, "funko_type", "") or "TIPO"
+            return (
+                "ESTILO VISUAL FUNKO POP ÚNICAMENTE: transforma a la persona de la BASE y su conjunto en una figura "
+                "coleccionable de vinilo estilo Funko Pop (cabeza grande y cuadrada, ojos negros redondos tipo botón, "
+                "proporciones chibi y acabado de vinilo) situada exclusivamente en el interior de su caja expositora "
+                "cerrada con ventana de plástico transparente. No muestres ninguna figura fuera de la caja. Conserva al "
+                "máximo los rasgos reconocibles de la persona de la BASE y todos los detalles de su look (ropa, calzado, "
+                "uñas y colores), tanto en la figura como en la ilustración 2D impresa en el lateral y la esquina inferior "
+                "frontal de la caja. Texto de la franja inferior frontal: "
+                f"{name}. Texto de la etiqueta superior izquierda debajo del logotipo POP!: {kind}. "
+                "Ignora la proporción alargada de la BASE y genera formato vertical 3:4. Primer plano cerrado de la caja "
+                "apoyada sobre una mesa de madera; ocupa el 85–90% de la altura del lienzo, con margen pequeño y uniforme "
+                "y sin espacio vacío arriba. Mantén el fondo elegido muy cercano y recortado detrás de la caja."
+            )
+        if style == "Pixar":
+            return (
+                "ESTILO VISUAL ANIMACIÓN 3D (PIXAR/DREAMWORKS) ÚNICAMENTE: representa la misma imagen con estética de "
+                "película de animación 3D cinematográfica de alta calidad. Cambia SOLO el estilo visual. No añadas, "
+                "elimines, rediseñes, reinterpretes ni alteres ningún contenido: conserva exactamente identidad, rasgos "
+                "faciales, anatomía, proporciones, manos, pies, pose, lateralidad, ropa, peinado, colores, accesorios, "
+                "gafas, maquillaje, uñas, objetos, fondo completo, encuadre, cámara y referencias. Traduce toda la escena "
+                "a modelos 3D estilizados con volúmenes suaves, materiales táctiles, cabello detallado, ojos expresivos "
+                "con reflejos naturales e iluminación cinematográfica cálida y envolvente."
+            )
+        if style == "Pixel Art":
+            return (
+                "ESTILO VISUAL PIXEL ART ÚNICAMENTE: representa la misma imagen con estética retro de videojuego clásico "
+                "Pixel Art de alta calidad (16/32 bits). Cambia SOLO el estilo visual. Conserva exactamente persona e "
+                "identidad, rasgos, anatomía, proporciones, manos, pies, pose, lateralidad, ropa, peinado, colores, "
+                "accesorios, gafas, maquillaje, uñas, objetos, fondo completo, encuadre, cámara y referencias. Construye "
+                "toda la escena mediante píxeles nítidos y visibles, tramado (dithering), bordes pixelados definidos y "
+                "paleta vibrante y armoniosa, sin suavizados modernos ni filtros borrosos."
+            )
+        if style == "LEGO":
+            return (
+                "ESTILO VISUAL MINIFIGURA LEGO ÚNICAMENTE: transforma a la persona y su conjunto en una minifigura "
+                "articulada de bloques de construcción de plástico brillante, con cabeza cilíndrica, rostro estilizado, "
+                "torso trapezoidal, brazos articulados, manos en forma de pinza y piernas rectangulares articuladas. "
+                "Conserva rasgos reconocibles y vestuario adaptados a geometría y serigrafía de minifigura. Formato "
+                "vertical 3:4; figura de pie sobre placa base, ocupando el 80–85% de la altura, margen pequeño uniforme "
+                "y sin espacio sobrante arriba. Fondo cercano construido también con bloques, recortado y desenfocado "
+                "con efecto macro; iluminación de estudio que resalte reflejos y uniones realistas del plástico."
+            )
+        if style == "GTA":
+            return (
+                "ESTILO VISUAL GTA ÚNICAMENTE: representa la misma imagen con estética característica de ilustraciones "
+                "y pantallas de carga de Grand Theft Auto. Cambia SOLO el estilo visual. Conserva exactamente identidad, "
+                "rasgos faciales, anatomía, proporciones, manos, pies, pose, lateralidad izquierda/derecha, ropa, "
+                "peinado, colores, accesorios, gafas, maquillaje, uñas, objetos, fondo completo, encuadre, cámara y "
+                "referencias. Aplica acabado ilustrado semirrealista, contornos negros limpios y definidos, sombreado "
+                "pictórico por bloques de color (cel-shading), alto contraste, reflejos marcados y paleta cálida, "
+                "vibrante y saturada."
+            )
+        return ""
+
+    @staticmethod
     @staticmethod
     def anime_style_line_en():
         return (
@@ -1010,9 +1133,9 @@ class PromptMixin:
 
     def closing_lines_en(self, base_w, base_h):
         return [
-            ("ONE-PASS GENERATION — IMPORTANT: use the BASE photo and ALL attached category references together in this single editing request. Apply all selected changes at once and return exactly ONE final image. Do not split the task into Part 1/Part 2, do not create an intermediate image and do not ask for a second turn." if self.anime_style_enabled() else "ONE-PASS GENERATION — IMPORTANT: use the BASE photo and ALL attached category references together in this single editing request. Apply all selected changes at once and return exactly ONE final photograph. Do not split the task into Part 1/Part 2, do not create an intermediate image and do not ask for a second turn."),
-            (self.anime_style_line_en() if self.anime_style_enabled() else "Output a single highly photorealistic, natural-looking edited photograph, not an illustration or beauty-filtered image."),
-            ("" if self.anime_style_enabled() else "Preserve realistic skin texture, natural facial asymmetry, believable anatomy, material behavior, reflections, shadows and camera perspective. Avoid plastic-looking skin, excessive retouching, artificial proportions, oversharpening and CGI appearance."),
+            ("ONE-PASS GENERATION — IMPORTANT: use the BASE photo and ALL attached category references together in this single editing request. Apply all selected changes at once and return exactly ONE final image. Do not split the task into Part 1/Part 2, do not create an intermediate image and do not ask for a second turn." if self.image_style_enabled() else "ONE-PASS GENERATION — IMPORTANT: use the BASE photo and ALL attached category references together in this single editing request. Apply all selected changes at once and return exactly ONE final photograph. Do not split the task into Part 1/Part 2, do not create an intermediate image and do not ask for a second turn."),
+            (self.image_style_line_en() if self.image_style_enabled() else "Output a single highly photorealistic, natural-looking edited photograph, not an illustration or beauty-filtered image."),
+            ("" if self.image_style_enabled() else "Preserve realistic skin texture, natural facial asymmetry, believable anatomy, material behavior, reflections, shadows and camera perspective. Avoid plastic-looking skin, excessive retouching, artificial proportions, oversharpening and CGI appearance."),
             f"Keep the same orientation and framing as the first image, at least {base_w}×{base_h} pixels (or higher).",
             self.output_format_line_en(),
             "EXECUTE THE EDIT NOW: use the image generation/editing tool on the attached files and return the actual finished image. Do not offer to write or optimize another prompt. If the attachments are missing or inaccessible, explicitly ask the user to attach the listed image files; do not pretend to have them.",
@@ -1120,8 +1243,8 @@ class PromptMixin:
             ) if b]
             if bits:
                 lines.append(f"- HAND NAIL SETTINGS ONLY (do not override the feet reference): {', '.join(bits)}.")
-            if self.anime_style_enabled():
-                lines.append(self.anime_style_line_en())
+            if self.image_style_enabled():
+                lines.append(self.image_style_line_en())
             else:
                 lines.append(
                     "PHOTOGRAPHIC REALISM: retain natural skin texture, visible pores and subtle tone variations; "
@@ -1159,8 +1282,8 @@ class PromptMixin:
         lines.append("PHONE OBSTRUCTION: if a mobile phone in the BASE photo covers any part of the face, remove only the phone and naturally reconstruct the hidden facial area from the visible features. Preserve identity, proportions and expression. If it does not cover the face, leave it unchanged.")
         if adj:
             lines.append("SELECTED APP SETTINGS: apply every enabled option and body adjustment at its chosen intensity. These explicit settings take priority over conflicting proportions in references; preserve all unselected characteristics from the BASE photo.")
-        if self.anime_style_enabled():
-            lines.append(self.anime_style_line_en())
+        if self.image_style_enabled():
+            lines.append(self.image_style_line_en())
         else:
             lines.append(
                 "PHOTOGRAPHIC REALISM — APPLY TO THE ENTIRE COMPOSITION: the final result must look like an authentic, "
@@ -1427,8 +1550,8 @@ class PromptMixin:
             nail_desc = self.nail_description()
             if nail_desc:
                 lines.append(f"AJUSTES DE UÑAS DE LA APLICACIÓN ({nail_desc}): se aplican exclusivamente a las uñas de las manos y solo en los aspectos indicados; no deben alterar ni sustituir el diseño de la referencia de pies.")
-            if self.anime_style_enabled():
-                lines.append(self.anime_style_line_es())
+            if self.image_style_enabled():
+                lines.append(self.image_style_line_es())
             else:
                 lines.append(
                     "REALISMO FOTOGRÁFICO: conserva la textura real de la piel, poros visibles cuando la resolución lo permita, "
@@ -1682,8 +1805,8 @@ class PromptMixin:
             lines.append(f"Aplica los cambios seleccionados con intensidad {intensity_text}, manteniendo una anatomía natural.")
         if not self.base_is_normal:
             lines.append("ELIMINACIÓN DEL CHROMA: retira el mono chroma de todas las zonas no cubiertas por las prendas finales. Reconstruye como piel humana natural las zonas descubiertas y como ropa las zonas cubiertas.")
-        if self.anime_style_enabled():
-            lines.append(self.anime_style_line_es())
+        if self.image_style_enabled():
+            lines.append(self.image_style_line_es())
         else:
             lines.append(
                 "REALISMO FOTOGRÁFICO GENERAL — OBLIGATORIO EN TODA LA COMPOSICIÓN: el resultado debe parecer una "
@@ -1715,7 +1838,7 @@ class PromptMixin:
         if extra:
             lines.append(f"INSTRUCCIONES ADICIONALES DEL USUARIO (también deben cumplirse): {extra}")
         lines.append(self.output_format_line())
-        final_style = ("una única ilustración anime final" if self.anime_style_enabled() else "una única fotografía final fotorrealista")
+        final_style = ("una única ilustración anime final" if self.image_style_enabled() else "una única fotografía final fotorrealista")
         lines.append(f"GENERACIÓN ÚNICA: utiliza {base_filename} y las referencias adjuntas para aplicar todos los cambios seleccionados en una sola edición. Devuelve {final_style}.\nEJECUCIÓN Y ENTREGA: edita ahora los archivos adjuntos y devuelve la imagen final. Si faltan archivos, pide que se adjunten; no finjas haberlos recibido. Respeta el formato seleccionado ({self.output_format_var.get()}) y utiliza la máxima calidad disponible.")
         return "\n".join(lines), order
 
