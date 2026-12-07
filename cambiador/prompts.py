@@ -124,7 +124,9 @@ class PromptMixin:
             category = getattr(self, "funko_type", "") or "inventa una categoría adecuada como FASHION, URBAN, GAMES o ICONS"
             series = getattr(self, "funko_series", "") or "Cambiador de Vic"
             number = getattr(self, "funko_number", "") or "elige un número aleatorio de dos cifras"
-            if getattr(self, "funko_edition", "Normal") == "Funko Pop! Moments":
+            edition = getattr(self, "funko_edition", "Normal")
+            units = max(1, int(getattr(self, "funko_units", 1000) or 1000))
+            if edition == "Funko Pop! Moments":
                 respect_pose = bool(getattr(self, "funko_moments_respect_background_pose", True))
                 pose_instruction = (
                     "POSE DE LA FIGURA: copia fielmente la postura corporal de la persona de la fotografía de fondo (torso, hombros, brazos, manos, piernas, pies, cabeza y distribución del peso). No copies su identidad, rostro, complexión ni ropa. "
@@ -154,6 +156,16 @@ class PromptMixin:
                 '("LIMITED EDITION" curved along the top, large "CHASE" across the center).'
                 if getattr(self, "funko_chase", False) else ""
             )
+            edition_instruction = {
+                "Normal": "",
+                "Chase": chase_instruction,
+                "Glow in the Dark": ' EDICIÓN GLOW IN THE DARK: añade una pegatina circular verde y negra "GLOWS IN THE DARK!" y un acabado fosforescente sutil en la figura.',
+                "Flocked": ' EDICIÓN FLOCKED: añade una pegatina marrón y dorada "FLOCKED" y textura aterciopelada en el pelo y tejidos apropiados; la piel conserva vinilo mate.',
+                "Metallic": ' EDICIÓN METALLIC: añade una pegatina plateada y azul "METALLIC" y acabado metálico reflectante en ropa, pelo y accesorios; piel de vinilo mate.',
+                "Diamond Collection": ' EDICIÓN DIAMOND COLLECTION: añade una pegatina azul/blanca con forma de diamante y brillo de purpurina holográfica fina en ropa, calzado y accesorios.',
+                "Special Edition": ' EDICIÓN SPECIAL EDITION: añade una pegatina circular roja y plateada "SPECIAL EDITION" en la ventana.',
+                "Limited Edition Numbered": f' EDICIÓN LIMITADA NUMERADA: añade una pegatina metálica dorada y negra "LIMITED EDITION - {units} PCS" en la ventana.',
+            }.get(edition, "")
             return (
                 "ESTILO VISUAL FUNKO POP ÚNICAMENTE: transforma a la persona de la BASE y su conjunto en una figura "
                 "coleccionable de vinilo estilo Funko Pop (cabeza grande y cuadrada, ojos negros redondos tipo botón, "
@@ -1310,6 +1322,11 @@ class PromptMixin:
             return len(order) + 1
 
         extra = self.extra.get("1.0", "end").strip()
+        moments_mode = (
+            self.selected_image_style() == "Funko"
+            and getattr(self, "funko_edition", "Normal") == "Funko Pop! Moments"
+        )
+        respect_background_pose = bool(getattr(self, "funko_moments_respect_background_pose", True))
         lines = []
 
         # ---- Modo exclusivo de uñas: cualquier fotografía BASE y dos referencias independientes
