@@ -1956,7 +1956,7 @@ class App(PromptMixin, BaseTk):
             )
 
     def _show_multi_phase_window(self, package_dir, phase_dirs, parts):
-        """Ventana con un botón de copia por cada parte generada."""
+        """Ventana con un botón por parte; la IA debe solicitar la parte 2 tras entregar el resultado intermedio."""
         win = tk.Toplevel(self)
         height = min(680, 230 + len(parts) * 42)
         win.title("Copiar generación — Cambiador")
