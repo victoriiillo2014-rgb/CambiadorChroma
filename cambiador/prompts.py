@@ -26,13 +26,18 @@ class PromptMixin:
             # La serie conserva exactamente las mayúsculas/minúsculas escritas por el usuario.
             series = getattr(self, "funko_series", "") or "Cambiador de Vic"
             number = getattr(self, "funko_number", "") or "choose a random two-digit number"
-            chase_instruction = (
-                ' Include a realistic circular "LIMITED EDITION CHASE" sticker adhered to the lower-right area '
-                'of the clear plastic display window (just above the AGE 14+ circle, without covering the figure). '
-                'Use the classic yellow and red Funko Chase sticker design with bold geometric sans-serif text '
-                '("LIMITED EDITION" curved along the top, large "CHASE" across the center).'
-                if getattr(self, "funko_chase", False) else ""
-            )
+            edition = getattr(self, "funko_edition", "Chase" if getattr(self, "funko_chase", False) else "Normal")
+            units = max(1, int(getattr(self, "funko_units", 1000) or 1000))
+            edition_instruction = {
+                "Normal": "",
+                "Chase": ' Include a realistic circular "LIMITED EDITION CHASE" sticker adhered to the lower-right area of the clear plastic display window (just above the AGE 14+ circle, without covering the figure). Use the classic yellow and red Funko Chase sticker design with bold geometric sans-serif text ("LIMITED EDITION" curved along the top, large "CHASE" across the center).',
+                "Glow in the Dark": ' EDITION — GLOW IN THE DARK: Add a realistic glowing green and black circular "GLOWS IN THE DARK!" sticker adhered to the lower-right plastic window. Give the vinyl figure inside a subtle luminescent, slightly translucent phosphorescent finish with a soft greenish-blue aura around the skin and clothing, while keeping the room lighting warm and natural.',
+                "Flocked": ' EDITION — FLOCKED: Add a realistic brown and gold circular "FLOCKED" sticker adhered to the lower-right plastic window. Apply a soft, fuzzy, velvety flocked microfiber texture to the figure\'s hair and knitted clothing, contrasting with the smooth matte vinyl skin.',
+                "Metallic": ' EDITION — METALLIC: Add a realistic silver and blue circular "METALLIC" sticker adhered to the lower-right plastic window. Give the figure\'s clothing, hair, and accessories a shiny, reflective metallic chrome paint finish with crisp specular highlights, keeping the skin in smooth matte vinyl.',
+                "Diamond Collection": ' EDITION — DIAMOND COLLECTION: Add a realistic diamond-shaped blue and white "DIAMOND COLLECTION" sticker adhered to the lower-right plastic window. Coat the figure\'s clothing, shoes, and accessories in fine, sparkling holographic glitter texture that catches the light.',
+                "Special Edition": ' STICKER — SPECIAL EDITION: Include a realistic round red and silver "SPECIAL EDITION" sticker adhered to the lower-right area of the clear plastic display window, above the AGE 14+ circle.',
+                "Limited Edition Numbered": f' STICKER — LIMITED EDITION NUMBERED: Include a realistic metallic gold and black circular "LIMITED EDITION - {units} PCS" sticker adhered to the lower-right area of the clear plastic display window (without covering the figure). Use crisp geometric sans-serif typography with a subtle foil sheen on the sticker surface.',
+            }.get(edition, "")
             return (
                 "FUNKO POP VISUAL STYLE ONLY: transform the BASE person and their complete look into a collectible vinyl "
                 "Funko Pop figure (oversized square head, round black button eyes, chibi proportions and vinyl finish), "
@@ -46,7 +51,7 @@ class PromptMixin:
                 f"logo: {category}. Top-center series logo/title: {series}. SERIES TEXT FIDELITY: reproduce the series name exactly as supplied, preserving every uppercase/lowercase letter, spelling, spacing and punctuation; do not normalize or change its capitalization. Top-right large circular collection number: "
                 f"{number}. Above the name strip: FIGURE COLLECTION. Main title on lower front name strip, and category/type beneath the POP! logo: render both in ALL UPPERCASE letters, regardless of how the user typed them. Main title: {name}. "
                 "Below the name: VINYL FIGURE / FIGURINE EN VINYLE / FIGURA DE VINILO. Lower-right small circle: AGE 14+, "
-                f"with a discreet warning beneath. {chase_instruction} If the category is blank, invent a suitable category; if the series is "
+                f"with a discreet warning beneath. {edition_instruction} If the category is blank, invent a suitable category; if the series is "
                 "blank, use exactly Cambiador de Vic; if the number is blank, choose a random two-digit number; if the "
                 "name is blank, create a creative name inspired by the outfit and attitude. COMPOSITION: ignore the "
                 "elongated BASE aspect ratio and use vertical 3:4. Close-up box on a wooden table; box fills 85–90% of "
@@ -118,7 +123,7 @@ class PromptMixin:
                 f"derecha, círculo grande con número de colección: {number}; encima de la franja del nombre: "
                 "FIGURE COLLECTION; título principal de la franja inferior frontal: "
                 f"{name}; debajo del nombre: VINYL FIGURE / FIGURINE EN VINYLE / FIGURA DE VINILO; en el círculo "
-                f"pequeño inferior derecho: AGE 14+, con una advertencia discreta debajo. {chase_instruction} Si la categoría está vacía, "
+                f"pequeño inferior derecho: AGE 14+, con una advertencia discreta debajo. {edition_instruction} Si la categoría está vacía, "
                 "inventa una categoría adecuada; si la serie está vacía, utiliza exactamente Cambiador de Vic; si el "
                 "número está vacío, elige un número aleatorio de dos cifras; si el nombre está vacío, inventa uno "
                 "creativo basado en el conjunto y la actitud. COMPOSICIÓN: ignora la proporción alargada de la BASE y "
