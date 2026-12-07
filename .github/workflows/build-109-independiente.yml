@@ -26,7 +26,7 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - name: Descargar código 1.09 independiente
+      - name: Descargar código 1.09b independiente
         uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
@@ -73,9 +73,9 @@ jobs:
           New-Item -ItemType Directory -Force -Path "paquete-109b" | Out-Null
           Copy-Item "dist/Cambiador/*" "paquete-109b/" -Recurse -Force
           New-Item -ItemType Directory -Force -Path "paquete-109b/Modelos" | Out-Null
-          Set-Content -Path "paquete-109b/Modelos/LEEME.txt" -Encoding utf8 -Value "Aquí se guardarán los conjuntos de prompts y fotografías creados por esta instalación independiente 1.09."
+          Set-Content -Path "paquete-109b/Modelos/LEEME.txt" -Encoding utf8 -Value "Aquí se guardarán los conjuntos de prompts y fotografías creados por esta instalación independiente 1.09b."
           @"
-          CAMBIADOR VERSIÓN 1.09 INDEPENDIENTE
+          CAMBIADOR VERSIÓN 1.09b INDEPENDIENTE
 
           Ejecuta Cambiador.exe para iniciar esta versión.
           Esta instalación no modifica ni sustituye las instalaciones anteriores.
