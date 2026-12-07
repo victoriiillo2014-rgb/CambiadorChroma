@@ -953,7 +953,157 @@ class App(PromptMixin, BaseTk):
         state, images = self._design_state()
         # Se guarda en la raíz de Prompts, fuera de la carpeta de paquete que se copia a Gemini.
         write_design_archive(path, state, images)
+        self.last_design_path = path
         return path
+
+    def _design_change_summary(self, state):
+        """Resume únicamente los cambios y referencias seleccionados en el diseño."""
+        variables = state.get("variables", {})
+        checks = variables.get("checks", {})
+        parts = []
+        for key, label in CHECK_OPTIONS:
+            if checks.get(key):
+                parts.append(label)
+        choices = (
+            ("pecho", "Pecho"), ("figura", "Figura"), ("altura", "Altura"),
+            ("build_var", "Complexión"), ("upper_clothing_var", "Prenda de arriba"),
+            ("lower_clothing_var", "Prenda de abajo"), ("hair_color_var", "Color de pelo"),
+            ("hairstyle_var", "Peinado"), ("hair_length_var", "Longitud de pelo"),
+            ("skin_tone_var", "Tono de piel"), ("nail_shape_var", "Forma de uñas"),
+            ("nail_finish_var", "Acabado de uñas"), ("modo_crop", "Modo crop"),
+        )
+        for key, label in choices:
+            value = variables.get(key)
+            if value not in (None, "", "Sin cambios", "Automático", "Seleccionar tono"):
+                parts.append(f"{label}: {value}")
+        image_keys = set(state.get("images", []))
+        slot_labels = {
+            "fondo": "fondo", "ropa": "ropa general", "parte_arriba": "prenda de arriba",
+            "parte_abajo": "prenda de abajo", "peinado": "referencia de peinado",
+            "pose": "pose", "calzado": "calzado", "unas_manos": "uñas de manos",
+            "unas_pies": "uñas de pies",
+        }
+        for key, label in slot_labels.items():
+            if f"slot:{key}" in image_keys:
+                parts.append(f"Referencia: {label}")
+        for item in state.get("accessories", []):
+            parts.append("Accesorio: " + str(item.get("kind") or item.get("label") or "seleccionado"))
+        for item in state.get("makeup_references", []):
+            parts.append("Maquillaje: " + str(item.get("category") or "referencia"))
+        if state.get("tattoos"):
+            parts.append("Referencia de tatuaje")
+        extra = str(state.get("extra_text", "")).strip()
+        if extra:
+            parts.append("Instrucciones adicionales: " + extra)
+        if not parts:
+            return "Este diseño no contiene cambios específicos; conserva las referencias y opciones guardadas."
+        summary = "Se habían seleccionado estos cambios y referencias: " + "; ".join(parts) + "."
+        return summary[:1200]
+
+    def _confirm_design_preview(self, state, decoded_images, filename):
+        """Muestra la foto final y un resumen antes de aplicar el diseño."""
+        win = tk.Toplevel(self)
+        win.title("Revisar diseño antes de cargar")
+        win.geometry("590x610")
+        win.resizable(False, False)
+        win.transient(self)
+        frame = ttk.Frame(win, padding=14)
+        frame.pack(fill="both", expand=True)
+        ttk.Label(frame, text=filename, font=("Segoe UI", 11, "bold")).pack(pady=(0, 7))
+        photo = None
+        photo_key = state.get("final_photo_key")
+        final_image = decoded_images.get(photo_key) if photo_key else None
+        if final_image is not None:
+            preview = final_image.copy()
+            preview.thumbnail((340, 235), Image.Resampling.LANCZOS)
+            photo = ImageTk.PhotoImage(preview)
+            image_label = ttk.Label(frame, image=photo)
+            image_label.image = photo
+            image_label.pack(pady=(0, 8))
+        else:
+            ttk.Label(frame, text="Este diseño no tiene una foto final adjunta.").pack(pady=(0, 8))
+        ttk.Label(frame, text=self._design_change_summary(state), wraplength=545,
+                  justify="left").pack(fill="x", expand=True, pady=(0, 8))
+        ttk.Label(frame, text="Aceptar para cargarlo").pack(pady=(0, 8))
+        result = {"accepted": False}
+        buttons = ttk.Frame(frame)
+        buttons.pack(fill="x")
+        def accept():
+            result["accepted"] = True
+            win.destroy()
+        ttk.Button(buttons, text="Cancelar", command=win.destroy).pack(side="right", padx=(6, 0))
+        ttk.Button(buttons, text="Aceptar para cargarlo", command=accept).pack(side="right")
+        win.bind("<Escape>", lambda _e: win.destroy())
+        self._center_window(win, self)
+        win.grab_set()
+        self.wait_window(win)
+        return result["accepted"]
+
+    def _start_final_photo_wait(self):
+        """Espera un minuto y permite adjuntar manualmente la imagen generada."""
+        design_path = getattr(self, "last_design_path", None)
+        if not design_path or not Path(design_path).is_file():
+            return
+        win = tk.Toplevel(self)
+        win.title("Guardar imagen del modelo")
+        win.geometry("370x150")
+        win.resizable(False, False)
+        win.transient(self)
+        frame = ttk.Frame(win, padding=16)
+        frame.pack(fill="both", expand=True)
+        label = ttk.Label(frame, text="", wraplength=330, justify="center",
+                          font=("Segoe UI", 10))
+        label.pack(fill="both", expand=True)
+        state = {"seconds": 60}
+        def show_question():
+            for child in frame.winfo_children():
+                child.destroy()
+            frame.configure(padding=14)
+            ttk.Label(
+                frame,
+                text="Si has generado el modelo, ¿quieres adjuntar la foto? Así, cuando recuperes el diseño, podrás ver en qué consistía el modelo que habías generado.",
+                wraplength=430, justify="center",
+            ).pack(fill="both", expand=True, pady=(0, 10))
+            buttons = ttk.Frame(frame)
+            buttons.pack()
+            def attach():
+                win.destroy()
+                selected = filedialog.askopenfilename(
+                    parent=self, title="Elegir la imagen final generada",
+                    filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
+                )
+                if not selected:
+                    self.status.configure(text="Diseño guardado sin foto final adjunta.")
+                    return
+                try:
+                    from cambiador.disenos import attach_final_photo
+                    with Image.open(selected) as source:
+                        final_image = source.convert("RGB").copy()
+                    attach_final_photo(design_path, final_image)
+                    self.status.configure(text=f"Foto final adjuntada al diseño: {Path(design_path).name}")
+                except Exception as exc:
+                    messagebox.showerror("No se pudo adjuntar la foto", str(exc), parent=self)
+            def decline():
+                win.destroy()
+                self.focus_force()
+                self.status.configure(text="Diseño guardado. Has vuelto a la pantalla principal.")
+            ttk.Button(buttons, text="Sí, adjuntar foto", command=attach).pack(side="left", padx=5)
+            ttk.Button(buttons, text="No, volver a la pantalla principal", command=decline).pack(side="left", padx=5)
+            win.geometry("480x220")
+            self._center_window(win, self)
+        def tick():
+            if not win.winfo_exists():
+                return
+            seconds = state["seconds"]
+            label.configure(text=f"Esperando que generes el modelo\n\n{seconds} segundos")
+            if seconds <= 0:
+                show_question()
+                return
+            state["seconds"] -= 1
+            win.after(1000, tick)
+        self._center_window(win, self)
+        win.grab_set()
+        tick()
 
     def precargar_diseno(self):
         """Carga un archivo .cdesign y reconstruye el diseño editable completo."""
@@ -973,6 +1123,8 @@ class App(PromptMixin, BaseTk):
             from cambiador.disenos import png_bytes_to_image
             # Validar y decodificar todas las referencias antes de modificar el diseño actual.
             decoded_images = {key: png_bytes_to_image(data) for key, data in images.items()}
+            if not self._confirm_design_preview(state, decoded_images, Path(selected).name):
+                return
             # Primero se vacía el contenido anterior sin ejecutar la limpieza de preferencias.
             for slot in self.slots.values():
                 slot.set_image(None)
@@ -2409,6 +2561,8 @@ class App(PromptMixin, BaseTk):
                     user32.CloseClipboard()
 
             self.status.configure(text=f"Parte {step_number} copiada al portapapeles: {phase_dir}")
+            if step_number == 2:
+                self.after(500, self._start_final_photo_wait)
         except Exception as e:
             messagebox.showerror(
                 "No se pudo copiar la parte",
@@ -2591,6 +2745,7 @@ class App(PromptMixin, BaseTk):
             f"Carpeta: {package_dir}\n\n"
             f"Contenido: {listing}",
         )
+        self.after(500, self._start_final_photo_wait)
 
 
 
