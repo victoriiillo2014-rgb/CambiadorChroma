@@ -263,10 +263,10 @@ class App(PromptMixin, BaseTk):
                    command=lambda: __import__("webbrowser").open_new_tab("https://chatgpt.com/")).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="👁 Vista previa", command=self.preview_prompt).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="🗑 Limpiar todo", command=self.clear_all).pack(side="left")
-        ttk.Button(bar, text="⚙ Ajustes iniciales", command=self.open_initial_settings).pack(side="left", padx=(6, 0))
         # Segunda fila para que todos los accesos queden visibles, sin recortarse.
         bar2 = ttk.Frame(top)
         bar2.grid(row=2, column=0, sticky="ew", pady=(5, 0))
+        ttk.Button(bar2, text="⚙ Ajustes iniciales", command=self.open_initial_settings).pack(side="left")
         self.catalogador_button = ttk.Button(
             bar2,
             text="Catalogador OK" if self.cfg.get("catalogador_exe") and Path(self.cfg.get("catalogador_exe", "")).is_file() else "Catalogador",
@@ -276,6 +276,7 @@ class App(PromptMixin, BaseTk):
         ttk.Button(bar2, text="📂 Carpeta de imágenes", command=self.change_image_directory).pack(side="left", padx=(6, 0))
         ttk.Button(bar2, text="📁 Prompts", command=self.open_prompts_menu).pack(side="left", padx=(6, 0))
         ttk.Button(bar2, text="🧩 Precargar diseño", command=self.precargar_diseno).pack(side="left", padx=(6, 0))
+        ttk.Button(bar2, text="💾 Guardar diseño", command=self.save_design_as).pack(side="left", padx=(6, 0))
 
         # Zona de trabajo: cuatro columnas a todo el ancho, con barra de desplazamiento
         # por si la pantalla es pequeña (así nunca se corta nada por abajo).
@@ -889,6 +890,41 @@ class App(PromptMixin, BaseTk):
             "tattoo_counter": self.tattoo_counter,
             "images": sorted(images),
         }, images
+
+    def save_design_as(self):
+        """Guarda el diseño actual con un nombre elegido por el usuario."""
+        from cambiador.disenos import write_design_archive
+        root_value = self.cfg.get("directorios", {}).get("prompts")
+        if not root_value:
+            messagebox.showerror("Guardar diseño", "No hay una carpeta de Prompts configurada.", parent=self)
+            return
+        name = simpledialog.askstring(
+            "Guardar diseño",
+            "Escribe un nombre para este diseño:",
+            parent=self,
+        )
+        if name is None:
+            return
+        name = re.sub(r'[<>:"/\\\\|?*]+', "_", name).strip(" ._")
+        if not name:
+            messagebox.showwarning("Nombre no válido", "Escribe un nombre de diseño válido.", parent=self)
+            return
+        root = Path(root_value).expanduser()
+        root.mkdir(parents=True, exist_ok=True)
+        path = root / f"{name}.cdesign"
+        if path.exists() and not messagebox.askyesno(
+            "Sobrescribir diseño",
+            f"Ya existe «{name}». ¿Quieres reemplazarlo?",
+            parent=self, default="no",
+        ):
+            return
+        state, images = self._design_state()
+        try:
+            write_design_archive(path, state, images)
+            self.status.configure(text=f"Diseño guardado: {path.name}")
+            messagebox.showinfo("Diseño guardado", f"Se guardó «{name}».", parent=self)
+        except Exception as exc:
+            messagebox.showerror("No se pudo guardar el diseño", str(exc), parent=self)
 
     def save_current_design(self):
         """Guarda una única receta completa antes de preparar paquetes o partes."""
