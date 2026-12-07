@@ -2067,6 +2067,7 @@ class App(PromptMixin, BaseTk):
         self.upper_clothing_var.set(UPPER_CLOTHING_TYPES[0])
         self.lower_clothing_var.set(LOWER_CLOTHING_TYPES[0])
         self.bare_legs_var.set(False)
+        self.crop_mode_var.set(False)
 
         # Cuerpo.
         self.chest_var.set(CHEST_OPTIONS[0])
