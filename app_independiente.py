@@ -1,8 +1,8 @@
 """Punto de entrada exclusivo de la instalación independiente 1.07c.
 
-Usa el archivo de configuración de la Independiente y vacía las preferencias
-antiguas una sola vez, conservando las carpetas seleccionadas. Las preferencias se guardan normalmente
-a partir de ese primer inicio.
+Usa un archivo de configuración exclusivo de 1.07c. En el primer inicio conserva únicamente
+la carpeta local «Modelos» y deja sin seleccionar la carpeta predeterminada de búsqueda de imágenes.
+Las elecciones realizadas posteriormente se guardan solo para esta instalación.
 """
 import os
 from pathlib import Path
