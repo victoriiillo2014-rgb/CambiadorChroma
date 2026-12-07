@@ -19,7 +19,7 @@ class PromptMixin:
     def image_style_line_en(self):
         style = self.selected_image_style()
         if style == "Anime":
-            return self.image_style_line_en()
+            return self.anime_style_line_en()
         if style == "Funko":
             name = getattr(self, "funko_name", "") or "NAME"
             kind = getattr(self, "funko_type", "") or "TYPE"
@@ -75,7 +75,7 @@ class PromptMixin:
     def image_style_line_es(self):
         style = self.selected_image_style()
         if style == "Anime":
-            return self.image_style_line_es()
+            return self.anime_style_line_es()
         if style == "Funko":
             name = getattr(self, "funko_name", "") or "NOMBRE"
             kind = getattr(self, "funko_type", "") or "TIPO"
@@ -133,7 +133,6 @@ class PromptMixin:
             )
         return ""
 
-    @staticmethod
     @staticmethod
     def anime_style_line_en():
         return (
