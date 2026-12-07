@@ -1255,7 +1255,7 @@ class PromptMixin:
             ("ONE-PASS GENERATION — IMPORTANT: use the BASE photo and ALL attached category references together in this single editing request. Apply all selected changes at once and return exactly ONE final image. Do not split the task into Part 1/Part 2, do not create an intermediate image and do not ask for a second turn." if self.image_style_enabled() else "ONE-PASS GENERATION — IMPORTANT: use the BASE photo and ALL attached category references together in this single editing request. Apply all selected changes at once and return exactly ONE final photograph. Do not split the task into Part 1/Part 2, do not create an intermediate image and do not ask for a second turn."),
             (self.image_style_line_en() if self.image_style_enabled() else "Output a single highly photorealistic, natural-looking edited photograph, not an illustration or beauty-filtered image."),
             ("" if self.image_style_enabled() else "Preserve realistic skin texture, natural facial asymmetry, believable anatomy, material behavior, reflections, shadows and camera perspective. Avoid plastic-looking skin, excessive retouching, artificial proportions, oversharpening and CGI appearance."),
-            (("Use the special vertical 3:4 composition defined for the selected Funko/LEGO style; the style-specific framing takes priority over the BASE aspect ratio." if self.selected_image_style() in ("Funko", "LEGO") else f"Keep the same orientation and framing as the first image, at least {base_w}×{base_h} pixels (or higher).")),
+            ("Use the special wide horizontal 4:3 composition defined for Funko Pop! Moments; this overrides the BASE aspect ratio and the normal vertical Funko/LEGO framing." if self.selected_image_style() == "Funko" and getattr(self, "funko_edition", "Normal") == "Funko Pop! Moments" else ("Use the special vertical 3:4 composition defined for the selected Funko/LEGO style; the style-specific framing takes priority over the BASE aspect ratio." if self.selected_image_style() in ("Funko", "LEGO") else f"Keep the same orientation and framing as the first image, at least {base_w}×{base_h} pixels (or higher).")),
             self.output_format_line_en(),
             "EXECUTE THE EDIT NOW: use the image generation/editing tool on the attached files and return the actual finished image. Do not offer to write or optimize another prompt. If the attachments are missing or inaccessible, explicitly ask the user to attach the listed image files; do not pretend to have them.",
             "Respect the selected output format above (PNG lossless or maximum-quality JPEG) whenever the image tool supports it. If the tool cannot control file encoding, still return the generated image itself at the highest native resolution and quality available; never claim a format was produced if it was not.",
@@ -1994,6 +1994,8 @@ class PromptMixin:
         if extra:
             lines.append(f"INSTRUCCIONES ADICIONALES DEL USUARIO (también deben cumplirse): {extra}")
         lines.append(self.output_format_line())
+        if moments_mode:
+            lines.append("FORMATO MOMENTS — PRIORIDAD ABSOLUTA: genera un lienzo horizontal panorámico 4:3. Esta composición prevalece sobre cualquier formato u orientación heredados de la BASE o de instrucciones generales.")
         final_style = {
             "Fotorealista": "una única fotografía final fotorrealista",
             "Anime": "una única ilustración anime final",
