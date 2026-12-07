@@ -10,7 +10,7 @@ import sys
 
 os.environ.setdefault(
     "CAMBIADOR_CONFIG_FILE",
-    str(Path.home() / ".cambiador_109b_independiente.json"),
+    str(Path.home() / ".cambiador_109c_independiente.json"),
 )
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 
