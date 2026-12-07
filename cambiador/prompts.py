@@ -961,7 +961,7 @@ class PromptMixin:
                 reset_var("height_var", HEIGHT_OPTIONS[0])
                 reset_var("build_var", BUILD_OPTIONS[0])
                 reset_var("intensity_var", INTENSITY_OPTIONS[1])
-                for key in ("sin_bulto", "maquillaje_natural", "sin_vello", "hombros", "sin_vello_facial", "piel_suave"):
+                for key in ("sin_bulto", "maquillaje_natural", "sin_vello", "reducir_falda_shorts", "sin_vello_facial", "piel_suave"):
                     if key in self.check_vars:
                         self.check_vars[key].set(False)
             elif makeup_names and not any(item["filename"] in keep_names for item in saved_makeup):
@@ -1208,7 +1208,7 @@ class PromptMixin:
                 self.height_var.set(HEIGHT_OPTIONS[0])
                 self.build_var.set(BUILD_OPTIONS[0])
                 self.intensity_var.set(INTENSITY_OPTIONS[1])
-                for key in ("sin_bulto", "maquillaje_natural", "sin_vello", "hombros", "sin_vello_facial", "piel_suave"):
+                for key in ("sin_bulto", "maquillaje_natural", "sin_vello", "reducir_falda_shorts", "sin_vello_facial", "piel_suave"):
                     if key in self.check_vars:
                         self.check_vars[key].set(False)
 
