@@ -900,9 +900,7 @@ class App(PromptMixin, BaseTk):
             self._undo_snapshot = None
             self.status.configure(text=f"Diseño precargado: {Path(selected).name}. Puedes editarlo y generar uno nuevo.")
         except Exception as exc:
-            messagebox.showerror("No se pudo precargar el diseño", f"El archivo no se ha aplicado.
-
-Detalle: {exc}", parent=self)
+            messagebox.showerror("No se pudo precargar el diseño", f"El archivo no se ha aplicado.\n\nDetalle: {exc}", parent=self)
 
     def change_prompt_directory(self):
         """Cambia la carpeta donde se guardan los paquetes con fotografías y prompts."""
