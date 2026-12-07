@@ -1,0 +1,114 @@
+name: CambiadorChroma 1.08b — independiente
+# Build includes version metadata 1.08b.
+
+on:
+  push:
+    branches: [version-1.08b-independiente]
+    paths:
+      - "app.py"
+      - "app_independiente.py"
+      - "cambiador/**"
+      - "tests/**"
+      - "requirements.txt"
+      - "generar_icono.py"
+      - "version_info.txt"
+      - ".github/workflows/build-108b-independiente.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cambiador-108b-independiente-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar código 1.08b independiente
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements.txt
+
+      - name: Comprobar sintaxis
+        run: python -m compileall -q app.py app_independiente.py cambiador
+
+      - name: Verificar importaciones
+        run: python -c "import cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts, cambiador.disenos; import app_independiente"
+
+      - name: Ejecutar pruebas de regresión y guardar informe
+        shell: pwsh
+        run: |
+          python -m unittest discover -s tests -v 2>&1 | Tee-Object -FilePath unittest.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Conservar informe de pruebas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-pruebas-1.08b
+          path: unittest.log
+          if-no-files-found: warn
+
+      - name: Generar icono
+        run: python generar_icono.py
+
+      - name: Crear ejecutable independiente
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onedir --windowed
+          --name Cambiador --icon=icono.ico --version-file version_info.txt
+          --add-data "icono.ico;."
+          --collect-all google.genai app_independiente.py
+
+      - name: Preparar instalación 1.08b independiente
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path "paquete-108b" | Out-Null
+          Copy-Item "dist/Cambiador/*" "paquete-108b/" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete-108b/Modelos" | Out-Null
+          Set-Content -Path "paquete-108b/Modelos/LEEME.txt" -Encoding utf8 -Value "Aquí se guardarán los conjuntos de prompts y fotografías creados por esta instalación independiente 1.08b."
+          @"
+          CAMBIADORCHROMA 1.08b — INSTALACIÓN INDEPENDIENTE
+
+          Ejecuta Cambiador.exe para iniciar esta versión.
+          Esta instalación no modifica ni sustituye las instalaciones anteriores.
+          No incluye fotografías de ejemplo; es una instalación limpia.
+          Los conjuntos creados se guardarán en «Modelos».
+          Esta versión arranca directamente, sin asistente de bienvenida ni tutorial de primer inicio.
+          Su configuración se guarda separadamente de otras versiones.
+          "@ | Set-Content -Path "paquete-108b/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete-108b/*" -DestinationPath "CambiadorChroma-1.08b-Independiente.zip" -Force
+
+      - name: Publicar ZIP de instalación
+        uses: actions/upload-artifact@v4
+        with:
+          name: CambiadorChroma-1.08b-Independiente
+          path: CambiadorChroma-1.08b-Independiente.zip
+          if-no-files-found: error
+
+      - name: Publicar versión independiente
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: cambiador-1.08b-independiente
+          target_commitish: ${{ github.sha }}
+          name: CambiadorChroma 1.08b - Independiente
+          prerelease: true
+          draft: false
+          overwrite_files: true
+          body: |
+            CambiadorChroma 1.08b Independiente.
+
+            Incluye las correcciones de salida única en Pixar, preservación de detalles del calzado, selección de mano para anillos y el botón «Abrir Google IA».
+            Incluye reglas de texto Funko: el nombre de la serie conserva exactamente la capitalización escrita; el tipo y el nombre de la figura se imprimen en MAYÚSCULAS.
+            En generación dividida, la Parte 1 pide pegar la Parte 2 antes de finalizar la composición.
+            Funko conserva sus ediciones Normal, Chase, Glow in the Dark, Flocked, Metallic, Diamond Collection, Special Edition y Limited Edition Numbered. Añade Funko Pop! Moments con caja panorámica auténtica de cartón rígido impreso, ventana transparente integrada en el frontal y diseño exterior adaptado por Gemini a los colores y ambiente de la fotografía; sin urna exterior, envoltorio plástico ni textos «DELUXE». Se conserva intacto el diseño interior del diorama y la figura. Formato 4:3, categoría automática MOMENTS, número de colección de dos cifras y pregunta para copiar o no la pose de la persona del fondo; su ubicación se conserva siempre y la persona original se elimina por completo.
+            Instalación independiente; no sustituye versiones anteriores.
+          files: |
+            CambiadorChroma-1.08b-Independiente.zip
