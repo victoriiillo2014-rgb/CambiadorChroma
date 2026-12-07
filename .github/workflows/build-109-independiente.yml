@@ -1,4 +1,4 @@
-name: Cambiador versión 1.09 independiente independiente
+name: Cambiador versión 1.09 independiente
 # Build includes version metadata 1.09.
 
 on:
@@ -75,7 +75,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path "paquete-109/Modelos" | Out-Null
           Set-Content -Path "paquete-109/Modelos/LEEME.txt" -Encoding utf8 -Value "Aquí se guardarán los conjuntos de prompts y fotografías creados por esta instalación independiente 1.09."
           @"
-          CAMBIADORCHROMA 1.09 — INSTALACIÓN INDEPENDIENTE
+          CAMBIADOR VERSIÓN 1.09 INDEPENDIENTE
 
           Ejecuta Cambiador.exe para iniciar esta versión.
           Esta instalación no modifica ni sustituye las instalaciones anteriores.
@@ -84,7 +84,7 @@ jobs:
           Esta versión arranca directamente, sin asistente de bienvenida ni tutorial de primer inicio.
           Su configuración se guarda separadamente de otras versiones.
           "@ | Set-Content -Path "paquete-109/LEEME.txt" -Encoding utf8
-          Compress-Archive -Path "paquete-109/*" -DestinationPath "Cambiador-1.09-independiente.zip" -Force
+          Compress-Archive -Path "paquete-109/*" -DestinationPath "Cambiador_v1.09_independiente.zip" -Force
 
       - name: Publicar ZIP de instalación
         uses: actions/upload-artifact@v4
@@ -98,12 +98,12 @@ jobs:
         with:
           tag_name: cambiador-1.09-independiente
           target_commitish: ${{ github.sha }}
-          name: Cambiador versión 1.09 independiente independiente
+          name: Cambiador versión 1.09 independiente
           prerelease: true
           draft: false
           overwrite_files: true
           body: |
-            Cambiador versión 1.09 independiente Independiente.
+            Cambiador versión 1.09 independiente.
 
             Incluye las correcciones de salida única en Pixar, preservación de detalles del calzado, selección de mano para anillos y el botón «Abrir Google IA».
             Incluye reglas de texto Funko: el nombre de la serie conserva exactamente la capitalización escrita; el tipo y el nombre de la figura se imprimen en MAYÚSCULAS.
