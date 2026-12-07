@@ -16,25 +16,25 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class Independent107Tests(unittest.TestCase):
     def test_version_is_independent_107(self):
-        self.assertEqual(app.APP_VERSION, "1.07b - Independiente")
+        self.assertEqual(app.APP_VERSION, "1.07c - Independiente")
 
     def test_configuration_file_is_separate_from_105(self):
-        self.assertEqual(CONFIG_FILE.name, ".cambiador_chroma_107.json")
+        self.assertEqual(CONFIG_FILE.name, ".cambiador_chroma_107c.json")
         self.assertNotEqual(CONFIG_FILE.name, ".transformador_chroma.json")
 
     def test_independent_entrypoint_uses_clean_first_run_mode(self):
         entry = (ROOT / "app_independiente.py").read_text(encoding="utf-8")
-        workflow = (ROOT / ".github" / "workflows" / "build-107-independiente.yml").read_text(encoding="utf-8")
-        self.assertIn(".cambiador_chroma_107.json", entry)
+        workflow = (ROOT / ".github" / "workflows" / "build-107c-independiente.yml").read_text(encoding="utf-8")
+        self.assertIn(".cambiador_chroma_107c.json", entry)
         self.assertIn('CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"', entry)
         self.assertIn("app_independiente.py", workflow)
         self.assertIn("--collect-all google.genai app_independiente.py", workflow)
 
     def test_independent_first_configuration_is_blank_then_persists_user_choices(self):
         with tempfile.TemporaryDirectory() as folder:
-            config_path = Path(folder) / ".cambiador_chroma_107.json"
+            config_path = Path(folder) / ".cambiador_chroma_107c.json"
             directories = {"prompts": str(Path(folder) / "Modelos"),
-                           "imagenes": str(Path(folder) / "Imagenes")}
+                           "imagenes": ""}
             with mock.patch.dict(os.environ, {"CAMBIADOR_INDEPENDIENTE_LIMPIO": "1"}):
                 with mock.patch.object(configuracion, "CONFIG_FILE", config_path):
                     with mock.patch.object(configuracion, "default_directories", return_value=directories):
@@ -48,7 +48,7 @@ class Independent107Tests(unittest.TestCase):
                         self.assertEqual(first["ajustes"], {})
                         self.assertTrue(all(value is False for value in first["ajustes_iniciales"].values()))
                         self.assertEqual(first["directorios"], directories)
-                        self.assertTrue(first["independiente_memoria_limpia_v1"])
+                        self.assertTrue(first["independiente_memoria_limpia_v2"])
                         self.assertTrue(config_path.is_file())
                         first["ajustes"] = {"pecho": "Mediano", "color_pelo": "Castaño oscuro"}
                         first["ajustes_iniciales"]["hombros"] = True
@@ -64,7 +64,7 @@ class Independent107Tests(unittest.TestCase):
     def test_independent_specific_selectors_start_blank_without_changing_other_modes(self):
         source = (ROOT / "app.py").read_text(encoding="utf-8")
         self.assertIn('independent_blank_settings = (', source)
-        self.assertIn('and self.cfg.get("independiente_memoria_limpia_v1", False)', source)
+        self.assertIn('and self.cfg.get("independiente_memoria_limpia_v2", False)', source)
         self.assertIn('saved.get(key, "" if independent_blank_settings else default)', source)
         self.assertIn('CAMBIADOR_INDEPENDIENTE_LIMPIO', source)
 
@@ -92,14 +92,14 @@ class Independent107Tests(unittest.TestCase):
         self.assertIn("application.mainloop()", source)
 
     def test_share_package_builds_from_dedicated_entrypoint(self):
-        source = (ROOT / ".github" / "workflows" / "build-107-independiente.yml").read_text(encoding="utf-8")
+        source = (ROOT / ".github" / "workflows" / "build-107c-independiente.yml").read_text(encoding="utf-8")
         self.assertIn("app_independiente.py", source)
-        self.assertIn("CambiadorChroma-1.07-Independiente.zip", source)
+        self.assertIn("CambiadorChroma-1.07c-Independiente.zip", source)
         self.assertNotIn("dist-compartir/Cambiador", source)
         self.assertNotIn("app_compartir.py", source)
 
     def test_example_photos_are_only_in_share_package(self):
-        source = (ROOT / ".github" / "workflows" / "build-107-independiente.yml").read_text(encoding="utf-8")
+        source = (ROOT / ".github" / "workflows" / "build-107c-independiente.yml").read_text(encoding="utf-8")
         self.assertNotIn("demo-amiga-source", source)
         self.assertNotIn("fotos de ejemplo", source)
         self.assertIn("No incluye fotografías de ejemplo", source)
@@ -184,7 +184,7 @@ class Independent107Tests(unittest.TestCase):
         source = (ROOT / "app.py").read_text(encoding="utf-8")
         self.assertIn('text="🎨 Estilo de imagen", command=self.open_image_style_dialog', source)
         self.assertIn('("Fotorealista", "Anime", "Funko", "Pixar", "Pixel Art", "LEGO", "GTA")', source)
-        self.assertIn('APP_VERSION = "1.07b - Independiente"', source)
+        self.assertIn('APP_VERSION = "1.07c - Independiente"', source)
         self.assertNotIn("os.startfile(package_dir)", source)
 
     def test_all_visual_styles_have_prompt_instructions_and_funko_fields(self):
