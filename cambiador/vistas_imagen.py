@@ -371,10 +371,18 @@ class ImageSlot(ttk.LabelFrame):
 
     def _open_file_dialog(self):
         try:
-            path = self._controller().choose_image_path(
+            app = self._controller()
+            # La foto BASE nunca utiliza el banco del Catalogador.
+            if self is not app.slots.get("base"):
+                use_bank, catalogador_path = app.select_catalogador_reference()
+                if use_bank:
+                    if catalogador_path:
+                        self._load_path(catalogador_path, skip_crop=True)
+                    return
+            path = app.choose_image_path(
                 title="Elegir imagen",
                 filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
-                parent=self._controller(),
+                parent=app,
             )
             if path:
                 self._load_path(path)
@@ -385,7 +393,7 @@ class ImageSlot(ttk.LabelFrame):
                 parent=self._controller(),
             )
 
-    def _load_path(self, path):
+    def _load_path(self, path, skip_crop=False):
         try:
             if self is self._controller().slots.get("ropa"):
                 clothing_type = self._controller().ask_clothing_reference_type()
@@ -408,7 +416,7 @@ class ImageSlot(ttk.LabelFrame):
             img = ImageOps.exif_transpose(Image.open(path))
             img.load()
             img = img.convert("RGB")
-            if self is not self._controller().slots.get("base"):
+            if self is not self._controller().slots.get("base") and not skip_crop:
                 crop = HairCropDialog(self.winfo_toplevel(), img, self.base_title).result
                 if crop is None:
                     return
