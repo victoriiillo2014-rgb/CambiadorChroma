@@ -970,7 +970,7 @@ class App(PromptMixin, BaseTk):
             ("lower_clothing_var", "Prenda de abajo"), ("hair_color_var", "Color de pelo"),
             ("hairstyle_var", "Peinado"), ("hair_length_var", "Longitud de pelo"),
             ("skin_tone_var", "Tono de piel"), ("nail_shape_var", "Forma de uñas"),
-            ("nail_finish_var", "Acabado de uñas"), ("modo_crop", "Modo crop"),
+            ("nail_finish_var", "Acabado de uñas"), ("crop_mode_var", "Modo crop"),
         )
         for key, label in choices:
             value = variables.get(key)
@@ -2063,7 +2063,7 @@ class App(PromptMixin, BaseTk):
         self.intensity_var.set(BODY_ADJUSTMENT_DEFAULTS["intensidad"])
         initial_checks = self.cfg.get("ajustes_iniciales", {})
         for key, var in self.check_vars.items():
-            var.set(bool(initial_checks.get(key, CHECK_DEFAULTS.get(key, key != "hombros"))))
+            var.set(bool(initial_checks.get(key, CHECK_DEFAULTS.get(key, key != "reducir_falda_shorts"))))
 
         # Pelo.
         self.hair_color_var.set(AUTO)
@@ -2643,6 +2643,7 @@ class App(PromptMixin, BaseTk):
             "tipo_prenda_arriba": self.upper_clothing_var.get(),
             "tipo_prenda_abajo": self.lower_clothing_var.get(),
             "piernas_al_descubierto": self.bare_legs_var.get(),
+            "modo_crop": self.crop_mode_var.get(),
             "altura": self.height_var.get(),
             "complexion": self.build_var.get(),
             "tono_piel": self.skin_tone_var.get(),
