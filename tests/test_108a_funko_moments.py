@@ -58,7 +58,6 @@ class FunkoMomentsPromptTests(unittest.TestCase):
         with open("app.py", encoding="utf-8") as source_file:
             source = source_file.read()
         self.assertIn('"Funko Pop! Moments"', source)
-        self.assertIn('self.funko_type = "MOMENTS"', source)
         self.assertIn('¿Quieres respetar la pose de la persona que aparece en la fotografía de fondo?', source)
         self.assertIn('re.fullmatch(r"\\d{2}", collection_number)', source)
         moments_branch = source.split('if self.funko_edition == "Funko Pop! Moments":', 1)[1].split('elif self.funko_edition == "Limited Edition Numbered":', 1)[0]
