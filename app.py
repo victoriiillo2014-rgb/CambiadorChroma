@@ -1177,11 +1177,48 @@ class App(PromptMixin, BaseTk):
         def show_question():
             for child in frame.winfo_children():
                 child.destroy()
+            frame.configure(padding=20)
+            win.geometry("390x170")
+            ttk.Label(
+                frame,
+                text="¿Quieres guardar el modelo?",
+                wraplength=350, justify="center",
+                font=("Segoe UI", 11, "bold"),
+            ).pack(fill="both", expand=True, pady=(0, 14))
+
+            buttons = ttk.Frame(frame)
+            buttons.pack(fill="x")
+
+            def decline_save():
+                nonlocal design_path
+                current_path = Path(design_path)
+                try:
+                    current_path.unlink(missing_ok=True)
+                except Exception as exc:
+                    messagebox.showerror(
+                        "No se pudo descartar el modelo",
+                        f"No se ha podido eliminar el archivo de modelo.\\n\\n{exc}",
+                        parent=win,
+                    )
+                    return
+                self.last_design_path = None
+                win.destroy()
+                close_phase_window()
+                self._cleanup_pending_package()
+                self.status.configure(text="Modelo no guardado. La generación ha terminado.")
+
+            ttk.Button(buttons, text="No", command=decline_save).pack(side="right", padx=(6, 0))
+            ttk.Button(buttons, text="Sí", command=show_personalization).pack(side="right")
+
+        def show_personalization():
+            for child in frame.winfo_children():
+                child.destroy()
             frame.configure(padding=16)
+            win.geometry("520x330")
 
             ttk.Label(
                 frame,
-                text="Si tu diseño se ha generado correctamente, ¿quieres ponerle un nombre y adjuntar su fotografía? Así podrás conservarlo como referencia y volver a cargarlo cuando quieras.",
+                text="Personaliza el nombre automático y, si quieres, adjunta la fotografía final del modelo.",
                 wraplength=470, justify="center",
             ).pack(fill="x", pady=(0, 12))
 
