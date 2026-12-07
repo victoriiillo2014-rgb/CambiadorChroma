@@ -26,7 +26,7 @@ class PromptMixin:
             # La serie conserva exactamente las mayúsculas/minúsculas escritas por el usuario.
             series = getattr(self, "funko_series", "") or "Cambiador de Vic"
             number = getattr(self, "funko_number", "") or "choose a random two-digit number"
-            edition = getattr(self, "funko_edition", "Chase" if getattr(self, "funko_chase", False) else "Normal")
+            edition = getattr(self, "funko_edition", "Normal")
             units = max(1, int(getattr(self, "funko_units", 1000) or 1000))
             edition_instruction = {
                 "Normal": "",
