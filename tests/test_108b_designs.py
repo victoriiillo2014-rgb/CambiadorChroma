@@ -9,6 +9,7 @@ from cambiador.disenos import (
     png_bytes_to_image,
     read_design_archive,
     write_design_archive,
+    attach_final_photo,
 )
 
 
@@ -37,6 +38,21 @@ class DesignArchiveTests(unittest.TestCase):
                 self.assertIn("design.json", archive.namelist())
                 self.assertIn("images/slot/base.png", archive.namelist())
                 self.assertIn("images/accessory/0.png", archive.namelist())
+
+    def test_attaches_final_photo_without_losing_saved_references(self):
+        reference = Image.new("RGB", (13, 9), (24, 120, 210))
+        final = Image.new("RGB", (21, 17), (210, 80, 35))
+        state = {"version": 1, "variables": {}, "images": ["slot:base"]}
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "design.cdesign"
+            write_design_archive(target, state, {"slot:base": image_to_png_bytes(reference)})
+            attach_final_photo(target, final)
+            loaded_state, loaded_images = read_design_archive(target)
+            self.assertEqual(loaded_state["final_photo_key"], "final_photo")
+            self.assertEqual(set(loaded_images), {"slot:base", "final_photo"})
+            photo = png_bytes_to_image(loaded_images["final_photo"])
+            self.assertEqual(photo.size, (21, 17))
+            self.assertEqual(photo.getpixel((0, 0)), (210, 80, 35))
 
     def test_rejects_archive_missing_embedded_reference(self):
         with tempfile.TemporaryDirectory() as folder:
