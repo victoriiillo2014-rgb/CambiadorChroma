@@ -18,7 +18,6 @@ class Independent108bTests(unittest.TestCase):
     def test_version_is_independent_109c(self):
         self.assertEqual(app.APP_VERSION, "1.09c independiente")
 
-        self.assertIn("Cambiador_1.09c_configuracion.json", entrypoint)
 
     def test_configuration_file_is_separate_from_105(self):
         self.assertEqual(CONFIG_FILE.name, ".cambiador_chroma_107c.json")
@@ -26,8 +25,8 @@ class Independent108bTests(unittest.TestCase):
 
     def test_independent_entrypoint_uses_clean_first_run_mode(self):
         entry = (ROOT / "app_independiente.py").read_text(encoding="utf-8")
-        workflow = (ROOT / ".github" / "workflows" / "build-109-independiente.yml").read_text(encoding="utf-8")
-        self.assertIn(".cambiador_109b_independiente.json", entry)
+        workflow = (ROOT / ".github" / "workflows" / "build-109c-independiente.yml").read_text(encoding="utf-8")
+        self.assertIn("Cambiador_1.09c_configuracion.json", entry)
         self.assertIn('CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"', entry)
         self.assertIn("app_independiente.py", workflow)
         self.assertIn("--collect-all google.genai app_independiente.py", workflow)
