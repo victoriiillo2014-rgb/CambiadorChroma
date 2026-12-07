@@ -187,6 +187,18 @@ class MakeupSlot(ImageSlot):
 # ----------------------------------------------------------------------
 
 class App(PromptMixin, BaseTk):
+    def _keep_main_window_maximized(self, event=None):
+        """Evita que la ventana principal quede restaurada o redimensionada."""
+        if event is not None and getattr(event, "widget", self) is not self:
+            return
+        try:
+            if self.state() == "normal":
+                self.after_idle(
+                    lambda: self.state("zoomed") if self.winfo_exists() else None
+                )
+        except tk.TclError:
+            pass
+
     def __init__(self):
         super().__init__()
         self.title("Cambiador")
@@ -210,11 +222,32 @@ class App(PromptMixin, BaseTk):
                 break
         self.geometry("1450x960")
         self.minsize(1100, 720)
-        # Abrir la ventana principal maximizada desde el primer inicio.
+        # La ventana principal de la versión independiente permanece maximizada.
+        # En Windows desactivamos restaurar/maximizar y el redimensionado manual;
+        # la minimización a la barra de tareas sigue disponible.
         try:
             self.state("zoomed")
         except tk.TclError:
             pass
+        self._main_window_locked_maximized = True
+        if sys.platform == "win32":
+            try:
+                import ctypes
+                _hwnd = self.winfo_id()
+                _gwl_style = -16
+                _ws_maximizebox = 0x00010000
+                _ws_thickframe = 0x00040000
+                _get_style = ctypes.windll.user32.GetWindowLongW
+                _set_style = ctypes.windll.user32.SetWindowLongW
+                _style = _get_style(_hwnd, _gwl_style)
+                _set_style(_hwnd, _gwl_style, _style & ~(_ws_maximizebox | _ws_thickframe))
+                ctypes.windll.user32.SetWindowPos(
+                    _hwnd, None, 0, 0, 0, 0,
+                    0x0001 | 0x0002 | 0x0004 | 0x0020,
+                )
+            except Exception:
+                pass
+        self.bind("<Configure>", self._keep_main_window_maximized, add="+")
         self.cfg = load_config()
         self.image_style_var = tk.StringVar(value=self.cfg.get("estilo_imagen", "Fotorealista"))
         self.funko_name = self.cfg.get("funko_name", "")
