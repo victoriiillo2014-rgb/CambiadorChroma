@@ -487,6 +487,8 @@ class App(PromptMixin, BaseTk):
             if key == "reducir_falda_shorts":
                 self.reduction_check = check
 
+        self.update_reduction_checkbox()
+
         # ---- Fila 4: instrucciones adicionales a todo el ancho
         # Se conservan las variables internas vacías para compatibilidad con
         # el generador de prompts; fondo y pose se describen aquí si hace falta.
