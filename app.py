@@ -1069,29 +1069,37 @@ class App(PromptMixin, BaseTk):
         photo_key = state.get("final_photo_key")
         final_image = decoded_images.get(photo_key) if photo_key else None
         image_label = ttk.Label(frame, anchor="center")
-        image_label.pack(fill="both", expand=True, pady=(0, 8))
+        if final_image is not None:
+            # Con foto, la zona de imagen puede ocupar el espacio sobrante.
+            image_label.pack(fill="both", expand=True, pady=(0, 8))
+        else:
+            # Sin foto, reservamos solo una franja compacta para el aviso.
+            image_label.configure(
+                text="Este diseño no tiene una foto final adjunta.",
+                padding=(0, 28),
+                wraplength=window_width - 64,
+            )
+            image_label.pack(fill="x", expand=False, pady=(0, 8))
 
         sections = self._design_change_summary(state)
-        estimated_lines = 0
-        for _heading, body in sections:
-            estimated_lines += 1 + max(1, (len(body) + 77) // 78)
         viewer = tk.Text(
-            frame, wrap="word", height=max(6, min(30, estimated_lines + 2)),
+            frame, wrap="word", height=8,
             font=("Segoe UI", 9), relief="flat", borderwidth=0,
             padx=2, pady=2, highlightthickness=0,
         )
-        viewer.pack(fill="x", expand=False, pady=(0, 10))
+        # El resumen ocupa el espacio vertical restante y se adapta al ancho real.
+        viewer.pack(fill="both", expand=True, pady=(0, 8))
         viewer.tag_configure(
             "heading", font=("Segoe UI", 9, "bold"),
-            spacing1=4, spacing3=2,
+            spacing1=3, spacing3=1,
         )
         viewer.tag_configure(
             "body", font=("Segoe UI", 9),
-            spacing1=1, spacing3=8,
+            spacing1=0, spacing3=4,
         )
         for heading, body in sections:
             viewer.insert("end", heading + "\n", "heading")
-            viewer.insert("end", body + "\n\n", "body")
+            viewer.insert("end", body + "\n", "body")
         viewer.configure(state="disabled")
 
         result = {"accepted": False}
@@ -1115,8 +1123,6 @@ class App(PromptMixin, BaseTk):
             photo = ImageTk.PhotoImage(preview)
             image_label.configure(image=photo)
             image_label.image = photo
-        else:
-            image_label.configure(text="Este diseño no tiene una foto final adjunta.")
         self._center_window(win, self)
         win.grab_set()
         self.wait_window(win)
