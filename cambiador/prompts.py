@@ -1920,24 +1920,6 @@ class PromptMixin:
             "Utiliza esta etiqueta solo para identificar el tipo; copia fielmente de la fotografía el corte, cintura, tiro, largo, ajuste, color, tejido, textura, estampado, costuras y adornos. "
             "Aplica únicamente a la parte inferior del cuerpo. No copies la persona ni el fondo."
         )
-        lower_type = str(self.lower_clothing_var.get() or "").strip().lower()
-        shorts_selected = any(term in lower_type for term in ("short", "pantalón corto", "pantalon corto", "bermuda"))
-        # Natural, casual shorts styling for beach/beauty-room scenes only when
-        # no exact lower-garment photo reference is supplied.
-        if shorts_selected and self.slots["parte_abajo"].image is None:
-            lower_detail += (
-                " ESTILISMO CONTEXTUAL DE SHORTS: esta preferencia se activa únicamente porque el usuario ha seleccionado "
-                "SHORTS. Interpreta primero la escena completa con criterio visual y sentido común; solo si deduces que el "
-                "contexto corresponde a una escena de playa/piscina o a una cabina/sala de belleza, y los shorts encajan "
-                "naturalmente en ella, estiliza los shorts como ultracortos, de tiro bajo, corte tipo culotte corto o "
-                "braguita deportiva/short deportivo ajustado, pero siempre como prenda exterior casual realista, no como ropa interior. "
-                "Deja el abdomen y el ombligo completamente descubiertos y claramente visibles. "
-                "PIERCING DEL OMBLIGO: conserva y muestra naturalmente el piercing si está presente en la fotografía BASE "
-                "o si se ha integrado expresamente en los cambios solicitados para esta modificación. Si no está presente "
-                "ni se ha solicitado/integrado, no lo inventes. "
-                "No fuerces este estilismo en escenas que Gemini interprete como otro contexto, y nunca alteres por ello "
-                "la identidad, anatomía, pose ni encuadre."
-            )
         if not self.bare_legs_requested():
             category_rule("PARTE DE ARRIBA", "parte_arriba", "", upper_detail)
             if self.slots["parte_arriba"].image is not None and self.slots["parte_abajo"].image is None:
