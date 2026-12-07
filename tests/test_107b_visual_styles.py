@@ -1,4 +1,8 @@
 import unittest
+import os
+from unittest.mock import patch
+
+from cambiador.configuracion import default_directories
 
 from cambiador.prompts import PromptMixin
 
@@ -45,6 +49,23 @@ class VisualStylePromptTests(unittest.TestCase):
                 self.assertTrue(prompt.image_style_enabled())
                 self.assertIn(phrase, prompt.image_style_line_es())
                 self.assertTrue(prompt.image_style_line_en())
+
+    def test_gta_prompt_explicitly_forbids_added_text_and_logos(self):
+        prompt = _Prompt("GTA")
+        spanish = prompt.image_style_line_es()
+        english = prompt.image_style_line_en()
+        for phrase in ("SIN TEXTOS NI LOGOTIPOS", "marcas de agua", "barras de carga", "Grand Theft Auto"):
+            self.assertIn(phrase, spanish)
+        for phrase in ("NO TEXT OR LOGOS", "watermarks", "loading bars", "Grand Theft Auto"):
+            self.assertIn(phrase, english)
+        self.assertIn("Rockstar Games", spanish)
+        self.assertIn("Rockstar Games", english)
+
+    def test_independent_starts_without_default_image_search_folder(self):
+        with patch.dict(os.environ, {"CAMBIADOR_INDEPENDIENTE_LIMPIO": "1"}):
+            directories = default_directories()
+        self.assertTrue(directories["prompts"].endswith("Modelos"))
+        self.assertEqual(directories["imagenes"], "")
 
     def test_funko_personalizes_both_box_text_fields(self):
         prompt = _Prompt("Funko")
