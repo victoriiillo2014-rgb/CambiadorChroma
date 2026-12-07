@@ -956,29 +956,31 @@ class App(PromptMixin, BaseTk):
         return path
 
     def _design_change_summary(self, state):
-        """Resume únicamente los cambios y referencias seleccionados en el diseño."""
+        """Resume únicamente los cambios y referencias seleccionados, sin describir la BASE."""
         variables = state.get("variables", {})
         checks = variables.get("checks", {})
-        parts = []
-        for key, label in CHECK_OPTIONS:
-            if checks.get(key):
-                parts.append(label)
+        image_keys = set(state.get("images", []))
+        parts = [label for key, label in CHECK_OPTIONS if checks.get(key)]
         choices = (
-            ("pecho", "Pecho"), ("figura", "Figura"), ("altura", "Altura"),
-            ("build_var", "Complexión"), ("upper_clothing_var", "Prenda de arriba"),
-            ("lower_clothing_var", "Prenda de abajo"), ("hair_color_var", "Color de pelo"),
-            ("hairstyle_var", "Peinado"), ("hair_length_var", "Longitud de pelo"),
-            ("skin_tone_var", "Tono de piel"), ("nail_shape_var", "Forma de uñas"),
-            ("nail_finish_var", "Acabado de uñas"), ("crop_mode_var", "Modo crop"),
+            ("chest_var", "Pecho"), ("figure_var", "Figura"),
+            ("height_var", "Altura"), ("build_var", "Complexión"),
+            ("hair_color_var", "Color de pelo"), ("hairstyle_var", "Peinado"),
+            ("hair_length_var", "Longitud de pelo"), ("skin_tone_var", "Tono de piel"),
+            ("nail_shape_var", "Forma de uñas"), ("nail_finish_var", "Acabado de uñas"),
         )
         for key, label in choices:
             value = variables.get(key)
-            if value not in (None, "", "Sin cambios", "Automático", "Seleccionar tono"):
+            if value not in (None, "", "Sin cambios", "Automático", "Seleccionar tono", "Natural"):
                 parts.append(f"{label}: {value}")
-        image_keys = set(state.get("images", []))
+        if "slot:parte_arriba" in image_keys and variables.get("upper_clothing_var"):
+            parts.append("Prenda de arriba: " + str(variables["upper_clothing_var"]))
+        if "slot:parte_abajo" in image_keys and variables.get("lower_clothing_var"):
+            parts.append("Prenda de abajo: " + str(variables["lower_clothing_var"]))
+        if variables.get("crop_mode_var"):
+            parts.append("Modo crop")
         slot_labels = {
-            "fondo": "fondo", "ropa": "ropa general", "parte_arriba": "prenda de arriba",
-            "parte_abajo": "prenda de abajo", "peinado": "referencia de peinado",
+            "fondo": "fondo", "ropa": "ropa general", "parte_arriba": "referencia de arriba",
+            "parte_abajo": "referencia de abajo", "peinado": "referencia de peinado",
             "pose": "pose", "calzado": "calzado", "unas_manos": "uñas de manos",
             "unas_pies": "uñas de pies",
         }
@@ -997,13 +999,13 @@ class App(PromptMixin, BaseTk):
         if not parts:
             return "Este diseño no contiene cambios específicos; conserva las referencias y opciones guardadas."
         summary = "Se habían seleccionado estos cambios y referencias: " + "; ".join(parts) + "."
-        return summary[:1200]
+        return summary[:650] + ("…" if len(summary) > 650 else "")
 
     def _confirm_design_preview(self, state, decoded_images, filename):
         """Muestra la foto final y un resumen antes de aplicar el diseño."""
         win = tk.Toplevel(self)
         win.title("Revisar diseño antes de cargar")
-        win.geometry("590x610")
+        win.geometry("570x590")
         win.resizable(False, False)
         win.transient(self)
         frame = ttk.Frame(win, padding=14)
@@ -1014,16 +1016,15 @@ class App(PromptMixin, BaseTk):
         final_image = decoded_images.get(photo_key) if photo_key else None
         if final_image is not None:
             preview = final_image.copy()
-            preview.thumbnail((340, 235), Image.Resampling.LANCZOS)
+            preview.thumbnail((310, 205), Image.Resampling.LANCZOS)
             photo = ImageTk.PhotoImage(preview)
             image_label = ttk.Label(frame, image=photo)
             image_label.image = photo
             image_label.pack(pady=(0, 8))
         else:
             ttk.Label(frame, text="Este diseño no tiene una foto final adjunta.").pack(pady=(0, 8))
-        ttk.Label(frame, text=self._design_change_summary(state), wraplength=545,
+        ttk.Label(frame, text=self._design_change_summary(state), wraplength=525,
                   justify="left").pack(fill="x", expand=True, pady=(0, 8))
-        ttk.Label(frame, text="Aceptar para cargarlo").pack(pady=(0, 8))
         result = {"accepted": False}
         buttons = ttk.Frame(frame)
         buttons.pack(fill="x")
