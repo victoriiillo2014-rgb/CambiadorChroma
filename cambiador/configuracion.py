@@ -15,17 +15,23 @@ def app_folder():
     return Path(__file__).resolve().parent.parent
 
 
+def _standard_images_directory():
+    """Devuelve Pictures/Imágenes dentro del perfil local del usuario."""
+    home = Path.home()
+    # Usamos la carpeta estándar del perfil, sin consultar ubicaciones
+    # especiales ni integraciones/redirecciones de OneDrive.
+    images_dir = home / "Pictures"
+    if not images_dir.is_dir() and (home / "Imágenes").is_dir():
+        images_dir = home / "Imágenes"
+    return images_dir
+
+
 def default_directories():
     models_dir = app_folder() / "Modelos"
     models_dir.mkdir(parents=True, exist_ok=True)
-    # En la instalación 1.07c independiente no se preselecciona carpeta de búsqueda.
-    if os.environ.get("CAMBIADOR_INDEPENDIENTE_LIMPIO") == "1":
-        return {"prompts": str(models_dir), "imagenes": ""}
-    # Ruta común y neutra para las instalaciones normales.
-    documents_dir = Path.home() / "Documents"
-    if not documents_dir.is_dir():
-        documents_dir = Path.home() / "Documentos"
-    images_dir = documents_dir / "Imagenes"
+    # Todas las instalaciones parten con las dos carpetas predeterminadas:
+    # Modelos para prompts e Imágenes estándar local para fotografías.
+    images_dir = _standard_images_directory()
     images_dir.mkdir(parents=True, exist_ok=True)
     return {"prompts": str(models_dir), "imagenes": str(images_dir)}
 
@@ -82,11 +88,11 @@ def load_config():
         defaults.update({key: bool(stored_defaults.get(key, value)) for key, value in defaults.items()})
         stored_dirs = data.get("directorios", {})
 
-        # Migrar solo la antigua ruta predeterminada de Windows (Pictures o
-        # la carpeta personal usada como fallback). Las carpetas elegidas por
-        # el usuario se conservan sin cambios.
+        # Migrar las rutas predeterminadas anteriores a Pictures local.
+        # Las carpetas personalizadas elegidas por el usuario se conservan.
         legacy_default_images = (
-            Path.home() / "Pictures",
+            Path.home() / "Documents" / "Imagenes",
+            Path.home() / "Documentos" / "Imagenes",
             Path.home(),
         )
         saved_images = stored_dirs.get("imagenes")
