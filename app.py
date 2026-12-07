@@ -31,6 +31,7 @@ from cambiador.constantes import *
 from cambiador.configuracion import app_folder, create_model_package, load_config, save_config
 from cambiador.vistas_imagen import ImageView, ZoomImageView, HairCropDialog, ImageSlot
 from cambiador.prompts import PromptMixin
+from cambiador.referencias import ordered_package_files
 
 
 class TattooSlot(ImageSlot):
@@ -114,7 +115,7 @@ TATTOO_DETAIL_OPTIONS = {
 }
 
 
-APP_VERSION = "1.09 independiente"
+APP_VERSION = "1.09b independiente"
 
 
 
@@ -2314,7 +2315,7 @@ class App(PromptMixin, BaseTk):
 
                 files = []
                 if step_number == 1:
-                    for base_name in ("original.jpg", "original.jpg", "mono.jpg"):
+                    for base_name in ("original.jpg", "mono.jpg"):
                         base_path = phase_dir / base_name
                         if base_path.is_file():
                             files.append(str(base_path))
@@ -2513,7 +2514,7 @@ class App(PromptMixin, BaseTk):
             if os.name == "nt":
                 import ctypes
                 from ctypes import wintypes
-                files = [str(x) for x in package_dir.iterdir() if x.is_file()]
+                files = [str(path) for path in ordered_package_files(package_dir, base_filename, order)]
                 file_data = ("\0".join(files) + "\0\0").encode("utf-16le")
                 class DROPFILES(ctypes.Structure):
                     _fields_ = [("pFiles", wintypes.DWORD), ("pt_x", wintypes.LONG), ("pt_y", wintypes.LONG), ("fNC", wintypes.BOOL), ("fWide", wintypes.BOOL)]
