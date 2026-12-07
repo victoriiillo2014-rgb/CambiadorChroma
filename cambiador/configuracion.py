@@ -18,13 +18,14 @@ def app_folder():
 def default_directories():
     models_dir = app_folder() / "Modelos"
     models_dir.mkdir(parents=True, exist_ok=True)
-    # En la instalación 1.07c independiente no se preselecciona carpeta de búsqueda.
-    if os.environ.get("CAMBIADOR_INDEPENDIENTE_LIMPIO") == "1":
-        return {"prompts": str(models_dir), "imagenes": ""}
-    # Ruta común y neutra para las instalaciones normales.
+    # Todas las instalaciones, incluidas las independientes, parten de una
+    # carpeta de imágenes preestablecida dentro de Documentos del usuario.
+    # Si Windows usa el nombre localizado, se admite también «Documentos».
     documents_dir = Path.home() / "Documents"
     if not documents_dir.is_dir():
-        documents_dir = Path.home() / "Documentos"
+        localized_documents = Path.home() / "Documentos"
+        if localized_documents.is_dir():
+            documents_dir = localized_documents
     images_dir = documents_dir / "Imagenes"
     images_dir.mkdir(parents=True, exist_ok=True)
     return {"prompts": str(models_dir), "imagenes": str(images_dir)}
