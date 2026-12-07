@@ -18,7 +18,10 @@ def app_folder():
 def default_directories():
     models_dir = app_folder() / "Modelos"
     models_dir.mkdir(parents=True, exist_ok=True)
-    # Ruta común y neutra para cualquier usuario de Windows.
+    # En la instalación 1.07c independiente no se preselecciona carpeta de búsqueda.
+    if os.environ.get("CAMBIADOR_INDEPENDIENTE_LIMPIO") == "1":
+        return {"prompts": str(models_dir), "imagenes": ""}
+    # Ruta común y neutra para las instalaciones normales.
     documents_dir = Path.home() / "Documents"
     if not documents_dir.is_dir():
         documents_dir = Path.home() / "Documentos"
@@ -59,17 +62,15 @@ def load_config():
     dirs = default_directories()
     try:
         data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
-        # La primera ejecución de la Independiente limpia solo las preferencias.
-        # Conserva las carpetas que ya estaban elegidas en esta instalación.
-        if clean_independent and not data.get("independiente_memoria_limpia_v1", False):
-            stored_dirs = data.get("directorios", {})
-            dirs.update({key: str(stored_dirs.get(key) or value) for key, value in dirs.items()})
+        # La primera ejecución independiente de esta versión comienza limpia:
+        # conserva únicamente la carpeta local Modelos; no hereda rutas anteriores.
+        if clean_independent and not data.get("independiente_memoria_limpia_v2", False):
             clean = {
                 "ajustes": {},
                 "ajustes_iniciales": defaults,
                 "directorios": dirs,
                 "ajustes_cuerpo_neutros_v1": True,
-                "independiente_memoria_limpia_v1": True,
+                "independiente_memoria_limpia_v2": True,
             }
             CONFIG_FILE.write_text(json.dumps(clean, ensure_ascii=False), encoding="utf-8")
             return clean
@@ -101,7 +102,7 @@ def load_config():
             "ajustes_cuerpo_neutros_v1": True,
         }
         if clean_independent:
-            clean["independiente_memoria_limpia_v1"] = True
+            clean["independiente_memoria_limpia_v2"] = True
         CONFIG_FILE.write_text(json.dumps(clean, ensure_ascii=False), encoding="utf-8")
         return clean
     except Exception:
