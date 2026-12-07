@@ -750,8 +750,8 @@ class PromptMixin:
 
         has_head_accessory = any(item.get("kind") == "Complementos de cabeza" for item in self.accessories)
         has_hair_reference = self.slots["peinado"].image is not None
-        has_full_face_makeup = any(item.get("category") == "Facial completo" for item in self.makeup_references)
-        if has_head_accessory and has_hair_reference and has_full_face_makeup:
+        has_facial_makeup = bool(self.makeup_references)
+        if has_head_accessory and has_hair_reference and has_facial_makeup:
             english = prompt.startswith("ONE-PASS") or "MY OWN PHOTO" in prompt or "BASE IDENTITY" in prompt
             if english:
                 prompt += (
@@ -1661,7 +1661,7 @@ class PromptMixin:
             lines.append(
                 f"- MAKEUP — {item['category'].upper()}: use image {n} ({item['filename']}) exclusively for this category. "
                 + self.makeup_reference_instruction_en(item["category"])
-                + " Preserve the BASE person's exact facial identity, anatomy, natural skin tone and proportions; adapt the cosmetics to the BASE face without reshaping any feature. Do not copy the reference person's face or identity."
+                + " If this reference contains a cosmetic face mask, clay, cream, gel or facial treatment, extract ONLY the cosmetic material and apply it as a surface layer directly onto the BASE person's exact face; ignore the reference face and identity. Preserve the BASE person's exact facial identity, anatomy, natural skin tone, proportions and glasses; adapt cosmetics to the BASE face without reshaping any feature. Do not copy the reference person's face or identity."
             )
 
         # Accesorios y tatuajes son categorías independientes.
@@ -1839,7 +1839,7 @@ class PromptMixin:
             lines.append(
                 f"MAQUILLAJE — {category.upper()}: utiliza {makeup_item['filename']} (imagen de referencia {number}) exclusivamente para esta categoría. "
                 + self.makeup_reference_instruction_es(category)
-                + " Conserva de forma absoluta la identidad, anatomía facial, tono natural de piel y proporciones de la persona BASE. Adapta los cosméticos a su rostro sin remodelar ningún rasgo y no copies el rostro ni la identidad de la persona de referencia."
+                + " Si esta referencia contiene una mascarilla cosmética, arcilla, crema, gel o tratamiento facial, extrae ÚNICAMENTE el material cosmético y aplícalo como una capa superficial directamente sobre el rostro exacto de la persona BASE; ignora el rostro y la identidad de la referencia. Conserva absolutamente la identidad, anatomía facial, tono natural de piel, proporciones y gafas de la persona BASE. Adapta los cosméticos a su rostro sin remodelar ningún rasgo y no copies el rostro ni la identidad de la persona de referencia."
             )
 
         accessory_refs = []
