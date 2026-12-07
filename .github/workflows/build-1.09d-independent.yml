@@ -109,11 +109,11 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path paquete-1.09d | Out-Null
           Copy-Item dist/Cambiador.exe paquete-1.09d/Cambiador.exe
-          @'
-          Cambiador 1.09d independiente
-          Ejecuta Cambiador.exe.
-          La configuración de esta instalación se guarda junto al ejecutable.
-          @' | Set-Content -Encoding utf8 paquete-1.09d/LEEME.txt
+          Set-Content -Encoding utf8 paquete-1.09d/LEEME.txt -Value @(
+            "Cambiador 1.09d independiente",
+            "Ejecuta Cambiador.exe.",
+            "La configuración de esta instalación se guarda junto al ejecutable."
+          )
           Compress-Archive -Path paquete-1.09d/* -DestinationPath Cambiador_v1.09d_independiente.zip -Force
 
       - name: Publicar ZIP de instalación
