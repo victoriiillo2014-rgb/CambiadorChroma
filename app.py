@@ -434,6 +434,7 @@ class App(PromptMixin, BaseTk):
         self.clothing_var = sv("tipo_prenda", "Otros")
         self.upper_clothing_var = sv("tipo_prenda_arriba", UPPER_CLOTHING_TYPES[0])
         self.upper_clothing_var.trace_add("write", lambda *_: self.update_crop_mode_ui())
+        self.lower_clothing_var.trace_add("write", lambda *_: self.update_reduction_checkbox())
         self.lower_clothing_var = sv("tipo_prenda_abajo", LOWER_CLOTHING_TYPES[0])
         self.bare_legs_var = tk.BooleanVar(value=bool(saved.get("piernas_al_descubierto", False)))
         if self.upper_clothing_var.get() not in UPPER_CLOTHING_TYPES:
@@ -446,6 +447,7 @@ class App(PromptMixin, BaseTk):
         self.sleeves_var = sv("mangas", AUTO)
         self.avoid_cleavage_var = tk.BooleanVar(value=bool(saved.get("evitar_escote", False)))
         self.update_crop_mode_ui()
+        self.update_reduction_checkbox()
 
         # El espacio del panel «Ropa» queda ocupado por el panel de accesorios.
         # En el propio hueco inferior se elige entre usar una foto o dejar las piernas al descubierto.
@@ -475,12 +477,15 @@ class App(PromptMixin, BaseTk):
         details.grid(row=4, column=0, columnspan=4, padx=6, pady=4, sticky="ew")
         details.columnconfigure((0, 1, 2, 3), weight=1, uniform="checks")
         self.check_vars = {}
+        self.reduction_check = None
         for i, (key, label_text) in enumerate(CHECK_OPTIONS):
             initial_checks = self.cfg.get("ajustes_iniciales", {})
             var = tk.BooleanVar(value=bool(initial_checks.get(key, CHECK_DEFAULTS.get(key, False))))
             self.check_vars[key] = var
-            ttk.Checkbutton(details, text=label_text, variable=var).grid(
-                row=i // 4, column=i % 4, sticky="w", pady=2)
+            check = ttk.Checkbutton(details, text=label_text, variable=var)
+            check.grid(row=i // 4, column=i % 4, sticky="w", pady=2)
+            if key == "reducir_falda_shorts":
+                self.reduction_check = check
 
         # ---- Fila 4: instrucciones adicionales a todo el ancho
         # Se conservan las variables internas vacías para compatibilidad con
@@ -2114,6 +2119,15 @@ class App(PromptMixin, BaseTk):
         self.update_color_controls()
         self.active_slot = None
         self.status.configure(text="Todo restablecido a los valores iniciales.")
+
+    def update_reduction_checkbox(self):
+        """Activa la reducción solo cuando la prenda inferior es falda o shorts."""
+        if not hasattr(self, "reduction_check") or self.reduction_check is None:
+            return
+        eligible = self.lower_clothing_var.get() in ("Falda", "Shorts", "Pantalón corto")
+        self.reduction_check.configure(state="normal" if eligible else "disabled")
+        if not eligible and self.check_vars["reducir_falda_shorts"].get():
+            self.check_vars["reducir_falda_shorts"].set(False)
 
     def save_crop_mode_setting(self):
         """Guarda el modificador crop sin alterar el resto de ajustes."""
