@@ -1,7 +1,7 @@
 """Punto de entrada exclusivo de la instalación independiente 1.09 independiente.
 
 Usa un archivo de configuración exclusivo de 1.09 independiente. En el primer inicio conserva únicamente
-la carpeta local «Modelos» y deja sin seleccionar la carpeta predeterminada de búsqueda de imágenes.
+la carpeta local «Modelos» y establece la carpeta Imágenes estándar de Windows como punto de partida.
 Las elecciones realizadas posteriormente se guardan solo para esta instalación.
 """
 import os
