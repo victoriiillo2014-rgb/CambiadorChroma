@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class Independent107Tests(unittest.TestCase):
     def test_version_is_independent_107(self):
-        self.assertEqual(app.APP_VERSION, "1.07")
+        self.assertEqual(app.APP_VERSION, "1.07b - Independiente")
 
     def test_configuration_file_is_separate_from_105(self):
         self.assertEqual(CONFIG_FILE.name, ".cambiador_chroma_107.json")
