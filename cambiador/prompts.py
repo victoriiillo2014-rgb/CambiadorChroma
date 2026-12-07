@@ -1926,13 +1926,17 @@ class PromptMixin:
         # no exact lower-garment photo reference is supplied.
         if shorts_selected and self.slots["parte_abajo"].image is None:
             lower_detail += (
-                " ESTILISMO NATURAL DE SHORTS: cuando la escena sea una playa, piscina o cabina/sala de belleza "
-                "y los shorts encajen con el contexto, utiliza unos shorts deportivos muy cortos de tiro bajo, "
-                "con corte tipo culotte corto o short deportivo ajustado, como una prenda casual realista y no como ropa interior. "
-                "Deja el abdomen y el ombligo completamente al descubierto para que se vean con claridad. "
-                "Si la persona BASE lleva un piercing en el ombligo, conserva exactamente ese piercing y haz que resulte visible "
-                "de forma natural; no lo inventes si no aparece en la BASE. "
-                "Esta preferencia no debe cambiar la pose, anatomía ni el encuadre."
+                " ESTILISMO CONTEXTUAL DE SHORTS: esta preferencia se activa únicamente porque el usuario ha seleccionado "
+                "SHORTS. Interpreta primero la escena completa con criterio visual y sentido común; solo si deduces que el "
+                "contexto corresponde a una escena de playa/piscina o a una cabina/sala de belleza, y los shorts encajan "
+                "naturalmente en ella, estiliza los shorts como ultracortos, de tiro bajo, corte tipo culotte corto o "
+                "braguita deportiva/short deportivo ajustado, pero siempre como prenda exterior casual realista, no como ropa interior. "
+                "Deja el abdomen y el ombligo completamente descubiertos y claramente visibles. "
+                "PIERCING DEL OMBLIGO: conserva y muestra naturalmente el piercing si está presente en la fotografía BASE "
+                "o si se ha integrado expresamente en los cambios solicitados para esta modificación. Si no está presente "
+                "ni se ha solicitado/integrado, no lo inventes. "
+                "No fuerces este estilismo en escenas que Gemini interprete como otro contexto, y nunca alteres por ello "
+                "la identidad, anatomía, pose ni encuadre."
             )
         if not self.bare_legs_requested():
             category_rule("PARTE DE ARRIBA", "parte_arriba", "", upper_detail)
