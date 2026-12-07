@@ -21,18 +21,29 @@ class PromptMixin:
         if style == "Anime":
             return self.anime_style_line_en()
         if style == "Funko":
-            name = getattr(self, "funko_name", "") or "NAME"
-            kind = getattr(self, "funko_type", "") or "TYPE"
+            name = getattr(self, "funko_name", "") or "[NOMBRE_FUNKO]"
+            category = getattr(self, "funko_type", "") or "[CATEGORÍA_FUNKO — invent a fitting category such as FASHION, URBAN, GAMES or ICONS]"
+            series = getattr(self, "funko_series", "") or "Cambiador de Vic"
+            number = getattr(self, "funko_number", "") or "[choose a random two-digit number]"
             return (
                 "FUNKO POP VISUAL STYLE ONLY: transform the BASE person and their complete look into a collectible vinyl "
-                "Funko Pop figure (oversized square head, round black button eyes, chibi proportions, vinyl finish), "
-                "placed ONLY inside its closed display box with a transparent plastic window. Never show a figure outside "
-                "the box. Preserve recognizable identity and all look details (clothing, shoes, nails, colors, hair and "
-                "accessories) on the figure and on the 2D printed illustration on the side and lower front corner. "
-                f"Front name strip text: {name}. Upper-left label below POP! logo: {kind}. "
-                "Use a standard vertical 3:4 composition, ignoring the BASE portrait aspect ratio. Close-up of the box "
-                "on a wooden table; box fills 85–90% of canvas height with small even margins, no excess empty space "
-                "above. Keep the chosen background very close and cropped behind the box."
+                "Funko Pop figure (oversized square head, round black button eyes, chibi proportions and vinyl finish), "
+                "placed EXCLUSIVELY inside its closed display box with a transparent plastic window. Never show any figure "
+                "outside the box. Preserve the BASE person's recognizable features and every look detail (hairstyle, hair "
+                "accessories, glasses, clothing, footwear, nails and colors) on both the figure inside and the 2D printed "
+                "illustration on the side and lower front corner of the box. FUNKO OFFICIAL TYPOGRAPHY: use only the "
+                "characteristic typography of original Funko Pop boxes for all text: clean, thick geometric sans-serif "
+                "with slightly rounded edges, uppercase or commercial title case, naturally integrated into printed "
+                "cardboard. AUTHENTIC BOX TEXT AND LABELS: render all lettering crisp and legible. Upper-left below POP! "
+                f"logo: {category}. Top-center series logo/title: {series}. Top-right large circular collection number: "
+                f"{number}. Above the name strip: FIGURE COLLECTION. Main title on lower front name strip: {name}. "
+                "Below the name: VINYL FIGURE / FIGURINE EN VINYLE / FIGURA DE VINILO. Lower-right small circle: AGE 14+, "
+                "with a discreet warning beneath. If the category is blank, invent a suitable category; if the series is "
+                "blank, use exactly Cambiador de Vic; if the number is blank, choose a random two-digit number; if the "
+                "name is blank, create a creative name inspired by the outfit and attitude. COMPOSITION: ignore the "
+                "elongated BASE aspect ratio and use vertical 3:4. Close-up box on a wooden table; box fills 85–90% of "
+                "canvas height, small even margins, no empty space above. Keep the chosen background close and cropped "
+                "behind the box."
             )
         if style == "Pixar":
             return (
@@ -72,20 +83,33 @@ class PromptMixin:
         if style == "Anime":
             return self.anime_style_line_es()
         if style == "Funko":
-            name = getattr(self, "funko_name", "") or "NOMBRE"
-            kind = getattr(self, "funko_type", "") or "TIPO"
+            name = getattr(self, "funko_name", "") or "[NOMBRE_FUNKO — inventa uno según el look y la actitud]"
+            category = getattr(self, "funko_type", "") or "[CATEGORÍA_FUNKO — inventa una categoría adecuada como FASHION, URBAN, GAMES o ICONS]"
+            series = getattr(self, "funko_series", "") or "Cambiador de Vic"
+            number = getattr(self, "funko_number", "") or "[elige un número aleatorio de dos cifras]"
             return (
                 "ESTILO VISUAL FUNKO POP ÚNICAMENTE: transforma a la persona de la BASE y su conjunto en una figura "
                 "coleccionable de vinilo estilo Funko Pop (cabeza grande y cuadrada, ojos negros redondos tipo botón, "
-                "proporciones chibi y acabado de vinilo) situada exclusivamente en el interior de su caja expositora "
+                "proporciones chibi y acabado de vinilo) situada EXCLUSIVAMENTE en el interior de su caja expositora "
                 "cerrada con ventana de plástico transparente. No muestres ninguna figura fuera de la caja. Conserva al "
-                "máximo los rasgos reconocibles de la persona de la BASE y todos los detalles de su look (ropa, calzado, "
-                "uñas y colores), tanto en la figura como en la ilustración 2D impresa en el lateral y la esquina inferior "
-                "frontal de la caja. Texto de la franja inferior frontal: "
-                f"{name}. Texto de la etiqueta superior izquierda debajo del logotipo POP!: {kind}. "
-                "Ignora la proporción alargada de la BASE y genera formato vertical 3:4. Primer plano cerrado de la caja "
-                "apoyada sobre una mesa de madera; ocupa el 85–90% de la altura del lienzo, con margen pequeño y uniforme "
-                "y sin espacio vacío arriba. Mantén el fondo elegido muy cercano y recortado detrás de la caja."
+                "máximo los rasgos reconocibles de la persona de la BASE y todos los detalles de su look (peinado, "
+                "accesorios capilares, gafas, ropa, calzado, uñas y colores), tanto en la figura interior como en la "
+                "ilustración 2D impresa en el lateral y la esquina inferior frontal de la caja. TIPOGRAFÍA OFICIAL FUNKO: "
+                "utiliza exclusivamente la tipografía característica de las cajas Funko Pop originales en todos los "
+                "textos (sans-serif geométrica, gruesa, limpia y de bordes ligeramente redondeados, en mayúsculas o "
+                "estilo título comercial, integrada de forma natural sobre el cartón impreso). TEXTOS Y ROTULACIÓN DE "
+                "CAJA OFICIAL: completa toda la rotulación de una caja Funko Pop auténtica con letra nítida y legible: "
+                f"arriba izquierda bajo POP!: {category}; arriba centro, logotipo/título de serie: {series}; arriba "
+                f"derecha, círculo grande con número de colección: {number}; encima de la franja del nombre: "
+                "FIGURE COLLECTION; título principal de la franja inferior frontal: "
+                f"{name}; debajo del nombre: VINYL FIGURE / FIGURINE EN VINYLE / FIGURA DE VINILO; en el círculo "
+                "pequeño inferior derecho: AGE 14+, con una advertencia discreta debajo. Si la categoría está vacía, "
+                "inventa una categoría adecuada; si la serie está vacía, utiliza exactamente Cambiador de Vic; si el "
+                "número está vacío, elige un número aleatorio de dos cifras; si el nombre está vacío, inventa uno "
+                "creativo basado en el conjunto y la actitud. COMPOSICIÓN: ignora la proporción alargada de la BASE y "
+                "utiliza formato vertical 3:4; primer plano de la caja sobre una mesa de madera; la caja ocupa el "
+                "85–90% de la altura del lienzo, con márgenes pequeños y uniformes y sin espacio vacío arriba. "
+                "Mantén el fondo elegido cercano y recortado detrás."
             )
         if style == "Pixar":
             return (
