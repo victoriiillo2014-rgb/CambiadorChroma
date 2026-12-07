@@ -26,6 +26,13 @@ class PromptMixin:
             # La serie conserva exactamente las mayúsculas/minúsculas escritas por el usuario.
             series = getattr(self, "funko_series", "") or "Cambiador de Vic"
             number = getattr(self, "funko_number", "") or "choose a random two-digit number"
+            chase_instruction = (
+                ' Include a realistic circular "LIMITED EDITION CHASE" sticker adhered to the lower-right area '
+                'of the clear plastic display window (just above the AGE 14+ circle, without covering the figure). '
+                'Use the classic yellow and red Funko Chase sticker design with bold geometric sans-serif text '
+                '("LIMITED EDITION" curved along the top, large "CHASE" across the center).'
+                if getattr(self, "funko_chase", False) else ""
+            )
             return (
                 "FUNKO POP VISUAL STYLE ONLY: transform the BASE person and their complete look into a collectible vinyl "
                 "Funko Pop figure (oversized square head, round black button eyes, chibi proportions and vinyl finish), "
@@ -39,7 +46,7 @@ class PromptMixin:
                 f"logo: {category}. Top-center series logo/title: {series}. SERIES TEXT FIDELITY: reproduce the series name exactly as supplied, preserving every uppercase/lowercase letter, spelling, spacing and punctuation; do not normalize or change its capitalization. Top-right large circular collection number: "
                 f"{number}. Above the name strip: FIGURE COLLECTION. Main title on lower front name strip, and category/type beneath the POP! logo: render both in ALL UPPERCASE letters, regardless of how the user typed them. Main title: {name}. "
                 "Below the name: VINYL FIGURE / FIGURINE EN VINYLE / FIGURA DE VINILO. Lower-right small circle: AGE 14+, "
-                "with a discreet warning beneath. If the category is blank, invent a suitable category; if the series is "
+                f"with a discreet warning beneath. {chase_instruction} If the category is blank, invent a suitable category; if the series is "
                 "blank, use exactly Cambiador de Vic; if the number is blank, choose a random two-digit number; if the "
                 "name is blank, create a creative name inspired by the outfit and attitude. COMPOSITION: ignore the "
                 "elongated BASE aspect ratio and use vertical 3:4. Close-up box on a wooden table; box fills 85–90% of "
@@ -88,6 +95,13 @@ class PromptMixin:
             category = getattr(self, "funko_type", "") or "inventa una categoría adecuada como FASHION, URBAN, GAMES o ICONS"
             series = getattr(self, "funko_series", "") or "Cambiador de Vic"
             number = getattr(self, "funko_number", "") or "elige un número aleatorio de dos cifras"
+            chase_instruction = (
+                ' Include a realistic circular "LIMITED EDITION CHASE" sticker adhered to the lower-right area '
+                'of the clear plastic display window (just above the AGE 14+ circle, without covering the figure). '
+                'Use the classic yellow and red Funko Chase sticker design with bold geometric sans-serif text '
+                '("LIMITED EDITION" curved along the top, large "CHASE" across the center).'
+                if getattr(self, "funko_chase", False) else ""
+            )
             return (
                 "ESTILO VISUAL FUNKO POP ÚNICAMENTE: transforma a la persona de la BASE y su conjunto en una figura "
                 "coleccionable de vinilo estilo Funko Pop (cabeza grande y cuadrada, ojos negros redondos tipo botón, "
@@ -104,7 +118,7 @@ class PromptMixin:
                 f"derecha, círculo grande con número de colección: {number}; encima de la franja del nombre: "
                 "FIGURE COLLECTION; título principal de la franja inferior frontal: "
                 f"{name}; debajo del nombre: VINYL FIGURE / FIGURINE EN VINYLE / FIGURA DE VINILO; en el círculo "
-                "pequeño inferior derecho: AGE 14+, con una advertencia discreta debajo. Si la categoría está vacía, "
+                f"pequeño inferior derecho: AGE 14+, con una advertencia discreta debajo. {chase_instruction} Si la categoría está vacía, "
                 "inventa una categoría adecuada; si la serie está vacía, utiliza exactamente Cambiador de Vic; si el "
                 "número está vacío, elige un número aleatorio de dos cifras; si el nombre está vacío, inventa uno "
                 "creativo basado en el conjunto y la actitud. COMPOSICIÓN: ignora la proporción alargada de la BASE y "
