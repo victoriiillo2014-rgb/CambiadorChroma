@@ -220,6 +220,8 @@ class App(PromptMixin, BaseTk):
         self.funko_series = self.cfg.get("funko_series", "Cambiador de Vic")
         self.funko_number = self.cfg.get("funko_number", "")
         self.funko_chase = bool(self.cfg.get("funko_chase", False))
+        self.funko_edition = self.cfg.get("funko_edition", "Chase" if self.funko_chase else "Normal")
+        self.funko_units = int(self.cfg.get("funko_units", 1000))
         self.active_slot = None
         self.base_is_normal = False
         self.base_description = ""
@@ -1756,11 +1758,51 @@ class App(PromptMixin, BaseTk):
             )
             if series is None:
                 return
-            self.funko_chase = messagebox.askyesno(
-                "Figura Funko Chase",
-                "¿Quieres que sea Chase?",
-                parent=self,
+            edition_options = (
+                "Normal", "Chase", "Glow in the Dark", "Flocked", "Metallic",
+                "Diamond Collection", "Special Edition", "Limited Edition Numbered",
             )
+            edition_win = tk.Toplevel(self)
+            edition_win.title("Edición de la figura Funko")
+            edition_win.transient(self)
+            edition_win.resizable(False, False)
+            ttk.Label(
+                edition_win,
+                text="¿Qué tipo de Funko quieres que sea?",
+                font=("Segoe UI", 10, "bold"),
+            ).pack(anchor="w", padx=16, pady=(14, 8))
+            edition_var = tk.StringVar(value=self.funko_edition if self.funko_edition in edition_options else "Normal")
+            edition_combo = ttk.Combobox(
+                edition_win, textvariable=edition_var, values=edition_options,
+                state="readonly", width=28,
+            )
+            edition_combo.pack(fill="x", padx=16, pady=4)
+            edition_result = {"value": None}
+            edition_buttons = ttk.Frame(edition_win)
+            edition_buttons.pack(fill="x", padx=16, pady=(10, 14))
+            def accept_edition():
+                edition_result["value"] = edition_var.get()
+                edition_win.destroy()
+            ttk.Button(edition_buttons, text="Cancelar", command=edition_win.destroy).pack(side="right", padx=(6, 0))
+            ttk.Button(edition_buttons, text="Aceptar", command=accept_edition).pack(side="right")
+            self._center_window(edition_win, self)
+            edition_win.grab_set()
+            self.wait_window(edition_win)
+            if edition_result["value"] is None:
+                return
+            self.funko_edition = edition_result["value"]
+            self.funko_chase = self.funko_edition == "Chase"
+            if self.funko_edition == "Limited Edition Numbered":
+                units = simpledialog.askinteger(
+                    "Edición limitada numerada",
+                    "¿Cuántas unidades tendrá esta edición?",
+                    initialvalue=self.funko_units or 1000,
+                    minvalue=1,
+                    parent=self,
+                )
+                if units is None:
+                    return
+                self.funko_units = units
             self.funko_name = name.strip()
             self.funko_type = kind.strip() or ""
             self.funko_series = series.strip() or "Cambiador de Vic"
@@ -1768,6 +1810,8 @@ class App(PromptMixin, BaseTk):
             self.cfg["funko_type"] = self.funko_type
             self.cfg["funko_series"] = self.funko_series
             self.cfg["funko_chase"] = self.funko_chase
+            self.cfg["funko_edition"] = self.funko_edition
+            self.cfg["funko_units"] = self.funko_units
             self.cfg["estilo_imagen"] = "Funko"
             save_config(self.cfg)
         try:
