@@ -39,8 +39,8 @@ class FunkoMomentsPromptTests(unittest.TestCase):
             self.assertIn(value, en)
         for prompt_text in (es, en):
             self.assertNotIn("DELUXE", prompt_text.upper())
-            self.assertNotIn("acrylic/glass display case", prompt_text)
-            self.assertNotIn("urna de metacrilato/cristal", prompt_text)
+            self.assertIn("acrylic/glass display case", prompt_text)
+            self.assertIn("urna de metacrilato/cristal", prompt_text)
             self.assertNotIn("CHASE", prompt_text)
 
     def test_brief_closing_lines_keep_moments_horizontal_4_by_3(self):
