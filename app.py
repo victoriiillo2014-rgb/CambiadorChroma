@@ -313,7 +313,7 @@ class App(PromptMixin, BaseTk):
         # específicos deben verse vacíos, no mostrando opciones sugeridas.
         independent_blank_settings = (
             os.environ.get("CAMBIADOR_INDEPENDIENTE_LIMPIO") == "1"
-            and self.cfg.get("independiente_memoria_limpia_v1", False)
+            and self.cfg.get("independiente_memoria_limpia_v2", False)
             and not saved
         )
 
