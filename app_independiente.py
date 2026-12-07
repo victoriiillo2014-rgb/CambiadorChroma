@@ -1,4 +1,4 @@
-"""Punto de entrada exclusivo de la instalación independiente 1.07.
+"""Punto de entrada exclusivo de la instalación independiente 1.07b.
 
 Usa el archivo de configuración de la Independiente y vacía las preferencias
 antiguas una sola vez, conservando las carpetas seleccionadas. Las preferencias se guardan normalmente
