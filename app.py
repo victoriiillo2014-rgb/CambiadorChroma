@@ -816,6 +816,7 @@ class App(PromptMixin, BaseTk):
             path = root / f"Diseno_{stamp}_{counter}.cdesign"
             counter += 1
         state, images = self._design_state()
+        # Se guarda en la raíz de Prompts, fuera de la carpeta de paquete que se copia a Gemini.
         write_design_archive(path, state, images)
         return path
 
