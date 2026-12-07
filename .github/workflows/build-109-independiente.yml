@@ -103,12 +103,13 @@ jobs:
           draft: false
           overwrite_files: true
           body: |
-            Cambiador versión 1.09 independiente.
+            Cambiador versión 1.09 independiente — VERSIÓN DE PRUEBAS.
 
-            Incluye las correcciones de salida única en Pixar, preservación de detalles del calzado, selección de mano para anillos y el botón «Abrir Google IA».
-            Incluye reglas de texto Funko: el nombre de la serie conserva exactamente la capitalización escrita; el tipo y el nombre de la figura se imprimen en MAYÚSCULAS.
-            En generación dividida, la Parte 1 pide pegar la Parte 2 antes de finalizar la composición.
-            Funko conserva sus ediciones Normal, Chase, Glow in the Dark, Flocked, Metallic, Diamond Collection, Special Edition y Limited Edition Numbered. Añade Funko Pop! Moments con caja panorámica auténtica de cartón rígido impreso, ventana transparente integrada en el frontal y diseño exterior adaptado por Gemini a los colores y ambiente de la fotografía; sin urna exterior, envoltorio plástico ni textos «DELUXE». Se conserva intacto el diseño interior del diorama y la figura. Formato 4:3, categoría automática MOMENTS, número de colección de dos cifras y pregunta para copiar o no la pose de la persona del fondo; su ubicación se conserva siempre y la persona original se elimina por completo.
-            Instalación independiente; no sustituye versiones anteriores.
+            Esta compilación reúne las mejoras acumuladas para que puedan probarse antes de decidir si pasan a una versión oficial.
+            Nombre de la aplicación y del generador: Cambiador. Ejecutable: Cambiador.exe.
+            Configuración aislada de las versiones anteriores; no las sustituye ni modifica.
+            La carpeta inicial de imágenes utiliza la carpeta Imágenes/Pictures estándar del usuario de Windows.
+            Incluye guardar y precargar diseños completos con nombre, la nueva distribución de botones, vinculación inicial de Catalogador y selección directa desde su Repositorio de fotos en las ranuras de referencia compatibles.
+            Se han reforzado las instrucciones de fidelidad de referencias, especialmente el fondo y la pose, sin cambiar el prompt específico Anime 1.07.
           files: |
             Cambiador_v1.09_independiente.zip
