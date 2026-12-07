@@ -1155,10 +1155,27 @@ class App(PromptMixin, BaseTk):
             self.status.configure(text=f"No se pudo eliminar la carpeta temporal: {exc}")
 
     def _start_final_photo_wait(self):
-        """Espera 60 segundos y ofrece nombrar el diseño y adjuntar su foto final."""
+        """Espera 60 segundos y ofrece guardar o personalizar el diseño generado."""
+        # No abandonar silenciosamente el flujo si se perdió la referencia al archivo.
         design_path = getattr(self, "last_design_path", None)
         if not design_path or not Path(design_path).is_file():
+            try:
+                design_path = self.save_current_design()
+            except Exception as exc:
+                messagebox.showerror(
+                    "No se pudo guardar el diseño",
+                    "La generación se ha preparado, pero no se ha podido crear el archivo "
+                    "del diseño. No se cerrará ni se eliminará el paquete de fotografías.\\n\\n"
+                    f"Detalle: {exc}",
+                    parent=self,
+                )
+                self.status.configure(text="No se pudo guardar el diseño; el paquete sigue disponible.")
+                return
+        self.last_design_path = Path(design_path)
+
+        if getattr(self, "_final_photo_wait_active", False):
             return
+        self._final_photo_wait_active = True
 
         win = tk.Toplevel(self)
         win.title("Guardar diseño")
@@ -1350,6 +1367,9 @@ class App(PromptMixin, BaseTk):
 
         self._center_window(win, self)
         win.grab_set()
+        def release_wait_guard():
+            self._final_photo_wait_active = False
+        win.bind("<Destroy>", lambda event: release_wait_guard() if event.widget is win else None)
         tick()
 
     def precargar_diseno(self):
