@@ -254,7 +254,7 @@ class App(PromptMixin, BaseTk):
         ttk.Button(bar, text="🌐 Abrir Gemini",
                    command=lambda: __import__("webbrowser").open_new_tab("https://gemini.google.com/")).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="🔎 Abrir GoogleAI",
-                   command=lambda: __import__("webbrowser").open_new_tab("https://www.google.com/webhp?hl=es&authuser=1&ictx=2&sa=X&ved=2ahUKEwiy6fTZgMGYAxVfcvEDHQUJCjgQPXoECAcQBQ&atvm=1")).pack(side="left", padx=(0, 6))
+                   command=lambda: __import__("webbrowser").open_new_tab("https://www.google.com/webhp?hl=es")).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="🤖 Abrir ChatGPT",
                    command=lambda: __import__("webbrowser").open_new_tab("https://chatgpt.com/")).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="👁 Vista previa", command=self.preview_prompt).pack(side="left", padx=(0, 6))
