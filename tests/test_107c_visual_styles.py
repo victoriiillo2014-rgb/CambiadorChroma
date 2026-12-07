@@ -64,9 +64,9 @@ class VisualStylePromptTests(unittest.TestCase):
     def test_independent_starts_in_standard_windows_pictures_folder(self):
         from pathlib import Path
         expected = Path.home() / "Pictures"
-        with patch.dict(os.environ, {"CAMBIADOR_INDEPENDIENTE_LIMPIO": "1"}), \\
-             patch("cambiador.configuracion.windows_pictures_directory", return_value=expected):
-            directories = default_directories()
+        with patch.dict(os.environ, {"CAMBIADOR_INDEPENDIENTE_LIMPIO": "1"}):
+            with patch("cambiador.configuracion.windows_pictures_directory", return_value=expected):
+                directories = default_directories()
         self.assertTrue(directories["prompts"].endswith("Modelos"))
         self.assertEqual(Path(directories["imagenes"]), expected)
 
