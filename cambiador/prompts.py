@@ -638,7 +638,21 @@ class PromptMixin:
         if kind == "Piercing":
             return f"- PIERCING: place the piercing from image {number} ({filename}) only on {location}, respecting the selected side, anatomy and realistic scale."
         if kind == "Complementos de cabeza":
-            return f"- HEAD ACCESSORY: reproduce image {number} ({filename}) faithfully and place it naturally on the head. Preserve the BASE person's face, head shape and hairstyle; do not invent or alter hair to expose the accessory."
+            label = str(item.get("label", "")).lower()
+            if "diadema" in label or "headband" in label:
+                return (
+                    f"- HEAD ACCESSORY — ISOLATED EXTRACTION: use image {number} ({filename}) and extract ONLY the selected headband "
+                    "(the white towel headband when that is the item selected). Completely ignore the reference person's face, skin, "
+                    "facial identity and the transparent gel face mask; the clear mask is NOT the head accessory and must not be applied. "
+                    "Do not copy the face or hair from the accessory photo. Place the headband naturally on the BASE person's head, "
+                    "preserving the BASE face, head shape, hairline and hairstyle."
+                )
+            return (
+                f"- HEAD ACCESSORY — ISOLATED EXTRACTION: use image {number} ({filename}) to extract ONLY the selected head accessory. "
+                "Completely ignore the reference person's face, skin, facial identity and any unrelated face mask or cosmetic layer "
+                "(including a transparent gel face mask). Do not copy the person's hair or facial features. Place only the accessory "
+                "naturally on the BASE person's head, preserving the BASE face, head shape, hairline and hairstyle."
+            )
         if kind == "Complementos de pelo":
             return f"- HAIR ACCESSORY: reproduce image {number} ({filename}) faithfully in the corresponding hair area. Preserve the BASE hairstyle's cut, parting, length, direction and volume; add only the accessory itself."
         if kind == "Bolsos y riñoneras":
@@ -699,7 +713,23 @@ class PromptMixin:
         if kind == "Piercing":
             return f"PIERCING: utiliza la imagen {number} ({filename}) como referencia del piercing y colócalo exclusivamente en {location}, respetando el lado seleccionado, la anatomía y una escala realista."
         if kind == "Complementos de cabeza":
-            return f"COMPLEMENTO DE CABEZA: reproduce fielmente la imagen {number} ({filename}) y colócala de forma natural sobre la cabeza. Conserva el rostro, la forma de la cabeza y el peinado de la BASE; no inventes ni alteres el pelo para hacer visible el complemento."
+            label = str(item.get("label", "")).lower()
+            if "diadema" in label or "headband" in label:
+                return (
+                    f"COMPLEMENTO DE CABEZA — EXTRACCIÓN AISLADA: utiliza la imagen {number} ({filename}) y extrae ÚNICAMENTE "
+                    "la diadema seleccionada (la diadema blanca de toalla cuando ese sea el elemento elegido). Ignora por completo "
+                    "el rostro, la piel, la identidad facial y la mascarilla de gel transparente de la referencia; la mascarilla "
+                    "transparente NO es el complemento y no debe aplicarse. No copies la cara ni el cabello de esa fotografía. "
+                    "Coloca la diadema de forma natural sobre la cabeza BASE, conservando el rostro, forma de cabeza, línea del "
+                    "cabello y peinado originales."
+                )
+            return (
+                f"COMPLEMENTO DE CABEZA — EXTRACCIÓN AISLADA: utiliza la imagen {number} ({filename}) para extraer ÚNICAMENTE "
+                "el complemento de cabeza seleccionado. Ignora por completo el rostro, la piel, la identidad facial y cualquier "
+                "mascarilla facial o capa cosmética ajena al complemento (incluida una mascarilla de gel transparente). No copies "
+                "el cabello ni los rasgos faciales de la persona de referencia. Coloca solo el complemento de forma natural sobre "
+                "la cabeza BASE, conservando el rostro, forma de cabeza, línea del cabello y peinado originales."
+            )
         if kind == "Complementos de pelo":
             return f"COMPLEMENTO DE PELO: reproduce fielmente la imagen {number} ({filename}) en la zona correspondiente del cabello. Conserva intactos el corte, la raya, la longitud, la dirección y el volumen del peinado de la BASE; añade únicamente el complemento."
         if kind == "Bolsos y riñoneras":
