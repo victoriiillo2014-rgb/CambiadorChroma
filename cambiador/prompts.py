@@ -1412,7 +1412,7 @@ class PromptMixin:
             lines.append("ACCESSORY FIDELITY: reproduce only the selected items, in their specified locations and realistic scale.")
         if self.accessories:
             lines.append("ACCESSORY VISIBILITY: show each selected accessory only when its exact location is naturally visible in the final pose and framing. If clothing, hair, the pose or the crop hides it, omit it. Never change the person's pose, clothing, anatomy or framing merely to reveal an accessory.")
-        if self.slots["pose"].image is not None or self.pose_text.get().strip() or self.bare_legs_requested():
+        if not moments_mode and (self.slots["pose"].image is not None or self.pose_text.get().strip() or self.bare_legs_requested()):
             lines.append("NATURAL PHYSICAL INTEGRATION: adapt the selected pose and clothing to the BASE person's real anatomy and balance.")
         if self.slots["peinado"].image is not None:
             lines.append("HAIR FIDELITY: follow the selected hair reference and settings without inventing unseen details. A color change must not alter hairstyle structure.")
@@ -1523,25 +1523,30 @@ class PromptMixin:
 
         # Fondo y pose
         bg_text = self.background_text.get().strip()
+        moments_mode = (
+            self.selected_image_style() == "Funko"
+            and getattr(self, "funko_edition", "Normal") == "Funko Pop! Moments"
+        )
         if self.slots["fondo"].image is not None:
             n = ref(FILE_NAMES["fondo"], NAMES["fondo"], self.slots["fondo"].image)
-            text = f"- BACKGROUND: inspect image {n} ({FILE_NAMES['fondo']}) and use ONLY its environment: room/location, wall and floor details, furniture, objects, colors, layout, perspective, camera viewpoint and lighting mood. Recreate the scene and composition as faithfully as possible, preserving spatial arrangement, object placement, architecture, perspective, camera viewpoint and framing. Do not redesign, simplify or move elements; do not copy people or clothing from the reference."
+            if moments_mode:
+                text = f"- MOMENTS BACKGROUND: use image {n} ({FILE_NAMES['fondo']}) as the actual diorama scene. Remove any real person in it completely, reconstruct the hidden background naturally and replace that person with the Funko at the exact same location, scale and spatial relationship to the scene. Do not leave traces or add other people."
+            else:
+                text = f"- BACKGROUND: inspect image {n} ({FILE_NAMES['fondo']}) and use ONLY its environment: room/location, wall and floor details, furniture, objects, colors, layout, perspective, camera viewpoint and lighting mood. Recreate the scene and composition as faithfully as possible, preserving spatial arrangement, object placement, architecture, perspective, camera viewpoint and framing. Do not redesign, simplify or move elements; do not copy people or clothing from the reference."
             if bg_text:
                 text += f" Also follow this description: {bg_text}."
-            lines.append(text + f" Adjust the lighting, shadows and color on the person so it looks natural and photorealistic. Do not copy any people that appear in image {n}.")
-        elif bg_text:
+            lines.append(text)
+        elif bg_text and not moments_mode:
             lines.append(f"- BACKGROUND: place the person in this setting: {bg_text}. Adjust the lighting, shadows and color on the person so it looks natural and photorealistic.")
         pose_text = self.pose_text.get().strip()
-        if self.slots["pose"].image is not None:
+        if not moments_mode and self.slots["pose"].image is not None:
             n = ref(FILE_NAMES["pose"], NAMES["pose"], self.slots["pose"].image)
             text = f"- POSE — STRICT REFERENCE MATCH: use image {n} ({FILE_NAMES['pose']}) as the authoritative visual reference. Reproduce faithfully the exact body position, orientation, posture, torso angle, weight distribution, hip/shoulder alignment, arm and hand placement, leg position, foot direction and head angle visible in that image. Do not reinterpret, simplify, approximate or substitute the pose. Adapt it only as physically necessary to the BASE person's anatomy and proportions; preserve the pose's direction and composition even when the outfit is a Body with bare legs. Do not copy the reference person's identity, face, body shape, clothes or background."
             if pose_text:
                 text += f" Also follow this description: {pose_text}."
             lines.append(text + " Use that image only as a pose reference: do not copy that person's face, body, clothes or background.")
-        elif pose_text:
+        elif pose_text and not moments_mode:
             lines.append(f"- POSE: change the person's pose to this: {pose_text}.")
-
-        # Calzado y maquillaje
         if self.slots["calzado"].image is not None:
             n = ref(FILE_NAMES["calzado"], NAMES["calzado"], self.slots["calzado"].image)
             lines.append(f"- SHOES: inspect image {n} ({FILE_NAMES['calzado']}) and take ONLY the footwear design: shoe/sandal type, color, material, straps, heel/sole, buckles and visible details. Fit it correctly to the BASE person's feet and pose; do not copy anything else from the reference.")
@@ -1701,8 +1706,13 @@ class PromptMixin:
             add_ref("tono_piel_referencia.jpg", "referencia exclusiva para el tono de piel", self.skin_reference_image)
             lines.append("TONO DE PIEL: utiliza la fotografía tono_piel_referencia.jpg exclusivamente como referencia cromática para el tono de piel. No copies su identidad, rostro, cuerpo, pose, ropa ni iluminación.")
 
+        moments_mode = (
+            self.selected_image_style() == "Funko"
+            and getattr(self, "funko_edition", "Normal") == "Funko Pop! Moments"
+        )
         slot_ref = {}
-        for key in ("fondo", "ropa", "parte_arriba", "parte_abajo", "peinado", "pose", "calzado", "unas_manos", "unas_pies"):
+        slot_keys = ("fondo", "ropa", "parte_arriba", "parte_abajo", "peinado", "calzado", "unas_manos", "unas_pies") if moments_mode else ("fondo", "ropa", "parte_arriba", "parte_abajo", "peinado", "pose", "calzado", "unas_manos", "unas_pies")
+        for key in slot_keys:
             # Body de Ropa general conserva su fotografía de vestuario.
             # Solo se omite una referencia inferior cuando se han marcado piernas descubiertas.
             if key == "parte_abajo" and self.bare_legs_requested():
@@ -1866,30 +1876,29 @@ class PromptMixin:
             else:
                 lines.append(f'TATUAJE: {item["filename"]} (imagen {n}) es una referencia de diseño pendiente de ubicación. No inventes su colocación.')
 
-        category_rule(
-            "FONDO", "fondo", self.background_text.get(),
-            "Analiza la foto de fondo y extrae únicamente el escenario: ubicación/interior, paredes, suelo, muebles, objetos, distribución, paleta de color, perspectiva, punto de vista de cámara y tipo/dirección de luz. Reproduce el fondo y la composición con la máxima fidelidad posible: conserva la distribución espacial, posición de los objetos, líneas arquitectónicas, perspectiva, punto de vista y encuadre; no cambies ni simplifiques el escenario. Si también hay texto, combínalo. Integra a la persona ajustando escala, perspectiva, iluminación, sombras y reflejos. No copies a las personas que aparezcan en la referencia."
-        )
-        category_rule(
-            "POSE CORPORAL", "pose", self.pose_text.get(),
-            (
-                "REFERENCIA AUTORITATIVA DE POSE Y COMPOSICIÓN: si se adjunta una fotografía de POSE, reproduce lo más fielmente posible tanto la postura corporal como la composición de esa imagen. Respeta la posición de la persona dentro del encuadre, su escala y distancia aparente a cámara, orientación, inclinación, ubicación relativa (izquierda/derecha/centro y altura en el cuadro), encuadre, recorte visible y relación espacial con el entorno. Reproduce con precisión la posición y orientación del torso, hombros, caderas, brazos, manos, piernas, pies y cabeza, así como la distribución del peso. No reinterpretes, simplifiques, aproximes ni cambies libremente la pose o la composición por razones estéticas. "
-                "INTEGRACIÓN EN EL FONDO: coloca a la persona en el fondo seleccionado manteniendo, en la medida más fiel posible, la misma composición y ubicación que muestra la referencia de POSE. La referencia de FONDO aporta exclusivamente el escenario y sus elementos; la referencia de POSE aporta la postura, encuadre y composición de la persona. Si la foto de POSE contiene otro fondo, no lo copies: traslada su composición al escenario seleccionado y ajusta de forma coherente perspectiva, escala, iluminación y sombras. "
-                "Adapta solo lo imprescindible para que la pose sea físicamente viable y anatómicamente creíble, sin alterar innecesariamente su disposición. No copies la identidad, rostro, complexión, ropa ni el fondo original de la persona de referencia."
-                if self.bare_legs_requested() else
-                "REFERENCIA AUTORITATIVA DE POSE Y COMPOSICIÓN: utiliza la foto de POSE como referencia visual estricta y reproduce lo más fielmente posible tanto la postura corporal como la composición de esa imagen. Respeta la posición de la persona dentro del encuadre, su escala y distancia aparente a cámara, orientación, inclinación, ubicación relativa (izquierda/derecha/centro y altura en el cuadro), encuadre, recorte visible y relación espacial con el entorno. Reproduce fielmente la posición y orientación del torso, distribución del peso, inclinación de hombros y caderas, brazos/manos, piernas, pies y cabeza. No reinterpretes, simplifiques, aproximes ni sustituyas la pose o composición. "
-                "INTEGRACIÓN EN EL FONDO: coloca a la persona en el fondo seleccionado manteniendo, en la medida más fiel posible, la misma composición y ubicación que muestra la referencia de POSE. La referencia de FONDO aporta exclusivamente el escenario; la referencia de POSE aporta la postura, encuadre y composición de la persona. Si la foto de POSE contiene otro fondo, no lo copies: traslada su composición al escenario seleccionado y ajusta coherentemente perspectiva, escala, iluminación y sombras. "
-                "Adapta solo lo imprescindible a la anatomía real de la persona BASE y a la viabilidad física, sin alterar innecesariamente la pose. No copies la identidad, rostro, complexión, ropa ni el fondo original de la persona de referencia."
-            )
-        )
-
-        if self.bare_legs_requested() and self.slots["pose"].image is None:
+        if moments_mode:
             lines.append(
-                "POSE NATURAL: adopta una postura relajada y anatómicamente cómoda. Si hay otras referencias "
-                "adjuntas, utilízalas como inspiración secundaria para la postura; no uses la BASE como modelo "
-                "de estilo ni fuerces una posición artificial."
+                "FONDO MOMENTS: utiliza fondo.jpg como escenario del diorama panorámico. Analiza el entorno y conserva su distribución, perspectiva, objetos y luz. Elimina por completo a cualquier persona que aparezca en esa fotografía y reconstruye naturalmente lo que había detrás. La figura Funko sustituye a la persona en la misma ubicación exacta de la escena. La decisión sobre copiar o no su postura se encuentra en la instrucción específica de Funko Pop! Moments."
+            )
+        else:
+            category_rule(
+                "FONDO", "fondo", self.background_text.get(),
+                "Analiza la foto de fondo y extrae únicamente el escenario: ubicación/interior, paredes, suelo, muebles, objetos, distribución, paleta de color, perspectiva, punto de vista de cámara y tipo/dirección de luz. Reproduce el fondo y la composición con la máxima fidelidad posible: conserva la distribución espacial, posición de los objetos, líneas arquitectónicas, perspectiva, punto de vista y encuadre; no cambies ni simplifiques el escenario. Si también hay texto, combínalo. Integra a la persona ajustando escala, perspectiva, iluminación, sombras y reflejos. No copies a las personas que aparezcan en la referencia."
+            )
+            category_rule(
+                "POSE CORPORAL", "pose", self.pose_text.get(),
+                (
+                    "REFERENCIA AUTORITATIVA DE POSE Y COMPOSICIÓN: si se adjunta una fotografía de POSE, reproduce lo más fielmente posible tanto la postura corporal como la composición de esa imagen. Respeta la posición de la persona dentro del encuadre, su escala y distancia aparente a cámara, orientación, inclinación, ubicación relativa (izquierda/derecha/centro y altura en el cuadro), encuadre, recorte visible y relación espacial con el entorno. Reproduce con precisión la posición y orientación del torso, hombros, caderas, brazos, manos, piernas, pies y cabeza, así como la distribución del peso. No reinterpretes, simplifiques, aproximes ni cambies libremente la pose o la composición por razones estéticas. "
+                    "INTEGRACIÓN EN EL FONDO: coloca a la persona en el fondo seleccionado manteniendo, en la medida más fiel posible, la misma composición y ubicación que muestra la referencia de POSE. La referencia de FONDO aporta exclusivamente el escenario y sus elementos; la referencia de POSE aporta la postura, encuadre y composición de la persona. Si la foto de POSE contiene otro fondo, no lo copies: traslada su composición al escenario seleccionado y ajusta de forma coherente perspectiva, escala, iluminación y sombras. "
+                    "Adapta solo lo imprescindible para que la pose sea físicamente viable y anatómicamente creíble, sin alterar innecesariamente su disposición. No copies la identidad, rostro, complexión, ropa ni el fondo original de la persona de referencia."
+                    if self.bare_legs_requested() else
+                    "REFERENCIA AUTORITATIVA DE POSE Y COMPOSICIÓN: utiliza la foto de POSE como referencia visual estricta y reproduce lo más fielmente posible tanto la postura corporal como la composición de esa imagen. Respeta la posición de la persona dentro del encuadre, su escala y distancia aparente a cámara, orientación, inclinación, ubicación relativa (izquierda/derecha/centro y altura en el cuadro), encuadre, recorte visible y relación espacial con el entorno. Reproduce fielmente la posición y orientación del torso, distribución del peso, inclinación de hombros y caderas, brazos/manos, piernas, pies y cabeza. No reinterpretes, simplifiques, aproximes ni sustituyas la pose o composición. "
+                    "INTEGRACIÓN EN EL FONDO: coloca a la persona en el fondo seleccionado manteniendo, en la medida más fiel posible, la misma composición y ubicación que muestra la referencia de POSE. La referencia de FONDO aporta exclusivamente el escenario; la referencia de POSE aporta la postura, encuadre y composición de la persona. Si la foto de POSE contiene otro fondo, no lo copies: traslada su composición al escenario seleccionado y ajusta coherentemente perspectiva, escala, iluminación y sombras. "
+                    "Adapta solo lo imprescindible a la anatomía real de la persona BASE y a la viabilidad física, sin alterar innecesariamente la pose. No copies la identidad, rostro, complexión, ropa ni el fondo original de la persona de referencia."
+                )
             )
 
+        if self.bare_legs_requested() and self.slots["pose"].image is None and not moments_mode:
         # Importaciones faciales selectivas desde Pose o, si no existe, otra referencia no BASE.
         selected_expressions = self.selected_expression_imports()
         if selected_expressions:
