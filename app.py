@@ -1156,6 +1156,8 @@ class App(PromptMixin, BaseTk):
 
     def _start_final_photo_wait(self):
         """Espera 60 segundos y ofrece guardar o personalizar el diseño generado."""
+        if getattr(self, "_final_photo_wait_active", False):
+            return
         # No abandonar silenciosamente el flujo si se perdió la referencia al archivo.
         design_path = getattr(self, "last_design_path", None)
         if not design_path or not Path(design_path).is_file():
@@ -1173,8 +1175,6 @@ class App(PromptMixin, BaseTk):
                 return
         self.last_design_path = Path(design_path)
 
-        if getattr(self, "_final_photo_wait_active", False):
-            return
         self._final_photo_wait_active = True
 
         win = tk.Toplevel(self)
