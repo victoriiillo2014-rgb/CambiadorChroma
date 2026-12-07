@@ -92,14 +92,14 @@ class Independent107Tests(unittest.TestCase):
         self.assertIn("application.mainloop()", source)
 
     def test_share_package_builds_from_dedicated_entrypoint(self):
-        source = (ROOT / ".github" / "workflows" / "build-107c-independiente.yml").read_text(encoding="utf-8")
+        source = (ROOT / ".github" / "workflows" / "build-108a-independiente.yml").read_text(encoding="utf-8")
         self.assertIn("app_independiente.py", source)
         self.assertIn("CambiadorChroma-1.08a-Independiente.zip", source)
         self.assertNotIn("dist-compartir/Cambiador", source)
         self.assertNotIn("app_compartir.py", source)
 
     def test_example_photos_are_only_in_share_package(self):
-        source = (ROOT / ".github" / "workflows" / "build-107c-independiente.yml").read_text(encoding="utf-8")
+        source = (ROOT / ".github" / "workflows" / "build-108a-independiente.yml").read_text(encoding="utf-8")
         self.assertNotIn("demo-amiga-source", source)
         self.assertNotIn("fotos de ejemplo", source)
         self.assertIn("No incluye fotografías de ejemplo", source)
