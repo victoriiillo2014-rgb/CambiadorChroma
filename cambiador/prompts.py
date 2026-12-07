@@ -7,6 +7,51 @@ from PIL import Image, ImageOps
 """Generación de instrucciones y descripciones para la edición de imágenes."""
 
 class PromptMixin:
+    def anime_style_enabled(self):
+        option = getattr(self, "check_vars", {}).get("version_anime")
+        return bool(option is not None and option.get())
+
+    @staticmethod
+    def anime_style_line_en():
+        return (
+            "ANIME VISUAL STYLE ONLY: render the same requested image using a coherent anime illustration aesthetic. "
+            "This changes ONLY the visual rendering style. Do not add, remove, redesign, reinterpret, beautify or alter "
+            "any content: preserve the exact person and identity, facial features, anatomy, body proportions, hands, "
+            "feet, pose, left/right orientation, clothing, hair, colors, accessories, tattoos, makeup, nails, objects, "
+            "background, framing, camera angle and every instruction/reference. Do not invent details or change the "
+            "requested edits. Apply anime linework, cel-style shading and illustrated surface rendering only."
+        )
+
+    @staticmethod
+    def anime_style_line_es():
+        return (
+            "ESTILO VISUAL ANIME ÚNICAMENTE: representa la misma imagen solicitada con una estética de ilustración anime "
+            "coherente. Este cambio afecta SOLO al estilo de representación visual. No añadas, elimines, rediseñes, "
+            "reinterpretes, embellezcas ni alteres ningún contenido: conserva exactamente la persona y su identidad, "
+            "rasgos faciales, anatomía, proporciones corporales, manos, pies, pose, lateralidad izquierda/derecha, ropa, "
+            "pelo, colores, accesorios, tatuajes, maquillaje, uñas, objetos, fondo, encuadre, ángulo de cámara y todas "
+            "las instrucciones y referencias. No inventes detalles ni cambies las modificaciones solicitadas. Aplica "
+            "únicamente contornos, sombreado tipo cel y acabado ilustrado propios del anime."
+        )
+
+    @staticmethod
+    def fidelity_lines_en():
+        return [
+            "BASE IDENTITY LOCK: the BASE photo is the sole source of the person's identity and facial features. Never copy, blend or borrow facial features or identity from any reference person. Head direction may follow the pose reference, but identity and facial structure must remain the BASE person's.",
+            "HAND AND FOOT ANATOMY: whenever visible, each hand and each foot must have exactly five naturally placed, clearly separated fingers or toes, with correct proportions and joints. Do not add, omit, merge, duplicate or deform digits.",
+            "HAIR SOURCE RULE: when no dedicated hair reference is supplied, preserve the BASE hair exactly (cut, color, length, shape, volume, texture, parting and fall); never take hair from another reference photo. When a dedicated hair reference exists, follow that reference only for the requested hair details.",
+            "POSE LATERALITY: never mirror or flip a pose reference. Preserve the person's anatomical left/right sides and the exact assignment and position of raised, extended, bent, forward or flexed limbs. If only one limb is requested to change, modify only that limb and preserve the rest of the pose.",
+        ]
+
+    @staticmethod
+    def fidelity_lines_es():
+        return [
+            "IDENTIDAD DE LA BASE: la fotografía BASE es la única fuente de identidad y rasgos faciales de la persona. Nunca copies, mezcles ni tomes rasgos faciales o identidad de ninguna persona de las referencias. La orientación de la cabeza puede seguir la pose de referencia, pero la identidad y la estructura facial deben seguir siendo las de la BASE.",
+            "ANATOMÍA DE MANOS Y PIES: cuando sean visibles, cada mano y cada pie deben tener exactamente cinco dedos, colocados de forma natural, claramente separados y con proporciones y articulaciones correctas. No añadas, omitas, fusiones, dupliques ni deformes dedos.",
+            "ORIGEN DEL CABELLO: si no se proporciona una referencia específica de pelo, conserva exactamente el cabello de la BASE (corte, color, longitud, forma, volumen, textura, raya y caída); nunca tomes el pelo de otra fotografía de referencia. Si existe una referencia específica de pelo, sigue esa referencia únicamente para los detalles capilares solicitados.",
+            "LATERALIDAD DE LA POSE: nunca espejes ni voltees horizontalmente una referencia de pose. Conserva los lados anatómicos izquierdo y derecho de la persona y la asignación y posición exactas de cada extremidad levantada, extendida, flexionada, adelantada o doblada. Si se solicita cambiar una sola extremidad, modifica únicamente esa extremidad y conserva el resto de la pose.",
+        ]
+
     @staticmethod
     def _join_bits(pairs):
         """Une «etiqueta: valor» para los selectores que no están en Automático."""
@@ -966,8 +1011,8 @@ class PromptMixin:
     def closing_lines_en(self, base_w, base_h):
         return [
             "ONE-PASS GENERATION — IMPORTANT: use the BASE photo and ALL attached category references together in this single editing request. Apply all selected changes at once and return exactly ONE final photograph. Do not split the task into Part 1/Part 2, do not create an intermediate image and do not ask for a second turn.",
-            "Output a single highly photorealistic, natural-looking edited photograph, not an illustration or beauty-filtered image.",
-            "Preserve realistic skin texture, natural facial asymmetry, believable anatomy, material behavior, reflections, shadows and camera perspective. Avoid plastic-looking skin, excessive retouching, artificial proportions, oversharpening and CGI appearance.",
+            (self.anime_style_line_en() if self.anime_style_enabled() else "Output a single highly photorealistic, natural-looking edited photograph, not an illustration or beauty-filtered image."),
+            ("" if self.anime_style_enabled() else "Preserve realistic skin texture, natural facial asymmetry, believable anatomy, material behavior, reflections, shadows and camera perspective. Avoid plastic-looking skin, excessive retouching, artificial proportions, oversharpening and CGI appearance."),
             f"Keep the same orientation and framing as the first image, at least {base_w}×{base_h} pixels (or higher).",
             self.output_format_line_en(),
             "EXECUTE THE EDIT NOW: use the image generation/editing tool on the attached files and return the actual finished image. Do not offer to write or optimize another prompt. If the attachments are missing or inaccessible, explicitly ask the user to attach the listed image files; do not pretend to have them.",
@@ -1075,13 +1120,17 @@ class PromptMixin:
             ) if b]
             if bits:
                 lines.append(f"- HAND NAIL SETTINGS ONLY (do not override the feet reference): {', '.join(bits)}.")
-            lines.append(
-                "PHOTOGRAPHIC REALISM: retain natural skin texture, visible pores and subtle tone variations; "
-                "preserve fine hair and small natural imperfections. Integrate polish and nail art onto each "
-                "curved nail surface with natural edges, realistic reflections, soft shadows and lighting "
-                "consistent with the original environment. No sticker effect, cut-out edges, plastic skin, "
-                "beauty filter or artificial over-smoothing. Keep details sharp; do not add artificial motion blur."
-            )
+            if self.anime_style_enabled():
+                lines.append(self.anime_style_line_en())
+            else:
+                lines.append(
+                    "PHOTOGRAPHIC REALISM: retain natural skin texture, visible pores and subtle tone variations; "
+                    "preserve fine hair and small natural imperfections. Integrate polish and nail art onto each "
+                    "curved nail surface with natural edges, realistic reflections, soft shadows and lighting "
+                    "consistent with the original environment. No sticker effect, cut-out edges, plastic skin, "
+                    "beauty filter or artificial over-smoothing. Keep details sharp; do not add artificial motion blur."
+                )
+            lines.extend(self.fidelity_lines_en())
             if extra:
                 lines.append(f"Additional instructions from the user: {extra}")
             lines.extend(self.closing_lines_en(base_w, base_h))
@@ -1110,18 +1159,22 @@ class PromptMixin:
         lines.append("PHONE OBSTRUCTION: if a mobile phone in the BASE photo covers any part of the face, remove only the phone and naturally reconstruct the hidden facial area from the visible features. Preserve identity, proportions and expression. If it does not cover the face, leave it unchanged.")
         if adj:
             lines.append("SELECTED APP SETTINGS: apply every enabled option and body adjustment at its chosen intensity. These explicit settings take priority over conflicting proportions in references; preserve all unselected characteristics from the BASE photo.")
-        lines.append(
-            "PHOTOGRAPHIC REALISM — APPLY TO THE ENTIRE COMPOSITION: the final result must look like an authentic, "
-            "spontaneous camera photograph (smartphone or DSLR), not an AI-polished render, beauty-filter image or "
-            "catalogue-perfect composite. Preserve natural skin texture with visible pores when resolution allows, "
-            "subtle uneven tone, fine body hair and minor real-life imperfections; retain believable hair texture, "
-            "individual loose strands and slight natural irregularity. Keep fabrics, seams, hair, hands, fingers, "
-            "nails, feet and all small details with organic edges and material-specific texture. Integrate every edit "
-            "with the BASE scene's actual perspective, scale, ambient light, reflections, soft shadows and exposure. "
-            "Allow subtle natural camera grain only when appropriate; avoid excessive sharpening, plastic skin, "
-            "uniform smoothing, artificial symmetry, sticker-like details, cut-out edges and synthetic gloss. "
-            "Do not add motion blur or reduce detail unless it is genuinely present in the BASE photograph."
-        )
+        if self.anime_style_enabled():
+            lines.append(self.anime_style_line_en())
+        else:
+            lines.append(
+                "PHOTOGRAPHIC REALISM — APPLY TO THE ENTIRE COMPOSITION: the final result must look like an authentic, "
+                "spontaneous camera photograph (smartphone or DSLR), not an AI-polished render, beauty-filter image or "
+                "catalogue-perfect composite. Preserve natural skin texture with visible pores when resolution allows, "
+                "subtle uneven tone, fine body hair and minor real-life imperfections; retain believable hair texture, "
+                "individual loose strands and slight natural irregularity. Keep fabrics, seams, hair, hands, fingers, "
+                "nails, feet and all small details with organic edges and material-specific texture. Integrate every edit "
+                "with the BASE scene's actual perspective, scale, ambient light, reflections, soft shadows and exposure. "
+                "Allow subtle natural camera grain only when appropriate; avoid excessive sharpening, plastic skin, "
+                "uniform smoothing, artificial symmetry, sticker-like details, cut-out edges and synthetic gloss. "
+                "Do not add motion blur or reduce detail unless it is genuinely present in the BASE photograph."
+            )
+        lines.extend(self.fidelity_lines_en())
         if (self.slots["ropa"].image is not None or self.slots["parte_arriba"].image is not None
                 or (self.slots["parte_abajo"].image is not None and not self.bare_legs_requested())):
             lines.append("GARMENT FIDELITY: reproduce the visible cut, fit, colors, material and construction of the selected clothing references. Keep unclear or hidden details simple rather than guessing.")
@@ -1374,13 +1427,17 @@ class PromptMixin:
             nail_desc = self.nail_description()
             if nail_desc:
                 lines.append(f"AJUSTES DE UÑAS DE LA APLICACIÓN ({nail_desc}): se aplican exclusivamente a las uñas de las manos y solo en los aspectos indicados; no deben alterar ni sustituir el diseño de la referencia de pies.")
-            lines.append(
-                "REALISMO FOTOGRÁFICO: conserva la textura real de la piel, poros visibles cuando la resolución lo permita, "
-                "variaciones naturales de tono, vello fino e imperfecciones leves. Evita filtros de belleza, piel plástica "
-                "y suavizado uniforme. Integra esmalte y decoración con reflejos, brillo, desgaste sutil y sombras "
-                "coherentes con la iluminación ambiental original. Mantén bordes orgánicos y detalles nítidos; "
-                "no añadas desenfoque de movimiento artificial ni grano excesivo."
-            )
+            if self.anime_style_enabled():
+                lines.append(self.anime_style_line_es())
+            else:
+                lines.append(
+                    "REALISMO FOTOGRÁFICO: conserva la textura real de la piel, poros visibles cuando la resolución lo permita, "
+                    "variaciones naturales de tono, vello fino e imperfecciones leves. Evita filtros de belleza, piel plástica "
+                    "y suavizado uniforme. Integra esmalte y decoración con reflejos, brillo, desgaste sutil y sombras "
+                    "coherentes con la iluminación ambiental original. Mantén bordes orgánicos y detalles nítidos; "
+                    "no añadas desenfoque de movimiento artificial ni grano excesivo."
+                )
+            lines.extend(self.fidelity_lines_es())
             extra = self.extra.get("1.0", "end").strip()
             if extra:
                 lines.append(f"INSTRUCCIONES ADICIONALES DEL USUARIO (también deben cumplirse): {extra}")
@@ -1625,20 +1682,24 @@ class PromptMixin:
             lines.append(f"Aplica los cambios seleccionados con intensidad {intensity_text}, manteniendo una anatomía natural.")
         if not self.base_is_normal:
             lines.append("ELIMINACIÓN DEL CHROMA: retira el mono chroma de todas las zonas no cubiertas por las prendas finales. Reconstruye como piel humana natural las zonas descubiertas y como ropa las zonas cubiertas.")
-        lines.append(
-            "REALISMO FOTOGRÁFICO GENERAL — OBLIGATORIO EN TODA LA COMPOSICIÓN: el resultado debe parecer una "
-            "fotografía auténtica y espontánea tomada con móvil o cámara DSLR, no un render pulido por IA ni una "
-            "imagen pasada por un filtro de belleza. Conserva la textura natural de la piel, poros visibles cuando "
-            "la resolución lo permita, pequeñas variaciones de tono, vello fino e imperfecciones leves. El pelo debe "
-            "mantener textura, mechones individuales y pequeñas irregularidades naturales, sin acabado uniforme "
-            "artificial. Reproduce texturas propias de cada material en ropa, tejidos, costuras, cabello, piel, manos, "
-            "dedos, uñas y pies; evita bordes recortados o demasiado perfectos. Integra todos los elementos con la "
-            "perspectiva, escala, exposición, luz ambiental, reflejos y sombras reales de la escena BASE. Puede haber "
-            "un grano fotográfico muy sutil si resulta coherente con la imagen original, nunca excesivo. Evita piel "
-            "plástica, suavizado uniforme, nitidez artificial, simetría perfecta, brillo sintético y efecto pegatina. "
-            "No añadas desenfoque de movimiento ni reduzcas la nitidez de los detalles si no existen en la BASE. "
-            "Este criterio se aplica a TODAS las composiciones y modificaciones, no solo a uñas o piel."
-        )
+        if self.anime_style_enabled():
+            lines.append(self.anime_style_line_es())
+        else:
+            lines.append(
+                "REALISMO FOTOGRÁFICO GENERAL — OBLIGATORIO EN TODA LA COMPOSICIÓN: el resultado debe parecer una "
+                "fotografía auténtica y espontánea tomada con móvil o cámara DSLR, no un render pulido por IA ni una "
+                "imagen pasada por un filtro de belleza. Conserva la textura natural de la piel, poros visibles cuando "
+                "la resolución lo permita, pequeñas variaciones de tono, vello fino e imperfecciones leves. El pelo debe "
+                "mantener textura, mechones individuales y pequeñas irregularidades naturales, sin acabado uniforme "
+                "artificial. Reproduce texturas propias de cada material en ropa, tejidos, costuras, cabello, piel, manos, "
+                "dedos, uñas y pies; evita bordes recortados o demasiado perfectos. Integra todos los elementos con la "
+                "perspectiva, escala, exposición, luz ambiental, reflejos y sombras reales de la escena BASE. Puede haber "
+                "un grano fotográfico muy sutil si resulta coherente con la imagen original, nunca excesivo. Evita piel "
+                "plástica, suavizado uniforme, nitidez artificial, simetría perfecta, brillo sintético y efecto pegatina. "
+                "No añadas desenfoque de movimiento ni reduzcas la nitidez de los detalles si no existen en la BASE. "
+                "Este criterio se aplica a TODAS las composiciones y modificaciones, no solo a uñas o piel."
+            )
+        lines.extend(self.fidelity_lines_es())
         if self.slots["ropa"].image is not None or self.slots["parte_arriba"].image is not None or self.slots["parte_abajo"].image is not None:
             lines.append("FIDELIDAD DE PRENDAS: respeta los colores, cortes, materiales y detalles visibles de las referencias de ropa seleccionadas.")
         if self.slots["peinado"].image is not None:
@@ -1654,7 +1715,8 @@ class PromptMixin:
         if extra:
             lines.append(f"INSTRUCCIONES ADICIONALES DEL USUARIO (también deben cumplirse): {extra}")
         lines.append(self.output_format_line())
-        lines.append(f"GENERACIÓN ÚNICA: utiliza {base_filename} y las referencias adjuntas para aplicar todos los cambios seleccionados en una sola edición. Devuelve una única fotografía final fotorrealista.\nEJECUCIÓN Y ENTREGA: edita ahora los archivos adjuntos y devuelve la imagen final. Si faltan archivos, pide que se adjunten; no finjas haberlos recibido. Respeta el formato seleccionado ({self.output_format_var.get()}) y utiliza la máxima calidad disponible.")
+        final_style = ("una única ilustración anime final" if self.anime_style_enabled() else "una única fotografía final fotorrealista")
+        lines.append(f"GENERACIÓN ÚNICA: utiliza {base_filename} y las referencias adjuntas para aplicar todos los cambios seleccionados en una sola edición. Devuelve {final_style}.\nEJECUCIÓN Y ENTREGA: edita ahora los archivos adjuntos y devuelve la imagen final. Si faltan archivos, pide que se adjunten; no finjas haberlos recibido. Respeta el formato seleccionado ({self.output_format_var.get()}) y utiliza la máxima calidad disponible.")
         return "\n".join(lines), order
 
     # ------------------------------------------------------------------
