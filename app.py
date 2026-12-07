@@ -12,8 +12,6 @@ import os
 import re
 import shutil
 import traceback
-import zipfile
-import io
 from datetime import datetime, timedelta
 from pathlib import Path
 import tkinter as tk
@@ -837,6 +835,8 @@ class App(PromptMixin, BaseTk):
             if state.get("version") != 1:
                 raise ValueError("La versión del archivo de diseño no es compatible.")
             from cambiador.disenos import png_bytes_to_image
+            # Validar y decodificar todas las referencias antes de modificar el diseño actual.
+            decoded_images = {key: png_bytes_to_image(data) for key, data in images.items()}
             # Primero se vacía el contenido anterior sin ejecutar la limpieza de preferencias.
             for slot in self.slots.values():
                 slot.set_image(None)
@@ -867,20 +867,18 @@ class App(PromptMixin, BaseTk):
             self.funko_moments_respect_background_pose = bool(funko.get("moments_respect_background_pose", True))
             self.extra.insert("1.0", state.get("extra_text", ""))
             for key, slot in self.slots.items():
-                image_data = images.get(f"slot:{key}")
-                if image_data and key not in ("tatuajes", "maquillaje"):
-                    slot.set_image(png_bytes_to_image(image_data))
-            self.skin_reference_image = (
-                png_bytes_to_image(images["skin_reference"]) if "skin_reference" in images else None
-            )
+                image_data = decoded_images.get(f"slot:{key}")
+                if image_data is not None and key not in ("tatuajes", "maquillaje"):
+                    slot.set_image(image_data)
+            self.skin_reference_image = decoded_images.get("skin_reference")
             self.skin_ref_label.configure(text="Referencia cargada" if self.skin_reference_image else "Sin foto")
             def restore_records(records, image_prefix):
                 restored = []
                 for item in records:
                     record = dict(item)
                     image_key = record.pop("image_key", None)
-                    if image_key and image_key in images:
-                        record["image"] = png_bytes_to_image(images[image_key])
+                    if image_key and image_key in decoded_images:
+                        record["image"] = decoded_images[image_key]
                     restored.append(record)
                 return restored
             self.accessories[:] = restore_records(state.get("accessories", []), "accessory")
