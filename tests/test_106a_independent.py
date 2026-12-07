@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class Independent107Tests(unittest.TestCase):
     def test_version_is_independent_107(self):
-        self.assertEqual(app.APP_VERSION, "1.07c - Independiente")
+        self.assertEqual(app.APP_VERSION, "1.08a - Independiente")
 
     def test_configuration_file_is_separate_from_105(self):
         self.assertEqual(CONFIG_FILE.name, ".cambiador_chroma_107c.json")
@@ -24,8 +24,8 @@ class Independent107Tests(unittest.TestCase):
 
     def test_independent_entrypoint_uses_clean_first_run_mode(self):
         entry = (ROOT / "app_independiente.py").read_text(encoding="utf-8")
-        workflow = (ROOT / ".github" / "workflows" / "build-107c-independiente.yml").read_text(encoding="utf-8")
-        self.assertIn(".cambiador_chroma_107c.json", entry)
+        workflow = (ROOT / ".github" / "workflows" / "build-108a-independiente.yml").read_text(encoding="utf-8")
+        self.assertIn(".cambiador_chroma_108a.json", entry)
         self.assertIn('CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"', entry)
         self.assertIn("app_independiente.py", workflow)
         self.assertIn("--collect-all google.genai app_independiente.py", workflow)
@@ -94,7 +94,7 @@ class Independent107Tests(unittest.TestCase):
     def test_share_package_builds_from_dedicated_entrypoint(self):
         source = (ROOT / ".github" / "workflows" / "build-107c-independiente.yml").read_text(encoding="utf-8")
         self.assertIn("app_independiente.py", source)
-        self.assertIn("CambiadorChroma-1.07c-Independiente.zip", source)
+        self.assertIn("CambiadorChroma-1.08a-Independiente.zip", source)
         self.assertNotIn("dist-compartir/Cambiador", source)
         self.assertNotIn("app_compartir.py", source)
 
