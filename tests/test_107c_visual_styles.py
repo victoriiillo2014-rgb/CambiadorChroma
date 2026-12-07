@@ -61,11 +61,14 @@ class VisualStylePromptTests(unittest.TestCase):
         self.assertIn("Rockstar Games", spanish)
         self.assertIn("Rockstar Games", english)
 
-    def test_independent_starts_without_default_image_search_folder(self):
-        with patch.dict(os.environ, {"CAMBIADOR_INDEPENDIENTE_LIMPIO": "1"}):
+    def test_independent_starts_in_standard_windows_pictures_folder(self):
+        from pathlib import Path
+        expected = Path.home() / "Pictures"
+        with patch.dict(os.environ, {"CAMBIADOR_INDEPENDIENTE_LIMPIO": "1"}), \\
+             patch("cambiador.configuracion.windows_pictures_directory", return_value=expected):
             directories = default_directories()
         self.assertTrue(directories["prompts"].endswith("Modelos"))
-        self.assertEqual(directories["imagenes"], "")
+        self.assertEqual(Path(directories["imagenes"]), expected)
 
     def test_funko_personalizes_box_labels_and_defaults_series(self):
         prompt = _Prompt("Funko")
