@@ -114,7 +114,7 @@ TATTOO_DETAIL_OPTIONS = {
 }
 
 
-APP_VERSION = "1.07b - Independiente"
+APP_VERSION = "1.07c - Independiente"
 
 
 
