@@ -1140,6 +1140,10 @@ class App(PromptMixin, BaseTk):
             title = "Posición del reloj"
             question = "¿En qué muñeca quieres colocar el reloj?"
             choices = ["Izquierda", "Derecha"]
+        elif kind == "Anillos":
+            title = "Posición de los anillos"
+            question = "¿En qué mano quieres colocar los anillos?"
+            choices = ["Izquierda", "Derecha"]
         elif kind == "Pulseras":
             title = "Posición de la pulsera"
             question = "¿En qué muñeca quieres colocar esta pulsera?"
@@ -1225,7 +1229,7 @@ class App(PromptMixin, BaseTk):
             return
         label = kind
         location = ""
-        if kind in ("Reloj", "Pulseras", "Tobilleras"):
+        if kind in ("Reloj", "Pulseras", "Tobilleras", "Anillos"):
             location = self._choose_accessory_position(kind)
             if not location:
                 return
