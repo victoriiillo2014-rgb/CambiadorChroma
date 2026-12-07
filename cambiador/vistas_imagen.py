@@ -372,20 +372,15 @@ class ImageSlot(ttk.LabelFrame):
     def _open_file_dialog(self):
         try:
             app = self._controller()
-            # La foto BASE nunca utiliza el banco del Catalogador.
-            if self is not app.slots.get("base"):
-                use_bank, catalogador_path = app.select_catalogador_reference()
-                if use_bank:
-                    if catalogador_path:
-                        self._load_path(catalogador_path, skip_crop=True)
-                    return
+            is_base = self is app.slots.get("base")
             path = app.choose_image_path(
+                catalogador=not is_base,
                 title="Elegir imagen",
                 filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
                 parent=app,
             )
             if path:
-                self._load_path(path)
+                self._load_path(path, skip_crop=bool(getattr(app, "_catalogador_last_selection", False)))
         except Exception as e:
             messagebox.showerror(
                 "No se pudo elegir la imagen",
