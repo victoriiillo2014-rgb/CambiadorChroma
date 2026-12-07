@@ -166,7 +166,7 @@ jobs:
           }
 
       - name: Publicar en Release latest para el actualizador habitual
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/vic-nuevo-actualizador-transaccional'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
