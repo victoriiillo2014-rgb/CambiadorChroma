@@ -648,10 +648,12 @@ class PromptMixin:
                     "preserving the BASE face, head shape, hairline and hairstyle."
                 )
             return (
-                f"- HEAD ACCESSORY — ISOLATED EXTRACTION: use image {number} ({filename}) to extract ONLY the selected head accessory. "
-                "Completely ignore the reference person's face, skin, facial identity and any unrelated face mask or cosmetic layer "
-                "(including a transparent gel face mask). Do not copy the person's hair or facial features. Place only the accessory "
-                "naturally on the BASE person's head, preserving the BASE face, head shape, hairline and hairstyle."
+                f"- HEAD ACCESSORY — ISOLATED EXTRACTION: use image {number} ({filename}) to extract ONLY the actual selected head accessory "
+                "(for example, the white towel headband when that is the intended item). Completely ignore the reference person's "
+                "face, skin, facial identity and any unrelated face mask or cosmetic layer. If a transparent gel face mask is visible, "
+                "it is NOT the head accessory: do not copy it, do not apply it and do not confuse it with the requested item. "
+                "Do not copy the person's hair or facial features. Place only the accessory naturally on the BASE person's head, "
+                "preserving the BASE face, head shape, hairline and hairstyle."
             )
         if kind == "Complementos de pelo":
             return f"- HAIR ACCESSORY: reproduce image {number} ({filename}) faithfully in the corresponding hair area. Preserve the BASE hairstyle's cut, parting, length, direction and volume; add only the accessory itself."
@@ -725,10 +727,12 @@ class PromptMixin:
                 )
             return (
                 f"COMPLEMENTO DE CABEZA — EXTRACCIÓN AISLADA: utiliza la imagen {number} ({filename}) para extraer ÚNICAMENTE "
-                "el complemento de cabeza seleccionado. Ignora por completo el rostro, la piel, la identidad facial y cualquier "
-                "mascarilla facial o capa cosmética ajena al complemento (incluida una mascarilla de gel transparente). No copies "
-                "el cabello ni los rasgos faciales de la persona de referencia. Coloca solo el complemento de forma natural sobre "
-                "la cabeza BASE, conservando el rostro, forma de cabeza, línea del cabello y peinado originales."
+                "el complemento de cabeza real seleccionado (por ejemplo, la diadema blanca de toalla cuando ese sea el elemento "
+                "solicitado). Ignora por completo el rostro, la piel, la identidad facial y cualquier mascarilla facial o capa "
+                "cosmética ajena al complemento. Si aparece una mascarilla de gel transparente, NO es el complemento: no la copies, "
+                "no la apliques y no la confundas con el elemento solicitado. No copies el cabello ni los rasgos faciales de la persona "
+                "de referencia. Coloca solo el complemento de forma natural sobre la cabeza BASE, conservando el rostro, forma de "
+                "cabeza, línea del cabello y peinado originales."
             )
         if kind == "Complementos de pelo":
             return f"COMPLEMENTO DE PELO: reproduce fielmente la imagen {number} ({filename}) en la zona correspondiente del cabello. Conserva intactos el corte, la raya, la longitud, la dirección y el volumen del peinado de la BASE; añade únicamente el complemento."
