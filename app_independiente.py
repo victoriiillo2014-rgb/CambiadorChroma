@@ -15,9 +15,8 @@ if getattr(sys, "frozen", False):
     _installation_dir = Path(sys.executable).resolve().parent
 else:
     _installation_dir = Path(__file__).resolve().parent
-os.environ["CAMBIADOR_CONFIG_FILE"] = str(
-    _installation_dir / "Cambiador_1.09c_configuracion.json"
-)
+_config_path = (_installation_dir / "Cambiador_1.09c_configuracion.json").resolve()
+os.environ["CAMBIADOR_CONFIG_FILE"] = str(_config_path)
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 
 import app
