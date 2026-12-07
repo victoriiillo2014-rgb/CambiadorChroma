@@ -1167,7 +1167,7 @@ class App(PromptMixin, BaseTk):
             img = ImageOps.exif_transpose(Image.open(path))
             img.load()
             img = img.convert("RGB")
-            crop = None if getattr(self, "_catalogador_last_selection", False) else HairCropDialog(self, img, "tatuaje").result
+            crop = img if getattr(self, "_catalogador_last_selection", False) else HairCropDialog(self, img, "tatuaje").result
             if crop is None:
                 return
             img = crop
@@ -1345,6 +1345,8 @@ class App(PromptMixin, BaseTk):
         self.status.configure(text=f"Referencia de maquillaje añadida: {category}")
 
     def add_makeup_reference(self, path=None):
+        if path is not None:
+            self._catalogador_last_selection = False
         category = self._choose_makeup_category()
         if not category:
             return
@@ -1556,7 +1558,7 @@ class App(PromptMixin, BaseTk):
             img = ImageOps.exif_transpose(Image.open(path))
             img.load()
             img = img.convert("RGB")
-            crop = None if getattr(self, "_catalogador_last_selection", False) else HairCropDialog(self, img, f"accesorio: {kind}").result
+            crop = img if getattr(self, "_catalogador_last_selection", False) else HairCropDialog(self, img, f"accesorio: {kind}").result
             if crop is None:
                 return
             img = crop
