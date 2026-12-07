@@ -217,6 +217,8 @@ class App(PromptMixin, BaseTk):
         self.image_style_var = tk.StringVar(value=self.cfg.get("estilo_imagen", "Fotorealista"))
         self.funko_name = self.cfg.get("funko_name", "")
         self.funko_type = self.cfg.get("funko_type", "")
+        self.funko_series = self.cfg.get("funko_series", "Cambiador de Vic")
+        self.funko_number = self.cfg.get("funko_number", "")
         self.active_slot = None
         self.base_is_normal = False
         self.base_description = ""
@@ -1739,10 +1741,20 @@ class App(PromptMixin, BaseTk):
                                          initialvalue=self.funko_type, parent=self)
             if kind is None:
                 return
+            series = simpledialog.askstring(
+                "Figura Funko",
+                "¿Qué nombre quieres para la serie de la caja?",
+                initialvalue=self.funko_series or "Cambiador de Vic",
+                parent=self,
+            )
+            if series is None:
+                return
             self.funko_name = name.strip() or "Funko"
-            self.funko_type = kind.strip() or "Funko"
+            self.funko_type = kind.strip() or ""
+            self.funko_series = series.strip() or "Cambiador de Vic"
             self.cfg["funko_name"] = self.funko_name
             self.cfg["funko_type"] = self.funko_type
+            self.cfg["funko_series"] = self.funko_series
             self.cfg["estilo_imagen"] = "Funko"
             save_config(self.cfg)
         try:
