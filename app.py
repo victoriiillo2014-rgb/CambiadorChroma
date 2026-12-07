@@ -12,6 +12,7 @@ import os
 import re
 import shutil
 import traceback
+import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 import tkinter as tk
@@ -434,8 +435,8 @@ class App(PromptMixin, BaseTk):
         self.clothing_var = sv("tipo_prenda", "Otros")
         self.upper_clothing_var = sv("tipo_prenda_arriba", UPPER_CLOTHING_TYPES[0])
         self.upper_clothing_var.trace_add("write", lambda *_: self.update_crop_mode_ui())
-        self.lower_clothing_var.trace_add("write", lambda *_: self.update_reduction_checkbox())
         self.lower_clothing_var = sv("tipo_prenda_abajo", LOWER_CLOTHING_TYPES[0])
+        self.lower_clothing_var.trace_add("write", lambda *_: self.update_reduction_checkbox())
         self.bare_legs_var = tk.BooleanVar(value=bool(saved.get("piernas_al_descubierto", False)))
         if self.upper_clothing_var.get() not in UPPER_CLOTHING_TYPES:
             self.upper_clothing_var.set(UPPER_CLOTHING_TYPES[0])
@@ -2781,11 +2782,18 @@ class App(PromptMixin, BaseTk):
 def _report_startup_error(exc_type, exc_value, exc_tb):
     """Deja constancia visible de cualquier fallo de arranque o callback."""
     details = "".join(traceback.format_exception(exc_type, exc_value, exc_tb))
-    log_path = Path.home() / "Cambiador_error_arranque.txt"
+    # En la versión empaquetada, guardar el informe junto al ejecutable.
+    app_dir = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
+    log_path = app_dir / "Cambiador_error_arranque.txt"
     try:
         log_path.write_text(details, encoding="utf-8")
     except Exception:
-        log_path = None
+        # Si la carpeta de instalación está protegida, usar la carpeta del usuario.
+        log_path = Path.home() / "Cambiador_error_arranque.txt"
+        try:
+            log_path.write_text(details, encoding="utf-8")
+        except Exception:
+            log_path = None
     try:
         message = (
             "Cambiador ha encontrado un error y no puede continuar.\n\n"
