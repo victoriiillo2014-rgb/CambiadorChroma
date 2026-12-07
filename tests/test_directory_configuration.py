@@ -8,18 +8,19 @@ from cambiador import configuracion
 
 
 class DirectoryConfigurationTests(unittest.TestCase):
-    def test_default_models_and_images_folders_are_created_under_documents(self):
+    def test_default_models_and_images_folders_are_created_under_windows_pictures(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             app_root = root / "app"
-            (root / "Documents").mkdir()
+            expected_images = root / "Pictures"
             with patch.object(configuracion, "app_folder", return_value=app_root), \
-                 patch.object(configuracion.Path, "home", return_value=root):
+                 patch.object(configuracion.Path, "home", return_value=root), \
+                 patch.object(configuracion, "windows_pictures_directory", return_value=expected_images):
                 dirs = configuracion.default_directories()
             self.assertTrue((app_root / "Modelos").is_dir())
             self.assertEqual(Path(dirs["prompts"]), app_root / "Modelos")
-            self.assertEqual(Path(dirs["imagenes"]), root / "Documents" / "Imagenes")
-            self.assertTrue((root / "Documents" / "Imagenes").is_dir())
+            self.assertEqual(Path(dirs["imagenes"]), expected_images)
+            self.assertTrue(expected_images.is_dir())
 
     def test_selected_directories_are_saved_and_used_for_packages(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -46,13 +47,13 @@ class DirectoryConfigurationTests(unittest.TestCase):
             self.assertTrue(package.is_dir())
             self.assertEqual(package.parent, selected_prompts)
 
-    def test_legacy_pictures_default_migrates_to_documents_images(self):
+    def test_legacy_pictures_default_migrates_to_windows_standard_images(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             app_root = root / "app"
             legacy_images = root / "Pictures"
             legacy_images.mkdir()
-            (root / "Documents").mkdir()
+            expected_images = root / "StandardPictures"
             config_file = root / "settings.json"
             config_file.write_text(json.dumps({
                 "ajustes": {},
@@ -66,12 +67,13 @@ class DirectoryConfigurationTests(unittest.TestCase):
 
             with patch.object(configuracion, "app_folder", return_value=app_root), \
                  patch.object(configuracion.Path, "home", return_value=root), \
+                 patch.object(configuracion, "windows_pictures_directory", return_value=expected_images), \
                  patch.object(configuracion, "CONFIG_FILE", config_file):
                 loaded = configuracion.load_config()
 
             self.assertEqual(
                 Path(loaded["directorios"]["imagenes"]),
-                root / "Documents" / "Imagenes",
+                expected_images,
             )
 
     def test_custom_image_directory_is_not_overwritten_during_migration(self):
