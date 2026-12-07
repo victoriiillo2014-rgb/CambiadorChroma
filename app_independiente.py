@@ -1,6 +1,6 @@
-"""Punto de entrada exclusivo de la instalación independiente 1.07c.
+"""Punto de entrada exclusivo de la instalación independiente 1.08a.
 
-Usa un archivo de configuración exclusivo de 1.07c. En el primer inicio conserva únicamente
+Usa un archivo de configuración exclusivo de 1.08a. En el primer inicio conserva únicamente
 la carpeta local «Modelos» y deja sin seleccionar la carpeta predeterminada de búsqueda de imágenes.
 Las elecciones realizadas posteriormente se guardan solo para esta instalación.
 """
@@ -10,7 +10,7 @@ import sys
 
 os.environ.setdefault(
     "CAMBIADOR_CONFIG_FILE",
-    str(Path.home() / ".cambiador_chroma_107c.json"),
+    str(Path.home() / ".cambiador_chroma_108a.json"),
 )
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 
