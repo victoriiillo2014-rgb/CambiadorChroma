@@ -52,7 +52,7 @@ class PromptMixin:
                 "anatomy, body proportions, hands, feet, pose, left/right laterality, clothing, hair, colors, accessories, "
                 "glasses, makeup, nails, objects, complete background, framing, camera angle and all references. Translate "
                 "the whole scene into stylized 3D models with soft volumes, tactile materials, strand-like hair, expressive "
-                "eyes with natural catchlights and warm cinematic enveloping light."
+                "eyes with natural catchlights and warm cinematic enveloping light. OUTPUT COMPOSITION: return exactly ONE standalone final image, one continuous full-frame scene. Never create a collage, triptych, diptych, contact sheet, montage, multiple panels, inset images or several versions in one canvas. FOOTWEAR DETAIL FIDELITY: preserve and clearly render every visible shoe detail from the references, including exact silhouette, color blocking, laces, eyelets, seams, stitching, panels, closures, sole shape, textures, logos/marks and small decorations. Do not simplify, omit, blur or invent shoe details."
             )
         if style == "Pixel Art":
             return (
@@ -119,7 +119,7 @@ class PromptMixin:
                 "faciales, anatomía, proporciones, manos, pies, pose, lateralidad, ropa, peinado, colores, accesorios, "
                 "gafas, maquillaje, uñas, objetos, fondo completo, encuadre, cámara y referencias. Traduce toda la escena "
                 "a modelos 3D estilizados con volúmenes suaves, materiales táctiles, cabello detallado, ojos expresivos "
-                "con reflejos naturales e iluminación cinematográfica cálida y envolvente."
+                "con reflejos naturales e iluminación cinematográfica cálida y envolvente. COMPOSICIÓN DE SALIDA: devuelve exactamente UNA sola imagen final independiente, con una única escena continua ocupando todo el lienzo. Nunca generes un collage, tríptico, díptico, hoja de contactos, montaje, varios paneles, imágenes insertadas ni varias versiones en un mismo lienzo. FIDELIDAD DE DETALLES DEL CALZADO: conserva y representa claramente todos los detalles visibles de las zapatillas de las referencias, incluida su silueta exacta, bloques de color, cordones, ojales, costuras, pespuntes, paneles, cierres, forma de la suela, texturas, logotipos/marcas y pequeños adornos. No simplifiques, omitas, difumines ni inventes detalles del calzado."
             )
         if style == "Pixel Art":
             return (
@@ -226,7 +226,7 @@ class PromptMixin:
     def image_tool_line():
         """Ordena editar las imágenes adjuntas, no redactar otro prompt."""
         return ("ORDEN DIRECTA: REALIZA AHORA LA EDICIÓN DE TODAS LAS FOTOGRAFÍAS ADJUNTAS EN UNA SOLA GENERACIÓN Y DEVUELVE UNA ÚNICA IMAGEN FINAL. "
-                "La fotografía BASE y TODAS las referencias disponibles deben analizarse y aplicarse conjuntamente en esta misma petición. "
+                "La fotografía BASE y TODAS las referencias disponibles deben analizarse y aplicarse conjuntamente en esta misma petición. ENTREGA: devuelve exactamente UNA imagen final independiente, con una única escena continua a pantalla completa. No entregues collage, tríptico, díptico, hoja de contactos, montaje, paneles múltiples, imágenes insertadas ni varias versiones juntas; no muestres resultados intermedios ni composiciones de las distintas partes. "
                 "Cada referencia tiene prioridad en la categoría asignada. Si otra categoría no tiene referencia propia ni instrucción, puede inspirarse secundariamente en las demás referencias no BASE, sin copiar identidades ni alterar la categoría asignada. "
                 "No dividas el trabajo en parte 1 y parte 2, no generes resultados intermedios y no solicites una segunda generación. "
                 "No me redactes otro prompt ni me expliques cómo hacerlo. Usa la herramienta de edición/generación de imágenes disponible en esta conversación. "
@@ -882,7 +882,7 @@ class PromptMixin:
             )
             prompt2_lines.append(
                 "EXECUTE PART 2 NOW: edit image 1 (the Part 1 result) using only the references attached "
-                "for this second part. Preserve all successful Part 1 changes and return one finished photograph. "
+                "for this second part. Preserve all successful Part 1 changes and return exactly ONE standalone final image with one continuous full-frame scene. Do not make a collage, triptych, diptych, contact sheet, montage, multiple panels or several photos in one canvas. "
                 "If image 1 is missing, ask for it; never substitute the original photo."
             )
         else:
@@ -940,7 +940,7 @@ class PromptMixin:
             prompt2_lines.append(
                 "EJECUTA LA PARTE 2 AHORA: edita la imagen 1 (resultado de la parte 1) utilizando únicamente "
                 "las referencias adjuntas de esta segunda parte. Conserva todos los cambios correctos de la parte 1 "
-                "y devuelve una única fotografía final. Si falta la imagen 1, solicítala; nunca la sustituyas por "
+                "y devuelve únicamente UNA imagen final independiente, con una sola escena continua a pantalla completa; no hagas collage, tríptico, díptico, hoja de contactos, montaje ni paneles con varias fotos. Si falta la imagen 1, solicítala; nunca la sustituyas por "
                 "la fotografía original."
             )
 
@@ -1134,7 +1134,7 @@ class PromptMixin:
                         lines.append(
                             f"EJECUTA LA PARTE {part_number}: edita la imagen generada en la parte anterior utilizando "
                             "únicamente las referencias adjuntas de esta parte. Conserva todos los cambios previos y "
-                            "devuelve una sola imagen. Si falta el resultado anterior en esta conversación, solicítalo; "
+                            "devuelve únicamente UNA imagen final independiente, con una sola escena continua a pantalla completa; no hagas collage, tríptico, díptico, hoja de contactos, montaje ni paneles con varias fotos. Si falta el resultado anterior en esta conversación, solicítalo; "
                             "nunca lo sustituyas por la fotografía original."
                         )
                 parts.append(("\n".join(lines), order))
