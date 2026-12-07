@@ -219,6 +219,7 @@ class App(PromptMixin, BaseTk):
         self.funko_type = self.cfg.get("funko_type", "")
         self.funko_series = self.cfg.get("funko_series", "Cambiador de Vic")
         self.funko_number = self.cfg.get("funko_number", "")
+        self.funko_chase = bool(self.cfg.get("funko_chase", False))
         self.active_slot = None
         self.base_is_normal = False
         self.base_description = ""
@@ -1755,12 +1756,18 @@ class App(PromptMixin, BaseTk):
             )
             if series is None:
                 return
+            self.funko_chase = messagebox.askyesno(
+                "Figura Funko Chase",
+                "¿Quieres que sea Chase?",
+                parent=self,
+            )
             self.funko_name = name.strip()
             self.funko_type = kind.strip() or ""
             self.funko_series = series.strip() or "Cambiador de Vic"
             self.cfg["funko_name"] = self.funko_name
             self.cfg["funko_type"] = self.funko_type
             self.cfg["funko_series"] = self.funko_series
+            self.cfg["funko_chase"] = self.funko_chase
             self.cfg["estilo_imagen"] = "Funko"
             save_config(self.cfg)
         try:
