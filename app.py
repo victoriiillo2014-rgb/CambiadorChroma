@@ -1001,90 +1001,152 @@ class App(PromptMixin, BaseTk):
         return path
 
     def _design_change_summary(self, state):
-        """Resume únicamente los cambios y referencias seleccionados, sin describir la BASE."""
+        """Prepara las tres secciones descriptivas del diseño, sin mostrar la BASE ni el nombre del archivo."""
         variables = state.get("variables", {})
         checks = variables.get("checks", {})
         image_keys = set(state.get("images", []))
-        parts = [label for key, label in CHECK_OPTIONS if checks.get(key)]
-        choices = (
-            ("chest_var", "Pecho"), ("figure_var", "Figura"),
-            ("height_var", "Altura"), ("build_var", "Complexión"),
-            ("hair_color_var", "Color de pelo"), ("hairstyle_var", "Peinado"),
-            ("hair_length_var", "Longitud de pelo"), ("skin_tone_var", "Tono de piel"),
-            ("nail_shape_var", "Forma de uñas"), ("nail_finish_var", "Acabado de uñas"),
+
+        reference_labels = (
+            ("peinado", "Peinado"),
+            ("unas_manos", "Uñas de manos"),
+            ("unas_pies", "Uñas de pies"),
+            ("ropa", "Ropa general"),
+            ("parte_arriba", "Ropa de arriba"),
+            ("parte_abajo", "Ropa de abajo"),
+            ("fondo", "Fondo"),
+            ("pose", "Pose"),
+            ("calzado", "Calzado"),
         )
-        for key, label in choices:
-            value = variables.get(key)
-            if value not in (None, "", "Sin cambios", "Automático", "Seleccionar tono", "Natural"):
-                parts.append(f"{label}: {value}")
-        if "slot:ropa" in image_keys and variables.get("clothing_var"):
-            parts.append("Tipo de ropa: " + str(variables["clothing_var"]))
-        if "slot:parte_arriba" in image_keys and variables.get("upper_clothing_var"):
-            parts.append("Prenda de arriba: " + str(variables["upper_clothing_var"]))
-        if "slot:parte_abajo" in image_keys and variables.get("lower_clothing_var"):
-            parts.append("Prenda de abajo: " + str(variables["lower_clothing_var"]))
-        if variables.get("crop_mode_var"):
-            parts.append("Modo crop")
-        slot_labels = {
-            "fondo": "fondo", "ropa": "ropa general", "parte_arriba": "referencia de arriba",
-            "parte_abajo": "referencia de abajo", "peinado": "referencia de peinado",
-            "pose": "pose", "calzado": "calzado", "unas_manos": "uñas de manos",
-            "unas_pies": "uñas de pies",
-        }
-        for key, label in slot_labels.items():
-            if f"slot:{key}" in image_keys:
-                parts.append(f"Referencia: {label}")
+        references = [
+            label for key, label in reference_labels
+            if f"slot:{key}" in image_keys
+        ]
+        if "skin_reference" in image_keys:
+            references.append("Tono de piel")
         for item in state.get("accessories", []):
-            parts.append("Accesorio: " + str(item.get("kind") or item.get("label") or "seleccionado"))
+            label = str(item.get("kind") or item.get("label") or "Complementos").strip()
+            if label and label not in references:
+                references.append(label)
         for item in state.get("makeup_references", []):
-            parts.append("Maquillaje: " + str(item.get("category") or "referencia"))
+            category = str(item.get("category") or "Maquillaje").strip()
+            label = f"Maquillaje ({category})" if category.lower() != "maquillaje" else "Maquillaje"
+            if label not in references:
+                references.append(label)
         if state.get("tattoos"):
-            parts.append("Referencia de tatuaje")
-        extra = str(state.get("extra_text", "")).strip()
-        if extra:
-            parts.append("Instrucciones adicionales: " + extra)
-        if not parts:
-            return "Este diseño no contiene cambios específicos; conserva las referencias y opciones guardadas."
-        summary = "Se habían seleccionado estos cambios y referencias: " + "; ".join(parts) + "."
-        return summary[:650] + ("…" if len(summary) > 650 else "")
+            references.append("Tatuajes")
+
+        modifications = [
+            label for key, label in CHECK_OPTIONS
+            if checks.get(key)
+        ]
+        style = str(variables.get("image_style_var") or "Fotorealista").strip()
+
+        return (
+            ("Cargaste las siguientes referencias", ", ".join(references) if references
+             else "No cargaste referencias adicionales."),
+            ("Y hiciste las siguientes modificaciones", ", ".join(modifications) if modifications
+             else "No aplicaste modificaciones adicionales."),
+            ("Para el resultado final, utilizaste el estilo", style),
+        )
 
     def _confirm_design_preview(self, state, decoded_images, filename):
-        """Muestra la foto final y un resumen antes de aplicar el diseño."""
+        """Muestra la foto final y tres descripciones, ajustadas a la pantalla y sin desplazamiento."""
         win = tk.Toplevel(self)
         win.title("Revisar diseño antes de cargar")
-        win.geometry("570x590")
-        win.resizable(False, False)
         win.transient(self)
+
+        screen_width = max(640, self.winfo_screenwidth())
+        screen_height = max(600, self.winfo_screenheight())
+        window_width = min(820, max(520, int(screen_width * 0.72)))
+        window_height = min(860, max(480, int(screen_height * 0.86)))
+        win.geometry(f"{window_width}x{window_height}")
+        win.minsize(min(500, window_width), min(440, window_height))
+        win.resizable(False, False)
+
         frame = ttk.Frame(win, padding=14)
         frame.pack(fill="both", expand=True)
-        ttk.Label(frame, text=filename, font=("Segoe UI", 11, "bold")).pack(pady=(0, 7))
-        photo = None
+
         photo_key = state.get("final_photo_key")
         final_image = decoded_images.get(photo_key) if photo_key else None
-        if final_image is not None:
-            preview = final_image.copy()
-            preview.thumbnail((310, 205), Image.Resampling.LANCZOS)
-            photo = ImageTk.PhotoImage(preview)
-            image_label = ttk.Label(frame, image=photo)
-            image_label.image = photo
-            image_label.pack(pady=(0, 8))
-        else:
-            ttk.Label(frame, text="Este diseño no tiene una foto final adjunta.").pack(pady=(0, 8))
-        ttk.Label(frame, text=self._design_change_summary(state), wraplength=525,
-                  justify="left").pack(fill="x", expand=True, pady=(0, 8))
+        image_label = ttk.Label(frame, anchor="center")
+        image_label.pack(fill="both", expand=True, pady=(0, 8))
+
+        sections = self._design_change_summary(state)
+        estimated_lines = 0
+        for _heading, body in sections:
+            estimated_lines += 1 + max(1, (len(body) + 77) // 78)
+        viewer = tk.Text(
+            frame, wrap="word", height=max(6, min(30, estimated_lines + 2)),
+            font=("Segoe UI", 9), relief="flat", borderwidth=0,
+            padx=2, pady=2, highlightthickness=0,
+        )
+        viewer.pack(fill="x", expand=False, pady=(0, 10))
+        viewer.tag_configure(
+            "heading", font=("Segoe UI", 9, "bold"),
+            spacing1=4, spacing3=2,
+        )
+        viewer.tag_configure(
+            "body", font=("Segoe UI", 9),
+            spacing1=1, spacing3=8,
+        )
+        for heading, body in sections:
+            viewer.insert("end", heading + "\n", "heading")
+            viewer.insert("end", body + "\n\n", "body")
+        viewer.configure(state="disabled")
+
         result = {"accepted": False}
         buttons = ttk.Frame(frame)
         buttons.pack(fill="x")
+
         def accept():
             result["accepted"] = True
             win.destroy()
+
         ttk.Button(buttons, text="Cancelar", command=win.destroy).pack(side="right", padx=(6, 0))
         ttk.Button(buttons, text="Aceptar para cargarlo", command=accept).pack(side="right")
         win.bind("<Escape>", lambda _e: win.destroy())
+
+        win.update_idletasks()
+        if final_image is not None:
+            reserved = viewer.winfo_reqheight() + buttons.winfo_reqheight() + 76
+            photo_height = max(110, min(300, window_height - reserved))
+            preview = final_image.copy()
+            preview.thumbnail((window_width - 56, photo_height), Image.Resampling.LANCZOS)
+            photo = ImageTk.PhotoImage(preview)
+            image_label.configure(image=photo)
+            image_label.image = photo
+        else:
+            image_label.configure(text="Este diseño no tiene una foto final adjunta.")
         self._center_window(win, self)
         win.grab_set()
         self.wait_window(win)
         return result["accepted"]
+
+    def _cleanup_pending_package(self):
+        """Elimina únicamente el paquete temporal creado por esta generación."""
+        package_value = getattr(self, "_pending_package_cleanup", None)
+        if not package_value:
+            return
+        try:
+            package_dir = Path(package_value).resolve()
+            output_root_value = self.cfg.get("directorios", {}).get("imagenes")
+            if not output_root_value:
+                return
+            output_root = Path(output_root_value).expanduser().resolve()
+            # Solo se elimina una carpeta hija directa del directorio de salida
+            # y registrada durante esta misma sesión; nunca carpetas originales.
+            if package_dir.parent != output_root or not package_dir.is_dir():
+                return
+            shutil.rmtree(package_dir)
+            self._pending_package_cleanup = None
+            self.last_package_dir = None
+            try:
+                self.last_package_file.unlink(missing_ok=True)
+            except Exception:
+                pass
+            self.status.configure(text="Carpeta temporal de generación eliminada; diseño conservado.")
+        except Exception as exc:
+            self.status.configure(text=f"No se pudo eliminar la carpeta temporal: {exc}")
 
     def _start_final_photo_wait(self):
         """Espera 60 segundos y ofrece nombrar el diseño y adjuntar su foto final."""
@@ -1123,7 +1185,7 @@ class App(PromptMixin, BaseTk):
                 wraplength=470, justify="center",
             ).pack(fill="x", pady=(0, 12))
 
-            ttk.Label(frame, text="Nombre del diseño (opcional):").pack(anchor="w")
+            ttk.Label(frame, text="Texto adicional para el nombre automático (opcional):").pack(anchor="w")
             name_var = tk.StringVar()
             name_entry = ttk.Entry(frame, textvariable=name_var, width=48)
             name_entry.pack(fill="x", pady=(3, 10))
@@ -1165,7 +1227,7 @@ class App(PromptMixin, BaseTk):
                             parent=win,
                         )
                         return
-                    target = current_path.with_name(f"{new_name}.cdesign")
+                    target = current_path.with_name(f"{current_path.stem}_{new_name}.cdesign")
                     if target != current_path and target.exists():
                         messagebox.showwarning(
                             "El nombre ya existe",
@@ -1203,6 +1265,7 @@ class App(PromptMixin, BaseTk):
 
                 win.destroy()
                 close_phase_window()
+                self._cleanup_pending_package()
                 if skip:
                     self.status.configure(
                         text=f"Diseño guardado con nombre automático: {current_path.name}"
@@ -1210,7 +1273,7 @@ class App(PromptMixin, BaseTk):
                 else:
                     details = []
                     if new_name:
-                        details.append("nombre personalizado")
+                        details.append("texto adicional en el nombre automático")
                     if selected_photo["path"]:
                         details.append("fotografía adjunta")
                     self.status.configure(
@@ -1226,6 +1289,7 @@ class App(PromptMixin, BaseTk):
             ttk.Button(
                 buttons, text="Aceptar", command=finish
             ).pack(side="right")
+            win.protocol("WM_DELETE_WINDOW", lambda: finish(skip=True))
             win.geometry("520x330")
             self._center_window(win, self)
             name_entry.focus_set()
@@ -2605,6 +2669,7 @@ class App(PromptMixin, BaseTk):
                 raise RuntimeError("Una parte supera el máximo de 8 referencias más la foto BASE.")
 
             package_dir = create_model_package(self.cfg)
+            self._pending_package_cleanup = package_dir
             phase_dirs = []
             for part_number, (prompt, order) in enumerate(parts, start=1):
                 phase_dir = package_dir / f"Parte_{part_number}"
@@ -2830,6 +2895,7 @@ class App(PromptMixin, BaseTk):
         ])
         try:
             package_dir = create_model_package(self.cfg)
+            self._pending_package_cleanup = package_dir
             self.slots["base"].image.convert("RGB").save(
                 package_dir / base_filename, "JPEG", quality=100, subsampling=0, optimize=True
             )
