@@ -376,11 +376,13 @@ class SinglePromptFlowTests(unittest.TestCase):
             base_description="",
             slots={"base": SimpleNamespace(image=object())},
             build_prompt=lambda: ("prompt", [{"filename": f"ref_{i}.jpg"} for i in range(8)]),
+            save_current_design=lambda: calls.append("design") or Path("Diseno_test.cdesign"),
+            status=SimpleNamespace(configure=lambda **_kwargs: None),
             _copy_instructions_single=lambda: calls.append("single") or "ok",
         )
         result = App.copy_instructions(fake)
         self.assertEqual(result, "ok")
-        self.assertEqual(calls, ["single"])
+        self.assertEqual(calls, ["design", "single"])
 
 
 
