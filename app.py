@@ -1197,6 +1197,8 @@ class App(PromptMixin, BaseTk):
             self.update_photo_mode_ui()
             self.update_color_controls()
             self.update_bare_legs_option()
+            self.update_crop_mode_ui()
+            self.update_reduction_checkbox()
             self._undo_snapshot = None
             self.status.configure(text=f"Diseño precargado: {Path(selected).name}. Puedes editarlo y generar uno nuevo.")
         except Exception as exc:
