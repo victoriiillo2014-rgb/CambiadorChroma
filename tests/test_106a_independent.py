@@ -18,6 +18,8 @@ class Independent108bTests(unittest.TestCase):
     def test_version_is_independent_109c(self):
         self.assertEqual(app.APP_VERSION, "1.09c independiente")
 
+        self.assertIn("Cambiador_1.09c_configuracion.json", entrypoint)
+
     def test_configuration_file_is_separate_from_105(self):
         self.assertEqual(CONFIG_FILE.name, ".cambiador_chroma_107c.json")
         self.assertNotEqual(CONFIG_FILE.name, ".transformador_chroma.json")
