@@ -67,17 +67,34 @@ class VisualStylePromptTests(unittest.TestCase):
         self.assertTrue(directories["prompts"].endswith("Modelos"))
         self.assertEqual(directories["imagenes"], "")
 
-    def test_funko_personalizes_both_box_text_fields(self):
+    def test_funko_personalizes_box_labels_and_defaults_series(self):
         prompt = _Prompt("Funko")
         spanish = prompt.image_style_line_es()
         english = prompt.image_style_line_en()
         self.assertIn("Vic", spanish)
         self.assertIn("Coleccionista", spanish)
-        self.assertIn("Vic", english)
-        self.assertIn("Coleccionista", english)
+        self.assertIn("Cambiador de Vic", spanish)
+        self.assertIn("FIGURE COLLECTION", spanish)
+        self.assertIn("VINYL FIGURE / FIGURINE EN VINYLE / FIGURA DE VINILO", spanish)
+        self.assertIn("AGE 14+", spanish)
+        self.assertIn("TIPOGRAFÍA OFICIAL FUNKO", spanish)
+        self.assertIn("Cambiador de Vic", english)
+        self.assertIn("FIGURE COLLECTION", english)
+        self.assertIn("AGE 14+", english)
         self.assertIn("3:4", spanish)
         self.assertIn("85–90%", spanish)
         self.assertIn("Funko Pop figure", english)
+
+    def test_funko_series_question_is_prefilled_and_editable(self):
+        source = open("app.py", encoding="utf-8").read()
+        self.assertIn('initialvalue=self.funko_series or "Cambiador de Vic"', source)
+        self.assertIn('self.funko_series = series.strip() or "Cambiador de Vic"', source)
+        self.assertIn('"funko_series": self.funko_series', source)
+
+    def test_generation_notification_keeps_copied_message_without_auto_open(self):
+        source = open("app.py", encoding="utf-8").read()
+        self.assertIn("Se ha generado y copiado el paquete", source)
+        self.assertNotIn("self.open_last_package()", source)
 
 
 if __name__ == "__main__":
