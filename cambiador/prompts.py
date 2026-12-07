@@ -709,11 +709,56 @@ class PromptMixin:
         return f"ACCESORIO / JOYERÍA ({kind}): utiliza la imagen {number} ({filename}) como referencia de esta pieza. Reprodúcela fielmente y colócala correctamente, sin sustituirla ni añadir piezas no solicitadas. Muéstrala solo si su ubicación queda visible de forma natural; si la pose, la ropa o el encuadre la ocultan, omítela en lugar de modificar la pose, la ropa o la anatomía."
 
     def build_prompt(self):
-        """Devuelve el mensaje según el estilo elegido (breve o detallado)."""
+        """Devuelve el mensaje con reglas comunes y mapa verificable de referencias."""
         self._save_tattoo_location()
         if self.prompt_style_var.get().startswith("Breve"):
-            return self.build_prompt_brief()
-        return self.build_prompt_detailed()
+            prompt, order = self.build_prompt_brief()
+        else:
+            prompt, order = self.build_prompt_detailed()
+
+        has_head_accessory = any(item.get("kind") == "Complementos de cabeza" for item in self.accessories)
+        has_hair_reference = self.slots["peinado"].image is not None
+        has_full_face_makeup = any(item.get("category") == "Facial completo" for item in self.makeup_references)
+        if has_head_accessory and has_hair_reference and has_full_face_makeup:
+            english = prompt.startswith("ONE-PASS") or "MY OWN PHOTO" in prompt or "BASE IDENTITY" in prompt
+            if english:
+                prompt += (
+                    "\n\nTHREE-WAY HEAD / HAIR / FULL-FACE MAKEUP FUSION — PRIORITY: "
+                    "Use the BASE photo as the one and only facial identity and facial-structure source. "
+                    "Apply the full-face makeup or face mask as a thin cosmetic/surface layer directly over "
+                    "the BASE face; do not replace, morph, reconstruct from, or blend in the makeup-reference face. "
+                    "Use the hairstyle reference only for hair design and direction. Extract ONLY the selected head "
+                    "accessory from its reference; ignore the reference person's face, skin and any unrelated facial "
+                    "mask (including transparent gel mask). Integrate accessory, hairstyle and makeup together with "
+                    "the BASE face in one coherent result: natural contact, edges, scale, perspective, lighting, "
+                    "shadows and color transitions; no cut-out seams, floating accessory, mask confusion, identity "
+                    "mixing or facial reshaping. Preserve the BASE person's glasses naturally over/around the applied "
+                    "cosmetic layer whenever present."
+                )
+            else:
+                prompt += (
+                    "\n\nFUSIÓN CONJUNTA DE COMPLEMENTO DE CABEZA + PEINADO + MAQUILLAJE FACIAL — PRIORIDAD: "
+                    "La foto BASE es la única fuente de identidad y estructura facial. Aplica el maquillaje o la "
+                    "mascarilla facial como una capa cosmética/superficial fina directamente sobre el rostro BASE; "
+                    "no sustituyas, transformes, reconstruyas ni mezcles el rostro de la referencia de maquillaje. "
+                    "Utiliza la referencia de peinado únicamente para el diseño y la dirección del cabello. Extrae "
+                    "ÚNICAMENTE el complemento de cabeza seleccionado de su referencia; ignora el rostro, la piel "
+                    "y cualquier mascarilla facial ajena al complemento (incluida la mascarilla de gel transparente). "
+                    "Integra complemento, peinado y maquillaje con el rostro BASE en un único resultado coherente: "
+                    "contacto natural, bordes, escala, perspectiva, iluminación, sombras y transiciones de color "
+                    "correctas; sin bordes de pegado, complemento flotante, confusión entre mascarillas, mezcla de "
+                    "identidades ni remodelado facial. Conserva las gafas de la BASE integradas de forma natural "
+                    "sobre/alrededor de la capa cosmética cuando existan."
+                )
+
+        from .referencias import image_index_manifest
+        base_filename = (
+            "original.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas"
+            else ("original.jpg" if self.base_is_normal else "mono.jpg")
+        )
+        english = prompt.startswith("ONE-PASS") or "MY OWN PHOTO" in prompt or "BASE IDENTITY" in prompt
+        prompt += "\n\n" + image_index_manifest(base_filename, order, language="en" if english else "es")
+        return prompt, order
 
 
 
