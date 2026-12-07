@@ -63,12 +63,7 @@ class PromptMixin:
             )
         if style == "GTA":
             return (
-                "GRAND THEFT AUTO (GTA) VISUAL STYLE ONLY: render the same image in the characteristic semi-realistic "
-                "illustrated loading-screen/concept-art aesthetic. Change ONLY rendering; preserve identity, facial "
-                "features, anatomy, proportions, hands, feet, pose, left/right laterality, clothes, hair, colors, "
-                "accessories, glasses, makeup, nails, objects, complete background, framing, camera angle and references. "
-                "Use clean defined black contours, painterly cel-shading blocks, high contrast, pronounced fabric/glasses "
-                "highlights and a warm, vibrant, saturated palette."
+                "GTA VISUAL STYLE ONLY: render the same image with the characteristic artistic aesthetic of Grand Theft Auto promotional illustrations / Rockstar Games concept art. Change ONLY visual style. Preserve exactly the identity, facial features, anatomy, proportions, hands, feet, pose, left/right laterality, clothing, hairstyle, colors, accessories, glasses, makeup, nails, objects, complete background, framing, camera and references. Apply semi-realistic illustrated rendering, clean and defined black contours, painterly blocks of color (cel-shading), high contrast, pronounced highlights and a warm, vibrant, saturated palette. NO TEXT OR LOGOS: never add videogame logos, titles, watermarks, interface text, loading bars or words such as \"LOADING\" or \"Grand Theft Auto\". The illustration must be completely clean of added text and logos."
             )
         return ""
 
@@ -123,13 +118,15 @@ class PromptMixin:
             )
         if style == "GTA":
             return (
-                "ESTILO VISUAL GTA ÚNICAMENTE: representa la misma imagen con estética característica de ilustraciones "
-                "y pantallas de carga de Grand Theft Auto. Cambia SOLO el estilo visual. Conserva exactamente identidad, "
-                "rasgos faciales, anatomía, proporciones, manos, pies, pose, lateralidad izquierda/derecha, ropa, "
-                "peinado, colores, accesorios, gafas, maquillaje, uñas, objetos, fondo completo, encuadre, cámara y "
-                "referencias. Aplica acabado ilustrado semirrealista, contornos negros limpios y definidos, sombreado "
-                "pictórico por bloques de color (cel-shading), alto contraste, reflejos marcados y paleta cálida, "
-                "vibrante y saturada."
+                "ESTILO VISUAL GTA ÚNICAMENTE: representa la misma imagen con la estética artística característica de las "
+                "ilustraciones promocionales de Grand Theft Auto (estilo arte conceptual de Rockstar Games). Cambia SOLO "
+                "el estilo visual. Conserva exactamente identidad, rasgos faciales, anatomía, proporciones, manos, pies, "
+                "pose, lateralidad izquierda/derecha, ropa, peinado, colores, accesorios, gafas, maquillaje, uñas, "
+                "objetos, fondo completo, encuadre, cámara y referencias. Aplica acabado ilustrado semirrealista, "
+                "contornos negros limpios y definidos, sombreado pictórico por bloques de color (cel-shading), alto "
+                "contraste, reflejos marcados y paleta cálida, vibrante y saturada. SIN TEXTOS NI LOGOTIPOS: no añadas "
+                "en ningún caso logotipos de videojuegos, títulos, marcas de agua, textos de interfaz, barras de carga "
+                "ni palabras como \"LOADING\" o \"Grand Theft Auto\"; la ilustración debe estar completamente limpia."
             )
         return ""
 
