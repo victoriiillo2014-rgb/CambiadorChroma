@@ -1,6 +1,6 @@
-"""Punto de entrada exclusivo de la instalación independiente 1.09b independiente.
+"""Punto de entrada exclusivo de la instalación independiente 1.09c independiente.
 
-Usa un archivo de configuración exclusivo de 1.09b independiente. En el primer inicio conserva únicamente
+Usa un archivo de configuración exclusivo de 1.09c independiente. En el primer inicio conserva únicamente
 la carpeta local «Modelos» y establece la carpeta Imágenes estándar de Windows como punto de partida.
 Las elecciones realizadas posteriormente se guardan solo para esta instalación.
 """
