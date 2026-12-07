@@ -116,7 +116,7 @@ TATTOO_DETAIL_OPTIONS = {
 }
 
 
-APP_VERSION = "1.09c independiente"
+APP_VERSION = "1.09d independiente"
 
 
 
@@ -1129,7 +1129,7 @@ class App(PromptMixin, BaseTk):
             return
         try:
             package_dir = Path(package_value).resolve()
-            output_root_value = self.cfg.get("directorios", {}).get("imagenes")
+            output_root_value = self.cfg.get("directorios", {}).get("prompts")
             if not output_root_value:
                 return
             output_root = Path(output_root_value).expanduser().resolve()
