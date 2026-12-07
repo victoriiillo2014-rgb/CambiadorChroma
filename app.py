@@ -115,7 +115,7 @@ TATTOO_DETAIL_OPTIONS = {
 }
 
 
-APP_VERSION = "1.09b independiente"
+APP_VERSION = "1.09c independiente"
 
 
 
@@ -326,6 +326,13 @@ class App(PromptMixin, BaseTk):
         self.slot_original_positions = {key: (i // 4, i % 4) for i, (key, _title) in enumerate(SLOTS)}
 
         saved = self.cfg.get("ajustes", {})
+        self.crop_mode_var = tk.BooleanVar(value=bool(saved.get("modo_crop", False)))
+        self.crop_mode_check = ttk.Checkbutton(
+            self.slots["parte_arriba"], text="Modo crop",
+            variable=self.crop_mode_var, command=self.save_crop_mode_setting,
+        )
+        self.crop_mode_check.grid(row=2, column=0, columnspan=4, sticky="w", pady=(4, 0))
+        self.upper_clothing_var = None
         # En la primera apertura limpia de la Independiente, los selectores
         # específicos deben verse vacíos, no mostrando opciones sugeridas.
         independent_blank_settings = (
@@ -427,6 +434,7 @@ class App(PromptMixin, BaseTk):
         # la selección de tipo de prenda al importar las referencias.
         self.clothing_var = sv("tipo_prenda", "Otros")
         self.upper_clothing_var = sv("tipo_prenda_arriba", UPPER_CLOTHING_TYPES[0])
+        self.upper_clothing_var.trace_add("write", lambda *_: self.update_crop_mode_ui())
         self.lower_clothing_var = sv("tipo_prenda_abajo", LOWER_CLOTHING_TYPES[0])
         self.bare_legs_var = tk.BooleanVar(value=bool(saved.get("piernas_al_descubierto", False)))
         if self.upper_clothing_var.get() not in UPPER_CLOTHING_TYPES:
@@ -438,6 +446,7 @@ class App(PromptMixin, BaseTk):
         self.garment_length_var = sv("largo_prenda", AUTO)
         self.sleeves_var = sv("mangas", AUTO)
         self.avoid_cleavage_var = tk.BooleanVar(value=bool(saved.get("evitar_escote", False)))
+        self.update_crop_mode_ui()
 
         # El espacio del panel «Ropa» queda ocupado por el panel de accesorios.
         # En el propio hueco inferior se elige entre usar una foto o dejar las piernas al descubierto.
@@ -1954,6 +1963,25 @@ class App(PromptMixin, BaseTk):
         self.active_slot = None
         self.status.configure(text="Todo restablecido a los valores iniciales.")
 
+    def save_crop_mode_setting(self):
+        """Guarda el modificador crop sin alterar el resto de ajustes."""
+        self.cfg.setdefault("ajustes", {})["modo_crop"] = bool(self.crop_mode_var.get())
+        save_config(self.cfg)
+
+    def update_crop_mode_ui(self):
+        """Muestra el modo crop solo para camiseta, top o sudadera."""
+        if not hasattr(self, "crop_mode_check") or self.upper_clothing_var is None:
+            return
+        eligible = self.upper_clothing_var.get() in ("Camiseta", "Top", "Sudadera")
+        if eligible:
+            self.crop_mode_check.grid()
+            self.crop_mode_check.configure(state="normal")
+        else:
+            self.crop_mode_check.grid_remove()
+            if self.crop_mode_var.get():
+                self.crop_mode_var.set(False)
+                self.save_crop_mode_setting()
+
     def update_bare_legs_option(self):
         """Muestra piernas descubiertas para Body o traje de baño en Ropa general."""
         if not hasattr(self, "bare_legs_choice_frame"):
@@ -2230,6 +2258,7 @@ class App(PromptMixin, BaseTk):
             "tipo_prenda_arriba": self.upper_clothing_var.get(),
             "tipo_prenda_abajo": self.lower_clothing_var.get(),
             "piernas_al_descubierto": self.bare_legs_var.get(),
+            "modo_crop": self.crop_mode_var.get(),
             "altura": self.height_var.get(),
             "complexion": self.build_var.get(),
             "tono_piel": self.skin_tone_var.get(),
