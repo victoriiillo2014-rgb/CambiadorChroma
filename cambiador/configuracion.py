@@ -138,6 +138,8 @@ def save_config(cfg):
         }
         if "independiente_memoria_limpia_v1" in cfg:
             clean["independiente_memoria_limpia_v1"] = bool(cfg["independiente_memoria_limpia_v1"])
+        if "independiente_memoria_limpia_v2" in cfg:
+            clean["independiente_memoria_limpia_v2"] = bool(cfg["independiente_memoria_limpia_v2"])
         temporary_file.write_text(
             json.dumps(clean, ensure_ascii=False, indent=2),
             encoding="utf-8",
