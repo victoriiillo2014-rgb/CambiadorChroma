@@ -1,9 +1,9 @@
-name: Cambiador versión 1.09 independiente
-# Build includes version metadata 1.09.
+name: Cambiador versión 1.09b independiente
+# Build includes version metadata 1.09b.
 
 on:
   push:
-    branches: [version-1.09-independiente]
+    branches: [version-1.09b-independiente]
     paths:
       - "app.py"
       - "app_independiente.py"
@@ -19,7 +19,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: cambiador-109-independiente-${{ github.ref }}
+  group: cambiador-109b-independiente-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -52,7 +52,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: informe-pruebas-1.09
+          name: informe-pruebas-1.09b
           path: unittest.log
           if-no-files-found: warn
 
@@ -70,10 +70,10 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path "paquete-109" | Out-Null
-          Copy-Item "dist/Cambiador/*" "paquete-109/" -Recurse -Force
-          New-Item -ItemType Directory -Force -Path "paquete-109/Modelos" | Out-Null
-          Set-Content -Path "paquete-109/Modelos/LEEME.txt" -Encoding utf8 -Value "Aquí se guardarán los conjuntos de prompts y fotografías creados por esta instalación independiente 1.09."
+          New-Item -ItemType Directory -Force -Path "paquete-109b" | Out-Null
+          Copy-Item "dist/Cambiador/*" "paquete-109b/" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete-109b/Modelos" | Out-Null
+          Set-Content -Path "paquete-109b/Modelos/LEEME.txt" -Encoding utf8 -Value "Aquí se guardarán los conjuntos de prompts y fotografías creados por esta instalación independiente 1.09."
           @"
           CAMBIADOR VERSIÓN 1.09 INDEPENDIENTE
 
@@ -83,27 +83,27 @@ jobs:
           Los conjuntos creados se guardarán en «Modelos».
           Esta versión arranca directamente, sin asistente de bienvenida ni tutorial de primer inicio.
           Su configuración se guarda separadamente de otras versiones.
-          "@ | Set-Content -Path "paquete-109/LEEME.txt" -Encoding utf8
-          Compress-Archive -Path "paquete-109/*" -DestinationPath "Cambiador_v1.09_independiente.zip" -Force
+          "@ | Set-Content -Path "paquete-109b/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete-109b/*" -DestinationPath "Cambiador_v1.09b_independiente.zip" -Force
 
       - name: Publicar ZIP de instalación
         uses: actions/upload-artifact@v4
         with:
           name: Cambiador_v1.09_independiente
-          path: Cambiador_v1.09_independiente.zip
+          path: Cambiador_v1.09b_independiente.zip
           if-no-files-found: error
 
       - name: Publicar versión independiente
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: cambiador-1.09-independiente
+          tag_name: cambiador-1.09b-independiente
           target_commitish: ${{ github.sha }}
-          name: Cambiador versión 1.09 independiente
+          name: Cambiador versión 1.09b independiente
           prerelease: true
           draft: false
           overwrite_files: true
           body: |
-            Cambiador versión 1.09 independiente — VERSIÓN DE PRUEBAS.
+            Cambiador versión 1.09b independiente — VERSIÓN DE PRUEBAS 1.09b.
 
             Esta compilación reúne las mejoras acumuladas para que puedan probarse antes de decidir si pasan a una versión oficial.
             Nombre de la aplicación y del generador: Cambiador. Ejecutable: Cambiador.exe.
@@ -112,4 +112,4 @@ jobs:
             Incluye guardar y precargar diseños completos con nombre, la nueva distribución de botones, vinculación inicial de Catalogador y selección directa desde su Repositorio de fotos en las ranuras de referencia compatibles.
             Se han reforzado las instrucciones de fidelidad de referencias, especialmente el fondo y la pose, sin cambiar el prompt específico Anime 1.07.
           files: |
-            Cambiador_v1.09_independiente.zip
+            Cambiador_v1.09b_independiente.zip
