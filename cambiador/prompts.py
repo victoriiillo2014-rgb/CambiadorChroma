@@ -1907,6 +1907,12 @@ class PromptMixin:
             lines.append("POSE MOMENTS — MODO NO: no copies la postura de la persona de fondo. Mantén la ubicación exacta de esa persona, pero aplica la pose forzada que el usuario haya definido en las instrucciones adicionales de Cambiador; si no hay una pose concreta indicada, utiliza una pose Funko natural y estable sin desplazar la figura.")
 
         if self.bare_legs_requested() and self.slots["pose"].image is None and not moments_mode:
+            lines.append(
+                "POSE NATURAL: adopta una postura relajada y anatómicamente cómoda. Si hay otras referencias "
+                "adjuntas, utilízalas como inspiración secundaria para la postura; no uses la BASE como modelo "
+                "de estilo ni fuerces una posición artificial."
+            )
+
         # Importaciones faciales selectivas desde Pose o, si no existe, otra referencia no BASE.
         selected_expressions = self.selected_expression_imports()
         if selected_expressions:
