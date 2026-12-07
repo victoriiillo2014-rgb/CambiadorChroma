@@ -1749,7 +1749,7 @@ class App(PromptMixin, BaseTk):
             )
             if series is None:
                 return
-            self.funko_name = name.strip() or "Funko"
+            self.funko_name = name.strip()
             self.funko_type = kind.strip() or ""
             self.funko_series = series.strip() or "Cambiador de Vic"
             self.cfg["funko_name"] = self.funko_name
@@ -2118,7 +2118,7 @@ class App(PromptMixin, BaseTk):
         self.status.configure(text=f"Paquete preparado en: {package_dir}")
         messagebox.showinfo(
             "Paquete preparado",
-            "La carpeta se ha preparado con todas las fotografías y mensaje.txt.\n\n"
+            "Se ha generado y copiado el paquete con todas las fotografías y mensaje.txt.\n\n"
             "IMPORTANTE: comprueba que las fotografías aparecen como archivos adjuntos en el chat de la IA. Si no aparecen automáticamente, abre esta carpeta, selecciona las imágenes y arrástralas al chat (o adjúntalas con el botón +). Después pega el texto del prompt. Pegar solo el texto NO envía las fotografías.\n\n"
             f"Carpeta: {package_dir}\n\n"
             f"Contenido: {listing}",
