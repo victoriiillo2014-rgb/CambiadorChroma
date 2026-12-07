@@ -14,25 +14,25 @@ import app
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class Independent106aTests(unittest.TestCase):
-    def test_version_is_independent_106a(self):
-        self.assertEqual(app.APP_VERSION, "1.06a")
+class Independent107Tests(unittest.TestCase):
+    def test_version_is_independent_107(self):
+        self.assertEqual(app.APP_VERSION, "1.07")
 
     def test_configuration_file_is_separate_from_105(self):
-        self.assertEqual(CONFIG_FILE.name, ".cambiador_chroma_106a.json")
+        self.assertEqual(CONFIG_FILE.name, ".cambiador_chroma_107.json")
         self.assertNotEqual(CONFIG_FILE.name, ".transformador_chroma.json")
 
     def test_independent_entrypoint_uses_clean_first_run_mode(self):
         entry = (ROOT / "app_independiente.py").read_text(encoding="utf-8")
-        workflow = (ROOT / ".github" / "workflows" / "build-106a-independiente.yml").read_text(encoding="utf-8")
-        self.assertIn(".cambiador_chroma_106a.json", entry)
+        workflow = (ROOT / ".github" / "workflows" / "build-107-independiente.yml").read_text(encoding="utf-8")
+        self.assertIn(".cambiador_chroma_107.json", entry)
         self.assertIn('CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"', entry)
         self.assertIn("app_independiente.py", workflow)
         self.assertIn("--collect-all google.genai app_independiente.py", workflow)
 
     def test_independent_first_configuration_is_blank_then_persists_user_choices(self):
         with tempfile.TemporaryDirectory() as folder:
-            config_path = Path(folder) / ".cambiador_chroma_106a.json"
+            config_path = Path(folder) / ".cambiador_chroma_107.json"
             directories = {"prompts": str(Path(folder) / "Modelos"),
                            "imagenes": str(Path(folder) / "Imagenes")}
             with mock.patch.dict(os.environ, {"CAMBIADOR_INDEPENDIENTE_LIMPIO": "1"}):
@@ -88,22 +88,21 @@ class Independent106aTests(unittest.TestCase):
         source = (ROOT / "app_compartir.py").read_text(encoding="utf-8")
         self.assertIn("from cambiador.bienvenida import show_first_run", source)
         self.assertIn("show_first_run(application)", source)
-        self.assertIn(".cambiador_chroma_106a_compartir.json", source)
+        self.assertIn(".cambiador_chroma_107_compartir.json", source)
         self.assertIn("application.mainloop()", source)
 
     def test_share_package_builds_from_dedicated_entrypoint(self):
-        source = (ROOT / ".github" / "workflows" / "build-106a-independiente.yml").read_text(encoding="utf-8")
-        self.assertIn("app_compartir.py", source)
-        self.assertIn("dist-compartir/Cambiador", source)
-        self.assertIn("CambiadorChroma-1.06a-Compartir.zip", source)
+        source = (ROOT / ".github" / "workflows" / "build-107-independiente.yml").read_text(encoding="utf-8")
+        self.assertIn("app_independiente.py", source)
+        self.assertIn("CambiadorChroma-1.07-Independiente.zip", source)
+        self.assertNotIn("dist-compartir/Cambiador", source)
+        self.assertNotIn("app_compartir.py", source)
 
     def test_example_photos_are_only_in_share_package(self):
-        source = (ROOT / ".github" / "workflows" / "build-106a-independiente.yml").read_text(encoding="utf-8")
-        independent_section = source.split("# Paquete limpio para compartir", 1)[0]
-        share_section = source.split("# Paquete limpio para compartir", 1)[1]
-        self.assertNotIn('Destination "paquete-106a/fotos de ejemplo"', independent_section)
-        self.assertIn('Destination "paquete-compartir/fotos de ejemplo"', share_section)
-        self.assertIn("No incluye fotografías de ejemplo", independent_section)
+        source = (ROOT / ".github" / "workflows" / "build-107-independiente.yml").read_text(encoding="utf-8")
+        self.assertNotIn("demo-amiga-source", source)
+        self.assertNotIn("fotos de ejemplo", source)
+        self.assertIn("No incluye fotografías de ejemplo", source)
 
     def test_old_choker_category_is_removed_and_new_categories_exist(self):
         source = (ROOT / "app.py").read_text(encoding="utf-8")
@@ -178,6 +177,32 @@ class Independent106aTests(unittest.TestCase):
             )
             self.assertIn("botas altas", text)
             self.assertIn("Omite", text)
+
+    def test_anime_option_defaults_off_and_has_separate_initial_setting(self):
+        from cambiador.constantes import CHECK_DEFAULTS, CHECK_OPTIONS
+        self.assertIn(("version_anime", "Versión anime"), CHECK_OPTIONS)
+        self.assertFalse(CHECK_DEFAULTS["version_anime"])
+        source = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn('initial_checks.get(key, CHECK_DEFAULTS.get(key, key != "hombros"))', source)
+
+    def test_prompt_anime_changes_style_only_and_fidelity_rules_exist(self):
+        source = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
+        self.assertIn("ANIME VISUAL STYLE ONLY", source)
+        self.assertIn("ESTILO VISUAL ANIME ÚNICAMENTE", source)
+        self.assertIn("HAND AND FOOT ANATOMY", source)
+        self.assertIn("ANATOMÍA DE MANOS Y PIES", source)
+        self.assertIn("POSE LATERALITY", source)
+        self.assertIn("LATERALIDAD DE LA POSE", source)
+        self.assertIn("HAIR SOURCE RULE", source)
+        self.assertIn("ORIGEN DEL CABELLO", source)
+
+    def test_prompt_cleanup_is_restricted_to_timestamped_folders(self):
+        source = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn('text="🧹 Limpieza de prompts", command=self.cleanup_prompts', source)
+        self.assertIn('re.fullmatch(r"\\d{8}_\\d{6}", child.name)', source)
+        self.assertIn('datetime.strptime(child.name, "%Y%m%d_%H%M%S")', source)
+        self.assertIn('shutil.rmtree(folder)', source)
+        self.assertIn('"Últimas 24 horas", "Últimos 7 días", "Últimos 30 días"', source)
 
 
 if __name__ == "__main__":
