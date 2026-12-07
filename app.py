@@ -979,6 +979,8 @@ class App(PromptMixin, BaseTk):
             value = variables.get(key)
             if value not in (None, "", "Sin cambios", "Automático", "Seleccionar tono", "Natural"):
                 parts.append(f"{label}: {value}")
+        if "slot:ropa" in image_keys and variables.get("clothing_var"):
+            parts.append("Tipo de ropa: " + str(variables["clothing_var"]))
         if "slot:parte_arriba" in image_keys and variables.get("upper_clothing_var"):
             parts.append("Prenda de arriba: " + str(variables["upper_clothing_var"]))
         if "slot:parte_abajo" in image_keys and variables.get("lower_clothing_var"):
