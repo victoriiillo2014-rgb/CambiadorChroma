@@ -1762,21 +1762,37 @@ class App(PromptMixin, BaseTk):
                 "Normal", "Chase", "Glow in the Dark", "Flocked", "Metallic",
                 "Diamond Collection", "Special Edition", "Limited Edition Numbered",
             )
+            edition_descriptions = {
+                "Normal": "Figura estándar, sin acabado ni pegatina especial.",
+                "Chase": "Pegatina Chase clásica; aspecto de edición Chase.",
+                "Glow in the Dark": "Acabado fosforescente que brilla en la oscuridad.",
+                "Flocked": "Textura aterciopelada y suave en las superficies indicadas.",
+                "Metallic": "Acabado metálico reflectante en la figura.",
+                "Diamond Collection": "Brillo tipo purpurina fina en los elementos indicados.",
+                "Special Edition": "Pegatina especial de edición exclusiva.",
+                "Limited Edition Numbered": "Pegatina numerada; se indicará el número total de unidades.",
+            }
             edition_win = tk.Toplevel(self)
             edition_win.title("Edición de la figura Funko")
             edition_win.transient(self)
             edition_win.resizable(False, False)
             ttk.Label(
                 edition_win,
-                text="¿Qué tipo de Funko quieres que sea?",
+                text="Selecciona una sola edición:",
                 font=("Segoe UI", 10, "bold"),
             ).pack(anchor="w", padx=16, pady=(14, 8))
             edition_var = tk.StringVar(value=self.funko_edition if self.funko_edition in edition_options else "Normal")
-            edition_combo = ttk.Combobox(
-                edition_win, textvariable=edition_var, values=edition_options,
-                state="readonly", width=28,
-            )
-            edition_combo.pack(fill="x", padx=16, pady=4)
+            options_frame = ttk.Frame(edition_win)
+            options_frame.pack(fill="both", expand=True, padx=16, pady=2)
+            options_frame.columnconfigure(1, weight=1)
+            for row, edition in enumerate(edition_options):
+                ttk.Radiobutton(
+                    options_frame, text=edition, variable=edition_var, value=edition,
+                ).grid(row=row, column=0, sticky="nw", padx=(0, 12), pady=5)
+                ttk.Label(
+                    options_frame, text=edition_descriptions[edition],
+                    wraplength=350, justify="left",
+                ).grid(row=row, column=1, sticky="w", pady=5)
             edition_result = {"value": None}
             edition_buttons = ttk.Frame(edition_win)
             edition_buttons.pack(fill="x", padx=16, pady=(10, 14))
@@ -1785,6 +1801,7 @@ class App(PromptMixin, BaseTk):
                 edition_win.destroy()
             ttk.Button(edition_buttons, text="Cancelar", command=edition_win.destroy).pack(side="right", padx=(6, 0))
             ttk.Button(edition_buttons, text="Aceptar", command=accept_edition).pack(side="right")
+            edition_win.geometry("600x470")
             self._center_window(edition_win, self)
             edition_win.grab_set()
             self.wait_window(edition_win)
