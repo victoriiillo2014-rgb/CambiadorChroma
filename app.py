@@ -466,7 +466,7 @@ class App(PromptMixin, BaseTk):
         self.pose_text = tk.StringVar(value="")
 
 
-        # Accesorios: seleccionar tipo en cada alta; ubicación para piercing y tatuajes.
+        # Accesorios: seleccionar tipo en cada alta; ubicación para piercing, relojes, pulseras, anillos y tobilleras.
         extras = ttk.LabelFrame(left, text="Accesorios", padding=5)
         self.accessories_frame = extras
         extras.grid(row=3, column=3, padx=6, pady=4, sticky="nsew")
