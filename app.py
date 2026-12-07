@@ -264,9 +264,18 @@ class App(PromptMixin, BaseTk):
         ttk.Button(bar, text="👁 Vista previa", command=self.preview_prompt).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="🗑 Limpiar todo", command=self.clear_all).pack(side="left")
         ttk.Button(bar, text="⚙ Ajustes iniciales", command=self.open_initial_settings).pack(side="left", padx=(6, 0))
-        ttk.Button(bar, text="📂 Carpeta de imágenes", command=self.change_image_directory).pack(side="left", padx=(6, 0))
-        ttk.Button(bar, text="📁 Prompts", command=self.open_prompts_menu).pack(side="left", padx=(6, 0))
-        ttk.Button(bar, text="🧩 Precargar diseño", command=self.precargar_diseno).pack(side="left", padx=(6, 0))
+        # Segunda fila para que todos los accesos queden visibles, sin recortarse.
+        bar2 = ttk.Frame(top)
+        bar2.grid(row=2, column=0, sticky="ew", pady=(5, 0))
+        self.catalogador_button = ttk.Button(
+            bar2,
+            text="Catalogador OK" if self.cfg.get("catalogador_exe") and Path(self.cfg.get("catalogador_exe", "")).is_file() else "Catalogador",
+            command=self.configure_catalogador,
+        )
+        self.catalogador_button.pack(side="left")
+        ttk.Button(bar2, text="📂 Carpeta de imágenes", command=self.change_image_directory).pack(side="left", padx=(6, 0))
+        ttk.Button(bar2, text="📁 Prompts", command=self.open_prompts_menu).pack(side="left", padx=(6, 0))
+        ttk.Button(bar2, text="🧩 Precargar diseño", command=self.precargar_diseno).pack(side="left", padx=(6, 0))
 
         # Zona de trabajo: cuatro columnas a todo el ancho, con barra de desplazamiento
         # por si la pantalla es pequeña (así nunca se corta nada por abajo).
@@ -706,6 +715,86 @@ class App(PromptMixin, BaseTk):
             self._show_tattoo()
         except Exception as e:
             messagebox.showerror("Error", f"No se pudo pegar o recortar la imagen:\\n{e}", parent=self)
+
+    def configure_catalogador(self):
+        """Vincula Catalogador.exe y valida su repositorio de fotografías."""
+        current = self.cfg.get("catalogador_exe", "")
+        if current and Path(current).is_file() and (Path(current).parent / "Repositorio de fotos").is_dir():
+            action = messagebox.askyesnocancel(
+                "Catalogador vinculado",
+                "Catalogador ya está vinculado.\n\n¿Quieres cambiar la vinculación?",
+                parent=self, default="no",
+            )
+            if action is None or action is False:
+                return
+        else:
+            installed = messagebox.askyesno(
+                "Catalogador",
+                "¿Lo tienes instalado?",
+                parent=self, default="no",
+            )
+            if not installed:
+                self.cfg["catalogador_instalado"] = False
+                self.cfg.pop("catalogador_exe", None)
+                if save_config(self.cfg):
+                    self.catalogador_button.configure(text="Catalogador")
+                    self.status.configure(text="Catalogador: no instalado. Se usará la carpeta normal de imágenes.")
+                return
+
+        selected = filedialog.askopenfilename(
+            parent=self,
+            title="Selecciona Catalogador.exe",
+            initialdir=str(Path(current).parent) if current and Path(current).parent.is_dir() else str(Path.home()),
+            filetypes=[("Catalogador", "Catalogador.exe"), ("Ejecutables", "*.exe")],
+        )
+        if not selected:
+            return
+        exe = Path(selected).resolve()
+        repository = exe.parent / "Repositorio de fotos"
+        if exe.name.lower() != "catalogador.exe" or not repository.is_dir():
+            messagebox.showerror(
+                "No se pudo vincular Catalogador",
+                "Selecciona Catalogador.exe y comprueba que junto a él exista la carpeta «Repositorio de fotos».",
+                parent=self,
+            )
+            return
+        self.cfg["catalogador_instalado"] = True
+        self.cfg["catalogador_exe"] = str(exe)
+        if not save_config(self.cfg):
+            messagebox.showerror("Catalogador", "No se pudo guardar la vinculación.", parent=self)
+            return
+        messagebox.showinfo("Catalogador vinculado", "Catalogador vinculado.", parent=self)
+        self.catalogador_button.configure(text="Catalogador OK")
+        self.status.configure(text="Catalogador vinculado correctamente.")
+
+    def select_catalogador_reference(self):
+        """Devuelve (usar_banco, ruta); el selector base no llama a este método."""
+        exe_value = self.cfg.get("catalogador_exe", "")
+        if not self.cfg.get("catalogador_instalado") or not exe_value:
+            return False, None
+        exe = Path(exe_value)
+        repository = exe.parent / "Repositorio de fotos"
+        if not exe.is_file() or not repository.is_dir():
+            messagebox.showwarning(
+                "Catalogador no disponible",
+                "No encuentro Catalogador.exe o su carpeta «Repositorio de fotos». Vuelve a vincularlo desde el botón Catalogador.",
+                parent=self,
+            )
+            return False, None
+        use_bank = messagebox.askyesno(
+            "Banco de imágenes",
+            "¿Quieres usar el banco de imágenes del Catalogador?",
+            parent=self, default="no",
+        )
+        if not use_bank:
+            return False, None
+        selected = filedialog.askopenfilename(
+            parent=self,
+            title="Elegir imagen del Catalogador",
+            initialdir=str(repository),
+            filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
+        )
+        return True, selected or None
 
     def change_image_directory(self):
         """Cambia la carpeta común usada como inicio por todos los botones Subir."""
