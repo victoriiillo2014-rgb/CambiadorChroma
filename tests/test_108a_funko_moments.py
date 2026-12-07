@@ -18,6 +18,7 @@ class _MomentsPrompt(PromptMixin):
         self.funko_series = "VickIA"
         self.funko_number = "27"
         self.funko_moments_respect_background_pose = respect_pose
+        self.output_format_var = _Value("PNG")
 
 
 class FunkoMomentsPromptTests(unittest.TestCase):
@@ -35,6 +36,12 @@ class FunkoMomentsPromptTests(unittest.TestCase):
             self.assertIn(value, en)
         self.assertNotIn("CHASE", es)
         self.assertNotIn("CHASE", en)
+
+    def test_brief_closing_lines_keep_moments_horizontal_4_by_3(self):
+        prompt = _MomentsPrompt(True)
+        closing = " ".join(prompt.closing_lines_en(1200, 1600))
+        self.assertIn("wide horizontal 4:3", closing)
+        self.assertNotIn("special vertical 3:4", closing)
 
     def test_yes_copies_background_pose_but_keeps_background_location(self):
         prompt = _MomentsPrompt(True)
