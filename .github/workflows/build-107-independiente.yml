@@ -81,6 +81,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: cambiador-1.07-independiente
+          target_commitish: ${{ github.sha }}
           name: CambiadorChroma 1.07 independiente
           prerelease: true
           draft: false
