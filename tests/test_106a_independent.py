@@ -14,7 +14,7 @@ import app
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class Independent107Tests(unittest.TestCase):
+class Independent108bTests(unittest.TestCase):
     def test_version_is_independent_108b(self):
         self.assertEqual(app.APP_VERSION, "1.08b - Independiente")
 
@@ -94,7 +94,7 @@ class Independent107Tests(unittest.TestCase):
         self.assertIn("application.mainloop()", source)
 
     def test_share_package_builds_from_dedicated_entrypoint(self):
-        source = (ROOT / ".github" / "workflows" / "build-108a-independiente.yml").read_text(encoding="utf-8")
+        source = (ROOT / ".github" / "workflows" / "build-108b-independiente.yml").read_text(encoding="utf-8")
         self.assertIn("app_independiente.py", source)
         self.assertIn("CambiadorChroma-1.08b-Independiente.zip", source)
         self.assertNotIn("dist-compartir/Cambiador", source)
@@ -186,7 +186,7 @@ class Independent107Tests(unittest.TestCase):
         source = (ROOT / "app.py").read_text(encoding="utf-8")
         self.assertIn('text="🎨 Estilo de imagen", command=self.open_image_style_dialog', source)
         self.assertIn('("Fotorealista", "Anime", "Funko", "Pixar", "Pixel Art", "LEGO", "GTA")', source)
-        self.assertIn('APP_VERSION = "1.08a - Independiente"', source)
+        self.assertIn('APP_VERSION = "1.08b - Independiente"', source)
         self.assertNotIn("os.startfile(package_dir)", source)
 
     def test_all_visual_styles_have_prompt_instructions_and_funko_fields(self):
