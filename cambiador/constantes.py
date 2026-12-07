@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-CONFIG_FILE = Path(os.environ.get("CAMBIADOR_CONFIG_FILE", str(Path.home() / ".cambiador_chroma_106a.json")) )
+CONFIG_FILE = Path(os.environ.get("CAMBIADOR_CONFIG_FILE", str(Path.home() / ".cambiador_chroma_107.json")) )
 
 SLOTS = [
     ("base", "1. Foto base (mono o normal)"),
@@ -70,6 +70,7 @@ CHECK_OPTIONS = [
     ("importar_cejas", "Importar expresión de cejas"),
     ("importar_apertura_ojos", "Importar apertura de ojos"),
     ("importar_mejillas", "Importar expresión de mejillas"),
+    ("version_anime", "Versión anime"),
 ]
 
 # Se conservan los valores iniciales de las seis casillas originales.
@@ -87,6 +88,7 @@ CHECK_DEFAULTS = {
     "importar_cejas": False,
     "importar_apertura_ojos": False,
     "importar_mejillas": False,
+    "version_anime": False,
 }
 
 AUTO = "Automático"
