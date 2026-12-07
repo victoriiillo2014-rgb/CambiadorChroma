@@ -1083,73 +1083,160 @@ class App(PromptMixin, BaseTk):
         return result["accepted"]
 
     def _start_final_photo_wait(self):
-        """Espera un minuto y permite adjuntar manualmente la imagen generada."""
+        """Espera 60 segundos y ofrece nombrar el diseño y adjuntar su foto final."""
         design_path = getattr(self, "last_design_path", None)
         if not design_path or not Path(design_path).is_file():
             return
+
         win = tk.Toplevel(self)
-        win.title("Guardar imagen del modelo")
-        win.geometry("370x150")
+        win.title("Guardar diseño")
+        win.geometry("390x150")
         win.resizable(False, False)
         win.transient(self)
         frame = ttk.Frame(win, padding=16)
         frame.pack(fill="both", expand=True)
-        label = ttk.Label(frame, text="", wraplength=330, justify="center",
-                          font=("Segoe UI", 10))
+        label = ttk.Label(
+            frame, text="", wraplength=350, justify="center",
+            font=("Segoe UI", 10),
+        )
         label.pack(fill="both", expand=True)
         state = {"seconds": 60}
+
+        def close_phase_window():
+            phase_win = getattr(self, "multi_phase_window", None)
+            if phase_win is not None and phase_win.winfo_exists():
+                phase_win.destroy()
+            self.focus_force()
+
         def show_question():
             for child in frame.winfo_children():
                 child.destroy()
-            frame.configure(padding=14)
+            frame.configure(padding=16)
+
             ttk.Label(
                 frame,
-                text="Si has generado el modelo, ¿quieres adjuntar la foto? Así, cuando recuperes el diseño, podrás ver en qué consistía el modelo que habías generado.",
-                wraplength=430, justify="center",
-            ).pack(fill="both", expand=True, pady=(0, 10))
-            buttons = ttk.Frame(frame)
-            buttons.pack()
-            def attach():
-                win.destroy()
-                phase_win = getattr(self, "multi_phase_window", None)
-                if phase_win is not None and phase_win.winfo_exists():
-                    phase_win.destroy()
+                text="Si tu diseño se ha generado correctamente, ¿quieres ponerle un nombre y adjuntar su fotografía? Así podrás conservarlo como referencia y volver a cargarlo cuando quieras.",
+                wraplength=470, justify="center",
+            ).pack(fill="x", pady=(0, 12))
+
+            ttk.Label(frame, text="Nombre del diseño (opcional):").pack(anchor="w")
+            name_var = tk.StringVar()
+            name_entry = ttk.Entry(frame, textvariable=name_var, width=48)
+            name_entry.pack(fill="x", pady=(3, 10))
+
+            selected_photo = {"path": None}
+            photo_label = ttk.Label(frame, text="No has seleccionado ninguna fotografía.")
+            photo_label.pack(anchor="w", pady=(0, 5))
+
+            def choose_photo():
                 selected = filedialog.askopenfilename(
-                    parent=self, title="Elegir la imagen final generada",
-                    filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
+                    parent=win,
+                    title="Elegir la fotografía del diseño generado",
+                    filetypes=[
+                        ("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"),
+                        ("Todos los archivos", "*.*"),
+                    ],
                 )
-                if not selected:
-                    self.status.configure(text="Diseño guardado sin foto final adjunta.")
-                    return
-                try:
-                    from cambiador.disenos import attach_final_photo
-                    with Image.open(selected) as source:
-                        final_image = source.convert("RGB").copy()
-                    attach_final_photo(design_path, final_image)
-                    self.status.configure(text=f"Foto final adjuntada al diseño: {Path(design_path).name}")
-                except Exception as exc:
-                    messagebox.showerror("No se pudo adjuntar la foto", str(exc), parent=self)
-            def decline():
+                if selected:
+                    selected_photo["path"] = selected
+                    photo_label.configure(text=Path(selected).name)
+
+            ttk.Button(
+                frame, text="Adjuntar fotografía…", command=choose_photo
+            ).pack(anchor="w", pady=(0, 12))
+
+            buttons = ttk.Frame(frame)
+            buttons.pack(fill="x")
+
+            def finish(skip=False):
+                nonlocal design_path
+                current_path = Path(design_path)
+                new_name = "" if skip else name_var.get().strip()
+                if new_name:
+                    new_name = re.sub(r'[<>:"/\\\\|?*]+', "_", new_name).strip(" ._")
+                    if not new_name:
+                        messagebox.showwarning(
+                            "Nombre no válido",
+                            "Escribe un nombre válido para el diseño.",
+                            parent=win,
+                        )
+                        return
+                    target = current_path.with_name(f"{new_name}.cdesign")
+                    if target != current_path and target.exists():
+                        messagebox.showwarning(
+                            "El nombre ya existe",
+                            f"Ya existe un diseño llamado «{new_name}». Elige otro nombre.",
+                            parent=win,
+                        )
+                        name_entry.focus_set()
+                        return
+                    try:
+                        current_path.rename(target)
+                        current_path = target
+                        design_path = target
+                        self.last_design_path = target
+                    except Exception as exc:
+                        messagebox.showerror(
+                            "No se pudo cambiar el nombre",
+                            f"El diseño sigue guardado con su nombre automático.\\n\\n{exc}",
+                            parent=win,
+                        )
+                        return
+
+                if not skip and selected_photo["path"]:
+                    try:
+                        from cambiador.disenos import attach_final_photo
+                        with Image.open(selected_photo["path"]) as source:
+                            final_image = source.convert("RGB").copy()
+                        attach_final_photo(current_path, final_image)
+                    except Exception as exc:
+                        messagebox.showerror(
+                            "No se pudo adjuntar la fotografía",
+                            f"El diseño se ha conservado, pero no se pudo adjuntar la foto.\\n\\n{exc}",
+                            parent=win,
+                        )
+                        return
+
                 win.destroy()
-                phase_win = getattr(self, "multi_phase_window", None)
-                if phase_win is not None and phase_win.winfo_exists():
-                    phase_win.destroy()
-                self.focus_force()
-                self.status.configure(text="Diseño guardado. Has vuelto a la pantalla principal.")
-            ttk.Button(buttons, text="Sí, adjuntar foto", command=attach).pack(side="left", padx=5)
-            ttk.Button(buttons, text="No, volver a la pantalla principal", command=decline).pack(side="left", padx=5)
-            win.geometry("480x220")
+                close_phase_window()
+                if skip:
+                    self.status.configure(
+                        text=f"Diseño guardado con nombre automático: {current_path.name}"
+                    )
+                else:
+                    details = []
+                    if new_name:
+                        details.append("nombre personalizado")
+                    if selected_photo["path"]:
+                        details.append("fotografía adjunta")
+                    self.status.configure(
+                        text=(
+                            f"Diseño guardado ({' y '.join(details)}): {current_path.name}"
+                            if details else f"Diseño guardado: {current_path.name}"
+                        )
+                    )
+
+            ttk.Button(
+                buttons, text="Ahora no", command=lambda: finish(skip=True)
+            ).pack(side="right", padx=(6, 0))
+            ttk.Button(
+                buttons, text="Aceptar", command=finish
+            ).pack(side="right")
+            win.geometry("520x330")
             self._center_window(win, self)
+            name_entry.focus_set()
+
         def tick():
             if not win.winfo_exists():
                 return
             seconds = state["seconds"]
-            label.configure(text=f"Esperando que generes el modelo\n\n{seconds} segundos")
+            label.configure(text=f"Esperando que generes el modelo\\n\\n{seconds} segundos")
             if seconds <= 0:
                 show_question()
                 return
             state["seconds"] -= 1
             win.after(1000, tick)
+
         self._center_window(win, self)
         win.grab_set()
         tick()
