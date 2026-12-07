@@ -453,7 +453,7 @@ class PromptMixin:
             self.skin_ref_frame.grid_remove()
 
     def choose_skin_reference(self):
-        path = filedialog.askopenfilename(
+        path = self.choose_image_path(
             title="Elegir fotografía de referencia para el tono de piel",
             filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")]
         )
