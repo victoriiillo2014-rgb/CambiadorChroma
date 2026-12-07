@@ -80,7 +80,7 @@ jobs:
       - name: Publicar versión de prueba independiente
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: 1.07-independiente
+          tag_name: cambiador-1.07-independiente
           name: CambiadorChroma 1.07 independiente
           prerelease: true
           draft: false
