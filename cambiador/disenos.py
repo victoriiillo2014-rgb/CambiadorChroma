@@ -1,0 +1,65 @@
+"""Formato portable de diseños completos de CambiadorChroma."""
+from __future__ import annotations
+
+import io
+import json
+import zipfile
+from pathlib import Path
+
+from PIL import Image
+
+
+def image_to_png_bytes(image: Image.Image) -> bytes:
+    """Codifica una copia sin pérdida de una referencia ya recortada."""
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG", optimize=True)
+    return buffer.getvalue()
+
+
+def png_bytes_to_image(data: bytes) -> Image.Image:
+    """Abre una imagen embebida y devuelve una imagen independiente en memoria."""
+    with Image.open(io.BytesIO(data)) as source:
+        source.load()
+        return source.convert("RGB").copy()
+
+
+def write_design_archive(path, state: dict, images: dict[str, bytes]) -> Path:
+    """Escribe un archivo único ZIP con estado JSON e imágenes originales/cortadas."""
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    temporary = target.with_name(target.name + ".tmp")
+    try:
+        with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+            archive.writestr("design.json", json.dumps(state, ensure_ascii=False, indent=2))
+            for key, data in images.items():
+                safe_name = key.replace(":", "/")
+                archive.writestr(f"images/{safe_name}.png", data)
+        temporary.replace(target)
+        return target
+    except Exception:
+        temporary.unlink(missing_ok=True)
+        raise
+
+
+def read_design_archive(path) -> tuple[dict, dict[str, bytes]]:
+    """Lee y valida un archivo .cdesign sin extraer rutas del ZIP al disco."""
+    target = Path(path)
+    with zipfile.ZipFile(target, "r") as archive:
+        names = archive.namelist()
+        if "design.json" not in names:
+            raise ValueError("El archivo no contiene design.json.")
+        state = json.loads(archive.read("design.json").decode("utf-8"))
+        if not isinstance(state, dict) or not isinstance(state.get("images", []), list):
+            raise ValueError("La estructura del diseño no es válida.")
+        images = {}
+        for name in names:
+            if not name.startswith("images/") or not name.endswith(".png"):
+                continue
+            key = name[len("images/"):-len(".png")].replace("/", ":", 1)
+            if ".." in key or key.startswith("/") or "\\" in key:
+                raise ValueError("El archivo contiene una ruta de imagen no válida.")
+            images[key] = archive.read(name)
+        missing = set(state.get("images", [])) - set(images)
+        if missing:
+            raise ValueError("Faltan imágenes dentro del diseño: " + ", ".join(sorted(missing)))
+        return state, images
