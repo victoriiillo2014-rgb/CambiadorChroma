@@ -1837,7 +1837,15 @@ class PromptMixin:
         if extra:
             lines.append(f"INSTRUCCIONES ADICIONALES DEL USUARIO (también deben cumplirse): {extra}")
         lines.append(self.output_format_line())
-        final_style = ("una única ilustración anime final" if self.image_style_enabled() else "una única fotografía final fotorrealista")
+        final_style = {
+            "Fotorealista": "una única fotografía final fotorrealista",
+            "Anime": "una única ilustración anime final",
+            "Funko": "una única imagen final de una figura Funko dentro de su caja",
+            "Pixar": "una única imagen final de animación 3D",
+            "Pixel Art": "una única imagen final en Pixel Art",
+            "LEGO": "una única imagen final de una minifigura LEGO",
+            "GTA": "una única ilustración final estilo GTA",
+        }.get(self.selected_image_style(), "una única fotografía final fotorrealista")
         lines.append(f"GENERACIÓN ÚNICA: utiliza {base_filename} y las referencias adjuntas para aplicar todos los cambios seleccionados en una sola edición. Devuelve {final_style}.\nEJECUCIÓN Y ENTREGA: edita ahora los archivos adjuntos y devuelve la imagen final. Si faltan archivos, pide que se adjunten; no finjas haberlos recibido. Respeta el formato seleccionado ({self.output_format_var.get()}) y utiliza la máxima calidad disponible.")
         return "\n".join(lines), order
 
