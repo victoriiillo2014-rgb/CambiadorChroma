@@ -40,7 +40,7 @@ jobs:
         run: python -m compileall -q app.py app_independiente.py cambiador
 
       - name: Verificar importaciones
-        run: python -c "import cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts, cambiador.disenos; import app_independiente"
+        run: python -c "import cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts, cambiador.disenos, cambiador.referencias; import app_independiente"
 
       - name: Ejecutar pruebas de regresión y guardar informe
         shell: pwsh
@@ -66,7 +66,7 @@ jobs:
           --add-data "icono.ico;."
           --collect-all google.genai app_independiente.py
 
-      - name: Preparar instalación 1.09 independiente
+      - name: Preparar instalación 1.09b independiente
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -89,7 +89,7 @@ jobs:
       - name: Publicar ZIP de instalación
         uses: actions/upload-artifact@v4
         with:
-          name: Cambiador_v1.09_independiente
+          name: Cambiador_v1.09b_independiente
           path: Cambiador_v1.09b_independiente.zip
           if-no-files-found: error
 
@@ -103,7 +103,7 @@ jobs:
           draft: false
           overwrite_files: true
           body: |
-            Cambiador versión 1.09b independiente — VERSIÓN DE PRUEBAS 1.09b.
+            Cambiador versión 1.09b independiente — VERSIÓN DE PRUEBAS.
 
             Esta compilación reúne las mejoras acumuladas para que puedan probarse antes de decidir si pasan a una versión oficial.
             Nombre de la aplicación y del generador: Cambiador. Ejecutable: Cambiador.exe.
