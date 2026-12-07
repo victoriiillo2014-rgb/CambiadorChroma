@@ -1075,6 +1075,9 @@ class App(PromptMixin, BaseTk):
             buttons.pack()
             def attach():
                 win.destroy()
+                phase_win = getattr(self, "multi_phase_window", None)
+                if phase_win is not None and phase_win.winfo_exists():
+                    phase_win.destroy()
                 selected = filedialog.askopenfilename(
                     parent=self, title="Elegir la imagen final generada",
                     filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
@@ -1092,6 +1095,9 @@ class App(PromptMixin, BaseTk):
                     messagebox.showerror("No se pudo adjuntar la foto", str(exc), parent=self)
             def decline():
                 win.destroy()
+                phase_win = getattr(self, "multi_phase_window", None)
+                if phase_win is not None and phase_win.winfo_exists():
+                    phase_win.destroy()
                 self.focus_force()
                 self.status.configure(text="Diseño guardado. Has vuelto a la pantalla principal.")
             ttk.Button(buttons, text="Sí, adjuntar foto", command=attach).pack(side="left", padx=5)
@@ -2589,6 +2595,7 @@ class App(PromptMixin, BaseTk):
     def _show_multi_phase_window(self, package_dir, phase_dirs, parts):
         """Ventana con un botón por parte; la IA debe solicitar la parte 2 tras entregar el resultado intermedio."""
         win = tk.Toplevel(self)
+        self.multi_phase_window = win
         height = min(680, 230 + len(parts) * 42)
         win.title("Copiar generación — Cambiador")
         win.geometry(f"500x{height}")
