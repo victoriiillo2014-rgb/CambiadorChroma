@@ -22,20 +22,26 @@ class _MomentsPrompt(PromptMixin):
 
 
 class FunkoMomentsPromptTests(unittest.TestCase):
-    def test_moments_uses_automatic_category_and_deluxe_panorama(self):
+    def test_moments_uses_authentic_cardboard_box_and_automatic_category(self):
         prompt = _MomentsPrompt(True)
         es = prompt.image_style_line_es()
         en = prompt.image_style_line_en()
-        for value in ("MOMENTS", "DELUXE FIGURE COLLECTION", "VickIA",
+        for value in ("MOMENTS", "cartón impreso", "ventana de plástico transparente",
+                      "pliegues visibles", "paneles laterales sólidos",
+                      "colores, gráficos e ilustraciones", "VickIA",
                       "TARDEO EN PRIMAVERA", "AGE 14+", "horizontal panorámico 4:3",
                       "lugar exacto que ocupaba la persona"):
             self.assertIn(value, es)
-        for value in ("MOMENTS", "DELUXE FIGURE COLLECTION", "VickIA",
-                      "TARDEO EN PRIMAVERA", "AGE 14+", "wide horizontal 4:3",
+        for value in ("MOMENTS", "printed-cardboard box", "transparent plastic viewing window",
+                      "visible folds", "printed side panels", "exterior cardboard colors",
+                      "VickIA", "TARDEO EN PRIMAVERA", "AGE 14+", "wide horizontal 4:3",
                       "exact position occupied by the background person"):
             self.assertIn(value, en)
-        self.assertNotIn("CHASE", es)
-        self.assertNotIn("CHASE", en)
+        for prompt_text in (es, en):
+            self.assertNotIn("DELUXE", prompt_text.upper())
+            self.assertNotIn("acrylic/glass display case", prompt_text)
+            self.assertNotIn("urna de metacrilato/cristal", prompt_text)
+            self.assertNotIn("CHASE", prompt_text)
 
     def test_brief_closing_lines_keep_moments_horizontal_4_by_3(self):
         prompt = _MomentsPrompt(True)
