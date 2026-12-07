@@ -114,7 +114,7 @@ TATTOO_DETAIL_OPTIONS = {
 }
 
 
-APP_VERSION = "1.07c - Independiente"
+APP_VERSION = "1.08a - Independiente"
 
 
 
@@ -222,6 +222,7 @@ class App(PromptMixin, BaseTk):
         self.funko_chase = bool(self.cfg.get("funko_chase", False))
         self.funko_edition = self.cfg.get("funko_edition", "Normal")
         self.funko_units = int(self.cfg.get("funko_units", 1000))
+        self.funko_moments_respect_background_pose = bool(self.cfg.get("funko_moments_respect_background_pose", True))
         self.active_slot = None
         self.base_is_normal = False
         self.base_description = ""
@@ -1742,25 +1743,23 @@ class App(PromptMixin, BaseTk):
             return
         style_var = getattr(self, "image_style_var", None)
         if style_var is not None and style_var.get() == "Funko":
-            name = simpledialog.askstring("Figura Funko", "¿Qué nombre quieres en la franja inferior frontal?",
-                                         initialvalue=self.funko_name, parent=self)
+            name = simpledialog.askstring(
+                "Figura Funko", "¿Qué nombre quieres en la franja inferior frontal?",
+                initialvalue=self.funko_name, parent=self,
+            )
             if name is None:
                 return
-            kind = simpledialog.askstring("Figura Funko", "¿Qué tipo de Funko quieres debajo del logotipo POP!?",
-                                         initialvalue=self.funko_type, parent=self)
-            if kind is None:
-                return
             series = simpledialog.askstring(
-                "Figura Funko",
-                "¿Qué nombre quieres para la serie de la caja?",
-                initialvalue=self.funko_series or "Cambiador de Vic",
-                parent=self,
+                "Figura Funko", "¿Qué nombre quieres para la serie de la caja?",
+                initialvalue=self.funko_series or "Cambiador de Vic", parent=self,
             )
             if series is None:
                 return
+
             edition_options = (
                 "Normal", "Chase", "Glow in the Dark", "Flocked", "Metallic",
                 "Diamond Collection", "Special Edition", "Limited Edition Numbered",
+                "Funko Pop! Moments",
             )
             edition_descriptions = {
                 "Normal": "Figura estándar, sin acabado ni pegatina especial.",
@@ -1771,17 +1770,19 @@ class App(PromptMixin, BaseTk):
                 "Diamond Collection": "Brillo tipo purpurina fina en los elementos indicados.",
                 "Special Edition": "Pegatina especial de edición exclusiva.",
                 "Limited Edition Numbered": "Pegatina numerada; se indicará el número total de unidades.",
+                "Funko Pop! Moments": "Diorama panorámico Deluxe: la figura sustituye a la persona de la foto de fondo.",
             }
             edition_win = tk.Toplevel(self)
             edition_win.title("Edición de la figura Funko")
             edition_win.transient(self)
             edition_win.resizable(False, False)
             ttk.Label(
-                edition_win,
-                text="Selecciona una sola edición:",
+                edition_win, text="Selecciona una sola edición:",
                 font=("Segoe UI", 10, "bold"),
             ).pack(anchor="w", padx=16, pady=(14, 8))
-            edition_var = tk.StringVar(value=self.funko_edition if self.funko_edition in edition_options else "Normal")
+            edition_var = tk.StringVar(
+                value=self.funko_edition if self.funko_edition in edition_options else "Normal"
+            )
             options_frame = ttk.Frame(edition_win)
             options_frame.pack(fill="both", expand=True, padx=16, pady=2)
             options_frame.columnconfigure(1, weight=1)
@@ -1801,15 +1802,48 @@ class App(PromptMixin, BaseTk):
                 edition_win.destroy()
             ttk.Button(edition_buttons, text="Cancelar", command=edition_win.destroy).pack(side="right", padx=(6, 0))
             ttk.Button(edition_buttons, text="Aceptar", command=accept_edition).pack(side="right")
-            edition_win.geometry("600x470")
+            edition_win.geometry("640x520")
             self._center_window(edition_win, self)
             edition_win.grab_set()
             self.wait_window(edition_win)
             if edition_result["value"] is None:
                 return
+
             self.funko_edition = edition_result["value"]
             self.funko_chase = self.funko_edition == "Chase"
-            if self.funko_edition == "Limited Edition Numbered":
+            if self.funko_edition == "Funko Pop! Moments":
+                if self.slots["fondo"].image is None:
+                    messagebox.showwarning(
+                        "Falta la fotografía de fondo",
+                        "Para Funko Pop! Moments, carga primero una fotografía en la ranura «Fondo».",
+                        parent=self,
+                    )
+                    return
+                collection_number = simpledialog.askstring(
+                    "Funko Pop! Moments",
+                    "Número de colección (dos cifras):",
+                    initialvalue=str(self.funko_number or ""),
+                    parent=self,
+                )
+                if collection_number is None:
+                    return
+                collection_number = collection_number.strip()
+                if collection_number and not re.fullmatch(r"\\d{2}", collection_number):
+                    messagebox.showwarning(
+                        "Número no válido",
+                        "El número de colección debe tener exactamente dos cifras (00–99).",
+                        parent=self,
+                    )
+                    return
+                self.funko_number = collection_number
+                self.funko_type = "MOMENTS"
+                self.funko_moments_respect_background_pose = messagebox.askyesno(
+                    "Funko Pop! Moments",
+                    "¿Quieres respetar la pose de la persona que aparece en la fotografía de fondo?",
+                    parent=self,
+                )
+                self.cfg["funko_moments_respect_background_pose"] = self.funko_moments_respect_background_pose
+            elif self.funko_edition == "Limited Edition Numbered":
                 units = simpledialog.askinteger(
                     "Edición limitada numerada",
                     "¿Cuántas unidades tendrá esta edición?",
@@ -1820,12 +1854,28 @@ class App(PromptMixin, BaseTk):
                 if units is None:
                     return
                 self.funko_units = units
+                kind = simpledialog.askstring(
+                    "Figura Funko", "¿Qué tipo de Funko quieres debajo del logotipo POP!?",
+                    initialvalue=self.funko_type, parent=self,
+                )
+                if kind is None:
+                    return
+                self.funko_type = kind.strip() or ""
+            else:
+                kind = simpledialog.askstring(
+                    "Figura Funko", "¿Qué tipo de Funko quieres debajo del logotipo POP!?",
+                    initialvalue=self.funko_type, parent=self,
+                )
+                if kind is None:
+                    return
+                self.funko_type = kind.strip() or ""
+
             self.funko_name = name.strip()
-            self.funko_type = kind.strip() or ""
             self.funko_series = series.strip() or "Cambiador de Vic"
             self.cfg["funko_name"] = self.funko_name
             self.cfg["funko_type"] = self.funko_type
             self.cfg["funko_series"] = self.funko_series
+            self.cfg["funko_number"] = self.funko_number
             self.cfg["funko_chase"] = self.funko_chase
             self.cfg["funko_edition"] = self.funko_edition
             self.cfg["funko_units"] = self.funko_units
