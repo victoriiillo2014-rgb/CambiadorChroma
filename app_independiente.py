@@ -1,6 +1,6 @@
-"""Punto de entrada exclusivo de la instalación independiente 1.09 independiente.
+"""Punto de entrada exclusivo de la instalación independiente 1.09b independiente.
 
-Usa un archivo de configuración exclusivo de 1.09 independiente. En el primer inicio conserva únicamente
+Usa un archivo de configuración exclusivo de 1.09b independiente. En el primer inicio conserva únicamente
 la carpeta local «Modelos» y establece la carpeta Imágenes estándar de Windows como punto de partida.
 Las elecciones realizadas posteriormente se guardan solo para esta instalación.
 """
@@ -10,7 +10,7 @@ import sys
 
 os.environ.setdefault(
     "CAMBIADOR_CONFIG_FILE",
-    str(Path.home() / ".cambiador_109_independiente.json"),
+    str(Path.home() / ".cambiador_109b_independiente.json"),
 )
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 
