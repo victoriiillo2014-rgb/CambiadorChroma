@@ -100,7 +100,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: Cambiador versión 1.09c independiente
           prerelease: true
-          draft: false
+          draft: true
           overwrite_files: true
           body: |
             Cambiador versión 1.09c independiente — VERSIÓN DE PRUEBAS.
