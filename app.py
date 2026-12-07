@@ -1828,7 +1828,7 @@ class App(PromptMixin, BaseTk):
                 if collection_number is None:
                     return
                 collection_number = collection_number.strip()
-                if collection_number and not re.fullmatch(r"\\d{2}", collection_number):
+                if collection_number and not re.fullmatch(r"\d{2}", collection_number):
                     messagebox.showwarning(
                         "Número no válido",
                         "El número de colección debe tener exactamente dos cifras (00–99).",
