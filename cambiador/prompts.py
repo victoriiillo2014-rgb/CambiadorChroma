@@ -28,6 +28,30 @@ class PromptMixin:
             number = getattr(self, "funko_number", "") or "choose a random two-digit number"
             edition = getattr(self, "funko_edition", "Normal")
             units = max(1, int(getattr(self, "funko_units", 1000) or 1000))
+            if edition == "Funko Pop! Moments":
+                respect_pose = bool(getattr(self, "funko_moments_respect_background_pose", True))
+                pose_instruction = (
+                    "POSE: copy the background person's body pose faithfully (torso, shoulders, arms, hands, legs, feet, head and weight distribution). "
+                    "Do not copy that person's identity, face, body type or clothing. "
+                    if respect_pose else
+                    "POSE: ignore the background person's body posture completely and use the pose already forced/requested by Cambiador's existing instructions. "
+                    "Do not let the background person's gestures or limb positions influence the figure. "
+                )
+                return (
+                    "FUNKO POP! MOMENTS VISUAL STYLE ONLY. Transform the BASE person and complete look into one recognizable collectible vinyl Funko Pop figure: oversized square head, simple black button eyes, compact chibi proportions and smooth vinyl finish. "
+                    "The figure must exist exclusively inside one closed, extra-wide panoramic Funko Pop! Moments / Deluxe display box with a large continuous wrap-around transparent window. Never place the figure outside the box. "
+                    "Use the selected background photograph fondo.jpg as the actual miniature diorama environment and scenic insert inside the box, adapting its setting, architecture, furniture, objects, colors, perspective and lighting into a coherent detailed 3D miniature scene. "
+                    "BACKGROUND PERSON REPLACEMENT AND POSITION — ABSOLUTE: if fondo.jpg contains a real person, remove that person completely, reconstruct the hidden background naturally and seamlessly, and leave no trace, silhouette, clothing fragment, shadow or reflection of the original person. Do not add any extra people. The Funko figure replaces that person and MUST retain the person's exact location in the background composition: same left/right/center placement, height in frame, distance and scale relative to the scene, and same spatial relationship to nearby objects. This location rule applies whether the pose is respected or not. "
+                    + pose_instruction +
+                    "If pose is not respected, change only the body's pose; never move the figure from the original person's location in the scene. "
+                    "Place the figure slightly foreground-left or near the center, integrated into the diorama; build a richly detailed 3D miniature environment around and behind it, with the selected background interpreted as a printed scenic insert. Preserve the BASE person's recognizable hairstyle, accessories, glasses, clothing, footwear, nails and exact color details on the vinyl figure and on a small 2D printed character illustration on the side/lower front corner of the box. "
+                    "OFFICIAL-STYLE BOX TYPOGRAPHY — all text crisp, correctly spelled and legible: upper-left below POP!: MOMENTS; top-center series logo/title: "
+                    + series + " (preserve exact spelling, capitalization, spacing and punctuation, including uppercase I/A if present); top-right large circular collection number: "
+                    + (number if number else "choose a random two-digit number") +
+                    ". Above the lower name strip: DELUXE FIGURE COLLECTION. Main lower-front title/name: " + name.upper() +
+                    ". Below the name: VINYL FIGURE / FIGURINE EN VINYLE / FIGURA DE VINILO. Lower-right: AGE 14+, with a discreet warning below. Do not invent any other category label: the category is always MOMENTS. "
+                    "COMPOSITION: ignore the BASE image aspect ratio and use a wide horizontal 4:3 canvas. Close-up panoramic box on a wooden table; box fills 85–90% of the canvas width with even side margins. Keep a softly blurred room background close behind the box. One single finished image, no collage, no extra panels, no alternate versions."
+                )
             edition_instruction = {
                 "Normal": "",
                 "Chase": ' Include a realistic circular "LIMITED EDITION CHASE" sticker adhered to the lower-right area of the clear plastic display window (just above the AGE 14+ circle, without covering the figure). Use the classic yellow and red Funko Chase sticker design with bold geometric sans-serif text ("LIMITED EDITION" curved along the top, large "CHASE" across the center).',
@@ -100,6 +124,29 @@ class PromptMixin:
             category = getattr(self, "funko_type", "") or "inventa una categoría adecuada como FASHION, URBAN, GAMES o ICONS"
             series = getattr(self, "funko_series", "") or "Cambiador de Vic"
             number = getattr(self, "funko_number", "") or "elige un número aleatorio de dos cifras"
+            if getattr(self, "funko_edition", "Normal") == "Funko Pop! Moments":
+                respect_pose = bool(getattr(self, "funko_moments_respect_background_pose", True))
+                pose_instruction = (
+                    "POSE DE LA FIGURA: copia fielmente la postura corporal de la persona de la fotografía de fondo (torso, hombros, brazos, manos, piernas, pies, cabeza y distribución del peso). No copies su identidad, rostro, complexión ni ropa. "
+                    if respect_pose else
+                    "POSE DE LA FIGURA: ignora por completo la postura corporal de la persona del fondo y aplica la pose que ya fuerza/solicita el sistema habitual de Cambiador. No dejes que sus gestos ni la posición de sus extremidades influyan en la figura. "
+                )
+                return (
+                    "FUNKO POP! MOMENTS VISUAL STYLE ONLY — ESTILO VISUAL FUNKO POP! MOMENTS ÚNICAMENTE. Transforma a la persona de la BASE y su look completo en una única figura coleccionable de vinilo Funko Pop reconocible: cabeza cuadrada sobredimensionada, ojos negros sencillos tipo botón, proporciones chibi compactas y acabado de vinilo suave. "
+                    "La figura debe estar EXCLUSIVAMENTE dentro de una caja cerrada Funko Pop! Moments / Deluxe, extra ancha y panorámica, con una gran ventana transparente continua que envuelve el frontal y los laterales. Nunca muestres la figura fuera de la caja. "
+                    "Utiliza la fotografía seleccionada en la ranura FONDO (fondo.jpg) como escenario real del diorama en miniatura dentro de la caja y como referencia del decorado impreso: adapta su entorno, arquitectura, muebles, objetos, colores, perspectiva e iluminación a una escena 3D miniaturizada, detallada y coherente. "
+                    "ELIMINACIÓN Y SUSTITUCIÓN DE LA PERSONA DEL FONDO — REGLA ABSOLUTA: si fondo.jpg contiene una persona real, elimínala por completo, reconstruye de forma natural y continua todo lo que quedaba oculto detrás y no dejes ningún rastro, silueta, fragmento de ropa, sombra ni reflejo de la persona original. No añadas personas adicionales. La figura Funko sustituye a esa persona y DEBE conservar exactamente su ubicación dentro de la composición del fondo: misma posición izquierda/derecha/centro, altura en el encuadre, distancia y escala relativas a la escena y misma relación espacial con los objetos cercanos. Esta regla de ubicación se aplica tanto si se respeta la pose como si no. "
+                    + pose_instruction +
+                    "Si no se respeta la pose, cambia únicamente la postura corporal; nunca desplaces la figura del lugar que ocupaba la persona original dentro de la escena. "
+                    "Sitúa la figura ligeramente en primer plano a la izquierda o cerca del centro, integrada en el diorama; construye alrededor y detrás un entorno 3D en miniatura rico en detalles, usando el fondo elegido como decorado panorámico impreso. Conserva en la figura de vinilo los rasgos reconocibles de la BASE y todos los detalles de peinado, accesorios, gafas, ropa, calzado, uñas y colores exactos. Repite esos detalles en una pequeña ilustración 2D impresa del personaje en el lateral o esquina inferior frontal de la caja. "
+                    "ROTULACIÓN DE CAJA CON TIPOGRAFÍA OFICIAL FUNKO — todos los textos deben ser nítidos, estar bien escritos y ser legibles: arriba a la izquierda, debajo de POP!: MOMENTS; arriba en el centro, logotipo/título de serie: "
+                    + series + " (conserva exactamente escritura, mayúsculas/minúsculas, espacios y puntuación); arriba a la derecha, círculo grande con número de colección: "
+                    + (number if number else "elige un número aleatorio de dos cifras") +
+                    ". Encima de la franja inferior del nombre: DELUXE FIGURE COLLECTION. Título/nombre principal de la franja inferior frontal: "
+                    + name.upper() +
+                    ". Debajo del nombre: VINYL FIGURE / FIGURINE EN VINYLE / FIGURA DE VINILO. Abajo a la derecha: AGE 14+, con una advertencia discreta debajo. No inventes ninguna otra categoría: la categoría siempre es MOMENTS. "
+                    "COMPOSICIÓN: ignora la proporción de la BASE y utiliza un lienzo horizontal panorámico 4:3. Primer plano de la caja panorámica sobre una mesa de madera; la caja ocupa el 85–90% del ancho del lienzo con márgenes laterales uniformes. Mantén detrás de la caja una habitación cercana suavemente desenfocada. Una sola imagen final completa, sin collage, paneles adicionales ni versiones alternativas."
+                )
             chase_instruction = (
                 ' Include a realistic circular "LIMITED EDITION CHASE" sticker adhered to the lower-right area '
                 'of the clear plastic display window (just above the AGE 14+ circle, without covering the figure). '
