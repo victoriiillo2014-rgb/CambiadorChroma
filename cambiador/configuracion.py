@@ -116,10 +116,15 @@ def load_config():
             "ajustes_iniciales": defaults,
             "directorios": dirs,
             "ajustes_cuerpo_neutros_v1": True,
+            "estilo_imagen": data.get("estilo_imagen", "Fotorealista"),
             "funko_name": data.get("funko_name", ""),
             "funko_type": data.get("funko_type", ""),
             "funko_series": data.get("funko_series", "Cambiador de Vic"),
             "funko_number": data.get("funko_number", ""),
+            "funko_chase": bool(data.get("funko_chase", False)),
+            "funko_edition": data.get("funko_edition", "Normal"),
+            "funko_units": int(data.get("funko_units", 1000)),
+            "funko_moments_respect_background_pose": bool(data.get("funko_moments_respect_background_pose", True)),
             "catalogador_instalado": bool(data.get("catalogador_instalado", False)),
             "catalogador_exe": data.get("catalogador_exe", ""),
         }
@@ -133,10 +138,15 @@ def load_config():
             "ajustes_iniciales": defaults,
             "directorios": dirs,
             "ajustes_cuerpo_neutros_v1": True,
+            "estilo_imagen": "Fotorealista",
             "funko_name": "",
             "funko_type": "",
             "funko_series": "Cambiador de Vic",
             "funko_number": "",
+            "funko_chase": False,
+            "funko_edition": "Normal",
+            "funko_units": 1000,
+            "funko_moments_respect_background_pose": True,
         }
         if clean_independent:
             clean["independiente_memoria_limpia_v1"] = True
@@ -156,15 +166,21 @@ def save_config(cfg):
     # El booleano permite al asistente impedir el avance si el disco rechaza el guardado.
     temporary_file = CONFIG_FILE.with_name(CONFIG_FILE.name + ".tmp")
     try:
+        CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
         clean = {
             "ajustes": cfg.get("ajustes", {}),
             "ajustes_iniciales": cfg.get("ajustes_iniciales", {}),
             "directorios": cfg.get("directorios", default_directories()),
             "ajustes_cuerpo_neutros_v1": bool(cfg.get("ajustes_cuerpo_neutros_v1", True)),
+            "estilo_imagen": cfg.get("estilo_imagen", "Fotorealista"),
             "funko_name": cfg.get("funko_name", ""),
             "funko_type": cfg.get("funko_type", ""),
             "funko_series": cfg.get("funko_series", "Cambiador de Vic"),
             "funko_number": cfg.get("funko_number", ""),
+            "funko_chase": bool(cfg.get("funko_chase", False)),
+            "funko_edition": cfg.get("funko_edition", "Normal"),
+            "funko_units": int(cfg.get("funko_units", 1000)),
+            "funko_moments_respect_background_pose": bool(cfg.get("funko_moments_respect_background_pose", True)),
             "catalogador_instalado": bool(cfg.get("catalogador_instalado", False)),
             "catalogador_exe": cfg.get("catalogador_exe", ""),
         }
