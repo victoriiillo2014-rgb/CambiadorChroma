@@ -366,6 +366,10 @@ class App(PromptMixin, BaseTk):
         )
         self.crop_mode_check.grid(row=2, column=0, columnspan=4, sticky="w", pady=(4, 0))
         self.upper_clothing_var = None
+        # La variable inferior existe desde el inicio de la construcción de la
+        # interfaz. Algunas rutas de inicialización/variables Tk pueden disparar
+        # callbacks antes de llegar al panel de ropa.
+        self.lower_clothing_var = tk.StringVar(value=LOWER_CLOTHING_TYPES[0])
         # En la primera apertura limpia de la Independiente, los selectores
         # específicos deben verse vacíos, no mostrando opciones sugeridas.
         independent_blank_settings = (
@@ -2256,7 +2260,11 @@ class App(PromptMixin, BaseTk):
 
     def update_reduction_checkbox(self):
         """Activa la reducción solo cuando la prenda inferior es falda o shorts."""
-        if not hasattr(self, "reduction_check") or self.reduction_check is None:
+        if (
+            not hasattr(self, "reduction_check")
+            or self.reduction_check is None
+            or not hasattr(self, "lower_clothing_var")
+        ):
             return
         eligible = self.lower_clothing_var.get() in ("Falda", "Shorts", "Pantalón corto")
         self.reduction_check.configure(state="normal" if eligible else "disabled")
