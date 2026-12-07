@@ -238,7 +238,8 @@ class App(PromptMixin, BaseTk):
         self._undo_snapshot = None
 
         style = ttk.Style(self)
-        style.configure("Big.TButton", font=("Segoe UI", 12, "bold"), padding=(20, 10))
+        style.configure("Big.TButton", font=("Segoe UI", 9, "bold"), padding=(7, 4))
+        style.configure("Top.TButton", font=("Segoe UI", 8), padding=(3, 3))
         self.columnconfigure(0, weight=1)
         self.rowconfigure(1, weight=1)
 
@@ -255,29 +256,27 @@ class App(PromptMixin, BaseTk):
             command=self.copy_instructions,
         )
         self.btn.pack(side="left", padx=(0, 10))
-        ttk.Button(bar, text="🎨 Estilo de imagen", command=self.open_image_style_dialog).pack(side="left", padx=(0, 6))
-        ttk.Button(bar, text="🌐 Abrir Gemini",
+        ttk.Button(bar, text="🎨 Estilo", style="Top.TButton", command=self.open_image_style_dialog).pack(side="left", padx=(0, 3))
+        ttk.Button(bar, text="🌐 Gemini", style="Top.TButton",
                    command=lambda: __import__("webbrowser").open_new_tab("https://gemini.google.com/")).pack(side="left", padx=(0, 6))
-        ttk.Button(bar, text="🔎 Abrir Google IA",
+        ttk.Button(bar, text="🔎 Google IA", style="Top.TButton",
                    command=lambda: __import__("webbrowser").open_new_tab("https://www.google.com/webhp?hl=es")).pack(side="left", padx=(0, 6))
-        ttk.Button(bar, text="🤖 Abrir ChatGPT",
+        ttk.Button(bar, text="🤖 ChatGPT", style="Top.TButton",
                    command=lambda: __import__("webbrowser").open_new_tab("https://chatgpt.com/")).pack(side="left", padx=(0, 6))
-        ttk.Button(bar, text="👁 Vista previa", command=self.preview_prompt).pack(side="left", padx=(0, 6))
-        ttk.Button(bar, text="🗑 Limpiar todo", command=self.clear_all).pack(side="left")
-        # Segunda fila para que todos los accesos queden visibles, sin recortarse.
-        bar2 = ttk.Frame(top)
-        bar2.grid(row=2, column=0, sticky="ew", pady=(5, 0))
-        ttk.Button(bar2, text="⚙ Ajustes iniciales", command=self.open_initial_settings).pack(side="left")
+        ttk.Button(bar, text="👁 Vista previa", style="Top.TButton", command=self.preview_prompt).pack(side="left", padx=(0, 3))
+        ttk.Button(bar, text="🗑 Limpiar", style="Top.TButton", command=self.clear_all).pack(side="left", padx=(0, 3))
+        # Todos los accesos superiores permanecen en una única fila compacta.
+        ttk.Button(bar, text="⚙ Ajustes", style="Top.TButton", command=self.open_initial_settings).pack(side="left", padx=(0, 3))
         self.catalogador_button = ttk.Button(
-            bar2,
+            bar,
             text="Catalogador OK" if self.cfg.get("catalogador_exe") and Path(self.cfg.get("catalogador_exe", "")).is_file() else "Catalogador",
-            command=self.configure_catalogador,
+            style="Top.TButton", command=self.configure_catalogador,
         )
-        self.catalogador_button.pack(side="left")
-        ttk.Button(bar2, text="📂 Carpeta de imágenes", command=self.change_image_directory).pack(side="left", padx=(6, 0))
-        ttk.Button(bar2, text="📁 Prompts", command=self.open_prompts_menu).pack(side="left", padx=(6, 0))
-        ttk.Button(bar2, text="🧩 Precargar diseño", command=self.precargar_diseno).pack(side="left", padx=(6, 0))
-        ttk.Button(bar2, text="💾 Guardar diseño", command=self.save_design_as).pack(side="left", padx=(6, 0))
+        self.catalogador_button.pack(side="left", padx=(0, 3))
+        ttk.Button(bar, text="📂 Imágenes", style="Top.TButton", command=self.change_image_directory).pack(side="left", padx=(0, 3))
+        ttk.Button(bar, text="📁 Prompts", style="Top.TButton", command=self.open_prompts_menu).pack(side="left", padx=(0, 3))
+        ttk.Button(bar, text="🧩 Precargar", style="Top.TButton", command=self.precargar_diseno).pack(side="left", padx=(0, 3))
+        ttk.Button(bar, text="💾 Guardar diseño", style="Top.TButton", command=self.save_design_as).pack(side="left", padx=(0, 3))
 
         # Zona de trabajo: cuatro columnas a todo el ancho, con barra de desplazamiento
         # por si la pantalla es pequeña (así nunca se corta nada por abajo).
