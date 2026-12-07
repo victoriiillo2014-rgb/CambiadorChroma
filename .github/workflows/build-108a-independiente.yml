@@ -108,7 +108,7 @@ jobs:
             Incluye las correcciones de salida única en Pixar, preservación de detalles del calzado, selección de mano para anillos y el botón «Abrir Google IA».
             Incluye reglas de texto Funko: el nombre de la serie conserva exactamente la capitalización escrita; el tipo y el nombre de la figura se imprimen en MAYÚSCULAS.
             En generación dividida, la Parte 1 pide pegar la Parte 2 antes de finalizar la composición.
-            Funko incluye selector Normal, Chase, Glow in the Dark, Flocked, Metallic, Diamond Collection, Special Edition y Limited Edition Numbered; esta última pregunta el número de unidades y lo imprime en la pegatina.
+            Funko conserva sus ediciones Normal, Chase, Glow in the Dark, Flocked, Metallic, Diamond Collection, Special Edition y Limited Edition Numbered. Añade Funko Pop! Moments con caja panorámica Deluxe 4:3, categoría automática MOMENTS, número de colección de dos cifras y pregunta para copiar o no la pose de la persona del fondo; su ubicación se conserva siempre y la persona original se elimina por completo.
             Instalación independiente; no sustituye versiones anteriores.
           files: |
             CambiadorChroma-1.08a-Independiente.zip
