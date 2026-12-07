@@ -1,4 +1,4 @@
-"""Punto de entrada exclusivo de la instalación independiente 1.06a.
+"""Punto de entrada exclusivo de la instalación independiente 1.07.
 
 Usa el archivo de configuración de la Independiente y vacía las preferencias
 antiguas una sola vez, conservando las carpetas seleccionadas. Las preferencias se guardan normalmente
@@ -10,7 +10,7 @@ import sys
 
 os.environ.setdefault(
     "CAMBIADOR_CONFIG_FILE",
-    str(Path.home() / ".cambiador_chroma_106a.json"),
+    str(Path.home() / ".cambiador_chroma_107.json"),
 )
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 
