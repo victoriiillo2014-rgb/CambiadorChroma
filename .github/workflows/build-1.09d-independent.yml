@@ -102,19 +102,32 @@ jobs:
         run: python generar_icono.py
 
       - name: Crear ejecutable independiente
-        run: python -m PyInstaller --clean --noconfirm --onefile --windowed --name Cambiador --icon=icono.ico --version-file version_info.txt --add-data "icono.ico;." --collect-all google.genai --collect-all tkinterdnd2 app_independiente.py
+        run: python -m PyInstaller --clean --noconfirm --onedir --windowed --exclude-module cambiador --name Cambiador --icon=icono.ico --version-file version_info.txt --add-data "icono.ico;." --collect-all google.genai --collect-all tkinterdnd2 app_independiente.py
 
       - name: Preparar instalación 1.09d independiente
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force -Path paquete-1.09d | Out-Null
-          Copy-Item dist/Cambiador.exe paquete-1.09d/Cambiador.exe
-          Set-Content -Encoding utf8 paquete-1.09d/LEEME.txt -Value @(
-            "Cambiador 1.09d independiente",
-            "Ejecuta Cambiador.exe.",
+          # El ejecutable y sus dependencias de terceros se distribuyen en modo onedir.
+          Copy-Item "dist/Cambiador/*" "paquete-1.09d/" -Recurse -Force
+          # Los módulos propios se mantienen fuera del EXE para poder actualizarlos por separado.
+          Copy-Item "cambiador" "paquete-1.09d/cambiador" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete-1.09d/Modelos" | Out-Null
+          Set-Content -Encoding utf8 "paquete-1.09d/Modelos/LEEME.txt" -Value "Aquí se guardarán los modelos y diseños de esta instalación independiente."
+          Set-Content -Encoding utf8 "paquete-1.09d/LEEME.txt" -Value @(
+            "Cambiador 1.09d independiente y modular",
+            "",
+            "Ejecuta Cambiador.exe para iniciar la aplicación.",
+            "La carpeta cambiador contiene los módulos propios externos; no la elimines ni la muevas.",
+            "Los componentes de terceros están en _internal.",
+            "La carpeta Modelos conserva los diseños de esta instalación.",
             "La configuración de esta instalación se guarda junto al ejecutable."
           )
-          Compress-Archive -Path paquete-1.09d/* -DestinationPath Cambiador_v1.09d_independiente.zip -Force
+          if (-not (Test-Path "paquete-1.09d/Cambiador.exe")) { throw "Falta Cambiador.exe." }
+          if (-not (Test-Path "paquete-1.09d/cambiador/prompts.py")) { throw "Falta el módulo externo cambiador/prompts.py." }
+          if (-not (Test-Path "paquete-1.09d/cambiador/configuracion.py")) { throw "Falta el módulo externo cambiador/configuracion.py." }
+          Compress-Archive -Path "paquete-1.09d/*" -DestinationPath Cambiador_v1.09d_independiente.zip -Force
 
       - name: Publicar ZIP de instalación
         uses: actions/upload-artifact@v4
