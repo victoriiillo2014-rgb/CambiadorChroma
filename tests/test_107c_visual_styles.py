@@ -89,7 +89,7 @@ class VisualStylePromptTests(unittest.TestCase):
         source = open("app.py", encoding="utf-8").read()
         self.assertIn('initialvalue=self.funko_series or "Cambiador de Vic"', source)
         self.assertIn('self.funko_series = series.strip() or "Cambiador de Vic"', source)
-        self.assertIn('"funko_series": self.funko_series', source)
+        self.assertIn('self.cfg["funko_series"] = self.funko_series', source)
 
     def test_generation_notification_keeps_copied_message_without_auto_open(self):
         source = open("app.py", encoding="utf-8").read()
