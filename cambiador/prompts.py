@@ -21,8 +21,9 @@ class PromptMixin:
         if style == "Anime":
             return self.anime_style_line_en()
         if style == "Funko":
-            name = getattr(self, "funko_name", "") or "invent a creative name inspired by the outfit and attitude"
-            category = getattr(self, "funko_type", "") or "invent a fitting category such as FASHION, URBAN, GAMES or ICONS"
+            name = (getattr(self, "funko_name", "") or "invent a creative name inspired by the outfit and attitude").upper()
+            category = (getattr(self, "funko_type", "") or "invent a fitting category such as FASHION, URBAN, GAMES or ICONS").upper()
+            # La serie conserva exactamente las mayúsculas/minúsculas escritas por el usuario.
             series = getattr(self, "funko_series", "") or "Cambiador de Vic"
             number = getattr(self, "funko_number", "") or "choose a random two-digit number"
             return (
@@ -1112,9 +1113,13 @@ class PromptMixin:
                     if part_number == 1:
                         lines.append(
                             "PASO 1 — RESULTADO INTERMEDIO: aplica únicamente los cambios y las fotografías de referencia "
-                            "incluidos en esta primera parte. Devuelve una sola imagen completa y fotorrealista. Esa imagen "
-                            "será la única FOTO BASE de la parte 2; no intentes aplicar cambios cuyas referencias se han "
-                            "reservado para partes posteriores."
+                            "incluidos en esta primera parte. Devuelve una sola imagen completa. Esa imagen será la única "
+                            "FOTO BASE de la parte 2; no intentes aplicar cambios cuyas referencias se han reservado "
+                            "para partes posteriores. "
+                            "FLUJO OBLIGATORIO DE DOS MENSAJES: después de entregar esta imagen intermedia, detente y "
+                            "pide al usuario exactamente: «Pégame ahora la parte 2 y terminamos la composición». No des "
+                            "la generación por finalizada ni intentes completar la composición hasta recibir el prompt y "
+                            "las referencias de la parte 2. En la parte 2 continúa editando ESTA imagen intermedia."
                         )
                     else:
                         lines = [
