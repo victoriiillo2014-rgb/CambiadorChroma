@@ -1,4 +1,5 @@
 name: CambiadorChroma 1.07d — independiente
+# Build includes version metadata 1.07d.
 
 on:
   push:
