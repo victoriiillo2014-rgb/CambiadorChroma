@@ -705,7 +705,7 @@ class App(PromptMixin, BaseTk):
         win.title("EL CAMINO HASTA TI")
         win.transient(self)
         win.columnconfigure(0, weight=1)
-        win.rowconfigure(2, weight=1)
+        win.rowconfigure(4, weight=1)
 
         header = ttk.Frame(win, padding=(18, 14, 18, 8))
         header.grid(row=0, column=0, sticky="ew")
@@ -756,7 +756,7 @@ class App(PromptMixin, BaseTk):
         ).grid(row=4, column=0, sticky="ew", pady=(2, 6))
 
         content = ttk.Frame(win, padding=(18, 4, 18, 8))
-        content.grid(row=2, column=0, sticky="nsew")
+        content.grid(row=4, column=0, sticky="nsew")
         content.rowconfigure(0, weight=1)
         content.columnconfigure(0, weight=1)
         story = tk.Text(
