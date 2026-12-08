@@ -187,6 +187,7 @@ class ReferenceCard(ttk.LabelFrame):
         self.source_path: str | None = None
         self.image: Image.Image | None = None
         self._preview = None
+        self.traits: list[PersonalTrait] = []
 
         self.preview = tk.Label(
             self, text="Foto pendiente", background="#e8e8e8",
@@ -202,6 +203,23 @@ class ReferenceCard(ttk.LabelFrame):
         self.description = tk.StringVar()
         ttk.Label(self, text="Descripción (opcional)").pack(anchor="w", pady=(6, 0))
         ttk.Entry(self, textvariable=self.description).pack(fill="x")
+        ttk.Button(self, text="Añadir peculiaridad (lunar, cicatriz…)", command=self.add_trait).pack(fill="x", pady=(6, 0))
+        self.traits_frame = ttk.Frame(self)
+        self.traits_frame.pack(fill="x", pady=(4, 0))
+
+    def add_trait(self):
+        trait = PersonalTrait(self, f"{self.zone} / {self.subzone}")
+        if not trait.name:
+            return
+        self.traits.append(trait)
+        row = ttk.Frame(self.traits_frame)
+        row.pack(fill="x", pady=2)
+        thumb = trait.image.copy()
+        thumb.thumbnail((48, 48), Image.Resampling.LANCZOS)
+        photo = ImageTk.PhotoImage(thumb)
+        label = ttk.Label(row, image=photo, text=f" {trait.name} — {trait.location}", compound="left")
+        label.image = photo
+        label.pack(fill="x")
 
     def choose(self):
         path = filedialog.askopenfilename(
@@ -247,6 +265,7 @@ class ReferenceCard(ttk.LabelFrame):
             "source_path": self.source_path,
             "cropped_image": self.image.copy() if self.image else None,
             "description": self.description.get().strip(),
+            "traits": [trait.export_data() for trait in self.traits],
         }
 
 
