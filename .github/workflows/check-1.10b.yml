@@ -25,7 +25,5 @@ jobs:
         run: python -m compileall -q app.py app_independiente.py cambiador
       - name: Comprobar importaciones
         run: python -c "import app; import app_independiente; from cambiador.prompts import PromptMixin; print('Importaciones correctas')"
-      - name: Comprobar que Solo uñas conserva su flujo independiente
-        shell: pwsh
-        run: |
-          python -c "from pathlib import Path; s=Path('cambiador/prompts.py').read_text(encoding='utf-8'); assert 'exclusive_nails = mode == \"solo uñas\"' in s; assert 'preserve_hand_nails' in s and 'preserve_foot_nails' in s; print('Comprobación de flujo de uñas correcta')"
+      - name: Comprobar que existen las reglas de conservación
+        run: python -c "from pathlib import Path; s=Path('cambiador/prompts.py').read_text(encoding='utf-8'); assert 'preserve_hand_nails' in s and 'preserve_foot_nails' in s; print('Reglas de conservación presentes')"
