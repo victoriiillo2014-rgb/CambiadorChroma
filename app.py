@@ -699,8 +699,6 @@ class App(PromptMixin, BaseTk):
         win = tk.Toplevel(self)
         win.title("EL CAMINO HASTA TI")
         win.transient(self)
-        win.geometry("980x740")
-        win.resizable(False, False)
         win.columnconfigure(0, weight=1)
         win.rowconfigure(1, weight=1)
 
@@ -774,9 +772,12 @@ class App(PromptMixin, BaseTk):
 
         footer = ttk.Frame(win, padding=(18, 4, 18, 14))
         footer.grid(row=2, column=0, sticky="ew")
-        ttk.Button(footer, text="Cerrar", command=win.destroy).pack(anchor="e")
-        self._center_window(win, self)
-        win.grab_set()
+        ttk.Button(footer, text="Volver", command=win.destroy).pack(anchor="e")
+        win.update_idletasks()
+        try:
+            win.state("zoomed")
+        except tk.TclError:
+            win.geometry(f"{self.winfo_screenwidth()}x{self.winfo_screenheight()}+0+0")
         win.focus_set()
 
     def _on_paste(self, _event):
