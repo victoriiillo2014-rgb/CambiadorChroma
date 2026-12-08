@@ -493,6 +493,24 @@ class PromptMixin:
 
         for key, slot in self.slots.items():
             slot.set_enabled(key in allowed_slots)
+
+        # Las casillas de conservación pertenecen a la generación normal;
+        # el modo exclusivo Solo uñas mantiene su flujo específico.
+        exclusive_nails = mode == "solo uñas"
+        for key, check, variable in (
+            ("unas_manos", getattr(self, "keep_hand_nails_check", None),
+             getattr(self, "keep_hand_nails_var", None)),
+            ("unas_pies", getattr(self, "keep_foot_nails_check", None),
+             getattr(self, "keep_foot_nails_var", None)),
+        ):
+            if check is not None:
+                if exclusive_nails:
+                    check.grid_remove()
+                else:
+                    check.grid()
+            if not exclusive_nails and variable is not None and variable.get():
+                self.slots[key].set_enabled(False)
+
         # Los guantes cubren las uñas de las manos: no se permite cargar
         # una referencia de uñas mientras haya una referencia de guantes.
         if any(item.get("kind") == "Guantes" for item in getattr(self, "accessories", [])):
@@ -1745,7 +1763,11 @@ class PromptMixin:
             f"finish: {self._en(NAIL_FINISH_EN, self.nail_finish_var.get())}" if self._en(NAIL_FINISH_EN, self.nail_finish_var.get()) else "",
         ) if b]
         gloves_selected = any(item.get("kind") == "Guantes" for item in self.accessories)
-        if self.slots["unas_manos"].image is not None and not gloves_selected:
+        preserve_hand_nails = bool(getattr(self, "keep_hand_nails_var", None) and self.keep_hand_nails_var.get())
+        preserve_foot_nails = bool(getattr(self, "keep_foot_nails_var", None) and self.keep_foot_nails_var.get())
+        if preserve_hand_nails:
+            lines.append("- FINGERNAILS: preserve the BASE person's original fingernails exactly. Do not modify their length, shape, color, polish, art, texture or details; do not use any hand-nail reference.")
+        elif self.slots["unas_manos"].image is not None and not gloves_selected:
             n = ref(FILE_NAMES["unas_manos"], NAMES["unas_manos"], self.slots["unas_manos"].image)
             text = f"- FINGERNAILS: apply the design (shape, length, color, pattern) shown in image {n} ({FILE_NAMES['unas_manos']}) to the person's fingernails only, if visible."
             if bits:
@@ -1753,7 +1775,9 @@ class PromptMixin:
             lines.append(text)
         elif bits and not gloves_selected:
             lines.append(f"- FINGERNAILS: give the person's fingernails this look: {', '.join(bits)} (only if visible).")
-        if self.slots["unas_pies"].image is not None:
+        if preserve_foot_nails:
+            lines.append("- TOENAILS: preserve the BASE person's original toenails exactly. Do not modify their length, shape, color, polish, art, texture or details; do not use any foot-nail reference.")
+        elif self.slots["unas_pies"].image is not None:
             n = ref(FILE_NAMES["unas_pies"], NAMES["unas_pies"], self.slots["unas_pies"].image)
             lines.append(f"- TOENAILS: use image {n} ({FILE_NAMES['unas_pies']}) only as the toenail design reference, if visible. Preserve the BASE person's natural toenail length, size and shape exactly; do not lengthen, extend, reshape or otherwise alter the toenails. Do not transfer this design to fingernails or other areas.")
         lines.append("FOOTWEAR PRIORITY: the selected footwear takes precedence over toenail styling. If shoes cover the toes, keep the shoes on and do not expose, uncover or reshape the feet to show toenails. Apply toenail details only to toes that are naturally visible.")
