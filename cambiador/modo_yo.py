@@ -6,7 +6,7 @@ No modifica el menú principal ni inicia generación.
 from __future__ import annotations
 
 import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, messagebox, simpledialog, ttk
 from pathlib import Path
 
 from PIL import Image, ImageOps, ImageTk
@@ -120,6 +120,61 @@ class CropReferenceDialog:
             return
         self.result = self.original.crop((left, top, right, bottom))
         self.win.destroy()
+
+
+
+
+class PersonalTrait:
+    """Una peculiaridad individual con foto recortada y posición descriptiva."""
+
+    def __init__(self, parent, zone: str):
+        self.parent = parent
+        self.zone = zone
+        self.name = simpledialog.askstring("Nueva peculiaridad", "Nombre del detalle (por ejemplo, lunar o cicatriz):", parent=parent)
+        if not self.name or not self.name.strip():
+            self.name = None
+            return
+        path = filedialog.askopenfilename(
+            parent=parent,
+            title=f"Foto de {self.name.strip()}",
+            filetypes=(("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp *.tif *.tiff"), ("Todos los archivos", "*.*")),
+        )
+        if not path:
+            self.name = None
+            return
+        try:
+            with Image.open(path) as opened:
+                source = ImageOps.exif_transpose(opened).convert("RGB")
+        except Exception as exc:
+            messagebox.showerror("No se pudo abrir la imagen", str(exc), parent=parent)
+            self.name = None
+            return
+        crop = CropReferenceDialog(parent, source, self.name.strip())
+        if crop.result is None:
+            self.name = None
+            return
+        self.image = crop.result.copy()
+        self.source_path = str(Path(path))
+        self.location = simpledialog.askstring(
+            "Ubicación precisa",
+            "Describe dónde está exactamente (por ejemplo, cara interna del antebrazo izquierdo, cerca de la muñeca):",
+            parent=parent,
+        ) or ""
+        self.description = simpledialog.askstring(
+            "Descripción",
+            "Añade detalles útiles sobre forma, color o tamaño (opcional):",
+            parent=parent,
+        ) or ""
+
+    def export_data(self):
+        return {
+            "name": self.name.strip(),
+            "zone": self.zone,
+            "source_path": self.source_path,
+            "cropped_image": self.image.copy(),
+            "location": self.location.strip(),
+            "description": self.description.strip(),
+        }
 
 
 class ReferenceCard(ttk.LabelFrame):
