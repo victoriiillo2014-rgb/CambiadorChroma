@@ -311,7 +311,9 @@ class App(PromptMixin, BaseTk):
         ttk.Button(bar, text="📁 Prompts", style="Top.TButton", command=self.open_prompts_menu).pack(side="left", padx=(0, 3))
         ttk.Button(bar, text="🧩 Precargar", style="Top.TButton", command=self.precargar_diseno).pack(side="left", padx=(0, 3))
         ttk.Button(bar, text="💾 Guardar diseño", style="Top.TButton", command=self.save_design_as).pack(side="left", padx=(0, 3))
-        ttk.Button(bar, text="📖 Bitácora", style="Top.TButton", command=self.open_bitacora).pack(side="left", padx=(10, 0))
+        # El espacio flexible separa los grupos y lleva Bitácora al extremo derecho.
+        ttk.Frame(bar).pack(side="left", fill="x", expand=True)
+        ttk.Button(bar, text="📖 Bitácora", style="Top.TButton", command=self.open_bitacora).pack(side="right")
 
         # Zona de trabajo: cuatro columnas a todo el ancho, con barra de desplazamiento
         # por si la pantalla es pequeña (así nunca se corta nada por abajo).
@@ -622,7 +624,7 @@ class App(PromptMixin, BaseTk):
         win.title("EL CAMINO HASTA TI")
         win.transient(self)
         win.geometry("980x740")
-        win.minsize(760, 560)
+        win.resizable(False, False)
         win.columnconfigure(0, weight=1)
         win.rowconfigure(1, weight=1)
 
