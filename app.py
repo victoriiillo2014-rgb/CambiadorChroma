@@ -311,6 +311,7 @@ class App(PromptMixin, BaseTk):
         ttk.Button(bar, text="📁 Prompts", style="Top.TButton", command=self.open_prompts_menu).pack(side="left", padx=(0, 3))
         ttk.Button(bar, text="🧩 Precargar", style="Top.TButton", command=self.precargar_diseno).pack(side="left", padx=(0, 3))
         ttk.Button(bar, text="💾 Guardar diseño", style="Top.TButton", command=self.save_design_as).pack(side="left", padx=(0, 3))
+        ttk.Button(bar, text="📖 Bitácora", style="Top.TButton", command=self.open_bitacora).pack(side="left", padx=(10, 0))
 
         # Zona de trabajo: cuatro columnas a todo el ancho, con barra de desplazamiento
         # por si la pantalla es pequeña (así nunca se corta nada por abajo).
@@ -614,6 +615,91 @@ class App(PromptMixin, BaseTk):
         self.update_bare_legs_option()
         # 1.06a es una instalación independiente y arranca directamente:
         # no muestra bienvenida, aceptación de condiciones ni tutorial inicial.
+
+    def open_bitacora(self):
+        """Abre la historia del proyecto en una ventana independiente, como las antiguas condiciones."""
+        win = tk.Toplevel(self)
+        win.title("EL CAMINO HASTA TI")
+        win.transient(self)
+        win.geometry("980x740")
+        win.minsize(760, 560)
+        win.columnconfigure(0, weight=1)
+        win.rowconfigure(1, weight=1)
+
+        header = ttk.Frame(win, padding=(18, 14, 18, 8))
+        header.grid(row=0, column=0, sticky="ew")
+        ttk.Label(
+            header, text="EL CAMINO HASTA TI",
+            font=("Segoe UI", 18, "bold"),
+        ).pack(anchor="center")
+        ttk.Label(
+            header, text="Con esta foto empezó todo…",
+            font=("Segoe UI", 11, "italic"),
+        ).pack(anchor="center", pady=(5, 0))
+        ttk.Label(
+            header,
+            text="Esa foto soy yo preparando un nuevo proyecto. Guárdame el secreto.",
+            font=("Segoe UI", 9),
+        ).pack(anchor="center", pady=(2, 0))
+
+        content = ttk.Frame(win, padding=(18, 4, 18, 8))
+        content.grid(row=1, column=0, sticky="nsew")
+        content.rowconfigure(0, weight=1)
+        content.columnconfigure(0, weight=1)
+        story = tk.Text(
+            content, wrap="word", padx=18, pady=14,
+            font=("Segoe UI", 10), relief="flat",
+            background="#ffffff", foreground="#242424",
+            spacing1=2, spacing3=5,
+        )
+        scrollbar = ttk.Scrollbar(content, orient="vertical", command=story.yview)
+        story.configure(yscrollcommand=scrollbar.set)
+        story.grid(row=0, column=0, sticky="nsew")
+        scrollbar.grid(row=0, column=1, sticky="ns")
+
+        story.tag_configure("title", font=("Segoe UI", 15, "bold"), spacing1=10, spacing3=8)
+        story.tag_configure("heading", font=("Segoe UI", 11, "bold"), spacing1=12, spacing3=5)
+        story.tag_configure("bold", font=("Segoe UI", 10, "bold"))
+        story.tag_configure("italic", font=("Segoe UI", 10, "italic"))
+
+        sections = [
+            ("title", "Los primeros pasos"),
+            ("normal", "Todo empezó con una fotografía y una idea. Vi aquella imagen y pensé que podía crear una herramienta que me permitiera transformar fotografías siguiendo exactamente lo que tenía en la cabeza. Quería automatizar el proceso, pero también quería conservar el control sobre cada detalle."),
+            ("normal", "Al principio trabajaba con unas pocas referencias: la foto base, el peinado, la ropa, la pose y el fondo. Pronto descubrí que aquello se quedaba corto. Fui ampliando las posibilidades hasta llegar a doce grupos de referencias:"),
+            ("normal", "1. Foto base\n2. Peinado\n3. Uñas de las manos\n4. Uñas de los pies\n5. Ropa general\n6. Parte de arriba\n7. Parte de abajo\n8. Fondo\n9. Pose\n10. Calzado\n11. Maquillaje\n12. Tatuajes"),
+            ("normal", "Con tantas referencias, fotografías de prueba y variantes, llegó un momento en que necesitaba poner orden en todo aquel material. Así que también se me ocurrió crear una aplicación auxiliar, Catalogador, y posteriormente integrarla con Cambiador. Gracias a ello pude subir directamente las fotografías desde las carpetas que tenía organizadas con Catalogador. Ya no tenía que ir buscando cada imagen manualmente. (Si no sabes qué es Catalogador, pregúntame cuando me veas.)"),
+            ("normal", "Había empezado queriendo automatizar un proceso y terminé creando otra aplicación para organizar todo lo que iba necesitando por el camino. ¡La cosa se estaba poniendo seria!"),
+            ("heading", "Cuando la IA hacía lo que le daba la gana"),
+            ("normal", "Las primeras pruebas fueron toda una aventura. A veces la IA no quería aceptar que aparecieran las piernas descubiertas. Otras veces había que recortar la referencia con mucha precisión para que entendiera justo qué detalle debía mirar, incluso algo tan concreto como el ombligo."),
+            ("normal", "También hubo resultados difíciles de olvidar: imágenes con tres piernas, manos con cinco dedos casi idénticos o instrucciones que se interpretaban de una forma completamente distinta a la esperada. Si pedía guantes y uñas pintadas, podía acabar pintando las uñas directamente sobre los guantes."),
+            ("normal", "Y hubo que afinar instrucciones tan específicas como eliminar el vello de las axilas cuando la persona llevaba manga corta, porque la IA podía acabar haciendo gestos o cambios que nadie había pedido. Cada pequeño absurdo servía para descubrir qué había que explicar mejor."),
+            ("heading", "Aprender a explicar mejor"),
+            ("normal", "Poco a poco aprendí que no bastaba con decir qué quería cambiar. También tenía que explicar qué debía permanecer exactamente igual, qué fotografía mandaba sobre cada detalle y qué debía hacer la IA cuando dos referencias parecían contradecirse."),
+            ("normal", "Fui separando referencias, creando recortes, delimitando zonas y estableciendo prioridades. Aprendí a distinguir entre conservar una identidad, trasladar una pose, respetar una prenda o adaptar un fondo. Cuanto más claro era el mensaje, más cerca estaba el resultado de lo que había imaginado."),
+            ("heading", "Cambiador fue creciendo conmigo"),
+            ("normal", "Cambiador fue incorporando nuevas categorías, selectores, herramientas de recorte, opciones de personalización, diseños guardados y mejoras en la forma de cargar, revisar y guardar los resultados. También fui puliendo las ventanas y los diálogos para que todo estuviera en su sitio y el trabajo fuera más cómodo."),
+            ("normal", "Hubo que resolver detalles muy concretos de ropa y proporciones: por ejemplo, conseguir que unos shorts quedaran más pequeños sin modificar el resto de la prenda, o respetar exactamente el tipo de escote, las mangas y los cortes de una referencia."),
+            ("normal", "También fui mejorando el tratamiento de escenas completas: conservar el entorno, los objetos y las personas secundarias que aparecen en una fotografía, adaptando sus gestos o herramientas cuando correspondía, sin copiar a la persona principal de la imagen original."),
+            ("heading", "Un proyecto cada vez más ambicioso"),
+            ("normal", "Organicé las herramientas y los módulos para que Cambiador pudiera funcionar de manera independiente y actualizarse. Esta función es un DLC, igual que Catalogador. 😜"),
+            ("normal", "Cada mejora nació de probar, detectar algo que no funcionaba como quería, explicarlo de otra manera y volver a intentarlo. No se trataba de añadir cosas por añadir, sino de conseguir que cada opción tuviera sentido y que el conjunto fuera cada vez más sólido."),
+            ("heading", "Y esto solo es el principio…"),
+            ("normal", "Lo que empezó con una fotografía y una idea se ha convertido en un proyecto mucho más grande de lo que imaginaba."),
+            ("normal", "He ido aprendiendo, diseñando, probando, equivocándome y encontrando soluciones. He creado herramientas, las he conectado y he seguido mejorándolas hasta conseguir que trabajasen como yo quería."),
+            ("normal", "Pero todavía me queda un reto enorme: conseguir que Cambiador llegue a hablar un idioma 100 % IA, que entienda exactamente lo que quiero transmitir y que consiga que las instrucciones se cumplan a la primera."),
+            ("normal", "¿Cuándo llegará ese día? ¡Esa es la gran pregunta! Mientras tanto, seguiré afinando, probando y enseñándole a entenderme."),
+            ("bold", "Porque esto solo es el principio… ¿Quién sabe hasta dónde llegará Cambiador?")
+        ]
+        for tag, paragraph in sections:
+            story.insert("end", paragraph + "\\n\\n", tag)
+        story.configure(state="disabled")
+
+        footer = ttk.Frame(win, padding=(18, 4, 18, 14))
+        footer.grid(row=2, column=0, sticky="ew")
+        ttk.Button(footer, text="Cerrar", command=win.destroy).pack(anchor="e")
+        self._center_window(win, self)
+        win.grab_set()
+        win.focus_set()
 
     def _on_paste(self, _event):
         widget = self.focus_get()
