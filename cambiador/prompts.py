@@ -1801,6 +1801,20 @@ class PromptMixin:
         gloves_selected = any(item.get("kind") == "Guantes" for item in self.accessories)
         preserve_hand_nails = bool(getattr(self, "keep_hand_nails_var", None) and self.keep_hand_nails_var.get())
         preserve_foot_nails = bool(getattr(self, "keep_foot_nails_var", None) and self.keep_foot_nails_var.get())
+        if (
+            not preserve_hand_nails
+            and self.slots["unas_manos"].image is None
+            and not gloves_selected
+        ):
+            lines.append(
+                "- HAND NAIL REFERENCE FALLBACK: if no dedicated hand-nail photo is attached, "
+                "inspect the other attached non-BASE references in the exact order shown in the image manifest, "
+                "starting with the hairstyle reference. Use a hand-nail appearance only if fingernails are "
+                "clearly visible in one of those photos. Never use toenails, feet or footwear as a fingernail "
+                "reference; never guess or invent details when no fingernails are clearly visible. "
+                "Do not copy the reference person's hand, skin or identity. Apply any selected hand-nail "
+                "settings only to the BASE person's naturally visible fingernails."
+            )
         if preserve_hand_nails:
             lines.append("- FINGERNAILS: preserve the BASE person's original fingernails exactly. Do not modify their length, shape, color, polish, art, texture or details; do not use any hand-nail reference.")
         elif self.slots["unas_manos"].image is not None and not gloves_selected:
