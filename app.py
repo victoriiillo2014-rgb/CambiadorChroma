@@ -1731,7 +1731,7 @@ class App(PromptMixin, BaseTk):
         win.title("Limpieza de prompts")
         win.geometry("390x190")
         win.resizable(False, False)
-        win.transient(self)
+        win.transient(parent)
         frame = ttk.Frame(win, padding=16)
         frame.pack(fill="both", expand=True)
         ttk.Label(frame, text="¿Qué antigüedad quieres conservar?").pack(anchor="w", pady=(0, 8))
@@ -1765,7 +1765,7 @@ class App(PromptMixin, BaseTk):
 
             if not candidates:
                 win.destroy()
-                messagebox.showinfo("Limpieza de prompts", "No hay carpetas antiguas que eliminar.", parent=self)
+                messagebox.showinfo("Limpieza de prompts", "No hay carpetas antiguas que eliminar.", parent=parent)
                 return
             question = (
                 f"Se eliminarán {len(candidates)} carpeta(s) con fecha anterior a "
@@ -1804,7 +1804,7 @@ class App(PromptMixin, BaseTk):
 
         ttk.Button(buttons, text="Cancelar", command=win.destroy).pack(side="left", padx=(0, 8))
         ttk.Button(buttons, text="Continuar", command=confirm_cleanup).pack(side="left")
-        self._center_window(win, self)
+        self._center_window(win, parent)
         win.grab_set()
         win.bind("<Escape>", lambda _event: win.destroy())
 
