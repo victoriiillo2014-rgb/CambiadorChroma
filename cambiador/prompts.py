@@ -1782,7 +1782,7 @@ class PromptMixin:
             if self.slots["fondo"].image is not None:
                 text = f"- POSE — BODY POSTURE ONLY: use image {n} ({FILE_NAMES['pose']}) for the exact body posture, torso, arms, hands, legs, feet and head direction. Adapt it naturally to the furniture, supports and perspective of fondo.jpg. Do not copy pose.jpg's background, framing, scale or camera distance; fondo.jpg controls the scene composition."
             else:
-                text = f"- POSE — STRICT REFERENCE MATCH: use image {n} ({FILE_NAMES['pose']}) for the exact body position, orientation, torso, weight distribution, arms, hands, legs, feet and head angle. Preserve its position in frame, scale, camera distance, crop and composition. Do not mirror or reinterpret it, and do not copy the reference person's identity, face, body shape, clothing or background
+                text = f"- POSE — STRICT REFERENCE MATCH: use image {n} ({FILE_NAMES['pose']}) for the exact body position, orientation, torso, weight distribution, arms, hands, legs, feet and head angle. Preserve its position in frame, scale, camera distance, crop and composition. Do not mirror or reinterpret it, and do not copy the reference person's identity, face, body shape, clothing or background"
             if pose_text:
                 text += f" Also follow this description: {pose_text}."
             if moments_mode:
