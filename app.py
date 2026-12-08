@@ -623,8 +623,11 @@ class App(PromptMixin, BaseTk):
         self.accessory_list.configure(yscrollcommand=self.accessory_scroll.set)
         ttk.Button(extras, text="Añadir accesorio", command=self.add_accessory).grid(row=1, column=0, sticky="ew", pady=(4, 0))
         ttk.Button(extras, text="Quitar", command=self.remove_accessory).grid(row=1, column=1, sticky="ew", padx=(4, 0), pady=(4, 0))
+        self.accessory_preview = ImageView(extras, placeholder="Vista previa del accesorio", upscale=False)
+        self.accessory_preview.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(4, 0))
         self.accessories = []
         self.accessory_counter = 0
+        self.accessory_list.bind("<<ListboxSelect>>", lambda _e: self._show_accessory_preview())
         self.accessory_list.bind("<Double-Button-1>", lambda _e: self.preview_accessory())
 
         extra_f = ttk.LabelFrame(left, text="Instrucciones adicionales (opcional)", padding=6)
