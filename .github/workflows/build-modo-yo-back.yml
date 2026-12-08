@@ -31,3 +31,5 @@ jobs:
           name: ModoYO_Prueba_Espalda_Windows
           path: ModoYO_Prueba_Espalda_Windows.zip
           retention-days: 14
+
+# Rebuild: ESPALDA prototype with anatomical guides and horizontal rotation limits.
