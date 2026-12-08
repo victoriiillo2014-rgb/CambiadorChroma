@@ -2688,8 +2688,10 @@ class App(PromptMixin, BaseTk):
         self.height_var.set(HEIGHT_OPTIONS[0])
         self.build_var.set(BUILD_OPTIONS[0])
         self.intensity_var.set(BODY_ADJUSTMENT_DEFAULTS["intensidad"])
-        # Los 12 modificadores de Ajustes son la única configuración que sobrevive
-        # a «Limpiar todo». Se dejan exactamente como los haya marcado el usuario.
+        # Los modificadores temporales vuelven a los 12 valores guardados
+        # explícitamente (no a los cambios sin guardar que hubiera en pantalla).
+        for key, var in self.check_vars.items():
+            var.set(bool(saved_initial_settings.get(key, CHECK_DEFAULTS.get(key, False))))
 
         # Pelo.
         self.hair_color_var.set(AUTO)
@@ -2723,6 +2725,7 @@ class App(PromptMixin, BaseTk):
         self.accessories.clear()
         self.accessory_counter = 0
         self.accessory_list.delete(0, "end")
+        self.accessory_preview.set_image(None)
         self.tattoos.clear()
         self.makeup_references.clear()
         self.slots["maquillaje"].refresh_references()
