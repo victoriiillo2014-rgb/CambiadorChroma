@@ -1,8 +1,8 @@
-"""Punto de entrada exclusivo de la instalación independiente 1.09f independiente.
+"""Punto de entrada de la instalación independiente Cambiador 1.10b.
 
-Usa un archivo de configuración exclusivo de 1.09f independiente. En el primer inicio conserva únicamente
-la carpeta local «Modelos» y establece la carpeta Imágenes estándar de Windows como punto de partida.
-Las elecciones realizadas posteriormente se guardan solo para esta instalación.
+Se conserva el nombre histórico del archivo de configuración de esta instalación para
+mantener las preferencias existentes al actualizar. Las rutas de Modelos, Imágenes,
+Prompts, Props y Diseños se gestionan desde la ventana Ajustes.
 """
 import os
 from pathlib import Path
