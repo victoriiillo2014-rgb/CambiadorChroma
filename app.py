@@ -691,7 +691,7 @@ class App(PromptMixin, BaseTk):
             ("bold", "Porque esto solo es el principio… ¿Quién sabe hasta dónde llegará Cambiador?")
         ]
         for tag, paragraph in sections:
-            story.insert("end", paragraph + "\\n\\n", tag)
+            story.insert("end", paragraph + "\n\n", tag)
         story.configure(state="disabled")
 
         footer = ttk.Frame(win, padding=(18, 4, 18, 14))
