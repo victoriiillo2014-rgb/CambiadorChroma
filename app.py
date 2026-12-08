@@ -60,7 +60,11 @@ class TattooSlot(ImageSlot):
         )
         self.detail_combo.grid(row=3, column=1, columnspan=3, sticky="ew", pady=(3, 0))
         self.detail_combo.bind("<<ComboboxSelected>>", app.on_tattoo_detail_selected)
-        self.rowconfigure(0, weight=1, minsize=125)
+        self.reference_list = tk.Listbox(self, height=2, exportselection=False)
+        self.reference_list.grid(row=4, column=0, columnspan=4, sticky="ew", pady=(4, 0))
+        self.reference_list.bind("<<ListboxSelect>>", app.select_tattoo_reference)
+        self.reference_list.bind("<Double-Button-1>", lambda _e: self.preview())
+        self.rowconfigure(0, weight=1, minsize=90)
         self.buttons[0].configure(state="disabled")
         self.buttons[3].configure(state="disabled")
 
@@ -924,15 +928,16 @@ class App(PromptMixin, BaseTk):
             crop = HairCropDialog(self, image, "tatuaje").result
             if crop is None:
                 return
-            self.tattoos[:] = [{
-                "filename": "tatuaje_01.jpg",
+            self.tattoo_counter += 1
+            self.tattoos.append({
+                "filename": f"tatuaje_{self.tattoo_counter:02d}.jpg",
                 "image": crop,
                 "location": "",
                 "zone": "",
                 "detail": "",
                 "source": "Portapapeles",
-            }]
-            self.tattoo_index = 0
+            })
+            self.tattoo_index = len(self.tattoos) - 1
             self._show_tattoo()
         except Exception as e:
             messagebox.showerror("Error", f"No se pudo pegar o recortar la imagen:\\n{e}", parent=self)
@@ -1843,15 +1848,16 @@ class App(PromptMixin, BaseTk):
         except Exception as e:
             messagebox.showerror("Error", f"No se pudo abrir o recortar {Path(path).name}:\n{e}", parent=self)
             return
-        self.tattoos[:] = [{
-            "filename": "tatuaje_01.jpg",
+        self.tattoo_counter += 1
+        self.tattoos.append({
+            "filename": f"tatuaje_{self.tattoo_counter:02d}.jpg",
             "image": img,
             "location": "",
             "zone": "",
             "detail": "",
             "source": Path(path).name,
-        }]
-        self.tattoo_index = 0
+        })
+        self.tattoo_index = len(self.tattoos) - 1
         self._show_tattoo()
 
     def on_tattoo_location_selected(self, _event=None):
@@ -1884,16 +1890,23 @@ class App(PromptMixin, BaseTk):
             zone = ""
         if detail == "Seleccionar lugar":
             detail = ""
-        self.tattoos[0]["zone"] = zone
-        self.tattoos[0]["detail"] = detail
-        self.tattoos[0]["location"] = f"{zone} — {detail}".strip(" —") if zone and detail else (detail or zone)
+        item = self.tattoos[self.tattoo_index]
+        item["zone"] = zone
+        item["detail"] = detail
+        item["location"] = f"{zone} — {detail}".strip(" —") if zone and detail else (detail or zone)
+
+    def select_tattoo_reference(self, _event=None):
+        selection = self.slots["tatuajes"].reference_list.curselection()
+        if selection:
+            self.tattoo_index = selection[0]
+            self._show_tattoo()
 
     def _show_tattoo(self):
         slot = self.slots["tatuajes"]
-        # Mantener una única referencia incluso si se recupera un estado
-        # anterior que contenía varios tatuajes.
-        if len(self.tattoos) > 1:
-            self.tattoos[:] = self.tattoos[:1]
+        slot.reference_list.delete(0, "end")
+        for index, item in enumerate(self.tattoos, 1):
+            zone = item.get("zone") or item.get("location") or "Sin ubicación"
+            slot.reference_list.insert("end", f"{index}. {item.get('source', 'Tatuaje')} · {zone}")
         if not self.tattoos:
             self.tattoo_index = 0
             self.tattoo_location_var.set("Seleccionar zona")
@@ -1903,12 +1916,13 @@ class App(PromptMixin, BaseTk):
             slot.buttons[0].configure(state="disabled")
             slot.buttons[3].configure(state="disabled")
             return
-        self.tattoo_index = 0
-        item = self.tattoos[0]
+        self.tattoo_index = max(0, min(self.tattoo_index, len(self.tattoos) - 1))
+        slot.reference_list.selection_set(self.tattoo_index)
+        slot.reference_list.activate(self.tattoo_index)
+        item = self.tattoos[self.tattoo_index]
         slot.set_image(item["image"])
         zone = item.get("zone", "")
         detail = item.get("detail", "")
-        # Migración de tatuajes guardados con la antigua ubicación de texto.
         old_location = item.get("location", "")
         if not zone and old_location:
             zone = old_location if old_location in TATTOO_DETAIL_OPTIONS else "Otra ubicación"
@@ -1930,8 +1944,9 @@ class App(PromptMixin, BaseTk):
         self._show_tattoo()
 
     def remove_tattoo(self):
-        self.tattoos.clear()
-        self.tattoo_index = 0
+        if self.tattoos:
+            del self.tattoos[self.tattoo_index]
+        self.tattoo_index = min(self.tattoo_index, max(0, len(self.tattoos) - 1))
         self._show_tattoo()
 
     def available_makeup_categories(self):
