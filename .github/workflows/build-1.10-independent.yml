@@ -27,6 +27,9 @@ jobs:
       - name: Comprobar sintaxis
         run: python -m compileall -q app.py app_independiente.py cambiador
 
+      - name: Verificar distribución, escena, Bitácora y aviso de pelo 1.10
+        run: python tests/test_110_layout_scene.py
+
       - name: Verificar importaciones
         run: python -c "import app; import app_independiente; from cambiador.prompts import PromptMixin; print('Importaciones correctas')"
 
