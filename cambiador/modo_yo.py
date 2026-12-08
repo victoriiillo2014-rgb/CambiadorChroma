@@ -6,6 +6,9 @@ No modifica el menú principal ni inicia generación.
 from __future__ import annotations
 
 import tkinter as tk
+import json
+import zipfile
+from io import BytesIO
 from tkinter import filedialog, messagebox, simpledialog, ttk
 from pathlib import Path
 
@@ -316,6 +319,7 @@ class ModoYOEditor:
 
         footer = ttk.Frame(self.win, padding=10)
         footer.pack(side="bottom", fill="x")
+        ttk.Button(footer, text="Guardar YO", command=self.save_profile).pack(side="left")
         ttk.Button(footer, text="Cerrar", command=self.win.destroy).pack(side="right")
         self.win.bind("<Escape>", lambda _event: self.win.destroy())
 
@@ -324,6 +328,73 @@ class ModoYOEditor:
 
     def _resize_content(self, event):
         self.canvas.itemconfigure(self.window_item, width=event.width)
+
+
+    def save_profile(self):
+        """Guarda el perfil YO y sus recursos en un archivo ZIP local."""
+        path = filedialog.asksaveasfilename(
+            parent=self.win,
+            title="Guardar perfil YO",
+            defaultextension=".yo",
+            filetypes=(("Perfil YO", "*.yo"), ("Archivo ZIP", "*.zip")),
+            initialfile="Mi_YO.yo",
+        )
+        if not path:
+            return
+
+        profile = {
+            "format": "Cambiador-YO",
+            "version": 1,
+            "body_zones": [],
+            "master_prompt": (
+                "PERFIL YO — COMPLEMENTO DE IDENTIDAD PERSONAL. "
+                "La fotografía BASE de la generación normal sigue siendo la autoridad "
+                "para identidad, anatomía, proporciones, pose, orientación y composición. "
+                "Utiliza este perfil únicamente para complementar peculiaridades personales "
+                "visibles en las referencias, respetando la zona corporal y la ubicación "
+                "descrita. No sustituyas ni reconstruyas la identidad a partir de estas "
+                "referencias. Integra cada detalle de forma natural y coherente con la "
+                "fotografía BASE."
+            ),
+        }
+        resources = []
+        try:
+            with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+                for zone_index, card in enumerate(self.cards, start=1):
+                    data = card.export_data()
+                    zone_entry = {
+                        "zone": data["zone"],
+                        "subzone": data["subzone"],
+                        "description": data["description"],
+                        "photo": None,
+                        "traits": [],
+                    }
+                    if data["cropped_image"] is not None:
+                        name = f"referencias/zona_{zone_index:02d}.jpg"
+                        buffer = BytesIO()
+                        data["cropped_image"].save(buffer, format="JPEG", quality=95)
+                        archive.writestr(name, buffer.getvalue())
+                        zone_entry["photo"] = name
+                        resources.append(name)
+                    for trait_index, trait in enumerate(data["traits"], start=1):
+                        name = f"referencias/zona_{zone_index:02d}_detalle_{trait_index:02d}.jpg"
+                        buffer = BytesIO()
+                        trait["cropped_image"].save(buffer, format="JPEG", quality=95)
+                        archive.writestr(name, buffer.getvalue())
+                        trait_entry = {key: value for key, value in trait.items() if key != "cropped_image"}
+                        trait_entry["photo"] = name
+                        zone_entry["traits"].append(trait_entry)
+                        resources.append(name)
+                    if zone_entry["photo"] or zone_entry["traits"]:
+                        profile["body_zones"].append(zone_entry)
+
+                profile["resources"] = resources
+                archive.writestr("YO.json", json.dumps(profile, ensure_ascii=False, indent=2))
+                archive.writestr("PROMPT_MAESTRO.txt", profile["master_prompt"])
+        except Exception as exc:
+            messagebox.showerror("No se pudo guardar YO", str(exc), parent=self.win)
+            return
+        messagebox.showinfo("YO guardado", "Tu perfil YO se ha guardado localmente.", parent=self.win)
 
     def export_references(self):
         """Devuelve los datos capturados para el futuro guardado del fichero YO."""
