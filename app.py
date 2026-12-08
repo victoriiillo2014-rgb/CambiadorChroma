@@ -2243,6 +2243,10 @@ class App(PromptMixin, BaseTk):
         self.accessories.append(item)
         suffix = f" · {location.strip()}" if location else ""
         self.accessory_list.insert("end", f"{kind}: {label.strip()}{suffix}")
+        self.accessory_list.selection_clear(0, "end")
+        self.accessory_list.selection_set("end")
+        self.accessory_list.activate("end")
+        self._show_accessory_preview()
         self.update_photo_mode_ui()
 
     def remove_accessory(self):
@@ -2250,7 +2254,19 @@ class App(PromptMixin, BaseTk):
         if selection:
             del self.accessories[selection[0]]
             self.accessory_list.delete(selection[0])
+            if self.accessories:
+                new_index = min(selection[0], len(self.accessories) - 1)
+                self.accessory_list.selection_set(new_index)
+                self.accessory_list.activate(new_index)
+            self._show_accessory_preview()
             self.update_photo_mode_ui()
+
+    def _show_accessory_preview(self):
+        selection = self.accessory_list.curselection()
+        if selection and selection[0] < len(self.accessories):
+            self.accessory_preview.set_image(self.accessories[selection[0]]["image"])
+        else:
+            self.accessory_preview.set_image(None)
 
     def preview_accessory(self):
         selection = self.accessory_list.curselection()
