@@ -1014,11 +1014,12 @@ class App(PromptMixin, BaseTk):
         )
         return True, selected or None
 
-    def change_image_directory(self):
+    def change_image_directory(self, parent=None):
         """Cambia la carpeta común usada como inicio por todos los botones Subir."""
+        parent = parent or self
         current = self.cfg.get("directorios", {}).get("imagenes", str(Path.home()))
         selected = filedialog.askdirectory(
-            parent=self,
+            parent=parent,
             title="Carpeta predeterminada de imágenes",
             initialdir=current if Path(current).is_dir() else str(Path.home()),
             mustexist=True,
@@ -1031,7 +1032,7 @@ class App(PromptMixin, BaseTk):
                 "No se pudo guardar la carpeta",
                 "La carpeta se ha seleccionado, pero no se pudo guardar la preferencia. "
                 "Comprueba los permisos de escritura e inténtalo de nuevo.",
-                parent=self,
+                parent=parent,
             )
             return
         self.status.configure(text=f"Carpeta de imágenes actualizada: {selected}")
@@ -1667,11 +1668,12 @@ class App(PromptMixin, BaseTk):
         except Exception as exc:
             messagebox.showerror("No se pudo precargar el diseño", f"El archivo no se ha aplicado.\n\nDetalle: {exc}", parent=self)
 
-    def change_prompt_directory(self):
+    def change_prompt_directory(self, parent=None):
         """Cambia la carpeta donde se guardan los paquetes con fotografías y prompts."""
+        parent = parent or self
         current = self.cfg.get("directorios", {}).get("prompts", str(app_folder() / "Modelos"))
         selected = filedialog.askdirectory(
-            parent=self,
+            parent=parent,
             title="Carpeta para guardar los prompts",
             initialdir=current if Path(current).is_dir() else str(app_folder()),
             mustexist=True,
@@ -1684,17 +1686,18 @@ class App(PromptMixin, BaseTk):
                 "No se pudo guardar la carpeta",
                 "La carpeta se ha seleccionado, pero no se pudo guardar la preferencia. "
                 "Comprueba los permisos de escritura e inténtalo de nuevo.",
-                parent=self,
+                parent=parent,
             )
             return
         self.status.configure(text=f"Carpeta de prompts actualizada: {selected}")
 
 
-    def change_design_directory(self):
+    def change_design_directory(self, parent=None):
         """Cambia la carpeta de archivos .cdesign sin alterar la carpeta Prompts."""
+        parent = parent or self
         current = self.cfg.get("directorios", {}).get("disenos", str(app_folder()))
         selected = filedialog.askdirectory(
-            parent=self,
+            parent=parent,
             title="Carpeta para guardar y precargar diseños",
             initialdir=current if Path(current).is_dir() else str(app_folder()),
             mustexist=True,
@@ -1707,7 +1710,7 @@ class App(PromptMixin, BaseTk):
                 "No se pudo guardar la carpeta",
                 "La carpeta se ha seleccionado, pero no se pudo guardar la preferencia. "
                 "Comprueba los permisos de escritura e inténtalo de nuevo.",
-                parent=self,
+                parent=parent,
             )
             return
         self.status.configure(text=f"Carpeta de diseños actualizada: {selected}")
@@ -2580,7 +2583,7 @@ class App(PromptMixin, BaseTk):
             if name in folder_actions:
                 ttk.Button(
                     folders_frame, text="Cambiar",
-                    command=lambda action=folder_actions[name]: (action(), refresh_paths()),
+                    command=lambda action=folder_actions[name]: (action(win), refresh_paths()),
                 ).grid(row=row, column=2, sticky="e", padx=(8, 3), pady=3)
             if name == "Prompts":
                 ttk.Button(
