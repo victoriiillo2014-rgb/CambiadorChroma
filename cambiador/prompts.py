@@ -806,27 +806,59 @@ class PromptMixin:
                     "sobre/alrededor de la capa cosmética cuando existan."
                 )
 
-        # Cuando hay fondo y pose, conservar el escenario y la identidad de secundarios,
-        # pero transferir la acción corporal desde la referencia de pose.
-        if self.slots["fondo"].image is not None and self.slots["pose"].image is not None:
+        # Integración de escena: el fondo define encuadre y entorno; la pose aporta gestos,
+        # salvo que la disposición física del fondo requiera sentarse o reclinarse.
+        if self.slots["fondo"].image is not None:
             if english:
                 prompt += (
-                    "\\n\\nBACKGROUND & POSE ACTION TRANSFER (SECONDARY PEOPLE): "
-                    "When fondo.jpg shows the environment and secondary people (e.g., an aesthetician or companion), "
-                    "preserve the room, props, and the secondary person's identity/appearance from fondo.jpg, BUT "
-                    "update their posture, gaze, hand position, and tools to match the interaction shown in pose.jpg "
-                    "(e.g., applying a facial brush to the face instead of treating an underarm). "
-                    "Never keep an old tool or gesture from fondo.jpg if it conflicts with pose.jpg or touches covered clothing."
+                    "\\n\\nSCENE INTEGRATION & CONFLICT RESOLUTION (BACKGROUND + BASE + POSE): "
+                    "Use fondo.jpg as the authoritative scene reference. Match its exact framing, camera distance, "
+                    "perspective and aspect ratio; do not force the BASE image's vertical or horizontal crop. "
+                    "Replace ONLY the main focal person in fondo.jpg with the person from BASE, preserving the "
+                    "background environment and all secondary people (such as stylists, technicians or companions) "
+                    "in their original positions, outfits and recognizable appearance. Do not remove, replace, "
+                    "duplicate or reposition secondary people. Adapt their hand gestures and tools naturally to "
+                    "the user's new hair, makeup or accessories while keeping their interaction believable. "
+                    "Retain functional scene props worn over clothing in fondo.jpg, including salon towels, "
+                    "capes, spa wraps or similar protective coverings; layer them naturally over the selected "
+                    "outfit without replacing the user's chosen clothing underneath. "
+                    "When pose.jpg is also provided and conflicts with furniture, seating or the physical layout "
+                    "of fondo.jpg, prioritize the physically compatible seated, standing or reclining posture "
+                    "required by fondo.jpg. Transfer the limb gestures and expressive details from pose.jpg as "
+                    "closely as physically possible within that environment. Keep the main subject integrated "
+                    "with correct scale, contact, lighting, shadows and perspective."
                 )
             else:
                 prompt += (
-                    "\\n\\nTRANSFERENCIA DE ACCIÓN ENTRE FONDO Y POSE (PERSONAS SECUNDARIAS): "
-                    "Cuando fondo.jpg muestre el entorno y personas secundarias (por ejemplo, una esteticista o acompañante), "
-                    "conserva la habitación, los objetos y la identidad/aspecto de esa persona secundaria de fondo.jpg, "
-                    "PERO adapta su postura, mirada, posición de las manos y herramientas para que coincidan con la "
-                    "interacción mostrada en pose.jpg (por ejemplo, aplicar un pincel facial en el rostro en lugar de "
-                    "tratar una axila). Nunca mantengas una herramienta o un gesto anterior de fondo.jpg si entra en "
-                    "conflicto con pose.jpg o toca ropa que debe permanecer cubierta."
+                    "\\n\\nINTEGRACIÓN DE ESCENA Y RESOLUCIÓN DE CONFLICTOS (FONDO + BASE + POSE): "
+                    "Utiliza fondo.jpg como referencia principal de la escena. Respeta exactamente su encuadre, "
+                    "distancia de cámara, perspectiva y proporción; no fuerces el recorte vertical u horizontal "
+                    "de BASE. Sustituye ÚNICAMENTE a la persona principal de fondo.jpg por la persona de BASE, "
+                    "conservando el entorno y a todas las personas secundarias (como estilistas, técnicos o "
+                    "acompañantes) en sus posiciones originales, con sus vestimentas y aspecto reconocible. "
+                    "No elimines, sustituyas, dupliques ni reubiques a las personas secundarias. Adapta sus "
+                    "gestos de manos y herramientas de forma natural al nuevo peinado, maquillaje o complementos "
+                    "de la persona usuaria, manteniendo una interacción creíble. Conserva los elementos "
+                    "funcionales de la escena que se llevan por encima de la ropa en fondo.jpg, incluidos "
+                    "toallas de peluquería, capas, envolturas de spa o prendas protectoras similares; colócalos "
+                    "naturalmente por encima del conjunto seleccionado, sin sustituir la ropa elegida debajo. "
+                    "Si también se proporciona pose.jpg y entra en conflicto con los muebles, el asiento o la "
+                    "disposición física de fondo.jpg, prioriza la postura físicamente compatible (sentada, de pie "
+                    "o reclinada) que exige fondo.jpg. Transfiere los gestos de brazos y piernas y los detalles "
+                    "expresivos de pose.jpg lo más fielmente posible dentro de ese entorno. Integra a la persona "
+                    "principal con escala, contacto, iluminación, sombras y perspectiva correctos."
+                )
+
+        elif self.slots["pose"].image is not None:
+            if english:
+                prompt += (
+                    "\\n\\nPOSE REFERENCE: Transfer the body pose and limb gestures from pose.jpg while "
+                    "preserving the BASE person's identity and the selected outfit."
+                )
+            else:
+                prompt += (
+                    "\\n\\nREFERENCIA DE POSE: Transfiere la postura corporal y los gestos de brazos y "
+                    "piernas de pose.jpg, conservando la identidad de la persona de BASE y el conjunto seleccionado."
                 )
 
         from .referencias import image_index_manifest
