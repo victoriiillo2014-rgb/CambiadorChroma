@@ -1283,7 +1283,7 @@ class App(PromptMixin, BaseTk):
         if not has_photo:
             notice = ttk.Label(
                 frame, text="Este diseño no tiene una foto final adjunta.",
-                wraplength=window_width - 48, justify="left",
+                wraplength=max(320, screen_width - 48), justify="left",
             )
             notice.pack(fill="x", pady=(0, 8))
 
