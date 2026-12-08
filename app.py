@@ -2593,7 +2593,7 @@ class App(PromptMixin, BaseTk):
         buttons = ttk.Frame(frame)
         buttons.pack(anchor="e", pady=(10, 0))
 
-        def save_initial_settings():
+        def save_initial_settings(close_window=True):
             self.cfg["ajustes_iniciales"] = {
                 key: bool(var.get()) for key, var in variables.items()
             }
@@ -2604,8 +2604,14 @@ class App(PromptMixin, BaseTk):
                     parent=win,
                 )
                 return
-            win.destroy()
             self.status.configure(text="Ajustes guardados.")
+            if close_window:
+                win.destroy()
+
+        # Guardar cada cambio de casilla al instante para que Limpiar todo
+        # nunca dependa de que el usuario recuerde pulsar el botón Guardar.
+        for var in variables.values():
+            var.trace_add("write", lambda *_args: save_initial_settings(False))
 
         ttk.Button(buttons, text="Cerrar", command=win.destroy).pack(side="left", padx=(0, 8))
         ttk.Button(buttons, text="Guardar ajustes", command=save_initial_settings).pack(side="left")
@@ -2615,6 +2621,9 @@ class App(PromptMixin, BaseTk):
 
     def clear_all(self):
         """Restablece toda la aplicación a sus valores iniciales guardados."""
+        # Las casillas de Ajustes son persistentes y no forman parte del
+        # estado temporal que «Limpiar todo» restablece.
+        saved_initial_settings = dict(self.cfg.get("ajustes_iniciales", {}))
         self._undo_snapshot = self._snapshot_before_clear()
         # Vaciar todas las fotografías, incluso si algún hueco estaba desactivado.
         for slot in self.slots.values():
@@ -2686,8 +2695,10 @@ class App(PromptMixin, BaseTk):
         self.output_format_var.set(OUTPUT_FORMATS[0])
         self.prompt_style_var.set(PROMPT_STYLES[0])
 
-        # Restablecer los ajustes de trabajo guardados, pero conservar Ajustes iniciales.
+        # Restablecer los ajustes de trabajo guardados y restaurar explícitamente
+        # los 12 modificadores permanentes, tal como estaban marcados.
         self.cfg["ajustes"] = {}
+        self.cfg["ajustes_iniciales"] = saved_initial_settings
         save_config(self.cfg)
 
         self.update_photo_mode_ui()
