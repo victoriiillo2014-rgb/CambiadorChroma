@@ -1097,8 +1097,8 @@ class App(PromptMixin, BaseTk):
             spacing1=0, spacing3=4,
         )
         for heading, body in sections:
-            viewer.insert("end", heading + "\\n", "heading")
-            viewer.insert("end", body + "\\n", "body")
+            viewer.insert("end", heading + "\n", "heading")
+            viewer.insert("end", body + "\n", "body")
         viewer.configure(state="disabled")
 
         if not has_photo:
