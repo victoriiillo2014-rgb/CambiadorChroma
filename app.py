@@ -1408,22 +1408,32 @@ class App(PromptMixin, BaseTk):
             for child in frame.winfo_children():
                 child.destroy()
             frame.configure(padding=16)
-            win.geometry("520x330")
+            win.geometry("540x500")
 
             ttk.Label(
                 frame,
                 text="Personaliza el nombre automático y, si quieres, adjunta la fotografía final del modelo.",
-                wraplength=470, justify="center",
-            ).pack(fill="x", pady=(0, 12))
+                wraplength=490, justify="center",
+            ).pack(fill="x", pady=(0, 8))
 
             ttk.Label(frame, text="Texto adicional para el nombre automático (opcional):").pack(anchor="w")
             name_var = tk.StringVar()
             name_entry = ttk.Entry(frame, textvariable=name_var, width=48)
-            name_entry.pack(fill="x", pady=(3, 10))
+            name_entry.pack(fill="x", pady=(3, 8))
 
-            selected_photo = {"path": None}
+            selected_photo = {"path": None, "image": None}
+            photo_view = ImageView(frame, placeholder="Pega aquí una imagen o elige un archivo")
+            photo_view.pack(fill="both", expand=True, pady=(0, 5))
             photo_label = ttk.Label(frame, text="No has seleccionado ninguna fotografía.")
             photo_label.pack(anchor="w", pady=(0, 5))
+
+            def set_selected_photo(image, path=None):
+                selected_photo["path"] = path
+                selected_photo["image"] = image.convert("RGB").copy()
+                photo_view.set_image(selected_photo["image"])
+                photo_label.configure(
+                    text=Path(path).name if path else "Imagen pegada desde el portapapeles"
+                )
 
             def choose_photo():
                 selected = filedialog.askopenfilename(
@@ -1434,13 +1444,43 @@ class App(PromptMixin, BaseTk):
                         ("Todos los archivos", "*.*"),
                     ],
                 )
-                if selected:
-                    selected_photo["path"] = selected
-                    photo_label.configure(text=Path(selected).name)
+                if not selected:
+                    return
+                try:
+                    with Image.open(selected) as source:
+                        image = ImageOps.exif_transpose(source).convert("RGB").copy()
+                    set_selected_photo(image, selected)
+                except Exception as exc:
+                    messagebox.showerror("No se pudo abrir la fotografía", str(exc), parent=win)
 
-            ttk.Button(
-                frame, text="Adjuntar fotografía…", command=choose_photo
-            ).pack(anchor="w", pady=(0, 12))
+            def paste_photo():
+                try:
+                    data = ImageGrab.grabclipboard()
+                except Exception:
+                    data = None
+                try:
+                    if isinstance(data, Image.Image):
+                        set_selected_photo(ImageOps.exif_transpose(data))
+                    elif isinstance(data, list) and data:
+                        candidate = next((item for item in data if isinstance(item, str) and Path(item).is_file()), None)
+                        if not candidate:
+                            raise ValueError("El portapapeles no contiene un archivo de imagen válido.")
+                        with Image.open(candidate) as source:
+                            image = ImageOps.exif_transpose(source).convert("RGB").copy()
+                        set_selected_photo(image, candidate)
+                    else:
+                        messagebox.showinfo(
+                            "Portapapeles vacío",
+                            "Copia primero una imagen y pulsa «Pegar aquí».",
+                            parent=win,
+                        )
+                except Exception as exc:
+                    messagebox.showerror("No se pudo pegar la fotografía", str(exc), parent=win)
+
+            photo_buttons = ttk.Frame(frame)
+            photo_buttons.pack(fill="x", pady=(0, 8))
+            ttk.Button(photo_buttons, text="Elegir archivo…", command=choose_photo).pack(side="left")
+            ttk.Button(photo_buttons, text="Pegar aquí", command=paste_photo).pack(side="left", padx=(8, 0))
 
             buttons = ttk.Frame(frame)
             buttons.pack(fill="x")
@@ -1480,12 +1520,10 @@ class App(PromptMixin, BaseTk):
                         )
                         return
 
-                if not skip and selected_photo["path"]:
+                if not skip and selected_photo["image"] is not None:
                     try:
                         from cambiador.disenos import attach_final_photo
-                        with Image.open(selected_photo["path"]) as source:
-                            final_image = source.convert("RGB").copy()
-                        attach_final_photo(current_path, final_image)
+                        attach_final_photo(current_path, selected_photo["image"].copy())
                     except Exception as exc:
                         messagebox.showerror(
                             "No se pudo adjuntar la fotografía",
@@ -1505,7 +1543,7 @@ class App(PromptMixin, BaseTk):
                     details = []
                     if new_name:
                         details.append("texto adicional en el nombre automático")
-                    if selected_photo["path"]:
+                    if selected_photo["image"] is not None:
                         details.append("fotografía adjunta")
                     self.status.configure(
                         text=(
@@ -1521,7 +1559,7 @@ class App(PromptMixin, BaseTk):
                 buttons, text="Aceptar", command=finish
             ).pack(side="right")
             win.protocol("WM_DELETE_WINDOW", lambda: finish(skip=True))
-            win.geometry("520x330")
+            win.geometry("540x500")
             self._center_window(win, self)
             name_entry.focus_set()
 
