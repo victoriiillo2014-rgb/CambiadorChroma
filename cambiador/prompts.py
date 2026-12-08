@@ -2289,6 +2289,10 @@ class PromptMixin:
             lines.append(f"RESULTADO FINAL: conserva una presentación natural y equilibrada. Respeta el diseño, la construcción y la cobertura visibles del {garment_result}, junto con los elementos definidos por sus referencias independientes.")
         if order:
             lines.append(self.secondary_inspiration_line_es())
+        if any("tatuaje" in str(item.get("label", "")).lower() for item in order):
+            lines.append(
+                "TATUAJES — VISIBILIDAD Y ESCALA: aplica cada tatuaje en la zona corporal indicada y adapta su tamaño a la anatomía, curvatura, perspectiva y distancia de la cámara de la fotografía BASE. Debe quedar claramente visible y reconocible en el resultado final; si la referencia está demasiado pequeña, aumenta proporcionalmente su escala sobre la piel para que se aprecie bien (por ejemplo, un tatuaje solicitado en el muslo debe ocupar una superficie suficiente del muslo, no quedar diminuto). Mantén el diseño y sus detalles, integra la tinta de forma realista en la piel y evita que quede oculto, borroso o como una pegatina. No lo hagas exageradamente grande ni lo extiendas a zonas no solicitadas."
+            )
         extra = self.extra.get("1.0", "end").strip()
         if extra:
             lines.append(f"INSTRUCCIONES ADICIONALES DEL USUARIO (también deben cumplirse): {extra}")
