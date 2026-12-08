@@ -465,6 +465,16 @@ class App(PromptMixin, BaseTk):
         combo_row(hair_f, 3, "Flequillo:", self.bangs_var, BANGS_OPTIONS)
         combo_row(hair_f, 4, "Peinado:", self.hairstyle_var, HAIRSTYLE_OPTIONS)
         combo_row(hair_f, 5, "Longitud:", self.hair_length_var, HAIR_LENGTH_OPTIONS)
+        self.hair_compatibility_notice = ttk.Label(
+            hair_f,
+            text="Aviso: estas opciones pueden entrar en conflicto con algunos detalles de la referencia de pelo. Revisa el resultado al generar.",
+            wraplength=260, justify="left",
+        )
+        self.hair_compatibility_notice.grid(row=6, column=0, columnspan=2, sticky="w", pady=(4, 0))
+        self.hair_compatibility_notice.grid_remove()
+        for variable in (self.bangs_var, self.hairstyle_var, self.hair_length_var):
+            variable.trace_add("write", lambda *_: self.update_hair_compatibility_notice())
+        self.update_hair_compatibility_notice()
 
         # ---- Fila 2 · columna 3: piel (arriba) y uñas (abajo)
         mid = ttk.Frame(left)
@@ -2519,6 +2529,24 @@ class App(PromptMixin, BaseTk):
         ajustes["conservar_personas_fondo"] = bool(self.scene_keep_people_var.get())
         ajustes["conservar_detalles_fondo"] = bool(self.scene_keep_aesthetic_var.get())
         save_config(self.cfg)
+
+    def update_hair_compatibility_notice(self):
+        """Muestra el aviso solo si se ha elegido flequillo, peinado o longitud."""
+        variables = (
+            getattr(self, "bangs_var", None),
+            getattr(self, "hairstyle_var", None),
+            getattr(self, "hair_length_var", None),
+        )
+        selected = any(
+            variable is not None and variable.get() not in ("", AUTO)
+            for variable in variables
+        )
+        notice = getattr(self, "hair_compatibility_notice", None)
+        if notice is not None:
+            if selected:
+                notice.grid()
+            else:
+                notice.grid_remove()
 
     def update_scene_controls(self):
         """Activa cada opción solo cuando existe su referencia."""
