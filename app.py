@@ -2533,9 +2533,16 @@ class App(PromptMixin, BaseTk):
         def folder_values():
             dirs = self.cfg.get("directorios", {})
             from cambiador.configuracion import windows_pictures_directory
+            props_path = dirs.get("props")
+            if not props_path:
+                props_path = next(
+                    (str(path) for path in (app_folder() / "Props", app_folder() / "Modelos" / "Props")
+                     if path.is_dir()),
+                    "No se ha localizado la ruta existente de Props",
+                )
             return {
                 "Modelos": str(dirs.get("modelos") or app_folder() / "Modelos"),
-                "Props": str(dirs.get("props") or app_folder() / "Props"),
+                "Props": str(props_path),
                 "Imágenes": str(dirs.get("imagenes") or windows_pictures_directory()),
                 "Prompts": str(dirs.get("prompts") or app_folder() / "Modelos"),
                 "Diseños": str(dirs.get("disenos") or app_folder()),
