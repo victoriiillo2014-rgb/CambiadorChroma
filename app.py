@@ -1057,14 +1057,16 @@ class App(PromptMixin, BaseTk):
 
         screen_width = max(640, self.winfo_screenwidth())
         screen_height = max(600, self.winfo_screenheight())
-        window_width = min(760, max(520, int(screen_width * 0.66)))
         max_window_height = min(820, max(360, int(screen_height * 0.82)))
 
         photo_key = state.get("final_photo_key")
         final_image = decoded_images.get(photo_key) if photo_key else None
         if final_image is not None:
+            window_width = min(760, max(520, int(screen_width * 0.66)))
             window_height = min(860, max(480, int(screen_height * 0.86)))
         else:
+            # Sin foto: también se reduce el ancho para no dejar un panel vacío.
+            window_width = min(640, max(500, int(screen_width * 0.54)))
             # Tamaño provisional pequeño: se recalcula al conocer el contenido real.
             window_height = min(360, max(240, int(screen_height * 0.42)))
         win.geometry(f"{window_width}x{window_height}")
@@ -1101,8 +1103,8 @@ class App(PromptMixin, BaseTk):
             spacing1=0, spacing3=4,
         )
         for heading, body in sections:
-            viewer.insert("end", heading + "\\n", "heading")
-            viewer.insert("end", body + "\\n", "body")
+            viewer.insert("end", heading + "\n", "heading")
+            viewer.insert("end", body + "\n", "body")
         viewer.configure(state="disabled")
 
         if final_image is None:
