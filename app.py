@@ -1150,9 +1150,9 @@ class App(PromptMixin, BaseTk):
     def save_current_design(self):
         """Guarda una única receta completa antes de preparar paquetes o partes."""
         from cambiador.disenos import write_design_archive
-        root_value = self.cfg.get("directorios", {}).get("prompts")
+        root_value = self.cfg.get("directorios", {}).get("disenos", str(app_folder()))
         if not root_value:
-            raise RuntimeError("No hay una carpeta de Prompts configurada.")
+            raise RuntimeError("No hay una carpeta de Diseños configurada.")
         root = Path(root_value).expanduser()
         root.mkdir(parents=True, exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
