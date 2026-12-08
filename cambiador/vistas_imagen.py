@@ -249,6 +249,8 @@ class ImageSlot(ttk.LabelFrame):
         if self in (app.slots.get("ropa"), app.slots.get("parte_arriba"), app.slots.get("parte_abajo")):
             app.update_clothing_slot_states()
             app.update_bare_legs_option()
+        if self in (app.slots.get("fondo"), app.slots.get("pose")):
+            app.update_scene_controls()
 
     def set_enabled(self, enabled):
         # «enabled» conserva el permiso general del modo de trabajo.
@@ -489,6 +491,8 @@ class ImageSlot(ttk.LabelFrame):
         if self in (app.slots.get("ropa"), app.slots.get("parte_arriba"), app.slots.get("parte_abajo")):
             app.update_clothing_slot_states()
             app.update_bare_legs_option()
+        if self in (app.slots.get("fondo"), app.slots.get("pose")):
+            app.update_scene_controls()
         if self is self._controller().slots.get("base"):
             self._controller().base_is_normal = False
             self._controller().base_description = ""
