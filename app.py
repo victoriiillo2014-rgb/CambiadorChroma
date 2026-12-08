@@ -1226,12 +1226,10 @@ class App(PromptMixin, BaseTk):
         final_image = decoded_images.get(photo_key) if photo_key else None
         has_photo = final_image is not None
 
-        # Sin foto final, la ventana se ajusta al resumen; no reserva una zona
-        # de imagen vacía ni ocupa casi toda la pantalla.
-        window_width = min(820, max(560, int(screen_width * 0.72))) if has_photo else min(680, max(520, int(screen_width * 0.55)))
-        window_height = min(820, max(480, int(screen_height * 0.82))) if has_photo else min(360, max(220, int(screen_height * 0.34)))
-        win.geometry(f"{window_width}x{window_height}")
-        win.resizable(False, False)
+        # La revisión ocupa la pantalla; el resumen y los botones quedan siempre
+        # disponibles, mientras la imagen se adapta al espacio que recibe.
+        win.geometry(f"{screen_width}x{screen_height}+0+0")
+        win.resizable(True, True)
 
         frame = ttk.Frame(win, padding=14)
         frame.pack(fill="both", expand=True)
@@ -1239,12 +1237,17 @@ class App(PromptMixin, BaseTk):
         if has_photo:
             image_label = ttk.Label(frame, anchor="center")
             image_label.pack(fill="both", expand=True, pady=(0, 8))
-            preview = final_image.copy()
-            reserved_height = 300
-            preview.thumbnail((window_width - 56, reserved_height), Image.Resampling.LANCZOS)
-            photo = ImageTk.PhotoImage(preview)
-            image_label.configure(image=photo)
-            image_label.image = photo
+
+            def resize_design_preview(_event=None):
+                width = max(1, image_label.winfo_width() - 24)
+                height = max(1, image_label.winfo_height() - 24)
+                preview = final_image.copy()
+                preview.thumbnail((width, height), Image.Resampling.LANCZOS)
+                photo = ImageTk.PhotoImage(preview)
+                image_label.configure(image=photo)
+                image_label.image = photo
+
+            image_label.bind("<Configure>", resize_design_preview)
 
         sections = self._design_change_summary(state)
         viewer = tk.Text(
@@ -1285,7 +1288,11 @@ class App(PromptMixin, BaseTk):
         ttk.Button(buttons, text="Aceptar para cargarlo", command=accept).pack(side="right")
         win.bind("<Escape>", lambda _e: win.destroy())
 
-        self._center_window(win, self)
+        try:
+            win.state("zoomed")
+        except tk.TclError:
+            win.geometry(f"{screen_width}x{screen_height}+0+0")
+        win.focus_set()
         win.grab_set()
         self.wait_window(win)
         return result["accepted"]
