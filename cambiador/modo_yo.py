@@ -42,7 +42,7 @@ class CropReferenceDialog:
         self.win.title(f"Recortar referencia — {title}")
         self.win.geometry("900x690")
         self.win.minsize(560, 420)
-        self.win.transient(parent)
+        self.win.transient(parent.winfo_toplevel())
         self.win.grab_set()
 
         ttk.Label(
