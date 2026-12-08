@@ -1,6 +1,6 @@
-"""Punto de entrada exclusivo de la instalación independiente 1.09e independiente.
+"""Punto de entrada exclusivo de la instalación independiente 1.09f independiente.
 
-Usa un archivo de configuración exclusivo de 1.09e independiente. En el primer inicio conserva únicamente
+Usa un archivo de configuración exclusivo de 1.09f independiente. En el primer inicio conserva únicamente
 la carpeta local «Modelos» y establece la carpeta Imágenes estándar de Windows como punto de partida.
 Las elecciones realizadas posteriormente se guardan solo para esta instalación.
 """
@@ -15,7 +15,7 @@ if getattr(sys, "frozen", False):
     _installation_dir = Path(sys.executable).resolve().parent
 else:
     _installation_dir = Path(__file__).resolve().parent
-_config_path = (_installation_dir / "Cambiador_1.09e_configuracion.json").resolve()
+_config_path = (_installation_dir / "Cambiador_1.09f_configuracion.json").resolve()
 os.environ["CAMBIADOR_CONFIG_FILE"] = str(_config_path)
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 
