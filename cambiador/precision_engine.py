@@ -165,7 +165,7 @@ class PrecisionEngine:
         return ProjectedPoint(
             x=viewport_width * 0.5 + self.camera.pan_x + transformed.x * scale,
             y=viewport_height * 0.5 + self.camera.pan_y - transformed.z * scale,
-            depth=transformed.y,
+            depth=-transformed.y,
             location=location,
             editable=editable,
         )
@@ -195,7 +195,7 @@ class PrecisionEngine:
         """Elige una muestra editable cercana; entre solapadas prioriza la más frontal.
 
         Primero limita la selección a una tolerancia de pantalla. Dentro de esa
-        vecindad selecciona la muestra con menor profundidad de cámara, evitando
+        vecindad selecciona la muestra con menor profundidad de cámara (la cara orientada hacia la cámara tiene profundidad menor), evitando
         que un clic frontal elija por error una muestra de la cara posterior.
         """
         candidates = []
