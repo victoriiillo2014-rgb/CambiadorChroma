@@ -2252,8 +2252,12 @@ class App(PromptMixin, BaseTk):
         item = self.accessories[selection[0]]
         win = tk.Toplevel(self)
         win.title(f"Vista ampliada — {item['label']}")
-        win.geometry("1050x820")
-        win.minsize(520, 420)
+        screen_width = self.winfo_screenwidth()
+        screen_height = self.winfo_screenheight()
+        window_width = min(1050, max(520, screen_width - 80))
+        window_height = min(820, max(420, screen_height - 100))
+        win.geometry(f"{window_width}x{window_height}")
+        win.minsize(min(520, screen_width - 40), min(420, screen_height - 60))
         win.transient(self)
         win.columnconfigure(0, weight=1)
         win.rowconfigure(0, weight=1)
@@ -2267,6 +2271,7 @@ class App(PromptMixin, BaseTk):
         ttk.Label(win, text=f"{item['filename']} · {item['image'].width} × {item['image'].height} píxeles", anchor="center").grid(row=2, column=0, sticky="ew", padx=10, pady=(4, 6))
         ttk.Button(win, text="Cerrar", command=win.destroy).grid(row=3, column=0, pady=(0, 10))
         win.bind("<Escape>", lambda _e: win.destroy())
+        self._center_window(win, self)
 
     def _snapshot_before_clear(self):
         names = (
@@ -2409,8 +2414,12 @@ class App(PromptMixin, BaseTk):
             missing.append("Fondo: no hay foto de referencia; puedes indicar matices en Instrucciones adicionales.")
         win = tk.Toplevel(self)
         win.title("Vista previa del mensaje completo")
-        win.geometry("1000x760")
-        win.minsize(650, 480)
+        screen_width = self.winfo_screenwidth()
+        screen_height = self.winfo_screenheight()
+        window_width = min(1000, max(650, screen_width - 80))
+        window_height = min(760, max(480, screen_height - 100))
+        win.geometry(f"{window_width}x{window_height}")
+        win.minsize(min(650, screen_width - 40), min(480, screen_height - 60))
         win.transient(self)
         win.columnconfigure(0, weight=1)
         win.rowconfigure(1, weight=1)
@@ -2444,6 +2453,7 @@ class App(PromptMixin, BaseTk):
         ttk.Button(buttons, text="Copiar mensaje", command=lambda: self._copy_text(prompt)).pack(side="left", padx=5)
         ttk.Button(buttons, text="Cerrar", command=win.destroy).pack(side="left")
         win.bind("<Escape>", lambda _e: win.destroy())
+        self._center_window(win, self)
 
     def _copy_text(self, value):
         self.clipboard_clear()
