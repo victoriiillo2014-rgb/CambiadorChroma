@@ -448,7 +448,43 @@ class PromptMixin:
             variable.set(hex_color.upper())
 
     def update_color_controls(self):
-        """Muestra los selectores de color solo cuando son necesarios."""
+        """Actualiza las muestras de color y muestra solo los selectores necesarios."""
+        basic_colors = {
+            AUTO: "#b8b8b8", "Negro": "#211d1c", "Castaño oscuro": "#4b2e20",
+            "Castaño claro": "#8b5a2b", "Rubio": "#d6b25e",
+            "Rubio platino": "#f1e7b5", "Pelirrojo": "#b5522a",
+            "Gris/plateado": "#aeb4bc", "Fantasía": "#9b59b6",
+        }
+        fantasy_colors = {
+            "Rosa pastel": "#f4b6c8", "Rosa chicle": "#f45b9a", "Rosa neón": "#ff1493",
+            "Fucsia": "#ff00a8", "Magenta": "#d000a8", "Lila": "#c8a2c8",
+            "Lavanda": "#b7a4e0", "Violeta": "#8f00ff", "Morado": "#6a0dad",
+            "Azul pastel": "#a7d8f0", "Azul cielo": "#4da6ff", "Azul eléctrico": "#1769ff",
+            "Azul turquesa": "#00bcd4", "Turquesa": "#40e0d0", "Verde menta": "#98ffcc",
+            "Verde pastel": "#b7e4c7", "Verde neón": "#39ff14", "Verde esmeralda": "#50c878",
+            "Amarillo": "#ffe600", "Naranja": "#ff8c00", "Coral": "#ff7f50",
+            "Rojo intenso": "#d00000", "Blanco": "#f5f5f5", "Gris plata": "#c0c0c0",
+            "Plateado": "#bfc7d5", "Dorado": "#d4af37", "Arcoíris": "#a78bfa",
+            "Combinación de varios tonos": "#c084fc",
+        }
+        color_choice = self.hair_color_var.get()
+        swatch = basic_colors.get(color_choice, "#b8b8b8")
+        if color_choice == "Personalizado":
+            custom = str(self.hair_custom_var.get() or "")
+            if len(custom) == 7 and custom.startswith("#"):
+                try:
+                    int(custom[1:], 16)
+                    swatch = custom
+                except ValueError:
+                    pass
+        self.hair_color_swatch.configure(background=swatch, text="")
+        fantasy = self.hair_fantasy_var.get()
+        fantasy_swatch = fantasy_colors.get(fantasy, "#b8b8b8")
+        self.hair_fantasy_swatch.configure(
+            background=fantasy_swatch,
+            text="🌈" if fantasy == "Arcoíris" else ("✦" if fantasy == "Combinación de varios tonos" else ""),
+        )
+
         if self.hair_color_var.get() == "Personalizado":
             self.hair_picker.grid()
         else:
