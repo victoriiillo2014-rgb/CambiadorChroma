@@ -1770,7 +1770,7 @@ class PromptMixin:
             if moments_mode:
                 text = f"- MOMENTS BACKGROUND: use image {n} ({FILE_NAMES['fondo']}) as the actual diorama scene. Remove any real person in it completely, reconstruct the hidden background naturally and replace that person with the Funko at the exact same location, scale and spatial relationship to the scene. Do not leave traces or add other people."
             else:
-                text = f"- BACKGROUND: inspect image {n} ({FILE_NAMES['fondo']}) and use its environment: room/location, walls, floor, furniture, objects, colors, layout, perspective, camera viewpoint and lighting. Recreate the scene faithfully. The scene-integration rules below determine whether people and aesthetic details are retained.
+                text = f"- BACKGROUND: inspect image {n} ({FILE_NAMES['fondo']}) and use its environment: room/location, walls, floor, furniture, objects, colors, layout, perspective, camera viewpoint and lighting. Recreate the scene faithfully. The scene-integration rules below determine whether people and aesthetic details are retained."
             if bg_text:
                 text += f" Also follow this description: {bg_text}."
             lines.append(text)
