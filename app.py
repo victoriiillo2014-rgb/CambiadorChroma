@@ -1141,7 +1141,11 @@ class App(PromptMixin, BaseTk):
         try:
             write_design_archive(path, state, images)
             self.status.configure(text=f"Diseño guardado: {path.name}")
-            messagebox.showinfo("Diseño guardado", f"Se guardó «{name}».", parent=self)
+            messagebox.showinfo(
+                "Diseño guardado",
+                f"Diseño guardado correctamente: «{name}».",
+                parent=self,
+            )
         except Exception as exc:
             messagebox.showerror("No se pudo guardar el diseño", str(exc), parent=self)
 
