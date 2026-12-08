@@ -387,7 +387,7 @@ class ModoYOEditor:
                         buffer = BytesIO()
                         trait["cropped_image"].save(buffer, format="JPEG", quality=95)
                         archive.writestr(name, buffer.getvalue())
-                        trait_entry = {key: value for key, value in trait.items() if key != "cropped_image"}
+                        trait_entry = {key: value for key, value in trait.items() if key not in ("cropped_image", "source_path")}
                         trait_entry["photo"] = name
                         zone_entry["traits"].append(trait_entry)
                         resources.append(name)
