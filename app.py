@@ -1617,6 +1617,7 @@ class App(PromptMixin, BaseTk):
             for collection in (self.accessories, self.tattoos, self.makeup_references):
                 collection.clear()
             self.accessory_list.delete(0, "end")
+            self.accessory_preview.set_image(None)
             self.extra.delete("1.0", "end")
             for name, value in state.get("variables", {}).items():
                 if name == "checks" or name not in self.__dict__:
@@ -1658,6 +1659,9 @@ class App(PromptMixin, BaseTk):
             for item in self.accessories:
                 suffix = f' · {item.get("location", "")}' if item.get("location") else ""
                 self.accessory_list.insert("end", f'{item.get("kind", "Accesorio")}: {item.get("label", "")}{suffix}')
+            if self.accessories:
+                self.accessory_list.selection_set(0)
+                self._show_accessory_preview()
             self.tattoos[:] = restore_records(state.get("tattoos", []), "tattoo")
             self.makeup_references[:] = restore_records(state.get("makeup_references", []), "makeup")
             self.accessory_counter = int(state.get("accessory_counter", len(self.accessories)))
