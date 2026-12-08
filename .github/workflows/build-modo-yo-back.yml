@@ -1,0 +1,33 @@
+name: Build Modo YO back-viewer test
+on:
+  push:
+    branches: [Yo]
+    paths:
+      - "modo_yo_prueba_espalda/**"
+      - ".github/workflows/build-modo-yo-back.yml"
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyInstaller
+        run: python -m pip install --upgrade pip pyinstaller
+      - name: Build bundled Windows app
+        run: pyinstaller --noconfirm --clean --windowed --onedir --name ModoYO_Prueba_Espalda modo_yo_prueba_espalda/prueba_espalda.py
+      - name: Package launcher and instructions
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path paquete | Out-Null
+          Copy-Item dist/ModoYO_Prueba_Espalda/* paquete/ -Recurse -Force
+          Set-Content paquete/INICIAR_PRUEBA.bat -Value @('@echo off','cd /d "%~dp0"','start "" "ModoYO_Prueba_Espalda.exe"') -Encoding ASCII
+          Set-Content paquete/LEEME.txt -Value @('Modo YO - prueba de espalda','','Descomprime todo el ZIP en una carpeta. Ejecuta INICIAR_PRUEBA.bat o abre ModoYO_Prueba_Espalda.exe. No requiere instalar Python.','','Prueba esquemática; todavía no es un modelo anatómico definitivo.') -Encoding UTF8
+          Compress-Archive -Path paquete/* -DestinationPath ModoYO_Prueba_Espalda_Windows.zip -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ModoYO_Prueba_Espalda_Windows
+          path: ModoYO_Prueba_Espalda_Windows.zip
+          retention-days: 14
