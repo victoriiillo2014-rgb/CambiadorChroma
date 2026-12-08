@@ -116,7 +116,7 @@ TATTOO_DETAIL_OPTIONS = {
 }
 
 
-APP_VERSION = "1.09e independiente"
+APP_VERSION = "1.09f independiente"
 
 
 
@@ -365,6 +365,37 @@ class App(PromptMixin, BaseTk):
             variable=self.crop_mode_var, command=self.save_crop_mode_setting,
         )
         self.crop_mode_check.grid(row=2, column=0, columnspan=4, sticky="w", pady=(4, 0))
+
+        # Integración de escena: opciones independientes y persistentes.
+        self.scene_use_pose_var = tk.BooleanVar(value=bool(saved.get("usar_pose_referencia", False)))
+        self.scene_keep_people_var = tk.BooleanVar(value=bool(saved.get("conservar_personas_fondo", False)))
+        self.scene_keep_aesthetic_var = tk.BooleanVar(value=bool(saved.get("conservar_detalles_fondo", False)))
+
+        fondo_slot = self.slots["fondo"]
+        self.scene_people_check = ttk.Checkbutton(fondo_slot, text="Conservar personas de la escena",
+            variable=self.scene_keep_people_var, command=self.save_scene_settings)
+        self.scene_people_check.grid(row=2, column=0, columnspan=4, sticky="w", pady=(5, 0))
+        self.scene_people_help = ttk.Label(fondo_slot,
+            text="Mantiene a las personas de la foto en sus posiciones y vestuario. Adapta gestos, acciones y herramientas a la persona generada.",
+            wraplength=245, justify="left")
+        self.scene_people_help.grid(row=3, column=0, columnspan=4, sticky="w", pady=(0, 5))
+        self.scene_aesthetic_check = ttk.Checkbutton(fondo_slot, text="Conservar detalles estéticos de la escena",
+            variable=self.scene_keep_aesthetic_var, command=self.save_scene_settings)
+        self.scene_aesthetic_check.grid(row=4, column=0, columnspan=4, sticky="w")
+        self.scene_aesthetic_help = ttk.Label(fondo_slot,
+            text="Transfiere detalles estéticos visibles del fondo a la persona generada, sin copiar el aspecto de las personas originales.",
+            wraplength=245, justify="left")
+        self.scene_aesthetic_help.grid(row=5, column=0, columnspan=4, sticky="w", pady=(0, 4))
+
+        pose_slot = self.slots["pose"]
+        self.scene_pose_check = ttk.Checkbutton(pose_slot, text="Usar esta referencia de pose",
+            variable=self.scene_use_pose_var, command=self.save_scene_settings)
+        self.scene_pose_check.grid(row=2, column=0, columnspan=4, sticky="w", pady=(5, 0))
+        self.scene_pose_help = ttk.Label(pose_slot,
+            text="Si se activa, la pose dirige la postura. Con fondo, se adapta al mobiliario y perspectiva de la escena.",
+            wraplength=245, justify="left")
+        self.scene_pose_help.grid(row=3, column=0, columnspan=4, sticky="w", pady=(0, 4))
+        self.update_scene_controls()
         self.upper_clothing_var = None
         # La variable inferior existe desde el inicio de la construcción de la
         # interfaz. Algunas rutas de inicialización/variables Tk pueden disparar
@@ -612,6 +643,7 @@ class App(PromptMixin, BaseTk):
         self.bind("<Control-V>", self._on_paste)
         self.update_photo_mode_ui()
         self.update_bare_legs_option()
+        self.update_scene_controls()
         # 1.06a es una instalación independiente y arranca directamente:
         # no muestra bienvenida, aceptación de condiciones ni tutorial inicial.
 
@@ -2042,6 +2074,7 @@ class App(PromptMixin, BaseTk):
             "nail_shape_var", "nail_finish_var", "clothing_var", "garment_length_var",
             "sleeves_var", "upper_clothing_var", "lower_clothing_var", "bare_legs_var",
             "avoid_cleavage_var", "output_format_var", "prompt_style_var",
+            "scene_use_pose_var", "scene_keep_people_var", "scene_keep_aesthetic_var",
         )
         values = {name: getattr(self, name).get() for name in names}
         values["checks"] = {key: var.get() for key, var in self.check_vars.items()}
@@ -2103,6 +2136,7 @@ class App(PromptMixin, BaseTk):
             "nail_shape_var", "nail_finish_var", "clothing_var", "garment_length_var",
             "sleeves_var", "upper_clothing_var", "lower_clothing_var", "bare_legs_var",
             "avoid_cleavage_var", "output_format_var", "prompt_style_var",
+            "scene_use_pose_var", "scene_keep_people_var", "scene_keep_aesthetic_var",
             "background_text", "pose_text",
         )
         return {
@@ -2321,6 +2355,10 @@ class App(PromptMixin, BaseTk):
         self.lower_clothing_var.set(LOWER_CLOTHING_TYPES[0])
         self.bare_legs_var.set(False)
         self.crop_mode_var.set(False)
+        self.scene_use_pose_var.set(False)
+        self.scene_keep_people_var.set(False)
+        self.scene_keep_aesthetic_var.set(False)
+        self.update_scene_controls()
 
         # Cuerpo.
         self.chest_var.set(CHEST_OPTIONS[0])
@@ -2380,7 +2418,28 @@ class App(PromptMixin, BaseTk):
         self.update_photo_mode_ui()
         self.update_color_controls()
         self.active_slot = None
+        self.save_scene_settings()
         self.status.configure(text="Todo restablecido a los valores iniciales.")
+
+    def save_scene_settings(self):
+        """Guarda inmediatamente las opciones de integración de escena."""
+        ajustes = self.cfg.setdefault("ajustes", {})
+        ajustes["usar_pose_referencia"] = bool(self.scene_use_pose_var.get())
+        ajustes["conservar_personas_fondo"] = bool(self.scene_keep_people_var.get())
+        ajustes["conservar_detalles_fondo"] = bool(self.scene_keep_aesthetic_var.get())
+        save_config(self.cfg)
+
+    def update_scene_controls(self):
+        """Activa cada opción solo cuando existe su referencia."""
+        slots = getattr(self, "slots", {})
+        has_background = bool(slots.get("fondo") and slots["fondo"].image is not None)
+        has_pose = bool(slots.get("pose") and slots["pose"].image is not None)
+        for widget in (getattr(self, "scene_people_check", None), getattr(self, "scene_aesthetic_check", None)):
+            if widget is not None:
+                widget.configure(state="normal" if has_background else "disabled")
+        widget = getattr(self, "scene_pose_check", None)
+        if widget is not None:
+            widget.configure(state="normal" if has_pose else "disabled")
 
     def update_reduction_checkbox(self):
         """Activa la reducción solo cuando la prenda inferior es falda o shorts."""
@@ -2710,6 +2769,9 @@ class App(PromptMixin, BaseTk):
             "unas_acabado": self.nail_finish_var.get(),
             "largo_prenda": self.garment_length_var.get(),
             "mangas": self.sleeves_var.get(),
+            "usar_pose_referencia": bool(self.scene_use_pose_var.get()),
+            "conservar_personas_fondo": bool(self.scene_keep_people_var.get()),
+            "conservar_detalles_fondo": bool(self.scene_keep_aesthetic_var.get()),
             **{key: var.get() for key, var in self.check_vars.items()},
         }
         save_config(self.cfg)
@@ -2945,6 +3007,9 @@ class App(PromptMixin, BaseTk):
             "unas_acabado": self.nail_finish_var.get(),
             "largo_prenda": self.garment_length_var.get(),
             "mangas": self.sleeves_var.get(),
+            "usar_pose_referencia": bool(self.scene_use_pose_var.get()),
+            "conservar_personas_fondo": bool(self.scene_keep_people_var.get()),
+            "conservar_detalles_fondo": bool(self.scene_keep_aesthetic_var.get()),
             **{key: var.get() for key, var in self.check_vars.items()},
         }
         save_config(self.cfg)
