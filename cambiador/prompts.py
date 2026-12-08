@@ -968,13 +968,15 @@ class PromptMixin:
 
         # Reglas comunes de resolución: aplican al prompt breve y al detallado.
         background = self.slots.get("fondo").image if self.slots.get("fondo") else None
-        if background is not None:
-            bw, bh = background.size
+        ratio_image = background or self.slots["base"].image
+        ratio_source = "FONDO" if background is not None else "BASE"
+        if ratio_image is not None:
+            bw, bh = ratio_image.size
             import math
             divisor = math.gcd(bw, bh)
             ratio = f"{bw // divisor}:{bh // divisor}"
             prompt += (
-                f"\n\nRESOLUCIÓN Y PROPORCIÓN DE SALIDA — PRIORIDAD ALTA: genera la imagen final con la MÁXIMA RESOLUCIÓN NATIVA DISPONIBLE en la plataforma, con el mayor número de píxeles posible; no entregues una miniatura, vista previa reducida ni versión comprimida de baja calidad. La proporción debe coincidir EXACTAMENTE con la fotografía FONDO ({bw}×{bh} píxeles; proporción {ratio}, {bw / bh:.6f}:1). Mantén esa proporción sin estirar, deformar, recortar ni añadir bandas para forzar otra relación de aspecto. Conserva los detalles finos y la textura natural; no suavices ni reduzcas la nitidez al ampliar."
+                f"\n\nRESOLUCIÓN Y PROPORCIÓN DE SALIDA — PRIORIDAD ALTA: genera la imagen final con la MÁXIMA RESOLUCIÓN NATIVA DISPONIBLE en la plataforma, con el mayor número de píxeles posible; no entregues una miniatura, vista previa reducida ni versión comprimida de baja calidad. La proporción debe coincidir EXACTAMENTE con la fotografía {ratio_source} ({bw}×{bh} píxeles; proporción {ratio}, {bw / bh:.6f}:1). Mantén esa proporción sin estirar, deformar, recortar ni añadir bandas para forzar otra relación de aspecto. Conserva los detalles finos y la textura natural; no suavices ni reduzcas la nitidez al ampliar."
             )
         else:
             prompt += (
