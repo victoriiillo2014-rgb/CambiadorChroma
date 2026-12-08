@@ -776,7 +776,6 @@ class PromptMixin:
         has_hair_reference = self.slots["peinado"].image is not None
         has_facial_makeup = bool(self.makeup_references)
         if has_head_accessory and has_hair_reference and has_facial_makeup:
-            english = prompt.startswith("ONE-PASS") or "MY OWN PHOTO" in prompt or "BASE IDENTITY" in prompt
             if english:
                 prompt += (
                     "\n\nTHREE-WAY HEAD / HAIR / FULL-FACE MAKEUP FUSION — PRIORITY: "
@@ -835,7 +834,6 @@ class PromptMixin:
             "original.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas"
             else ("original.jpg" if self.base_is_normal else "mono.jpg")
         )
-        english = prompt.startswith("ONE-PASS") or "MY OWN PHOTO" in prompt or "BASE IDENTITY" in prompt
         prompt += "\n\n" + image_index_manifest(base_filename, order, language="en" if english else "es")
         return prompt, order
 
