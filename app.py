@@ -582,6 +582,7 @@ class App(PromptMixin, BaseTk):
 
         # Los selectores de color solo aparecen cuando se elige «Personalizado» (o «Otra foto» en piel).
         self.hair_color_var.trace_add("write", lambda *_: self.update_color_controls())
+        self.hair_custom_var.trace_add("write", lambda *_: self.update_color_controls())
         self.hair_fantasy_var.trace_add("write", lambda *_: self.update_color_controls())
         self.skin_tone_var.trace_add("write", lambda *_: self.update_color_controls())
         self.update_color_controls()
