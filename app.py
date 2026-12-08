@@ -2510,7 +2510,7 @@ class App(PromptMixin, BaseTk):
         """Ventana unificada de modificadores y carpetas de trabajo."""
         win = tk.Toplevel(self)
         win.title("Ajustes")
-        win.geometry("1040x780")
+        win.geometry("1040x640")
         win.resizable(False, False)
         win.transient(self)
 
@@ -2524,7 +2524,7 @@ class App(PromptMixin, BaseTk):
         ttk.Label(
             frame,
             text="Los 12 modificadores guardan su configuración y son los únicos que se conservan al pulsar «Limpiar todo».",
-            wraplength=950,
+            wraplength=930,
         ).pack(anchor="w", pady=(0, 8))
 
         options_frame = ttk.LabelFrame(frame, text="Modificadores", padding=10)
@@ -2547,16 +2547,8 @@ class App(PromptMixin, BaseTk):
         def folder_values():
             dirs = self.cfg.get("directorios", {})
             from cambiador.configuracion import windows_pictures_directory
-            props_path = dirs.get("props")
-            if not props_path:
-                props_path = next(
-                    (str(path) for path in (app_folder() / "Props", app_folder() / "Modelos" / "Props")
-                     if path.is_dir()),
-                    "No se ha localizado la ruta existente de Props",
-                )
             return {
                 "Modelos": str(dirs.get("modelos") or app_folder() / "Modelos"),
-                "Props": str(props_path),
                 "Imágenes": str(dirs.get("imagenes") or windows_pictures_directory()),
                 "Prompts": str(dirs.get("prompts") or app_folder() / "Modelos"),
                 "Diseños": str(dirs.get("disenos") or app_folder()),
@@ -2571,13 +2563,13 @@ class App(PromptMixin, BaseTk):
             "Prompts": self.change_prompt_directory,
             "Diseños": self.change_design_directory,
         }
-        for row, name in enumerate(("Modelos", "Props", "Imágenes", "Prompts", "Diseños")):
+        for row, name in enumerate(("Modelos", "Imágenes", "Prompts", "Diseños")):
             ttk.Label(folders_frame, text=f"{name}:").grid(
                 row=row, column=0, sticky="nw", padx=(4, 10), pady=5
             )
             path_label = ttk.Label(
                 folders_frame, text=folder_values()[name],
-                wraplength=690, justify="left",
+                wraplength=650, justify="left",
             )
             path_label.grid(row=row, column=1, sticky="ew", padx=4, pady=5)
             path_labels[name] = path_label
@@ -2594,8 +2586,8 @@ class App(PromptMixin, BaseTk):
 
         ttk.Label(
             frame,
-            text="Modelos y Props muestran sus ubicaciones actuales. Imágenes y Prompts conservan las rutas que ya utiliza la aplicación.",
-            wraplength=950,
+            text="Modelos muestran su ubicación actual. Imágenes y Prompts conservan las rutas que ya utiliza la aplicación.",
+            wraplength=930,
         ).pack(anchor="w", pady=(10, 4))
 
         buttons = ttk.Frame(frame)
