@@ -9,7 +9,7 @@ def flag(value):
     return SimpleNamespace(get=lambda: value)
 
 def dummy(background=True, pose=True, use_pose=False, keep_people=False, keep_details=False):
-    return SimpleNamespace(
+    obj = SimpleNamespace(
         slots={
             "fondo": SimpleNamespace(image=object() if background else None),
             "pose": SimpleNamespace(image=object() if pose else None),
@@ -22,6 +22,9 @@ def dummy(background=True, pose=True, use_pose=False, keep_people=False, keep_de
         selected_image_style=lambda: "Fotorealista",
         funko_edition="Normal",
     )
+    obj._pose_reference_active = lambda: PromptMixin._pose_reference_active(obj)
+    obj._scene_option = lambda name: PromptMixin._scene_option(obj, name)
+    return obj
 
 d=dummy(use_pose=False)
 scene=PromptMixin.scene_integration_prompt(d, False)
