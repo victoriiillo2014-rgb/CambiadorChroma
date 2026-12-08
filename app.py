@@ -2435,10 +2435,10 @@ class App(PromptMixin, BaseTk):
         win.bind("<Escape>", lambda _event: win.destroy())
 
     def open_initial_settings(self):
-        """Edita las casillas que se aplican al iniciar y al restablecer el diseño."""
+        """Ventana unificada de modificadores y carpetas de trabajo."""
         win = tk.Toplevel(self)
-        win.title("Ajustes iniciales")
-        win.geometry("600x610")
+        win.title("Ajustes")
+        win.geometry("1040x780")
         win.resizable(False, False)
         win.transient(self)
 
@@ -2446,38 +2446,97 @@ class App(PromptMixin, BaseTk):
         frame.pack(fill="both", expand=True)
         ttk.Label(
             frame,
-            text="Marca las opciones que quieres activadas por defecto.",
-            wraplength=480,
-        ).pack(anchor="w", pady=(0, 10))
-        options_frame = ttk.LabelFrame(frame, text="Casillas de detalles", padding=10)
-        options_frame.pack(fill="both", expand=True)
-        options_frame.columnconfigure(0, weight=1)
+            text="Modificadores iniciales",
+            font=("Segoe UI", 11, "bold"),
+        ).pack(anchor="w", pady=(0, 5))
+        ttk.Label(
+            frame,
+            text="Los 12 modificadores guardan su configuración y son los únicos que se conservan al pulsar «Limpiar todo».",
+            wraplength=950,
+        ).pack(anchor="w", pady=(0, 8))
 
+        options_frame = ttk.LabelFrame(frame, text="Modificadores", padding=10)
+        options_frame.pack(fill="x", pady=(0, 12))
+        options_frame.columnconfigure((0, 1), weight=1, uniform="modifiercols")
         saved_defaults = self.cfg.get("ajustes_iniciales", {})
         variables = {}
         for i, (key, label_text) in enumerate(CHECK_OPTIONS):
             var = tk.BooleanVar(value=bool(saved_defaults.get(key, CHECK_DEFAULTS.get(key, False))))
             variables[key] = var
             ttk.Checkbutton(options_frame, text=label_text, variable=var).grid(
-                row=i, column=0, sticky="w", padx=5, pady=3
+                row=i // 2, column=i % 2, sticky="w", padx=5, pady=3
             )
+
+        folders_frame = ttk.LabelFrame(frame, text="Carpetas", padding=10)
+        folders_frame.pack(fill="x")
+        folders_frame.columnconfigure(1, weight=1)
+        path_labels = {}
+
+        def folder_values():
+            dirs = self.cfg.get("directorios", {})
+            from cambiador.configuracion import windows_pictures_directory
+            return {
+                "Modelos": str(dirs.get("modelos") or app_folder() / "Modelos"),
+                "Props": str(dirs.get("props") or app_folder() / "Props"),
+                "Imágenes": str(dirs.get("imagenes") or windows_pictures_directory()),
+                "Prompts": str(dirs.get("prompts") or app_folder() / "Modelos"),
+                "Diseños": str(dirs.get("disenos") or app_folder()),
+            }
+
+        def refresh_paths():
+            for name, value in folder_values().items():
+                path_labels[name].configure(text=value)
+
+        folder_actions = {
+            "Imágenes": self.change_image_directory,
+            "Prompts": self.change_prompt_directory,
+            "Diseños": self.change_design_directory,
+        }
+        for row, name in enumerate(("Modelos", "Props", "Imágenes", "Prompts", "Diseños")):
+            ttk.Label(folders_frame, text=f"{name}:").grid(
+                row=row, column=0, sticky="nw", padx=(4, 10), pady=5
+            )
+            path_label = ttk.Label(
+                folders_frame, text=folder_values()[name],
+                wraplength=690, justify="left",
+            )
+            path_label.grid(row=row, column=1, sticky="ew", padx=4, pady=5)
+            path_labels[name] = path_label
+            if name in folder_actions:
+                ttk.Button(
+                    folders_frame, text="Cambiar",
+                    command=lambda action=folder_actions[name]: (action(), refresh_paths()),
+                ).grid(row=row, column=2, sticky="e", padx=(8, 3), pady=3)
+            if name == "Prompts":
+                ttk.Button(
+                    folders_frame, text="Limpieza",
+                    command=self.cleanup_prompts,
+                ).grid(row=row, column=3, sticky="e", padx=(3, 4), pady=3)
 
         ttk.Label(
             frame,
-            text="Los cambios aquí son permanentes. Las casillas de la pantalla principal "
-                 "solo afectan al trabajo actual.",
-            wraplength=440,
+            text="Modelos y Props muestran sus ubicaciones actuales. Imágenes y Prompts conservan las rutas que ya utiliza la aplicación.",
+            wraplength=950,
         ).pack(anchor="w", pady=(10, 4))
+
         buttons = ttk.Frame(frame)
-        buttons.pack(anchor="e", pady=(8, 0))
+        buttons.pack(anchor="e", pady=(10, 0))
 
         def save_initial_settings():
-            self.cfg["ajustes_iniciales"] = {key: bool(var.get()) for key, var in variables.items()}
-            save_config(self.cfg)
+            self.cfg["ajustes_iniciales"] = {
+                key: bool(var.get()) for key, var in variables.items()
+            }
+            if not save_config(self.cfg):
+                messagebox.showerror(
+                    "No se pudieron guardar los ajustes",
+                    "Comprueba los permisos de escritura e inténtalo de nuevo.",
+                    parent=win,
+                )
+                return
             win.destroy()
-            self.status.configure(text="Ajustes iniciales guardados.")
+            self.status.configure(text="Ajustes guardados.")
 
-        ttk.Button(buttons, text="Cancelar", command=win.destroy).pack(side="left", padx=(0, 8))
+        ttk.Button(buttons, text="Cerrar", command=win.destroy).pack(side="left", padx=(0, 8))
         ttk.Button(buttons, text="Guardar ajustes", command=save_initial_settings).pack(side="left")
         self._center_window(win, self)
         win.grab_set()
