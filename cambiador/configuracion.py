@@ -43,9 +43,14 @@ def default_directories():
     # La independiente 1.09 parte de la carpeta Imágenes estándar de Windows.
     images_dir = windows_pictures_directory()
     images_dir.mkdir(parents=True, exist_ok=True)
+    props_candidates = (
+        app_folder() / "Props",
+        models_dir / "Props",
+    )
+    existing_props = next((path for path in props_candidates if path.is_dir()), None)
     return {
         "modelos": str(models_dir),
-        "props": str(app_folder() / "Props"),
+        "props": str(existing_props) if existing_props else "",
         "prompts": str(models_dir),
         "imagenes": str(images_dir),
         "disenos": str(app_folder()),
