@@ -366,35 +366,38 @@ class App(PromptMixin, BaseTk):
         )
         self.crop_mode_check.grid(row=2, column=0, columnspan=4, sticky="w", pady=(4, 0))
 
-        # Integración de escena: opciones independientes y persistentes.
+        # Integración de escena: controles agrupados debajo de las referencias.
         self.scene_use_pose_var = tk.BooleanVar(value=bool(saved.get("usar_pose_referencia", False)))
         self.scene_keep_people_var = tk.BooleanVar(value=bool(saved.get("conservar_personas_fondo", False)))
         self.scene_keep_aesthetic_var = tk.BooleanVar(value=bool(saved.get("conservar_detalles_fondo", False)))
 
-        fondo_slot = self.slots["fondo"]
-        self.scene_people_check = ttk.Checkbutton(fondo_slot, text="Conservar personas de la escena",
-            variable=self.scene_keep_people_var, command=self.save_scene_settings)
-        self.scene_people_check.grid(row=2, column=0, columnspan=4, sticky="w", pady=(5, 0))
-        self.scene_people_help = ttk.Label(fondo_slot,
-            text="Mantiene a las personas de la foto en sus posiciones y vestuario. Adapta gestos, acciones y herramientas a la persona generada.",
-            wraplength=245, justify="left")
-        self.scene_people_help.grid(row=3, column=0, columnspan=4, sticky="w", pady=(0, 5))
-        self.scene_aesthetic_check = ttk.Checkbutton(fondo_slot, text="Conservar detalles estéticos de la escena",
-            variable=self.scene_keep_aesthetic_var, command=self.save_scene_settings)
-        self.scene_aesthetic_check.grid(row=4, column=0, columnspan=4, sticky="w")
-        self.scene_aesthetic_help = ttk.Label(fondo_slot,
-            text="Transfiere detalles estéticos visibles del fondo a la persona generada, sin copiar el aspecto de las personas originales.",
-            wraplength=245, justify="left")
-        self.scene_aesthetic_help.grid(row=5, column=0, columnspan=4, sticky="w", pady=(0, 4))
+        scene_frame = ttk.LabelFrame(left, text="Integración de escena (Fondo / Pose)", padding=6)
+        scene_frame.grid(row=3, column=0, columnspan=4, padx=6, pady=4, sticky="ew")
+        scene_frame.columnconfigure(0, weight=1, uniform="sceneopts")
+        scene_frame.columnconfigure(1, weight=2, uniform="sceneopts")
 
-        pose_slot = self.slots["pose"]
-        self.scene_pose_check = ttk.Checkbutton(pose_slot, text="Usar esta referencia de pose",
+        self.scene_pose_check = ttk.Checkbutton(scene_frame, text="Usar referencia de pose",
             variable=self.scene_use_pose_var, command=self.save_scene_settings)
-        self.scene_pose_check.grid(row=2, column=0, columnspan=4, sticky="w", pady=(5, 0))
-        self.scene_pose_help = ttk.Label(pose_slot,
-            text="Si se activa, la pose dirige la postura. Con fondo, se adapta al mobiliario y perspectiva de la escena.",
-            wraplength=245, justify="left")
-        self.scene_pose_help.grid(row=3, column=0, columnspan=4, sticky="w", pady=(0, 4))
+        self.scene_pose_check.grid(row=0, column=0, sticky="w")
+        self.scene_pose_help = ttk.Label(scene_frame,
+            text="Activa pose.jpg para dirigir la postura. Si hay fondo, la pose se adapta al mobiliario y la perspectiva de esa escena.",
+            wraplength=430, justify="left")
+        self.scene_pose_help.grid(row=1, column=0, sticky="nw", pady=(0, 4))
+
+        self.scene_people_check = ttk.Checkbutton(scene_frame, text="Conservar personas de la escena",
+            variable=self.scene_keep_people_var, command=self.save_scene_settings)
+        self.scene_people_check.grid(row=0, column=1, sticky="w")
+        self.scene_people_help = ttk.Label(scene_frame,
+            text="Mantiene a las personas de la foto en sus posiciones y vestuario. Adapta gestos, acciones y herramientas a la persona generada.",
+            wraplength=650, justify="left")
+        self.scene_people_help.grid(row=1, column=1, sticky="nw", pady=(0, 5))
+        self.scene_aesthetic_check = ttk.Checkbutton(scene_frame, text="Conservar detalles estéticos de la escena",
+            variable=self.scene_keep_aesthetic_var, command=self.save_scene_settings)
+        self.scene_aesthetic_check.grid(row=2, column=1, sticky="w")
+        self.scene_aesthetic_help = ttk.Label(scene_frame,
+            text="Transfiere detalles estéticos visibles del fondo a la persona generada, sin copiar la identidad ni el aspecto de las personas originales.",
+            wraplength=650, justify="left")
+        self.scene_aesthetic_help.grid(row=3, column=1, sticky="nw", pady=(0, 4))
         self.update_scene_controls()
         self.upper_clothing_var = None
         # La variable inferior existe desde el inicio de la construcción de la
@@ -422,7 +425,7 @@ class App(PromptMixin, BaseTk):
         # ---- Fila 2 · columna 1: cuerpo
         body_f = ttk.LabelFrame(left, text="Cuerpo", padding=6)
         self.body_frame = body_f
-        body_f.grid(row=3, column=0, padx=6, pady=4, sticky="nsew")
+        body_f.grid(row=4, column=0, padx=6, pady=4, sticky="nsew")
         body_f.columnconfigure(1, weight=1)
         self.chest_var = sv("pecho", BODY_ADJUSTMENT_DEFAULTS["pecho"])
         self.figure_var = sv("figura", BODY_ADJUSTMENT_DEFAULTS["figura"])
@@ -438,7 +441,7 @@ class App(PromptMixin, BaseTk):
         # ---- Fila 2 · columna 2: pelo
         hair_f = ttk.LabelFrame(left, text="Pelo", padding=6)
         self.hair_frame = hair_f
-        hair_f.grid(row=3, column=1, padx=6, pady=4, sticky="nsew")
+        hair_f.grid(row=4, column=1, padx=6, pady=4, sticky="nsew")
         hair_f.columnconfigure(1, weight=1)
         self.hair_color_var = sv("color_pelo", AUTO)
         self.hair_custom_var = sv("color_pelo_personalizado", "")
@@ -462,7 +465,7 @@ class App(PromptMixin, BaseTk):
 
         # ---- Fila 2 · columna 3: piel (arriba) y uñas (abajo)
         mid = ttk.Frame(left)
-        mid.grid(row=3, column=2, padx=6, pady=4, sticky="nsew")
+        mid.grid(row=4, column=2, padx=6, pady=4, sticky="nsew")
         mid.columnconfigure(0, weight=1)
 
         skin_f = ttk.LabelFrame(mid, text="Piel", padding=6)
@@ -543,7 +546,7 @@ class App(PromptMixin, BaseTk):
         # ---- Fila 3: casillas, repartidas a lo ancho en cuatro columnas
         details = ttk.LabelFrame(left, text="Ajustes específicos", padding=6)
         self.details_frame = details
-        details.grid(row=4, column=0, columnspan=4, padx=6, pady=4, sticky="ew")
+        details.grid(row=5, column=0, columnspan=4, padx=6, pady=4, sticky="ew")
         details.columnconfigure((0, 1, 2, 3), weight=1, uniform="checks")
         self.check_vars = {}
         self.reduction_check = None
@@ -568,7 +571,7 @@ class App(PromptMixin, BaseTk):
         # Accesorios: seleccionar tipo en cada alta; ubicación para piercing, relojes, pulseras, anillos y tobilleras.
         extras = ttk.LabelFrame(left, text="Accesorios", padding=5)
         self.accessories_frame = extras
-        extras.grid(row=3, column=3, padx=6, pady=4, sticky="nsew")
+        extras.grid(row=4, column=3, padx=6, pady=4, sticky="nsew")
         extras.columnconfigure(0, weight=1)
         extras.rowconfigure(0, weight=1)
         self.accessory_list = tk.Listbox(extras, height=4, exportselection=False)
@@ -584,7 +587,7 @@ class App(PromptMixin, BaseTk):
 
         extra_f = ttk.LabelFrame(left, text="Instrucciones adicionales (opcional)", padding=6)
         self.extra_frame = extra_f
-        extra_f.grid(row=5, column=0, columnspan=4, padx=6, pady=4, sticky="nsew")
+        extra_f.grid(row=6, column=0, columnspan=4, padx=6, pady=4, sticky="nsew")
         extra_f.columnconfigure(0, weight=1)
         extra_f.rowconfigure(1, weight=1)
         ttk.Label(
