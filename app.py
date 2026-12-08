@@ -116,7 +116,7 @@ TATTOO_DETAIL_OPTIONS = {
 }
 
 
-APP_VERSION = "1.10b independiente"
+APP_VERSION = "1.10c independiente"
 
 
 
@@ -298,7 +298,7 @@ class App(PromptMixin, BaseTk):
         ttk.Button(bar, text="🤖 ChatGPT", style="Top.TButton",
                    command=lambda: __import__("webbrowser").open_new_tab("https://chatgpt.com/")).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="👁 Vista previa", style="Top.TButton", command=self.preview_prompt).pack(side="left", padx=(0, 3))
-        ttk.Button(bar, text="🗑 Limpiar", style="Top.TButton", command=self.clear_all).pack(side="left", padx=(0, 3))
+        ttk.Button(bar, text="✨ Nuevo diseño", style="Top.TButton", command=self.clear_all).pack(side="left", padx=(0, 3))
         # Todos los accesos superiores permanecen en una única fila compacta.
         ttk.Button(bar, text="⚙ Ajustes", style="Top.TButton", command=self.open_initial_settings).pack(side="left", padx=(0, 3))
         self.catalogador_button = ttk.Button(
@@ -2523,7 +2523,7 @@ class App(PromptMixin, BaseTk):
         ).pack(anchor="w", pady=(0, 5))
         ttk.Label(
             frame,
-            text="Los 12 modificadores guardan su configuración y son los únicos que se conservan al pulsar «Limpiar todo».",
+            text="Los 12 modificadores solo se guardan al pulsar «Guardar ajustes» y son los únicos que se conservan al empezar un diseño nuevo.",
             wraplength=930,
         ).pack(anchor="w", pady=(0, 8))
 
@@ -2594,24 +2594,23 @@ class App(PromptMixin, BaseTk):
         buttons.pack(anchor="e", pady=(10, 0))
 
         def save_initial_settings(close_window=True):
-            self.cfg["ajustes_iniciales"] = {
+            # Guardado explícito y transaccional: no cambia la configuración
+            # activa hasta que el archivo se haya escrito correctamente.
+            candidate = dict(self.cfg)
+            candidate["ajustes_iniciales"] = {
                 key: bool(var.get()) for key, var in variables.items()
             }
-            if not save_config(self.cfg):
+            if not save_config(candidate):
                 messagebox.showerror(
                     "No se pudieron guardar los ajustes",
                     "Comprueba los permisos de escritura e inténtalo de nuevo.",
                     parent=win,
                 )
                 return
+            self.cfg["ajustes_iniciales"] = dict(candidate["ajustes_iniciales"])
             self.status.configure(text="Ajustes guardados.")
             if close_window:
                 win.destroy()
-
-        # Guardar cada cambio de casilla al instante para que Limpiar todo
-        # nunca dependa de que el usuario recuerde pulsar el botón Guardar.
-        for var in variables.values():
-            var.trace_add("write", lambda *_args: save_initial_settings(False))
 
         ttk.Button(buttons, text="Cerrar", command=win.destroy).pack(side="left", padx=(0, 8))
         ttk.Button(buttons, text="Guardar ajustes", command=save_initial_settings).pack(side="left")
@@ -2620,9 +2619,15 @@ class App(PromptMixin, BaseTk):
         win.bind("<Escape>", lambda _event: win.destroy())
 
     def clear_all(self):
-        """Restablece toda la aplicación a sus valores iniciales guardados."""
-        # Las casillas de Ajustes son persistentes y no forman parte del
-        # estado temporal que «Limpiar todo» restablece.
+        """Comienza un diseño nuevo, tras confirmar la operación."""
+        if not messagebox.askyesno(
+            "Nuevo diseño",
+            "¿Seguro que quieres empezar un diseño nuevo?\n\nSe borrará el trabajo actual.",
+            parent=self,
+            default="no",
+        ):
+            return
+        # Solo sobreviven los 12 modificadores guardados explícitamente.
         saved_initial_settings = dict(self.cfg.get("ajustes_iniciales", {}))
         self._undo_snapshot = self._snapshot_before_clear()
         # Vaciar todas las fotografías, incluso si algún hueco estaba desactivado.
@@ -2705,7 +2710,7 @@ class App(PromptMixin, BaseTk):
         self.update_color_controls()
         self.active_slot = None
         self.save_scene_settings()
-        self.status.configure(text="Todo restablecido a los valores iniciales.")
+        self.status.configure(text="Diseño nuevo iniciado.")
 
     def save_scene_settings(self):
         """Guarda inmediatamente las opciones de integración de escena."""
