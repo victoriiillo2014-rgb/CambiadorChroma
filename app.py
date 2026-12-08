@@ -369,6 +369,26 @@ class App(PromptMixin, BaseTk):
         )
         self.crop_mode_check.grid(row=2, column=0, columnspan=4, sticky="w", pady=(4, 0))
 
+        # Opciones auxiliares de conservación de uñas, fuera del modo Solo uñas.
+        self.keep_hand_nails_var = tk.BooleanVar(
+            value=bool(saved.get("no_modificar_unas_manos", False))
+        )
+        self.keep_foot_nails_var = tk.BooleanVar(
+            value=bool(saved.get("no_modificar_unas_pies", False))
+        )
+        self.keep_hand_nails_check = ttk.Checkbutton(
+            self.slots["unas_manos"], text="No modificar las uñas de las manos",
+            variable=self.keep_hand_nails_var,
+            command=self.save_nail_preservation_settings,
+        )
+        self.keep_hand_nails_check.grid(row=2, column=0, columnspan=4, sticky="w", pady=(4, 0))
+        self.keep_foot_nails_check = ttk.Checkbutton(
+            self.slots["unas_pies"], text="No modificar las uñas de los pies",
+            variable=self.keep_foot_nails_var,
+            command=self.save_nail_preservation_settings,
+        )
+        self.keep_foot_nails_check.grid(row=2, column=0, columnspan=4, sticky="w", pady=(4, 0))
+
         # Integración de escena: controles agrupados debajo de las referencias.
         self.scene_use_pose_var = tk.BooleanVar(value=bool(saved.get("usar_pose_referencia", False)))
         self.scene_keep_people_var = tk.BooleanVar(value=bool(saved.get("conservar_personas_fondo", False)))
