@@ -769,6 +769,9 @@ class PromptMixin:
         else:
             prompt, order = self.build_prompt_detailed()
 
+        # El idioma debe definirse siempre: también se usa en el bloque fondo + pose,
+        # aunque no coincidan los tres tipos de referencia de cabeza.
+        english = prompt.startswith("ONE-PASS") or "MY OWN PHOTO" in prompt or "BASE IDENTITY" in prompt
         has_head_accessory = any(item.get("kind") == "Complementos de cabeza" for item in self.accessories)
         has_hair_reference = self.slots["peinado"].image is not None
         has_facial_makeup = bool(self.makeup_references)
