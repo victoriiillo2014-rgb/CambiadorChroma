@@ -127,6 +127,7 @@ jobs:
           if (-not (Test-Path "paquete-1.09d/Cambiador.exe")) { throw "Falta Cambiador.exe." }
           if (-not (Test-Path "paquete-1.09d/cambiador/prompts.py")) { throw "Falta el módulo externo cambiador/prompts.py." }
           if (-not (Test-Path "paquete-1.09d/cambiador/configuracion.py")) { throw "Falta el módulo externo cambiador/configuracion.py." }
+          python -c "import sys; from pathlib import Path; sys.path.insert(0, str(Path('paquete-1.09d').resolve())); import cambiador; import cambiador.constantes; import cambiador.configuracion; import cambiador.vistas_imagen; import cambiador.prompts; import cambiador.referencias; print('OK: módulos externos importables desde la carpeta instalada')"
           Compress-Archive -Path "paquete-1.09d/*" -DestinationPath Cambiador_v1.09d_independiente.zip -Force
 
       - name: Publicar ZIP de instalación
