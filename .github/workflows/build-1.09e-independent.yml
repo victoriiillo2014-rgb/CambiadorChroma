@@ -40,6 +40,30 @@ jobs:
           import app
           from cambiador.prompts import PromptMixin
 
+          # Regresión del error "cannot access local variable 'english'".
+          # Fondo + pose debe funcionar aunque NO haya las tres referencias de cabeza.
+          def check_fondo_pose_language(text, expected):
+              dummy = SimpleNamespace(
+                  _save_tattoo_location=lambda: None,
+                  prompt_style_var=SimpleNamespace(get=lambda: "Detallado"),
+                  build_prompt_detailed=lambda: (text, []),
+                  build_prompt_brief=lambda: (text, []),
+                  accessories=[],
+                  slots={
+                      "peinado": SimpleNamespace(image=None),
+                      "fondo": SimpleNamespace(image=object()),
+                      "pose": SimpleNamespace(image=object()),
+                  },
+                  makeup_references=[],
+                  base_is_normal=False,
+                  base_description="mono chroma",
+              )
+              generated, _ = PromptMixin.build_prompt(dummy)
+              assert expected in generated
+
+          check_fondo_pose_language("ONE-PASS: test", "BACKGROUND & POSE ACTION TRANSFER")
+          check_fondo_pose_language("PROMPT EN ESPAÑOL", "TRANSFERENCIA DE ACCIÓN ENTRE FONDO Y POSE")
+
           state = {
               "variables": {
                   "checks": {
@@ -88,8 +112,8 @@ jobs:
               assert not package.exists()
               assert marker.read_text(encoding="utf-8") == "no tocar"
           print("OK: resumen, estilo, pose y limpieza temporal segura")
-          '@ | Set-Content -Encoding utf8 regression_109d.py
-          python regression_109d.py
+          '@ | Set-Content -Encoding utf8 regression_109e.py
+          python regression_109e.py
           "Pruebas de regresión 1.09e: correctas" | Set-Content -Encoding utf8 informe-pruebas-1.09e.txt
 
       - name: Conservar informe de pruebas
