@@ -61,6 +61,8 @@ jobs:
                   base_is_normal=False,
                   base_description="mono chroma",
               )
+              dummy._pose_reference_active = lambda: PromptMixin._pose_reference_active(dummy)
+              dummy._scene_option = lambda name: PromptMixin._scene_option(dummy, name)
               generated, _ = PromptMixin.build_prompt(dummy)
               assert expected in generated
 
