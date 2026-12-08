@@ -761,6 +761,89 @@ class PromptMixin:
             return f"GUANTES: reproduce fielmente la imagen {number} ({filename}). Respeta si la referencia muestra un solo guante o un par: no inventes el segundo si solo aparece uno y no omitas ninguno si aparece el par. Ajústalos naturalmente a las manos de la BASE sin cambiar su anatomía ni su pose."
         return f"ACCESORIO / JOYERÍA ({kind}): utiliza la imagen {number} ({filename}) como referencia de esta pieza. Reprodúcela fielmente y colócala correctamente, sin sustituirla ni añadir piezas no solicitadas. Muéstrala solo si su ubicación queda visible de forma natural; si la pose, la ropa o el encuadre la ocultan, omítela en lugar de modificar la pose, la ropa o la anatomía."
 
+    def _pose_reference_active(self):
+        """La referencia de pose solo participa si el usuario activa su casilla."""
+        slot = self.slots.get("pose")
+        variable = getattr(self, "scene_use_pose_var", None)
+        return bool(slot and slot.image is not None and variable is not None and variable.get())
+
+    def _scene_option(self, name):
+        variable = getattr(self, name, None)
+        return bool(variable.get()) if variable is not None else False
+
+    def output_framing_line_en(self, base_w, base_h):
+        style = self.selected_image_style()
+        if style == "Funko" and getattr(self, "funko_edition", "Normal") == "Funko Pop! Moments":
+            return "Use the special wide horizontal 4:3 composition defined for Funko Pop! Moments; this overrides the normal scene and BASE framing."
+        if style in ("Funko", "LEGO"):
+            return "Use the special vertical 3:4 composition defined for the selected Funko/LEGO style; the style-specific framing takes priority."
+        if self.base_is_normal and self.base_description.lower() == "solo uñas":
+            return f"Keep the exact framing and aspect ratio of BASE ({base_w}×{base_h} pixels); edit only the naturally visible nails."
+        if self.slots["fondo"].image is not None:
+            return "Match the exact framing, camera distance and aspect ratio of fondo.jpg. Preserve its full scene composition; do not force the BASE crop or orientation. Use the highest native output resolution available without changing that framing."
+        if self._pose_reference_active():
+            return "Match the exact framing and aspect ratio of pose.jpg. Preserve its crop and composition rather than forcing the BASE framing, and use the highest native output resolution available."
+        return f"Keep the exact framing and aspect ratio of BASE ({base_w}×{base_h} pixels); use the highest native output resolution available without cropping or reducing detail."
+
+    def output_framing_line_es(self, base_w, base_h):
+        style = self.selected_image_style()
+        if style == "Funko" and getattr(self, "funko_edition", "Normal") == "Funko Pop! Moments":
+            return "Utiliza la composición horizontal panorámica 4:3 específica de Funko Pop! Moments; tiene prioridad sobre el encuadre normal de escena y BASE."
+        if style in ("Funko", "LEGO"):
+            return "Utiliza la composición vertical 3:4 específica del estilo Funko/LEGO seleccionado; el encuadre propio del estilo tiene prioridad."
+        if self.base_is_normal and self.base_description.lower() == "solo uñas":
+            return f"Conserva exactamente el encuadre y la proporción de BASE ({base_w}×{base_h} píxeles); modifica solo las uñas visibles de forma natural."
+        if self.slots["fondo"].image is not None:
+            return "Respeta exactamente el encuadre, la distancia de cámara y la proporción de fondo.jpg. Conserva toda su composición; no fuerces el recorte ni la orientación de BASE. Utiliza la máxima resolución nativa disponible sin cambiar ese encuadre."
+        if self._pose_reference_active():
+            return "Respeta exactamente el encuadre y la proporción de pose.jpg. Conserva su recorte y composición, sin forzar el encuadre de BASE, y utiliza la máxima resolución nativa disponible."
+        return f"Conserva exactamente el encuadre y la proporción de BASE ({base_w}×{base_h} píxeles); utiliza la máxima resolución nativa disponible sin recortar ni reducir detalles."
+
+    def scene_integration_prompt(self, english):
+        """Genera un único bloque de escena, sin instrucciones incompatibles."""
+        if self.slots["fondo"].image is None or (
+            self.base_is_normal and self.base_description.lower() == "solo uñas"
+        ):
+            return ""
+        use_pose = self._pose_reference_active()
+        keep_people = self._scene_option("scene_keep_people_var")
+        keep_aesthetic = self._scene_option("scene_keep_aesthetic_var")
+        if english:
+            parts = [
+                "SCENE INTEGRATION — PRIORITY RULES: use fondo.jpg as the authoritative source for the complete environment, camera viewpoint, perspective, framing and aspect ratio. Replace only the main focal person with the BASE user, preserving the main subject's scene position, scale and spatial relationship to the environment."
+            ]
+            if use_pose:
+                parts.append("POSE MODE: fondo.jpg controls only the environment, lighting, camera framing, perspective and aspect ratio. Use pose.jpg for the user's body posture and limb gestures, adapting them naturally to the furniture, supports, action and physical layout of fondo.jpg. Do not copy pose.jpg's separate background or force its camera crop over fondo.jpg.")
+            else:
+                parts.append("INTEGRATED SCENE POSE: use fondo.jpg for the main person's exact body posture, contact points, orientation and position within the scene. The BASE user takes that exact integrated position and posture. Ignore pose.jpg completely, even if a pose file is attached but its checkbox is off")
+            if keep_people:
+                parts.append("SECONDARY PEOPLE: keep the other people visible in fondo.jpg in their exact scene positions, outfits and recognizable appearance. Adapt their gestures, actions, hands and tools naturally to the BASE user's selected hair, nails, makeup, accessories and other changes; keep the interaction physically believable")
+            else:
+                parts.append("CLEAN SCENE: remove every person from fondo.jpg, including secondary people, and naturally reconstruct the hidden environment. Keep only the BASE user as the generated main subject; do not leave traces, silhouettes, clothing fragments or shadows of removed people")
+            if keep_aesthetic:
+                parts.append("SCENE AESTHETIC DETAILS: transfer compatible aesthetic details visible on or around the original main subject in fondo.jpg to the generated BASE person, such as distinctive accessories, decorative details, surface styling or scene-specific layers. Preserve the user's selected clothing and dedicated references as the primary clothing design; place compatible scene layers naturally over them. Do not transfer the original person's identity, face, body or overall appearance")
+            else:
+                parts.append("Do not transfer the original main person's clothing design, personal accessories or appearance from fondo.jpg. Use BASE identity and the user's selected references; keep the background scene itself intact")
+            parts.append("Integrate the BASE person with correct scale, physical contact, lighting, shadows, reflections and perspective")
+            return "\n\n" + " ".join(parts)
+        parts = [
+            "INTEGRACIÓN DE ESCENA — REGLAS DE PRIORIDAD: utiliza fondo.jpg como fuente principal del entorno completo, punto de vista de cámara, perspectiva, encuadre y proporción. Sustituye únicamente a la persona principal por la persona BASE, conservando su posición en la escena, escala y relación espacial con el entorno."
+        ]
+        if use_pose:
+            parts.append("MODO POSE: fondo.jpg controla únicamente el entorno, la iluminación, el encuadre de cámara, la perspectiva y la proporción. Utiliza pose.jpg para la postura corporal y los gestos de la persona, adaptándolos naturalmente al mobiliario, apoyos, acción y disposición física de fondo.jpg. No copies el fondo independiente de pose.jpg ni impongas su recorte de cámara sobre fondo.jpg.")
+        else:
+            parts.append("POSE INTEGRADA EN LA ESCENA: utiliza fondo.jpg para reproducir la postura corporal exacta de la persona principal, sus puntos de contacto, orientación y posición dentro de la escena. La persona BASE ocupa esa misma posición y postura integrada. Ignora por completo pose.jpg, aunque haya un archivo cargado cuya casilla no esté activada")
+        if keep_people:
+            parts.append("PERSONAS SECUNDARIAS: conserva a las demás personas que aparecen en fondo.jpg en sus posiciones exactas, con su vestuario y aspecto reconocible. Adapta sus gestos, acciones, manos y herramientas de forma natural al peinado, uñas, maquillaje, complementos y demás cambios seleccionados para la persona BASE; mantén una interacción físicamente creíble")
+        else:
+            parts.append("ESCENA LIMPIA: elimina de fondo.jpg a todas las personas, incluidas las secundarias, y reconstruye naturalmente el entorno que quedaba oculto. Conserva únicamente a la persona BASE como sujeto principal; no dejes rastros, siluetas, fragmentos de ropa ni sombras de las personas eliminadas")
+        if keep_aesthetic:
+            parts.append("DETALLES ESTÉTICOS DE LA ESCENA: transfiere a la persona BASE los detalles estéticos compatibles que se vean sobre o alrededor de la persona principal original en fondo.jpg, como complementos distintivos, detalles decorativos, estilismo superficial o capas propias de la escena. Conserva la ropa seleccionada y las referencias específicas como diseño principal del vestuario; integra naturalmente las capas compatibles por encima. No transfieras la identidad, rostro, cuerpo ni apariencia global de la persona original")
+        else:
+            parts.append("No transfieras de fondo.jpg el diseño de ropa, los complementos personales ni la apariencia de la persona principal original. Utiliza la identidad BASE y las referencias seleccionadas por el usuario; conserva intacto el escenario")
+        parts.append("Integra a la persona BASE con escala, contacto físico, iluminación, sombras, reflejos y perspectiva correctos")
+        return "\n\n" + " ".join(parts)
+
     def build_prompt(self):
         """Devuelve el mensaje con reglas comunes y mapa verificable de referencias."""
         self._save_tattoo_location()
@@ -806,60 +889,28 @@ class PromptMixin:
                     "sobre/alrededor de la capa cosmética cuando existan."
                 )
 
-        # Integración de escena: el fondo define encuadre y entorno; la pose aporta gestos,
-        # salvo que la disposición física del fondo requiera sentarse o reclinarse.
-        if self.slots["fondo"].image is not None:
+        # Jerarquía única: fondo define escena y encuadre; la casilla de pose
+        # decide si la postura viene de fondo o de pose.jpg.
+        has_background = self.slots["fondo"].image is not None and not (
+            self.base_is_normal and self.base_description.lower() == "solo uñas"
+        )
+        pose_active = self._pose_reference_active()
+        if has_background:
+            conflict_markers = (
+                "BASE POSE PRESERVATION", "CONSERVACIÓN DE LA POSE BASE",
+                "BACKGROUND REFERENCE LOCK", "FIDELIDAD ABSOLUTA DEL FONDO",
+                "POSE REFERENCE LOCK", "FIDELIDAD ABSOLUTA DE LA POSE",
+            )
+            prompt = "\n".join(
+                line for line in prompt.splitlines()
+                if not any(marker in line for marker in conflict_markers)
+            )
+            prompt += self.scene_integration_prompt(english)
+        elif pose_active:
             if english:
-                prompt += (
-                    "\\n\\nSCENE INTEGRATION & CONFLICT RESOLUTION (BACKGROUND + BASE + POSE): "
-                    "Use fondo.jpg as the authoritative scene reference. Match its exact framing, camera distance, "
-                    "perspective and aspect ratio; do not force the BASE image's vertical or horizontal crop. "
-                    "Replace ONLY the main focal person in fondo.jpg with the person from BASE, preserving the "
-                    "background environment and all secondary people (such as stylists, technicians or companions) "
-                    "in their original positions, outfits and recognizable appearance. Do not remove, replace, "
-                    "duplicate or reposition secondary people. Adapt their hand gestures and tools naturally to "
-                    "the user's new hair, makeup or accessories while keeping their interaction believable. "
-                    "Retain functional scene props worn over clothing in fondo.jpg, including salon towels, "
-                    "capes, spa wraps or similar protective coverings; layer them naturally over the selected "
-                    "outfit without replacing the user's chosen clothing underneath. "
-                    "When pose.jpg is also provided and conflicts with furniture, seating or the physical layout "
-                    "of fondo.jpg, prioritize the physically compatible seated, standing or reclining posture "
-                    "required by fondo.jpg. Transfer the limb gestures and expressive details from pose.jpg as "
-                    "closely as physically possible within that environment. Keep the main subject integrated "
-                    "with correct scale, contact, lighting, shadows and perspective."
-                )
+                prompt += "\n\nPOSE REFERENCE: transfer the body posture and limb gestures from pose.jpg while preserving the BASE person's identity and selected outfit."
             else:
-                prompt += (
-                    "\\n\\nINTEGRACIÓN DE ESCENA Y RESOLUCIÓN DE CONFLICTOS (FONDO + BASE + POSE): "
-                    "Utiliza fondo.jpg como referencia principal de la escena. Respeta exactamente su encuadre, "
-                    "distancia de cámara, perspectiva y proporción; no fuerces el recorte vertical u horizontal "
-                    "de BASE. Sustituye ÚNICAMENTE a la persona principal de fondo.jpg por la persona de BASE, "
-                    "conservando el entorno y a todas las personas secundarias (como estilistas, técnicos o "
-                    "acompañantes) en sus posiciones originales, con sus vestimentas y aspecto reconocible. "
-                    "No elimines, sustituyas, dupliques ni reubiques a las personas secundarias. Adapta sus "
-                    "gestos de manos y herramientas de forma natural al nuevo peinado, maquillaje o complementos "
-                    "de la persona usuaria, manteniendo una interacción creíble. Conserva los elementos "
-                    "funcionales de la escena que se llevan por encima de la ropa en fondo.jpg, incluidos "
-                    "toallas de peluquería, capas, envolturas de spa o prendas protectoras similares; colócalos "
-                    "naturalmente por encima del conjunto seleccionado, sin sustituir la ropa elegida debajo. "
-                    "Si también se proporciona pose.jpg y entra en conflicto con los muebles, el asiento o la "
-                    "disposición física de fondo.jpg, prioriza la postura físicamente compatible (sentada, de pie "
-                    "o reclinada) que exige fondo.jpg. Transfiere los gestos de brazos y piernas y los detalles "
-                    "expresivos de pose.jpg lo más fielmente posible dentro de ese entorno. Integra a la persona "
-                    "principal con escala, contacto, iluminación, sombras y perspectiva correctos."
-                )
-
-        elif self.slots["pose"].image is not None:
-            if english:
-                prompt += (
-                    "\\n\\nPOSE REFERENCE: Transfer the body pose and limb gestures from pose.jpg while "
-                    "preserving the BASE person's identity and the selected outfit."
-                )
-            else:
-                prompt += (
-                    "\\n\\nREFERENCIA DE POSE: Transfiere la postura corporal y los gestos de brazos y "
-                    "piernas de pose.jpg, conservando la identidad de la persona de BASE y el conjunto seleccionado."
-                )
+                prompt += "\n\nREFERENCIA DE POSE: transfiere la postura corporal y los gestos de pose.jpg, conservando la identidad de la persona BASE y el conjunto seleccionado."
 
         from .referencias import image_index_manifest
         base_filename = (
@@ -1415,7 +1466,7 @@ class PromptMixin:
             ("ONE-PASS GENERATION — IMPORTANT: use the BASE photo and ALL attached category references together in this single editing request. Apply all selected changes at once and return exactly ONE final image. Do not split the task into Part 1/Part 2, do not create an intermediate image and do not ask for a second turn." if self.image_style_enabled() else "ONE-PASS GENERATION — IMPORTANT: use the BASE photo and ALL attached category references together in this single editing request. Apply all selected changes at once and return exactly ONE final photograph. Do not split the task into Part 1/Part 2, do not create an intermediate image and do not ask for a second turn."),
             (self.image_style_line_en() if self.image_style_enabled() else "Output a single highly photorealistic, natural-looking edited photograph, not an illustration or beauty-filtered image."),
             ("" if self.image_style_enabled() else "Preserve realistic skin texture, natural facial asymmetry, believable anatomy, material behavior, reflections, shadows and camera perspective. Avoid plastic-looking skin, excessive retouching, artificial proportions, oversharpening and CGI appearance."),
-            ("Use the special wide horizontal 4:3 composition defined for Funko Pop! Moments; this overrides the BASE aspect ratio and the normal vertical Funko/LEGO framing." if self.selected_image_style() == "Funko" and getattr(self, "funko_edition", "Normal") == "Funko Pop! Moments" else ("Use the special vertical 3:4 composition defined for the selected Funko/LEGO style; the style-specific framing takes priority over the BASE aspect ratio." if self.selected_image_style() in ("Funko", "LEGO") else f"Keep the same orientation and framing as the first image, at least {base_w}×{base_h} pixels (or higher).")),
+            self.output_framing_line_en(base_w, base_h),
             self.output_format_line_en(),
             "EXECUTE THE EDIT NOW: use the image generation/editing tool on the attached files and return the actual finished image. Do not offer to write or optimize another prompt. If the attachments are missing or inaccessible, explicitly ask the user to attach the listed image files; do not pretend to have them.",
             "Respect the selected output format above (PNG lossless or maximum-quality JPEG) whenever the image tool supports it. If the tool cannot control file encoding, still return the generated image itself at the highest native resolution and quality available; never claim a format was produced if it was not.",
@@ -1719,16 +1770,19 @@ class PromptMixin:
             if moments_mode:
                 text = f"- MOMENTS BACKGROUND: use image {n} ({FILE_NAMES['fondo']}) as the actual diorama scene. Remove any real person in it completely, reconstruct the hidden background naturally and replace that person with the Funko at the exact same location, scale and spatial relationship to the scene. Do not leave traces or add other people."
             else:
-                text = f"- BACKGROUND: inspect image {n} ({FILE_NAMES['fondo']}) and use ONLY its environment: room/location, wall and floor details, furniture, objects, colors, layout, perspective, camera viewpoint and lighting mood. Recreate the scene and composition as faithfully as possible, preserving spatial arrangement, object placement, architecture, perspective, camera viewpoint, lighting, framing and every visible detail. Reproduce the same background faithfully. Do not replace, reinterpret, redesign, simplify, invent another scene or move elements; do not copy people or clothing from the reference."
+                text = f"- BACKGROUND: inspect image {n} ({FILE_NAMES['fondo']}) and use its environment: room/location, walls, floor, furniture, objects, colors, layout, perspective, camera viewpoint and lighting. Recreate the scene faithfully. The scene-integration rules below determine whether people and aesthetic details are retained.
             if bg_text:
                 text += f" Also follow this description: {bg_text}."
             lines.append(text)
         elif bg_text and not moments_mode:
             lines.append(f"- BACKGROUND: place the person in this setting: {bg_text}. Adjust the lighting, shadows and color on the person so it looks natural and photorealistic.")
         pose_text = self.pose_text.get().strip()
-        if (not moments_mode or not respect_background_pose) and self.slots["pose"].image is not None:
+        if (not moments_mode or not respect_background_pose) and self._pose_reference_active():
             n = ref(FILE_NAMES["pose"], NAMES["pose"], self.slots["pose"].image)
-            text = f"- POSE — STRICT REFERENCE MATCH: use image {n} ({FILE_NAMES['pose']}) as the authoritative visual reference. Reproduce faithfully the exact body position, orientation, posture, torso angle, weight distribution, hip/shoulder alignment, arm and hand placement, leg position, foot direction and head angle visible in that image. Do not reinterpret, simplify, approximate, substitute, mirror or reframe the pose. Preserve the exact position in frame, scale, camera distance, crop and composition. Adapt it only as physically necessary to the BASE person's anatomy and proportions; preserve the pose's direction and composition even when the outfit is a Body with bare legs. Do not copy the reference person's identity, face, body shape, clothes or background."
+            if self.slots["fondo"].image is not None:
+                text = f"- POSE — BODY POSTURE ONLY: use image {n} ({FILE_NAMES['pose']}) for the exact body posture, torso, arms, hands, legs, feet and head direction. Adapt it naturally to the furniture, supports and perspective of fondo.jpg. Do not copy pose.jpg's background, framing, scale or camera distance; fondo.jpg controls the scene composition."
+            else:
+                text = f"- POSE — STRICT REFERENCE MATCH: use image {n} ({FILE_NAMES['pose']}) for the exact body position, orientation, torso, weight distribution, arms, hands, legs, feet and head angle. Preserve its position in frame, scale, camera distance, crop and composition. Do not mirror or reinterpret it, and do not copy the reference person's identity, face, body shape, clothing or background
             if pose_text:
                 text += f" Also follow this description: {pose_text}."
             if moments_mode:
@@ -1876,7 +1930,7 @@ class PromptMixin:
             "Aplica sobre mi propia imagen las opciones y modificadores que he seleccionado en la aplicación. Por ejemplo, un cambio de pecho, cintura, caderas, figura, altura, complexión u hombros modifica mi cuerpo BASE; no describe a una persona genérica ni autoriza a copiar el cuerpo de una referencia.",
             "PRIORIDAD ANATÓMICA: conserva cada rasgo corporal de la BASE que no haya sido seleccionado expresamente para cambiar. Aplica exactamente los ajustes anatómicos elegidos por el usuario; no aplanes, reduzcas, aumentes, masculinices ni alteres espontáneamente ninguna característica no seleccionada. Adapta la ropa a la anatomía resultante, no la anatomía a la ropa.",
             "MÓVIL DELANTE DEL ROSTRO: si un teléfono de la BASE tapa total o parcialmente la cara, retíralo y reconstruye solo la zona oculta a partir de los rasgos visibles. Si no tapa la cara, consérvalo.",
-            f"CALIDAD Y RESOLUCIÓN: conserva la orientación, proporción y encuadre de la BASE ({base_width} × {base_height} píxeles) y utiliza la máxima calidad disponible.",
+            self.output_framing_line_es(base_width, base_height),
         ]
         if self.base_is_normal:
             lines.append(f"TIPO DE FOTO SIN CHROMA INDICADO POR EL USUARIO: {self.base_description or 'persona con ropa normal'}.")
@@ -1903,9 +1957,13 @@ class PromptMixin:
         slot_ref = {}
         respect_background_pose = bool(getattr(self, "funko_moments_respect_background_pose", True))
         slot_keys = ("fondo", "ropa", "parte_arriba", "parte_abajo", "peinado", "calzado", "unas_manos", "unas_pies") if (moments_mode and respect_background_pose) else ("fondo", "ropa", "parte_arriba", "parte_abajo", "peinado", "pose", "calzado", "unas_manos", "unas_pies")
+        if not self._pose_reference_active():
+            slot_keys = tuple(key for key in slot_keys if key != "pose")
         for key in slot_keys:
             # Body de Ropa general conserva su fotografía de vestuario.
             # Solo se omite una referencia inferior cuando se han marcado piernas descubiertas.
+            if key == "pose" and not self._pose_reference_active():
+                continue
             if key == "parte_abajo" and self.bare_legs_requested():
                 continue
             img = self.slots[key].image
