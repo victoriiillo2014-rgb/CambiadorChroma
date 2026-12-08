@@ -2467,9 +2467,8 @@ class App(PromptMixin, BaseTk):
         self.height_var.set(HEIGHT_OPTIONS[0])
         self.build_var.set(BUILD_OPTIONS[0])
         self.intensity_var.set(BODY_ADJUSTMENT_DEFAULTS["intensidad"])
-        initial_checks = self.cfg.get("ajustes_iniciales", {})
-        for key, var in self.check_vars.items():
-            var.set(bool(initial_checks.get(key, CHECK_DEFAULTS.get(key, key != "reducir_falda_shorts"))))
+        # Los 12 modificadores de Ajustes son la única configuración que sobrevive
+        # a «Limpiar todo». Se dejan exactamente como los haya marcado el usuario.
 
         # Pelo.
         self.hair_color_var.set(AUTO)
