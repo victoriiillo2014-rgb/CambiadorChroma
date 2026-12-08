@@ -504,7 +504,7 @@ class PromptMixin:
              getattr(self, "keep_foot_nails_var", None)),
         ):
             if check is not None:
-                if exclusive_nails:
+                if mode in ("solo uñas", "solo peinado"):
                     check.grid_remove()
                 else:
                     check.grid()
