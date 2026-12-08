@@ -307,8 +307,6 @@ class App(PromptMixin, BaseTk):
             style="Top.TButton", command=self.configure_catalogador,
         )
         self.catalogador_button.pack(side="left", padx=(0, 3))
-        ttk.Button(bar, text="📂 Imágenes", style="Top.TButton", command=self.change_image_directory).pack(side="left", padx=(0, 3))
-        ttk.Button(bar, text="📁 Prompts", style="Top.TButton", command=self.open_prompts_menu).pack(side="left", padx=(0, 3))
         ttk.Button(bar, text="🧩 Precargar", style="Top.TButton", command=self.precargar_diseno).pack(side="left", padx=(0, 3))
         ttk.Button(bar, text="💾 Guardar diseño", style="Top.TButton", command=self.save_design_as).pack(side="left", padx=(0, 3))
         # El espacio flexible separa los grupos y lleva Bitácora al extremo derecho.
@@ -1113,9 +1111,9 @@ class App(PromptMixin, BaseTk):
     def save_design_as(self):
         """Guarda el diseño actual con un nombre elegido por el usuario."""
         from cambiador.disenos import write_design_archive
-        root_value = self.cfg.get("directorios", {}).get("prompts")
+        root_value = self.cfg.get("directorios", {}).get("disenos", str(app_folder()))
         if not root_value:
-            messagebox.showerror("Guardar diseño", "No hay una carpeta de Prompts configurada.", parent=self)
+            messagebox.showerror("Guardar diseño", "No hay una carpeta de Diseños configurada.", parent=self)
             return
         name = simpledialog.askstring(
             "Guardar diseño",
@@ -1548,8 +1546,8 @@ class App(PromptMixin, BaseTk):
     def precargar_diseno(self):
         """Carga un archivo .cdesign y reconstruye el diseño editable completo."""
         from cambiador.disenos import read_design_archive
-        root_value = self.cfg.get("directorios", {}).get("prompts")
-        initialdir = root_value if root_value and Path(root_value).is_dir() else str(Path.home())
+        root_value = self.cfg.get("directorios", {}).get("disenos", str(app_folder()))
+        initialdir = root_value if root_value and Path(root_value).is_dir() else str(app_folder())
         selected = filedialog.askopenfilename(
             parent=self, title="Precargar diseño guardado", initialdir=initialdir,
             filetypes=[("Diseños de Cambiador", "*.cdesign"), ("Todos los archivos", "*.*")],
@@ -1653,6 +1651,28 @@ class App(PromptMixin, BaseTk):
             return
         self.status.configure(text=f"Carpeta de prompts actualizada: {selected}")
 
+
+    def change_design_directory(self):
+        """Cambia la carpeta de archivos .cdesign sin alterar la carpeta Prompts."""
+        current = self.cfg.get("directorios", {}).get("disenos", str(app_folder()))
+        selected = filedialog.askdirectory(
+            parent=self,
+            title="Carpeta para guardar y precargar diseños",
+            initialdir=current if Path(current).is_dir() else str(app_folder()),
+            mustexist=True,
+        )
+        if not selected:
+            return
+        self.cfg.setdefault("directorios", {})["disenos"] = str(Path(selected).resolve())
+        if not save_config(self.cfg):
+            messagebox.showerror(
+                "No se pudo guardar la carpeta",
+                "La carpeta se ha seleccionado, pero no se pudo guardar la preferencia. "
+                "Comprueba los permisos de escritura e inténtalo de nuevo.",
+                parent=self,
+            )
+            return
+        self.status.configure(text=f"Carpeta de diseños actualizada: {selected}")
 
     def cleanup_prompts(self):
         """Elimina únicamente paquetes de prompts antiguos con nombre de fecha válido."""
