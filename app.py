@@ -1043,7 +1043,7 @@ class App(PromptMixin, BaseTk):
         win.title("Prompts")
         win.geometry("340x150")
         win.resizable(False, False)
-        win.transient(self)
+        win.transient(parent)
         frame = ttk.Frame(win, padding=16)
         frame.pack(fill="both", expand=True)
         ttk.Label(frame, text="Gestión de la carpeta de prompts", font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(0, 12))
@@ -1715,18 +1715,19 @@ class App(PromptMixin, BaseTk):
             return
         self.status.configure(text=f"Carpeta de diseños actualizada: {selected}")
 
-    def cleanup_prompts(self):
+    def cleanup_prompts(self, parent=None):
         """Elimina únicamente paquetes de prompts antiguos con nombre de fecha válido."""
+        parent = parent or self
         root_value = self.cfg.get("directorios", {}).get("prompts")
         if not root_value:
-            messagebox.showwarning("Limpieza de prompts", "No hay una carpeta de prompts configurada.", parent=self)
+            messagebox.showwarning("Limpieza de prompts", "No hay una carpeta de prompts configurada.", parent=parent)
             return
         root = Path(root_value).expanduser().resolve()
         if not root.is_dir():
-            messagebox.showerror("Limpieza de prompts", f"No existe la carpeta configurada:\n{root}", parent=self)
+            messagebox.showerror("Limpieza de prompts", f"No existe la carpeta configurada:\n{root}", parent=parent)
             return
 
-        win = tk.Toplevel(self)
+        win = tk.Toplevel(parent)
         win.title("Limpieza de prompts")
         win.geometry("390x190")
         win.resizable(False, False)
@@ -2588,7 +2589,7 @@ class App(PromptMixin, BaseTk):
             if name == "Prompts":
                 ttk.Button(
                     folders_frame, text="Limpieza",
-                    command=self.cleanup_prompts,
+                    command=lambda: self.cleanup_prompts(win),
                 ).grid(row=row, column=3, sticky="e", padx=(3, 4), pady=3)
 
         ttk.Label(
