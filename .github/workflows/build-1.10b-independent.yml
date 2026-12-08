@@ -90,13 +90,13 @@ jobs:
           print("OK: resumen, estilo, pose y limpieza temporal segura")
           '@ | Set-Content -Encoding utf8 regression_109d.py
           python regression_109d.py
-          "Pruebas de regresión 1.10: correctas" | Set-Content -Encoding utf8 informe-pruebas-1.10bb.txt
+          "Pruebas de regresión 1.10b: correctas" | Set-Content -Encoding utf8 informe-pruebas-1.10b.txt
 
       - name: Conservar informe de pruebas
         uses: actions/upload-artifact@v4
         with:
-          name: informe-pruebas-1.10bb
-          path: informe-pruebas-1.10bb.txt
+          name: informe-pruebas-1.10b
+          path: informe-pruebas-1.10b.txt
 
       - name: Generar icono
         run: python generar_icono.py
@@ -143,6 +143,6 @@ jobs:
           tag_name: v1.10b-independiente
           name: Cambiador 1.10b independiente
           draft: true
-          body: Versión independiente 1.10. ZIP de instalación generado y comprobado mediante GitHub Actions.
+          body: Versión independiente 1.10b. ZIP de instalación generado y comprobado mediante GitHub Actions.
           files: Cambiador_v1.10b_independiente.zip
           overwrite_files: true
