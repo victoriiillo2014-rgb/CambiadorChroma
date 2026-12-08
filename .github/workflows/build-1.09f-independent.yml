@@ -63,6 +63,7 @@ jobs:
               )
               dummy._pose_reference_active = lambda: PromptMixin._pose_reference_active(dummy)
               dummy._scene_option = lambda name: PromptMixin._scene_option(dummy, name)
+              dummy.scene_integration_prompt = lambda english: PromptMixin.scene_integration_prompt(dummy, english)
               generated, _ = PromptMixin.build_prompt(dummy)
               assert expected in generated
 
