@@ -473,13 +473,22 @@ class App(PromptMixin, BaseTk):
         self.hairstyle_var = sv("peinado_estilo", AUTO)
         self.hair_length_var = sv("longitud_pelo", AUTO)
         combo_row(hair_f, 0, "Color:", self.hair_color_var, HAIR_COLORS)
+        self.hair_color_swatch = tk.Label(
+            hair_f, width=3, relief="solid", borderwidth=1, background="#b8b8b8",
+        )
+        self.hair_color_swatch.grid(row=0, column=2, padx=(5, 0), pady=2, sticky="e")
         self.hair_fantasy_frame = ttk.Frame(hair_f)
-        self.hair_fantasy_frame.grid(row=1, column=0, columnspan=2, sticky="ew", pady=2)
+        self.hair_fantasy_frame.grid(row=1, column=0, columnspan=3, sticky="ew", pady=2)
         ttk.Label(self.hair_fantasy_frame, text="Tono fantasía:").pack(side="left", padx=(0, 6))
         ttk.Combobox(
             self.hair_fantasy_frame, textvariable=self.hair_fantasy_var,
             values=HAIR_FANTASY_COLORS, state="readonly", width=19,
         ).pack(side="left", fill="x", expand=True)
+        self.hair_fantasy_swatch = tk.Label(
+            self.hair_fantasy_frame, width=3, relief="solid", borderwidth=1,
+            background="#b8b8b8",
+        )
+        self.hair_fantasy_swatch.pack(side="right", padx=(5, 0))
         self.hair_picker = self._make_color_picker(
             hair_f, 2, self.hair_custom_var, "Elegir color…", "Color personalizado del pelo")
         combo_row(hair_f, 3, "Flequillo:", self.bangs_var, BANGS_OPTIONS)
@@ -573,6 +582,7 @@ class App(PromptMixin, BaseTk):
 
         # Los selectores de color solo aparecen cuando se elige «Personalizado» (o «Otra foto» en piel).
         self.hair_color_var.trace_add("write", lambda *_: self.update_color_controls())
+        self.hair_fantasy_var.trace_add("write", lambda *_: self.update_color_controls())
         self.skin_tone_var.trace_add("write", lambda *_: self.update_color_controls())
         self.update_color_controls()
 
