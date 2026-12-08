@@ -700,12 +700,12 @@ class App(PromptMixin, BaseTk):
         # no muestra bienvenida, aceptación de condiciones ni tutorial inicial.
 
     def open_bitacora(self):
-        """Abre la historia del proyecto en una ventana independiente, como las antiguas condiciones."""
+        """Abre la historia del proyecto con la fotografía original de la Bitácora."""
         win = tk.Toplevel(self)
         win.title("EL CAMINO HASTA TI")
         win.transient(self)
         win.columnconfigure(0, weight=1)
-        win.rowconfigure(1, weight=1)
+        win.rowconfigure(2, weight=1)
 
         header = ttk.Frame(win, padding=(18, 14, 18, 8))
         header.grid(row=0, column=0, sticky="ew")
@@ -713,18 +713,50 @@ class App(PromptMixin, BaseTk):
             header, text="EL CAMINO HASTA TI",
             font=("Segoe UI", 18, "bold"),
         ).pack(anchor="center")
+
+        # La imagen se empaqueta como recurso de la aplicación (también en PyInstaller).
+        image_frame = ttk.Frame(win, padding=(18, 2, 18, 6))
+        image_frame.grid(row=1, column=0, sticky="ew")
+        image_frame.columnconfigure(0, weight=1)
+        image_label = ttk.Label(image_frame, anchor="center")
+        image_label.grid(row=0, column=0, sticky="nsew")
+        image_path = Path(getattr(
+            sys, "_MEIPASS", Path(__file__).resolve().parent
+        )) / "assets" / "bitacora_camino.jpg"
+        image_label._bitacora_photo = None
+
+        def resize_bitacora_photo(_event=None):
+            if not image_path.is_file():
+                image_label.configure(text="(Fotografía de la Bitácora no disponible)")
+                return
+            try:
+                with Image.open(image_path) as source:
+                    photo = source.convert("RGB")
+                    available_width = max(120, min(win.winfo_width() - 48, 560))
+                    available_height = max(100, min(win.winfo_height() // 3, 340))
+                    photo.thumbnail((available_width, available_height), Image.Resampling.LANCZOS)
+                    rendered = ImageTk.PhotoImage(photo)
+                image_label.configure(image=rendered, text="")
+                image_label._bitacora_photo = rendered
+                win._bitacora_photo = rendered
+            except Exception:
+                image_label.configure(text="No se pudo mostrar la fotografía de la Bitácora.")
+
+        image_frame.bind("<Configure>", resize_bitacora_photo)
+        win.bind("<Configure>", resize_bitacora_photo)
+
         ttk.Label(
-            header, text="Con esta foto empezó todo…",
+            win, text="Con esta foto empezó todo…",
             font=("Segoe UI", 11, "italic"),
-        ).pack(anchor="center", pady=(5, 0))
+        ).grid(row=3, column=0, sticky="ew", pady=(2, 0))
         ttk.Label(
-            header,
+            win,
             text="Esa foto soy yo preparando un nuevo proyecto. Guárdame el secreto.",
             font=("Segoe UI", 9),
-        ).pack(anchor="center", pady=(2, 0))
+        ).grid(row=4, column=0, sticky="ew", pady=(2, 6))
 
         content = ttk.Frame(win, padding=(18, 4, 18, 8))
-        content.grid(row=1, column=0, sticky="nsew")
+        content.grid(row=2, column=0, sticky="nsew")
         content.rowconfigure(0, weight=1)
         content.columnconfigure(0, weight=1)
         story = tk.Text(
@@ -776,13 +808,14 @@ class App(PromptMixin, BaseTk):
         story.configure(state="disabled")
 
         footer = ttk.Frame(win, padding=(18, 4, 18, 14))
-        footer.grid(row=2, column=0, sticky="ew")
+        footer.grid(row=5, column=0, sticky="ew")
         ttk.Button(footer, text="Volver", command=win.destroy).pack(anchor="e")
         win.update_idletasks()
         try:
             win.state("zoomed")
         except tk.TclError:
             win.geometry(f"{self.winfo_screenwidth()}x{self.winfo_screenheight()}+0+0")
+        resize_bitacora_photo()
         win.focus_set()
 
     def _on_paste(self, _event):

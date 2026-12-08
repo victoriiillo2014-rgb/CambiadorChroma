@@ -101,8 +101,13 @@ jobs:
       - name: Generar icono
         run: python generar_icono.py
 
+      - name: Preparar fotografía de la Bitácora
+        run: |
+          New-Item -ItemType Directory -Force -Path assets | Out-Null
+          if (-not (Test-Path "assets/bitacora_camino.jpg")) { throw "Falta la fotografía de la Bitácora." }
+
       - name: Crear ejecutable independiente
-        run: python -m PyInstaller --clean --noconfirm --onedir --windowed --exclude-module cambiador --name Cambiador --icon=icono.ico --version-file version_info.txt --add-data "icono.ico;." --collect-all google.genai --collect-all tkinterdnd2 app_independiente.py
+        run: python -m PyInstaller --clean --noconfirm --onedir --windowed --exclude-module cambiador --name Cambiador --icon=icono.ico --version-file version_info.txt --add-data "icono.ico;." --add-data "assets/bitacora_camino.jpg;assets" --collect-all google.genai --collect-all tkinterdnd2 app_independiente.py
 
       - name: Preparar instalación 1.10c independiente
         shell: pwsh
