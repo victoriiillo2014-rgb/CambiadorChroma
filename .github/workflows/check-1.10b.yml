@@ -1,0 +1,31 @@
+name: Comprobar Cambiador 1.10b
+
+on:
+  push:
+    branches: [1.10b-trabajo]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+        with:
+          ref: 1.10b-trabajo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements.txt
+      - name: Comprobar sintaxis
+        run: python -m compileall -q app.py app_independiente.py cambiador
+      - name: Comprobar importaciones
+        run: python -c "import app; import app_independiente; from cambiador.prompts import PromptMixin; print('Importaciones correctas')"
+      - name: Comprobar que Solo uñas conserva su flujo independiente
+        shell: pwsh
+        run: |
+          python -c "from pathlib import Path; s=Path('cambiador/prompts.py').read_text(encoding='utf-8'); assert 'exclusive_nails = mode == \"solo uñas\"' in s; assert 'preserve_hand_nails' in s and 'preserve_foot_nails' in s; print('Comprobación de flujo de uñas correcta')"
