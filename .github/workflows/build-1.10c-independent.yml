@@ -2,7 +2,7 @@ name: Crear Cambiador 1.10c independiente
 
 on:
   push:
-    branches: [1.10c-trabajo]
+    branches: [1.10c-independiente]
   workflow_dispatch:
 
 permissions:
@@ -15,7 +15,7 @@ jobs:
       - name: Descargar código 1.10c independiente
         uses: actions/checkout@v4
         with:
-          ref: 1.10c-trabajo
+          ref: 1.10c-independiente
 
       - uses: actions/setup-python@v5
         with:
