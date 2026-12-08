@@ -966,6 +966,25 @@ class PromptMixin:
             else:
                 prompt += "\n\nREFERENCIA DE POSE: transfiere la postura corporal y los gestos de pose.jpg, conservando la identidad de la persona BASE y el conjunto seleccionado."
 
+        # Reglas comunes de resolución: aplican al prompt breve y al detallado.
+        background = self.slots.get("fondo").image if self.slots.get("fondo") else None
+        if background is not None:
+            bw, bh = background.size
+            import math
+            divisor = math.gcd(bw, bh)
+            ratio = f"{bw // divisor}:{bh // divisor}"
+            prompt += (
+                f"\\n\\nRESOLUCIÓN Y PROPORCIÓN DE SALIDA — PRIORIDAD ALTA: genera la imagen final con la MÁXIMA RESOLUCIÓN NATIVA DISPONIBLE en la plataforma, con el mayor número de píxeles posible; no entregues una miniatura, vista previa reducida ni versión comprimida de baja calidad. La proporción debe coincidir EXACTAMENTE con la fotografía FONDO ({bw}×{bh} píxeles; proporción {ratio}, {bw / bh:.6f}:1). Mantén esa proporción sin estirar, deformar, recortar ni añadir bandas para forzar otra relación de aspecto. Conserva los detalles finos y la textura natural; no suavices ni reduzcas la nitidez al ampliar."
+            )
+        else:
+            prompt += (
+                "\\n\\nRESOLUCIÓN DE SALIDA — PRIORIDAD ALTA: genera la imagen final con la MÁXIMA RESOLUCIÓN NATIVA DISPONIBLE en la plataforma, no una miniatura ni una vista previa reducida. Conserva los detalles finos y la textura natural; evita suavizado y pérdida de nitidez."
+            )
+        if self.tattoos:
+            prompt += (
+                "\\n\\nTATUAJES — VISIBILIDAD Y ESCALA: para cada tatuaje, conserva el diseño y la ubicación corporal solicitada, pero adapta y, cuando sea necesario, aumenta su tamaño sobre la piel para que se aprecie claramente en la imagen final. Un tatuaje en el muslo debe ocupar un área suficiente y legible del muslo, no quedar como una marca diminuta por copiar la escala de la referencia. Respeta anatomía, curvatura, perspectiva, iluminación y textura de la piel; no lo exageres ni lo muevas a otra zona."
+            )
+
         from .referencias import image_index_manifest
         base_filename = (
             "original.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas"
@@ -2308,20 +2327,6 @@ class PromptMixin:
             "LEGO": "una única imagen final de una minifigura LEGO",
             "GTA": "una única ilustración final estilo GTA",
         }.get(self.selected_image_style(), "una única fotografía final fotorrealista")
-        # La imagen de FONDO fija la proporción final; solicitar resolución nativa máxima.
-        background = self.slots.get("fondo").image if self.slots.get("fondo") else None
-        if background is not None:
-            bw, bh = background.size
-            import math
-            divisor = math.gcd(bw, bh)
-            ratio = f"{bw // divisor}:{bh // divisor}"
-            lines.append(
-                f"RESOLUCIÓN Y PROPORCIÓN DE SALIDA — PRIORIDAD ALTA: genera la imagen final con la MÁXIMA RESOLUCIÓN NATIVA DISPONIBLE en la plataforma, con el mayor número de píxeles posible; no entregues una miniatura, vista previa reducida ni versión comprimida de baja calidad. La proporción debe coincidir EXACTAMENTE con la fotografía FONDO ({bw}×{bh} píxeles; proporción {ratio}, {bw / bh:.6f}:1). Mantén esa proporción sin estirar, deformar, recortar ni añadir bandas para forzar otra relación de aspecto. Conserva los detalles finos y la textura natural; no suavices ni reduzcas la nitidez al ampliar."
-            )
-        else:
-            lines.append(
-                "RESOLUCIÓN DE SALIDA — PRIORIDAD ALTA: genera la imagen final con la MÁXIMA RESOLUCIÓN NATIVA DISPONIBLE en la plataforma, no una miniatura ni una vista previa reducida. Conserva los detalles finos y la textura natural; evita suavizado y pérdida de nitidez."
-            )
         lines.append(f"GENERACIÓN ÚNICA: utiliza {base_filename} y las referencias adjuntas para aplicar todos los cambios seleccionados en una sola edición. Devuelve {final_style}.\nEJECUCIÓN Y ENTREGA: edita ahora los archivos adjuntos y devuelve la imagen final. Si faltan archivos, pide que se adjunten; no finjas haberlos recibido. Respeta el formato seleccionado ({self.output_format_var.get()}) y utiliza la máxima calidad disponible.")
         return "\n".join(lines), order
 
