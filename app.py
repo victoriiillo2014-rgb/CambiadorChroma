@@ -2505,6 +2505,8 @@ class App(PromptMixin, BaseTk):
         self.nail_length_var.set(AUTO)
         self.nail_shape_var.set(AUTO)
         self.nail_finish_var.set(AUTO)
+        self.keep_hand_nails_var.set(False)
+        self.keep_foot_nails_var.set(False)
 
         # Ropa.
         self.garment_length_var.set(AUTO)
@@ -2591,6 +2593,14 @@ class App(PromptMixin, BaseTk):
         self.reduction_check.configure(state="normal" if eligible else "disabled")
         if not eligible and self.check_vars["reducir_falda_shorts"].get():
             self.check_vars["reducir_falda_shorts"].set(False)
+
+    def save_nail_preservation_settings(self):
+        """Persiste las opciones auxiliares y actualiza la disponibilidad de referencias."""
+        ajustes = self.cfg.setdefault("ajustes", {})
+        ajustes["no_modificar_unas_manos"] = bool(self.keep_hand_nails_var.get())
+        ajustes["no_modificar_unas_pies"] = bool(self.keep_foot_nails_var.get())
+        save_config(self.cfg)
+        self.update_photo_mode_ui()
 
     def save_crop_mode_setting(self):
         """Guarda el modificador crop sin alterar el resto de ajustes."""
