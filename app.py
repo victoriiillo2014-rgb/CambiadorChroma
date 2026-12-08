@@ -1050,45 +1050,44 @@ class App(PromptMixin, BaseTk):
         )
 
     def _confirm_design_preview(self, state, decoded_images, filename):
-        """Muestra la foto final y tres descripciones, ajustadas a la pantalla y sin desplazamiento."""
+        """Muestra el resumen de referencias y cambios; compacta si no hay foto final."""
         win = tk.Toplevel(self)
         win.title("Revisar diseño antes de cargar")
         win.transient(self)
 
-        screen_width = max(640, self.winfo_screenwidth())
-        screen_height = max(600, self.winfo_screenheight())
-        window_width = min(820, max(520, int(screen_width * 0.72)))
-        window_height = min(860, max(480, int(screen_height * 0.86)))
+        screen_width = self.winfo_screenwidth()
+        screen_height = self.winfo_screenheight()
+        photo_key = state.get("final_photo_key")
+        final_image = decoded_images.get(photo_key) if photo_key else None
+        has_photo = final_image is not None
+
+        # Sin foto final, la ventana se ajusta al resumen; no reserva una zona
+        # de imagen vacía ni ocupa casi toda la pantalla.
+        window_width = min(820, max(560, int(screen_width * 0.72))) if has_photo else min(680, max(520, int(screen_width * 0.55)))
+        window_height = min(820, max(480, int(screen_height * 0.82))) if has_photo else min(360, max(220, int(screen_height * 0.34)))
         win.geometry(f"{window_width}x{window_height}")
-        win.minsize(min(500, window_width), min(440, window_height))
         win.resizable(False, False)
 
         frame = ttk.Frame(win, padding=14)
         frame.pack(fill="both", expand=True)
 
-        photo_key = state.get("final_photo_key")
-        final_image = decoded_images.get(photo_key) if photo_key else None
-        image_label = ttk.Label(frame, anchor="center")
-        if final_image is not None:
-            # Con foto, la zona de imagen puede ocupar el espacio sobrante.
+        if has_photo:
+            image_label = ttk.Label(frame, anchor="center")
             image_label.pack(fill="both", expand=True, pady=(0, 8))
-        else:
-            # Sin foto, reservamos solo una franja compacta para el aviso.
-            image_label.configure(
-                text="Este diseño no tiene una foto final adjunta.",
-                padding=(0, 28),
-                wraplength=window_width - 64,
-            )
-            image_label.pack(fill="x", expand=False, pady=(0, 8))
+            preview = final_image.copy()
+            reserved_height = 300
+            preview.thumbnail((window_width - 56, reserved_height), Image.Resampling.LANCZOS)
+            photo = ImageTk.PhotoImage(preview)
+            image_label.configure(image=photo)
+            image_label.image = photo
 
         sections = self._design_change_summary(state)
         viewer = tk.Text(
-            frame, wrap="word", height=8,
+            frame, wrap="word", height=8 if has_photo else 7,
             font=("Segoe UI", 9), relief="flat", borderwidth=0,
             padx=2, pady=2, highlightthickness=0,
         )
-        # El resumen ocupa el espacio vertical restante y se adapta al ancho real.
-        viewer.pack(fill="both", expand=True, pady=(0, 8))
+        viewer.pack(fill="both", expand=has_photo, pady=(0, 8))
         viewer.tag_configure(
             "heading", font=("Segoe UI", 9, "bold"),
             spacing1=3, spacing3=1,
@@ -1098,9 +1097,16 @@ class App(PromptMixin, BaseTk):
             spacing1=0, spacing3=4,
         )
         for heading, body in sections:
-            viewer.insert("end", heading + "\n", "heading")
-            viewer.insert("end", body + "\n", "body")
+            viewer.insert("end", heading + "\\n", "heading")
+            viewer.insert("end", body + "\\n", "body")
         viewer.configure(state="disabled")
+
+        if not has_photo:
+            notice = ttk.Label(
+                frame, text="Este diseño no tiene una foto final adjunta.",
+                wraplength=window_width - 48, justify="left",
+            )
+            notice.pack(fill="x", pady=(0, 8))
 
         result = {"accepted": False}
         buttons = ttk.Frame(frame)
@@ -1114,15 +1120,6 @@ class App(PromptMixin, BaseTk):
         ttk.Button(buttons, text="Aceptar para cargarlo", command=accept).pack(side="right")
         win.bind("<Escape>", lambda _e: win.destroy())
 
-        win.update_idletasks()
-        if final_image is not None:
-            reserved = viewer.winfo_reqheight() + buttons.winfo_reqheight() + 76
-            photo_height = max(110, min(300, window_height - reserved))
-            preview = final_image.copy()
-            preview.thumbnail((window_width - 56, photo_height), Image.Resampling.LANCZOS)
-            photo = ImageTk.PhotoImage(preview)
-            image_label.configure(image=photo)
-            image_label.image = photo
         self._center_window(win, self)
         win.grab_set()
         self.wait_window(win)
