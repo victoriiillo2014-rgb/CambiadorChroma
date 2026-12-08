@@ -35,6 +35,23 @@ from cambiador.prompts import PromptMixin
 from cambiador.referencias import ordered_package_files
 
 
+def _clipboard_photo_from_data(data):
+    """Decodifica una imagen o un archivo de imagen copiado al portapapeles."""
+    if isinstance(data, Image.Image):
+        image = ImageOps.exif_transpose(data).convert("RGB").copy()
+        return image, "Imagen del portapapeles"
+    if isinstance(data, (list, tuple)) and data:
+        path = Path(data[0])
+        if not path.is_file():
+            return None, None
+        with Image.open(path) as source:
+            image = ImageOps.exif_transpose(source)
+            image.load()
+            image = image.convert("RGB").copy()
+        return image, path.name
+    return None, None
+
+
 class TattooSlot(ImageSlot):
     """Ranura para un único tatuaje con ubicación en dos niveles."""
     def __init__(self, master, title, app):
@@ -1282,7 +1299,7 @@ class App(PromptMixin, BaseTk):
             name_entry = ttk.Entry(frame, textvariable=name_var, width=48)
             name_entry.pack(fill="x", pady=(3, 10))
 
-            selected_photo = {"path": None}
+            selected_photo = {"path": None, "image": None}
             photo_label = ttk.Label(frame, text="No has seleccionado ninguna fotografía.")
             photo_label.pack(anchor="w", pady=(0, 5))
 
@@ -1297,11 +1314,39 @@ class App(PromptMixin, BaseTk):
                 )
                 if selected:
                     selected_photo["path"] = selected
+                    selected_photo["image"] = None
                     photo_label.configure(text=Path(selected).name)
 
+            def paste_photo():
+                try:
+                    data = ImageGrab.grabclipboard()
+                    image, label_text = _clipboard_photo_from_data(data)
+                    if image is None:
+                        messagebox.showinfo(
+                            "Pegar fotografía",
+                            "Copia primero una imagen o un archivo de imagen al portapapeles "
+                            "(Ctrl+C) y vuelve a pulsar «Pegar imagen».",
+                            parent=win,
+                        )
+                        return
+                    selected_photo["path"] = None
+                    selected_photo["image"] = image
+                    photo_label.configure(text=f"{label_text} · lista para adjuntar")
+                except Exception as exc:
+                    messagebox.showerror(
+                        "No se pudo pegar la fotografía",
+                        f"No se ha podido leer la imagen del portapapeles.\\n\\n{exc}",
+                        parent=win,
+                    )
+
+            photo_buttons = ttk.Frame(frame)
+            photo_buttons.pack(anchor="w", pady=(0, 12))
             ttk.Button(
-                frame, text="Adjuntar fotografía…", command=choose_photo
-            ).pack(anchor="w", pady=(0, 12))
+                photo_buttons, text="Elegir archivo…", command=choose_photo
+            ).pack(side="left", padx=(0, 8))
+            ttk.Button(
+                photo_buttons, text="Pegar imagen", command=paste_photo
+            ).pack(side="left")
 
             buttons = ttk.Frame(frame)
             buttons.pack(fill="x")
@@ -1341,11 +1386,14 @@ class App(PromptMixin, BaseTk):
                         )
                         return
 
-                if not skip and selected_photo["path"]:
+                if not skip and (selected_photo["path"] or selected_photo["image"] is not None):
                     try:
                         from cambiador.disenos import attach_final_photo
-                        with Image.open(selected_photo["path"]) as source:
-                            final_image = source.convert("RGB").copy()
+                        if selected_photo["image"] is not None:
+                            final_image = selected_photo["image"].copy()
+                        else:
+                            with Image.open(selected_photo["path"]) as source:
+                                final_image = ImageOps.exif_transpose(source).convert("RGB").copy()
                         attach_final_photo(current_path, final_image)
                     except Exception as exc:
                         messagebox.showerror(
@@ -1366,7 +1414,7 @@ class App(PromptMixin, BaseTk):
                     details = []
                     if new_name:
                         details.append("texto adicional en el nombre automático")
-                    if selected_photo["path"]:
+                    if selected_photo["path"] or selected_photo["image"] is not None:
                         details.append("fotografía adjunta")
                     self.status.configure(
                         text=(
