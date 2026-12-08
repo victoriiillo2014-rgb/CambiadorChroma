@@ -222,7 +222,13 @@ class ReferenceCard(ttk.LabelFrame):
         photo = ImageTk.PhotoImage(thumb)
         label = ttk.Label(row, image=photo, text=f" {trait.name} — {trait.location}", compound="left")
         label.image = photo
-        label.pack(fill="x")
+        label.pack(side="left", fill="x", expand=True)
+        ttk.Button(row, text="Eliminar", command=lambda t=trait, w=row: self.remove_trait(t, w)).pack(side="right")
+
+    def remove_trait(self, trait, row):
+        if trait in self.traits:
+            self.traits.remove(trait)
+        row.destroy()
 
     def choose(self):
         path = filedialog.askopenfilename(
