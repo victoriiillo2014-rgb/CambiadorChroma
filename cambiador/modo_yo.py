@@ -74,7 +74,7 @@ class CropReferenceDialog:
         self.canvas.bind("<B1-Motion>", self.drag)
         self.draw()
         self.win.bind("<Escape>", lambda _event: self.win.destroy())
-        parent.wait_window(self.win)
+        self.win.wait_window()
 
     def draw(self):
         width = max(1, int(self.original.width * self.scale))
@@ -145,8 +145,8 @@ class ReferenceCard(ttk.LabelFrame):
         ttk.Button(buttons, text="Quitar", command=self.clear).pack(side="left", padx=(5, 0))
 
         self.description = tk.StringVar()
-        ttk.Entry(self, textvariable=self.description).pack(fill="x", pady=(6, 0))
-        self.description.set("Descripción / detalle personal (opcional)")
+        ttk.Label(self, text="Descripción (opcional)").pack(anchor="w", pady=(6, 0))
+        ttk.Entry(self, textvariable=self.description).pack(fill="x")
 
     def choose(self):
         path = filedialog.askopenfilename(
