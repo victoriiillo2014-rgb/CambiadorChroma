@@ -413,7 +413,8 @@ class ImageSlot(ttk.LabelFrame):
             img = ImageOps.exif_transpose(Image.open(path))
             img.load()
             img = img.convert("RGB")
-            if self is not self._controller().slots.get("base") and not skip_crop:
+            # Toda foto base, sea chroma o ropa normal, permite recortar.
+            if self is self._controller().slots.get("base") or not skip_crop:
                 crop = HairCropDialog(self.winfo_toplevel(), img, self.base_title).result
                 if crop is None:
                     return
