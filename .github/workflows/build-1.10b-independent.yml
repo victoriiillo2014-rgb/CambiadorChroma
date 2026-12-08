@@ -114,14 +114,14 @@ jobs:
           # Los módulos propios se mantienen fuera del EXE para poder actualizarlos por separado.
           Copy-Item "cambiador" "paquete-1.10b/cambiador" -Recurse -Force
           New-Item -ItemType Directory -Force -Path "paquete-1.10b/Modelos" | Out-Null
-          Set-Content -Encoding utf8 "paquete-1.10b/Modelos/LEEME.txt" -Value "Aquí se guardarán los modelos y diseños de esta instalación independiente."
+          Set-Content -Encoding utf8 "paquete-1.10b/Modelos/LEEME.txt" -Value "Carpeta para los archivos locales de modelos de esta instalación."
           Set-Content -Encoding utf8 "paquete-1.10b/LEEME.txt" -Value @(
             "Cambiador 1.10b independiente y modular",
             "",
             "Ejecuta Cambiador.exe para iniciar la aplicación.",
             "La carpeta cambiador contiene los módulos propios externos; no la elimines ni la muevas.",
             "Los componentes de terceros están en _internal.",
-            "La carpeta Modelos conserva los diseños de esta instalación.",
+            "Los diseños .cdesign se guardan en la carpeta indicada en Ajustes (por defecto, junto a Cambiador.exe).",
             "La configuración de esta instalación se guarda junto al ejecutable."
           )
           if (-not (Test-Path "paquete-1.10b/Cambiador.exe")) { throw "Falta Cambiador.exe." }
