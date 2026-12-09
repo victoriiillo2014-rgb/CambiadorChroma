@@ -1,7 +1,19 @@
 import os
 from pathlib import Path
 
-CONFIG_FILE = Path(os.environ.get("CAMBIADOR_CONFIG_FILE", str(Path.home() / ".cambiador_chroma_107c.json")))
+# La versión se define una sola vez y determina el archivo de preferencias.
+APP_VERSION = os.environ.get("CAMBIADOR_APP_VERSION", "1.10c3 independiente")
+_VERSION_FOR_FILE = APP_VERSION.split()[0].replace("-", "_")
+if getattr(__import__("sys"), "frozen", False):
+    _APP_ROOT = Path(__import__("sys").executable).resolve().parent
+else:
+    _APP_ROOT = Path(__file__).resolve().parent.parent
+_CONFIG_DIR = _APP_ROOT / "Configuración"
+_CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+CONFIG_FILE = Path(os.environ.get(
+    "CAMBIADOR_CONFIG_FILE",
+    str(_CONFIG_DIR / f"Cambiador_{_VERSION_FOR_FILE}_configuracion.json")
+))
 
 SLOTS = [
     ("base", "1. Foto base (mono o normal)"),
