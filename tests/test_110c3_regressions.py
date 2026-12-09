@@ -36,6 +36,28 @@ class Cambiador110c3RegressionTests(unittest.TestCase):
         self.assertTrue(text1.startswith("Para generar la imagen, ten en cuenta todos estos detalles:"))
         self.assertIn("aparezca en cualquiera de las fotografías de referencia", text1)
 
+    def test_settings_window_warns_before_discarding_changes(self):
+        source = Path("app.py").read_text(encoding="utf-8")
+        self.assertIn("Hay cambios sin guardar. ¿Quieres guardar los cambios antes de cerrar?", source)
+        self.assertIn("messagebox.askyesnocancel", source)
+        self.assertIn('win.protocol("WM_DELETE_WINDOW", close_settings)', source)
+
+    def test_crop_hides_when_upper_reference_is_removed(self):
+        source = Path("app.py").read_text(encoding="utf-8")
+        slot_source = Path("cambiador/vistas_imagen.py").read_text(encoding="utf-8")
+        self.assertIn('and upper_slot.image is not None', source)
+        self.assertIn('if self is app.slots.get("parte_arriba"):', slot_source)
+        self.assertIn('app.update_crop_mode_ui()', slot_source)
+
+    def test_successful_manual_save_uses_exact_confirmation(self):
+        source = Path("app.py").read_text(encoding="utf-8")
+        self.assertIn('"Diseño guardado correctamente"', source)
+
+    def test_configuration_filename_uses_app_version_in_configuracion_folder(self):
+        entry = Path("app_independiente.py").read_text(encoding="utf-8")
+        self.assertIn('APP_VERSION = "1.10c3"', entry)
+        self.assertIn('"Configuración" / f"Cambiador_{APP_VERSION}_configuracion.json"', entry)
+
     def test_version_is_110c3(self):
         self.assertEqual(app.APP_VERSION, "1.10c3 independiente")
 
