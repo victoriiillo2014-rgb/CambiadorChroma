@@ -4,7 +4,7 @@ from pathlib import Path
 source = Path("app.py").read_text(encoding="utf-8")
 constants = Path("cambiador/constantes.py").read_text(encoding="utf-8")
 
-assert 'APP_VERSION = "1.10c2 independiente"' in source
+assert 'APP_VERSION = os.environ.get("CAMBIADOR_APP_VERSION", "1.10c3 independiente")' in source
 assert 'scene_frame.grid(row=5' in source
 assert 'details.grid(row=6' in source
 assert 'extra_f.grid(row=7' in source
