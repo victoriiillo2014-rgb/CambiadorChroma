@@ -75,7 +75,7 @@ class Independent108bTests(unittest.TestCase):
         self.assertIn('def open_prompts_menu(self):', source)
         self.assertIn('text="📁 Carpeta de prompts", command=lambda: run_action(self.change_prompt_directory)', source)
         self.assertIn('text="🧹 Limpieza de prompts", command=lambda: run_action(self.cleanup_prompts)', source)
-        self.assertIn('def change_prompt_directory(self):', source)
+        self.assertIn('def change_prompt_directory(self, parent=None):', source)
         self.assertIn('["prompts"] = str(Path(selected).resolve())', source)
         self.assertIn('Carpeta de prompts actualizada:', source)
 
