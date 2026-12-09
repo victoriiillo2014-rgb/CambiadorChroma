@@ -3240,7 +3240,9 @@ class App(PromptMixin, BaseTk):
             "Cada parte tendrá un máximo de 10 archivos: Texto 1, el archivo de instrucciones y las fotografías. "
             "La parte 1 incluirá la foto BASE y hasta 7 referencias; las partes siguientes, hasta 8 referencias. "
             "Copia cada parte en orden y continúa siempre en la misma conversación de la IA; cada parte posterior "
-            "continuará desde el resultado generado en la parte anterior.\n\n¿Quieres preparar las partes?",
+            "continuará desde el resultado generado en la parte anterior.\n\n"
+            "FORMATO DE IMAGEN: Gemini genera normalmente las imágenes en WEBP y Google IA en JPG. "
+            "Ambos formatos están contemplados, así que puedes continuar con la herramienta elegida sin convertir manualmente la imagen.\n\n¿Quieres preparar las partes?",
             parent=self,
         )
         if not accepted:
