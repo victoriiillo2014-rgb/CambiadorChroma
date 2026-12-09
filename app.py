@@ -2910,7 +2910,13 @@ class App(PromptMixin, BaseTk):
         if not hasattr(self, "crop_mode_check") or self.upper_clothing_var is None:
             return
         mode = self.base_description.lower() if self.base_is_normal else "chroma"
-        eligible = mode != "solo uñas" and self.upper_clothing_var.get() in ("Camiseta", "Top", "Sudadera")
+        upper_slot = getattr(self, "slots", {}).get("parte_arriba")
+        eligible = (
+            mode != "solo uñas"
+            and self.upper_clothing_var.get() in ("Camiseta", "Top", "Sudadera")
+            and upper_slot is not None
+            and upper_slot.image is not None
+        )
         if eligible:
             self.crop_mode_check.grid()
             self.crop_mode_check.configure(state="normal")
