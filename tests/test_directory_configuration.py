@@ -18,6 +18,8 @@ class DirectoryConfigurationTests(unittest.TestCase):
                  patch.object(configuracion, "windows_pictures_directory", return_value=expected_images):
                 dirs = configuracion.default_directories()
             self.assertTrue((app_root / "Modelos").is_dir())
+            self.assertTrue((app_root / "Diseños").is_dir())
+            self.assertEqual(Path(dirs["disenos"]), app_root / "Diseños")
             self.assertEqual(Path(dirs["prompts"]), app_root / "Modelos")
             self.assertEqual(Path(dirs["imagenes"]), expected_images)
             self.assertTrue(expected_images.is_dir())
