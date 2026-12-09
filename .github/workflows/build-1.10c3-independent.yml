@@ -1,0 +1,157 @@
+name: Crear Cambiador 1.10c3 independiente
+
+on:
+  push:
+    branches: [1.10c3-independiente]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar código 1.10c3 independiente
+        uses: actions/checkout@v4
+        with:
+          ref: 1.10c3-independiente
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements.txt
+
+      - name: Comprobar sintaxis
+        run: python -m compileall -q app.py app_independiente.py cambiador
+
+      - name: Verificar importaciones
+        run: python -c "import app; import app_independiente; from cambiador.prompts import PromptMixin; print('Importaciones correctas')"
+
+      - name: Ejecutar pruebas de regresión y guardar informe
+        shell: pwsh
+        run: |
+          @'
+          from pathlib import Path
+          from tempfile import TemporaryDirectory
+          from types import SimpleNamespace
+          import app
+          from cambiador.prompts import PromptMixin
+
+          state = {
+              "variables": {
+                  "checks": {
+                      "sin_bulto": True,
+                      "maquillaje_natural": False,
+                      "piel_suave": True,
+                  },
+                  "image_style_var": "Fotorealista",
+              },
+              "images": ["slot:base", "slot:peinado", "slot:parte_arriba"],
+              "accessories": [],
+              "makeup_references": [],
+              "tattoos": [],
+          }
+          sections = app.App._design_change_summary(None, state)
+          assert sections[0][0] == "Cargaste las siguientes referencias"
+          assert "Peinado" in sections[0][1] and "Ropa de arriba" in sections[0][1]
+          assert "BASE" not in sections[0][1]
+          assert sections[1][0] == "Y hiciste las siguientes modificaciones"
+          assert "Silueta lisa en la entrepierna (sin bulto)" in sections[1][1]
+          assert "Piel suave y uniforme" in sections[1][1]
+          assert "Maquillaje natural femenino" not in sections[1][1]
+          assert sections[2] == ("Para el resultado final, utilizaste el estilo", "Fotorealista")
+
+          assert any("CONSERVACIÓN DE LA POSE BASE" in line for line in PromptMixin.fidelity_lines_es())
+          assert any("BASE POSE PRESERVATION" in line for line in PromptMixin.fidelity_lines_en())
+
+          with TemporaryDirectory() as tmp:
+              root = Path(tmp) / "Modelos"
+              root.mkdir()
+              package = root / "20261207_220000"
+              package.mkdir()
+              (package / "mensaje.txt").write_text("temporal", encoding="utf-8")
+              original = root / "Original_del_usuario"
+              original.mkdir()
+              marker = original / "conservar.txt"
+              marker.write_text("no tocar", encoding="utf-8")
+              dummy = SimpleNamespace(
+                  _pending_package_cleanup=package,
+                  cfg={"directorios": {"prompts": str(root)}},
+                  last_package_dir=str(package),
+                  last_package_file=Path(tmp) / ".ultima_carpeta_cambiador.txt",
+                  status=SimpleNamespace(configure=lambda **kwargs: None),
+              )
+              app.App._cleanup_pending_package(dummy)
+              assert not package.exists()
+              assert marker.read_text(encoding="utf-8") == "no tocar"
+          print("OK: resumen, estilo, pose y limpieza temporal segura")
+          '@ | Set-Content -Encoding utf8 regression_109d.py
+          python regression_109d.py
+          "Pruebas de regresión 1.10c3: correctas" | Set-Content -Encoding utf8 informe-pruebas-1.10c3.txt
+
+      - name: Ejecutar pruebas unitarias de regresión
+        run: python -m unittest discover -s tests -v
+
+      - name: Conservar informe de pruebas
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-pruebas-1.10c3
+          path: informe-pruebas-1.10c3.txt
+
+      - name: Generar icono
+        run: python generar_icono.py
+
+      - name: Preparar fotografía de la Bitácora
+        run: |
+          New-Item -ItemType Directory -Force -Path assets | Out-Null
+          if (-not (Test-Path "assets/bitacora_camino.jpg")) { throw "Falta la fotografía de la Bitácora." }
+
+      - name: Crear ejecutable independiente
+        run: python -m PyInstaller --clean --noconfirm --onedir --windowed --exclude-module cambiador --name Cambiador --icon=icono.ico --version-file version_info.txt --add-data "icono.ico;." --add-data "assets/bitacora_camino.jpg;assets" --collect-all google.genai --collect-all tkinterdnd2 app_independiente.py
+
+      - name: Preparar instalación 1.10c3 independiente
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path paquete-1.10c3 | Out-Null
+          # El ejecutable y sus dependencias de terceros se distribuyen en modo onedir.
+          Copy-Item "dist/Cambiador/*" "paquete-1.10c3/" -Recurse -Force
+          # Los módulos propios se mantienen fuera del EXE para poder actualizarlos por separado.
+          Copy-Item "cambiador" "paquete-1.10c3/cambiador" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete-1.10c3/Modelos" | Out-Null
+          Set-Content -Encoding utf8 "paquete-1.10c3/Modelos/LEEME.txt" -Value "Carpeta para los archivos locales de modelos de esta instalación."
+          Set-Content -Encoding utf8 "paquete-1.10c3/LEEME.txt" -Value @(
+            "Cambiador 1.10c3 independiente y modular",
+            "",
+            "Ejecuta Cambiador.exe para iniciar la aplicación.",
+            "La carpeta cambiador contiene los módulos propios externos; no la elimines ni la muevas.",
+            "Los componentes de terceros están en _internal.",
+            "Los diseños .cdesign se guardan en la carpeta indicada en Ajustes (por defecto, junto a Cambiador.exe).",
+            "La configuración de esta instalación se guarda junto al ejecutable."
+          )
+          if (-not (Test-Path "paquete-1.10c3/Cambiador.exe")) { throw "Falta Cambiador.exe." }
+          if (-not (Test-Path "paquete-1.10c3/cambiador/prompts.py")) { throw "Falta el módulo externo cambiador/prompts.py." }
+          if (-not (Test-Path "paquete-1.10c3/cambiador/configuracion.py")) { throw "Falta el módulo externo cambiador/configuracion.py." }
+          if (-not (Test-Path "paquete-1.10c3/cambiador/texto_1_integridad_visual.txt")) { throw "Falta el Texto 1 de reglas generales." }
+          python -c "import sys; from pathlib import Path; sys.path.insert(0, str(Path('paquete-1.10c3').resolve())); import cambiador; import cambiador.constantes; import cambiador.configuracion; import cambiador.vistas_imagen; import cambiador.prompts; import cambiador.referencias; print('OK: módulos externos importables desde la carpeta instalada')"
+          Compress-Archive -Path "paquete-1.10c3/*" -DestinationPath Cambiador_v1.10c3_independiente.zip -Force
+
+      - name: Publicar ZIP de instalación
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cambiador_v1.10c3_independiente
+          path: Cambiador_v1.10c3_independiente.zip
+          retention-days: 90
+
+      - name: Publicar versión independiente en borrador
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.10c3-independiente
+          name: Cambiador 1.10c3 independiente
+          draft: true
+          body: Versión independiente 1.10c3. ZIP de instalación generado y comprobado mediante GitHub Actions.
+          files: Cambiador_v1.10c3_independiente.zip
+          overwrite_files: true
