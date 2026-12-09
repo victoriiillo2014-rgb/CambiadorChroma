@@ -1763,6 +1763,7 @@ class App(PromptMixin, BaseTk):
             self.slots["maquillaje"].refresh_references()
             self._show_tattoo()
             self.update_photo_mode_ui()
+            self.update_scene_controls()
             self.update_color_controls()
             self.update_bare_legs_option()
             self.update_crop_mode_ui()
@@ -2500,6 +2501,7 @@ class App(PromptMixin, BaseTk):
         self.base_is_normal = state["base_is_normal"]
         self.base_description = state["base_description"]
         self.update_photo_mode_ui()
+        self.update_scene_controls()
         self.update_color_controls()
         self.update_bare_legs_option()
         self._undo_snapshot = None
