@@ -341,6 +341,7 @@ class ImageSlot(ttk.LabelFrame):
             self._controller().base_is_normal = False
             self._controller().base_description = ""
             self._controller().update_photo_mode_ui()
+            self._controller().update_scene_controls()
             return True
 
         mode = self._controller().choose_normal_photo_mode()
@@ -350,6 +351,7 @@ class ImageSlot(ttk.LabelFrame):
         self._controller().base_description = mode.lower()
         # Aplicar el modo inmediatamente, sin esperar a que se cargue la foto base.
         self._controller().update_photo_mode_ui()
+        self._controller().update_scene_controls()
         return True
 
     def choose(self):
