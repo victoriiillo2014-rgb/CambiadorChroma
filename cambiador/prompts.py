@@ -340,17 +340,6 @@ class PromptMixin:
                 "La primera fotografía adjunta es la BASE y los demás archivos son referencias por categoría. Si no puedes ver las fotografías "
                 "adjuntas, dilo claramente y pide que se adjunten; nunca finjas haberlas recibido ni sustituyas la edición por una propuesta de redactar un prompt.")
 
-    def output_format_line(self):
-        """Pide el formato de entrega. JPEG siempre comprime algo: calidad 100 % es lo más cercano a «sin comprimir»."""
-        if self.output_format_var.get().startswith("PNG"):
-            return ("FORMATO DE ENTREGA: entrega el resultado como archivo PNG (.png) sin pérdida de calidad, "
-                    "sin marcas de agua y sin reducir la resolución. Si el sistema no permite elegir el formato, "
-                    "ofrece el archivo en la mayor calidad disponible.")
-        return ("FORMATO DE ENTREGA: entrega el resultado como archivo JPEG (.jpg) con la calidad máxima posible "
-                "(calidad 100 %), sin compresión adicional, sin submuestreo de croma (4:4:4), sin marcas de agua "
-                "y sin reducir la resolución. Si el sistema no permite elegir el formato, ofrece el archivo en "
-                "la mayor calidad disponible.")
-
     @staticmethod
     def makeup_reference_instruction_en(category):
         instructions = {
@@ -1637,23 +1626,13 @@ class PromptMixin:
     def _en(self, table, value):
         return table.get(value, "") if value and value != AUTO else ""
 
-    def output_format_line_en(self):
-        if self.output_format_var.get().startswith("PNG"):
-            return ("Deliver the final image as a lossless PNG file, with no watermark and no reduction in "
-                    "resolution. If the format can't be chosen, use the highest quality available.")
-        return ("Deliver the final image as a JPEG file at maximum quality (100%, no extra compression, 4:4:4 "
-                "chroma, no watermark, no reduction in resolution). If the format can't be chosen, use the "
-                "highest quality available.")
-
     def closing_lines_en(self, base_w, base_h):
         return [
             ("ONE-PASS GENERATION — IMPORTANT: use the BASE photo and ALL attached category references together in this single editing request. Apply all selected changes at once and return exactly ONE final image. Do not split the task into Part 1/Part 2, do not create an intermediate image and do not ask for a second turn." if self.image_style_enabled() else "ONE-PASS GENERATION — IMPORTANT: use the BASE photo and ALL attached category references together in this single editing request. Apply all selected changes at once and return exactly ONE final photograph. Do not split the task into Part 1/Part 2, do not create an intermediate image and do not ask for a second turn."),
             (self.image_style_line_en() if self.image_style_enabled() else "Output a single highly photorealistic, natural-looking edited photograph, not an illustration or beauty-filtered image."),
             ("" if self.image_style_enabled() else "Preserve realistic skin texture, natural facial asymmetry, believable anatomy, material behavior, reflections, shadows and camera perspective. Avoid plastic-looking skin, excessive retouching, artificial proportions, oversharpening and CGI appearance."),
             self.output_framing_line_en(base_w, base_h),
-            self.output_format_line_en(),
             "EXECUTE THE EDIT NOW: use the image generation/editing tool on the attached files and return the actual finished image. Do not offer to write or optimize another prompt. If the attachments are missing or inaccessible, explicitly ask the user to attach the listed image files; do not pretend to have them.",
-            "Respect the selected output format above (PNG lossless or maximum-quality JPEG) whenever the image tool supports it. If the tool cannot control file encoding, still return the generated image itself at the highest native resolution and quality available; never claim a format was produced if it was not.",
         ]
 
     def adjustment_lines_en(self):
@@ -2131,7 +2110,6 @@ class PromptMixin:
             extra = self.extra.get("1.0", "end").strip()
             if extra:
                 lines.append(f"INSTRUCCIONES ADICIONALES DEL USUARIO (también deben cumplirse): {extra}")
-            lines.append(self.output_format_line())
             return "\n".join(lines), order
         lines = [
             self.image_tool_line(),
@@ -2453,7 +2431,6 @@ class PromptMixin:
         extra = self.extra.get("1.0", "end").strip()
         if extra:
             lines.append(f"INSTRUCCIONES ADICIONALES DEL USUARIO (también deben cumplirse): {extra}")
-        lines.append(self.output_format_line())
         if moments_mode:
             lines.append("FORMATO MOMENTS — PRIORIDAD ABSOLUTA: genera un lienzo horizontal panorámico 4:3. Esta composición prevalece sobre cualquier formato u orientación heredados de la BASE o de instrucciones generales.")
         final_style = {
@@ -2465,7 +2442,7 @@ class PromptMixin:
             "LEGO": "una única imagen final de una minifigura LEGO",
             "GTA": "una única ilustración final estilo GTA",
         }.get(self.selected_image_style(), "una única fotografía final fotorrealista")
-        lines.append(f"GENERACIÓN ÚNICA: utiliza {base_filename} y las referencias adjuntas para aplicar todos los cambios seleccionados en una sola edición. Devuelve {final_style}.\nEJECUCIÓN Y ENTREGA: edita ahora los archivos adjuntos y devuelve la imagen final. Si faltan archivos, pide que se adjunten; no finjas haberlos recibido. Respeta el formato seleccionado ({self.output_format_var.get()}) y utiliza la máxima calidad disponible.")
+        lines.append(f"GENERACIÓN ÚNICA: utiliza {base_filename} y las referencias adjuntas para aplicar todos los cambios seleccionados en una sola edición. Devuelve {final_style}.\nEJECUCIÓN Y ENTREGA: edita ahora los archivos adjuntos y devuelve la imagen final. Si faltan archivos, pide que se adjunten; no finjas haberlos recibido. Utiliza la máxima calidad y resolución nativa disponibles.")
         return "\n".join(lines), order
 
     # ------------------------------------------------------------------
