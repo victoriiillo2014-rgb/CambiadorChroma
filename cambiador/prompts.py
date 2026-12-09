@@ -1601,6 +1601,19 @@ class PromptMixin:
                             "devuelve únicamente UNA imagen final independiente, con una sola escena continua a pantalla completa; no hagas collage, tríptico, díptico, hoja de contactos, montaje ni paneles con varias fotos. Si falta el resultado anterior en esta conversación, solicítalo; "
                             "nunca lo sustituyas por la fotografía original."
                         )
+                if 1 < part_number < len(chunks):
+                    if brief:
+                        lines.append(
+                            f"INTERMEDIATE RESULT FOR THE NEXT PART: this image will become the only BASE "
+                            f"for Part {part_number + 1}. Apply only this part's instructions; do not apply "
+                            "changes whose references are reserved for later parts."
+                        )
+                    else:
+                        lines.append(
+                            f"RESULTADO INTERMEDIO PARA LA SIGUIENTE PARTE: esta imagen será la única FOTO BASE "
+                            f"de la parte {part_number + 1}. Aplica únicamente las instrucciones de esta parte; "
+                            "no adelantes cambios cuyas referencias se han reservado para partes posteriores."
+                        )
                 lines.append(self.final_generation_review_line(brief))
                 parts.append(("\n".join(lines), order))
         finally:
