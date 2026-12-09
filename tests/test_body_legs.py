@@ -152,7 +152,7 @@ class BareLegsPromptTests(unittest.TestCase):
     def test_pose_reference_is_authoritative(self):
         app = FakePromptApp(bare_legs=False, include_pose=True)
         prompt, order = app.build_prompt_brief()
-        self.assertIn("POSE — STRICT REFERENCE MATCH", prompt)
+        self.assertIn("POSE REFERENCE LOCK", prompt)
 
     def test_bare_legs_without_lower_reference_does_not_invent_image_number(self):
         app = FakePromptApp(bare_legs=True, include_leg_reference=False)
