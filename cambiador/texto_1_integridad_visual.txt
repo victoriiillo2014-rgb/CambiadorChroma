@@ -100,6 +100,15 @@ Los anillos deben tener geometría reconocible y colocación correcta alrededor 
 
 Los tatuajes deben mantener líneas y diseños coherentes sobre la piel, evitando que se conviertan en manchas o trazos difusos.
 
+
+### Coherencia de longitud, forma y estilo de las uñas
+
+Cuando aparezcan uñas de las manos o de los pies en cualquier tipo de diseño o estilo visual, mantén la coherencia entre todas las uñas visibles de cada grupo. Las uñas de una misma mano deben presentar un conjunto consistente de longitud, forma, estilo y acabado; lo mismo se aplica por separado a las uñas de un mismo pie y al conjunto de uñas de los pies. No mezcles arbitrariamente uñas largas y cortas, acrílicas y naturales, formas distintas, acabados incompatibles o diseños diferentes dentro de una misma mano o pie.
+
+Antes de generar, examina conjuntamente las uñas visibles y las fotografías de referencia disponibles. Si hay referencias específicas, reproduce fielmente el diseño y las características que muestran, sin introducir diferencias que no estén justificadas por ellas. Si no hay referencias ni instrucciones expresas, elige un conjunto uniforme y físicamente plausible, adecuado al diseño. No inventes cambios de longitud o estilo entre dedos.
+
+La coherencia se aplica por separado: las uñas de las manos pueden ser distintas de las de los pies, porque tienen funciones, proporciones y longitudes naturales diferentes. Una diferencia deliberada solo debe mantenerse cuando esté claramente indicada por el usuario o mostrada de forma inequívoca en las referencias. Esta regla es general y se mantiene en todos los estilos visuales, incluidos los estilizados, ilustrados y de figuras.
+
 ## 9. Pelo y piel
 
 El pelo debe conservar mechones, fibras, cabellos sueltos, contornos y sombras naturales. Cuando cae sobre una prenda o sobre la piel, debe proyectar sombras y reflejos compatibles con la superficie y la iluminación.
