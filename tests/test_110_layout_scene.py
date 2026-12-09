@@ -18,5 +18,5 @@ assert 'command=self.open_bitacora' in source
 assert 'def update_hair_compatibility_notice(self):' in source
 assert 'self.bangs_var, self.hairstyle_var, self.hair_length_var' in source
 assert 'self.hair_compatibility_notice.grid_remove()' in source
-assert 'SLOTS = (' in constants
+assert 'SLOTS = [' in constants
 print("OK: orden de bloques, integración de escena, Bitácora y aviso de pelo")
