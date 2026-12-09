@@ -1216,7 +1216,7 @@ class App(PromptMixin, BaseTk):
             self.status.configure(text=f"Diseño guardado: {path.name}")
             messagebox.showinfo(
                 "Diseño guardado",
-                 "Diseño guardado correctamente",
+                 "Diseño guardado.",
                 parent=self,
             )
         except Exception as exc:
