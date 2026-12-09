@@ -3346,7 +3346,7 @@ class App(PromptMixin, BaseTk):
                     user32.CloseClipboard()
 
             self.status.configure(text=f"Parte {step_number} copiada al portapapeles: {phase_dir}")
-            if step_number == 2:
+            if step_number == getattr(self, "_multi_phase_total_parts", 2):
                 self.after(500, self._start_final_photo_wait)
         except Exception as e:
             messagebox.showerror(
@@ -3356,7 +3356,8 @@ class App(PromptMixin, BaseTk):
             )
 
     def _show_multi_phase_window(self, package_dir, phase_dirs, parts):
-        """Ventana con un botón por parte; la IA debe solicitar la parte 2 tras entregar el resultado intermedio."""
+        """Ventana con un botón por parte y continuación secuencial hasta la última."""
+        self._multi_phase_total_parts = len(parts)
         win = tk.Toplevel(self)
         self.multi_phase_window = win
         height = min(680, 230 + len(parts) * 42)
