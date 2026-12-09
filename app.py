@@ -120,7 +120,7 @@ TATTOO_DETAIL_OPTIONS = {
 }
 
 
-APP_VERSION = "1.10c independiente"
+APP_VERSION = "1.10c2 independiente"
 
 
 
@@ -474,6 +474,9 @@ class App(PromptMixin, BaseTk):
         self.bangs_var = sv("flequillo", AUTO)
         self.hairstyle_var = sv("peinado_estilo", AUTO)
         self.hair_length_var = sv("longitud_pelo", AUTO)
+        self.nail_skin_source_var = tk.StringVar(value=saved.get("tono_piel_modo_unas", "Foto base"))
+        if self.nail_skin_source_var.get() not in ("Foto base", "Fotos modelo"):
+            self.nail_skin_source_var.set("Foto base")
         combo_row(hair_f, 0, "Color:", self.hair_color_var, HAIR_COLORS)
         self.hair_color_swatch = tk.Label(
             hair_f, width=3, relief="solid", borderwidth=1, background="#b8b8b8",
@@ -506,6 +509,27 @@ class App(PromptMixin, BaseTk):
         for variable in (self.bangs_var, self.hairstyle_var, self.hair_length_var):
             variable.trace_add("write", lambda *_: self.update_hair_compatibility_notice())
         self.update_hair_compatibility_notice()
+
+        # En Modo Solo uñas, este mismo panel sustituye los ajustes de pelo
+        # por la elección de la fuente del tono de piel.
+        self.nail_skin_import_frame = ttk.LabelFrame(
+            hair_f, text="Importar tono de piel", padding=6,
+        )
+        self.nail_skin_import_frame.columnconfigure(0, weight=1)
+        ttk.Radiobutton(
+            self.nail_skin_import_frame, text="Foto base",
+            variable=self.nail_skin_source_var, value="Foto base",
+            command=self.save_nail_skin_source_setting,
+        ).grid(row=0, column=0, sticky="w", pady=3)
+        ttk.Radiobutton(
+            self.nail_skin_import_frame, text="Fotos modelo",
+            variable=self.nail_skin_source_var, value="Fotos modelo",
+            command=self.save_nail_skin_source_setting,
+        ).grid(row=1, column=0, sticky="w", pady=3)
+        self.nail_skin_import_frame.grid(
+            row=0, column=0, columnspan=3, sticky="ew",
+        )
+        self.nail_skin_import_frame.grid_remove()
 
         # ---- Fila 2 · columna 3: piel (arriba) y uñas (abajo)
         mid = ttk.Frame(left)
@@ -2714,6 +2738,8 @@ class App(PromptMixin, BaseTk):
         self.lower_clothing_var.set(LOWER_CLOTHING_TYPES[0])
         self.bare_legs_var.set(False)
         self.crop_mode_var.set(False)
+        self.nail_skin_source_var.set("Foto base")
+        self.save_nail_skin_source_setting()
         self.scene_use_pose_var.set(False)
         self.scene_keep_people_var.set(False)
         self.scene_keep_aesthetic_var.set(False)
@@ -2837,6 +2863,11 @@ class App(PromptMixin, BaseTk):
         if not eligible and self.check_vars["reducir_falda_shorts"].get():
             self.check_vars["reducir_falda_shorts"].set(False)
 
+    def save_nail_skin_source_setting(self):
+        """Guarda la fuente elegida para el tono de piel del Modo Solo uñas."""
+        self.cfg.setdefault("ajustes", {})["tono_piel_modo_unas"] = self.nail_skin_source_var.get()
+        save_config(self.cfg)
+
     def save_nail_preservation_settings(self):
         """Persiste las opciones auxiliares y actualiza la disponibilidad de referencias."""
         ajustes = self.cfg.setdefault("ajustes", {})
@@ -2854,7 +2885,8 @@ class App(PromptMixin, BaseTk):
         """Muestra el modo crop solo para camiseta, top o sudadera."""
         if not hasattr(self, "crop_mode_check") or self.upper_clothing_var is None:
             return
-        eligible = self.upper_clothing_var.get() in ("Camiseta", "Top", "Sudadera")
+        mode = self.base_description.lower() if self.base_is_normal else "chroma"
+        eligible = mode != "solo uñas" and self.upper_clothing_var.get() in ("Camiseta", "Top", "Sudadera")
         if eligible:
             self.crop_mode_check.grid()
             self.crop_mode_check.configure(state="normal")
@@ -3117,7 +3149,9 @@ class App(PromptMixin, BaseTk):
         if total_photo_count <= 9 or hand_mode:
             return self._copy_instructions_single()
 
-        part_count = (reference_count + 7) // 8
+        # La primera parte reserva un archivo para Texto 1: admite 7 referencias;
+        # las continuaciones admiten 8 porque no adjuntan de nuevo la foto BASE.
+        part_count = 1 + (reference_count // 8)
         accepted = messagebox.askokcancel(
             "Generación en varias partes",
             f"Hay {total_photo_count} fotografías contando la foto BASE. Cambiador lo dividirá en {part_count} partes.\n\n"
@@ -3141,6 +3175,7 @@ class App(PromptMixin, BaseTk):
             "tipo_prenda_abajo": self.lower_clothing_var.get(),
             "piernas_al_descubierto": self.bare_legs_var.get(),
             "modo_crop": self.crop_mode_var.get(),
+            "tono_piel_modo_unas": self.nail_skin_source_var.get(),
             "altura": self.height_var.get(),
             "complexion": self.build_var.get(),
             "tono_piel": self.skin_tone_var.get(),
@@ -3178,8 +3213,17 @@ class App(PromptMixin, BaseTk):
                     "La distribución no conserva el orden original de las referencias. "
                     f"Esperado: {expected}; obtenido: {flattened}"
                 )
-            if any(len(order) > 8 for _prompt, order in parts):
-                raise RuntimeError("Una parte supera el máximo de 8 referencias más la foto BASE.")
+            for index, (_prompt, order) in enumerate(parts):
+                reference_limit = 7 if index == 0 else 8
+                if len(order) > reference_limit:
+                    raise RuntimeError(
+                        f"La parte {index + 1} supera su límite de {reference_limit} referencias."
+                    )
+                attached_files = len(order) + 2 + (1 if index == 0 else 0)
+                if attached_files > 10:
+                    raise RuntimeError(
+                        f"La parte {index + 1} necesitaría {attached_files} archivos; el máximo permitido es 10."
+                    )
 
             package_dir = create_model_package(self.cfg)
             self._pending_package_cleanup = package_dir
@@ -3188,6 +3232,9 @@ class App(PromptMixin, BaseTk):
                 phase_dir = package_dir / f"Parte_{part_number}"
                 phase_dir.mkdir(parents=True, exist_ok=False)
                 phase_dirs.append(phase_dir)
+                (phase_dir / "Texto_1_Reglas_generales.txt").write_text(
+                    self.general_visual_rules_text(), encoding="utf-8"
+                )
                 if part_number == 1:
                     base_filename = (
                         "original.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas"
@@ -3229,6 +3276,9 @@ class App(PromptMixin, BaseTk):
                 from ctypes import wintypes
 
                 files = []
+                rules_path = phase_dir / "Texto_1_Reglas_generales.txt"
+                if rules_path.is_file():
+                    files.append(str(rules_path))
                 if step_number == 1:
                     for base_name in ("original.jpg", "mono.jpg"):
                         base_path = phase_dir / base_name
@@ -3379,6 +3429,7 @@ class App(PromptMixin, BaseTk):
             "tipo_prenda_abajo": self.lower_clothing_var.get(),
             "piernas_al_descubierto": self.bare_legs_var.get(),
             "modo_crop": self.crop_mode_var.get(),
+            "tono_piel_modo_unas": self.nail_skin_source_var.get(),
             "altura": self.height_var.get(),
             "complexion": self.build_var.get(),
             "tono_piel": self.skin_tone_var.get(),
@@ -3412,6 +3463,9 @@ class App(PromptMixin, BaseTk):
         try:
             package_dir = create_model_package(self.cfg)
             self._pending_package_cleanup = package_dir
+            (package_dir / "Texto_1_Reglas_generales.txt").write_text(
+                self.general_visual_rules_text(), encoding="utf-8"
+            )
             self.slots["base"].image.convert("RGB").save(
                 package_dir / base_filename, "JPEG", quality=100, subsampling=0, optimize=True
             )
@@ -3437,7 +3491,9 @@ class App(PromptMixin, BaseTk):
             if os.name == "nt":
                 import ctypes
                 from ctypes import wintypes
-                files = [str(path) for path in ordered_package_files(package_dir, base_filename, order)]
+                files = [str(package_dir / "Texto_1_Reglas_generales.txt")] + [
+                    str(path) for path in ordered_package_files(package_dir, base_filename, order)
+                ]
                 file_data = ("\0".join(files) + "\0\0").encode("utf-16le")
                 class DROPFILES(ctypes.Structure):
                     _fields_ = [("pFiles", wintypes.DWORD), ("pt_x", wintypes.LONG), ("pt_y", wintypes.LONG), ("fNC", wintypes.BOOL), ("fWide", wintypes.BOOL)]
@@ -3481,7 +3537,7 @@ class App(PromptMixin, BaseTk):
         messagebox.showinfo(
             "Paquete preparado",
             "Se ha generado y copiado el paquete con todas las fotografías y mensaje.txt.\n\n"
-            "IMPORTANTE: comprueba que las fotografías aparecen como archivos adjuntos en el chat de la IA. Si no aparecen automáticamente, abre esta carpeta, selecciona las imágenes y arrástralas al chat (o adjúntalas con el botón +). Después pega el texto del prompt. Pegar solo el texto NO envía las fotografías.\n\n"
+            "IMPORTANTE: comprueba que Texto_1_Reglas_generales.txt y las fotografías aparecen como archivos adjuntos en el chat de la IA. Después pega el prompt (Texto 2). Pegar solo el texto NO envía las fotografías ni el Texto 1.\n\n"
             f"Carpeta: {package_dir}\n\n"
             f"Contenido: {listing}",
         )
