@@ -2045,8 +2045,19 @@ class PromptMixin:
             lines.append(f"- SKIN TONE: take ONLY the skin tone from image {n} (tono_piel_referencia.jpg), adapted naturally to the lighting of the first image. Do not copy anything else from it.")
 
 
-        # Importación selectiva de expresiones desde una referencia ya cargada (nunca desde BASE).
+        # Si Pose está cargada pero su casilla corporal está desactivada, aún puede
+        # servir como referencia facial cuando se activan modificadores de expresión.
+        # En ese caso se adjunta como referencia, sin activar ni transferir su postura.
         selected_expressions = self.selected_expression_imports()
+        if selected_expressions:
+            expression_source = self.expression_reference_key()
+            if (
+                expression_source == "pose"
+                and self.slots["pose"].image is not None
+                and not any(item["filename"] == FILE_NAMES["pose"] for item in order)
+            ):
+                ref(FILE_NAMES["pose"], NAMES["pose"], self.slots["pose"].image)
+        # Importación selectiva de expresiones desde una referencia ya cargada (nunca desde BASE).
         if selected_expressions:
             expression_source = self.expression_reference_key()
             if expression_source:
@@ -2370,8 +2381,20 @@ class PromptMixin:
                 "de estilo ni fuerces una posición artificial."
             )
 
-        # Importaciones faciales selectivas desde Pose o, si no existe, otra referencia no BASE.
+        # Pose puede ser fuente de expresiones faciales aunque «Usar referencia de pose»
+        # esté desactivado. Adjuntarla no activa la transferencia de postura corporal.
         selected_expressions = self.selected_expression_imports()
+        if selected_expressions:
+            expression_source = self.expression_reference_key()
+            if (
+                expression_source == "pose"
+                and self.slots["pose"].image is not None
+                and "pose" not in slot_ref
+            ):
+                slot_ref["pose"] = add_ref(
+                    FILE_NAMES["pose"], NAMES["pose"], self.slots["pose"].image
+                )
+        # Importaciones faciales selectivas desde Pose o, si no existe, otra referencia no BASE.
         if selected_expressions:
             expression_source = self.expression_reference_key()
             source_number = slot_ref.get(expression_source) if expression_source else None
