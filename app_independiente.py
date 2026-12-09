@@ -1,9 +1,4 @@
-"""Punto de entrada de la instalación independiente Cambiador 1.10c2.
-
-Se conserva el nombre histórico del archivo de configuración de esta instalación para
-mantener las preferencias existentes al actualizar. Las rutas de Modelos, Imágenes,
-Prompts, Props y Diseños se gestionan desde la ventana Ajustes.
-"""
+"""Punto de entrada de la instalación independiente Cambiador."""
 import os
 from pathlib import Path
 import sys
@@ -15,8 +10,12 @@ if getattr(sys, "frozen", False):
     _installation_dir = Path(sys.executable).resolve().parent
 else:
     _installation_dir = Path(__file__).resolve().parent
-_config_path = (_installation_dir / "Cambiador_1.09f_configuracion.json").resolve()
+APP_VERSION = "1.10c3"
+# La configuración toma su nombre de la versión declarada arriba; no se mantiene
+# un nombre histórico ni una versión duplicada escrita en otra parte.
+_config_path = (_installation_dir / f"Cambiador_{APP_VERSION}_configuracion.json").resolve()
 os.environ["CAMBIADOR_CONFIG_FILE"] = str(_config_path)
+os.environ["CAMBIADOR_APP_VERSION"] = f"{APP_VERSION} independiente"
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 
 # En el paquete PyInstaller --onedir, las dependencias de terceros viven en
