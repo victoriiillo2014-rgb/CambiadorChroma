@@ -1420,9 +1420,11 @@ class PromptMixin:
                 reordered_order[index:index + 8]
                 for index in range(7, total, 8)
             ]
-        if self._pose_reference_active() and pose_filename in {item["filename"] for item in chunks[0]}:
-            pass
-        elif self._pose_reference_active() and pose_index is not None:
+        if (
+            self._pose_reference_active()
+            and pose_index is not None
+            and pose_filename not in {item["filename"] for item in chunks[0]}
+        ):
             raise RuntimeError("La referencia de pose está activada, pero no se pudo incluir en la primera parte.")
         all_names = {item["filename"] for item in full_order}
         saved_slot_images = {key: slot.image for key, slot in self.slots.items()}
