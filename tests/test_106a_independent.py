@@ -26,7 +26,8 @@ class Independent108bTests(unittest.TestCase):
     def test_independent_entrypoint_uses_clean_first_run_mode(self):
         entry = (ROOT / "app_independiente.py").read_text(encoding="utf-8")
         workflow = (ROOT / ".github" / "workflows" / "build-1.10c3-independent.yml").read_text(encoding="utf-8")
-        self.assertIn('"Configuración" / f"Cambiador_{APP_VERSION}_configuracion.json"', entry)
+        self.assertIn('from cambiador.version import APP_VERSION, VERSION_TAG', entry)
+        self.assertIn('"Configuración" / f"Cambiador_{VERSION_TAG}_configuracion.json"', entry)
         self.assertNotIn("Cambiador_1.09f_configuracion.json", entry)
         self.assertIn('CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"', entry)
         self.assertIn("app_independiente.py", workflow)
@@ -188,7 +189,7 @@ class Independent108bTests(unittest.TestCase):
         source = (ROOT / "app.py").read_text(encoding="utf-8")
         self.assertIn('text="🎨 Estilo", style="Top.TButton", command=self.open_image_style_dialog', source)
         self.assertIn('("Fotorealista", "Anime", "Funko", "Pixar", "Pixel Art", "LEGO", "GTA")', source)
-        self.assertIn("APP_VERSION = os.environ.get(\"CAMBIADOR_APP_VERSION\", \"1.10c3 independiente\")", (ROOT / "cambiador" / "constantes.py").read_text(encoding="utf-8"))
+        self.assertIn("from .version import APP_VERSION as _DEFAULT_APP_VERSION", (ROOT / "cambiador" / "constantes.py").read_text(encoding="utf-8"))
         self.assertNotIn("os.startfile(package_dir)", source)
 
     def test_all_visual_styles_have_prompt_instructions_and_funko_fields(self):
