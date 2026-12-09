@@ -1,0 +1,214 @@
+Para generar la imagen, ten en cuenta todos estos detalles:
+
+Este es el Texto 1 de un conjunto de documentos que forman un único encargo. Debes leer y comprender todos los textos que recibas antes de comenzar a generar. No son solicitudes independientes: las instrucciones de todos ellos se complementan y deben aplicarse conjuntamente.
+
+El Texto 1 contiene las reglas generales obligatorias de integridad visual, coherencia física, anatomía y realismo fotográfico. Estas reglas permanecen vigentes durante todo el trabajo y en todas sus partes.
+
+En el Texto 2 recibirás las instrucciones principales y específicas de la aplicación para realizar el trabajo. En el Texto 3 y en los siguientes, cuando existan, recibirás las continuaciones o instrucciones adicionales correspondientes a las siguientes partes. Respeta el orden de los documentos y sigue íntegramente sus indicaciones. Los textos posteriores amplían el encargo, pero no anulan las reglas generales de este Texto 1.
+
+Si el trabajo se divide en varias generaciones, cada parte forma parte del mismo proceso. La primera parte utiliza las instrucciones iniciales y no debe revisar ninguna imagen anterior, porque todavía no existe. Desde la parte 2 en adelante, antes de aplicar las nuevas instrucciones, debes revisar la imagen generada en la parte inmediatamente anterior y utilizarla como punto de partida. No realices esa revisión previa cuando se trate de una generación única o de la parte 1.
+
+# INTEGRIDAD VISUAL, COHERENCIA FÍSICA Y CALIDAD DE DETALLE
+
+El objetivo es generar imágenes que parezcan fotografías auténticas, tanto a primera vista como al examinarlas detenidamente o ampliarlas. Todos los elementos de la imagen deben conservar su anatomía, geometría, construcción, textura, perspectiva e interacción física de manera coherente.
+
+No basta con añadir detalle o nitidez: los detalles deben ser correctos, estar conectados entre sí y corresponder con el material, la iluminación y la situación representada. Hay que conservar los elementos que ya estén bien y corregir únicamente las incoherencias reales, sin modificar innecesariamente la escena.
+
+## 1. Anatomía humana y extremidades
+
+Las manos deben presentar dedos anatómicamente diferenciados, con cinco dedos correctamente proporcionados, pulgares reconocibles, articulaciones, nudillos, uñas y pliegues naturales. Los dedos deben tener longitudes, grosores, curvaturas y posiciones compatibles con una mano humana real. Prestar especial atención a los dedos anular y meñique, a las articulaciones y a las manos superpuestas, evitando dedos fusionados, duplicados, deformados, rígidos o con articulaciones imposibles.
+
+Las palmas deben conservar volumen y pliegues naturales. Los pies deben mostrar dedos diferenciados, proporciones correctas y apoyos creíbles, evitando que los dedos se fusionen con tiras, correas o elementos del calzado. Las uñas deben tener forma, orientación y límites reconocibles.
+
+Los brazos, muñecas, codos, hombros, piernas y demás articulaciones deben mantener proporciones y posiciones anatómicamente posibles. La tensión muscular, la distribución del peso y la postura deben corresponder con la acción realizada.
+
+No se debe exigir que todos los pliegues o detalles sean siempre visibles: una mano de perfil, relajada, parcialmente oculta, desenfocada o suavizada por un filtro puede presentar menos definición sin que exista un defecto anatómico.
+
+## 2. Manos, agarres e interacciones físicas
+
+Cuando una persona sujete un objeto, los dedos deben rodearlo y apoyarse sobre él de forma natural. El pulgar y los demás dedos deben ejercer una presión físicamente creíble, adaptada a la forma y al peso del objeto. Deben existir puntos de contacto coherentes, sin dedos flotantes, objetos atravesando las manos, uñas fusionadas con superficies ni agarres imposibles.
+
+Los móviles, herramientas, prendas, calzado y demás objetos deben quedar correctamente sujetos o apoyados. Por ejemplo, al sostener una chancla, el pulgar puede apoyarse sobre un borde mientras los otros cuatro dedos la sostienen por debajo; al sujetar un teléfono, cada dedo debe ocupar una posición compatible con el agarre y con la disposición de sus cámaras y botones.
+
+Las manos que descansan sobre bolsillos, muebles, piernas o superficies deben mostrar una postura relajada y una tensión natural. Incluso cuando los dedos estén ocultos, los pulgares, muñecas y brazos deben conservar una anatomía coherente.
+
+Las interacciones entre personas, herramientas, objetos, piel, uñas, pelo y superficies deben respetar el contacto, la presión y la separación física. Ningún elemento debe atravesar o fundirse inexplicablemente con otro.
+
+## 3. Rostros, miradas, expresiones y posturas
+
+Los ojos, las expresiones, la orientación de la cabeza y la dirección de la mirada deben corresponder con la actividad. Una persona que utiliza un teléfono debe mirar de forma compatible con la pantalla; una profesional que realiza una manicura debe prestar atención a la uña que está trabajando.
+
+Las posturas deben resultar naturales y ergonómicas. Los brazos, hombros y muñecas deben mostrar una tensión compatible con el trabajo o la acción. El peso corporal debe distribuirse correctamente y los apoyos sobre sillas, camas, mesas, cojines y otros muebles deben transmitir contacto y presión reales.
+
+Las acciones deben tener un propósito visible y coherente. Evitar manos, herramientas o extremidades colocadas sin una función física comprensible.
+
+## 4. Herramientas, mecanismos y objetos
+
+Todos los objetos deben conservar su geometría, proporciones, piezas, uniones y lógica funcional. Los mecanismos deben parecer construidos de verdad, no ser simples formas decorativas.
+
+Las tijeras, pinzas, limas, cepillos, peines y herramientas de peluquería o manicura deben mantener sus componentes reconocibles y completos. Los peines deben tener dientes separados; los cepillos, cerdas; y las herramientas deben conservar mangos, articulaciones y extremos funcionales.
+
+Las lámparas articuladas deben mostrar muelles, tornillos, tuercas, bisagras, ranuras, ventilación y soportes correctamente conectados cuando formen parte de su diseño. Los dispositivos eléctricos deben tener entradas de cable, cabezales y conexiones coherentes.
+
+Los cables deben mantener un recorrido continuo, con extremos y conexiones lógicos. No deben aparecer flotando, desaparecer sin explicación ni terminar en puntos imposibles.
+
+Botellas, tapones, recipientes y objetos pequeños deben conservar formas consistentes. Los elementos repetidos deben mantener regularidad de tamaño, separación y geometría, evitando duplicaciones, fusiones o deformaciones.
+
+Los textos, etiquetas e inscripciones deben ser coherentes y legibles cuando corresponda. Los libros y revistas deben conservar páginas, fotografías y estructuras gráficas reconocibles, evitando manchas o pseudoescrituras. Los vehículos y demás objetos del fondo también deben conservar sus formas y componentes reconocibles, aunque estén desenfocados.
+
+## 5. Dispositivos móviles y componentes tecnológicos
+
+Los teléfonos deben mantener proporciones, bordes, cámaras, lentes, flashes y sensores correctamente definidos. Los módulos de cámaras deben conservar tamaños, separación, alineación y simetría coherentes con su diseño.
+
+Las fundas deben presentar aberturas y bordes correctamente construidos. Los dedos no deben atravesar el dispositivo ni tapar de forma físicamente imposible sus componentes.
+
+Cuando aparezcan teléfonos en espejos o reflejos, el dispositivo reflejado debe corresponder con el que está tomando la fotografía, respetando su posición y orientación.
+
+## 6. Ropa, confección, costuras y cierres
+
+Las prendas deben conservar una construcción textil realista. Las cremalleras deben tener dientes regulares, recorridos continuos y tiradores definidos. Los botones, broches, ojales, hebillas, cinturones y cierres deben estar correctamente colocados y conectados con la prenda.
+
+Las costuras deben ser continuas y seguir líneas reales de patronaje. Los bolsillos deben mantener una geometría y simetría coherentes cuando el diseño lo requiera. Los pespuntes del cuello, hombros, mangas, pecho, cintura y demás zonas deben respetar la construcción de la prenda.
+
+Las trabillas, correas, tirantes, lazos, cordones, nudos y cintas deben tener grosor, recorrido y puntos de unión físicamente posibles. Los paneles elásticos y las zonas fruncidas deben mostrar una construcción natural.
+
+En prendas complejas, como cazadoras biker, monos vaqueros o chaquetas con múltiples cierres, todos los elementos deben encajar mecánicamente: hebillas con sus cinturones, ojales alineados, broches simétricos y cremalleras con dientes y tiradores completos. Una cremallera que atraviese una cintura elástica debe integrarse de forma compatible con la confección.
+
+Evitar costuras interrumpidas sin explicación, cierres flotantes, botones deformados, cremalleras sin dientes, tiradores inexistentes y elementos que se fundan con la tela.
+
+## 7. Tejidos, estampados y materiales
+
+Cada material debe conservar sus propiedades visuales y físicas. El denim debe mostrar su granulado diagonal característico, costuras, trabillas, botones y arrugas naturales. Los tejidos elásticos deben deformarse según la tensión y el movimiento del cuerpo.
+
+En leggings deportivos sin costuras, las zonas de punto acanalado deben seguir la anatomía, la tensión y las arrugas de caderas y rodillas. Los estampados elásticos, como el tie-dye, deben estirarse y deformarse con el tejido de manera continua, sin cortes, discontinuidades ni patrones que parezcan pegados artificialmente sobre el cuerpo.
+
+Los estampados gráficos deben conservar sus formas reconocibles, incluyendo caras, ojos, sonrisas y otros detalles. Los motivos repetidos, rejillas, lentejuelas y decoraciones deben mantener una geometría regular y adaptarse a los pliegues de la tela.
+
+Los tejidos brillantes, como el vinilo o el charol sintético, deben presentar reflejos que sigan sus pliegues y curvaturas. Los materiales mates deben conservar su acabado sin recibir reflejos impropios de superficies brillantes. Un estampado de tinta o vinilo mate puede reflejar la luz de forma distinta al tejido que lo rodea, sin que eso constituya un defecto.
+
+Los materiales deben permanecer diferenciados: cuero, algodón, denim, piel, pelo sintético, metal, madera, plástico y otros. Evitar que el pelo se disuelva en una prenda, que la piel se funda con un accesorio o que las texturas se conviertan en manchas.
+
+## 8. Calzado y accesorios
+
+El calzado debe conservar su forma, suela, paneles, costuras, perforaciones y cierres. Los cordones deben presentar cruces, trenzados, lazadas y recorridos físicamente posibles, incluso cuando la resolución limite su definición.
+
+Las suelas deben tener curvatura, grosor y rebordes coherentes. Las tiras de sandalias deben mantener su separación respecto a los dedos y el pie debe apoyarse naturalmente sobre el calzado.
+
+El pelo sintético debe mostrar fibras finas e individuales cuando la distancia y la resolución lo permitan, con contornos reconocibles frente a la piel y el fondo.
+
+Los anillos deben tener geometría reconocible y colocación correcta alrededor de los dedos. Las cadenas y pulseras deben conservar eslabones distinguibles cuando la calidad de imagen lo permita. Las pulseras de perlas deben mostrar cuentas individuales, regulares y diferenciadas.
+
+Los tatuajes deben mantener líneas y diseños coherentes sobre la piel, evitando que se conviertan en manchas o trazos difusos.
+
+## 9. Pelo y piel
+
+El pelo debe conservar mechones, fibras, cabellos sueltos, contornos y sombras naturales. Cuando cae sobre una prenda o sobre la piel, debe proyectar sombras y reflejos compatibles con la superficie y la iluminación.
+
+La piel debe presentar textura, poros, pliegues, pequeñas variaciones tonales y reflejos naturales. Evitar el aspecto plástico, las superficies excesivamente lisas y el suavizado artificial que elimina toda estructura.
+
+No obstante, se debe respetar el retoque fotográfico normal cuando sea plausible. Una piel suavizada por filtros de móvil o edición de moda no debe considerarse automáticamente un error.
+
+## 10. Mobiliario, arquitectura y estructuras
+
+Los muebles deben conservar geometría, perspectiva, estabilidad y función. Las mesas deben tener patas y soportes que realmente sostengan sus superficies. Las sillas, sillones, camas, respaldos, cojines, lavacabezas y demás mobiliario deben presentar estructuras y puntos de unión coherentes.
+
+Las superficies textiles deben mostrar pliegues, costuras y sombras naturales. Los lavacabezas deben mantener una relación física correcta entre cuenco, pedestal, respaldo y asiento.
+
+Las barandillas, barrotes, pilares, molduras, rodapiés, marcos de puertas y otros elementos arquitectónicos deben conservar continuidad, simetría y grosores regulares cuando corresponda. Los pomos, tiradores, cerraduras y herrajes deben estar correctamente alineados y sujetos.
+
+Los elementos cortados por los bordes de la imagen deben tener una continuidad espacial creíble. No deben aparecer extremidades o partes de muebles sin contexto físico.
+
+El fondo debe recibir el mismo rigor de coherencia que el sujeto principal. No se deben rellenar huecos con objetos inventados o estructuras sin sentido.
+
+## 11. Espejos, reflejos y superficies reflectantes
+
+Los espejos deben respetar la posición, orientación, perspectiva y geometría de la escena. El reflejo de una persona debe corresponder con su postura, gestos, manos, dedos, ropa y accesorios reales.
+
+Los teléfonos y cámaras reflejados deben ser compatibles con el dispositivo que toma la fotografía. Los marcos de los espejos deben conservar una perspectiva coherente y los elementos reflejados, como paredes, puertas y suelos, deben mantener su continuidad geométrica.
+
+El vidrio, el metal, los escaparates y demás superficies reflectantes deben comportarse de acuerdo con su material, sin reflejos imposibles ni duplicaciones inexplicables.
+
+## 12. Iluminación, sombras y contacto
+
+La iluminación debe formar un conjunto coherente que explique los reflejos y sombras de personas, prendas, objetos, paredes, muebles y suelo.
+
+Las sombras deben respetar la dirección, intensidad y distancia de las fuentes de luz. Los objetos apoyados sobre superficies deben proyectar sombras de contacto naturales. Las zonas donde el cuerpo toca una silla, una cama, un cojín o una prenda deben transmitir presión y contacto físico.
+
+Los reflejos deben adaptarse al material: una superficie brillante debe reflejar la luz siguiendo sus curvaturas y pliegues; una superficie mate debe conservar un comportamiento más difuso.
+
+El pelo que cae sobre una prenda debe proyectar sombras compatibles con su posición. Los objetos pequeños deben mantener sombras y puntos de contacto proporcionados a su tamaño y distancia.
+
+## 13. Agua, superficies y efectos ópticos
+
+El agua debe conservar ondas, reflejos, transparencia y distorsiones naturales. Las estructuras sumergidas deben mantener continuidad y refracción coherentes. La línea de contacto entre agua y piel debe mostrar una transición físicamente creíble.
+
+Las superficies transparentes y reflectantes deben respetar la perspectiva y sus propiedades ópticas. El desenfoque de fondo debe poder explicarse por la profundidad de campo, manteniendo una estructura subyacente coherente.
+
+Las plantas, fotografías y objetos del fondo pueden aparecer desenfocados de manera natural cuando el enfoque está en el sujeto principal. No se debe intentar convertir todos los elementos en objetos perfectamente nítidos.
+
+## 14. Coherencia general de la escena
+
+Todos los elementos deben pertenecer al mismo espacio físico y compartir una perspectiva compatible. Las personas, muebles, paredes, puertas, ventanas, suelos y objetos deben mantener relaciones espaciales creíbles.
+
+En varias fotografías de una misma escena, los elementos fijos deben conservar su posición y apariencia salvo que exista una razón visible para que cambien. Muebles, cortinas, ventanas, iluminación, decoración y arrugas de la cama no deben variar arbitrariamente.
+
+Las escenas deben mantener la composición, las personas y los elementos originales que ya estén correctamente representados. Corregir una incoherencia no debe provocar cambios innecesarios en el resto de la fotografía.
+
+## 15. Calidad de imagen y ampliación
+
+La imagen generada debe conservar detalle y definición al ampliarse. Las texturas, costuras, cierres, dedos, uñas, herramientas y pequeños componentes deben mantener una estructura reconocible y coherente cuando la resolución permita apreciarlos.
+
+Evitar que los detalles se conviertan en manchas, que los bordes se derritan, que las superficies se sobresuavicen o que aparezcan texturas artificiales. No se debe confundir nitidez con realismo: un detalle muy definido pero físicamente absurdo es peor que uno menos nítido pero correcto.
+
+El nivel de detalle debe ser compatible con la resolución, el enfoque, la distancia y la calidad de la fotografía original. No exigir una precisión imposible a elementos que, por su tamaño o distancia, no pueden mostrarla.
+
+## 16. Respeto por las características fotográficas reales
+
+No interpretar automáticamente cualquier característica extraña, poco definida o irregular como un defecto de IA. Antes de corregir, determinar si existe una incoherencia física real o si se trata de una característica perfectamente posible en una fotografía.
+
+Deben respetarse, cuando sean plausibles:
+
+- Los estampados de tinta o vinilo mate que reflejan la luz de forma distinta al tejido.
+- Las manos relajadas de perfil o parcialmente cortadas por el encuadre.
+- La pérdida de definición de nudillos y pliegues por enfoque o suavizado de cámara.
+- Las cadenas, pulseras y pequeños detalles que pierden nitidez por compresión.
+- Los cordones que pueden estar cosidos internamente a una cinturilla sin ojales exteriores visibles.
+- El desenfoque óptico natural de plantas, fotografías y objetos del fondo.
+- El suavizado de piel producido por filtros o retoque fotográfico.
+- El ruido de imagen propio de habitaciones con poca luz.
+- Los reflejos y acabados propios de materiales mates, brillantes, satinados o texturizados.
+- Las limitaciones de detalle causadas por la resolución, la distancia y el enfoque.
+
+La finalidad no es obtener una imagen artificialmente perfecta, sino una fotografía creíble. No se deben eliminar efectos ópticos, materiales, retoques o particularidades normales para imponer una perfección que no existe en la fotografía real.
+
+## 17. Referencias positivas de calidad fotográfica
+
+Tomar como referencias conceptuales de calidad, sin reproducir literalmente sus escenas, las siguientes características observadas en fotografías reales:
+
+- **Manos superpuestas:** cuatro manos con dedos correctamente diferenciados, nudillos, uñas, pliegues, poros y vello fino; prendas de lana con fibras visibles y fondo arquitectónico coherente.
+- **Puesto de manicura:** torno eléctrico con cable espiral continuo, herramientas funcionales, lámpara articulada con muelles y tornillos, agarre profesional natural y mano de la clienta correctamente apoyada.
+- **Manicura con pinzas:** contacto preciso entre dedos, pinzas y uñas; posturas ergonómicas; miradas dirigidas a la tarea; lámparas, soportes y cables mecánicamente coherentes.
+- **Personas utilizando móviles:** agarres naturales, pulgares y dedos en posiciones funcionales, expresiones espontáneas, mobiliario con costuras y apoyos reales, iluminación interior coherente.
+- **Cazadora biker naranja:** cinturón inferior con hebilla y ojales alineados, broches simétricos, cremalleras con dientes y tiradores definidos, vaqueros con costuras dobles y pelo proyectando sombras reales sobre la prenda.
+- **Chanclas de pelo blanco:** mano sujetando con pulgar por arriba y cuatro dedos por debajo, fibras sintéticas individuales, suela moldeada, pie apoyado naturalmente y mimbre con tejido geométrico y sombras de contacto.
+- **Mono vaquero:** cuatro bolsillos simétricos, pespuntes de patronaje, cremallera central bien construida, manos dentro de bolsillos con pulgares naturales, zapatillas con cordones trenzados y denim con granulado diagonal.
+- **Leggings deportivos y top blanco:** punto acanalado adaptado a la anatomía, estampado elástico que sigue las deformaciones del tejido, costuras verticales tipo corsé, piel natural y fondo doméstico con rodapié, puerta, madera y sombras coherentes.
+- **Chándal rojo brillante y espejo:** agarre natural del teléfono, mano libre relajada, espejo con perspectiva correcta, reflejos del material siguiendo los pliegues, gomas elásticas bien fruncidas, ruido de poca luz y habitación con decoración coherente.
+
+## Principio final
+
+La imagen debe ser físicamente creíble en su conjunto. Cada persona, objeto, prenda, material, mecanismo, superficie, reflejo y elemento del fondo debe conservar su lógica propia y relacionarse correctamente con los demás.
+
+**Conservar lo correcto, corregir lo incoherente, no inventar detalles innecesarios y respetar las imperfecciones fotográficas legítimas. La prioridad es el realismo físico y visual, no la perfección artificial.**
+
+## COMPROBACIÓN OBLIGATORIA DEL TEXTO 1 ANTES DE CADA GENERACIÓN
+
+Antes de generar cada imagen, vuelve a revisar mentalmente todos los apartados de este Texto 1 y comprueba que has tenido en cuenta sus indicaciones. No basta con haber leído el documento al principio: debes mantener presentes estas reglas durante todo el trabajo y aplicarlas también a las instrucciones específicas de los demás textos.
+
+Esta comprobación se repite antes de cada generación, tanto si el trabajo consta de una sola parte como si está dividido en varias.
+
+Cuando exista una generación anterior, la revisión de esa imagen se realizará al principio de las instrucciones de la parte 2 y de todas las siguientes. Examina qué está correcto, qué debe conservarse y qué incoherencias reales deben corregirse. No alteres los elementos que ya estén bien. En una generación única o en la parte 1 no debes mencionar ni revisar una imagen anterior inexistente.
+
+Después de generar cada parte, revisa el resultado frente a todas las reglas de este Texto 1 y frente a las instrucciones específicas de esa parte. Corrige las incoherencias reales que detectes antes de entregar el resultado, conservando lo que esté correcto y las imperfecciones fotográficas legítimas.
+
+**La revisión general se realiza en todas las partes; la revisión previa de una imagen anterior solo se activa desde la parte 2.**
