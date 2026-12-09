@@ -1718,10 +1718,22 @@ class PromptMixin:
         hand = self.base_is_normal and self.base_description.lower() == "solo uñas"
         base_filename = "original.jpg" if self.base_is_normal else "mono.jpg"
         order = []
+        selected_expressions = [] if hand else self.selected_expression_imports()
+        expression_source = self.expression_reference_key() if selected_expressions else None
 
         def ref(key_or_name, label, image):
             order.append({"filename": key_or_name, "label": label, "image": image})
-            return len(order) + 1
+            number = len(order) + 1
+            # Inserta el análisis facial junto a la referencia concreta que lo aporta.
+            if (
+                selected_expressions
+                and expression_source
+                and key_or_name == FILE_NAMES.get(expression_source)
+            ):
+                lines.extend(self.expression_import_lines_en(
+                    number, key_or_name, selected_expressions
+                ))
+            return number
 
         extra = self.extra.get("1.0", "end").strip()
         moments_mode = (
@@ -2045,35 +2057,17 @@ class PromptMixin:
             lines.append(f"- SKIN TONE: take ONLY the skin tone from image {n} (tono_piel_referencia.jpg), adapted naturally to the lighting of the first image. Do not copy anything else from it.")
 
 
-        # Si Pose está cargada pero su casilla corporal está desactivada, aún puede
-        # servir como referencia facial cuando se activan modificadores de expresión.
-        # En ese caso se adjunta como referencia, sin activar ni transferir su postura.
-        selected_expressions = self.selected_expression_imports()
-        if selected_expressions:
-            expression_source = self.expression_reference_key()
-            if (
-                expression_source == "pose"
-                and self.slots["pose"].image is not None
-                and not any(item["filename"] == FILE_NAMES["pose"] for item in order)
-            ):
-                ref(FILE_NAMES["pose"], NAMES["pose"], self.slots["pose"].image)
-        # Importación selectiva de expresiones desde una referencia ya cargada (nunca desde BASE).
-        if selected_expressions:
-            expression_source = self.expression_reference_key()
-            if expression_source:
-                source_filename = FILE_NAMES[expression_source]
-                source_number = next(
-                    (i + 1 for i, item in enumerate(order) if item["filename"] == source_filename),
-                    None,
-                )
-                if source_number is not None:
-                    lines.extend(self.expression_import_lines_en(
-                        source_number, source_filename, selected_expressions
-                    ))
-                else:
-                    lines.append("FACIAL EXPRESSION IMPORT: no valid non-BASE reference is available; preserve the BASE expression.")
-            else:
-                lines.append("FACIAL EXPRESSION IMPORT: no valid non-BASE reference is available; preserve the BASE expression.")
+        # Pose también puede aportar expresión facial sin activar la transferencia de postura.
+        # ref() coloca el análisis facial inmediatamente junto a la imagen fuente.
+        if (
+            selected_expressions
+            and expression_source == "pose"
+            and self.slots["pose"].image is not None
+            and not any(item["filename"] == FILE_NAMES["pose"] for item in order)
+        ):
+            ref(FILE_NAMES["pose"], NAMES["pose"], self.slots["pose"].image)
+        if selected_expressions and expression_source is None:
+            lines.append("FACIAL EXPRESSION IMPORT: no valid non-BASE reference is available; preserve the BASE expression.")
 
         # Ajustes corporales
         lines.extend(adj)
@@ -2209,10 +2203,29 @@ class PromptMixin:
             n = add_ref(item["filename"], description, item["image"])
             accessory_refs.append((item, n))
 
+        selected_expressions = self.selected_expression_imports()
+        expression_source = self.expression_reference_key() if selected_expressions else None
+        # Si Pose solo se usa para expresión facial, adjúntala sin activar la pose corporal.
+        if (
+            selected_expressions
+            and expression_source == "pose"
+            and self.slots["pose"].image is not None
+            and "pose" not in slot_ref
+        ):
+            slot_ref["pose"] = add_ref(
+                FILE_NAMES["pose"], NAMES["pose"], self.slots["pose"].image
+            )
+        expression_instructions_added = [False]
+
         def category_rule(title, key, description="", detail=""):
             filename = FILE_NAMES.get(key)
             n = slot_ref.get(key)
             desc = description.strip()
+            if selected_expressions and expression_source == key and n is not None:
+                detail = (detail + " " if detail else "") + " ".join(
+                    self.expression_import_lines_es(n, filename, selected_expressions)
+                )
+                expression_instructions_added[0] = True
             if n and desc:
                 lines.append(f"{title}: utiliza {filename} (imagen de referencia {n}) como referencia visual principal Y sigue también esta descripción escrita: {desc}. {detail}")
             elif n:
@@ -2381,27 +2394,16 @@ class PromptMixin:
                 "de estilo ni fuerces una posición artificial."
             )
 
-        # Pose puede ser fuente de expresiones faciales aunque «Usar referencia de pose»
-        # esté desactivado. Adjuntarla no activa la transferencia de postura corporal.
-        selected_expressions = self.selected_expression_imports()
-        if selected_expressions:
-            expression_source = self.expression_reference_key()
-            if (
-                expression_source == "pose"
-                and self.slots["pose"].image is not None
-                and "pose" not in slot_ref
-            ):
-                slot_ref["pose"] = add_ref(
-                    FILE_NAMES["pose"], NAMES["pose"], self.slots["pose"].image
-                )
-        # Importaciones faciales selectivas desde Pose o, si no existe, otra referencia no BASE.
-        if selected_expressions:
-            expression_source = self.expression_reference_key()
+        # Si el bloque de categoría no se pudo insertar (por ejemplo, en Funko Moments),
+        # conserva el análisis facial vinculado a su imagen fuente, nunca a BASE.
+        if selected_expressions and not expression_instructions_added[0]:
             source_number = slot_ref.get(expression_source) if expression_source else None
             if source_number is not None:
                 lines.extend(self.expression_import_lines_es(
                     source_number, FILE_NAMES[expression_source], selected_expressions
                 ))
+            else:
+                lines.append("IMPORTACIÓN DE EXPRESIÓN FACIAL: no hay una referencia no BASE válida; conserva la expresión de BASE.")
 
         lines.append("FIDELIDAD: conserva la identidad y anatomía de la BASE. Modifica únicamente las características corporales y visuales seleccionadas.")
         if adj:
