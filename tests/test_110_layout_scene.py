@@ -1,5 +1,6 @@
 """Regresión de la distribución y opciones de escena de Cambiador 1.10."""
 from pathlib import Path
+import os
 
 source = Path("app.py").read_text(encoding="utf-8")
 constants = Path("cambiador/constantes.py").read_text(encoding="utf-8")
