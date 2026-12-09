@@ -50,6 +50,7 @@ jobs:
                   "image_style_var": "Fotorealista",
               },
               "images": ["slot:base", "slot:peinado", "slot:parte_arriba"],
+              "extra_text": "Mantener las instrucciones adicionales en el resumen.",
               "accessories": [],
               "makeup_references": [],
               "tattoos": [],
@@ -63,6 +64,7 @@ jobs:
           assert "Piel suave y uniforme" in sections[1][1]
           assert "Maquillaje natural femenino" not in sections[1][1]
           assert sections[2] == ("Para el resultado final, utilizaste el estilo", "Fotorealista")
+          assert sections[3] == ("Instrucciones adicionales", "Mantener las instrucciones adicionales en el resumen.")
 
           assert any("CONSERVACIÓN DE LA POSE BASE" in line for line in PromptMixin.fidelity_lines_es())
           assert any("BASE POSE PRESERVATION" in line for line in PromptMixin.fidelity_lines_en())
@@ -130,7 +132,7 @@ jobs:
             "La carpeta cambiador contiene los módulos propios externos; no la elimines ni la muevas.",
             "Los componentes de terceros están en _internal.",
             "Los diseños .cdesign se guardan en la carpeta indicada en Ajustes (por defecto, junto a Cambiador.exe).",
-            "La configuración de esta instalación se guarda junto al ejecutable."
+            "La configuración de esta instalación se guarda en Configuración, junto al ejecutable."
           )
           if (-not (Test-Path "paquete-1.10c3/Cambiador.exe")) { throw "Falta Cambiador.exe." }
           if (-not (Test-Path "paquete-1.10c3/cambiador/prompts.py")) { throw "Falta el módulo externo cambiador/prompts.py." }
