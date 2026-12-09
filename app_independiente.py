@@ -10,6 +10,13 @@ if getattr(sys, "frozen", False):
     _installation_dir = Path(sys.executable).resolve().parent
 else:
     _installation_dir = Path(__file__).resolve().parent
+# En el paquete PyInstaller --onedir, los módulos propios se distribuyen
+# externamente junto al EXE; añadir la raíz antes de importar «cambiador»
+# permite leer la versión centralizada y mantener la actualización modular.
+_installation_dir_text = str(_installation_dir)
+if _installation_dir_text not in sys.path:
+    sys.path.insert(0, _installation_dir_text)
+
 from cambiador.version import APP_VERSION, VERSION_TAG
 # La versión y su etiqueta proceden del módulo común; el nombre del archivo
 # de preferencias cambia automáticamente al cambiar la versión de la app.
@@ -17,14 +24,6 @@ _config_path = (_installation_dir / "Configuración" / f"Cambiador_{VERSION_TAG}
 os.environ["CAMBIADOR_CONFIG_FILE"] = str(_config_path)
 os.environ["CAMBIADOR_APP_VERSION"] = APP_VERSION
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
-
-# En el paquete PyInstaller --onedir, las dependencias de terceros viven en
-# _internal, pero los módulos propios se distribuyen externamente junto al EXE.
-# Añadir explícitamente la raíz de instalación permite importar «cambiador»
-# sin incrustarlo en el ejecutable y mantiene su actualización modular.
-_installation_dir_text = str(_installation_dir)
-if _installation_dir_text not in sys.path:
-    sys.path.insert(0, _installation_dir_text)
 
 import app
 
