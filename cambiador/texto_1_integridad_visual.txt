@@ -201,6 +201,14 @@ Tomar como referencias conceptuales de calidad, sin reproducir literalmente sus 
 
 La pose final indicada por el usuario debe gobernar la composición completa. Si la persona debe estar de pie, asegúrate de que realmente esté de pie, con apoyos y distribución del peso creíbles. Adapta la posición de las manos, los objetos, el mobiliario y el entorno a esa pose final. No conserves restos de una composición anterior sentada o tumbada ni posiciones de objetos que contradigan la acción final. La escena debe parecer una única fotografía tomada en ese instante.
 
+## Integración final del realismo fotográfico
+
+Aplica el realismo como una propiedad continua de toda la fotografía, no como una mejora aislada de la cara o de las manos. La piel visible de brazos, hombros, cuello, torso, muslos y piernas debe conservar una textura fotográfica natural, con poros sutiles, variaciones tonales y reflejos adecuados a la luz, sin convertirla en una superficie plástica ni añadir imperfecciones exageradas. El cabello, las uñas, la ropa y los objetos deben mantener el mismo nivel de credibilidad que el resto de la escena.
+
+Cuando existan detalles como una chaqueta de cuero, denim, uñas pintadas, una mano sujetando un teléfono, una cama o una planta, reproduce sus materiales y relaciones físicas con precisión: cuero con textura y pliegues, denim con trama y costuras, uñas con acabado real, dedos que sostienen el teléfono con un agarre plausible, ropa de cama con pliegues naturales y plantas con hojas y volumen reconocibles. Estos ejemplos solo se aplican si esos elementos aparecen en la imagen o en las referencias; no los añadas por iniciativa propia.
+
+El detalle debe adaptarse a la pose final y a la composición completa. Si la persona termina de pie, revisa que los apoyos, las manos, el teléfono, la cama, los muebles y el resto del entorno sean compatibles con una escena de pie. Mantén los elementos correctos de la referencia y corrige únicamente incoherencias reales. La meta es una fotografía natural, con textura y pequeñas irregularidades legítimas, no una imagen artificialmente perfecta.
+
 ## Principio final
 
 La imagen debe ser físicamente creíble en su conjunto. Cada persona, objeto, prenda, material, mecanismo, superficie, reflejo y elemento del fondo debe conservar su lógica propia y relacionarse correctamente con los demás.
