@@ -3457,6 +3457,8 @@ class App(PromptMixin, BaseTk):
         }
         save_config(self.cfg)
         prompt, order = self.build_prompt()
+        if len(order) + 3 > 10:
+            raise RuntimeError("El paquete único supera el máximo de 10 archivos contando Texto 1, mensaje.txt y la foto BASE.")
         base_filename = "original.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas" else ("original.jpg" if self.base_is_normal else "mono.jpg")
         listing = "\n".join([f"  1. {base_filename} — foto BASE original"] + [
             f'  {i}. {item["filename"]} — {item["label"]}' for i, item in enumerate(order, 2)
