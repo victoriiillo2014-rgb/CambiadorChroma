@@ -693,7 +693,7 @@ class PromptMixin:
         if v["sin_vello"].get():
             out.append("- VELLO CORPORAL: primero elimina por completo el vello corporal visible de brazos, piernas y demás zonas de piel visibles, conservando la anatomía y un aspecto natural.")
         if v["piel_suave"].get():
-            out.append("- PIEL: después de eliminar el vello corporal (si está seleccionado), aplica el modificador de piel suave y uniforme, conservando textura realista")
+            out.append("- PIEL: después de eliminar el vello corporal (si está seleccionado), aplica un suavizado ligero y selectivo de la superficie, sin borrar la textura realista ni la estructura natural de la piel. Conserva los pliegues anatómicos que correspondan a la postura (especialmente en rodillas, codos y articulaciones), las venas sutiles, las pequeñas irregularidades y las variaciones naturales de tono. No conviertas piernas, brazos ni abdomen en superficies uniformes de aspecto artificial o de render.")
         else:
             out.append("- TEXTURA NATURAL DE PIEL: si no se ha seleccionado suavizar piel, conserva la textura natural de la BASE: poros, pequeñas imperfecciones, variaciones reales y brillo natural. No apliques filtro de belleza, suavizado automático ni efecto de piel plástica")
         if v["maquillaje_natural"].get() and not getattr(self, "makeup_references", []):
@@ -1690,7 +1690,7 @@ class PromptMixin:
         if v["sin_vello"].get():
             out.append("- BODY HAIR: first completely remove visible body hair from the arms, legs and other visible skin, preserving anatomy and a natural appearance")
         if v["piel_suave"].get():
-            out.append("- SKIN: after body-hair removal (if selected), apply the soft-skin modifier while retaining realistic texture")
+            out.append("- SKIN: after body-hair removal (if selected), apply light, selective surface softening without erasing realistic texture or the skin’s natural structure. Preserve anatomical folds appropriate to the pose (especially at knees, elbows and joints), subtle veins, small irregularities and natural tonal variation. Do not turn the legs, arms or abdomen into uniformly smooth, artificial render-like surfaces.")
         else:
             out.append("- NATURAL SKIN TEXTURE: when skin softening is not selected, preserve the BASE skin's natural pores, minor imperfections, real tonal variation and natural sheen. Do not apply automatic beauty smoothing or plastic skin")
         if v["maquillaje_natural"].get() and not getattr(self, "makeup_references", []):
