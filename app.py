@@ -432,7 +432,7 @@ class App(PromptMixin, BaseTk):
         self.base_import_people_check.grid(row=4, column=0, sticky="w", pady=(3, 0))
         self.base_import_people_help = ttk.Label(
             scene_frame,
-            text="Si la Foto base contiene más personas además de la principal, permite conservarlas en la composición. La persona principal sigue siendo la identidad que se edita.",
+            text="Importa a la composición las personas adicionales de la Foto base, sin confundirlas con la persona principal. Si también usas FONDO, este control afecta solo a las personas de BASE; las personas que ya aparecen en fondo.jpg se controlan por separado.",
             wraplength=430, justify="left",
         )
         self.base_import_people_help.grid(row=5, column=0, sticky="nw", pady=(0, 4))
@@ -2939,7 +2939,8 @@ class App(PromptMixin, BaseTk):
         has_base = bool(slots.get("base") and slots["base"].image is not None)
         base_people_widget = getattr(self, "base_import_people_check", None)
         if base_people_widget is not None:
-            base_people_widget.configure(state="normal" if has_base else "disabled")
+            base_people_enabled = has_base and not (self.base_is_normal and self.base_description.lower() == "solo uñas")
+            base_people_widget.configure(state="normal" if base_people_enabled else "disabled")
         for widget in (getattr(self, "scene_people_check", None), getattr(self, "scene_aesthetic_check", None)):
             if widget is not None:
                 widget.configure(state="normal" if has_background else "disabled")
