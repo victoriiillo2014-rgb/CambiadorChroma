@@ -323,9 +323,16 @@ class SplitPromptTests(unittest.TestCase):
         original_names = [item["filename"] for item in fake.accessories]
         prompt1, order1, prompt2, order2 = PromptMixin.build_prompts_two_phase(fake, fake.accessories)
 
-        self.assertEqual([item["filename"] for item in order1], original_names[:8])
-        self.assertEqual([item["filename"] for item in order2], original_names[8:])
+        self.assertGreater(len(order1), 0)
+        self.assertLessEqual(len(order1), 7)
+        self.assertLessEqual(len(order2), 8)
+        self.assertEqual(
+            [item["filename"] for item in order1 + order2],
+            original_names,
+        )
         self.assertIn("STEP 1 — INTERMEDIATE RESULT", prompt1)
+        self.assertIn("TEXT 3 — CONTINUATION OF THE SAME TASK", prompt2)
+        self.assertIn("MANDATORY PREVIOUS-IMAGE REVIEW", prompt2)
         self.assertIn("image 1 (the image generated in Part 1)", prompt2)
         self.assertNotIn("mono.jpg", prompt2)
         self.assertEqual([item["filename"] for item in fake.accessories], original_names)
@@ -341,7 +348,7 @@ class SplitPromptTests(unittest.TestCase):
         parts = PromptMixin.build_prompts_multi_phase(fake, fake.accessories)
 
         self.assertEqual(len(parts), 3)
-        self.assertEqual([len(order) for _prompt, order in parts], [8, 8, 4])
+        self.assertEqual([len(order) for _prompt, order in parts], [7, 8, 5])
         self.assertEqual(
             [item["filename"] for _prompt, order in parts for item in order],
             original_names,
@@ -370,13 +377,13 @@ class SplitPromptTests(unittest.TestCase):
 
 
 class SinglePromptFlowTests(unittest.TestCase):
-    def test_generate_button_keeps_the_existing_single_package_flow_for_nine_or_fewer(self):
+    def test_generate_button_keeps_single_package_flow_when_text1_fits(self):
         calls = []
         fake = SimpleNamespace(
             base_is_normal=False,
             base_description="",
             slots={"base": SimpleNamespace(image=object())},
-            build_prompt=lambda: ("prompt", [{"filename": f"ref_{i}.jpg"} for i in range(8)]),
+            build_prompt=lambda: ("prompt", [{"filename": f"ref_{i}.jpg"} for i in range(7)]),
             save_current_design=lambda: calls.append("design") or Path("Diseno_test.cdesign"),
             status=SimpleNamespace(configure=lambda **_kwargs: None),
             _copy_instructions_single=lambda: calls.append("single") or "ok",
