@@ -7,6 +7,16 @@ from PIL import Image, ImageOps
 """Generación de instrucciones y descripciones para la edición de imágenes."""
 
 class PromptMixin:
+    def general_visual_rules_text(self):
+        """Carga el Texto 1 común, completo y sin depender de la carpeta de trabajo."""
+        path = Path(__file__).with_name("texto_1_integridad_visual.txt")
+        if not path.is_file():
+            raise FileNotFoundError(f"No se encuentra el documento de reglas generales: {path}")
+        content = path.read_text(encoding="utf-8").strip()
+        if not content.startswith("Para generar la imagen, ten en cuenta todos estos detalles:"):
+            raise ValueError("El Texto 1 no comienza con la frase obligatoria.")
+        return content
+
     def image_style_enabled(self):
         style_var = getattr(self, "image_style_var", None)
         style = style_var.get() if style_var is not None else "Fotorealista"
@@ -381,6 +391,44 @@ class PromptMixin:
             ("acabado de las uñas", self.nail_finish_var.get()),
         ])
 
+    def nail_skin_source_lines(self, english=False):
+        """Instrucciones para importar el tono desde la fuente elegida en Modo Solo uñas."""
+        variable = getattr(self, "nail_skin_source_var", None)
+        source = variable.get() if variable is not None else "Foto base"
+        if source == "Fotos modelo":
+            if english:
+                return [
+                    "SKIN TONE SOURCE — MODEL PHOTOS: take the skin tone only from the attached model/nail-reference photographs, and only when their skin is clearly visible. Transfer only the color tone to the naturally visible skin in the BASE image. Do not copy the models' identity, hands, anatomy, proportions, finger shapes, nail shapes, pose or skin texture. Preserve the BASE anatomy and its natural skin texture. Do not arbitrarily lighten, darken or neutralize the tone. If the model photos do not show enough skin to identify the tone reliably, keep the BASE skin tone instead of guessing."
+                ]
+            return [
+                "ORIGEN DEL TONO DE PIEL — FOTOS MODELO: toma el tono de piel únicamente de las fotografías de modelo/referencias de uñas adjuntas, y solo cuando la piel sea claramente visible. Transfiere exclusivamente el tono cromático a la piel que se vea de forma natural en la foto BASE. No copies la identidad, las manos, la anatomía, las proporciones, la forma de los dedos, las uñas, la pose ni la textura de piel de las modelos. Conserva la anatomía y la textura natural de la BASE. No aclares, oscurezcas ni neutralices arbitrariamente el tono. Si las fotos modelo no muestran suficiente piel para identificarlo con fiabilidad, conserva el tono de la BASE en lugar de adivinarlo."
+            ]
+        if english:
+            return [
+                "SKIN TONE SOURCE — BASE PHOTO: preserve exactly the BASE person's original skin tone on all visible hands and feet. Do not lighten, darken, neutralize or reinterpret it. Keep natural texture and tonal variation."
+            ]
+        return [
+            "ORIGEN DEL TONO DE PIEL — FOTO BASE: conserva exactamente el tono de piel original de la persona BASE en las manos y los pies visibles. No lo aclares, oscurezcas, neutralices ni reinterpretes. Mantén su textura y variaciones tonales naturales."
+        ]
+
+    def final_generation_review_line(self, english=False):
+        """Revisión obligatoria del resultado generado antes de entregar cada parte."""
+        if english:
+            return (
+                "FINAL REVIEW AFTER THIS GENERATION — REQUIRED: inspect the generated image against every rule in Text 1 "
+                "and every instruction for this part. Check anatomy, hands, fingers, nails, physical contacts, objects, "
+                "materials, clothing construction, perspective, lighting, shadows, reflections and photographic realism. "
+                "Correct genuine inconsistencies before delivering this part, but preserve everything already correct and "
+                "all legitimate photographic imperfections. Return only the finished image for this part."
+            )
+        return (
+            "REVISIÓN FINAL OBLIGATORIA DESPUÉS DE ESTA GENERACIÓN: examina la imagen generada y compárala con todas las "
+            "reglas del Texto 1 y todas las instrucciones de esta parte. Comprueba anatomía, manos, dedos, uñas, contactos "
+            "físicos, objetos, materiales, confección, perspectiva, iluminación, sombras, reflejos y realismo fotográfico. "
+            "Corrige las incoherencias reales antes de entregar esta parte, pero conserva todo lo que ya esté correcto y "
+            "las imperfecciones fotográficas legítimas. Devuelve únicamente la imagen terminada de esta parte."
+        )
+
     def clothing_description(self):
         return self._join_bits([
             ("largo de la prenda", self.garment_length_var.get()),
@@ -553,6 +601,25 @@ class PromptMixin:
             self.slots["unas_manos"].set_enabled(False)
 
         full_mode = mode in ("chroma", "con ropa")
+        import_frame = getattr(self, "nail_skin_import_frame", None)
+        if mode == "solo uñas":
+            for child in self.hair_frame.winfo_children():
+                if child is not import_frame:
+                    child.grid_remove()
+            if import_frame is not None:
+                import_frame.grid()
+            self.hair_frame.configure(text="Importar tono de piel")
+        else:
+            if import_frame is not None:
+                import_frame.grid_remove()
+            for child in self.hair_frame.winfo_children():
+                if child is not import_frame:
+                    try:
+                        child.grid()
+                    except Exception:
+                        pass
+            self.hair_frame.configure(text="Pelo")
+
         panels = (self.body_frame, self.hair_frame, self.skin_frame,
                   self.details_frame, self.accessories_frame, self.extra_frame)
         for panel in panels:
@@ -566,11 +633,15 @@ class PromptMixin:
         elif mode == "solo peinado":
             self.hair_frame.grid()
         elif mode == "solo uñas":
+            self.hair_frame.grid()
             self.nails_frame.grid()
+            self.extra_frame.grid()
 
         if hasattr(self, "bare_legs_choice_frame"):
             self.bare_legs_choice_frame.grid_remove()
         self.update_bare_legs_option()
+        if hasattr(self, "update_crop_mode_ui"):
+            self.update_crop_mode_ui()
 
     def adjustment_lines(self):
         """Devuelve en español los ajustes corporales y de aspecto seleccionados."""
@@ -908,7 +979,8 @@ class PromptMixin:
 
         # El idioma debe definirse siempre: también se usa en el bloque fondo + pose,
         # aunque no coincidan los tres tipos de referencia de cabeza.
-        english = prompt.startswith("ONE-PASS") or "MY OWN PHOTO" in prompt or "BASE IDENTITY" in prompt
+        english = (prompt.startswith("ONE-PASS") or prompt.startswith("Edit the FIRST image")
+                   or "MY OWN PHOTO" in prompt or "BASE IDENTITY" in prompt)
         has_head_accessory = any(item.get("kind") == "Complementos de cabeza" for item in self.accessories)
         has_hair_reference = self.slots["peinado"].image is not None
         has_facial_makeup = bool(self.makeup_references)
@@ -993,6 +1065,7 @@ class PromptMixin:
             else ("original.jpg" if self.base_is_normal else "mono.jpg")
         )
         prompt += "\n\n" + image_index_manifest(base_filename, order, language="en" if english else "es")
+        prompt += "\n\n" + self.final_generation_review_line(english)
         return prompt, order
 
 
@@ -1066,7 +1139,7 @@ class PromptMixin:
             "chest_var", "figure_var", "height_var", "build_var", "intensity_var",
             "hair_color_var", "hair_custom_var", "hair_fantasy_var", "bangs_var",
             "hairstyle_var", "hair_length_var", "skin_tone_var", "skin_custom_var",
-            "nail_length_var", "nail_shape_var", "nail_finish_var", "clothing_var",
+            "nail_skin_source_var", "nail_length_var", "nail_shape_var", "nail_finish_var", "clothing_var",
             "upper_clothing_var", "lower_clothing_var", "bare_legs_var",
             "garment_length_var", "sleeves_var", "avoid_cleavage_var",
         )
@@ -1323,7 +1396,9 @@ class PromptMixin:
             prompt, order = self.build_prompt()
             return [(prompt, order)]
 
-        chunks = [full_order[index:index + 8] for index in range(0, total, 8)]
+        # Texto 1 + mensaje.txt ocupan dos archivos. La parte 1 también adjunta BASE,
+        # por eso admite 7 referencias; las continuaciones admiten 8.
+        chunks = [full_order[:7]] + [full_order[index:index + 8] for index in range(7, total, 8)]
         all_names = {item["filename"] for item in full_order}
         saved_slot_images = {key: slot.image for key, slot in self.slots.items()}
         saved_makeup = self.makeup_references
@@ -1335,7 +1410,7 @@ class PromptMixin:
             "chest_var", "figure_var", "height_var", "build_var", "intensity_var",
             "hair_color_var", "hair_custom_var", "hair_fantasy_var", "bangs_var",
             "hairstyle_var", "hair_length_var", "skin_tone_var", "skin_custom_var",
-            "nail_length_var", "nail_shape_var", "nail_finish_var", "clothing_var",
+            "nail_skin_source_var", "nail_length_var", "nail_shape_var", "nail_finish_var", "clothing_var",
             "upper_clothing_var", "lower_clothing_var", "bare_legs_var",
             "garment_length_var", "sleeves_var", "avoid_cleavage_var",
         )
@@ -1451,6 +1526,7 @@ class PromptMixin:
                             for line in lines if not line.startswith("FOTO BASE:")
                         ]
                         lines.insert(0,
+                            f"MANDATORY PREVIOUS-IMAGE REVIEW — before applying any new change, inspect the image generated in Part {part_number - 1}. Identify what is already correct, what must be preserved and whether any genuine inconsistency needs correction. Do not alter correct elements. "
                             f"PART {part_number} — CONTINUE FROM PART {part_number - 1}. Use your own most recently "
                             f"generated final image from Part {part_number - 1} in this same conversation as the ONLY BASE. "
                             "The attached files in this request are only the additional references for this part, not the BASE. "
@@ -1492,6 +1568,7 @@ class PromptMixin:
                             for line in lines if not line.startswith("FOTO BASE:")
                         ]
                         lines.insert(0,
+                            f"REVISIÓN PREVIA OBLIGATORIA DE LA IMAGEN ANTERIOR: antes de aplicar cualquier cambio, examina la imagen generada en la parte {part_number - 1}. Comprueba qué se ha realizado correctamente, qué debe conservarse y si hay incoherencias reales que deban corregirse. No alteres lo que ya esté correcto. "
                             f"PARTE {part_number} — CONTINUAR SOBRE EL RESULTADO DE LA PARTE {part_number - 1}. "
                             f"Utiliza TU PROPIA ÚLTIMA IMAGEN FINAL GENERADA EN LA PARTE {part_number - 1} de esta misma "
                             "conversación como ÚNICA FOTO BASE. Las imágenes adjuntas en esta solicitud son solo las "
@@ -1506,6 +1583,7 @@ class PromptMixin:
                             "devuelve únicamente UNA imagen final independiente, con una sola escena continua a pantalla completa; no hagas collage, tríptico, díptico, hoja de contactos, montaje ni paneles con varias fotos. Si falta el resultado anterior en esta conversación, solicítalo; "
                             "nunca lo sustituyas por la fotografía original."
                         )
+                lines.append(self.final_generation_review_line(brief))
                 parts.append(("\n".join(lines), order))
         finally:
             for key, image in saved_slot_images.items():
@@ -1632,6 +1710,7 @@ class PromptMixin:
                 "Never invent, add, reconstruct, reveal or reposition hands, feet or toes; never change "
                 "the pose or crop to expose hidden nails."
             )
+            lines.extend(self.nail_skin_source_lines(english=True))
             if self.slots["unas_manos"].image is not None:
                 n = ref(FILE_NAMES["unas_manos"], NAMES["unas_manos"], self.slots["unas_manos"].image)
                 lines.append(
@@ -1988,6 +2067,7 @@ class PromptMixin:
                 "CONSERVACIÓN ABSOLUTA: conserva identidad, rostro, anatomía, manos, dedos, pies, dedos de los pies, piel, pose, ropa, accesorios, fondo, encuadre, perspectiva e iluminación. No inventes, añadas, reconstruyas, muevas ni hagas aparecer manos, pies o dedos ocultos. No cambies pose, ropa ni recorte para mostrar uñas que no se ven.",
                 "FIDELIDAD E INTEGRACIÓN: cada diseño debe seguir la curvatura y superficie de cada uña individual. Conserva todos los colores, dibujos, líneas, patrones, decoración, distribución, acabado, textura y pequeños detalles de la referencia correspondiente. No simplifiques, omitas, inventes, reorganices, espejes ni reinterpretes ningún elemento. Los bordes deben ser naturales, sin efecto pegatina ni contornos recortados; adapta brillos, reflejos y sombras suaves a la luz real de la escena.",
             ]
+            lines.extend(self.nail_skin_source_lines(english=False))
             if self.slots["unas_manos"].image is not None:
                 order.append({"filename": FILE_NAMES["unas_manos"], "label": NAMES["unas_manos"], "image": self.slots["unas_manos"].image})
                 lines.append(f"REFERENCIA EXCLUSIVA DE UÑAS DE MANOS: {FILE_NAMES['unas_manos']} es la autoridad visual para las uñas de las manos. Reproduce fielmente cada diseño visible, sin copiar la mano, dedos ni piel de la referencia.")
