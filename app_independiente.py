@@ -1,4 +1,4 @@
-"""Punto de entrada de la instalación independiente Cambiador 1.10b.
+"""Punto de entrada de la instalación independiente Cambiador 1.10c2.
 
 Se conserva el nombre histórico del archivo de configuración de esta instalación para
 mantener las preferencias existentes al actualizar. Las rutas de Modelos, Imágenes,
