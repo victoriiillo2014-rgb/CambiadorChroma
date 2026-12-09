@@ -1531,7 +1531,7 @@ class PromptMixin:
                             for line in lines if not line.startswith("FOTO BASE:")
                         ]
                         lines.insert(0,
-                            f"MANDATORY PREVIOUS-IMAGE REVIEW — before applying any new change, inspect the image generated in Part {part_number - 1}. Identify what is already correct, what must be preserved and whether any genuine inconsistency needs correction. Do not alter correct elements. "
+                            f"TEXT {part_number + 1} — CONTINUATION OF THE SAME TASK. MANDATORY PREVIOUS-IMAGE REVIEW — before applying any new change, inspect the image generated in Part {part_number - 1}. Identify what is already correct, what must be preserved and whether any genuine inconsistency needs correction. Do not alter correct elements. "
                             f"PART {part_number} — CONTINUE FROM PART {part_number - 1}. Use your own most recently "
                             f"generated final image from Part {part_number - 1} in this same conversation as the ONLY BASE. "
                             "The attached files in this request are only the additional references for this part, not the BASE. "
@@ -1574,7 +1574,7 @@ class PromptMixin:
                             for line in lines if not line.startswith("FOTO BASE:")
                         ]
                         lines.insert(0,
-                            f"REVISIÓN PREVIA OBLIGATORIA DE LA IMAGEN ANTERIOR: antes de aplicar cualquier cambio, examina la imagen generada en la parte {part_number - 1}. Comprueba qué se ha realizado correctamente, qué debe conservarse y si hay incoherencias reales que deban corregirse. No alteres lo que ya esté correcto. "
+                            f"TEXTO {part_number + 1} — CONTINUACIÓN DEL MISMO ENCARGO. REVISIÓN PREVIA OBLIGATORIA DE LA IMAGEN ANTERIOR: antes de aplicar cualquier cambio, examina la imagen generada en la parte {part_number - 1}. Comprueba qué se ha realizado correctamente, qué debe conservarse y si hay incoherencias reales que deban corregirse. No alteres lo que ya esté correcto. "
                             f"PARTE {part_number} — CONTINUAR SOBRE EL RESULTADO DE LA PARTE {part_number - 1}. "
                             f"Utiliza TU PROPIA ÚLTIMA IMAGEN FINAL GENERADA EN LA PARTE {part_number - 1} de esta misma "
                             "conversación como ÚNICA FOTO BASE. Las imágenes adjuntas en esta solicitud son solo las "
