@@ -2566,6 +2566,8 @@ class App(PromptMixin, BaseTk):
                 self.extra.delete("1.0", "end")
                 self.extra.insert("1.0", data.get("extra", ""))
                 self.update_color_controls()
+                self.update_scene_controls()
+                self.save_scene_settings()
                 self.status.configure(text=f"Perfil cargado: {Path(path).name}")
             except Exception as e:
                 messagebox.showerror("Perfil no válido", f"No se pudo cargar el perfil:\n{e}", parent=self)
