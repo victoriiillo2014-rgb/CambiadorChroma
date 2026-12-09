@@ -115,6 +115,8 @@ El pelo debe conservar mechones, fibras, cabellos sueltos, contornos y sombras n
 
 La piel debe presentar textura, poros, pliegues, pequeñas variaciones tonales y reflejos naturales. Evitar el aspecto plástico, las superficies excesivamente lisas y el suavizado artificial que elimina toda estructura.
 
+La piel del cuerpo debe conservar también sus irregularidades anatómicas naturales, especialmente en piernas, brazos, rodillas, codos y abdomen. Al flexionar una articulación, reproduce los pliegues y compresiones reales que correspondan a esa postura; cuando sean visibles y compatibles con la iluminación, conserva venas sutiles, pequeñas variaciones de textura, poros, marcas leves y diferencias naturales de tono. No conviertas grandes superficies de piel en áreas uniformes, impecables o excesivamente pulidas. Evita el alisado que borra la estructura de la piel y produce un aspecto de render o de material sintético. Mantén un equilibrio realista: no inventes venas prominentes, arrugas exageradas ni marcas artificiales; representa únicamente detalles naturales compatibles con la anatomía, la edad aparente, la postura, la distancia y la resolución de la fotografía.
+
 No obstante, se debe respetar el retoque fotográfico normal cuando sea plausible. Una piel suavizada por filtros de móvil o edición de moda no debe considerarse automáticamente un error.
 
 ## 10. Mobiliario, arquitectura y estructuras
