@@ -10,12 +10,12 @@ if getattr(sys, "frozen", False):
     _installation_dir = Path(sys.executable).resolve().parent
 else:
     _installation_dir = Path(__file__).resolve().parent
-APP_VERSION = "1.10c3"
-# La configuración toma su nombre de la versión declarada arriba; no se mantiene
-# un nombre histórico ni una versión duplicada escrita en otra parte.
-_config_path = (_installation_dir / "Configuración" / f"Cambiador_{APP_VERSION}_configuracion.json").resolve()
+from cambiador.version import APP_VERSION, VERSION_TAG
+# La versión y su etiqueta proceden del módulo común; el nombre del archivo
+# de preferencias cambia automáticamente al cambiar la versión de la app.
+_config_path = (_installation_dir / "Configuración" / f"Cambiador_{VERSION_TAG}_configuracion.json").resolve()
 os.environ["CAMBIADOR_CONFIG_FILE"] = str(_config_path)
-os.environ["CAMBIADOR_APP_VERSION"] = f"{APP_VERSION} independiente"
+os.environ["CAMBIADOR_APP_VERSION"] = APP_VERSION
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 
 # En el paquete PyInstaller --onedir, las dependencias de terceros viven en
