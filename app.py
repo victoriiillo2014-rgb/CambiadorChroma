@@ -644,15 +644,24 @@ class App(PromptMixin, BaseTk):
         extras.grid(row=4, column=3, padx=6, pady=4, sticky="nsew")
         extras.columnconfigure(0, weight=1)
         extras.rowconfigure(0, weight=1)
-        self.accessory_list = tk.Listbox(extras, height=4, exportselection=False)
-        self.accessory_list.grid(row=0, column=0, sticky="nsew")
-        self.accessory_scroll = ttk.Scrollbar(extras, orient="vertical", command=self.accessory_list.yview)
-        self.accessory_scroll.grid(row=0, column=1, sticky="ns")
-        self.accessory_list.configure(yscrollcommand=self.accessory_scroll.set)
-        ttk.Button(extras, text="Añadir accesorio", command=self.add_accessory).grid(row=1, column=0, sticky="ew", pady=(4, 0))
-        ttk.Button(extras, text="Quitar", command=self.remove_accessory).grid(row=1, column=1, sticky="ew", padx=(4, 0), pady=(4, 0))
+        # Misma estructura visual que Tatuajes: vista previa, controles
+        # equivalentes y lista de referencias, conservando el flujo propio
+        # de categorías y ubicaciones de Accesorios.
         self.accessory_preview = ImageView(extras, placeholder="Vista previa del accesorio", upscale=False)
-        self.accessory_preview.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(4, 0))
+        self.accessory_preview.grid(row=0, column=0, columnspan=4, sticky="nsew")
+        accessory_buttons = ttk.Frame(extras)
+        accessory_buttons.grid(row=1, column=0, columnspan=4, sticky="ew", pady=(5, 0))
+        for column in range(4):
+            accessory_buttons.columnconfigure(column, weight=1, uniform="accessorybuttons")
+        ttk.Button(accessory_buttons, text="Ver", command=self.preview_accessory).grid(row=0, column=0, sticky="ew", padx=(0, 2))
+        ttk.Button(accessory_buttons, text="Elegir foto", command=self.add_accessory).grid(row=0, column=1, sticky="ew", padx=2)
+        ttk.Button(accessory_buttons, text="Pegar", command=self.paste_accessory).grid(row=0, column=2, sticky="ew", padx=2)
+        ttk.Button(accessory_buttons, text="Quitar", command=self.remove_accessory).grid(row=0, column=3, sticky="ew", padx=(2, 0))
+        self.accessory_list = tk.Listbox(extras, height=3, exportselection=False)
+        self.accessory_list.grid(row=2, column=0, sticky="nsew", pady=(5, 0))
+        self.accessory_scroll = ttk.Scrollbar(extras, orient="vertical", command=self.accessory_list.yview)
+        self.accessory_scroll.grid(row=2, column=1, sticky="ns", pady=(5, 0))
+        self.accessory_list.configure(yscrollcommand=self.accessory_scroll.set)
         self.accessories = []
         self.accessory_counter = 0
         self.accessory_list.bind("<<ListboxSelect>>", lambda _e: self._show_accessory_preview())
@@ -2315,7 +2324,12 @@ class App(PromptMixin, BaseTk):
         except Exception as e:
             messagebox.showerror("Error", f"No se pudo abrir o recortar la imagen:\n{e}")
             return
+        self._store_accessory_image(kind, location, img)
+
+    def _store_accessory_image(self, kind, location, img):
+        """Añade una referencia a la lista y actualiza la vista previa."""
         import re, unicodedata
+        label = kind
         stem = unicodedata.normalize("NFKD", label).encode("ascii", "ignore").decode("ascii").lower()
         stem = re.sub(r"[^a-z0-9]+", "_", stem).strip("_") or "accesorio"
         self.accessory_counter += 1
@@ -2329,6 +2343,36 @@ class App(PromptMixin, BaseTk):
         self.accessory_list.activate("end")
         self._show_accessory_preview()
         self.update_photo_mode_ui()
+
+    def paste_accessory(self):
+        """Pega una imagen del portapapeles con el mismo flujo de categoría/ubicación."""
+        kind = self._choose_accessory_type()
+        if not kind:
+            return
+        location = ""
+        if kind in ("Reloj", "Pulseras", "Tobilleras", "Anillos"):
+            location = self._choose_accessory_position(kind)
+            if not location:
+                return
+        elif kind == "Piercing":
+            location = self._choose_piercing_position()
+            if not location:
+                return
+        try:
+            pasted = ImageGrab.grabclipboard()
+            if isinstance(pasted, list):
+                pasted = next((Image.open(path) for path in pasted if Path(path).is_file()), None)
+            if not isinstance(pasted, Image.Image):
+                messagebox.showinfo("Pegar accesorio", "Copia primero una imagen al portapapeles.", parent=self)
+                return
+            pasted.load()
+            image = ImageOps.exif_transpose(pasted).convert("RGB")
+            crop = HairCropDialog(self, image, f"accesorio: {kind}").result
+            if crop is None:
+                return
+            self._store_accessory_image(kind, location, crop)
+        except Exception as exc:
+            messagebox.showerror("No se pudo pegar el accesorio", f"Detalle: {exc}", parent=self)
 
     def remove_accessory(self):
         selection = self.accessory_list.curselection()
