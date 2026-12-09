@@ -3462,9 +3462,12 @@ class App(PromptMixin, BaseTk):
         if len(order) + 3 > 10:
             raise RuntimeError("El paquete único supera el máximo de 10 archivos contando Texto 1, mensaje.txt y la foto BASE.")
         base_filename = "original.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas" else ("original.jpg" if self.base_is_normal else "mono.jpg")
-        listing = "\n".join([f"  1. {base_filename} — foto BASE original"] + [
-            f'  {i}. {item["filename"]} — {item["label"]}' for i, item in enumerate(order, 2)
-        ])
+        listing = "\n".join(
+            ["  1. Texto_1_Reglas_generales.txt — reglas generales obligatorias",
+             f"  2. {base_filename} — foto BASE original"]
+            + [f'  {i}. {item["filename"]} — {item["label"]}' for i, item in enumerate(order, 3)]
+            + [f"  {len(order) + 3}. mensaje.txt — Texto 2, prompt principal"]
+        )
         try:
             package_dir = create_model_package(self.cfg)
             self._pending_package_cleanup = package_dir
