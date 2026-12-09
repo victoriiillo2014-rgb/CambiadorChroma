@@ -49,6 +49,15 @@ class Cambiador110c3RegressionTests(unittest.TestCase):
         self.assertIn('if self is app.slots.get("parte_arriba"):', slot_source)
         self.assertIn('app.update_crop_mode_ui()', slot_source)
 
+    def test_accessories_uses_tattoo_style_preview_and_controls(self):
+        source = Path("app.py").read_text(encoding="utf-8")
+        self.assertIn('self.accessory_preview.grid(row=0, column=0, columnspan=4', source)
+        self.assertIn('text="Ver", command=self.preview_accessory', source)
+        self.assertIn('text="Elegir foto", command=self.add_accessory', source)
+        self.assertIn('text="Pegar", command=self.paste_accessory', source)
+        self.assertIn('def paste_accessory(self):', source)
+        self.assertIn('def _store_accessory_image(self, kind, location, img):', source)
+
     def test_successful_manual_save_uses_exact_confirmation(self):
         source = Path("app.py").read_text(encoding="utf-8")
         self.assertIn('"Diseño guardado correctamente"', source)
