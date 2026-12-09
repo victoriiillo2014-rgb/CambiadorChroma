@@ -249,6 +249,10 @@ class ImageSlot(ttk.LabelFrame):
         if self in (app.slots.get("ropa"), app.slots.get("parte_arriba"), app.slots.get("parte_abajo")):
             app.update_clothing_slot_states()
             app.update_bare_legs_option()
+        if self is app.slots.get("parte_arriba"):
+            # Crop pertenece a la prenda superior seleccionada: al quitarla,
+            # la casilla se oculta y el modo se desactiva inmediatamente.
+            app.update_crop_mode_ui()
         if self in (app.slots.get("fondo"), app.slots.get("pose")):
             app.update_scene_controls()
 
