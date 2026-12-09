@@ -9,7 +9,6 @@ if getattr(__import__("sys"), "frozen", False):
 else:
     _APP_ROOT = Path(__file__).resolve().parent.parent
 _CONFIG_DIR = _APP_ROOT / "Configuración"
-_CONFIG_DIR.mkdir(parents=True, exist_ok=True)
 CONFIG_FILE = Path(os.environ.get(
     "CAMBIADOR_CONFIG_FILE",
     str(_CONFIG_DIR / f"Cambiador_{_VERSION_FOR_FILE}_configuracion.json")
