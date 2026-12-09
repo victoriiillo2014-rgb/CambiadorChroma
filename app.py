@@ -1177,7 +1177,7 @@ class App(PromptMixin, BaseTk):
     def save_design_as(self):
         """Guarda el diseño actual con un nombre elegido por el usuario."""
         from cambiador.disenos import write_design_archive
-        root_value = self.cfg.get("directorios", {}).get("disenos", str(app_folder()))
+        root_value = self.cfg.get("directorios", {}).get("disenos", str(app_folder() / "Diseños"))
         if not root_value:
             messagebox.showerror("Guardar diseño", "No hay una carpeta de Diseños configurada.", parent=self)
             return
@@ -1216,7 +1216,7 @@ class App(PromptMixin, BaseTk):
     def save_current_design(self):
         """Guarda una única receta completa antes de preparar paquetes o partes."""
         from cambiador.disenos import write_design_archive
-        root_value = self.cfg.get("directorios", {}).get("disenos", str(app_folder()))
+        root_value = self.cfg.get("directorios", {}).get("disenos", str(app_folder() / "Diseños"))
         if not root_value:
             raise RuntimeError("No hay una carpeta de Diseños configurada.")
         root = Path(root_value).expanduser()
@@ -1655,7 +1655,7 @@ class App(PromptMixin, BaseTk):
     def precargar_diseno(self):
         """Carga un archivo .cdesign y reconstruye el diseño editable completo."""
         from cambiador.disenos import read_design_archive
-        root_value = self.cfg.get("directorios", {}).get("disenos", str(app_folder()))
+        root_value = self.cfg.get("directorios", {}).get("disenos", str(app_folder() / "Diseños"))
         initialdir = root_value if root_value and Path(root_value).is_dir() else str(app_folder())
         selected = filedialog.askopenfilename(
             parent=self, title="Precargar diseño guardado", initialdir=initialdir,
@@ -1769,7 +1769,7 @@ class App(PromptMixin, BaseTk):
     def change_design_directory(self, parent=None):
         """Cambia la carpeta de archivos .cdesign sin alterar la carpeta Prompts."""
         parent = parent or self
-        current = self.cfg.get("directorios", {}).get("disenos", str(app_folder()))
+        current = self.cfg.get("directorios", {}).get("disenos", str(app_folder() / "Diseños"))
         selected = filedialog.askdirectory(
             parent=parent,
             title="Carpeta para guardar y precargar diseños",
@@ -2652,7 +2652,7 @@ class App(PromptMixin, BaseTk):
                 "Modelos": str(dirs.get("modelos") or app_folder() / "Modelos"),
                 "Imágenes": str(dirs.get("imagenes") or windows_pictures_directory()),
                 "Prompts": str(dirs.get("prompts") or app_folder() / "Modelos"),
-                "Diseños": str(dirs.get("disenos") or app_folder()),
+                "Diseños": str(dirs.get("disenos") or app_folder() / "Diseños"),
             }
 
         def refresh_paths():
