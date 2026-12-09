@@ -120,7 +120,7 @@ TATTOO_DETAIL_OPTIONS = {
 }
 
 
-APP_VERSION = "1.10c2 independiente"
+APP_VERSION = os.environ.get("CAMBIADOR_APP_VERSION", "1.10c3 independiente")
 
 
 
@@ -1207,7 +1207,7 @@ class App(PromptMixin, BaseTk):
             self.status.configure(text=f"Diseño guardado: {path.name}")
             messagebox.showinfo(
                 "Diseño guardado",
-                f"Diseño guardado correctamente: «{name}».",
+                 "Diseño guardado correctamente",
                 parent=self,
             )
         except Exception as exc:
@@ -1274,12 +1274,16 @@ class App(PromptMixin, BaseTk):
         ]
         style = str(variables.get("image_style_var") or "Fotorealista").strip()
 
+        extra_text = str(state.get("extra_text") or "").strip()
+        additional_section = ("Instrucciones adicionales", extra_text if extra_text else "No añadiste instrucciones adicionales.")
+
         return (
             ("Cargaste las siguientes referencias", ", ".join(references) if references
              else "No cargaste referencias adicionales."),
             ("Y hiciste las siguientes modificaciones", ", ".join(modifications) if modifications
              else "No aplicaste modificaciones adicionales."),
             ("Para el resultado final, utilizaste el estilo", style),
+            additional_section,
         )
 
     def _confirm_design_preview(self, state, decoded_images, filename):
@@ -1345,15 +1349,16 @@ class App(PromptMixin, BaseTk):
             notice.pack(fill="x", pady=(0, 8))
 
         result = {"accepted": False}
-        buttons = ttk.Frame(frame)
-        buttons.pack(fill="x")
+        buttons = ttk.Frame(frame, height=48)
+        buttons.pack(side="bottom", fill="x", pady=(6, 0))
+        buttons.pack_propagate(False)
 
         def accept():
             result["accepted"] = True
             win.destroy()
 
-        ttk.Button(buttons, text="Cancelar", command=win.destroy).pack(side="right", padx=(6, 0))
-        ttk.Button(buttons, text="Aceptar para cargarlo", command=accept).pack(side="right")
+        ttk.Button(buttons, text="Cancelar", command=win.destroy).pack(side="right", padx=(6, 0), pady=5)
+        ttk.Button(buttons, text="Aceptar", command=accept).pack(side="right", pady=5)
         win.bind("<Escape>", lambda _e: win.destroy())
 
         try:
