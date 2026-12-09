@@ -58,7 +58,7 @@ Los textos, etiquetas e inscripciones deben ser coherentes y legibles cuando cor
 
 ## 5. Dispositivos móviles y componentes tecnológicos
 
-Los teléfonos deben mantener proporciones, bordes, cámaras, lentes, flashes y sensores correctamente definidos. Los módulos de cámaras deben conservar tamaños, separación, alineación y simetría coherentes con su diseño.
+Los teléfonos deben mantener proporciones, bordes, cámaras, lentes, flashes y sensores correctamente definidos. Los módulos de cámaras deben conservar tamaños, separación, alineación y simetría coherentes con su diseño. Cuando el teléfono se haya proporcionado como referencia o aparezca en cualquiera de las fotografías de referencia, reproduce fielmente el modelo y todos los detalles que realmente se vean, especialmente la disposición del módulo de cámaras. No inventes componentes que no puedan distinguirse; conserva lo visible y mantén la coherencia del dispositivo.
 
 Las fundas deben presentar aberturas y bordes correctamente construidos. Los dedos no deben atravesar el dispositivo ni tapar de forma físicamente imposible sus componentes.
 
@@ -194,6 +194,12 @@ Tomar como referencias conceptuales de calidad, sin reproducir literalmente sus 
 - **Mono vaquero:** cuatro bolsillos simétricos, pespuntes de patronaje, cremallera central bien construida, manos dentro de bolsillos con pulgares naturales, zapatillas con cordones trenzados y denim con granulado diagonal.
 - **Leggings deportivos y top blanco:** punto acanalado adaptado a la anatomía, estampado elástico que sigue las deformaciones del tejido, costuras verticales tipo corsé, piel natural y fondo doméstico con rodapié, puerta, madera y sombras coherentes.
 - **Chándal rojo brillante y espejo:** agarre natural del teléfono, mano libre relajada, espejo con perspectiva correcta, reflejos del material siguiendo los pliegues, gomas elásticas bien fruncidas, ruido de poca luz y habitación con decoración coherente.
+
+
+
+## Coherencia de la pose final con toda la escena
+
+La pose final indicada por el usuario debe gobernar la composición completa. Si la persona debe estar de pie, asegúrate de que realmente esté de pie, con apoyos y distribución del peso creíbles. Adapta la posición de las manos, los objetos, el mobiliario y el entorno a esa pose final. No conserves restos de una composición anterior sentada o tumbada ni posiciones de objetos que contradigan la acción final. La escena debe parecer una única fotografía tomada en ese instante.
 
 ## Principio final
 
