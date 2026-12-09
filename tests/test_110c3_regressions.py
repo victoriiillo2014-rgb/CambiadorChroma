@@ -64,11 +64,14 @@ class Cambiador110c3RegressionTests(unittest.TestCase):
 
     def test_configuration_filename_uses_app_version_in_configuracion_folder(self):
         entry = Path("app_independiente.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "1.10c3"', entry)
-        self.assertIn('"Configuración" / f"Cambiador_{APP_VERSION}_configuracion.json"', entry)
+        self.assertIn("from cambiador.version import APP_VERSION, VERSION_TAG", entry)
+        self.assertIn('"Configuración" / f"Cambiador_{VERSION_TAG}_configuracion.json"', entry)
 
     def test_version_is_110c3(self):
         self.assertEqual(app.APP_VERSION, "1.10c3 independiente")
+        version_source = Path("cambiador/version.py").read_text(encoding="utf-8")
+        self.assertIn('APP_VERSION = "1.10c3 independiente"', version_source)
+        self.assertIn("VERSION_TAG = APP_VERSION.split()[0].replace", version_source)
 
 
 if __name__ == "__main__":
