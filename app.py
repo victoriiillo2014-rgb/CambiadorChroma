@@ -369,7 +369,8 @@ class App(PromptMixin, BaseTk):
             self.slots["parte_arriba"], text="Modo crop",
             variable=self.crop_mode_var, command=self.save_crop_mode_setting,
         )
-        self.crop_mode_check.grid(row=2, column=0, columnspan=4, sticky="w", pady=(4, 0))
+        # El control permanece oculto hasta que update_crop_mode_ui confirme
+        # que hay una referencia de prenda superior compatible.
 
         # Opciones auxiliares de conservación de uñas, fuera del modo Solo uñas.
         self.keep_hand_nails_var = tk.BooleanVar(
