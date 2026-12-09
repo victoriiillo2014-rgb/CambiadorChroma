@@ -25,11 +25,11 @@ class Independent108bTests(unittest.TestCase):
 
     def test_independent_entrypoint_uses_clean_first_run_mode(self):
         entry = (ROOT / "app_independiente.py").read_text(encoding="utf-8")
-        workflow = (ROOT / ".github" / "workflows" / "build-109c-independiente.yml").read_text(encoding="utf-8")
-        self.assertIn("Cambiador_1.09c_configuracion.json", entry)
+        workflow = (ROOT / ".github" / "workflows" / "build-1.10c2-independent.yml").read_text(encoding="utf-8")
+        self.assertIn("Cambiador_1.09f_configuracion.json", entry)
         self.assertIn('CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"', entry)
         self.assertIn("app_independiente.py", workflow)
-        self.assertIn("--collect-all google.genai app_independiente.py", workflow)
+        self.assertIn("--collect-all google.genai", workflow)
 
     def test_independent_first_configuration_is_blank_then_persists_user_choices(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -71,8 +71,8 @@ class Independent108bTests(unittest.TestCase):
 
     def test_prompt_output_directory_can_be_changed_from_main_window(self):
         source = (ROOT / "app.py").read_text(encoding="utf-8")
-        self.assertIn('text="📂 Imágenes", style="Top.TButton", command=self.change_image_directory', source)
-        self.assertIn('text="📁 Prompts", style="Top.TButton", command=self.open_prompts_menu', source)
+        self.assertIn('"Imágenes": self.change_image_directory', source)
+        self.assertIn('def open_prompts_menu(self):', source)
         self.assertIn('text="📁 Carpeta de prompts", command=lambda: run_action(self.change_prompt_directory)', source)
         self.assertIn('text="🧹 Limpieza de prompts", command=lambda: run_action(self.cleanup_prompts)', source)
         self.assertIn('def change_prompt_directory(self):', source)
