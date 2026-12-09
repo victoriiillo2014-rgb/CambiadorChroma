@@ -1279,6 +1279,7 @@ class PromptMixin:
             prompt1_lines = [
                 line for line in prompt1.splitlines()
                 if not line.startswith("ONE-PASS GENERATION — IMPORTANT:")
+                and not line.startswith("FINAL REVIEW AFTER THIS GENERATION — REQUIRED:")
                 and not line.startswith("SECONDARY INSPIRATION:")
                 and not line.startswith("INSPIRACIÓN SECUNDARIA:")
                 and not (
@@ -1292,9 +1293,11 @@ class PromptMixin:
                 "become the only BASE for Part 2; do not attempt changes whose references are reserved "
                 "for the second part."
             )
+            prompt1_lines.append(self.final_generation_review_line(brief))
             prompt2_lines = [
                 line for line in prompt2.splitlines()
                 if not line.startswith("ONE-PASS GENERATION — IMPORTANT:")
+                and not line.startswith("FINAL REVIEW AFTER THIS GENERATION — REQUIRED:")
                 and not line.startswith("SECONDARY INSPIRATION:")
                 and not line.startswith("INSPIRACIÓN SECUNDARIA:")
                 and not (
@@ -1309,7 +1312,9 @@ class PromptMixin:
                 if not line.startswith("FOTO BASE:")
             ]
             prompt2_lines.insert(0,
-                "STEP 2 — CONTINUE FROM PART 1. Use YOUR OWN MOST RECENTLY GENERATED FINAL IMAGE from Part 1 "
+                "TEXT 3 — CONTINUATION OF THE SAME TASK. MANDATORY PREVIOUS-IMAGE REVIEW: inspect the image "
+                "generated in Part 1, identify what is correct and must be preserved, and correct only genuine "
+                "inconsistencies. STEP 2 — CONTINUE FROM PART 1. Use YOUR OWN MOST RECENTLY GENERATED FINAL IMAGE from Part 1 "
                 "in this same conversation as the ONLY BASE image. You have already generated that image; retrieve "
                 "and continue editing that result directly. The images attached with this Part 2 request are ONLY "
                 "the additional visual references prepared for the remaining instructions; they are NOT the BASE. "
@@ -1327,12 +1332,14 @@ class PromptMixin:
                 "for this second part. Preserve all successful Part 1 changes and return exactly ONE standalone final image with one continuous full-frame scene. Do not make a collage, triptych, diptych, contact sheet, montage, multiple panels or several photos in one canvas. "
                 "If image 1 is missing, ask for it; never substitute the original photo."
             )
+            prompt2_lines.append(self.final_generation_review_line(brief))
         else:
             prompt1_lines = [
                 line for line in prompt1.splitlines()
                 if not line.startswith("ORDEN DIRECTA:")
                 and not line.startswith("GENERACIÓN ÚNICA:")
                 and not line.startswith("EJECUCIÓN Y ENTREGA:")
+                and not line.startswith("REVISIÓN FINAL OBLIGATORIA DESPUÉS DE ESTA GENERACIÓN:")
                 and not line.startswith("SECONDARY INSPIRATION:")
                 and not line.startswith("INSPIRACIÓN SECUNDARIA:")
                 and not (
@@ -1346,11 +1353,13 @@ class PromptMixin:
                 "será la única FOTO BASE de la parte 2; no intentes aplicar cambios cuyas referencias se han "
                 "reservado para la segunda parte."
             )
+            prompt1_lines.append(self.final_generation_review_line(brief))
             prompt2_lines = [
                 line for line in prompt2.splitlines()
                 if not line.startswith("ORDEN DIRECTA:")
                 and not line.startswith("GENERACIÓN ÚNICA:")
                 and not line.startswith("EJECUCIÓN Y ENTREGA:")
+                and not line.startswith("REVISIÓN FINAL OBLIGATORIA DESPUÉS DE ESTA GENERACIÓN:")
                 and not line.startswith("SECONDARY INSPIRATION:")
                 and not line.startswith("INSPIRACIÓN SECUNDARIA:")
                 and not (
@@ -1365,7 +1374,9 @@ class PromptMixin:
                 for line in prompt2_lines
             ]
             prompt2_lines.insert(0,
-                "PASO 2 — CONTINUAR SOBRE LA IMAGEN GENERADA EN LA PARTE 1. Utiliza TU PROPIA ÚLTIMA IMAGEN "
+                "TEXTO 3 — CONTINUACIÓN DEL MISMO ENCARGO. REVISIÓN PREVIA OBLIGATORIA DE LA IMAGEN ANTERIOR: "
+                "examina la imagen generada en la parte 1, identifica qué está correcto y debe conservarse y corrige "
+                "solo incoherencias reales. PASO 2 — CONTINUAR SOBRE LA IMAGEN GENERADA EN LA PARTE 1. Utiliza TU PROPIA ÚLTIMA IMAGEN "
                 "FINAL GENERADA EN LA PARTE 1 de esta misma conversación como ÚNICA FOTO BASE. Tú mismo acabas "
                 "de generar esa imagen; recupérala del historial de esta conversación y continúa editándola "
                 "directamente. Las imágenes adjuntas en esta solicitud de Parte 2 son ÚNICAMENTE las referencias "
@@ -1385,6 +1396,7 @@ class PromptMixin:
                 "y devuelve únicamente UNA imagen final independiente, con una sola escena continua a pantalla completa; no hagas collage, tríptico, díptico, hoja de contactos, montaje ni paneles con varias fotos. Si falta la imagen 1, solicítala; nunca la sustituyas por "
                 "la fotografía original."
             )
+            prompt2_lines.append(self.final_generation_review_line(brief))
 
         return "\n".join(prompt1_lines), order1, "\n".join(prompt2_lines), order2
 
