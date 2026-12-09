@@ -1404,6 +1404,26 @@ class PromptMixin:
         # Texto 1 + mensaje.txt ocupan dos archivos. La parte 1 también adjunta BASE,
         # por eso admite 7 referencias; las continuaciones admiten 8.
         chunks = [full_order[:7]] + [full_order[index:index + 8] for index in range(7, total, 8)]
+        # La pose debe estar disponible desde la primera imagen intermedia.
+        # Si quedó en una parte posterior, intercambiarla con la última referencia
+        # de la parte 1; así no se pierde ni se duplica ninguna referencia.
+        pose_filename = FILE_NAMES.get("pose")
+        pose_index = next((i for i, item in enumerate(full_order)
+                           if item.get("filename") == pose_filename), None)
+        if self._pose_reference_active() and pose_index is not None and pose_index >= 7:
+            reordered_order = list(full_order)
+            pose_item = reordered_order[pose_index]
+            displaced_item = chunks[0][-1]
+            reordered_order[6] = pose_item
+            reordered_order[pose_index] = displaced_item
+            chunks = [reordered_order[:7]] + [
+                reordered_order[index:index + 8]
+                for index in range(7, total, 8)
+            ]
+        if self._pose_reference_active() and pose_filename in {item["filename"] for item in chunks[0]}:
+            pass
+        elif self._pose_reference_active() and pose_index is not None:
+            raise RuntimeError("La referencia de pose está activada, pero no se pudo incluir en la primera parte.")
         all_names = {item["filename"] for item in full_order}
         saved_slot_images = {key: slot.image for key, slot in self.slots.items()}
         saved_makeup = self.makeup_references
