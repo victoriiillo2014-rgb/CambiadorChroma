@@ -2987,7 +2987,7 @@ class App(PromptMixin, BaseTk):
 
 
     def copy_instructions(self):
-        """Genera un paquete único o un número ilimitado de partes de hasta 9 fotos."""
+        """Genera un paquete único o varias partes sin superar 10 archivos por parte."""
         if not self.slots["base"].image:
             messagebox.showwarning("Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).", parent=self)
             return
@@ -3146,7 +3146,7 @@ class App(PromptMixin, BaseTk):
         reference_count = len(references)
         total_photo_count = reference_count + 1
         hand_mode = self.base_is_normal and self.base_description.lower() == "solo uñas"
-        if total_photo_count <= 9 or hand_mode:
+        if total_photo_count <= 8 or hand_mode:
             return self._copy_instructions_single()
 
         # La primera parte reserva un archivo para Texto 1: admite 7 referencias;
@@ -3155,7 +3155,8 @@ class App(PromptMixin, BaseTk):
         accepted = messagebox.askokcancel(
             "Generación en varias partes",
             f"Hay {total_photo_count} fotografías contando la foto BASE. Cambiador lo dividirá en {part_count} partes.\n\n"
-            "Cada parte tendrá un máximo de 9 fotografías: la BASE en la primera parte y hasta 8 referencias por parte. "
+            "Cada parte tendrá un máximo de 10 archivos: Texto 1, el archivo de instrucciones y las fotografías. "
+            "La parte 1 incluirá la foto BASE y hasta 7 referencias; las partes siguientes, hasta 8 referencias. "
             "Copia cada parte en orden y continúa siempre en la misma conversación de la IA; cada parte posterior "
             "continuará desde el resultado generado en la parte anterior.\n\n¿Quieres preparar las partes?",
             parent=self,
@@ -3372,7 +3373,7 @@ class App(PromptMixin, BaseTk):
 
         ttk.Label(
             win,
-            text="Pulsa cada parte en orden. Pega y envía la parte 1. La IA debe devolverte una imagen intermedia y pedirte "
+            text="Cada parte incluye el Texto 1 completo y las instrucciones específicas. Pulsa las partes en orden. Pega y envía la parte 1. La IA debe devolverte una imagen intermedia y pedirte "
                  "«Pégame ahora la parte 2 y terminamos la composición». Entonces copia y envía la parte 2 en esa misma "
                  "conversación. No adjuntes de nuevo la foto original en las partes posteriores: la IA debe continuar "
                  "desde su último resultado generado.",
@@ -3536,7 +3537,7 @@ class App(PromptMixin, BaseTk):
         self.status.configure(text=f"Paquete preparado en: {package_dir}")
         messagebox.showinfo(
             "Paquete preparado",
-            "Se ha generado y copiado el paquete con todas las fotografías y mensaje.txt.\n\n"
+            "Se ha generado y copiado el paquete con Texto 1, las fotografías y mensaje.txt (Texto 2).\n\n"
             "IMPORTANTE: comprueba que Texto_1_Reglas_generales.txt y las fotografías aparecen como archivos adjuntos en el chat de la IA. Después pega el prompt (Texto 2). Pegar solo el texto NO envía las fotografías ni el Texto 1.\n\n"
             f"Carpeta: {package_dir}\n\n"
             f"Contenido: {listing}",
