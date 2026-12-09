@@ -3219,6 +3219,23 @@ class App(PromptMixin, BaseTk):
             messagebox.showerror("No se pudo preparar la generación", f"Detalle: {e}", parent=self)
             return
 
+        moments_pose_from_background = (
+            self.selected_image_style() == "Funko"
+            and getattr(self, "funko_edition", "Normal") == "Funko Pop! Moments"
+            and bool(getattr(self, "funko_moments_respect_background_pose", True))
+        )
+        pose_expected = self._pose_reference_active() and not moments_pose_from_background
+        pose_count = sum(item.get("filename") == "pose.jpg" for item in references)
+        if pose_expected and pose_count != 1:
+            messagebox.showerror(
+                "Referencia de pose no incluida",
+                "La casilla «Usar referencia de pose» está activada y hay una foto cargada, "
+                "pero pose.jpg no aparece exactamente una vez en el paquete. No se preparará "
+                "la generación para evitar enviar instrucciones sin su fotografía.",
+                parent=self,
+            )
+            return
+
         try:
             design_path = self.save_current_design()
             self.status.configure(text=f"Diseño guardado: {design_path.name}")
@@ -3298,6 +3315,11 @@ class App(PromptMixin, BaseTk):
                 raise RuntimeError(
                     "La distribución no conserva el orden original de las referencias. "
                     f"Esperado: {expected}; obtenido: {flattened}"
+                )
+            if pose_expected and flattened.count("pose.jpg") != 1:
+                raise RuntimeError(
+                    "La referencia de pose está activada, pero pose.jpg no se conserva exactamente "
+                    "una vez al repartir las fotografías entre las partes."
                 )
             for index, (_prompt, order) in enumerate(parts):
                 reference_limit = 7 if index == 0 else 8
