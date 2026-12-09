@@ -105,7 +105,7 @@ class PhotoModeTests(unittest.TestCase):
         self.assert_mode(
             "solo uñas",
             {"base", "unas_manos", "unas_pies"},
-            {"nails_frame"},
+            {"hair_frame", "nails_frame", "extra_frame"},
         )
 
     def test_con_ropa_unlocks_all_slots_and_panels(self):
