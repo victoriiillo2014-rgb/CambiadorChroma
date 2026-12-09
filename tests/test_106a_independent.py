@@ -20,7 +20,7 @@ class Independent108bTests(unittest.TestCase):
 
 
     def test_configuration_file_is_separate_from_105(self):
-        self.assertEqual(CONFIG_FILE.name, ".cambiador_chroma_107c.json")
+        self.assertEqual(CONFIG_FILE.name, "Cambiador_1.10c3_configuracion.json")
         self.assertNotEqual(CONFIG_FILE.name, ".transformador_chroma.json")
 
     def test_independent_entrypoint_uses_clean_first_run_mode(self):
@@ -34,7 +34,7 @@ class Independent108bTests(unittest.TestCase):
 
     def test_independent_first_configuration_is_blank_then_persists_user_choices(self):
         with tempfile.TemporaryDirectory() as folder:
-            config_path = Path(folder) / ".cambiador_chroma_107c.json"
+            config_path = Path(folder) / "Cambiador_1.10c3_configuracion.json"
             directories = {"prompts": str(Path(folder) / "Modelos"),
                            "imagenes": ""}
             with mock.patch.dict(os.environ, {"CAMBIADOR_INDEPENDIENTE_LIMPIO": "1"}):
@@ -188,7 +188,7 @@ class Independent108bTests(unittest.TestCase):
         source = (ROOT / "app.py").read_text(encoding="utf-8")
         self.assertIn('text="🎨 Estilo", style="Top.TButton", command=self.open_image_style_dialog', source)
         self.assertIn('("Fotorealista", "Anime", "Funko", "Pixar", "Pixel Art", "LEGO", "GTA")', source)
-        self.assertIn('APP_VERSION = os.environ.get("CAMBIADOR_APP_VERSION", "1.10c3 independiente")', source)
+        self.assertIn("APP_VERSION = os.environ.get(\"CAMBIADOR_APP_VERSION\", \"1.10c3 independiente\")", (ROOT / "cambiador" / "constantes.py").read_text(encoding="utf-8"))
         self.assertNotIn("os.startfile(package_dir)", source)
 
     def test_all_visual_styles_have_prompt_instructions_and_funko_fields(self):
