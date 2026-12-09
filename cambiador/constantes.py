@@ -1,8 +1,10 @@
 import os
 from pathlib import Path
 
-# La versión se define una sola vez y determina el archivo de preferencias.
-APP_VERSION = os.environ.get("CAMBIADOR_APP_VERSION", "1.10c3 independiente")
+# La versión base está centralizada; el entrypoint puede aplicar un override
+# de distribución sin duplicar la versión en varios módulos.
+from .version import APP_VERSION as _DEFAULT_APP_VERSION
+APP_VERSION = os.environ.get("CAMBIADOR_APP_VERSION", _DEFAULT_APP_VERSION)
 _VERSION_FOR_FILE = APP_VERSION.split()[0].replace("-", "_")
 if getattr(__import__("sys"), "frozen", False):
     _APP_ROOT = Path(__import__("sys").executable).resolve().parent
