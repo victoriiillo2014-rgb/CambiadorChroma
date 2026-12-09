@@ -603,22 +603,26 @@ class PromptMixin:
         full_mode = mode in ("chroma", "con ropa")
         import_frame = getattr(self, "nail_skin_import_frame", None)
         if mode == "solo uñas":
-            for child in self.hair_frame.winfo_children():
-                if child is not import_frame:
-                    child.grid_remove()
+            if hasattr(self.hair_frame, "winfo_children"):
+                for child in self.hair_frame.winfo_children():
+                    if child is not import_frame:
+                        child.grid_remove()
             if import_frame is not None:
                 import_frame.grid()
-            self.hair_frame.configure(text="Importar tono de piel")
+            if hasattr(self.hair_frame, "configure"):
+                self.hair_frame.configure(text="Importar tono de piel")
         else:
             if import_frame is not None:
                 import_frame.grid_remove()
-            for child in self.hair_frame.winfo_children():
-                if child is not import_frame:
-                    try:
-                        child.grid()
-                    except Exception:
-                        pass
-            self.hair_frame.configure(text="Pelo")
+            if hasattr(self.hair_frame, "winfo_children"):
+                for child in self.hair_frame.winfo_children():
+                    if child is not import_frame:
+                        try:
+                            child.grid()
+                        except Exception:
+                            pass
+            if hasattr(self.hair_frame, "configure"):
+                self.hair_frame.configure(text="Pelo")
 
         panels = (self.body_frame, self.hair_frame, self.skin_frame,
                   self.details_frame, self.accessories_frame, self.extra_frame)
@@ -1143,7 +1147,7 @@ class PromptMixin:
             "upper_clothing_var", "lower_clothing_var", "bare_legs_var",
             "garment_length_var", "sleeves_var", "avoid_cleavage_var",
         )
-        saved_vars = {name: getattr(self, name).get() for name in variable_names}
+        saved_vars = {name: getattr(self, name).get() for name in variable_names if hasattr(self, name)}
         saved_checks = {key: var.get() for key, var in self.check_vars.items()}
         saved_text = {
             "background_text": self.background_text.get(),
@@ -1414,7 +1418,7 @@ class PromptMixin:
             "upper_clothing_var", "lower_clothing_var", "bare_legs_var",
             "garment_length_var", "sleeves_var", "avoid_cleavage_var",
         )
-        saved_vars = {name: getattr(self, name).get() for name in variable_names}
+        saved_vars = {name: getattr(self, name).get() for name in variable_names if hasattr(self, name)}
         saved_checks = {key: var.get() for key, var in self.check_vars.items()}
         saved_text = {
             "background_text": self.background_text.get(),
