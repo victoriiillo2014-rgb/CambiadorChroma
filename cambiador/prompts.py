@@ -1401,7 +1401,7 @@ class PromptMixin:
         return "\n".join(prompt1_lines), order1, "\n".join(prompt2_lines), order2
 
     def build_prompts_multi_phase(self, full_order=None):
-        """Genera tantas partes como hagan falta, con hasta 8 referencias por parte."""
+        """Genera tantas partes como hagan falta: 7 referencias en la primera y 8 en las siguientes."""
         if self.base_is_normal and self.base_description.lower() == "solo uñas":
             raise ValueError("El modo Solo uñas conserva su flujo de una sola fase.")
 
