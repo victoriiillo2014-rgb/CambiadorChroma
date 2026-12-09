@@ -1632,6 +1632,14 @@ class App(PromptMixin, BaseTk):
                         )
                     )
 
+                # Confirmar al usuario cuando el guardado final (incluida la foto,
+                # si se adjuntó) ha terminado correctamente.
+                messagebox.showinfo(
+                    "Diseño guardado",
+                    "Diseño guardado.",
+                    parent=self,
+                )
+
             ttk.Button(
                 buttons, text="Ahora no", command=lambda: finish(skip=True)
             ).pack(side="right", padx=(6, 0))
