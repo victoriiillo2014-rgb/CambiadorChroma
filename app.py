@@ -2638,6 +2638,7 @@ class App(PromptMixin, BaseTk):
             ttk.Checkbutton(options_frame, text=label_text, variable=var).grid(
                 row=i // 2, column=i % 2, sticky="w", padx=5, pady=3
             )
+        original_values = {key: bool(var.get()) for key, var in variables.items()}
 
         folders_frame = ttk.LabelFrame(frame, text="Carpetas", padding=10)
         folders_frame.pack(fill="x")
@@ -2706,17 +2707,35 @@ class App(PromptMixin, BaseTk):
                     "Comprueba los permisos de escritura e inténtalo de nuevo.",
                     parent=win,
                 )
-                return
+                return False
             self.cfg["ajustes_iniciales"] = dict(candidate["ajustes_iniciales"])
+            original_values.update(candidate["ajustes_iniciales"])
             self.status.configure(text="Ajustes guardados.")
             if close_window:
                 win.destroy()
+            return True
 
-        ttk.Button(buttons, text="Cerrar", command=win.destroy).pack(side="left", padx=(0, 8))
+        def close_settings():
+            current_values = {key: bool(var.get()) for key, var in variables.items()}
+            if current_values != original_values:
+                choice = messagebox.askyesnocancel(
+                    "Cambios sin guardar",
+                    "Hay cambios sin guardar. ¿Quieres guardar los cambios antes de cerrar?",
+                    parent=win,
+                )
+                if choice is None:
+                    return
+                if choice:
+                    if not save_initial_settings(close_window=False):
+                        return
+            win.destroy()
+
+        ttk.Button(buttons, text="Cerrar", command=close_settings).pack(side="left", padx=(0, 8))
         ttk.Button(buttons, text="Guardar ajustes", command=save_initial_settings).pack(side="left")
         self._center_window(win, self)
         win.grab_set()
-        win.bind("<Escape>", lambda _event: win.destroy())
+        win.protocol("WM_DELETE_WINDOW", close_settings)
+        win.bind("<Escape>", lambda _event: close_settings())
 
     def clear_all(self):
         """Comienza un diseño nuevo, tras confirmar la operación."""
