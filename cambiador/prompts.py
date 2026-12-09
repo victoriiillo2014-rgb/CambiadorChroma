@@ -1078,9 +1078,9 @@ class PromptMixin:
         if full_order is None:
             _full_prompt, full_order = self.build_prompt()
         total = len(full_order)
-        if total <= 8:
+        if total <= 7:
             raise ValueError(
-                "Hay 9 imágenes o menos contando la foto BASE; debe utilizarse el flujo normal."
+                "Hay 8 archivos o menos contando BASE, Texto 1 y las instrucciones; debe utilizarse el flujo normal."
             )
         if total > 16:
             raise ValueError(
@@ -1112,7 +1112,7 @@ class PromptMixin:
         # Parte 1: mono/original + hasta 8 referencias.
         # Parte 2: resultado generado en Parte 1 + hasta 8 referencias.
         min_cut = max(1, total - 8)
-        max_cut = min(8, total - 1)
+        max_cut = min(7, total - 1)
         if min_cut > max_cut:
             raise ValueError(
                 "No se pueden repartir las referencias en dos pasos de máximo 9 imágenes "
@@ -1392,7 +1392,7 @@ class PromptMixin:
         if full_order is None:
             _full_prompt, full_order = self.build_prompt()
         total = len(full_order)
-        if total <= 8:
+        if total <= 7:
             prompt, order = self.build_prompt()
             return [(prompt, order)]
 
@@ -1508,6 +1508,7 @@ class PromptMixin:
                     lines = [
                         line for line in prompt.splitlines()
                         if not line.startswith("ONE-PASS GENERATION — IMPORTANT:")
+                        and not line.startswith("FINAL REVIEW AFTER THIS GENERATION — REQUIRED:")
                         and not line.startswith("SECONDARY INSPIRATION:")
                         and not line.startswith("INSPIRACIÓN SECUNDARIA:")
                     ]
@@ -1545,6 +1546,7 @@ class PromptMixin:
                         if not line.startswith("ORDEN DIRECTA:")
                         and not line.startswith("GENERACIÓN ÚNICA:")
                         and not line.startswith("EJECUCIÓN Y ENTREGA:")
+                        and not line.startswith("REVISIÓN FINAL OBLIGATORIA DESPUÉS DE ESTA GENERACIÓN:")
                         and not line.startswith("SECONDARY INSPIRATION:")
                         and not line.startswith("INSPIRACIÓN SECUNDARIA:")
                     ]
