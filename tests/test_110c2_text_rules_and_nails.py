@@ -39,6 +39,8 @@ class TestTextosYPartes(unittest.TestCase):
     def test_revision_previa_solo_en_continuaciones(self):
         self.assertIn("MANDATORY PREVIOUS-IMAGE REVIEW", PROMPTS)
         self.assertIn("REVISIÓN PREVIA OBLIGATORIA DE LA IMAGEN ANTERIOR", PROMPTS)
+        self.assertIn("TEXTO {part_number + 1} — CONTINUACIÓN DEL MISMO ENCARGO", PROMPTS)
+        self.assertIn("TEXT {part_number + 1} — CONTINUATION OF THE SAME TASK", PROMPTS)
         self.assertIn("part_number > 1", PROMPTS)
 
     def test_revision_final_en_generacion_unica_y_en_cada_parte(self):
