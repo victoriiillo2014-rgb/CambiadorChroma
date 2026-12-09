@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class Independent108bTests(unittest.TestCase):
     def test_version_is_independent_109c(self):
-        self.assertEqual(app.APP_VERSION, "1.10c2 independiente")
+        self.assertEqual(app.APP_VERSION, "1.10c3 independiente")
 
 
     def test_configuration_file_is_separate_from_105(self):
@@ -25,8 +25,9 @@ class Independent108bTests(unittest.TestCase):
 
     def test_independent_entrypoint_uses_clean_first_run_mode(self):
         entry = (ROOT / "app_independiente.py").read_text(encoding="utf-8")
-        workflow = (ROOT / ".github" / "workflows" / "build-1.10c2-independent.yml").read_text(encoding="utf-8")
-        self.assertIn("Cambiador_1.09f_configuracion.json", entry)
+        workflow = (ROOT / ".github" / "workflows" / "build-1.10c3-independent.yml").read_text(encoding="utf-8")
+        self.assertIn('"Configuración" / f"Cambiador_{APP_VERSION}_configuracion.json"', entry)
+        self.assertNotIn("Cambiador_1.09f_configuracion.json", entry)
         self.assertIn('CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"', entry)
         self.assertIn("app_independiente.py", workflow)
         self.assertIn("--collect-all google.genai", workflow)
@@ -187,7 +188,7 @@ class Independent108bTests(unittest.TestCase):
         source = (ROOT / "app.py").read_text(encoding="utf-8")
         self.assertIn('text="🎨 Estilo", style="Top.TButton", command=self.open_image_style_dialog', source)
         self.assertIn('("Fotorealista", "Anime", "Funko", "Pixar", "Pixel Art", "LEGO", "GTA")', source)
-        self.assertIn('APP_VERSION = "1.10c2 independiente"', source)
+        self.assertIn('APP_VERSION = os.environ.get("CAMBIADOR_APP_VERSION", "1.10c3 independiente")', source)
         self.assertNotIn("os.startfile(package_dir)", source)
 
     def test_all_visual_styles_have_prompt_instructions_and_funko_fields(self):
