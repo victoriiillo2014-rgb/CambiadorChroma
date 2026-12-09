@@ -30,6 +30,8 @@ class TestTextosYPartes(unittest.TestCase):
 
     def test_las_partes_respetan_el_limite_de_diez_archivos(self):
         self.assertIn("full_order[:7]", PROMPTS)
+        self.assertIn("if total_photo_count <= 8 or hand_mode", APP)
+        self.assertIn("if total <= 7", PROMPTS)
         self.assertIn("range(7, total, 8)", PROMPTS)
         self.assertIn("attached_files > 10", APP)
         self.assertIn("reference_limit = 7 if index == 0 else 8", APP)
