@@ -6,7 +6,8 @@ source = Path("app.py").read_text(encoding="utf-8")
 constants = Path("cambiador/constantes.py").read_text(encoding="utf-8")
 
 assert 'APP_VERSION se importa desde cambiador.constantes' in source
-assert 'APP_VERSION = os.environ.get("CAMBIADOR_APP_VERSION", "1.10c3 independiente")' in constants
+assert 'from .version import APP_VERSION as _DEFAULT_APP_VERSION' in constants
+assert 'APP_VERSION = os.environ.get("CAMBIADOR_APP_VERSION", _DEFAULT_APP_VERSION)' in constants
 assert 'scene_frame.grid(row=5' in source
 assert 'details.grid(row=6' in source
 assert 'extra_f.grid(row=7' in source
