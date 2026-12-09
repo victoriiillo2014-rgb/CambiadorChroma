@@ -396,6 +396,7 @@ class App(PromptMixin, BaseTk):
         self.scene_use_pose_var = tk.BooleanVar(value=bool(saved.get("usar_pose_referencia", False)))
         self.scene_keep_people_var = tk.BooleanVar(value=bool(saved.get("conservar_personas_fondo", False)))
         self.scene_keep_aesthetic_var = tk.BooleanVar(value=bool(saved.get("conservar_detalles_fondo", False)))
+        self.base_import_people_var = tk.BooleanVar(value=bool(saved.get("importar_personas_foto_base", False)))
 
         scene_frame = ttk.LabelFrame(left, text="Integración de escena (Fondo / Pose)", padding=6)
         scene_frame.grid(row=5, column=0, columnspan=4, padx=6, pady=4, sticky="ew")
@@ -424,6 +425,17 @@ class App(PromptMixin, BaseTk):
             text="Transfiere detalles estéticos visibles del fondo a la persona generada, sin copiar la identidad ni el aspecto de las personas originales.",
             wraplength=650, justify="left")
         self.scene_aesthetic_help.grid(row=3, column=1, sticky="nw", pady=(0, 4))
+        self.base_import_people_check = ttk.Checkbutton(
+            scene_frame, text="Importar personas de Foto base",
+            variable=self.base_import_people_var, command=self.save_scene_settings,
+        )
+        self.base_import_people_check.grid(row=4, column=0, sticky="w", pady=(3, 0))
+        self.base_import_people_help = ttk.Label(
+            scene_frame,
+            text="Si la Foto base contiene más personas además de la principal, permite conservarlas en la composición. La persona principal sigue siendo la identidad que se edita.",
+            wraplength=430, justify="left",
+        )
+        self.base_import_people_help.grid(row=5, column=0, sticky="nw", pady=(0, 4))
         self.update_scene_controls()
         self.upper_clothing_var = None
         # La variable inferior existe desde el inicio de la construcción de la
@@ -2439,6 +2451,7 @@ class App(PromptMixin, BaseTk):
             "sleeves_var", "upper_clothing_var", "lower_clothing_var", "bare_legs_var",
             "avoid_cleavage_var", "output_format_var", "prompt_style_var",
             "scene_use_pose_var", "scene_keep_people_var", "scene_keep_aesthetic_var",
+            "base_import_people_var",
         )
         values = {name: getattr(self, name).get() for name in names}
         values["checks"] = {key: var.get() for key, var in self.check_vars.items()}
@@ -2501,6 +2514,7 @@ class App(PromptMixin, BaseTk):
             "sleeves_var", "upper_clothing_var", "lower_clothing_var", "bare_legs_var",
             "avoid_cleavage_var", "output_format_var", "prompt_style_var",
             "scene_use_pose_var", "scene_keep_people_var", "scene_keep_aesthetic_var",
+            "base_import_people_var",
             "background_text", "pose_text",
         )
         return {
@@ -2820,6 +2834,7 @@ class App(PromptMixin, BaseTk):
         self.scene_use_pose_var.set(False)
         self.scene_keep_people_var.set(False)
         self.scene_keep_aesthetic_var.set(False)
+        self.base_import_people_var.set(False)
         self.update_scene_controls()
 
         # Cuerpo.
@@ -2895,6 +2910,7 @@ class App(PromptMixin, BaseTk):
         ajustes["usar_pose_referencia"] = bool(self.scene_use_pose_var.get())
         ajustes["conservar_personas_fondo"] = bool(self.scene_keep_people_var.get())
         ajustes["conservar_detalles_fondo"] = bool(self.scene_keep_aesthetic_var.get())
+        ajustes["importar_personas_foto_base"] = bool(self.base_import_people_var.get())
         save_config(self.cfg)
 
     def update_hair_compatibility_notice(self):
@@ -2920,6 +2936,10 @@ class App(PromptMixin, BaseTk):
         slots = getattr(self, "slots", {})
         has_background = bool(slots.get("fondo") and slots["fondo"].image is not None)
         has_pose = bool(slots.get("pose") and slots["pose"].image is not None)
+        has_base = bool(slots.get("base") and slots["base"].image is not None)
+        base_people_widget = getattr(self, "base_import_people_check", None)
+        if base_people_widget is not None:
+            base_people_widget.configure(state="normal" if has_base else "disabled")
         for widget in (getattr(self, "scene_people_check", None), getattr(self, "scene_aesthetic_check", None)):
             if widget is not None:
                 widget.configure(state="normal" if has_background else "disabled")
