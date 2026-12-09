@@ -1796,6 +1796,10 @@ class PromptMixin:
             lines.append("Preserve the person's identity, natural skin tone and body proportions except for explicitly selected adjustments.")
         lines.append("Only change what is listed below.")
         lines.append("BASE IDENTITY: preserve the same recognizable person, facial features, expression and natural anatomy. Use references only for the visual changes requested.")
+        if bool(getattr(self, "base_import_people_var", None) and self.base_import_people_var.get()):
+            lines.append("BASE PHOTO — IMPORT ADDITIONAL PEOPLE: before editing, inspect the entire BASE image and distinguish the main person being edited from any other people. Keep each additional person who is actually present, in their original location, scale, pose, clothing, appearance and relationship to the scene. Do not merge people, duplicate them or mistake a secondary person for the BASE identity. Adapt only unavoidable lighting and physical integration; do not invent extra people.")
+        else:
+            lines.append("BASE PHOTO — DO NOT IMPORT ADDITIONAL PEOPLE: inspect the entire BASE image, identify the main person being edited, and remove any other people from the composition. Reconstruct the areas they occupied naturally from the surrounding scene. Keep the main BASE person and their identity unchanged; do not create replacement people or duplicates.")
         lines.append("ANATOMY PRIORITY: preserve the BASE person's natural anatomy, body shape and proportions unless a specific body change is explicitly selected in the app. Apply every selected anatomical adjustment accurately; never flatten, reduce, enlarge, masculinize or otherwise alter an unselected feature. Fit the clothing to the resulting anatomy, not the other way around.")
         lines.append("PHONE OBSTRUCTION: if a mobile phone in the BASE photo covers any part of the face, remove only the phone and naturally reconstruct the hidden facial area from the visible features. Preserve identity, proportions and expression. If it does not cover the face, leave it unchanged.")
         if adj:
@@ -2121,6 +2125,10 @@ class PromptMixin:
             "MÓVIL DELANTE DEL ROSTRO: si un teléfono de la BASE tapa total o parcialmente la cara, retíralo y reconstruye solo la zona oculta a partir de los rasgos visibles. Si no tapa la cara, consérvalo.",
             self.output_framing_line_es(base_width, base_height),
         ]
+        if bool(getattr(self, "base_import_people_var", None) and self.base_import_people_var.get()):
+            lines.append("ANÁLISIS DE PERSONAS EN FOTO BASE — IMPORTAR ACTIVADO: examina toda la fotografía BASE y distingue a la persona principal que se está editando de cualquier otra persona visible. Conserva a cada persona adicional que realmente aparezca, en su ubicación, escala, pose, ropa, apariencia y relación originales con la escena. No fusiones personas, no las dupliques ni confundas a una persona secundaria con la identidad BASE. Ajusta únicamente la integración física y la iluminación que sean imprescindibles; no inventes personas nuevas.")
+        else:
+            lines.append("ANÁLISIS DE PERSONAS EN FOTO BASE — IMPORTAR DESACTIVADO: examina toda la fotografía BASE, identifica a la persona principal que se está editando y elimina de la composición a cualquier otra persona. Reconstruye de forma natural las zonas que ocupaban utilizando el entorno visible. Conserva a la persona principal y su identidad BASE; no añadas personas de reemplazo ni duplicados.")
         if self.base_is_normal:
             lines.append(f"TIPO DE FOTO SIN CHROMA INDICADO POR EL USUARIO: {self.base_description or 'persona con ropa normal'}.")
             if self.base_description.lower() == "solo uñas":
