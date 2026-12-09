@@ -120,7 +120,7 @@ TATTOO_DETAIL_OPTIONS = {
 }
 
 
-APP_VERSION = os.environ.get("CAMBIADOR_APP_VERSION", "1.10c3 independiente")
+# APP_VERSION se importa desde cambiador.constantes para mantener una única fuente.
 
 
 
