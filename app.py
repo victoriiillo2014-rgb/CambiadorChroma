@@ -1916,6 +1916,19 @@ class App(PromptMixin, BaseTk):
     def choose_image_path(self, catalogador=True, **kwargs):
         """Abre un selector: banco Catalogador si se solicita, o carpeta normal."""
         self._catalogador_last_selection = False
+
+        # Mantener un filtro de imágenes común en todos los selectores que pasan
+        # por este método. Incluir WEBP explícitamente en ambas capitalizaciones
+        # para que también aparezca en el filtro nativo de Windows.
+        filetypes = kwargs.get("filetypes")
+        if filetypes:
+            normalized = []
+            for label, pattern in filetypes:
+                if str(label).strip().lower() in ("imágenes", "imagenes"):
+                    pattern = "*.png *.jpg *.jpeg *.webp *.WEBP *.bmp"
+                normalized.append((label, pattern))
+            kwargs["filetypes"] = normalized
+
         if catalogador:
             use_bank, catalogador_path = self.select_catalogador_reference()
             if use_bank:
