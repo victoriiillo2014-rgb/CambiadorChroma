@@ -982,6 +982,32 @@ class PromptMixin:
         # aunque no coincidan los tres tipos de referencia de cabeza.
         english = (prompt.startswith("ONE-PASS") or prompt.startswith("Edit the FIRST image")
                    or "MY OWN PHOTO" in prompt or "BASE IDENTITY" in prompt)
+
+        # Análisis previo obligatorio: razonar sobre la configuración completa antes de ejecutar.
+        if english:
+            prompt += (
+                "\\n\\nPRE-GENERATION CONFIGURATION ANALYSIS — REQUIRED: before editing, inspect the complete set "
+                "of attached references, enabled options and user instructions. Identify which references are active, "
+                "the single exclusive purpose of each one, and which details each source is authoritative for. "
+                "Resolve overlaps and contradictions explicitly according to the application's stated priorities; "
+                "never let one reference overwrite details belonging to another category. Separate identity, facial "
+                "expression, head inclination, body posture, clothing, footwear, nails, background and composition. "
+                "Treat every unchecked option as a prohibition on changing that feature when the instructions say "
+                "it must be preserved. Apply the resulting plan consistently to the whole image and to every person; "
+                "do not merely repeat the settings as a checklist."
+            )
+        else:
+            prompt += (
+                "\\n\\nANÁLISIS PREVIO DE CONFIGURACIÓN — OBLIGATORIO: antes de editar, examina conjuntamente "
+                "todas las referencias adjuntas, las opciones activadas y las instrucciones del usuario. Identifica "
+                "qué referencias están activas, la función exclusiva de cada una y qué detalles son autoridad de "
+                "cada fuente. Resuelve expresamente los solapamientos y contradicciones según las prioridades "
+                "definidas por la aplicación; ninguna referencia debe sobrescribir detalles que pertenecen a otra "
+                "categoría. Separa identidad, expresión facial, inclinación de cabeza, postura corporal, ropa, "
+                "calzado, uñas, fondo y composición. Interpreta cada opción desmarcada como una prohibición de "
+                "modificar ese rasgo cuando las instrucciones indiquen que debe conservarse. Aplica el plan de "
+                "forma coherente a toda la imagen y a cada persona; no te limites a repetir las opciones como una lista."
+            )
         has_head_accessory = any(item.get("kind") == "Complementos de cabeza" for item in self.accessories)
         has_hair_reference = self.slots["peinado"].image is not None
         has_facial_makeup = bool(self.makeup_references)
@@ -2478,7 +2504,14 @@ class PromptMixin:
                 "un grano fotográfico muy sutil si resulta coherente con la imagen original, nunca excesivo. Evita piel "
                 "plástica, suavizado uniforme, nitidez artificial, simetría perfecta, brillo sintético y efecto pegatina. "
                 "No añadas desenfoque de movimiento ni reduzcas la nitidez de los detalles si no existen en la BASE. "
-                "Este criterio se aplica a TODAS las composiciones y modificaciones, no solo a uñas o piel."
+                "Este criterio se aplica a TODAS las composiciones y modificaciones, no solo a uñas o piel. "
+                "Cuando aparezcan varias personas, incluidas composiciones de cuatro personas, aplica el mismo "
+                "nivel de realismo a cada una por separado y al conjunto: conserva la identidad y anatomía individual, "
+                "diferencia correctamente rostros, manos, extremidades y vestuario, y mantén escala, perspectiva, "
+                "distancia, iluminación y sombras coherentes entre todas. Evita duplicar, fusionar o intercambiar "
+                "rasgos entre personas; revisa especialmente manos que se cruzan, brazos superpuestos, contactos "
+                "entre cuerpos y apoyos compartidos. Ninguna persona debe quedar con un acabado más artificial "
+                "o menos detallado que las demás."
             )
         lines.extend(self.fidelity_lines_es())
         if self.slots["ropa"].image is not None or self.slots["parte_arriba"].image is not None or self.slots["parte_abajo"].image is not None:
