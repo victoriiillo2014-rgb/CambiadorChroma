@@ -1179,6 +1179,11 @@ class App(PromptMixin, BaseTk):
             "variables": variables,
             "base_is_normal": bool(self.base_is_normal),
             "base_description": self.base_description,
+            "background_person_count": getattr(self, "background_person_count", None),
+            "background_person_selection": (
+                list(self.background_person_selection)
+                if getattr(self, "background_person_selection", None) else None
+            ),
             "funko": {
                 "name": self.funko_name, "type": self.funko_type,
                 "series": self.funko_series, "number": self.funko_number,
@@ -1722,6 +1727,13 @@ class App(PromptMixin, BaseTk):
                     self.check_vars[key].set(bool(value))
             self.base_is_normal = bool(state.get("base_is_normal", False))
             self.base_description = state.get("base_description", "")
+            self.background_person_count = state.get("background_person_count")
+            saved_person_selection = state.get("background_person_selection")
+            self.background_person_selection = (
+                tuple(float(value) for value in saved_person_selection)
+                if isinstance(saved_person_selection, (list, tuple)) and len(saved_person_selection) == 4
+                else None
+            )
             funko = state.get("funko", {})
             self.funko_name = funko.get("name", "")
             self.funko_type = funko.get("type", "")
