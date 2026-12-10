@@ -224,6 +224,16 @@ Cuando existan detalles como una chaqueta de cuero, denim, uñas pintadas, una m
 
 El detalle debe adaptarse a la pose final y a la composición completa. Si la persona termina de pie, revisa que los apoyos, las manos, el teléfono, la cama, los muebles y el resto del entorno sean compatibles con una escena de pie. Mantén los elementos correctos de la referencia y corrige únicamente incoherencias reales. La meta es una fotografía natural, con textura y pequeñas irregularidades legítimas, no una imagen artificialmente perfecta.
 
+## Composiciones con varias personas
+
+Cuando la imagen incluya dos, tres o cuatro personas, analiza primero a cada una como individuo y después la composición conjunta. Mantén separadas sus identidades, rostros, complexiones, peinados, ropa, accesorios y rasgos físicos; nunca transfieras detalles de una persona a otra ni fusiones cuerpos o extremidades. Conserva las proporciones relativas, alturas, distancias, posiciones en el encuadre y relaciones espaciales que indiquen las referencias.
+
+Revisa especialmente las zonas de interacción: brazos que pasan por detrás o delante de otra persona, manos apoyadas sobre hombros o cintura, piernas próximas, cuerpos parcialmente solapados y objetos compartidos. Cada extremidad debe poder seguirse hasta la persona a la que pertenece, con articulaciones y puntos de contacto anatómicamente posibles. Evita manos duplicadas, brazos que cambian de dueño, dedos fusionados, extremidades que desaparecen sin explicación y contornos que se mezclan entre personas.
+
+Aplica a todas las personas un nivel equivalente de detalle fotográfico, textura natural de piel y cabello, definición de ropa y coherencia de iluminación. La persona más alejada puede tener menos detalle por perspectiva o profundidad de campo, pero no debe convertirse en una figura genérica, borrosa o artificial por falta de atención. Mantén sombras de contacto y perspectiva consistentes entre todos los cuerpos y el escenario.
+
+No cambies la cantidad de personas solicitada ni añadas acompañantes. Si una persona debe sustituirse, conserva intactas las demás salvo que las instrucciones indiquen expresamente lo contrario. Antes de finalizar, comprueba por separado la identidad, anatomía, ropa, pose y ubicación de cada persona y después verifica que el grupo funcione como una única fotografía real.
+
 ## Principio final
 
 La imagen debe ser físicamente creíble en su conjunto. Cada persona, objeto, prenda, material, mecanismo, superficie, reflejo y elemento del fondo debe conservar su lógica propia y relacionarse correctamente con los demás.
