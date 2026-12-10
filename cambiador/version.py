@@ -1,3 +1,3 @@
 """Versión única de Cambiador; la etiqueta se reutiliza para nombres de archivo y paquetes."""
-APP_VERSION = "1.10c3 independiente"
+APP_VERSION = "1.10d independiente"
 VERSION_TAG = APP_VERSION.split()[0].replace("-", "_")
