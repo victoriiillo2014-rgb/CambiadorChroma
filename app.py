@@ -3293,6 +3293,12 @@ class App(PromptMixin, BaseTk):
             messagebox.showerror("No se pudo guardar el diseño", f"No se ha preparado la generación para evitar perder la configuración completa.\n\nDetalle: {e}", parent=self)
             return
 
+        # Las BASE con ropa se preparan en dos envíos consecutivos:
+        # primero se genera el mono chroma y después se compone sobre ese resultado.
+        # Solo uñas y el flujo Mono actual mantienen su comportamiento original.
+        if self.base_is_normal and self.base_description.lower() != "solo uñas":
+            return self._copy_clothed_base_two_step(references)
+
         reference_count = len(references)
         total_photo_count = reference_count + 1
         hand_mode = self.base_is_normal and self.base_description.lower() == "solo uñas"
@@ -3520,13 +3526,16 @@ class App(PromptMixin, BaseTk):
                 parent=self,
             )
 
-    def _show_multi_phase_window(self, package_dir, phase_dirs, parts):
-        """Ventana con un botón por parte y continuación secuencial hasta la última."""
+    def _show_multi_phase_window(
+        self, package_dir, phase_dirs, parts, step_labels=None,
+        window_title=None, intro_text=None,
+    ):
+        """Ventana con un botón por fase y continuación secuencial hasta la última."""
         self._multi_phase_total_parts = len(parts)
         win = tk.Toplevel(self)
         self.multi_phase_window = win
         height = min(680, 230 + len(parts) * 42)
-        win.title("Copiar generación — Cambiador")
+        win.title(window_title or "Copiar generación — Cambiador")
         win.geometry(f"500x{height}")
         win.minsize(440, min(320, height))
         win.resizable(True, True)
@@ -3539,11 +3548,13 @@ class App(PromptMixin, BaseTk):
 
         ttk.Label(
             win,
-            text="Cada parte incluye el Texto 1 completo y las instrucciones específicas que corresponden a esa fase. "
-                 "Copia y envía la parte 1 en la conversación de la IA. Cuando recibas la imagen intermedia, copia y envía "
-                 "la siguiente parte en esa misma conversación. Repite el proceso en orden hasta llegar a la última parte. "
-                 "No adjuntes de nuevo la foto original en las continuaciones: la IA debe revisar y utilizar su último "
-                 "resultado generado como punto de partida.",
+            text=(intro_text or (
+                "Cada parte incluye el Texto 1 completo y las instrucciones específicas que corresponden a esa fase. "
+                "Copia y envía la parte 1 en la conversación de la IA. Cuando recibas la imagen intermedia, copia y envía "
+                "la siguiente parte en esa misma conversación. Repite el proceso en orden hasta llegar a la última parte. "
+                "No adjuntes de nuevo la foto original en las continuaciones: la IA debe revisar y utilizar su último "
+                "resultado generado como punto de partida."
+            )),
             wraplength=455, justify="center",
         ).pack(padx=18, pady=(0, 12))
 
@@ -3571,7 +3582,7 @@ class App(PromptMixin, BaseTk):
         for index, (_prompt, _order) in enumerate(parts):
             ttk.Button(
                 buttons_frame,
-                text=f"Copiar parte {index + 1}",
+                text=(step_labels[index] if step_labels and index < len(step_labels) else f"Copiar parte {index + 1}"),
                 command=lambda i=index: self._copy_phase_to_clipboard(
                     phase_dirs[i], parts[i][0], parts[i][1], i + 1
                 ),
@@ -3582,6 +3593,182 @@ class App(PromptMixin, BaseTk):
         self._center_window(win, self)
         win.grab_set()
         win.focus_set()
+
+    def _copy_clothed_base_two_step(self, full_order):
+        """Prepara primero una BASE chroma y después la composición completa sobre ese resultado."""
+        self.cfg["estilo_imagen"] = self.image_style_var.get()
+        self.cfg["ajustes"] = {
+            "pecho": self.chest_var.get(),
+            "figura": self.figure_var.get(),
+            "tipo_prenda": self.clothing_var.get(),
+            "tipo_prenda_arriba": self.upper_clothing_var.get(),
+            "tipo_prenda_abajo": self.lower_clothing_var.get(),
+            "piernas_al_descubierto": self.bare_legs_var.get(),
+            "modo_crop": self.crop_mode_var.get(),
+            "tono_piel_modo_unas": self.nail_skin_source_var.get(),
+            "altura": self.height_var.get(),
+            "complexion": self.build_var.get(),
+            "tono_piel": self.skin_tone_var.get(),
+            "tono_piel_personalizado": self.skin_custom_var.get(),
+            "color_pelo": self.hair_color_var.get(),
+            "color_pelo_personalizado": self.hair_custom_var.get(),
+            "color_pelo_fantasia": self.hair_fantasy_var.get(),
+            "evitar_escote": self.avoid_cleavage_var.get(),
+            "intensidad": self.intensity_var.get(),
+            "formato_salida": self.output_format_var.get(),
+            "estilo_mensaje": self.prompt_style_var.get(),
+            "flequillo": self.bangs_var.get(),
+            "peinado_estilo": self.hairstyle_var.get(),
+            "longitud_pelo": self.hair_length_var.get(),
+            "unas_longitud": self.nail_length_var.get(),
+            "unas_forma": self.nail_shape_var.get(),
+            "unas_acabado": self.nail_finish_var.get(),
+            "largo_prenda": self.garment_length_var.get(),
+            "mangas": self.sleeves_var.get(),
+            "usar_pose_referencia": bool(self.scene_use_pose_var.get()),
+            "conservar_personas_fondo": bool(self.scene_keep_people_var.get()),
+            "conservar_detalles_fondo": bool(self.scene_keep_aesthetic_var.get()),
+            **{key: var.get() for key, var in self.check_vars.items()},
+        }
+        save_config(self.cfg)
+
+        original_is_normal = self.base_is_normal
+        original_description = self.base_description
+        try:
+            # Construye el flujo de composición exactamente como el modo Mono.
+            self.base_is_normal = False
+            self.base_description = ""
+            composition_parts = self.build_prompts_multi_phase(full_order)
+        except Exception as e:
+            messagebox.showerror(
+                "No se pudo preparar la composición",
+                f"No se han podido construir los bloques de composición.\\n\\nDetalle: {e}",
+                parent=self,
+            )
+            return
+        finally:
+            self.base_is_normal = original_is_normal
+            self.base_description = original_description
+
+        # Fase previa independiente: sustituir todas las prendas por el mono chroma
+        # estándar verde mate, sin componer todavía ninguna referencia ni cambio final.
+        preparation_prompt = (
+            "PREPARACIÓN PREVIA — GENERAR LA BASE EN MONO CHROMA. "
+            "Utiliza original.jpg como única fotografía de partida. "
+            "Realiza exclusivamente la preparación técnica de la persona: sustituye TODA la ropa "
+            "que lleve por un mono enterizo verde chroma uniforme, opaco y mate, como el mono chroma "
+            "estándar de Cambiador. Incluye todas las prendas y capas superpuestas: vestido, pantalón, "
+            "falda, camisa, camiseta, blusa, chaqueta, abrigo, jersey, conjuntos y cualquier otra prenda. "
+            "No dejes fragmentos de la ropa original ni inventes prendas nuevas. "
+            "No cambies el calzado ni los accesorios; conserva también exactamente el pelo y sus accesorios. "
+            "CONSERVACIÓN OBLIGATORIA: la persona debe seguir siendo inequívocamente la misma. "
+            "Conserva su identidad, rostro, rasgos faciales, expresión, gafas, tono y textura de piel, "
+            "cabello, anatomía, silueta, proporciones, volumen corporal, postura, orientación, posición "
+            "de brazos y piernas, manos, pies, iluminación, perspectiva, encuadre, recorte y fondo. "
+            "No embellezcas, estilices, rejuvenezcas, adelgaces, ensanches ni remodeles el cuerpo. "
+            "El verde pertenece únicamente al mono: nunca colorees la piel, el pelo, el calzado ni el fondo. "
+            "Adapta el mono a la postura y anatomía reales, sin modificar el cuerpo para ajustarlo a la prenda. "
+            "No apliques ninguna referencia de ropa ni ningún otro cambio de la composición final en esta fase. "
+            "Devuelve una única imagen completa, fotorrealista y con el mismo encuadre de la fotografía original. "
+            "Esta imagen será la BASE chroma para el siguiente bloque; no es todavía la composición final."
+        )
+
+        try:
+            package_dir = create_model_package(self.cfg)
+            self._pending_package_cleanup = package_dir
+            rules_text = self.general_visual_rules_text()
+            phase_dirs = []
+            parts = []
+
+            preparation_dir = package_dir / "Paso_previo_chroma"
+            preparation_dir.mkdir(parents=True, exist_ok=False)
+            phase_dirs.append(preparation_dir)
+            (preparation_dir / "Texto_1_Reglas_generales.txt").write_text(
+                rules_text, encoding="utf-8"
+            )
+            self.slots["base"].image.convert("RGB").save(
+                preparation_dir / "original.jpg",
+                "JPEG", quality=100, subsampling=0, optimize=True,
+            )
+            (preparation_dir / "mensaje.txt").write_text(
+                preparation_prompt, encoding="utf-8"
+            )
+            parts.append((preparation_prompt, []))
+
+            for index, (composition_prompt, order) in enumerate(composition_parts, start=1):
+                if index == 1:
+                    # La salida del paso previo ocupa el lugar de mono.jpg/imagen 1.
+                    composition_prompt = "\\n\\n".join(
+                        line for line in composition_prompt.splitlines()
+                        if not line.startswith("FOTO BASE:")
+                    )
+                    composition_prompt = composition_prompt.replace(
+                        "mono.jpg", "imagen 1 (resultado generado en el paso previo: BASE con mono chroma)"
+                    ).replace(
+                        "original.jpg", "imagen 1 (resultado generado en el paso previo: BASE con mono chroma)"
+                    )
+                    composition_prompt = (
+                        "PASO REAL 1 — GENERAR LA COMPOSICIÓN COMPLETA. "
+                        "Utiliza como única BASE la imagen que acabas de generar en el paso previo "
+                        "de esta misma conversación. Esa imagen ya contiene a la persona con el mono chroma. "
+                        "No vuelvas a utilizar ni solicites la fotografía original con ropa. "
+                        "No repitas la preparación chroma. Aplica ahora todas las opciones, referencias "
+                        "y ajustes seleccionados en Cambiador para producir la composición final. "
+                        "La imagen generada en la preparación es la imagen 1 y conserva la identidad "
+                        "de la persona; las fotografías adjuntas en este bloque son exclusivamente "
+                        "las referencias de las categorías indicadas.\\n\\n"
+                        + composition_prompt
+                    )
+                phase_dir = package_dir / f"Composicion_{index}"
+                phase_dir.mkdir(parents=True, exist_ok=False)
+                phase_dirs.append(phase_dir)
+                (phase_dir / "Texto_1_Reglas_generales.txt").write_text(
+                    rules_text, encoding="utf-8"
+                )
+                for item in order:
+                    item["image"].convert("RGB").save(
+                        phase_dir / item["filename"],
+                        "JPEG", quality=100, subsampling=0, optimize=True,
+                    )
+                (phase_dir / "mensaje.txt").write_text(
+                    composition_prompt, encoding="utf-8"
+                )
+                parts.append((composition_prompt, order))
+
+        except Exception as e:
+            messagebox.showerror(
+                "No se pudo crear el paquete de dos pasos",
+                "No se han podido guardar la preparación y la composición completa.\\n\\n"
+                f"Detalle: {e}",
+                parent=self,
+            )
+            return
+
+        self.last_package_dir = str(package_dir)
+        try:
+            self.last_package_file.write_text(self.last_package_dir, encoding="utf-8")
+        except Exception:
+            pass
+        self.status.configure(
+            text=f"Preparación chroma y {len(composition_parts)} bloque(s) de composición listos: {package_dir}"
+        )
+        labels = ["Copiar preparación chroma"] + [
+            "Copiar composición" if index == 1 else f"Copiar continuación {index}"
+            for index in range(1, len(composition_parts) + 1)
+        ]
+        intro = (
+            "Primero copia «Preparación chroma» y envíala en una conversación nueva de la IA. "
+            "Cuando recibas la imagen con el mono chroma, sin cambiar de conversación, copia «Composición». "
+            "La imagen que acaba de generar la IA será automáticamente la BASE del bloque de composición: "
+            "no adjuntes otra vez la foto original ni vuelvas a seleccionar referencias. "
+            "Si hay continuaciones adicionales por el número de referencias, envíalas en orden y en esa misma conversación."
+        )
+        self._show_multi_phase_window(
+            package_dir, phase_dirs, parts,
+            step_labels=labels,
+            window_title="Preparación chroma y composición — Cambiador",
+            intro_text=intro,
+        )
 
     def _copy_instructions_single(self):
         if not self.slots["base"].image:
