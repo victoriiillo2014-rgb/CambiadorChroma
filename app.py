@@ -2888,6 +2888,8 @@ class App(PromptMixin, BaseTk):
         self.scene_keep_people_var.set(False)
         self.scene_keep_aesthetic_var.set(False)
         self.base_import_people_var.set(False)
+        self.mirrors_var.set(False)
+        self.mirror_zones = []
         self.update_scene_controls()
 
         # Cuerpo.
@@ -3028,8 +3030,10 @@ class App(PromptMixin, BaseTk):
         self.mirrors_check.configure(state="normal" if has_background else "disabled")
         self.mirrors_button.configure(state="normal" if has_background and self.mirrors_var.get() else "disabled")
         self.mirrors_button.configure(text=f"Marcar zonas ({len(self.mirror_zones)})" if self.mirror_zones else "Marcar zonas")
-        if not has_background and self.mirrors_var.get():
-            self.mirrors_var.set(False)
+        if not has_background:
+            if self.mirrors_var.get():
+                self.mirrors_var.set(False)
+            self.mirror_zones = []
 
     def on_mirrors_toggled(self):
         if self.mirrors_var.get():
