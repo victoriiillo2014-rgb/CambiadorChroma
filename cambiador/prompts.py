@@ -1412,28 +1412,58 @@ class PromptMixin:
         # Texto 1 + mensaje.txt ocupan dos archivos. La parte 1 también adjunta BASE,
         # por eso admite 7 referencias; las continuaciones admiten 8.
         chunks = [full_order[:7]] + [full_order[index:index + 8] for index in range(7, total, 8)]
-        # La pose debe estar disponible desde la primera imagen intermedia.
-        # Si quedó en una parte posterior, intercambiarla con la última referencia
-        # de la parte 1; así no se pierde ni se duplica ninguna referencia.
-        pose_filename = FILE_NAMES.get("pose")
-        pose_index = next((i for i, item in enumerate(full_order)
-                           if item.get("filename") == pose_filename), None)
-        if self._pose_reference_active() and pose_index is not None and pose_index >= 7:
-            reordered_order = list(full_order)
-            pose_item = reordered_order[pose_index]
-            displaced_item = chunks[0][-1]
-            reordered_order[6] = pose_item
-            reordered_order[pose_index] = displaced_item
-            chunks = [reordered_order[:7]] + [
-                reordered_order[index:index + 8]
-                for index in range(7, total, 8)
-            ]
-        if (
-            self._pose_reference_active()
-            and pose_index is not None
-            and pose_filename not in {item["filename"] for item in chunks[0]}
-        ):
-            raise RuntimeError("La referencia de pose está activada, pero no se pudo incluir en la primera parte.")
+        # Las referencias que dirigen postura o expresión deben estar disponibles
+        # desde la primera imagen intermedia. Esto incluye pose.jpg cuando se activa
+        # la pose corporal y la foto elegida para las importaciones faciales.
+        priority_filenames = []
+        if self._pose_reference_active():
+            priority_filenames.append(FILE_NAMES.get("pose"))
+        if self.selected_expression_imports():
+            expression_source = self.expression_reference_key()
+            expression_filename = FILE_NAMES.get(expression_source) if expression_source else None
+            if expression_filename:
+                priority_filenames.append(expression_filename)
+
+        reordered_order = list(full_order)
+        reserved_positions = set()
+        for priority_filename in dict.fromkeys(priority_filenames):
+            priority_index = next(
+                (i for i, item in enumerate(reordered_order)
+                 if item.get("filename") == priority_filename),
+                None,
+            )
+            if priority_index is None or priority_index < 7:
+                if priority_index is not None:
+                    reserved_positions.add(priority_index)
+                continue
+            target_index = next(
+                (i for i in range(6, -1, -1) if i not in reserved_positions),
+                None,
+            )
+            if target_index is None:
+                raise RuntimeError(
+                    "No hay espacio en la primera parte para incluir las referencias de pose y expresión."
+                )
+            reordered_order[target_index], reordered_order[priority_index] = (
+                reordered_order[priority_index], reordered_order[target_index]
+            )
+            reserved_positions.add(target_index)
+
+        chunks = [reordered_order[:7]] + [
+            reordered_order[index:index + 8]
+            for index in range(7, total, 8)
+        ]
+        first_part_names = {item["filename"] for item in chunks[0]}
+        missing_priority = [
+            filename for filename in dict.fromkeys(priority_filenames)
+            if filename and any(item.get("filename") == filename for item in full_order)
+            and filename not in first_part_names
+        ]
+        if missing_priority:
+            raise RuntimeError(
+                "No se pudieron incluir en la primera parte las referencias necesarias: "
+                + ", ".join(missing_priority)
+            )
         all_names = {item["filename"] for item in full_order}
         saved_slot_images = {key: slot.image for key, slot in self.slots.items()}
         saved_makeup = self.makeup_references
