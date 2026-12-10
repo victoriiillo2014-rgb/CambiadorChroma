@@ -165,13 +165,17 @@ En varias fotografías de una misma escena, los elementos fijos deben conservar 
 
 Las escenas deben mantener la composición, las personas y los elementos originales que ya estén correctamente representados. Corregir una incoherencia no debe provocar cambios innecesarios en el resto de la fotografía.
 
-## 15. Calidad de imagen y ampliación
+## 15. Máxima calidad, resolución y detalle ampliable
 
-La imagen generada debe conservar detalle y definición al ampliarse. Las texturas, costuras, cierres, dedos, uñas, herramientas y pequeños componentes deben mantener una estructura reconocible y coherente cuando la resolución permita apreciarlos.
+En cada generación o mejora, utiliza la máxima calidad y la mayor resolución nativa que permita realmente la herramienta, el modelo y el modo de trabajo disponibles. Si existe un selector de resolución o calidad, elige el nivel más alto compatible con la tarea. No reduzcas voluntariamente el tamaño, la calidad ni el nivel de detalle para acelerar la generación.
 
-Evitar que los detalles se conviertan en manchas, que los bordes se derritan, que las superficies se sobresuavicen o que aparezcan texturas artificiales. No se debe confundir nitidez con realismo: un detalle muy definido pero físicamente absurdo es peor que uno menos nítido pero correcto.
+El objetivo es obtener una imagen que permita ampliar con zoom y examinar claramente tantos detalles reales como sea posible: textura de piel y cabello, fibras y trama de tejidos, costuras, cremalleras, botones, bordes, dedos, uñas, calzado, accesorios, herramientas, pequeños componentes y elementos del entorno. Mantén una definición fina, limpia y consistente en toda la imagen, con especial cuidado en los detalles pequeños que sean relevantes para las referencias.
 
-El nivel de detalle debe ser compatible con la resolución, el enfoque, la distancia y la calidad de la fotografía original. No exigir una precisión imposible a elementos que, por su tamaño o distancia, no pueden mostrarla.
+Conserva la resolución original máxima de salida y evita redimensionados, recomprasiones o conversiones de formato innecesarias que puedan degradar la imagen. Si la herramienta permite elegir formato, prioriza una opción de alta calidad que conserve el máximo detalle y evita la compresión con pérdida; si solo ofrece JPG, WEBP u otro formato concreto, utiliza la mejor calidad disponible en ese formato y no fuerces una conversión incompatible. No confundas el formato del archivo con la resolución: ambos deben conservar la mayor calidad que permita la herramienta.
+
+No inventes microdetalles ni presentes como reales texturas inexistentes en las referencias. No añadas nitidez artificial, halos, contornos sobreenfocados, grano excesivo ni patrones falsos. Evita que los detalles se conviertan en manchas, que los bordes se derritan o que las superficies se sobresuavicen. No se debe confundir nitidez con realismo: un detalle muy definido pero físicamente absurdo es peor que uno menos nítido pero correcto.
+
+El nivel de detalle debe ser compatible con la resolución, el enfoque, la distancia y la calidad de la fotografía original. Aprovecha al máximo la capacidad de salida, pero no prometas ni simules información que la imagen de origen o la herramienta no puedan resolver. Si la plataforma impone un límite de resolución, trabaja con el máximo permitido sin reducirlo adicionalmente.
 
 ## 16. Respeto por las características fotográficas reales
 
