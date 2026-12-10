@@ -251,3 +251,11 @@ Cuando exista una generación anterior, la revisión de esa imagen se realizará
 Después de generar cada parte, revisa el resultado frente a todas las reglas de este Texto 1 y frente a las instrucciones específicas de esa parte. Corrige las incoherencias reales que detectes antes de entregar el resultado, conservando lo que esté correcto y las imperfecciones fotográficas legítimas.
 
 **La revisión general se realiza en todas las partes; la revisión previa de una imagen anterior solo se activa desde la parte 2.**
+
+## Tratamiento de espejos señalados manualmente
+
+Estas reglas específicas solo se activan cuando las instrucciones principales indican expresamente que la casilla «¿Contiene espejos?» está activada y proporcionan una o varias zonas de espejo marcadas por el usuario. Las coordenadas delimitan las únicas superficies en las que está autorizado modificar reflejos.
+
+Respeta este orden: primero examina y memoriza los reflejos originales dentro de las zonas marcadas; después memoriza la fotografía completa, sus personas, objetos, posiciones, perspectiva e iluminación; a continuación comprueba que los reflejos originales corresponden correctamente a las personas reales. En la escena final, crea o actualiza primero los reflejos de las personas sustitutas dentro de los espejos marcados y solo después incorpora a las personas reales en sus posiciones y posturas correctas. Finalmente, comprueba de nuevo la correspondencia anatómica, espacial y visual entre cada reflejo marcado y su persona real.
+
+Limita toda modificación, sustitución o reconstrucción de reflejos a los espejos señalados expresamente. Las ventanas, cristales, metales, agua y cualquier otra superficie reflectante no marcada deben permanecer intactos. Revisar visualmente una superficie no concede permiso para modificarla; si un reflejo no marcado no afecta al trabajo solicitado, no intervengas en él. Si la casilla está desactivada, no apliques este procedimiento especial.

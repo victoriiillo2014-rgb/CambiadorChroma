@@ -1,4 +1,4 @@
-"""Regresiones específicas de Cambiador 1.10d3 independiente."""
+"""Regresiones específicas de Cambiador 1.10e independiente."""
 from pathlib import Path
 import unittest
 
@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class Cambiador110d2Tests(unittest.TestCase):
     def test_version_is_110d2_independent(self):
-        self.assertEqual(app.APP_VERSION, "1.10d3 independiente")
+        self.assertEqual(app.APP_VERSION, "1.10e independiente")
 
     def test_pose_slot_remains_and_compositor_trait_block_is_not_added(self):
         self.assertIn(("pose", "9. Pose"), SLOTS)

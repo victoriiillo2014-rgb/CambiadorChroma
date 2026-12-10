@@ -30,7 +30,7 @@ BaseTk = TkinterDnD.Tk if TkinterDnD is not None else tk.Tk
 
 from cambiador.constantes import *
 from cambiador.configuracion import app_folder, create_model_package, load_config, save_config
-from cambiador.vistas_imagen import ImageView, ZoomImageView, HairCropDialog, ImageSlot
+from cambiador.vistas_imagen import ImageView, ZoomImageView, HairCropDialog, ImageSlot, MirrorSelectionDialog
 from cambiador.prompts import PromptMixin
 from cambiador.referencias import ordered_package_files
 
@@ -364,6 +364,18 @@ class App(PromptMixin, BaseTk):
         self.slot_original_positions = {key: (i // 4, i % 4) for i, (key, _title) in enumerate(SLOTS)}
 
         saved = self.cfg.get("ajustes", {})
+        self.mirrors_var = tk.BooleanVar(value=bool(saved.get("contiene_espejos", False)))
+        self.mirror_zones = self._normalize_mirror_zones(saved.get("zonas_espejos", []))
+        self.mirrors_check = ttk.Checkbutton(
+            self.slots["fondo"], text="¿Contiene espejos?",
+            variable=self.mirrors_var, command=self.on_mirrors_toggled,
+        )
+        self.mirrors_check.grid(row=2, column=0, columnspan=2, sticky="w", pady=(5, 0))
+        self.mirrors_button = ttk.Button(
+            self.slots["fondo"], text="Marcar zonas", command=self.select_mirror_zones,
+        )
+        self.mirrors_button.grid(row=2, column=2, columnspan=2, sticky="e", pady=(5, 0))
+        self.update_mirror_controls()
         self.crop_mode_var = tk.BooleanVar(value=bool(saved.get("modo_crop", False)))
         self.crop_mode_check = ttk.Checkbutton(
             self.slots["parte_arriba"], text="Modo crop",
@@ -1184,6 +1196,7 @@ class App(PromptMixin, BaseTk):
                 list(self.background_person_selection)
                 if getattr(self, "background_person_selection", None) else None
             ),
+            "mirror_zones": [list(zone) for zone in self.mirror_zones],
             "funko": {
                 "name": self.funko_name, "type": self.funko_type,
                 "series": self.funko_series, "number": self.funko_number,
@@ -1734,6 +1747,7 @@ class App(PromptMixin, BaseTk):
                 if isinstance(saved_person_selection, (list, tuple)) and len(saved_person_selection) == 4
                 else None
             )
+            self.mirror_zones = []
             funko = state.get("funko", {})
             self.funko_name = funko.get("name", "")
             self.funko_type = funko.get("type", "")
@@ -1748,6 +1762,10 @@ class App(PromptMixin, BaseTk):
                 image_data = decoded_images.get(f"slot:{key}")
                 if image_data is not None and key not in ("tatuajes", "maquillaje"):
                     slot.set_image(image_data)
+            self.mirror_zones = self._normalize_mirror_zones(state.get("mirror_zones", []))
+            saved_variables = state.get("variables", {})
+            self.mirrors_var.set(bool(saved_variables.get("mirrors_var", False)) and bool(self.mirror_zones))
+            self.update_mirror_controls()
             self.skin_reference_image = decoded_images.get("skin_reference")
             self.skin_ref_label.configure(text="Referencia cargada" if self.skin_reference_image else "Sin foto")
             def restore_records(records, image_prefix):
@@ -2477,7 +2495,7 @@ class App(PromptMixin, BaseTk):
             "sleeves_var", "upper_clothing_var", "lower_clothing_var", "bare_legs_var",
             "avoid_cleavage_var", "output_format_var", "prompt_style_var",
             "scene_use_pose_var", "scene_keep_people_var", "scene_keep_aesthetic_var",
-            "base_import_people_var",
+            "base_import_people_var", "mirrors_var",
         )
         values = {name: getattr(self, name).get() for name in names}
         values["checks"] = {key: var.get() for key, var in self.check_vars.items()}
@@ -2492,6 +2510,7 @@ class App(PromptMixin, BaseTk):
         values["skin_reference_image"] = self.skin_reference_image
         values["base_is_normal"] = self.base_is_normal
         values["base_description"] = self.base_description
+        values["mirror_zones"] = [tuple(zone) for zone in self.mirror_zones]
         return values
 
     def undo_clear(self):
@@ -2500,7 +2519,8 @@ class App(PromptMixin, BaseTk):
             return
         state = self._undo_snapshot
         special = {"checks", "extra", "images", "makeup_references", "accessories", "tattoos", "tattoo_index",
-                    "tattoo_counter", "skin_reference_image", "base_is_normal", "base_description"}
+                    "tattoo_counter", "skin_reference_image", "base_is_normal", "base_description",
+                    "mirrors_var", "mirror_zones"}
         for name, value in state.items():
             if name not in special:
                 getattr(self, name).set(value)
@@ -2510,6 +2530,8 @@ class App(PromptMixin, BaseTk):
         self.extra.insert("1.0", state["extra"])
         for key, img in state["images"].items():
             self.slots[key].set_image(img)
+        self.mirror_zones = self._normalize_mirror_zones(state.get("mirror_zones", []))
+        self.mirrors_var.set(bool(state.get("mirrors_var", False)) and bool(self.mirror_zones))
         self.makeup_references[:] = [dict(item) for item in state.get("makeup_references", [])]
         self.slots["maquillaje"].refresh_references()
         self.accessories[:] = state["accessories"]
@@ -2529,6 +2551,8 @@ class App(PromptMixin, BaseTk):
         self.update_scene_controls()
         self.update_color_controls()
         self.update_bare_legs_option()
+        self.update_mirror_controls()
+        self.save_scene_settings()
         self._undo_snapshot = None
         self.status.configure(text="Se ha recuperado el estado anterior a la última limpieza.")
 
@@ -2864,6 +2888,8 @@ class App(PromptMixin, BaseTk):
         self.scene_keep_people_var.set(False)
         self.scene_keep_aesthetic_var.set(False)
         self.base_import_people_var.set(False)
+        self.mirrors_var.set(False)
+        self.mirror_zones = []
         self.update_scene_controls()
 
         # Cuerpo.
@@ -2940,6 +2966,8 @@ class App(PromptMixin, BaseTk):
         ajustes["conservar_personas_fondo"] = bool(self.scene_keep_people_var.get())
         ajustes["conservar_detalles_fondo"] = bool(self.scene_keep_aesthetic_var.get())
         ajustes["importar_personas_foto_base"] = bool(self.base_import_people_var.get())
+        ajustes["contiene_espejos"] = bool(self.mirrors_var.get())
+        ajustes["zonas_espejos"] = [list(zone) for zone in self.mirror_zones]
         save_config(self.cfg)
 
     def update_hair_compatibility_notice(self):
@@ -2976,6 +3004,60 @@ class App(PromptMixin, BaseTk):
         widget = getattr(self, "scene_pose_check", None)
         if widget is not None:
             widget.configure(state="normal" if has_pose else "disabled")
+        self.update_mirror_controls()
+
+    @staticmethod
+    def _normalize_mirror_zones(zones):
+        normalized = []
+        if not isinstance(zones, (list, tuple)):
+            return normalized
+        for zone in zones:
+            if not isinstance(zone, (list, tuple)) or len(zone) != 4:
+                continue
+            try:
+                x, y, w, h = (float(value) for value in zone)
+            except (TypeError, ValueError):
+                continue
+            if not all(0.0 <= value <= 1.0 for value in (x, y, w, h)) or w <= 0 or h <= 0 or x + w > 1.0001 or y + h > 1.0001:
+                continue
+            normalized.append((x, y, w, h))
+        return normalized
+
+    def update_mirror_controls(self):
+        if not hasattr(self, "mirrors_check"):
+            return
+        has_background = bool(self.slots.get("fondo") and self.slots["fondo"].image is not None)
+        self.mirrors_check.configure(state="normal" if has_background else "disabled")
+        self.mirrors_button.configure(state="normal" if has_background and self.mirrors_var.get() else "disabled")
+        self.mirrors_button.configure(text=f"Marcar zonas ({len(self.mirror_zones)})" if self.mirror_zones else "Marcar zonas")
+        if not has_background:
+            if self.mirrors_var.get():
+                self.mirrors_var.set(False)
+            self.mirror_zones = []
+
+    def on_mirrors_toggled(self):
+        if self.mirrors_var.get():
+            if self.slots["fondo"].image is None:
+                messagebox.showinfo("Falta el fondo", "Carga primero una fotografía en Fondo.", parent=self)
+                self.mirrors_var.set(False)
+            elif not self.mirror_zones and not self.select_mirror_zones():
+                self.mirrors_var.set(False)
+        self.update_mirror_controls()
+        self.save_scene_settings()
+
+    def select_mirror_zones(self):
+        image = self.slots["fondo"].image
+        if image is None:
+            messagebox.showinfo("Falta el fondo", "Carga primero una fotografía en Fondo.", parent=self)
+            return False
+        dialog = MirrorSelectionDialog(self, image, self.mirror_zones)
+        if dialog.result is None:
+            return False
+        self.mirror_zones = self._normalize_mirror_zones(dialog.result)
+        self.mirrors_var.set(bool(self.mirror_zones))
+        self.update_mirror_controls()
+        self.save_scene_settings()
+        return bool(self.mirror_zones)
 
     def update_reduction_checkbox(self):
         """Activa la reducción solo cuando la prenda inferior es falda o shorts."""
@@ -3351,6 +3433,8 @@ class App(PromptMixin, BaseTk):
             "usar_pose_referencia": bool(self.scene_use_pose_var.get()),
             "conservar_personas_fondo": bool(self.scene_keep_people_var.get()),
             "conservar_detalles_fondo": bool(self.scene_keep_aesthetic_var.get()),
+            "contiene_espejos": bool(self.mirrors_var.get()),
+            "zonas_espejos": [list(zone) for zone in self.mirror_zones],
             **{key: var.get() for key, var in self.check_vars.items()},
         }
         save_config(self.cfg)
@@ -3620,6 +3704,8 @@ class App(PromptMixin, BaseTk):
             "usar_pose_referencia": bool(self.scene_use_pose_var.get()),
             "conservar_personas_fondo": bool(self.scene_keep_people_var.get()),
             "conservar_detalles_fondo": bool(self.scene_keep_aesthetic_var.get()),
+            "contiene_espejos": bool(self.mirrors_var.get()),
+            "zonas_espejos": [list(zone) for zone in self.mirror_zones],
             **{key: var.get() for key, var in self.check_vars.items()},
         }
         save_config(self.cfg)
