@@ -302,6 +302,134 @@ class PersonSelectionDialog:
         self.win.destroy()
 
 
+class MirrorSelectionDialog:
+    """Permite marcar varios espejos en la foto de Fondo sin recortar la imagen."""
+    def __init__(self, parent, image, initial_zones=None):
+        self.image = image.copy()
+        self.result = None
+        self.zones = [tuple(float(v) for v in zone) for zone in (initial_zones or [])
+                      if isinstance(zone, (list, tuple)) and len(zone) == 4]
+        self.scale = min(900 / image.width, 600 / image.height, 1.0)
+        self.start = None
+        self.current_rect = None
+        self.rectangles = []
+        self.photo = None
+        self.win = tk.Toplevel(parent)
+        self.win.title("Marcar espejos del Fondo")
+        self.win.geometry("1050x800")
+        self.win.minsize(650, 480)
+        self.win.transient(parent)
+        self.win.grab_set()
+        ttk.Label(self.win, text="Marca cada espejo arrastrando un rectángulo sobre él. Puedes señalar varios. "
+                  "Incluye toda la superficie del espejo, sin abarcar otras superficies reflectantes. "
+                  "La foto de Fondo no se recorta ni se modifica.",
+                  wraplength=980, justify="center").pack(pady=(10, 6))
+        tools = ttk.Frame(self.win)
+        tools.pack(fill="x", padx=10)
+        ttk.Button(tools, text="−", width=4, command=lambda: self.zoom(0.8)).pack(side="left")
+        ttk.Button(tools, text="+", width=4, command=lambda: self.zoom(1.25)).pack(side="left", padx=4)
+        ttk.Button(tools, text="Ajustar", command=self.fit).pack(side="left", padx=4)
+        ttk.Button(tools, text="Deshacer último", command=self.undo).pack(side="left", padx=12)
+        ttk.Button(tools, text="Borrar todos", command=self.clear).pack(side="left")
+        self.count_label = ttk.Label(tools, text="")
+        self.count_label.pack(side="left", padx=12)
+        area = ttk.Frame(self.win)
+        area.pack(fill="both", expand=True, padx=10, pady=8)
+        self.canvas = tk.Canvas(area, bg="#202020", highlightthickness=0)
+        self.canvas.grid(row=0, column=0, sticky="nsew")
+        xs = ttk.Scrollbar(area, orient="horizontal", command=self.canvas.xview)
+        ys = ttk.Scrollbar(area, orient="vertical", command=self.canvas.yview)
+        xs.grid(row=1, column=0, sticky="ew")
+        ys.grid(row=0, column=1, sticky="ns")
+        self.canvas.configure(xscrollcommand=xs.set, yscrollcommand=ys.set)
+        area.rowconfigure(0, weight=1)
+        area.columnconfigure(0, weight=1)
+        buttons = ttk.Frame(self.win)
+        buttons.pack(side="bottom", fill="x", padx=10, pady=(0, 12))
+        ttk.Button(buttons, text="Cancelar", command=self.win.destroy).pack(side="right", padx=5)
+        ttk.Button(buttons, text="Aceptar zonas", command=self.accept).pack(side="right", padx=5)
+        self.canvas.bind("<ButtonPress-1>", self.begin)
+        self.canvas.bind("<B1-Motion>", self.drag)
+        self.canvas.bind("<ButtonRelease-1>", self.end)
+        self.draw()
+        self.win.bind("<Escape>", lambda _e: self.win.destroy())
+        parent.wait_window(self.win)
+
+    def draw(self):
+        width = max(1, int(self.image.width * self.scale))
+        height = max(1, int(self.image.height * self.scale))
+        self.photo = ImageTk.PhotoImage(self.image.resize((width, height), Image.LANCZOS))
+        self.canvas.delete("all")
+        self.canvas.create_image(0, 0, anchor="nw", image=self.photo, tags="photo")
+        self.canvas.configure(scrollregion=(0, 0, width, height))
+        self.rectangles = []
+        for index, (x, y, w, h) in enumerate(self.zones, 1):
+            rect = self.canvas.create_rectangle(x * width, y * height, (x + w) * width,
+                                                (y + h) * height, outline="#00ff66", width=3)
+            self.canvas.create_text(x * width + 8, y * height + 8, anchor="nw",
+                                    text=f"Espejo {index}", fill="#00ff66",
+                                    font=("Segoe UI", 10, "bold"))
+            self.rectangles.append(rect)
+        self.count_label.configure(text=f"{len(self.zones)} espejo(s) marcado(s)")
+        self.start = None
+        self.current_rect = None
+
+    def fit(self):
+        self.scale = min(900 / self.image.width, 600 / self.image.height, 1.0)
+        self.draw()
+
+    def zoom(self, factor):
+        self.scale = max(0.1, min(5.0, self.scale * factor))
+        self.draw()
+
+    def begin(self, event):
+        x, y = self.canvas.canvasx(event.x), self.canvas.canvasy(event.y)
+        self.start = (x, y)
+        self.current_rect = self.canvas.create_rectangle(x, y, x, y,
+                                                         outline="#ffcc00", width=3, dash=(5, 3))
+
+    def drag(self, event):
+        if self.start and self.current_rect:
+            x, y = self.canvas.canvasx(event.x), self.canvas.canvasy(event.y)
+            self.canvas.coords(self.current_rect, self.start[0], self.start[1], x, y)
+
+    def end(self, event):
+        if not self.start or not self.current_rect:
+            return
+        x1, y1, x2, y2 = self.canvas.coords(self.current_rect)
+        width = max(1, self.image.width * self.scale)
+        height = max(1, self.image.height * self.scale)
+        left, right = sorted((x1, x2))
+        top, bottom = sorted((y1, y2))
+        left, right = max(0.0, left), min(width, right)
+        top, bottom = max(0.0, top), min(height, bottom)
+        self.canvas.delete(self.current_rect)
+        self.current_rect = None
+        self.start = None
+        if right - left < 8 or bottom - top < 8:
+            return
+        self.zones.append((left / width, top / height, (right-left) / width, (bottom-top) / height))
+        self.draw()
+
+    def undo(self):
+        if self.zones:
+            self.zones.pop()
+            self.draw()
+
+    def clear(self):
+        self.zones.clear()
+        self.draw()
+
+    def accept(self):
+        if not self.zones:
+            messagebox.showinfo("No hay espejos marcados",
+                                "Marca al menos una zona de espejo o cancela para dejar desactivada esta opción.",
+                                parent=self.win)
+            return
+        self.result = list(self.zones)
+        self.win.destroy()
+
+
 class ImageSlot(ttk.LabelFrame):
     def __init__(self, master, title, app):
         super().__init__(master, text=title, padding=6)
@@ -344,6 +472,12 @@ class ImageSlot(ttk.LabelFrame):
         return controller
 
     def set_image(self, img, source_path=None):
+        app = self._controller()
+        if self is app.slots.get("fondo") and self.image is not img:
+            if hasattr(app, "mirror_zones"):
+                app.mirror_zones = []
+            if hasattr(app, "mirrors_var"):
+                app.mirrors_var.set(False)
         self.image = img
         self.source_path = str(source_path) if source_path else None
         self.view.set_image(img)
@@ -362,6 +496,8 @@ class ImageSlot(ttk.LabelFrame):
             app.update_crop_mode_ui()
         if self in (app.slots.get("fondo"), app.slots.get("pose"), app.slots.get("base")):
             app.update_scene_controls()
+        if self is app.slots.get("fondo") and hasattr(app, "update_mirror_controls"):
+            app.update_mirror_controls()
 
     def set_enabled(self, enabled):
         # «enabled» conserva el permiso general del modo de trabajo.
@@ -668,6 +804,8 @@ class ImageSlot(ttk.LabelFrame):
             app.update_bare_legs_option()
         if self in (app.slots.get("fondo"), app.slots.get("pose"), app.slots.get("base")):
             app.update_scene_controls()
+        if self is app.slots.get("fondo") and hasattr(app, "update_mirror_controls"):
+            app.update_mirror_controls()
         if self is self._controller().slots.get("base"):
             self._controller().base_is_normal = False
             self._controller().base_description = ""
