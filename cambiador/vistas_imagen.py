@@ -2,7 +2,7 @@
 import tkinter as tk
 import traceback
 import weakref
-from tkinter import filedialog, messagebox, ttk
+from tkinter import filedialog, messagebox, simpledialog, ttk
 from PIL import Image, ImageGrab, ImageTk, ImageOps
 
 try:
@@ -192,6 +192,113 @@ class HairCropDialog:
             messagebox.showinfo("Recorte demasiado pequeño", "Selecciona una zona un poco más grande.", parent=self.win)
             return
         self.result = self.image.crop((left, top, right, bottom))
+        self.win.destroy()
+
+
+class PersonSelectionDialog:
+    """Permite señalar a la persona principal sin recortar ni alterar la foto completa de Fondo."""
+    def __init__(self, parent, image):
+        self.image = image.copy()
+        self.result = None
+        self.scale = min(850 / image.width, 570 / image.height, 1.0)
+        self.start = None
+        self.rect = None
+        self.photo = None
+        self.win = tk.Toplevel(parent)
+        self.win.title("Seleccionar persona principal del Fondo")
+        self.win.geometry("1000x760")
+        self.win.minsize(600, 450)
+        self.win.transient(parent)
+        self.win.grab_set()
+        ttk.Label(
+            self.win,
+            text="Arrastra un rectángulo alrededor de la persona que será la principal. "
+                 "La fotografía completa del fondo se conservará; esta selección solo la identifica.",
+            wraplength=900, justify="center",
+        ).pack(pady=(10, 5))
+        tools = ttk.Frame(self.win)
+        tools.pack(fill="x", padx=10)
+        ttk.Button(tools, text="−", width=4, command=lambda: self.zoom(0.8)).pack(side="left")
+        ttk.Button(tools, text="+", width=4, command=lambda: self.zoom(1.25)).pack(side="left", padx=4)
+        ttk.Button(tools, text="Ajustar", command=self.fit).pack(side="left", padx=4)
+        ttk.Button(tools, text="CONFIRMAR PERSONA PRINCIPAL", command=self.accept).pack(side="right", padx=6)
+        buttons = ttk.Frame(self.win)
+        buttons.pack(side="bottom", fill="x", pady=(4, 12))
+        ttk.Button(buttons, text="Cancelar", command=self.win.destroy).pack(side="left", padx=5)
+        ttk.Button(buttons, text="Confirmar selección", command=self.accept).pack(side="left", padx=5)
+        area = ttk.Frame(self.win)
+        area.pack(fill="both", expand=True, padx=10, pady=8)
+        self.canvas = tk.Canvas(area, bg="#202020", highlightthickness=0)
+        self.canvas.grid(row=0, column=0, sticky="nsew")
+        xs = ttk.Scrollbar(area, orient="horizontal", command=self.canvas.xview)
+        ys = ttk.Scrollbar(area, orient="vertical", command=self.canvas.yview)
+        xs.grid(row=1, column=0, sticky="ew")
+        ys.grid(row=0, column=1, sticky="ns")
+        self.canvas.configure(xscrollcommand=xs.set, yscrollcommand=ys.set)
+        area.rowconfigure(0, weight=1)
+        area.columnconfigure(0, weight=1)
+        self.canvas.bind("<ButtonPress-1>", self.begin)
+        self.canvas.bind("<B1-Motion>", self.drag)
+        self.draw()
+        self.win.bind("<Escape>", lambda _e: self.win.destroy())
+        parent.wait_window(self.win)
+
+    def draw(self):
+        width = max(1, int(self.image.width * self.scale))
+        height = max(1, int(self.image.height * self.scale))
+        self.photo = ImageTk.PhotoImage(self.image.resize((width, height), Image.LANCZOS))
+        self.canvas.delete("all")
+        self.canvas.create_image(0, 0, anchor="nw", image=self.photo, tags="photo")
+        self.canvas.configure(scrollregion=(0, 0, width, height))
+        self.rect = None
+        self.start = None
+
+    def fit(self):
+        self.scale = min(850 / self.image.width, 570 / self.image.height, 1.0)
+        self.draw()
+
+    def zoom(self, factor):
+        self.scale = max(0.1, min(5.0, self.scale * factor))
+        self.draw()
+
+    def begin(self, event):
+        x, y = self.canvas.canvasx(event.x), self.canvas.canvasy(event.y)
+        self.start = (x, y)
+        if self.rect:
+            self.canvas.delete(self.rect)
+        self.rect = self.canvas.create_rectangle(x, y, x, y, outline="#00ff66", width=3)
+
+    def drag(self, event):
+        if self.start and self.rect:
+            x, y = self.canvas.canvasx(event.x), self.canvas.canvasy(event.y)
+            self.canvas.coords(self.rect, self.start[0], self.start[1], x, y)
+
+    def accept(self):
+        if not self.rect:
+            messagebox.showinfo(
+                "Selecciona la persona",
+                "Arrastra sobre la imagen un rectángulo que encierre a la persona principal.",
+                parent=self.win,
+            )
+            return
+        x1, y1, x2, y2 = self.canvas.coords(self.rect)
+        left, right = sorted((x1 / self.scale, x2 / self.scale))
+        top, bottom = sorted((y1 / self.scale, y2 / self.scale))
+        left, right = max(0.0, left), min(float(self.image.width), right)
+        top, bottom = max(0.0, top), min(float(self.image.height), bottom)
+        if right - left < 10 or bottom - top < 10:
+            messagebox.showinfo(
+                "Selección demasiado pequeña",
+                "Marca una zona más amplia que incluya a la persona principal.",
+                parent=self.win,
+            )
+            return
+        self.result = (
+            left / self.image.width,
+            top / self.image.height,
+            right / self.image.width,
+            bottom / self.image.height,
+        )
         self.win.destroy()
 
 
@@ -396,6 +503,30 @@ class ImageSlot(ttk.LabelFrame):
                 parent=self._controller(),
             )
 
+    def _prepare_background_person_selection(self, image):
+        """Pregunta cuántas personas hay y, si son varias, identifica la principal."""
+        app = self._controller()
+        if self is not app.slots.get("fondo"):
+            return True
+        count = simpledialog.askinteger(
+            "Personas en la fotografía de Fondo",
+            "¿Cuántas personas aparecen en esta imagen?",
+            parent=app,
+            minvalue=1,
+            initialvalue=1,
+        )
+        if count is None:
+            return False
+        app.background_person_count = count
+        app.background_person_selection = None
+        if count == 1:
+            return True
+        selection = PersonSelectionDialog(app, image).result
+        if selection is None:
+            return False
+        app.background_person_selection = selection
+        return True
+
     def _load_path(self, path, skip_crop=False):
         try:
             if self is self._controller().slots.get("ropa"):
@@ -419,8 +550,18 @@ class ImageSlot(ttk.LabelFrame):
             img = ImageOps.exif_transpose(Image.open(path))
             img.load()
             img = img.convert("RGB")
-            # Toda foto base, sea chroma o ropa normal, permite recortar.
-            if self is self._controller().slots.get("base") or not skip_crop:
+            is_background = self is self._controller().slots.get("fondo")
+            multi_person_background = False
+            if is_background:
+                if not self._prepare_background_person_selection(img):
+                    return
+                multi_person_background = bool(
+                    getattr(self._controller(), "background_person_count", 1) > 1
+                )
+            # La BASE y las demás referencias mantienen su recortador habitual.
+            # En Fondo con varias personas se conserva la fotografía completa:
+            # el rectángulo identifica a la persona principal, no recorta la escena.
+            if self is self._controller().slots.get("base") or (not skip_crop and not multi_person_background):
                 crop = HairCropDialog(self.winfo_toplevel(), img, self.base_title).result
                 if crop is None:
                     return
@@ -469,7 +610,15 @@ class ImageSlot(ttk.LabelFrame):
                     return
                 self._controller().lower_clothing_var.set(garment_type)
             img = data.convert("RGB")
-            if self is not self._controller().slots.get("base"):
+            is_background = self is self._controller().slots.get("fondo")
+            multi_person_background = False
+            if is_background:
+                if not self._prepare_background_person_selection(img):
+                    return
+                multi_person_background = bool(
+                    getattr(self._controller(), "background_person_count", 1) > 1
+                )
+            if self is not self._controller().slots.get("base") and not multi_person_background:
                 crop = HairCropDialog(self.winfo_toplevel(), img, self.base_title).result
                 if crop is None:
                     return
@@ -492,6 +641,10 @@ class ImageSlot(ttk.LabelFrame):
         if not self.enabled:
             return
         self.set_image(None)
+        if self is self._controller().slots.get("fondo"):
+            app = self._controller()
+            app.background_person_count = None
+            app.background_person_selection = None
         if self is self._controller().slots.get("ropa"):
             self._controller().clothing_var.set("Otros")
         app = self._controller()
