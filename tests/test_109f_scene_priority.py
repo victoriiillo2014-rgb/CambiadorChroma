@@ -29,7 +29,7 @@ def dummy(background=True, pose=True, use_pose=False, keep_people=False, keep_de
 d=dummy(use_pose=False)
 scene=PromptMixin.scene_integration_prompt(d, False)
 assert "postura corporal exacta" in scene and "Ignora por completo pose.jpg" in scene
-assert "elimina de fondo.jpg a todas las personas" in scene
+assert "elimina a todas las demás personas de fondo.jpg" in scene
 assert "No transfieras de fondo.jpg el diseño de ropa" in scene
 assert "MODO POSE" not in scene
 
