@@ -927,9 +927,30 @@ class PromptMixin:
         keep_people = self._scene_option("scene_keep_people_var")
         keep_aesthetic = self._scene_option("scene_keep_aesthetic_var")
         if english:
-            parts = [
-                "SCENE PHOTO ANALYSIS — BEFORE EDITING: inspect fondo.jpg first. Identify the main focal person who will be replaced by the BASE user, distinguish every other visible person as a secondary person, and map each person's exact location, scale and spatial relationship to nearby objects. WHEN POSE MODE IS ACTIVE, do NOT analyze, describe, memorize or use the main focal person's body posture, limb positions, gestures or body orientation from fondo.jpg; there is only one valid pose source for the replacement person: pose.jpg. You may analyze the main person's placement in the scene (left/right position, height in frame, distance, scale and necessary environmental contact/location), but never their pose. If secondary people are being kept, their own postures may be observed and preserved independently. Analyze the complete environment, camera viewpoint, perspective, framing and aspect ratio. The BASE photo is the exclusive source for the replacement person's identity and physical appearance. The two scene checkboxes below determine how secondary people and aesthetic details are handled; follow their actual states rather than making assumptions."
-            ]
+            if use_pose:
+                analysis = (
+                    "SCENE PHOTO ANALYSIS — BEFORE EDITING: inspect fondo.jpg for the environment, camera viewpoint, "
+                    "perspective, framing and aspect ratio. Identify the main focal person only as the spatial target "
+                    "to be replaced by BASE. Record ONLY that person's scene placement: left/right position, height "
+                    "in frame, distance, scale and necessary contact/location relative to nearby objects. Do NOT "
+                    "inspect, describe, memorize, infer or use that person's silhouette, body posture, head angle, "
+                    "body orientation, limb positions, hand/foot placement or gestures. There is exactly ONE pose "
+                    "source for the replacement person: pose.jpg. If secondary people are kept, analyze and preserve "
+                    "their own positions and postures separately; never transfer their poses to the main person. "
+                    "The BASE photo is the exclusive source for the replacement person's identity and physical "
+                    "appearance. Follow the actual states of the scene checkboxes."
+                )
+            else:
+                analysis = (
+                    "SCENE PHOTO ANALYSIS — BEFORE EDITING: inspect fondo.jpg first. Identify the main focal person "
+                    "who will be replaced by BASE, distinguish every other visible person as secondary, and analyze "
+                    "the main person's exact scene-integrated posture, body orientation, limb positions, gestures, "
+                    "location, scale and relationship to nearby objects. Analyze the complete environment, camera "
+                    "viewpoint, perspective, framing and aspect ratio. The BASE photo is the exclusive source for "
+                    "the replacement person's identity and physical appearance. Follow the actual states of the "
+                    "scene checkboxes."
+                )
+            parts = [analysis]
             if use_pose:
                 parts.append("POSE MODE — ONE SINGLE POSE SOURCE: pose.jpg is the ONLY source for the replacement person's body posture, torso position, head angle, body orientation, limb positions, hand and foot placement, gestures and weight distribution. Do not copy, infer, blend, average or borrow any part of the original main person's pose from fondo.jpg. Treat the original main person in fondo.jpg only as a spatial placeholder: preserve where the replacement belongs (left/right placement, height in frame, distance, scale and relation to nearby objects), while completely disregarding how that person is standing, sitting, leaning, facing or moving. Adapt the pose from pose.jpg naturally to the available space and physical supports in fondo.jpg without changing its defining posture or gestures. fondo.jpg controls the environment, lighting, camera framing, perspective and aspect ratio only. Do not copy pose.jpg's separate background or force its camera crop over fondo.jpg.")
             else:
@@ -948,9 +969,30 @@ class PromptMixin:
                 parts.append("SCENE AESTHETIC DETAILS — DO NOT TRANSFER (checkbox disabled): do not extract or transfer the original main person's clothing design, personal accessories, styling or appearance from fondo.jpg. Use the BASE identity and the user's selected references only. Preserve the background environment and its objects unchanged.")
             parts.append("Integrate the BASE person with correct scale, physical contact, lighting, shadows, reflections and perspective")
             return "\n\n" + " ".join(parts)
-        parts = [
-            "ANÁLISIS DE LA FOTOGRAFÍA DE FONDO — ANTES DE EDITAR: examina primero fondo.jpg. Identifica a la persona principal que será sustituida por la persona BASE y distingue de ella a todas las demás personas como personas secundarias. Observa la ubicación, escala y relación espacial de cada persona con los objetos cercanos. SI EL MODO POSE ESTÁ ACTIVADO, no analices, describas, memorices ni utilices la postura corporal, posición de las extremidades, gestos ni orientación corporal de la persona principal de fondo.jpg: para la persona que la sustituye solo existe una fuente válida de pose, pose.jpg. Puedes analizar dónde está situada la persona principal en la escena (posición izquierda/derecha, altura en el encuadre, distancia, escala y ubicación/contacto ambiental necesario), pero nunca su postura. Si se conservan personas secundarias, sus posturas sí pueden observarse y mantenerse de forma independiente. Analiza también el entorno completo, el punto de vista de cámara, la perspectiva, el encuadre y la proporción. La foto BASE es la única fuente de identidad y aspecto físico de la persona que sustituye a la principal. Las dos casillas de integración de escena determinan cómo se tratarán las personas secundarias y los detalles estéticos; sigue exactamente su estado."
-        ]
+        if use_pose:
+            analysis = (
+                "ANÁLISIS DE LA FOTOGRAFÍA DE FONDO — ANTES DE EDITAR: examina fondo.jpg para conocer el escenario, "
+                "la cámara, la perspectiva, el encuadre y la proporción. Identifica a la persona principal únicamente "
+                "como el objetivo espacial que será sustituido por BASE. Registra SOLO su ubicación en la escena: "
+                "posición izquierda/derecha, altura en el encuadre, distancia, escala y contacto/relación necesaria "
+                "con los objetos cercanos. NO observes, describas, memorices, deduzcas ni utilices su silueta, postura "
+                "corporal, inclinación de cabeza, orientación del cuerpo, posición de extremidades, manos/pies ni "
+                "gestos. Existe UNA SOLA fuente de postura para la persona sustituta: pose.jpg. Si se conservan "
+                "personas secundarias, analiza y conserva sus posiciones y posturas por separado; nunca transfieras "
+                "sus poses a la persona principal. La foto BASE es la única fuente de identidad y aspecto físico de "
+                "la persona que sustituye a la principal. Sigue el estado real de las casillas de integración."
+            )
+        else:
+            analysis = (
+                "ANÁLISIS DE LA FOTOGRAFÍA DE FONDO — ANTES DE EDITAR: examina primero fondo.jpg. Identifica a la "
+                "persona principal que será sustituida por BASE, distingue de ella a las demás personas como "
+                "secundarias y analiza la postura integrada exacta de la persona principal en la escena, su "
+                "orientación corporal, posición de extremidades, gestos, ubicación, escala y relación con los objetos "
+                "cercanos. Analiza también el entorno completo, la cámara, la perspectiva, el encuadre y la proporción. "
+                "La foto BASE es la única fuente de identidad y aspecto físico de la persona que sustituye a la "
+                "principal. Sigue el estado real de las casillas de integración."
+            )
+        parts = [analysis]
         if use_pose:
             parts.append("MODO POSE — UNA ÚNICA FUENTE DE POSTURA: pose.jpg es la ÚNICA fuente de la postura corporal de la persona sustituida: torso, inclinación de cabeza, orientación corporal, posición de extremidades, manos y pies, gestos y distribución del peso. No copies, deduzcas, mezcles, promedies ni tomes ningún elemento de la postura de la persona principal original de fondo.jpg. Trata a esa persona únicamente como marcador espacial: conserva dónde debe situarse la persona BASE (posición izquierda/derecha, altura en el encuadre, distancia, escala y relación con los objetos cercanos), ignorando por completo si estaba de pie, sentada, inclinada, mirando en una dirección o realizando un gesto. Adapta naturalmente la pose de pose.jpg al espacio y a los apoyos físicos disponibles en fondo.jpg, sin cambiar sus rasgos esenciales ni sus gestos. fondo.jpg controla únicamente el entorno, la iluminación, el encuadre de cámara, la perspectiva y la proporción. No copies el fondo independiente de pose.jpg ni impongas su recorte de cámara sobre fondo.jpg.")
         else:
