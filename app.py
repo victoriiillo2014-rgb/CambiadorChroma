@@ -3336,10 +3336,18 @@ class App(PromptMixin, BaseTk):
                 raise RuntimeError("La generación no necesita dividirse en varias partes.")
             flattened = [item["filename"] for _prompt, order in parts for item in order]
             expected = [item["filename"] for item in full_order]
-            if flattened != expected:
+            # La referencia pose.jpg puede adelantarse deliberadamente a la parte 1.
+            # Validamos que se conserven todas las referencias, sin exigir el orden previo.
+            if sorted(flattened) != sorted(expected):
                 raise RuntimeError(
-                    "La distribución no conserva el orden original de las referencias. "
-                    f"Esperado: {expected}; obtenido: {flattened}"
+                    "La distribución no conserva exactamente las referencias originales. "
+                    f"Esperadas: {expected}; obtenidas: {flattened}"
+                )
+            if pose_expected and (
+                not parts or not any(item.get("filename") == "pose.jpg" for item in parts[0][1])
+            ):
+                raise RuntimeError(
+                    "La referencia de pose está activada, pero pose.jpg no está incluida en la parte 1."
                 )
             if pose_expected and flattened.count("pose.jpg") != 1:
                 raise RuntimeError(
