@@ -3642,7 +3642,7 @@ class App(PromptMixin, BaseTk):
         except Exception as e:
             messagebox.showerror(
                 "No se pudo preparar la composición",
-                f"No se han podido construir los bloques de composición.\\n\\nDetalle: {e}",
+                f"No se han podido construir los bloques de composición.\n\nDetalle: {e}",
                 parent=self,
             )
             return
@@ -3698,7 +3698,7 @@ class App(PromptMixin, BaseTk):
             for index, (composition_prompt, order) in enumerate(composition_parts, start=1):
                 if index == 1:
                     # La salida del paso previo ocupa el lugar de mono.jpg/imagen 1.
-                    composition_prompt = "\\n\\n".join(
+                    composition_prompt = "\n\n".join(
                         line for line in composition_prompt.splitlines()
                         if not line.startswith("FOTO BASE:")
                     )
@@ -3716,7 +3716,7 @@ class App(PromptMixin, BaseTk):
                         "y ajustes seleccionados en Cambiador para producir la composición final. "
                         "La imagen generada en la preparación es la imagen 1 y conserva la identidad "
                         "de la persona; las fotografías adjuntas en este bloque son exclusivamente "
-                        "las referencias de las categorías indicadas.\\n\\n"
+                        "las referencias de las categorías indicadas.\n\n"
                         + composition_prompt
                     )
                 phase_dir = package_dir / f"Composicion_{index}"
@@ -3738,7 +3738,7 @@ class App(PromptMixin, BaseTk):
         except Exception as e:
             messagebox.showerror(
                 "No se pudo crear el paquete de dos pasos",
-                "No se han podido guardar la preparación y la composición completa.\\n\\n"
+                "No se han podido guardar la preparación y la composición completa.\n\n"
                 f"Detalle: {e}",
                 parent=self,
             )
@@ -3759,7 +3759,7 @@ class App(PromptMixin, BaseTk):
         intro = (
             "Primero copia «Preparación chroma» y envíala en una conversación nueva de la IA. "
             "Cuando recibas la imagen con el mono chroma, sin cambiar de conversación, copia «Composición». "
-            "La imagen que acaba de generar la IA será automáticamente la BASE del bloque de composición: "
+            "La IA debe utilizar la imagen que acaba de generar como BASE del bloque de composición: "
             "no adjuntes otra vez la foto original ni vuelvas a seleccionar referencias. "
             "Si hay continuaciones adicionales por el número de referencias, envíalas en orden y en esa misma conversación."
         )
