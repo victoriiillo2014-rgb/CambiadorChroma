@@ -382,6 +382,7 @@ class SinglePromptFlowTests(unittest.TestCase):
         fake = SimpleNamespace(
             base_is_normal=False,
             base_description="",
+            _pose_reference_active=lambda: False,
             selected_image_style=lambda: "Fotorealista",
             slots={"base": SimpleNamespace(image=object())},
             build_prompt=lambda: ("prompt", [{"filename": f"ref_{i}.jpg"} for i in range(7)]),
