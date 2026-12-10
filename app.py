@@ -2495,7 +2495,7 @@ class App(PromptMixin, BaseTk):
             "sleeves_var", "upper_clothing_var", "lower_clothing_var", "bare_legs_var",
             "avoid_cleavage_var", "output_format_var", "prompt_style_var",
             "scene_use_pose_var", "scene_keep_people_var", "scene_keep_aesthetic_var",
-            "base_import_people_var",
+            "base_import_people_var", "mirrors_var",
         )
         values = {name: getattr(self, name).get() for name in names}
         values["checks"] = {key: var.get() for key, var in self.check_vars.items()}
@@ -2510,6 +2510,7 @@ class App(PromptMixin, BaseTk):
         values["skin_reference_image"] = self.skin_reference_image
         values["base_is_normal"] = self.base_is_normal
         values["base_description"] = self.base_description
+        values["mirror_zones"] = [tuple(zone) for zone in self.mirror_zones]
         return values
 
     def undo_clear(self):
@@ -2518,7 +2519,8 @@ class App(PromptMixin, BaseTk):
             return
         state = self._undo_snapshot
         special = {"checks", "extra", "images", "makeup_references", "accessories", "tattoos", "tattoo_index",
-                    "tattoo_counter", "skin_reference_image", "base_is_normal", "base_description"}
+                    "tattoo_counter", "skin_reference_image", "base_is_normal", "base_description",
+                    "mirrors_var", "mirror_zones"}
         for name, value in state.items():
             if name not in special:
                 getattr(self, name).set(value)
@@ -2528,6 +2530,8 @@ class App(PromptMixin, BaseTk):
         self.extra.insert("1.0", state["extra"])
         for key, img in state["images"].items():
             self.slots[key].set_image(img)
+        self.mirror_zones = self._normalize_mirror_zones(state.get("mirror_zones", []))
+        self.mirrors_var.set(bool(state.get("mirrors_var", False)) and bool(self.mirror_zones))
         self.makeup_references[:] = [dict(item) for item in state.get("makeup_references", [])]
         self.slots["maquillaje"].refresh_references()
         self.accessories[:] = state["accessories"]
@@ -2547,6 +2551,8 @@ class App(PromptMixin, BaseTk):
         self.update_scene_controls()
         self.update_color_controls()
         self.update_bare_legs_option()
+        self.update_mirror_controls()
+        self.save_scene_settings()
         self._undo_snapshot = None
         self.status.configure(text="Se ha recuperado el estado anterior a la última limpieza.")
 
