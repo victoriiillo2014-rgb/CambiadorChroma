@@ -2,7 +2,7 @@ name: Crear Cambiador 1.10e independiente
 
 on:
   push:
-    branches: [1.10e-independiente]
+    branches: [1.10e-independiente-espejos]
   workflow_dispatch:
 
 permissions:
@@ -15,7 +15,7 @@ jobs:
       - name: Descargar código 1.10e independiente
         uses: actions/checkout@v4
         with:
-          ref: 1.10e-independiente
+          ref: 1.10e-independiente-espejos
 
       - uses: actions/setup-python@v5
         with:
@@ -151,7 +151,7 @@ jobs:
       - name: Publicar versión independiente en borrador
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.10e-independiente
+          tag_name: v1.10e-independiente-espejos
           name: Cambiador 1.10e independiente
           draft: true
           body: Versión independiente 1.10e. ZIP de instalación generado y comprobado mediante GitHub Actions.
