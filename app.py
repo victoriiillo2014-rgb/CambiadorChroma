@@ -3296,7 +3296,7 @@ class App(PromptMixin, BaseTk):
         # Las BASE con ropa se preparan en dos envíos consecutivos:
         # primero se genera el mono chroma y después se compone sobre ese resultado.
         # Solo uñas y el flujo Mono actual mantienen su comportamiento original.
-        if self.base_is_normal and self.base_description.lower() != "solo uñas":
+        if self.base_is_normal and self.base_description.lower() == "con ropa":
             return self._copy_clothed_base_two_step(references)
 
         reference_count = len(references)
