@@ -30,7 +30,7 @@ class Cambiador110d2Tests(unittest.TestCase):
         text1 = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
         self.assertIn("composiciones de cuatro personas", prompt)
         self.assertIn("Composiciones con varias personas", text1)
-        self.assertIn("No transfieras detalles de una persona a otra", text1)
+        self.assertIn("nunca transfieras detalles de una persona a otra", text1)
 
     def test_general_nail_coherence_rule_covers_hands_and_feet(self):
         text1 = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
