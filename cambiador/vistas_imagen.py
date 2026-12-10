@@ -517,13 +517,14 @@ class ImageSlot(ttk.LabelFrame):
         )
         if count is None:
             return False
-        app.background_person_count = count
-        app.background_person_selection = None
         if count == 1:
+            app.background_person_count = 1
+            app.background_person_selection = None
             return True
         selection = PersonSelectionDialog(app, image).result
         if selection is None:
             return False
+        app.background_person_count = count
         app.background_person_selection = selection
         return True
 
@@ -550,13 +551,18 @@ class ImageSlot(ttk.LabelFrame):
             img = ImageOps.exif_transpose(Image.open(path))
             img.load()
             img = img.convert("RGB")
-            is_background = self is self._controller().slots.get("fondo")
+            app = self._controller()
+            is_background = self is app.slots.get("fondo")
+            previous_background_state = (
+                getattr(app, "background_person_count", None),
+                getattr(app, "background_person_selection", None),
+            )
             multi_person_background = False
             if is_background:
                 if not self._prepare_background_person_selection(img):
                     return
                 multi_person_background = bool(
-                    getattr(self._controller(), "background_person_count", 1) > 1
+                    getattr(app, "background_person_count", 1) > 1
                 )
             # La BASE y las demás referencias mantienen su recortador habitual.
             # En Fondo con varias personas se conserva la fotografía completa:
@@ -564,6 +570,8 @@ class ImageSlot(ttk.LabelFrame):
             if self is self._controller().slots.get("base") or (not skip_crop and not multi_person_background):
                 crop = HairCropDialog(self.winfo_toplevel(), img, self.base_title).result
                 if crop is None:
+                    if is_background:
+                        app.background_person_count, app.background_person_selection = previous_background_state
                     return
                 img = crop
             self.set_image(img, source_path=path)
@@ -610,17 +618,24 @@ class ImageSlot(ttk.LabelFrame):
                     return
                 self._controller().lower_clothing_var.set(garment_type)
             img = data.convert("RGB")
-            is_background = self is self._controller().slots.get("fondo")
+            app = self._controller()
+            is_background = self is app.slots.get("fondo")
+            previous_background_state = (
+                getattr(app, "background_person_count", None),
+                getattr(app, "background_person_selection", None),
+            )
             multi_person_background = False
             if is_background:
                 if not self._prepare_background_person_selection(img):
                     return
                 multi_person_background = bool(
-                    getattr(self._controller(), "background_person_count", 1) > 1
+                    getattr(app, "background_person_count", 1) > 1
                 )
             if self is not self._controller().slots.get("base") and not multi_person_background:
                 crop = HairCropDialog(self.winfo_toplevel(), img, self.base_title).result
                 if crop is None:
+                    if is_background:
+                        app.background_person_count, app.background_person_selection = previous_background_state
                     return
                 img = crop
             self.set_image(img)
