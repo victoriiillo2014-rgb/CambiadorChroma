@@ -986,7 +986,7 @@ class PromptMixin:
         # Análisis previo obligatorio: razonar sobre la configuración completa antes de ejecutar.
         if english:
             prompt += (
-                "\\n\\nPRE-GENERATION CONFIGURATION ANALYSIS — REQUIRED: before editing, inspect the complete set "
+                "\n\nPRE-GENERATION CONFIGURATION ANALYSIS — REQUIRED: before editing, inspect the complete set "
                 "of attached references, enabled options and user instructions. Identify which references are active, "
                 "the single exclusive purpose of each one, and which details each source is authoritative for. "
                 "Resolve overlaps and contradictions explicitly according to the application's stated priorities; "
@@ -998,7 +998,7 @@ class PromptMixin:
             )
         else:
             prompt += (
-                "\\n\\nANÁLISIS PREVIO DE CONFIGURACIÓN — OBLIGATORIO: antes de editar, examina conjuntamente "
+                "\n\nANÁLISIS PREVIO DE CONFIGURACIÓN — OBLIGATORIO: antes de editar, examina conjuntamente "
                 "todas las referencias adjuntas, las opciones activadas y las instrucciones del usuario. Identifica "
                 "qué referencias están activas, la función exclusiva de cada una y qué detalles son autoridad de "
                 "cada fuente. Resuelve expresamente los solapamientos y contradicciones según las prioridades "
