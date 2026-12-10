@@ -1059,6 +1059,36 @@ class PromptMixin:
                 if not any(marker in line for marker in conflict_markers)
             )
             prompt += self.scene_integration_prompt(english)
+            selected_person = getattr(self, "background_person_selection", None)
+            if selected_person:
+                x1, y1, x2, y2 = (float(value) for value in selected_person)
+                region = (
+                    f"left={x1 * 100:.1f}%, top={y1 * 100:.1f}%, "
+                    f"right={x2 * 100:.1f}%, bottom={y2 * 100:.1f}%"
+                )
+                person_count = int(getattr(self, "background_person_count", 0) or 0)
+                if english:
+                    prompt += (
+                        "\\n\\nUSER-SELECTED MAIN PERSON IN BACKGROUND — AUTHORITATIVE IDENTIFICATION: "
+                        f"The user confirmed that fondo.jpg contains {person_count} people and manually marked "
+                        f"the MAIN person inside this normalized rectangle (measured from the image's top-left corner): {region}. "
+                        "The marked rectangle is a locator only; fondo.jpg remains the complete, uncropped scene. "
+                        "Treat the person inside this marked area as the one and only main focal person to be replaced by BASE. "
+                        "Do not mistake another person elsewhere in the scene for the main subject. Apply the secondary-person "
+                        "keep/remove setting only to the other people outside this selected main-person region. Preserve the "
+                        "selected person's exact scene location, scale and relationship to nearby objects."
+                    )
+                else:
+                    prompt += (
+                        "\\n\\nIDENTIFICACIÓN AUTORITATIVA DE LA PERSONA PRINCIPAL DEL FONDO — SELECCIÓN DEL USUARIO: "
+                        f"El usuario ha confirmado que fondo.jpg contiene {person_count} personas y ha marcado manualmente "
+                        f"a la persona PRINCIPAL dentro de este rectángulo normalizado (medido desde la esquina superior izquierda): {region}. "
+                        "El rectángulo solo sirve para localizarla; fondo.jpg se conserva como escena completa, sin recortar. "
+                        "Considera a la persona situada dentro de esa zona como la única persona principal que debe sustituirse por BASE. "
+                        "No confundas a ninguna otra persona de la escena con el sujeto principal. Aplica la opción de conservar/eliminar "
+                        "personas secundarias únicamente a las demás personas que quedan fuera de la zona seleccionada. Conserva la "
+                        "ubicación exacta de la persona seleccionada, su escala y su relación espacial con los objetos cercanos."
+                    )
         elif pose_active:
             if english:
                 prompt += "\n\nPOSE REFERENCE: transfer the body posture and limb gestures from pose.jpg while preserving the BASE person's identity and selected outfit."
