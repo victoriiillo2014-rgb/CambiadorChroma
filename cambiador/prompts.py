@@ -930,6 +930,17 @@ class PromptMixin:
             parts = [
                 "SCENE PHOTO ANALYSIS — BEFORE EDITING: inspect fondo.jpg first. Identify the main focal person who will be replaced by the BASE user, distinguish every other visible person as a secondary person, and note each person's exact location, scale, posture, outfit and relationship to nearby objects. Analyze the complete environment, camera viewpoint, perspective, framing and aspect ratio. The BASE photo is the exclusive source for the replacement person's identity and physical appearance. The two scene checkboxes below determine how secondary people and aesthetic details are handled; follow their actual states rather than making assumptions."
             ]
+            if self._scene_option("mirrors_var") and getattr(self, "mirror_zones", None):
+                zones = "; ".join(
+                    f"mirror {i}: x={x*100:.1f}%, y={y*100:.1f}%, width={w*100:.1f}%, height={h*100:.1f}%"
+                    for i, (x, y, w, h) in enumerate(self.mirror_zones, 1)
+                )
+                parts.insert(0,
+                    "MARKED MIRRORS — REQUIRED ORDER: the user has manually marked only these mirror areas in fondo.jpg: " + zones + ". "
+                    "First, inspect and memorize the original reflections inside these marked rectangles. Second, memorize the entire original photograph and all people, objects, positions, spatial relationships, camera perspective and lighting. Third, verify that each original mirror reflection correctly corresponds to its real person, including anatomy, pose, orientation, left/right laterality, clothing and visible accessories. "
+                    "For the final edited scene, create or update the replacement person's reflection INSIDE THE MARKED MIRRORS FIRST, adapting it to the new scene and mirror geometry. Only after that, insert the real replacement person in the correct scene position and pose. Then recheck that each marked-mirror reflection corresponds exactly to the real replacement person and the final scene. "
+                    "EDITING SCOPE: modify, replace or reconstruct reflections only inside the explicitly marked mirror rectangles. Leave every unmarked reflective surface and its contents unchanged; inspecting them does not grant permission to edit them. Do not extend this procedure to windows, glass, metal, water or any other unmarked reflective surface."
+                )
             if use_pose:
                 parts.append("POSE MODE: fondo.jpg controls only the environment, lighting, camera framing, perspective and aspect ratio. Use pose.jpg for the user's body posture and limb gestures, adapting them naturally to the furniture, supports, action and physical layout of fondo.jpg. Do not copy pose.jpg's separate background or force its camera crop over fondo.jpg.")
             else:
@@ -951,6 +962,17 @@ class PromptMixin:
         parts = [
             "ANÁLISIS DE LA FOTOGRAFÍA DE FONDO — ANTES DE EDITAR: examina primero fondo.jpg. Identifica a la persona principal que será sustituida por la persona BASE y distingue de ella a todas las demás personas como personas secundarias. Observa la ubicación, escala, postura, vestuario y relación espacial de cada una con los objetos cercanos. Analiza también el entorno completo, el punto de vista de cámara, la perspectiva, el encuadre y la proporción. La foto BASE es la única fuente de identidad y aspecto físico de la persona que sustituye a la principal. Las dos casillas de integración de escena determinan cómo se tratarán las personas secundarias y los detalles estéticos; sigue exactamente su estado."
         ]
+        if self._scene_option("mirrors_var") and getattr(self, "mirror_zones", None):
+            zones = "; ".join(
+                f"espejo {i}: x={x*100:.1f}%, y={y*100:.1f}%, ancho={w*100:.1f}%, alto={h*100:.1f}%"
+                for i, (x, y, w, h) in enumerate(self.mirror_zones, 1)
+            )
+            parts.insert(0,
+                "ESPEJOS MARCADOS — ORDEN OBLIGATORIO: el usuario ha señalado manualmente únicamente estas zonas de espejo en fondo.jpg: " + zones + ". "
+                "Primero, examina y memoriza los reflejos originales que aparecen dentro de esos rectángulos. Segundo, memoriza la fotografía original completa y todas las personas, objetos, posiciones, relaciones espaciales, perspectiva de cámara e iluminación. Tercero, comprueba que cada reflejo original corresponde correctamente a su persona real, incluida la anatomía, postura, orientación, lateralidad izquierda/derecha, ropa y accesorios visibles. "
+                "En la escena final editada, crea o actualiza PRIMERO el reflejo de la persona sustituta DENTRO DE LOS ESPEJOS MARCADOS, adaptándolo a la nueva escena y a la geometría del espejo. Solo después incorpora a la persona real sustituta en la posición y postura correctas de la escena. A continuación, vuelve a comprobar que cada reflejo de los espejos marcados corresponde exactamente a la persona real y a la escena final. "
+                "ALCANCE DE EDICIÓN: modifica, sustituye o reconstruye reflejos únicamente dentro de los rectángulos de espejo señalados expresamente. Conserva intactas todas las superficies reflectantes no marcadas y su contenido; inspeccionarlas no concede permiso para editarlas. No extiendas este procedimiento a ventanas, cristales, metales, agua ni a ninguna otra superficie reflectante no marcada."
+            )
         if use_pose:
             parts.append("MODO POSE: fondo.jpg controla únicamente el entorno, la iluminación, el encuadre de cámara, la perspectiva y la proporción. Utiliza pose.jpg para la postura corporal y los gestos de la persona, adaptándolos naturalmente al mobiliario, apoyos, acción y disposición física de fondo.jpg. No copies el fondo independiente de pose.jpg ni impongas su recorte de cámara sobre fondo.jpg.")
         else:
