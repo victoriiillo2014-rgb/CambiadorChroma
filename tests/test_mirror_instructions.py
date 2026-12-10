@@ -31,7 +31,7 @@ class _PromptHarness(PromptMixin):
 
 class MirrorInstructionTests(unittest.TestCase):
     def test_normalize_mirror_zones_rejects_invalid_coordinates(self):
-        zones = App._normalize_mirror_zones(None, [
+        zones = App._normalize_mirror_zones([
             (0.1, 0.2, 0.3, 0.4),
             (0.8, 0.2, 0.3, 0.4),
             (-0.1, 0.0, 0.2, 0.2),
@@ -47,7 +47,7 @@ class MirrorInstructionTests(unittest.TestCase):
         positions = [
             prompt.index("examina y memoriza los reflejos originales"),
             prompt.index("memoriza la fotografía original completa"),
-            prompt.index("comprueba que los reflejos originales corresponden"),
+            prompt.index("comprueba que cada reflejo original corresponde correctamente"),
             prompt.index("crea o actualiza PRIMERO el reflejo"),
             prompt.index("incorpora a la persona real sustituta"),
             prompt.index("vuelve a comprobar"),
