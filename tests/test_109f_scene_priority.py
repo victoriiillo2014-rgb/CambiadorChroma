@@ -36,13 +36,13 @@ assert "MODO POSE" not in scene
 d=dummy(use_pose=False, keep_people=True)
 scene=PromptMixin.scene_integration_prompt(d, False)
 assert "PERSONAS SECUNDARIAS" in scene and "Adapta sus gestos" in scene
-assert "DETALLES ESTÉTICOS DE LA ESCENA" not in scene
+assert "DETALLES ESTÉTICOS DE LA ESCENA — NO TRANSFERIR" in scene
 
 d=dummy(use_pose=False, keep_details=True)
 scene=PromptMixin.scene_integration_prompt(d, False)
 assert "DETALLES ESTÉTICOS DE LA ESCENA" in scene
 assert "No transfieras la identidad, rostro, cuerpo" in scene
-assert "PERSONAS SECUNDARIAS" not in scene
+assert "PERSONAS SECUNDARIAS — ELIMINAR" in scene
 
 d=dummy(use_pose=True, keep_people=True, keep_details=True)
 scene=PromptMixin.scene_integration_prompt(d, False)
