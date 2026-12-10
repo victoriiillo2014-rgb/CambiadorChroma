@@ -38,6 +38,21 @@ class Cambiador110d2Tests(unittest.TestCase):
         self.assertIn("uñas de los pies", text1)
         self.assertIn("todos los estilos visuales", text1)
 
+    def test_background_upload_identifies_main_person_when_multiple_people_appear(self):
+        source = (ROOT / "cambiador" / "vistas_imagen.py").read_text(encoding="utf-8")
+        prompt = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
+        self.assertIn("¿Cuántas personas aparecen en esta imagen?", source)
+        self.assertIn("class PersonSelectionDialog", source)
+        self.assertIn("background_person_selection", source)
+        self.assertIn("USER-SELECTED MAIN PERSON IN BACKGROUND", prompt)
+        self.assertIn("IDENTIFICACIÓN AUTORITATIVA DE LA PERSONA PRINCIPAL DEL FONDO", prompt)
+
+    def test_background_person_selection_is_saved_with_designs(self):
+        source = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn('"background_person_count": getattr(self, "background_person_count", None)', source)
+        self.assertIn('"background_person_selection": (', source)
+        self.assertIn('self.background_person_selection = (', source)
+
 
 if __name__ == "__main__":
     unittest.main()
