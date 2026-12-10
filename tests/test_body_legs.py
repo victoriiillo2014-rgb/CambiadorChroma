@@ -382,6 +382,7 @@ class SinglePromptFlowTests(unittest.TestCase):
         fake = SimpleNamespace(
             base_is_normal=False,
             base_description="",
+            selected_image_style=lambda: "Fotorealista",
             slots={"base": SimpleNamespace(image=object())},
             build_prompt=lambda: ("prompt", [{"filename": f"ref_{i}.jpg"} for i in range(7)]),
             save_current_design=lambda: calls.append("design") or Path("Diseno_test.cdesign"),
