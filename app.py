@@ -3316,9 +3316,9 @@ class App(PromptMixin, BaseTk):
         """Genera un paquete único o varias partes sin superar 10 archivos por parte."""
         if not self.slots["base"].image:
             messagebox.showwarning("Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).", parent=self)
-            self._close_generation_wait()
+            getattr(self, "_close_generation_wait", lambda: None)()
             return
-        self._begin_generation_wait()
+        getattr(self, "_begin_generation_wait", lambda: None)()
         style_var = getattr(self, "image_style_var", None)
         if style_var is not None and style_var.get() == "Funko":
             name = simpledialog.askstring(
@@ -3326,14 +3326,14 @@ class App(PromptMixin, BaseTk):
                 initialvalue=self.funko_name, parent=self,
             )
             if name is None:
-                self._close_generation_wait()
+                getattr(self, "_close_generation_wait", lambda: None)()
                 return
             series = simpledialog.askstring(
                 "Figura Funko", "¿Qué nombre quieres para la serie de la caja?",
                 initialvalue=self.funko_series or "Cambiador de Vic", parent=self,
             )
             if series is None:
-                self._close_generation_wait()
+                getattr(self, "_close_generation_wait", lambda: None)()
                 return
 
             edition_options = (
@@ -3387,7 +3387,7 @@ class App(PromptMixin, BaseTk):
             edition_win.grab_set()
             self.wait_window(edition_win)
             if edition_result["value"] is None:
-                self._close_generation_wait()
+                getattr(self, "_close_generation_wait", lambda: None)()
                 return
 
             self.funko_edition = edition_result["value"]
@@ -3399,7 +3399,7 @@ class App(PromptMixin, BaseTk):
                         "Para Funko Pop! Moments, carga primero una fotografía en la ranura «Fondo».",
                         parent=self,
                     )
-                    self._close_generation_wait()
+                    getattr(self, "_close_generation_wait", lambda: None)()
                     return
                 collection_number = simpledialog.askstring(
                     "Funko Pop! Moments",
@@ -3408,7 +3408,7 @@ class App(PromptMixin, BaseTk):
                     parent=self,
                 )
                 if collection_number is None:
-                    self._close_generation_wait()
+                    getattr(self, "_close_generation_wait", lambda: None)()
                     return
                 collection_number = collection_number.strip()
                 if collection_number and not re.fullmatch(r"\d{2}", collection_number):
@@ -3417,7 +3417,7 @@ class App(PromptMixin, BaseTk):
                         "El número de colección debe tener exactamente dos cifras (00–99).",
                         parent=self,
                     )
-                    self._close_generation_wait()
+                    getattr(self, "_close_generation_wait", lambda: None)()
                     return
                 self.funko_number = collection_number
                 self.funko_moments_respect_background_pose = messagebox.askyesno(
@@ -3435,7 +3435,7 @@ class App(PromptMixin, BaseTk):
                     parent=self,
                 )
                 if units is None:
-                    self._close_generation_wait()
+                    getattr(self, "_close_generation_wait", lambda: None)()
                     return
                 self.funko_units = units
                 kind = simpledialog.askstring(
@@ -3443,7 +3443,7 @@ class App(PromptMixin, BaseTk):
                     initialvalue=self.funko_type, parent=self,
                 )
                 if kind is None:
-                    self._close_generation_wait()
+                    getattr(self, "_close_generation_wait", lambda: None)()
                     return
                 self.funko_type = kind.strip() or ""
             else:
@@ -3452,7 +3452,7 @@ class App(PromptMixin, BaseTk):
                     initialvalue=self.funko_type, parent=self,
                 )
                 if kind is None:
-                    self._close_generation_wait()
+                    getattr(self, "_close_generation_wait", lambda: None)()
                     return
                 self.funko_type = kind.strip() or ""
 
@@ -3471,7 +3471,7 @@ class App(PromptMixin, BaseTk):
             _prompt, references = self.build_prompt()
         except Exception as e:
             messagebox.showerror("No se pudo preparar la generación", f"Detalle: {e}", parent=self)
-            self._close_generation_wait()
+            getattr(self, "_close_generation_wait", lambda: None)()
             return
 
         moments_pose_from_background = (
@@ -3489,7 +3489,7 @@ class App(PromptMixin, BaseTk):
                 "la generación para evitar enviar instrucciones sin su fotografía.",
                 parent=self,
             )
-            self._close_generation_wait()
+            getattr(self, "_close_generation_wait", lambda: None)()
             return
 
         try:
@@ -3497,7 +3497,7 @@ class App(PromptMixin, BaseTk):
             self.status.configure(text=f"Diseño guardado: {design_path.name}")
         except Exception as e:
             messagebox.showerror("No se pudo guardar el diseño", f"No se ha preparado la generación para evitar perder la configuración completa.\n\nDetalle: {e}", parent=self)
-            self._close_generation_wait()
+            getattr(self, "_close_generation_wait", lambda: None)()
             return
 
         # Las BASE con ropa se preparan en dos envíos consecutivos:
@@ -3527,7 +3527,7 @@ class App(PromptMixin, BaseTk):
             parent=self,
         )
         if not accepted:
-            self._close_generation_wait()
+            getattr(self, "_close_generation_wait", lambda: None)()
             return
         return self._copy_instructions_split(references)
 
@@ -3629,7 +3629,7 @@ class App(PromptMixin, BaseTk):
                     )
                 (phase_dir / "mensaje.txt").write_text(prompt, encoding="utf-8")
         except Exception as e:
-            self._close_generation_wait()
+            getattr(self, "_close_generation_wait", lambda: None)()
             messagebox.showerror(
                 "No se pudo preparar la generación",
                 "No se han podido preparar todas las partes de fotografías y prompts.\n\n"
@@ -3749,7 +3749,7 @@ class App(PromptMixin, BaseTk):
                     package_dir, phase_dirs, parts, step_labels, window_title, intro_text
                 ))
                 return
-            self._close_generation_wait()
+            getattr(self, "_close_generation_wait", lambda: None)()
         self._multi_phase_total_parts = len(parts)
         win = tk.Toplevel(self)
         self.multi_phase_window = win
@@ -3886,7 +3886,7 @@ class App(PromptMixin, BaseTk):
             self.base_description = ""
             composition_parts = self.build_prompts_multi_phase(full_order)
         except Exception as e:
-            self._close_generation_wait()
+            getattr(self, "_close_generation_wait", lambda: None)()
             messagebox.showerror(
                 "No se pudo preparar la composición",
                 f"No se han podido construir los bloques de composición.\n\nDetalle: {e}",
@@ -4025,7 +4025,7 @@ class App(PromptMixin, BaseTk):
                 parts.append((composition_prompt, order))
 
         except Exception as e:
-            self._close_generation_wait()
+            getattr(self, "_close_generation_wait", lambda: None)()
             messagebox.showerror(
                 "No se pudo crear el paquete de dos pasos",
                 "No se han podido guardar la preparación y la composición completa.\n\n"
@@ -4195,7 +4195,7 @@ class App(PromptMixin, BaseTk):
         except Exception:
             pass
         self.status.configure(text=f"Paquete preparado en: {package_dir}")
-        self._close_generation_wait()
+        getattr(self, "_close_generation_wait", lambda: None)()
         messagebox.showinfo(
             "Paquete preparado",
             "Se ha generado y copiado el paquete con Texto 1, las fotografías y mensaje.txt (Texto 2).\n\n"
