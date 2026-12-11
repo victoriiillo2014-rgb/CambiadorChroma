@@ -63,14 +63,23 @@ def _launch_splash():
 _splash_close_requested = False
 
 
-def _close_splash(marker):
+def _signal_splash_ready(marker):
+    """Avisa a VickIA de que la interfaz está construida y lista para salir."""
     global _splash_close_requested
     if marker and not _splash_close_requested:
         try:
-            Path(marker).touch(exist_ok=True)
+            Path(marker).write_text("ready", encoding="utf-8")
             _splash_close_requested = True
         except OSError:
             pass
+
+
+def _show_after_splash(application, marker):
+    """Espera a que la precarga se retire antes de mostrar la ventana principal."""
+    if not marker or not Path(marker).exists():
+        application.show_main_window()
+        return
+    application.after(80, lambda: _show_after_splash(application, marker))
 
 
 if __name__ == "__main__":
@@ -78,10 +87,13 @@ if __name__ == "__main__":
     try:
         application = app.App()
         application.report_callback_exception = app._report_startup_error
-        _close_splash(marker)
+        # La pantalla principal no se muestra todavía: primero VickIA anuncia que
+        # ya está lista y se retira la pantalla de precarga.
+        _signal_splash_ready(marker)
+        application.after(80, lambda: _show_after_splash(application, marker))
         application.mainloop()
     except Exception:
-        _close_splash(marker)
+        _signal_splash_ready(marker)
         app._report_startup_error(*sys.exc_info())
     finally:
-        _close_splash(marker)
+        _signal_splash_ready(marker)
