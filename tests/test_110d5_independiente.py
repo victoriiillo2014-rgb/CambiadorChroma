@@ -125,7 +125,7 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
         prompts = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
         self.assertIn('scene_name = vestido_options["escenario"] if is_vestido else ""', app)
         self.assertIn('f"Copiar preparación con VickIA — {scene_name}"', app)
-        self.assertIn('f"{vestido_options[\'color\']}"', app)
+        self.assertIn("f\"{vestido_options['color']}", app)
         self.assertIn('vestido_options["tipo"] == "Corto"', app)
         self.assertIn('BASE (image 1, the result of the previous VickIA preparation step)', prompts)
         self.assertIn('BASE (imagen 1, resultado del paso previo de preparación con VickIA)', prompts)
