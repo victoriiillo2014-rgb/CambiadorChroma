@@ -92,9 +92,10 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
 
     def test_vestidor_is_mandatory_and_person_is_barefoot(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
-        self.assertIn("SUSTITUYE COMPLETAMENTE el fondo de original.jpg", app)
-        self.assertIn("ORDEN ABSOLUTA: elimina cualquier zapato", app)
-        self.assertIn("No pongas ningún calzado a la persona bajo ninguna circunstancia", app)
+        self.assertIn("Sustituye por completo el fondo original", app)
+        self.assertIn("Los pies deben quedar totalmente desnudos", app)
+        self.assertIn("sin zapatos, ", app)
+        self.assertIn("VickIA es la anfitriona y debe aparecer en la imagen final de preparación", app)
         self.assertIn("perneras cortas que terminan en la parte superior del muslo", app)
         self.assertIn('"filename": "Escenario_preparacion.jpg"', app)
         clipboard = app.split("def _copy_phase_to_clipboard", 1)[1].split("\n    def ", 1)[0]
