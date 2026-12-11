@@ -7,8 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 class Cambiador110d4IndependienteTests(unittest.TestCase):
     def test_vestidor_preparation_is_specific(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
-        self.assertIn("mono corto femenino", app)
-        self.assertIn("mono largo masculino", app)
+        self.assertIn("perneras cortas que terminan en la parte superior del muslo", app)
+        self.assertIn("perneras largas hasta los tobillos", app)
         self.assertIn("vestido_tipo_mono", app)
         self.assertIn("vestido_color_chroma", app)
         self.assertIn("Verde chroma", app)
@@ -88,7 +88,7 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
         self.assertIn("SUSTITUYE COMPLETAMENTE el fondo de original.jpg", app)
         self.assertIn("ORDEN ABSOLUTA: elimina cualquier zapato", app)
         self.assertIn("No pongas ningún calzado a la persona bajo ninguna circunstancia", app)
-        self.assertIn("mono corto femenino", app)
+        self.assertIn("perneras cortas que terminan en la parte superior del muslo", app)
         self.assertIn('"filename": "Vestidor.jpg"', app)
         clipboard = app.split("def _copy_phase_to_clipboard", 1)[1].split("\n    def ", 1)[0]
         self.assertIn('phase_dir / "Vestidor.jpg"', clipboard)
