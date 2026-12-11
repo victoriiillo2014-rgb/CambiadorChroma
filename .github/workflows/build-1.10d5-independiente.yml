@@ -114,7 +114,9 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path assets | Out-Null
           if (-not (Test-Path "assets/bitacora_camino.jpg")) { throw "Falta la fotografía de la Bitácora." }
-          if (-not (Test-Path "assets/Vestidor.jpg")) { throw "Falta assets/Vestidor.jpg." }
+          foreach ($asset in @("Vestidor_VickIA.jpg", "Peluqueria_VickIA.jpg", "Unas_VickIA.jpg")) {
+            if (-not (Test-Path "assets/$asset")) { throw "Falta assets/$asset. No se puede empaquetar el selector de escenarios." }
+          }
           if (-not (Test-Path "assets/vickia_cambiador_loading.gif")) { throw "No se ha generado el GIF de carga." }
 
       - name: Preparar fotografía de la Bitácora
@@ -123,7 +125,7 @@ jobs:
           if (-not (Test-Path "assets/bitacora_camino.jpg")) { throw "Falta la fotografía de la Bitácora." }
 
       - name: Crear ejecutable independiente
-        run: python -m PyInstaller --clean --noconfirm --onedir --windowed --exclude-module cambiador --name Cambiador --icon=icono.ico --version-file version_info.txt --add-data "icono.ico;." --add-data "assets/bitacora_camino.jpg;assets" --add-data "assets/vickia_cambiador_loading.gif;assets" --add-data "assets/Vestidor.jpg;assets" --collect-all google.genai --collect-all tkinterdnd2 app_independiente.py
+        run: python -m PyInstaller --clean --noconfirm --onedir --windowed --exclude-module cambiador --name Cambiador --icon=icono.ico --version-file version_info.txt --add-data "icono.ico;." --add-data "assets/bitacora_camino.jpg;assets" --add-data "assets/vickia_cambiador_loading.gif;assets" --add-data "assets/Vestidor_VickIA.jpg;assets" --add-data "assets/Peluqueria_VickIA.jpg;assets" --add-data "assets/Unas_VickIA.jpg;assets" --collect-all google.genai --collect-all tkinterdnd2 app_independiente.py
 
       - name: Preparar instalación 1.10d5 independiente
         shell: pwsh
