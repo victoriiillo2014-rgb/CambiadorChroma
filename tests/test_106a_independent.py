@@ -16,16 +16,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class Independent108bTests(unittest.TestCase):
     def test_version_is_independent_109c(self):
-        self.assertEqual(app.APP_VERSION, "1.10e3 independiente")
+        self.assertEqual(app.APP_VERSION, "1.10f independiente")
 
 
     def test_configuration_file_is_separate_from_105(self):
-        self.assertEqual(CONFIG_FILE.name, "Cambiador_1.10e3_configuracion.json")
+        self.assertEqual(CONFIG_FILE.name, "Cambiador_1.10f_configuracion.json")
         self.assertNotEqual(CONFIG_FILE.name, ".transformador_chroma.json")
 
     def test_independent_entrypoint_uses_clean_first_run_mode(self):
         entry = (ROOT / "app_independiente.py").read_text(encoding="utf-8")
-        workflow = (ROOT / ".github" / "workflows" / "build-1.10e3-independent.yml").read_text(encoding="utf-8")
+        workflow = (ROOT / ".github" / "workflows" / "build-1.10f-independent.yml").read_text(encoding="utf-8")
         self.assertIn('from cambiador.version import APP_VERSION, VERSION_TAG', entry)
         self.assertIn('"Configuración" / f"Cambiador_{VERSION_TAG}_configuracion.json"', entry)
         self.assertNotIn("Cambiador_1.09f_configuracion.json", entry)
@@ -35,7 +35,7 @@ class Independent108bTests(unittest.TestCase):
 
     def test_independent_first_configuration_is_blank_then_persists_user_choices(self):
         with tempfile.TemporaryDirectory() as folder:
-            config_path = Path(folder) / "Cambiador_1.10e3_configuracion.json"
+            config_path = Path(folder) / "Cambiador_1.10f_configuracion.json"
             directories = {"prompts": str(Path(folder) / "Modelos"),
                            "imagenes": ""}
             with mock.patch.dict(os.environ, {"CAMBIADOR_INDEPENDIENTE_LIMPIO": "1"}):
