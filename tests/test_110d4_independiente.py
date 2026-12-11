@@ -7,10 +7,12 @@ ROOT = Path(__file__).resolve().parents[1]
 class Cambiador110d5IndependienteTests(unittest.TestCase):
     def test_vestidor_preparation_is_specific(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
-        self.assertIn("mono corporal azul real", app)
-        self.assertIn("Vestidor.jpg", app)
+        self.assertIn("vestido_tipo_mono", app)
+        self.assertIn("vestido_color_chroma", app)
+        for asset in ("Vestidor_VickIA.jpg", "Peluqueria_VickIA.jpg", "Unas_VickIA.jpg"):
+            self.assertIn(asset, app)
         self.assertIn("Estoy a punto de conocer a VickIA", app)
-        self.assertIn("Mirad lo que me hizo ponerme", app)
+        self.assertIn("Mirad cómo VickIA me hizo posar", app)
 
     def test_dress_authority_map_is_mode_specific(self):
         prompts = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
