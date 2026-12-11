@@ -3666,10 +3666,10 @@ class App(PromptMixin, BaseTk):
                         if base_path.is_file():
                             files.append(str(base_path))
                             break
-                    # En Vestido, adjuntar también la imagen del vestidor como referencia obligatoria.
-                    vestidor_path = phase_dir / "Vestidor.jpg"
-                    if vestidor_path.is_file():
-                        files.append(str(vestidor_path))
+                    # En Vestido, adjuntar la imagen exacta del escenario seleccionado.
+                    scene_path = phase_dir / "Escenario_preparacion.jpg"
+                    if scene_path.is_file():
+                        files.append(str(scene_path))
                 for item in references:
                     reference_path = phase_dir / item["filename"]
                     if reference_path.is_file():
@@ -3829,6 +3829,7 @@ class App(PromptMixin, BaseTk):
             row=0, column=0, columnspan=2, padx=18, pady=(16, 10), sticky="w")
         mono_var = tk.StringVar(value=self.cfg.get("vestido_tipo_mono", "Largo"))
         color_var = tk.StringVar(value=self.cfg.get("vestido_color_chroma", "Verde chroma"))
+        scene_var = tk.StringVar(value=self.cfg.get("vestido_escenario", "Vestidor"))
         ttk.Label(win, text="Tipo de mono").grid(row=1, column=0, padx=18, pady=(4, 2), sticky="w")
         mono_frame = ttk.Frame(win)
         mono_frame.grid(row=2, column=0, columnspan=2, padx=18, sticky="w")
@@ -3840,19 +3841,30 @@ class App(PromptMixin, BaseTk):
         ttk.Combobox(win, textvariable=color_var,
                      values=("Verde chroma", "Blanco neutro", "Azul croma", "Rosa / magenta"),
                      state="readonly", width=25).grid(row=4, column=0, padx=18, pady=(2, 8), sticky="w")
-        ttk.Label(win, text="El color se aplica al mono. En el modo Vestido se conserva el vestidor oficial como escenario.",
+        ttk.Label(win, text="Escenario de presentación").grid(row=5, column=0, padx=18, pady=(8, 2), sticky="w")
+        scene_frame = ttk.Frame(win)
+        scene_frame.grid(row=6, column=0, columnspan=2, padx=18, sticky="w")
+        ttk.Radiobutton(scene_frame, text="Vestidor · VickIA asesora; chaqueta naranja y shorts colgados",
+                        variable=scene_var, value="Vestidor").pack(anchor="w", pady=2)
+        ttk.Radiobutton(scene_frame, text="Peluquería · VickIA maquilladora y clienta en el sillón",
+                        variable=scene_var, value="Peluquería").pack(anchor="w", pady=2)
+        ttk.Radiobutton(scene_frame, text="Uñas · VickIA manicurista en la mesa de manicura",
+                        variable=scene_var, value="Uñas").pack(anchor="w", pady=2)
+        ttk.Label(win, text="El color se aplica solo al mono. Cada escenario utiliza su propia fotografía oficial y su propia pose.",
                   wraplength=430, justify="left").grid(
-            row=5, column=0, columnspan=2, padx=18, pady=(2, 10), sticky="w")
+            row=7, column=0, columnspan=2, padx=18, pady=(8, 10), sticky="w")
         result = {"value": None}
         def accept():
             if mono_var.get() not in ("Corto", "Largo"):
                 return
             if color_var.get() not in ("Verde chroma", "Blanco neutro", "Azul croma", "Rosa / magenta"):
                 return
-            result["value"] = {"tipo": mono_var.get(), "color": color_var.get()}
+            if scene_var.get() not in ("Vestidor", "Peluquería", "Uñas"):
+                return
+            result["value"] = {"tipo": mono_var.get(), "color": color_var.get(), "escenario": scene_var.get()}
             win.destroy()
         buttons = ttk.Frame(win)
-        buttons.grid(row=6, column=0, columnspan=2, padx=18, pady=(0, 14), sticky="e")
+        buttons.grid(row=8, column=0, columnspan=2, padx=18, pady=(0, 14), sticky="e")
         ttk.Button(buttons, text="Cancelar", command=win.destroy).pack(side="right", padx=(6, 0))
         ttk.Button(buttons, text="Continuar", command=accept).pack(side="right")
         win.bind("<Return>", lambda _event: accept())
@@ -3863,9 +3875,10 @@ class App(PromptMixin, BaseTk):
             return None
         self.cfg["vestido_tipo_mono"] = result["value"]["tipo"]
         self.cfg["vestido_color_chroma"] = result["value"]["color"]
+        self.cfg["vestido_escenario"] = result["value"]["escenario"]
         if not save_config(self.cfg):
             messagebox.showerror("No se pudieron guardar las opciones",
-                                 "No se han podido guardar las opciones del mono chroma. Comprueba los permisos de la carpeta de configuración.",
+                                 "No se han podido guardar las opciones de preparación. Comprueba los permisos de la carpeta de configuración.",
                                  parent=self)
             return None
         return result["value"]
@@ -3884,15 +3897,21 @@ class App(PromptMixin, BaseTk):
                 app_folder(),
                 Path(__file__).resolve().parent,
             ]
+            scene_assets = {
+                "Vestidor": ("Vestidor_VickIA.jpg", "asesora de vestuario"),
+                "Peluquería": ("Peluqueria_VickIA.jpg", "maquilladora"),
+                "Uñas": ("Unas_VickIA.jpg", "manicurista"),
+            }
+            scene_filename, vickia_role = scene_assets[vestido_options["escenario"]]
             vestidor_source = next(
-                (root / "assets" / "Vestidor.jpg" for root in roots
-                 if (root / "assets" / "Vestidor.jpg").is_file()),
+                (root / "assets" / scene_filename for root in roots
+                 if (root / "assets" / scene_filename).is_file()),
                 None,
             )
             if vestidor_source is None:
                 messagebox.showerror(
-                    "Falta el fondo Vestidor",
-                    "No se encuentra assets/Vestidor.jpg. Añade la imagen oficial «Vestidor» a la carpeta assets de Cambiador.",
+                    "Falta la imagen del escenario",
+                    f"No se encuentra assets/{scene_filename}. Reinstala Cambiador o comprueba que el paquete incluya las tres imágenes oficiales.",
                     parent=self,
                 )
                 return
@@ -3957,56 +3976,72 @@ class App(PromptMixin, BaseTk):
             self.base_is_normal = original_is_normal
             self.base_description = original_description
 
-        # Paso previo: Vestido usa la presentación fija de VickIA; el resto conserva el mono chroma verde.
+        # Paso previo: cada escenario tiene su imagen y pose de presentación propias.
         preparation_order = []
         if is_vestido:
+            scene = vestido_options["escenario"]
+            if scene == "Vestidor":
+                scene_instructions = (
+                    "Reproduce el vestidor luminoso rosa, malva y morado, los percheros, bolsos, zapatos, tocador y puf. "
+                    "VickIA aparece de pie como asesora de vestuario, vestida con camiseta negra identificativa VickIA, "
+                    "pantalones vaqueros y zapatillas. La chaqueta naranja de cuero y los shorts vaqueros característicos "
+                    "de VickIA deben estar colgados juntos en una percha claramente visible, no puestos en ella. "
+                    "La clienta aparece sentada en el puf, con postura relajada de presentación y pies descalzos visibles. "
+                )
+                pose_instructions = "La clienta está sentada en el puf, con torso erguido y manos descansando sobre las piernas. "
+            elif scene == "Peluquería":
+                scene_instructions = (
+                    "Reproduce el salón de peluquería rosa y malva, el sillón de peluquería rosa, espejo iluminado, "
+                    "tocador, productos, flores y carros auxiliares. VickIA aparece de pie junto al sillón como maquilladora, "
+                    "con camiseta negra identificativa VickIA, cinturón de brochas y una brocha de maquillaje en la mano. "
+                    "La clienta está sentada en el sillón con el mono visible y los pies descalzos. "
+                )
+                pose_instructions = (
+                    "Replica la pose de la referencia: clienta sentada en el sillón, espalda apoyada, piernas hacia delante, "
+                    "manos descansando naturalmente en los reposabrazos y pies descalzos visibles cerca del suelo. "
+                )
+            else:
+                scene_instructions = (
+                    "Reproduce el salón de uñas rosa y malva, mesa blanca de manicura, apoyamanos, lámpara UV, esmaltes, "
+                    "herramientas y plantas junto a las ventanas. VickIA aparece sentada frente a la clienta como manicurista, "
+                    "con camiseta negra identificativa VickIA, atendiendo sus uñas con un pincel fino. "
+                )
+                pose_instructions = (
+                    "Replica la pose de la referencia: clienta sentada de lado en la silla rosa, antebrazos y manos apoyados "
+                    "sobre la mesa y el cojín de manicura, mientras VickIA trabaja sobre sus uñas. "
+                )
             preparation_prompt = (
-                "PASO PREVIO DE VESTIDO — TRANSFORMACIÓN CON EL VESTIDOR OFICIAL DE VICKIA. "
-                "La primera imagen, original.jpg, es la única autoridad para la identidad de la persona: "
-                "conserva exactamente su rostro, rasgos, edad aparente, tono y textura de piel, cabello, "
-                "anatomía, silueta y proporciones. La segunda imagen, Vestidor.jpg, es la referencia oficial "
-                "y OBLIGATORIA del escenario. SUSTITUYE COMPLETAMENTE el fondo de original.jpg por el "
-                "vestidor de Vestidor.jpg: está PROHIBIDO conservar, reutilizar, reconstruir o mezclar el "
-                "fondo de original.jpg. REPRODUCE el vestidor de referencia, habitación luminosa rosa, "
-                "malva y morada, ropa variada en percheros, bolsos, estanterías de zapatos variados, joyero, "
-                "pintauñas, perfumes, maquillaje y accesorios de peluquería, respetando su distribución. "
-                "Mantén el rótulo superior "
-                "«Estoy a punto de conocer a VickIA» y el mensaje inferior «Mirad lo que me hizo ponerme "
-                "para empezar la transformación. 😉» en una franja despejada, grande y perfectamente legible; "
-                "la persona no puede tapar el texto ni quedar encima de él. "
-                "IMPORTANTE SOBRE LA MUJER DE LA REFERENCIA: es solo una muestra de pose y vestuario. "
-                "No copies su identidad, cara, cuerpo, cabello ni rasgos físicos. Sustitúyela por la persona "
-                "de original.jpg, que debe seguir siendo reconocible. Usa como guía únicamente la pose frontal "
-                "relajada: ambas manos a la vista a los lados del cuerpo, dedos naturales y uñas visibles; "
-                "ambos pies visibles. Si hace falta, adapta suavemente la postura de la persona BASE a esa "
-                "posición neutra sin cambiar su anatomía ni proporciones. "
-                f"Sustituye toda la ropa por {('un mono corto de una pieza, ajustado y opaco, con manga corta y perneras cortas que terminan en la parte superior del muslo, siguiendo la fotografía de referencia del diseño de la prenda' if vestido_options['tipo'] == 'Corto' else 'un mono largo de una pieza, ajustado y opaco, con manga larga y perneras largas hasta los tobillos')}, "
-                f"en color {vestido_options['color'].lower()}, con acabado mate y tejido textil realista. "
-                "El mono debe adaptarse a la anatomía sin alterar el cuerpo. Los pies deben quedar completamente desnudos y visibles. "
-                "ORDEN ABSOLUTA: elimina cualquier zapato, zapatilla, bota, sandalia, chancla o calcetín que lleve la persona "
-                "en la fotografía original. No conserves ni reconstruyas su calzado original. No pongas ningún calzado "
-                "a la persona bajo ninguna circunstancia. Ambos pies deben mostrar piel natural, empeine, talón, planta "
-                "en la medida visible y dedos separados anatómicamente; uñas visibles y naturales. El mono azul acaba "
-                "deja ambos pies totalmente libres, sin cubrirlos. Esta condición tiene prioridad sobre cualquier "
-                "detalle visible en las imágenes de referencia o en el vestidor. No añadas guantes ni accesorios que oculten las uñas. "
-                "No copies la ropa, los zapatos ni los accesorios expuestos del vestidor sobre la persona. "
-                "REALISMO FOTOGRÁFICO OBLIGATORIO: evita por completo el aspecto artificial típico de imágenes IA. "
-                "La piel debe conservar textura humana real, poros finos, variaciones naturales de tono y microtextura; "
-                "nada de piel plastificada, encerada, excesivamente lisa o suavizada. El mono debe mostrar tejido textil "
-                "creíble, trama sutil, costuras y pliegues naturales en axilas, codos, cintura, caderas, rodillas y tobillos, "
-                "con tensión y caída coherentes con la postura; no debe parecer una superficie lisa pintada. Usa iluminación "
-                "fotográfica direccional y natural, con sombras suaves pero definidas, volumen y oclusión de contacto realistas, "
-                "sin sombreado plano ni uniforme. Manos y pies deben tener anatomía precisa: cinco dedos cuando sean visibles, "
-                "articulaciones, uñas, pliegues y separación natural, sin dedos fusionados, deformes ni detalles inventados. "
-                "Conserva pequeñas irregularidades naturales y un acabado de fotografía real, con nitidez y grano muy sutiles; "
-                "evita el acabado CGI, el retoque de belleza y la perfección artificial. "
-                "No realices todavía el vestido ni ningún cambio de la composición final. Devuelve una sola "
-                "imagen vertical completa, fotorrealista, con la persona claramente visible y el vestidor "
-                "integrado como escenario. Esta imagen será la BASE de continuidad para la composición posterior."
+                f"PASO PREVIO DE VESTIDO — ESCENARIO {scene.upper()} CON VICKIA COMO {vickia_role.upper()}. "
+                "La primera imagen, original.jpg, es la única autoridad para la identidad de la clienta: conserva "
+                "exactamente rostro, rasgos, edad aparente, tono y textura de piel, cabello, anatomía, silueta y proporciones. "
+                f"La segunda imagen, {scene_filename}, es la referencia visual OBLIGATORIA del escenario, la composición "
+                "y la pose. Sustituye por completo el fondo original por el escenario de esa fotografía; no mezcles "
+                "escenarios ni inventes otra distribución. "
+                + scene_instructions
+                + "VickIA es la anfitriona y debe aparecer en la imagen final de preparación, con su identidad visual "
+                "reconocible, gafas, flequillo y cabello castaño, vestida de negro como en la referencia. No confundas "
+                "a VickIA con la clienta: la clienta es la persona de original.jpg. "
+                "Incluye en la parte superior el rótulo «Estoy a punto de conocer a VickIA» y en una franja inferior "
+                "el texto exacto «Mirad cómo VickIA me hizo posar… 😉», con corazones y estilo rosa/morado. "
+                "Mantén ambos textos despejados, grandes y legibles, sin tapar a las personas. "
+                "La persona de original.jpg sustituye a la clienta modelo de la referencia: no copies la identidad, cara, "
+                "cuerpo, cabello ni rasgos físicos de la modelo de referencia. "
+                + pose_instructions
+                + f"Sustituye toda la ropa de la clienta por {('un mono corto de una pieza, ajustado y opaco, con manga corta y perneras cortas que terminan en la parte superior del muslo' if vestido_options['tipo'] == 'Corto' else 'un mono largo de una pieza, ajustado y opaco, con manga larga y perneras largas hasta los tobillos')}, "
+                + f"en color {vestido_options['color'].lower()}, acabado mate y tejido textil realista. "
+                "El mono debe adaptarse a la anatomía sin alterarla. Los pies deben quedar totalmente desnudos, sin zapatos, "
+                "zapatillas, botas, sandalias, chanclas ni calcetines. Dedos separados y uñas naturales visibles cuando "
+                "el encuadre lo permita. No copies la ropa ni los accesorios de la clienta de la fotografía de referencia. "
+                "REALISMO FOTOGRÁFICO OBLIGATORIO: piel con poros y microtextura, tejido con trama, costuras y pliegues "
+                "naturales, sombras direccionales suaves, manos y pies anatómicamente correctos, sin dedos fusionados, "
+                "sin acabado CGI, sin piel plastificada ni retoque de belleza. "
+                "No realices todavía el vestido ni la composición final. Devuelve una sola imagen vertical completa, "
+                "fotorrealista, con la clienta claramente reconocible, VickIA visible y el escenario elegido fielmente reproducido. "
+                "Esta imagen será la BASE de continuidad para la composición posterior."
             )
             preparation_order = [{
-                "filename": "Vestidor.jpg",
-                "label": "Vestidor oficial VickIA — fondo y pose de presentación",
+                "filename": "Escenario_preparacion.jpg",
+                "label": f"Escenario {scene} con VickIA — fondo, pose y presentación",
                 "image": vestidor_image,
             }]
         else:
@@ -4050,7 +4085,7 @@ class App(PromptMixin, BaseTk):
             )
             if is_vestido:
                 vestidor_image.save(
-                    preparation_dir / "Vestidor.jpg",
+                    preparation_dir / "Escenario_preparacion.jpg",
                     "JPEG", quality=95, subsampling=0, optimize=True,
                 )
             (preparation_dir / "mensaje.txt").write_text(
