@@ -127,6 +127,8 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
         self.assertIn('f"Copiar preparación con VickIA — {scene_name}"', app)
         self.assertIn("f\"{vestido_options['color']}", app)
         self.assertIn('vestido_options["tipo"] == "Corto"', app)
+        self.assertIn('"Peluquería": ("Peluqueria_VickIA.jpg", "estilista")', app)
+        self.assertIn("Peluquería · VickIA estilista y clienta en el sillón", app)
         self.assertIn('BASE (image 1, the result of the previous VickIA preparation step)', prompts)
         self.assertIn('BASE (imagen 1, resultado del paso previo de preparación con VickIA)', prompts)
         self.assertNotIn("mono azul en el vestidor VickIA", app)
