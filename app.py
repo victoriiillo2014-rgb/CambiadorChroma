@@ -751,16 +751,21 @@ class App(PromptMixin, BaseTk):
         self.update_photo_mode_ui()
         self.update_bare_legs_option()
         self.update_scene_controls()
-        # 1.06a es una instalación independiente y arranca directamente:
-        # no muestra bienvenida, aceptación de condiciones ni tutorial inicial.
-        if self._start_hidden:
+        # La instalación independiente se mantiene oculta hasta que el proceso
+        # de arranque confirme que la pantalla de precarga ya puede retirarse.
+
+    def show_main_window(self):
+        """Muestra la ventana principal únicamente cuando toda la interfaz está lista."""
+        if not self._start_hidden:
+            return
+        try:
             self.update_idletasks()
             self.deiconify()
-            try:
-                self.state("zoomed")
-            except tk.TclError:
-                pass
+            self.state("zoomed")
             self.lift()
+            self.focus_force()
+        except tk.TclError:
+            pass
 
     def open_bitacora(self):
         """Abre la historia del proyecto con la fotografía original de la Bitácora."""
