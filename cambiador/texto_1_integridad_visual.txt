@@ -80,8 +80,6 @@ Los teléfonos deben mantener proporciones, bordes, cámaras, lentes, flashes y 
 
 Las fundas deben presentar aberturas y bordes correctamente construidos. Los dedos no deben atravesar el dispositivo ni tapar de forma físicamente imposible sus componentes.
 
-Cuando aparezcan teléfonos en espejos o reflejos, el dispositivo reflejado debe corresponder con el que está tomando la fotografía, respetando su posición y orientación.
-
 ## 6. Ropa, confección, costuras y cierres
 
 Las prendas deben conservar una construcción textil realista. Las cremalleras deben tener dientes regulares, recorridos continuos y tiradores definidos. Los botones, broches, ojales, hebillas, cinturones y cierres deben estar correctamente colocados y conectados con la prenda.
@@ -149,14 +147,6 @@ Los elementos cortados por los bordes de la imagen deben tener una continuidad e
 
 El fondo debe recibir el mismo rigor de coherencia que el sujeto principal. No se deben rellenar huecos con objetos inventados o estructuras sin sentido.
 
-## 11. Espejos, reflejos y superficies reflectantes
-
-Los espejos deben respetar la posición, orientación, perspectiva y geometría de la escena. El reflejo de una persona debe corresponder con su postura, gestos, manos, dedos, ropa y accesorios reales.
-
-Los teléfonos y cámaras reflejados deben ser compatibles con el dispositivo que toma la fotografía. Los marcos de los espejos deben conservar una perspectiva coherente y los elementos reflejados, como paredes, puertas y suelos, deben mantener su continuidad geométrica.
-
-El vidrio, el metal, los escaparates y demás superficies reflectantes deben comportarse de acuerdo con su material, sin reflejos imposibles ni duplicaciones inexplicables.
-
 ## 12. Iluminación, sombras y contacto
 
 La iluminación debe formar un conjunto coherente que explique los reflejos y sombras de personas, prendas, objetos, paredes, muebles y suelo.
@@ -171,7 +161,7 @@ El pelo que cae sobre una prenda debe proyectar sombras compatibles con su posic
 
 El agua debe conservar ondas, reflejos, transparencia y distorsiones naturales. Las estructuras sumergidas deben mantener continuidad y refracción coherentes. La línea de contacto entre agua y piel debe mostrar una transición físicamente creíble.
 
-Las superficies transparentes y reflectantes deben respetar la perspectiva y sus propiedades ópticas. El desenfoque de fondo debe poder explicarse por la profundidad de campo, manteniendo una estructura subyacente coherente.
+Las superficies transparentes deben respetar la perspectiva y sus propiedades ópticas. El desenfoque de fondo debe poder explicarse por la profundidad de campo, manteniendo una estructura subyacente coherente.
 
 Las plantas, fotografías y objetos del fondo pueden aparecer desenfocados de manera natural cuando el enfoque está en el sujeto principal. No se debe intentar convertir todos los elementos en objetos perfectamente nítidos.
 
@@ -226,7 +216,6 @@ Tomar como referencias conceptuales de calidad, sin reproducir literalmente sus 
 - **Chanclas de pelo blanco:** mano sujetando con pulgar por arriba y cuatro dedos por debajo, fibras sintéticas individuales, suela moldeada, pie apoyado naturalmente y mimbre con tejido geométrico y sombras de contacto.
 - **Mono vaquero:** cuatro bolsillos simétricos, pespuntes de patronaje, cremallera central bien construida, manos dentro de bolsillos con pulgares naturales, zapatillas con cordones trenzados y denim con granulado diagonal.
 - **Leggings deportivos y top blanco:** punto acanalado adaptado a la anatomía, estampado elástico que sigue las deformaciones del tejido, costuras verticales tipo corsé, piel natural y fondo doméstico con rodapié, puerta, madera y sombras coherentes.
-- **Chándal rojo brillante y espejo:** agarre natural del teléfono, mano libre relajada, espejo con perspectiva correcta, reflejos del material siguiendo los pliegues, gomas elásticas bien fruncidas, ruido de poca luz y habitación con decoración coherente.
 
 
 
@@ -254,7 +243,7 @@ No cambies la cantidad de personas solicitada ni añadas acompañantes. Si una p
 
 ## Principio final
 
-La imagen debe ser físicamente creíble en su conjunto. Cada persona, objeto, prenda, material, mecanismo, superficie, reflejo y elemento del fondo debe conservar su lógica propia y relacionarse correctamente con los demás.
+La imagen debe ser físicamente creíble en su conjunto. Cada persona, objeto, prenda, material, mecanismo y elemento del fondo debe conservar su lógica propia y relacionarse correctamente con los demás.
 
 **Conservar lo correcto, corregir lo incoherente, no inventar detalles innecesarios y respetar las imperfecciones fotográficas legítimas. La prioridad es el realismo físico y visual, no la perfección artificial.**
 
