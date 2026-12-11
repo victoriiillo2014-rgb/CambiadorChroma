@@ -147,6 +147,10 @@ Los elementos cortados por los bordes de la imagen deben tener una continuidad e
 
 El fondo debe recibir el mismo rigor de coherencia que el sujeto principal. No se deben rellenar huecos con objetos inventados o estructuras sin sentido.
 
+## 11. Integración de la persona en la escena
+
+La persona BASE debe incorporarse en la ubicación y escala que corresponden dentro de FONDO, sin alterar la distribución del escenario. Cuando POSE esté activa, adapta la postura completa de POSE al espacio disponible, manteniendo la orientación, los apoyos y las relaciones físicas con los objetos. Ajusta únicamente lo imprescindible para que la integración sea anatómicamente viable. Conserva los elementos del fondo, la perspectiva, el encuadre y la iluminación que no se hayan solicitado cambiar.
+
 ## 12. Iluminación, sombras y contacto
 
 La iluminación debe formar un conjunto coherente que explique los reflejos y sombras de personas, prendas, objetos, paredes, muebles y suelo.
