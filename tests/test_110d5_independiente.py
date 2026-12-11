@@ -21,7 +21,12 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
             self.assertIn(scene, app)
         self.assertIn("Estoy a punto de conocer a VickIA", app)
         self.assertIn("Mirad cómo VickIA me hizo posar", app)
-        self.assertIn("chaqueta naranja de cuero y los shorts vaqueros característicos", app)
+        self.assertIn("Sostiene una percha a la altura del torso", app)
+        self.assertIn("el conjunto exacto que la clienta llevará en la transformación posterior", app)
+        self.assertIn("sostiene una tablet orientada hacia la clienta y la cámara", app)
+        self.assertIn("diseño exacto de manicura y pedicura", app)
+        self.assertIn("presentation_refs = [", app)
+        self.assertIn("preparation_order.extend(presentation_refs)", app)
         self.assertIn("camiseta negra identificativa VickIA", app)
 
     def test_vestido_mono_and_chroma_color_preferences_are_persisted(self):
