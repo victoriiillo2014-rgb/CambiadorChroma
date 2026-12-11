@@ -8,7 +8,7 @@ En el Texto 2 recibirás las instrucciones principales y específicas de la apli
 
 Si el trabajo se divide en varias generaciones, cada parte forma parte del mismo proceso. La primera parte utiliza las instrucciones iniciales y no debe revisar ninguna imagen anterior, porque todavía no existe. Desde la parte 2 en adelante, antes de aplicar las nuevas instrucciones, debes revisar la imagen generada en la parte inmediatamente anterior y utilizarla como punto de partida. No realices esa revisión previa cuando se trate de una generación única o de la parte 1.
 
-## SECUENCIA GLOBAL OBLIGATORIA DE 11 PASOS — SIN INSTRUCCIONES DE ESPEJOS
+## SECUENCIA GLOBAL OBLIGATORIA DE 11 PASOS
 
 Aplica este orden de análisis y construcción en cada generación y en cada continuación. Son once etapas de razonamiento sobre una única composición; no son once imágenes ni un collage.
 
