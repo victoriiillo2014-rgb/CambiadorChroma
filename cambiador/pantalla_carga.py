@@ -7,6 +7,7 @@ from pathlib import Path
 from PIL import Image, ImageTk, ImageSequence, ImageDraw
 
 WELCOME = "VickIA está organizando todo. Ve pensando cuál será tu próximo proyecto…"
+READY = "¡Ya estoy! Quítate de en medio… ¡que salgo yo! 😄"
 NAVY = "#101b36"
 
 
@@ -107,7 +108,10 @@ def run_splash(marker):
     image_label.image = frames[0]
     root.update_idletasks()
 
-    state = {"index": 0, "closed": False, "shown_at": None}
+    state = {
+        "index": 0, "closed": False, "shown_at": None,
+        "ready_at": None, "ready_message_shown": False,
+    }
 
     def animate():
         if state["closed"]:
@@ -119,10 +123,27 @@ def run_splash(marker):
 
     def poll_close():
         if os.path.exists(marker):
-            # Aunque Cambiador termine de inicializarse rápido, deja visible el GIF y el mensaje.
-            elapsed = time.monotonic() - (state["shown_at"] or time.monotonic())
-            if elapsed < 5.0:
-                root.after(max(100, int((5.0 - elapsed) * 1000)), poll_close)
+            # El proceso principal escribe «ready» solo cuando toda la interfaz
+            # está construida. Entonces VickIA anuncia que ya está lista.
+            try:
+                signal = Path(marker).read_text(encoding="utf-8").strip()
+            except OSError:
+                signal = ""
+            if signal == "ready" and not state["ready_message_shown"]:
+                text_label.configure(text=READY)
+                state["ready_message_shown"] = True
+                state["ready_at"] = time.monotonic()
+
+            # Mantener la precarga al menos cinco segundos y dejar que se lea
+            # el mensaje final antes de retirar la ventana.
+            now = time.monotonic()
+            elapsed = now - (state["shown_at"] or now)
+            ready_elapsed = now - (state["ready_at"] or now)
+            if elapsed < 5.0 or (state["ready_message_shown"] and ready_elapsed < 1.8):
+                root.after(100, poll_close)
+                return
+            if not state["ready_message_shown"]:
+                root.after(100, poll_close)
                 return
             state["closed"] = True
             try:
