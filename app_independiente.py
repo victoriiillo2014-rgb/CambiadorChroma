@@ -74,12 +74,14 @@ def _signal_splash_ready(marker):
             pass
 
 
-def _show_after_splash(application, marker):
+def _show_after_splash(application, marker, attempts=0):
     """Espera a que la precarga se retire antes de mostrar la ventana principal."""
-    if not marker or not Path(marker).exists():
+    if not marker or not Path(marker).exists() or attempts >= 150:
+        # Si el proceso auxiliar de la animación no arrancara, nunca dejar
+        # la aplicación invisible: mostrarla tras un tiempo de seguridad.
         application.show_main_window()
         return
-    application.after(80, lambda: _show_after_splash(application, marker))
+    application.after(80, lambda: _show_after_splash(application, marker, attempts + 1))
 
 
 if __name__ == "__main__":
