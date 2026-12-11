@@ -1008,6 +1008,41 @@ class PromptMixin:
                 "modificar ese rasgo cuando las instrucciones indiquen que debe conservarse. Aplica el plan de "
                 "forma coherente a toda la imagen y a cada persona; no te limites a repetir las opciones como una lista."
             )
+        # En modo Vestido, cada atributo tiene una única fuente de autoridad.
+        if str(self.clothing_var.get()).strip().lower() == "vestido":
+            if english:
+                prompt += (
+                    "\\n\\nDRESS MODE — EXCLUSIVE REFERENCE AUTHORITY MAP: "
+                    "BASE (image 1, the result of the previous Vestidor step) is the ONLY authority for identity, "
+                    "face, skin, hair, anatomy and body proportions. FONDO is the ONLY authority for the actual "
+                    "work scene, its furniture, objects, layout, perspective and lighting. If FONDO contains a "
+                    "person, preserve only that person's exact location and scale as a spatial anchor; ignore "
+                    "that person's identity, clothing and posture. POSE is the ONLY authority for the requested "
+                    "body posture, including torso, head, arms, both hands, legs and feet; do not borrow posture "
+                    "from a person in FONDO. VESTIDO is the ONLY authority for the dress design and construction. "
+                    "ZAPATILLAS / footwear reference is the ONLY authority for shoes. Never let one source define "
+                    "another source's category. The previous generated image is a continuity canvas: preserve its "
+                    "successful edits, but do not treat it as a new authority or use it to reinterpret any original "
+                    "reference. In every continuation, preserve the already established scene and posture exactly; "
+                    "apply only the new category changes and keep all original category authorities in force."
+                )
+            else:
+                prompt += (
+                    "\\n\\nMODO VESTIDO — MAPA EXCLUSIVO DE AUTORIDAD DE REFERENCIAS: "
+                    "BASE (imagen 1, resultado del paso previo Vestidor) es la ÚNICA autoridad para identidad, "
+                    "rostro, piel, cabello, anatomía y proporciones corporales. FONDO es la ÚNICA autoridad para "
+                    "el escenario real del trabajo, muebles, objetos, distribución, perspectiva e iluminación. "
+                    "Si FONDO contiene una persona, conserva únicamente su ubicación y escala exactas como ancla "
+                    "espacial; ignora su identidad, ropa y postura. POSE es la ÚNICA autoridad para la postura "
+                    "corporal solicitada, incluidos torso, cabeza, brazos, ambas manos, piernas y pies; nunca "
+                    "tomes la postura de una persona que aparezca en FONDO. VESTIDO es la ÚNICA autoridad para "
+                    "el diseño y construcción del vestido. La referencia de ZAPATILLAS / calzado es la ÚNICA "
+                    "autoridad para los zapatos. Ninguna fuente puede definir la categoría de otra. La imagen "
+                    "generada anteriormente es un soporte de continuidad: conserva sus aciertos, pero no la "
+                    "conviertas en una nueva autoridad ni la uses para reinterpretar las referencias originales. "
+                    "En cada continuación, conserva exactamente el escenario y la postura ya establecidos; "
+                    "aplica solo los cambios de las nuevas categorías y mantén vigentes las autoridades originales."
+                )
         has_head_accessory = any(item.get("kind") == "Complementos de cabeza" for item in self.accessories)
         has_hair_reference = self.slots["peinado"].image is not None
         has_facial_makeup = bool(self.makeup_references)
