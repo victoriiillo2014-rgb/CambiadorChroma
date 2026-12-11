@@ -3282,7 +3282,6 @@ class App(PromptMixin, BaseTk):
             animate()
         self._center_window(win, self)
         win.lift()
-        win.attributes("-topmost", True)
         win.update_idletasks()
         self.update()
         # Cierre de seguridad si alguna validación interrumpe el flujo antes de crear la ventana final.
@@ -3317,7 +3316,9 @@ class App(PromptMixin, BaseTk):
         """Genera un paquete único o varias partes sin superar 10 archivos por parte."""
         if not self.slots["base"].image:
             messagebox.showwarning("Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).", parent=self)
+            self._close_generation_wait()
             return
+        self._begin_generation_wait()
         style_var = getattr(self, "image_style_var", None)
         if style_var is not None and style_var.get() == "Funko":
             name = simpledialog.askstring(
@@ -3325,12 +3326,14 @@ class App(PromptMixin, BaseTk):
                 initialvalue=self.funko_name, parent=self,
             )
             if name is None:
+                self._close_generation_wait()
                 return
             series = simpledialog.askstring(
                 "Figura Funko", "¿Qué nombre quieres para la serie de la caja?",
                 initialvalue=self.funko_series or "Cambiador de Vic", parent=self,
             )
             if series is None:
+                self._close_generation_wait()
                 return
 
             edition_options = (
@@ -3384,6 +3387,7 @@ class App(PromptMixin, BaseTk):
             edition_win.grab_set()
             self.wait_window(edition_win)
             if edition_result["value"] is None:
+                self._close_generation_wait()
                 return
 
             self.funko_edition = edition_result["value"]
@@ -3395,6 +3399,7 @@ class App(PromptMixin, BaseTk):
                         "Para Funko Pop! Moments, carga primero una fotografía en la ranura «Fondo».",
                         parent=self,
                     )
+                    self._close_generation_wait()
                     return
                 collection_number = simpledialog.askstring(
                     "Funko Pop! Moments",
@@ -3403,6 +3408,7 @@ class App(PromptMixin, BaseTk):
                     parent=self,
                 )
                 if collection_number is None:
+                    self._close_generation_wait()
                     return
                 collection_number = collection_number.strip()
                 if collection_number and not re.fullmatch(r"\d{2}", collection_number):
@@ -3411,6 +3417,7 @@ class App(PromptMixin, BaseTk):
                         "El número de colección debe tener exactamente dos cifras (00–99).",
                         parent=self,
                     )
+                    self._close_generation_wait()
                     return
                 self.funko_number = collection_number
                 self.funko_moments_respect_background_pose = messagebox.askyesno(
@@ -3428,6 +3435,7 @@ class App(PromptMixin, BaseTk):
                     parent=self,
                 )
                 if units is None:
+                    self._close_generation_wait()
                     return
                 self.funko_units = units
                 kind = simpledialog.askstring(
@@ -3435,6 +3443,7 @@ class App(PromptMixin, BaseTk):
                     initialvalue=self.funko_type, parent=self,
                 )
                 if kind is None:
+                    self._close_generation_wait()
                     return
                 self.funko_type = kind.strip() or ""
             else:
@@ -3443,6 +3452,7 @@ class App(PromptMixin, BaseTk):
                     initialvalue=self.funko_type, parent=self,
                 )
                 if kind is None:
+                    self._close_generation_wait()
                     return
                 self.funko_type = kind.strip() or ""
 
@@ -3461,6 +3471,7 @@ class App(PromptMixin, BaseTk):
             _prompt, references = self.build_prompt()
         except Exception as e:
             messagebox.showerror("No se pudo preparar la generación", f"Detalle: {e}", parent=self)
+            self._close_generation_wait()
             return
 
         moments_pose_from_background = (
@@ -3478,6 +3489,7 @@ class App(PromptMixin, BaseTk):
                 "la generación para evitar enviar instrucciones sin su fotografía.",
                 parent=self,
             )
+            self._close_generation_wait()
             return
 
         try:
@@ -3485,13 +3497,13 @@ class App(PromptMixin, BaseTk):
             self.status.configure(text=f"Diseño guardado: {design_path.name}")
         except Exception as e:
             messagebox.showerror("No se pudo guardar el diseño", f"No se ha preparado la generación para evitar perder la configuración completa.\n\nDetalle: {e}", parent=self)
+            self._close_generation_wait()
             return
 
         # Las BASE con ropa se preparan en dos envíos consecutivos:
         # primero se genera el mono chroma y después se compone sobre ese resultado.
         # Solo uñas y el flujo Mono actual mantienen su comportamiento original.
         if self.base_is_normal and self.base_description.lower() == "con ropa":
-            self._begin_generation_wait()
             return self._copy_clothed_base_two_step(references)
 
         reference_count = len(references)
@@ -3516,8 +3528,8 @@ class App(PromptMixin, BaseTk):
             parent=self,
         )
         if not accepted:
+            self._close_generation_wait()
             return
-        self._begin_generation_wait()
         return self._copy_instructions_split(references)
 
     def _copy_instructions_split(self, full_order):
