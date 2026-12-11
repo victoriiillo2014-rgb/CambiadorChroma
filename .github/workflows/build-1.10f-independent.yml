@@ -121,15 +121,15 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path paquete-1.10f | Out-Null
+          New-Item -ItemType Directory -Force -Path paquete-1.10f-prueba | Out-Null
           # El ejecutable y sus dependencias de terceros se distribuyen en modo onedir.
-          Copy-Item "dist/Cambiador/*" "paquete-1.10f/" -Recurse -Force
+          Copy-Item "dist/Cambiador/*" "paquete-1.10f-prueba/" -Recurse -Force
           # Los módulos propios se mantienen fuera del EXE para poder actualizarlos por separado.
-          Copy-Item "cambiador" "paquete-1.10f/cambiador" -Recurse -Force
-          New-Item -ItemType Directory -Force -Path "paquete-1.10f/Modelos" | Out-Null
-          Set-Content -Encoding utf8 "paquete-1.10f/Modelos/LEEME.txt" -Value "Carpeta para los archivos locales de modelos de esta instalación."
-          Set-Content -Encoding utf8 "paquete-1.10f/LEEME.txt" -Value @(
-            "Cambiador 1.10f independiente y modular",
+          Copy-Item "cambiador" "paquete-1.10f-prueba/cambiador" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete-1.10f-prueba/Modelos" | Out-Null
+          Set-Content -Encoding utf8 "paquete-1.10f-prueba/Modelos/LEEME.txt" -Value "Carpeta para los archivos locales de modelos de esta instalación."
+          Set-Content -Encoding utf8 "paquete-1.10f-prueba/LEEME.txt" -Value @(
+            "Cambiador 1.10f - carga y ventanas (prueba) y modular",
             "",
             "Ejecuta Cambiador.exe para iniciar la aplicación.",
             "La carpeta cambiador contiene los módulos propios externos; no la elimines ni la muevas.",
@@ -137,26 +137,26 @@ jobs:
             "Los diseños .cdesign se guardan en la carpeta indicada en Ajustes (por defecto, junto a Cambiador.exe).",
             "La configuración de esta instalación se guarda en Configuración, junto al ejecutable."
           )
-          if (-not (Test-Path "paquete-1.10f/Cambiador.exe")) { throw "Falta Cambiador.exe." }
-          if (-not (Test-Path "paquete-1.10f/cambiador/prompts.py")) { throw "Falta el módulo externo cambiador/prompts.py." }
-          if (-not (Test-Path "paquete-1.10f/cambiador/configuracion.py")) { throw "Falta el módulo externo cambiador/configuracion.py." }
-          if (-not (Test-Path "paquete-1.10f/cambiador/texto_1_integridad_visual.txt")) { throw "Falta el Texto 1 de reglas generales." }
-          python -c "import sys; from pathlib import Path; sys.path.insert(0, str(Path('paquete-1.10f').resolve())); import cambiador; import cambiador.constantes; import cambiador.configuracion; import cambiador.vistas_imagen; import cambiador.prompts; import cambiador.referencias; print('OK: módulos externos importables desde la carpeta instalada')"
-          Compress-Archive -Path "paquete-1.10f/*" -DestinationPath Cambiador_v1.10f_independiente.zip -Force
+          if (-not (Test-Path "paquete-1.10f-prueba/Cambiador.exe")) { throw "Falta Cambiador.exe." }
+          if (-not (Test-Path "paquete-1.10f-prueba/cambiador/prompts.py")) { throw "Falta el módulo externo cambiador/prompts.py." }
+          if (-not (Test-Path "paquete-1.10f-prueba/cambiador/configuracion.py")) { throw "Falta el módulo externo cambiador/configuracion.py." }
+          if (-not (Test-Path "paquete-1.10f-prueba/cambiador/texto_1_integridad_visual.txt")) { throw "Falta el Texto 1 de reglas generales." }
+          python -c "import sys; from pathlib import Path; sys.path.insert(0, str(Path('paquete-1.10f-prueba').resolve())); import cambiador; import cambiador.constantes; import cambiador.configuracion; import cambiador.vistas_imagen; import cambiador.prompts; import cambiador.referencias; print('OK: módulos externos importables desde la carpeta instalada')"
+          Compress-Archive -Path "paquete-1.10f-prueba/*" -DestinationPath Cambiador_v1.10f_carga_y_ventanas.zip -Force
 
       - name: Publicar ZIP de instalación
         uses: actions/upload-artifact@v4
         with:
-          name: Cambiador_v1.10f_independiente
-          path: Cambiador_v1.10f_independiente.zip
+          name: Cambiador_v1.10f_carga_y_ventanas
+          path: Cambiador_v1.10f_carga_y_ventanas.zip
           retention-days: 90
 
       - name: Publicar versión independiente en borrador
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.10f-independiente
-          name: Cambiador 1.10f independiente
+          tag_name: v1.10f-carga-y-ventanas-prueba
+          name: Cambiador 1.10f - carga y ventanas (prueba)
           draft: true
           body: Versión independiente 1.10f. ZIP de instalación generado y comprobado mediante GitHub Actions.
-          files: Cambiador_v1.10f_independiente.zip
+          files: Cambiador_v1.10f_carga_y_ventanas.zip
           overwrite_files: true
