@@ -3510,7 +3510,6 @@ class App(PromptMixin, BaseTk):
         total_photo_count = reference_count + 1
         hand_mode = self.base_is_normal and self.base_description.lower() == "solo uñas"
         if total_photo_count <= 8 or hand_mode:
-            self._begin_generation_wait()
             return self._copy_instructions_single()
 
         # La primera parte reserva un archivo para Texto 1: admite 7 referencias;
