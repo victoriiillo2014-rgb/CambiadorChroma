@@ -3666,6 +3666,10 @@ class App(PromptMixin, BaseTk):
                         if base_path.is_file():
                             files.append(str(base_path))
                             break
+                    # En Vestido, adjuntar también la imagen del vestidor como referencia obligatoria.
+                    vestidor_path = phase_dir / "Vestidor.jpg"
+                    if vestidor_path.is_file():
+                        files.append(str(vestidor_path))
                 for item in references:
                     reference_path = phase_dir / item["filename"]
                     if reference_path.is_file():
@@ -3920,12 +3924,15 @@ class App(PromptMixin, BaseTk):
                 "relajada: ambas manos a la vista a los lados del cuerpo, dedos naturales y uñas visibles; "
                 "ambos pies visibles. Si hace falta, adapta suavemente la postura de la persona BASE a esa "
                 "posición neutra sin cambiar su anatomía ni proporciones. "
-                "Sustituye toda la ropa por un mono corporal azul real, opaco, liso y ceñido, de cuello alto, "
-                "manga larga y cobertura completa hasta muñecas y tobillos. El mono azul debe verse claramente "
-                "en el resultado y cubrir el cuerpo como una única prenda continua. La persona debe aparecer "
-                "DESCALZA: ambos pies sin zapatos, sin zapatillas, sin sandalias, sin botas y sin calcetines; "
-                "muestra los pies y los dedos de forma natural. No añadas guantes ni accesorios que oculten las uñas. "
-                "No copies la ropa ni el calzado expuestos del vestidor sobre la persona. "
+                "Sustituye toda la ropa por un mono corporal azul real, opaco, liso y ceñido, de cuello alto y manga larga, "
+                "que termine en los tobillos SIN CUBRIR LOS PIES. Los pies deben quedar completamente desnudos y visibles. "
+                "ORDEN ABSOLUTA: elimina cualquier zapato, zapatilla, bota, sandalia, chancla o calcetín que lleve la persona "
+                "en la fotografía original. No conserves ni reconstruyas su calzado original. No pongas ningún calzado "
+                "a la persona bajo ninguna circunstancia. Ambos pies deben mostrar piel natural, empeine, talón, planta "
+                "en la medida visible y dedos separados anatómicamente; uñas visibles y naturales. El mono azul acaba "
+                "justo en los tobillos y deja ambos pies totalmente libres. Esta condición tiene prioridad sobre cualquier "
+                "detalle visible en las imágenes de referencia o en el vestidor. No añadas guantes ni accesorios que oculten las uñas. "
+                "No copies la ropa, los zapatos ni los accesorios expuestos del vestidor sobre la persona. "
                 "No realices todavía el vestido ni ningún cambio de la composición final. Devuelve una sola "
                 "imagen vertical completa, fotorrealista, con la persona claramente visible y el vestidor "
                 "integrado como escenario. Esta imagen será la BASE de continuidad para la composición posterior."
