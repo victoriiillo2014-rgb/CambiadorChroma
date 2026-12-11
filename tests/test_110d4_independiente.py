@@ -4,7 +4,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class Cambiador110d4IndependienteTests(unittest.TestCase):
+class Cambiador110d5IndependienteTests(unittest.TestCase):
     def test_vestidor_preparation_is_specific(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
         self.assertIn("mono corporal azul real", app)
@@ -39,12 +39,12 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
     def test_splash_message_and_minimum_display_time(self):
         splash = (ROOT / "cambiador" / "pantalla_carga.py").read_text(encoding="utf-8")
         self.assertIn("VickIA está organizando todo.", splash)
-        self.assertIn("elapsed < 3.2", splash)
+        self.assertIn("elapsed < 5.0", splash)
         self.assertIn('font=("Segoe UI", 11, "bold")', splash)
 
     def test_application_version_is_110d4(self):
         version = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "1.10d4 independiente"', version)
+        self.assertIn('APP_VERSION = "1.10d5 independiente"', version)
 
     def test_splash_is_connected_to_independent_startup(self):
         launcher = (ROOT / "app_independiente.py").read_text(encoding="utf-8")
