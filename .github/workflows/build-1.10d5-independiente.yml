@@ -134,6 +134,12 @@ jobs:
           New-Item -ItemType Directory -Force -Path paquete-1.10d5 | Out-Null
           # El ejecutable y sus dependencias de terceros se distribuyen en modo onedir.
           Copy-Item "dist/Cambiador/*" "paquete-1.10d5/" -Recurse -Force
+          # Verificar que PyInstaller haya colocado las tres escenas dentro de _internal/assets.
+          foreach ($asset in @("Vestidor_VickIA.jpg", "Peluqueria_VickIA.jpg", "Unas_VickIA.jpg")) {
+            if (-not (Test-Path "paquete-1.10d5/_internal/assets/$asset")) {
+              throw "El paquete instalado no contiene _internal/assets/$asset."
+            }
+          }
           # Los módulos propios se mantienen fuera del EXE para poder actualizarlos por separado.
           Copy-Item "cambiador" "paquete-1.10d5/cambiador" -Recurse -Force
           New-Item -ItemType Directory -Force -Path "paquete-1.10d5/Modelos" | Out-Null
