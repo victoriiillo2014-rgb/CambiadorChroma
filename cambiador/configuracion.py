@@ -140,6 +140,8 @@ def load_config():
             "funko_moments_respect_background_pose": bool(data.get("funko_moments_respect_background_pose", True)),
             "catalogador_instalado": bool(data.get("catalogador_instalado", False)),
             "catalogador_exe": data.get("catalogador_exe", ""),
+            "vestido_tipo_mono": data.get("vestido_tipo_mono", "Largo"),
+            "vestido_color_chroma": data.get("vestido_color_chroma", "Verde chroma"),
         }
         if clean_independent:
             clean["independiente_memoria_limpia_v2"] = True
@@ -196,6 +198,8 @@ def save_config(cfg):
             "funko_moments_respect_background_pose": bool(cfg.get("funko_moments_respect_background_pose", True)),
             "catalogador_instalado": bool(cfg.get("catalogador_instalado", False)),
             "catalogador_exe": cfg.get("catalogador_exe", ""),
+            "vestido_tipo_mono": cfg.get("vestido_tipo_mono", "Largo"),
+            "vestido_color_chroma": cfg.get("vestido_color_chroma", "Verde chroma"),
         }
         if "independiente_memoria_limpia_v1" in cfg:
             clean["independiente_memoria_limpia_v1"] = bool(cfg["independiente_memoria_limpia_v1"])
