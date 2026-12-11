@@ -29,7 +29,7 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
     def test_center_window_respects_monitor_work_area(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
         start = app.index("    def _center_window(")
-        end = app.index("\\n    def ", start + 6)
+        end = app.index("\n    def ", start + 6)
         method = app[start:end]
         self.assertIn("MonitorFromWindow", method)
         self.assertIn("GetMonitorInfoW", method)
