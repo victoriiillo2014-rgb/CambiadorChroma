@@ -31,6 +31,7 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
         start = app.index("    def _center_window(")
         end = app.index("\n    def ", start + 6)
         method = app[start:end]
+        self.assertIn("MonitorFromWindow.restype = ctypes.c_void_p", method)
         self.assertIn("MonitorFromWindow", method)
         self.assertIn("GetMonitorInfoW", method)
         self.assertIn("factor = min(1.0", method)

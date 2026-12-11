@@ -909,11 +909,15 @@ class App(PromptMixin, BaseTk):
                     _fields_ = [("cbSize", wintypes.DWORD), ("rcMonitor", RECT),
                                 ("rcWork", RECT), ("dwFlags", wintypes.DWORD)]
 
+                user32 = ctypes.windll.user32
+                user32.MonitorFromWindow.restype = ctypes.c_void_p
+                user32.GetMonitorInfoW.argtypes = [ctypes.c_void_p, ctypes.POINTER(MONITORINFO)]
+                user32.GetMonitorInfoW.restype = wintypes.BOOL
                 hwnd = parent.winfo_id()
-                monitor = ctypes.windll.user32.MonitorFromWindow(hwnd, 2)
+                monitor = user32.MonitorFromWindow(hwnd, 2)
                 info = MONITORINFO()
                 info.cbSize = ctypes.sizeof(MONITORINFO)
-                if monitor and ctypes.windll.user32.GetMonitorInfoW(monitor, ctypes.byref(info)):
+                if monitor and user32.GetMonitorInfoW(monitor, ctypes.byref(info)):
                     r = info.rcWork
                     area = (r.left, r.top, r.right - r.left, r.bottom - r.top)
             except Exception:
