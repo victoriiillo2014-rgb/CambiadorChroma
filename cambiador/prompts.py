@@ -1012,8 +1012,8 @@ class PromptMixin:
         if str(self.clothing_var.get()).strip().lower() == "vestido":
             if english:
                 prompt += (
-                    "\\n\\nDRESS MODE — EXCLUSIVE REFERENCE AUTHORITY MAP: "
-                    "BASE (image 1, the result of the previous Vestidor step) is the ONLY authority for identity, "
+                    "\n\nDRESS MODE — EXCLUSIVE REFERENCE AUTHORITY MAP: "
+                    "BASE (image 1, the result of the previous VickIA preparation step) is the ONLY authority for identity, "
                     "face, skin, hair, anatomy and body proportions. FONDO is the ONLY authority for the actual "
                     "work scene, its furniture, objects, layout, perspective and lighting. If FONDO contains a "
                     "person, preserve only that person's exact location and scale as a spatial anchor; ignore "
@@ -1028,8 +1028,8 @@ class PromptMixin:
                 )
             else:
                 prompt += (
-                    "\\n\\nMODO VESTIDO — MAPA EXCLUSIVO DE AUTORIDAD DE REFERENCIAS: "
-                    "BASE (imagen 1, resultado del paso previo Vestidor) es la ÚNICA autoridad para identidad, "
+                    "\n\nMODO VESTIDO — MAPA EXCLUSIVO DE AUTORIDAD DE REFERENCIAS: "
+                    "BASE (imagen 1, resultado del paso previo de preparación con VickIA) es la ÚNICA autoridad para identidad, "
                     "rostro, piel, cabello, anatomía y proporciones corporales. FONDO es la ÚNICA autoridad para "
                     "el escenario real del trabajo, muebles, objetos, distribución, perspectiva e iluminación. "
                     "Si FONDO contiene una persona, conserva únicamente su ubicación y escala exactas como ancla "
