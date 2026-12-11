@@ -888,18 +888,107 @@ class App(PromptMixin, BaseTk):
 
     @staticmethod
     def _center_window(win, parent):
-        """Centra una ventana modal respecto a su ventana principal."""
+        """Mide la ventana, respeta el área útil del monitor y la centra sin tapar la barra de tareas."""
         win.update_idletasks()
         parent.update_idletasks()
-        width = win.winfo_reqwidth()
-        height = win.winfo_reqheight()
+        requested_width = max(1, win.winfo_reqwidth())
+        requested_height = max(1, win.winfo_reqheight())
+
+        # Obtener el área de trabajo del monitor donde está la ventana principal.
+        area = None
+        if sys.platform == "win32":
+            try:
+                import ctypes
+                from ctypes import wintypes
+
+                class RECT(ctypes.Structure):
+                    _fields_ = [("left", wintypes.LONG), ("top", wintypes.LONG),
+                                ("right", wintypes.LONG), ("bottom", wintypes.LONG)]
+
+                class MONITORINFO(ctypes.Structure):
+                    _fields_ = [("cbSize", wintypes.DWORD), ("rcMonitor", RECT),
+                                ("rcWork", RECT), ("dwFlags", wintypes.DWORD)]
+
+                hwnd = parent.winfo_id()
+                monitor = ctypes.windll.user32.MonitorFromWindow(hwnd, 2)
+                info = MONITORINFO()
+                info.cbSize = ctypes.sizeof(MONITORINFO)
+                if monitor and ctypes.windll.user32.GetMonitorInfoW(monitor, ctypes.byref(info)):
+                    r = info.rcWork
+                    area = (r.left, r.top, r.right - r.left, r.bottom - r.top)
+            except Exception:
+                area = None
+
+        if area is None:
+            area = (0, 0, parent.winfo_screenwidth(), parent.winfo_screenheight())
+
+        left, top, available_width, available_height = area
+        margin = 24
+        max_width = max(320, available_width - margin * 2)
+        max_height = max(240, available_height - margin * 2)
+
+        # Si el contenido no cabe, reducir proporcionalmente fuentes, rellenos
+        # y dimensiones de los controles antes de limitar el tamaño de la ventana.
+        factor = min(1.0, max_width / requested_width, max_height / requested_height)
+        if factor < 0.98:
+            try:
+                import tkinter.font as tkfont
+                retained_fonts = []
+
+                def scale_widget(widget):
+                    try:
+                        font_spec = widget.cget("font")
+                        if font_spec:
+                            copied_font = tkfont.Font(root=win, font=font_spec)
+                            current_size = int(copied_font.actual().get("size", 10))
+                            if current_size > 0:
+                                copied_font.configure(size=max(7, round(current_size * factor)))
+                                widget.configure(font=copied_font)
+                                retained_fonts.append(copied_font)
+                    except (tk.TclError, TypeError, ValueError):
+                        pass
+
+                    for option in ("padx", "pady"):
+                        try:
+                            value = widget.cget(option)
+                            if isinstance(value, (int, float)):
+                                widget.configure(**{option: max(1, round(value * factor))})
+                        except (tk.TclError, TypeError, ValueError):
+                            pass
+
+                    try:
+                        padding = widget.cget("padding")
+                        if padding:
+                            values = win.tk.splitlist(padding)
+                            scaled = [max(1, round(float(value) * factor)) for value in values]
+                            widget.configure(padding=tuple(scaled))
+                    except (tk.TclError, TypeError, ValueError):
+                        pass
+
+                    for child in widget.winfo_children():
+                        scale_widget(child)
+
+                for child in win.winfo_children():
+                    scale_widget(child)
+                win._dialog_scaled_fonts = retained_fonts
+                win.update_idletasks()
+                requested_width = max(1, win.winfo_reqwidth())
+                requested_height = max(1, win.winfo_reqheight())
+            except Exception:
+                pass
+
+        width = min(requested_width, max_width)
+        height = min(requested_height, max_height)
+
         px = parent.winfo_rootx()
         py = parent.winfo_rooty()
         pw = max(parent.winfo_width(), 1)
         ph = max(parent.winfo_height(), 1)
         x = px + (pw - width) // 2
         y = py + (ph - height) // 2
-        win.geometry(f"+{max(0, x)}+{max(0, y)}")
+        x = min(max(left + margin, x), left + available_width - width - margin)
+        y = min(max(top + margin, y), top + available_height - height - margin)
+        win.geometry(f"{width}x{height}+{x}+{y}")
 
     def ask_clothing_reference_type(self):
         """Identifica el tipo de prenda mostrado en la foto que se está cargando en Ropa."""
