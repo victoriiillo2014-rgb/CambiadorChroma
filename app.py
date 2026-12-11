@@ -3983,18 +3983,22 @@ class App(PromptMixin, BaseTk):
             if scene == "Vestidor":
                 scene_instructions = (
                     "Reproduce el vestidor luminoso rosa, malva y morado, los percheros, bolsos, zapatos, tocador y puf. "
-                    "VickIA aparece de pie como asesora de vestuario, vestida con camiseta negra identificativa VickIA, "
-                    "pantalones vaqueros y zapatillas. La chaqueta naranja de cuero y los shorts vaqueros característicos "
-                    "de VickIA deben estar colgados juntos en una percha claramente visible, no puestos en ella. "
-                    "La clienta aparece sentada en el puf, con postura relajada de presentación y pies descalzos visibles. "
+                    "VickIA aparece de pie como asesora de vestuario, vestida con su camiseta negra identificativa, "
+                    "pantalones vaqueros y zapatillas. Sostiene una percha a la altura del torso y presenta claramente "
+                    "el conjunto exacto que la clienta llevará en la transformación posterior, orientado hacia la clienta "
+                    "y hacia la cámara para que se vean bien todas las prendas. Ese conjunto debe seguir las referencias "
+                    "de ropa seleccionadas que se adjuntan en este paso; no inventes un conjunto decorativo distinto. "
+                    "La clienta aparece sentada en el puf mirando a VickIA y a la prenda, con pies descalzos visibles. "
                 )
                 pose_instructions = "La clienta está sentada en el puf, con torso erguido y manos descansando sobre las piernas. "
             elif scene == "Peluquería":
                 scene_instructions = (
                     "Reproduce el salón de peluquería rosa y malva, el sillón de peluquería rosa, espejo iluminado, "
-                    "tocador, productos, flores y carros auxiliares. VickIA aparece de pie junto al sillón como maquilladora, "
-                    "con camiseta negra identificativa VickIA, cinturón de brochas y una brocha de maquillaje en la mano. "
-                    "La clienta está sentada en el sillón con el mono visible y los pies descalzos. "
+                    "tocador, productos, flores y carros auxiliares. VickIA aparece de pie junto al sillón como estilista, "
+                    "con camiseta negra identificativa VickIA, y sostiene una tablet orientada hacia la clienta y la cámara. "
+                    "En la pantalla se ve con claridad una fotografía de la propuesta de peinado exacta que se aplicará "
+                    "después, siguiendo peinado.jpg si está adjunta; no muestres un peinado genérico o diferente. "
+                    "La clienta está sentada en el sillón mirando la tablet, con el mono visible y los pies descalzos. "
                 )
                 pose_instructions = (
                     "Replica la pose de la referencia: clienta sentada en el sillón, espalda apoyada, piernas hacia delante, "
@@ -4004,7 +4008,9 @@ class App(PromptMixin, BaseTk):
                 scene_instructions = (
                     "Reproduce el salón de uñas rosa y malva, mesa blanca de manicura, apoyamanos, lámpara UV, esmaltes, "
                     "herramientas y plantas junto a las ventanas. VickIA aparece sentada frente a la clienta como manicurista, "
-                    "con camiseta negra identificativa VickIA, atendiendo sus uñas con un pincel fino. "
+                    "con camiseta negra identificativa VickIA, y le presenta una tablet o muestrario claramente visible "
+                    "con el diseño exacto de manicura y pedicura que se realizará después, siguiendo uñas_manos.jpg y "
+                    "uñas_pies.jpg cuando estén adjuntas. No inventes un diseño distinto ni uses una muestra decorativa. "
                 )
                 pose_instructions = (
                     "Replica la pose de la referencia: clienta sentada de lado en la silla rosa, antebrazos y manos apoyados "
@@ -4044,6 +4050,26 @@ class App(PromptMixin, BaseTk):
                 "label": f"Escenario {scene} con VickIA — fondo, pose y presentación",
                 "image": vestidor_image,
             }]
+            # Adjuntar al paso de presentación las mismas referencias que determinan
+            # el resultado final, para que VickIA muestre una propuesta coherente.
+            presentation_files = {
+                "Vestidor": {"ropa.jpg", "parte_arriba.jpg", "parte_abajo.jpg", "vestido.jpg"},
+                "Peluquería": {"peinado.jpg"},
+                "Uñas": {"uñas_manos.jpg", "uñas_pies.jpg"},
+            }[scene]
+            presentation_refs = [
+                item for item in full_order
+                if item.get("filename") in presentation_files
+            ]
+            preparation_order.extend(presentation_refs)
+            if presentation_refs:
+                names = ", ".join(item["filename"] for item in presentation_refs)
+                preparation_prompt += (
+                    "\n\nREFERENCIAS DE LA PROPUESTA QUE VICKIA PRESENTA: "
+                    f"las imágenes adjuntas {names} son las mismas referencias que controlan "
+                    "la transformación posterior. VickIA debe mostrar exactamente ese diseño "
+                    "en la percha, tablet o muestrario, sin reinterpretarlo ni sustituirlo."
+                )
         else:
             preparation_prompt = (
                 "PREPARACIÓN PREVIA — GENERAR LA BASE EN MONO CHROMA. "
