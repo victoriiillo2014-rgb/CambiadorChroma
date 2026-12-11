@@ -993,7 +993,7 @@ class PromptMixin:
                 "never let one reference overwrite details belonging to another category. Separate identity, facial "
                 "expression, head inclination, body posture, clothing, footwear, nails, background and composition. "
                 "Treat every unchecked option as a prohibition on changing that feature when the instructions say "
-                "it must be preserved. Apply the resulting plan consistently to the whole image and to every person; "
+                "it must be preserved. Execute the creation workflow in this exact order: inventory all attached images by filename and index; assign each image one exclusive purpose; establish the authority hierarchy for identity, scene, pose and every edit category; analyze scene geometry, framing, perspective and contact points; resolve conflicts using that hierarchy; apply only selected edits and preserve all unselected traits; place the BASE person at the correct scene location; validate anatomy, supports, grips and occlusions; harmonize scale, perspective, lighting and shadows; compare each result detail with its controlling reference; and perform a final whole-image consistency review, correcting only real defects. For continuations, use the latest generated image as the accumulated canvas, preserve all successful prior edits and apply only the new requested changes. Apply this plan consistently to the whole image and every person; "
                 "do not merely repeat the settings as a checklist."
             )
         else:
@@ -1006,7 +1006,7 @@ class PromptMixin:
                 "categoría. Separa identidad, expresión facial, inclinación de cabeza, postura corporal, ropa, "
                 "calzado, uñas, fondo y composición. Interpreta cada opción desmarcada como una prohibición de "
                 "modificar ese rasgo cuando las instrucciones indiquen que debe conservarse. Aplica el plan de "
-                "forma coherente a toda la imagen y a cada persona; no te limites a repetir las opciones como una lista."
+                "forma coherente a toda la imagen y a cada persona. Ejecuta el flujo de creación exactamente en este orden: inventaría todas las imágenes adjuntas por nombre e índice; asigna una función exclusiva a cada imagen; establece la jerarquía de autoridad para identidad, escenario, pose y cada categoría de edición; analiza geometría de escena, encuadre, perspectiva y puntos de contacto; resuelve conflictos respetando esa jerarquía; aplica solo los cambios seleccionados y conserva los rasgos no seleccionados; sitúa a la persona BASE en la ubicación correcta; valida anatomía, apoyos, agarres y oclusiones; armoniza escala, perspectiva, iluminación y sombras; compara cada detalle con su referencia de autoridad; y realiza una revisión final de toda la imagen, corrigiendo solo defectos reales. En las continuaciones, utiliza la última imagen generada como lienzo acumulado, conserva los cambios anteriores correctos y aplica únicamente los nuevos cambios solicitados; no te limites a repetir las opciones como una lista."
             )
         # En modo Vestido, cada atributo tiene una única fuente de autoridad.
         if str(self.clothing_var.get()).strip().lower() == "vestido":
