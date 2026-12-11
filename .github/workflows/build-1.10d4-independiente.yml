@@ -1,5 +1,5 @@
 name: Crear Cambiador 1.10d4 independiente
-# Build independiente 1.10d4: ventanas adaptables, modo Vestido y pantalla de carga.
+# Build 1.10d4 con comprobación final de ventanas adaptables y pantalla de carga.
 
 on:
   push:
