@@ -3832,9 +3832,9 @@ class App(PromptMixin, BaseTk):
         ttk.Label(win, text="Tipo de mono").grid(row=1, column=0, padx=18, pady=(4, 2), sticky="w")
         mono_frame = ttk.Frame(win)
         mono_frame.grid(row=2, column=0, columnspan=2, padx=18, sticky="w")
-        ttk.Radiobutton(mono_frame, text="Corto · mono de mujer (manga corta y short)",
+        ttk.Radiobutton(mono_frame, text="Corto · manga corta y short (según la imagen de referencia)",
                         variable=mono_var, value="Corto").pack(anchor="w", pady=2)
-        ttk.Radiobutton(mono_frame, text="Largo · mono de hombre (manga y pantalón largos)",
+        ttk.Radiobutton(mono_frame, text="Largo · manga larga y pantalón largo",
                         variable=mono_var, value="Largo").pack(anchor="w", pady=2)
         ttk.Label(win, text="Color chroma").grid(row=3, column=0, padx=18, pady=(12, 2), sticky="w")
         ttk.Combobox(win, textvariable=color_var,
@@ -3980,7 +3980,7 @@ class App(PromptMixin, BaseTk):
                 "relajada: ambas manos a la vista a los lados del cuerpo, dedos naturales y uñas visibles; "
                 "ambos pies visibles. Si hace falta, adapta suavemente la postura de la persona BASE a esa "
                 "posición neutra sin cambiar su anatomía ni proporciones. "
-                f"Sustituye toda la ropa por {('un mono corto femenino, opaco, liso y ceñido, de manga corta y pantalón corto tipo short' if vestido_options['tipo'] == 'Corto' else 'un mono largo masculino, opaco, liso y ceñido, de manga larga y pantalón largo hasta los tobillos')}, "
+                f"Sustituye toda la ropa por {('un mono corto de una pieza, ajustado y opaco, con manga corta y perneras cortas que terminan en la parte superior del muslo, siguiendo la fotografía de referencia del diseño de la prenda' if vestido_options['tipo'] == 'Corto' else 'un mono largo de una pieza, ajustado y opaco, con manga larga y perneras largas hasta los tobillos')}, "
                 f"en color {vestido_options['color'].lower()}, con acabado mate y tejido textil realista. "
                 "El mono debe adaptarse a la anatomía sin alterar el cuerpo. Los pies deben quedar completamente desnudos y visibles. "
                 "ORDEN ABSOLUTA: elimina cualquier zapato, zapatilla, bota, sandalia, chancla o calcetín que lleve la persona "
