@@ -70,9 +70,13 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
     def test_vestidor_is_mandatory_and_person_is_barefoot(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
         self.assertIn("SUSTITUYE COMPLETAMENTE el fondo de original.jpg", app)
-        self.assertIn("DESCALZA: ambos pies sin zapatos", app)
+        self.assertIn("ORDEN ABSOLUTA: elimina cualquier zapato", app)
+        self.assertIn("No pongas ningún calzado a la persona bajo ninguna circunstancia", app)
         self.assertIn("mono corporal azul real", app)
         self.assertIn('"filename": "Vestidor.jpg"', app)
+        clipboard = app.split("def _copy_phase_to_clipboard", 1)[1].split("\n    def ", 1)[0]
+        self.assertIn('phase_dir / "Vestidor.jpg"', clipboard)
+        self.assertIn("files.append(str(vestidor_path))", clipboard)
 
     def test_countdown_window_has_initial_message(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
