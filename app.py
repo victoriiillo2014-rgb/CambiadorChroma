@@ -927,6 +927,57 @@ class App(PromptMixin, BaseTk):
         margin = 24
         max_width = max(320, available_width - margin * 2)
         max_height = max(240, available_height - margin * 2)
+
+        # Si el contenido no cabe, reducir proporcionalmente fuentes, rellenos
+        # y dimensiones de los controles antes de limitar el tamaño de la ventana.
+        factor = min(1.0, max_width / requested_width, max_height / requested_height)
+        if factor < 0.98:
+            try:
+                import tkinter.font as tkfont
+                retained_fonts = []
+
+                def scale_widget(widget):
+                    try:
+                        font_spec = widget.cget("font")
+                        if font_spec:
+                            copied_font = tkfont.Font(root=win, font=font_spec)
+                            current_size = int(copied_font.actual().get("size", 10))
+                            if current_size > 0:
+                                copied_font.configure(size=max(7, round(current_size * factor)))
+                                widget.configure(font=copied_font)
+                                retained_fonts.append(copied_font)
+                    except (tk.TclError, TypeError, ValueError):
+                        pass
+
+                    for option in ("padx", "pady"):
+                        try:
+                            value = widget.cget(option)
+                            if isinstance(value, (int, float)):
+                                widget.configure(**{option: max(1, round(value * factor))})
+                        except (tk.TclError, TypeError, ValueError):
+                            pass
+
+                    try:
+                        padding = widget.cget("padding")
+                        if padding:
+                            values = win.tk.splitlist(padding)
+                            scaled = [max(1, round(float(value) * factor)) for value in values]
+                            widget.configure(padding=tuple(scaled))
+                    except (tk.TclError, TypeError, ValueError):
+                        pass
+
+                    for child in widget.winfo_children():
+                        scale_widget(child)
+
+                for child in win.winfo_children():
+                    scale_widget(child)
+                win._dialog_scaled_fonts = retained_fonts
+                win.update_idletasks()
+                requested_width = max(1, win.winfo_reqwidth())
+                requested_height = max(1, win.winfo_reqheight())
+            except Exception:
+                pass
+
         width = min(requested_width, max_width)
         height = min(requested_height, max_height)
 
