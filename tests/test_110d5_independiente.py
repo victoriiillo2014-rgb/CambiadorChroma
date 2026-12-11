@@ -88,7 +88,7 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
         self.assertIn("SUSTITUYE COMPLETAMENTE el fondo de original.jpg", app)
         self.assertIn("ORDEN ABSOLUTA: elimina cualquier zapato", app)
         self.assertIn("No pongas ningún calzado a la persona bajo ninguna circunstancia", app)
-        self.assertIn("mono corporal azul real", app)
+        self.assertIn("mono corto femenino", app)
         self.assertIn('"filename": "Vestidor.jpg"', app)
         clipboard = app.split("def _copy_phase_to_clipboard", 1)[1].split("\n    def ", 1)[0]
         self.assertIn('phase_dir / "Vestidor.jpg"', clipboard)
