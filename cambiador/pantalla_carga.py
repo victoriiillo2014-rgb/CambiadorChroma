@@ -129,7 +129,10 @@ def run_splash(marker):
     root.update_idletasks()
     x0, y0, aw, ah = _work_area(root)
     width, height = root.winfo_reqwidth(), root.winfo_reqheight()
-    # Reserva un 5 % adicional en la parte inferior del área útil como margen de seguridad.\n    usable_height = max(1, int(ah * 0.95))\n    x = x0 + max(0, (aw - width) // 2)\n    y = y0 + max(0, (usable_height - height) // 2)
+    # Reserva un 5 % adicional en la parte inferior del área útil como margen de seguridad.
+    usable_height = max(1, int(ah * 0.95))
+    x = x0 + max(0, (aw - width) // 2)
+    y = y0 + max(0, (usable_height - height) // 2)
     root.geometry(f"{width}x{height}+{x}+{y}")
     root.deiconify()
     state["shown_at"] = time.monotonic()
