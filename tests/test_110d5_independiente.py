@@ -64,6 +64,18 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
         self.assertIn("if elapsed < 5.0:", app)
         self.assertIn("VickIA está preparando la generación.", app)
 
+    def test_vestidor_is_mandatory_and_person_is_barefoot(self):
+        app = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn("SUSTITUYE COMPLETAMENTE el fondo de original.jpg", app)
+        self.assertIn("DESCALZA: ambos pies sin zapatos", app)
+        self.assertIn("mono corporal azul real", app)
+        self.assertIn('"filename": "Vestidor.jpg"', app)
+
+    def test_countdown_window_has_initial_message(self):
+        app = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn('text="Preparando la cuenta atrás…"', app)
+        self.assertIn('text=f"Esperando que generes el modelo', app)
+
     def test_application_version_is_110d5(self):
         version = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
         self.assertIn('APP_VERSION = "1.10d5 independiente"', version)
