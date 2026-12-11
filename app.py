@@ -1314,84 +1314,87 @@ class App(PromptMixin, BaseTk):
         )
 
     def _confirm_design_preview(self, state, decoded_images, filename):
-        """Muestra el resumen de referencias y cambios; compacta si no hay foto final."""
+        """Revisa foto y resumen en una ventana adaptable; los botones nunca quedan fuera de pantalla."""
         win = tk.Toplevel(self)
         win.title("Revisar diseño antes de cargar")
         win.transient(self)
-
         screen_width = self.winfo_screenwidth()
         screen_height = self.winfo_screenheight()
+        width = min(1120, max(640, screen_width - 100))
+        height = min(820, max(500, screen_height - 100))
+        win.geometry(f"{width}x{height}")
+        win.minsize(min(620, width), min(460, height))
+        win.resizable(True, True)
+
         photo_key = state.get("final_photo_key")
         final_image = decoded_images.get(photo_key) if photo_key else None
         has_photo = final_image is not None
 
-        # La revisión ocupa la pantalla; el resumen y los botones quedan siempre
-        # disponibles, mientras la imagen se adapta al espacio que recibe.
-        win.geometry(f"{screen_width}x{screen_height}+0+0")
-        win.resizable(True, True)
-
-        frame = ttk.Frame(win, padding=14)
-        frame.pack(fill="both", expand=True)
+        frame = ttk.Frame(win, padding=12)
+        frame.grid(row=0, column=0, sticky="nsew")
+        win.columnconfigure(0, weight=1)
+        win.rowconfigure(0, weight=1)
+        frame.columnconfigure(0, weight=1)
+        frame.rowconfigure(0, weight=3 if has_photo else 0)
+        frame.rowconfigure(1, weight=2)
+        frame.rowconfigure(2, weight=0)
 
         if has_photo:
             image_label = ttk.Label(frame, anchor="center")
-            image_label.pack(fill="both", expand=True, pady=(0, 8))
+            image_label.grid(row=0, column=0, sticky="nsew", pady=(0, 8))
+            image_state = {"photo": None}
 
             def resize_design_preview(_event=None):
-                width = max(1, image_label.winfo_width() - 24)
-                height = max(1, image_label.winfo_height() - 24)
-                preview = final_image.copy()
-                preview.thumbnail((width, height), Image.Resampling.LANCZOS)
-                photo = ImageTk.PhotoImage(preview)
-                image_label.configure(image=photo)
-                image_label.image = photo
+                available_width = image_label.winfo_width() - 20
+                available_height = image_label.winfo_height() - 20
+                if available_width < 40 or available_height < 40:
+                    return
+                preview_image = final_image.copy()
+                preview_image.thumbnail((available_width, available_height), Image.Resampling.LANCZOS)
+                image_state["photo"] = ImageTk.PhotoImage(preview_image)
+                image_label.configure(image=image_state["photo"])
 
             image_label.bind("<Configure>", resize_design_preview)
+        else:
+            notice = ttk.Label(
+                frame, text="Este diseño no tiene una fotografía final adjunta.",
+                wraplength=width - 48, justify="left",
+            )
+            notice.grid(row=0, column=0, sticky="ew", pady=(0, 8))
 
-        sections = self._design_change_summary(state)
+        summary_frame = ttk.Frame(frame)
+        summary_frame.grid(row=1, column=0, sticky="nsew", pady=(0, 8))
+        summary_frame.columnconfigure(0, weight=1)
+        summary_frame.rowconfigure(0, weight=1)
         viewer = tk.Text(
-            frame, wrap="word", height=8 if has_photo else 7,
-            font=("Segoe UI", 9), relief="flat", borderwidth=0,
-            padx=2, pady=2, highlightthickness=0,
+            summary_frame, wrap="word", height=8, font=("Segoe UI", 9),
+            relief="flat", borderwidth=0, padx=4, pady=4, highlightthickness=0,
         )
-        viewer.pack(fill="both", expand=has_photo, pady=(0, 8))
-        viewer.tag_configure(
-            "heading", font=("Segoe UI", 9, "bold"),
-            spacing1=3, spacing3=1,
-        )
-        viewer.tag_configure(
-            "body", font=("Segoe UI", 9),
-            spacing1=0, spacing3=4,
-        )
-        for heading, body in sections:
+        scrollbar = ttk.Scrollbar(summary_frame, orient="vertical", command=viewer.yview)
+        viewer.configure(yscrollcommand=scrollbar.set)
+        viewer.grid(row=0, column=0, sticky="nsew")
+        scrollbar.grid(row=0, column=1, sticky="ns")
+        viewer.tag_configure("heading", font=("Segoe UI", 9, "bold"), spacing1=3, spacing3=1)
+        viewer.tag_configure("body", font=("Segoe UI", 9), spacing1=0, spacing3=4)
+        for heading, body in self._design_change_summary(state):
             viewer.insert("end", heading + "\n", "heading")
             viewer.insert("end", body + "\n", "body")
         viewer.configure(state="disabled")
 
-        if not has_photo:
-            notice = ttk.Label(
-                frame, text="Este diseño no tiene una foto final adjunta.",
-                wraplength=max(320, screen_width - 48), justify="left",
-            )
-            notice.pack(fill="x", pady=(0, 8))
-
         result = {"accepted": False}
-        buttons = ttk.Frame(frame, height=48)
-        buttons.pack(side="bottom", fill="x", pady=(6, 0))
-        buttons.pack_propagate(False)
+        buttons = ttk.Frame(frame)
+        buttons.grid(row=2, column=0, sticky="ew")
+        buttons.columnconfigure(0, weight=1)
 
         def accept():
             result["accepted"] = True
             win.destroy()
 
-        ttk.Button(buttons, text="Cancelar", command=win.destroy).pack(side="right", padx=(6, 0), pady=5)
-        ttk.Button(buttons, text="Aceptar", command=accept).pack(side="right", pady=5)
+        ttk.Button(buttons, text="Cancelar", command=win.destroy).pack(side="right", padx=(6, 0), pady=4)
+        ttk.Button(buttons, text="Aceptar", command=accept).pack(side="right", pady=4)
         win.bind("<Escape>", lambda _e: win.destroy())
-
-        try:
-            win.state("zoomed")
-        except tk.TclError:
-            win.geometry(f"{screen_width}x{screen_height}+0+0")
+        win.bind("<Return>", lambda _e: accept())
+        self._center_window(win, self)
         win.focus_set()
         win.grab_set()
         self.wait_window(win)
@@ -3595,7 +3598,34 @@ class App(PromptMixin, BaseTk):
         win.focus_set()
 
     def _copy_clothed_base_two_step(self, full_order):
-        """Prepara primero una BASE chroma y después la composición completa sobre ese resultado."""
+        """Prepara primero una BASE chroma/Vestidor y después la composición completa."""
+        is_vestido = str(self.clothing_var.get()).strip().lower() == "vestido"
+        vestidor_source = None
+        vestidor_image = None
+        if is_vestido:
+            roots = [
+                Path(getattr(sys, "_MEIPASS", app_folder())),
+                app_folder(),
+                Path(__file__).resolve().parent,
+            ]
+            vestidor_source = next(
+                (root / "assets" / "Vestidor.jpg" for root in roots
+                 if (root / "assets" / "Vestidor.jpg").is_file()),
+                None,
+            )
+            if vestidor_source is None:
+                messagebox.showerror(
+                    "Falta el fondo Vestidor",
+                    "No se encuentra assets/Vestidor.jpg. Añade la imagen oficial «Vestidor» a la carpeta assets de Cambiador.",
+                    parent=self,
+                )
+                return
+            try:
+                with Image.open(vestidor_source) as source:
+                    vestidor_image = ImageOps.exif_transpose(source).convert("RGB").copy()
+            except Exception as exc:
+                messagebox.showerror("No se pudo cargar Vestidor", str(exc), parent=self)
+                return
         self.cfg["estilo_imagen"] = self.image_style_var.get()
         self.cfg["ajustes"] = {
             "pecho": self.chest_var.get(),
@@ -3650,28 +3680,60 @@ class App(PromptMixin, BaseTk):
             self.base_is_normal = original_is_normal
             self.base_description = original_description
 
-        # Fase previa independiente: sustituir todas las prendas por el mono chroma
-        # estándar verde mate, sin componer todavía ninguna referencia ni cambio final.
-        preparation_prompt = (
-            "PREPARACIÓN PREVIA — GENERAR LA BASE EN MONO CHROMA. "
-            "Utiliza original.jpg como única fotografía de partida. "
-            "Realiza exclusivamente la preparación técnica de la persona: sustituye TODA la ropa "
-            "que lleve por un mono enterizo verde chroma uniforme, opaco y mate, como el mono chroma "
-            "estándar de Cambiador. Incluye todas las prendas y capas superpuestas: vestido, pantalón, "
-            "falda, camisa, camiseta, blusa, chaqueta, abrigo, jersey, conjuntos y cualquier otra prenda. "
-            "No dejes fragmentos de la ropa original ni inventes prendas nuevas. "
-            "No cambies el calzado ni los accesorios; conserva también exactamente el pelo y sus accesorios. "
-            "CONSERVACIÓN OBLIGATORIA: la persona debe seguir siendo inequívocamente la misma. "
-            "Conserva su identidad, rostro, rasgos faciales, expresión, gafas, tono y textura de piel, "
-            "cabello, anatomía, silueta, proporciones, volumen corporal, postura, orientación, posición "
-            "de brazos y piernas, manos, pies, iluminación, perspectiva, encuadre, recorte y fondo. "
-            "No embellezcas, estilices, rejuvenezcas, adelgaces, ensanches ni remodeles el cuerpo. "
-            "El verde pertenece únicamente al mono: nunca colorees la piel, el pelo, el calzado ni el fondo. "
-            "Adapta el mono a la postura y anatomía reales, sin modificar el cuerpo para ajustarlo a la prenda. "
-            "No apliques ninguna referencia de ropa ni ningún otro cambio de la composición final en esta fase. "
-            "Devuelve una única imagen completa, fotorrealista y con el mismo encuadre de la fotografía original. "
-            "Esta imagen será la BASE chroma para el siguiente bloque; no es todavía la composición final."
-        )
+        # Paso previo: Vestido usa la presentación fija de VickIA; el resto conserva el mono chroma verde.
+        preparation_order = []
+        if is_vestido:
+            preparation_prompt = (
+                "PASO PREVIO DE VESTIDO — TRANSFORMACIÓN CON EL VESTIDOR OFICIAL DE VICKIA. "
+                "La primera imagen, original.jpg, es la única autoridad para la identidad de la persona: "
+                "conserva exactamente su rostro, rasgos, edad aparente, tono y textura de piel, cabello, "
+                "anatomía, silueta y proporciones. La segunda imagen, Vestidor.jpg, es la referencia oficial "
+                "del escenario y de la presentación visual. REPRODUCE SU VESTIDOR: habitación luminosa rosa, "
+                "malva y morada, ropa variada en percheros, bolsos, estanterías de zapatos variados, joyero, "
+                "pintauñas, perfumes, maquillaje y accesorios de peluquería. Mantén el rótulo superior "
+                "«Estoy a punto de conocer a VickIA» y el mensaje inferior «Mirad lo que me hizo ponerme "
+                "para empezar la transformación. 😉» en una franja despejada, grande y perfectamente legible; "
+                "la persona no puede tapar el texto ni quedar encima de él. "
+                "IMPORTANTE SOBRE LA MUJER DE LA REFERENCIA: es solo una muestra de pose y vestuario. "
+                "No copies su identidad, cara, cuerpo, cabello ni rasgos físicos. Sustitúyela por la persona "
+                "de original.jpg, que debe seguir siendo reconocible. Usa como guía únicamente la pose frontal "
+                "relajada: ambas manos a la vista a los lados del cuerpo, dedos naturales y uñas visibles; "
+                "ambos pies visibles. Si hace falta, adapta suavemente la postura de la persona BASE a esa "
+                "posición neutra sin cambiar su anatomía ni proporciones. "
+                "Sustituye toda la ropa por un mono corporal azul real, opaco, liso y ceñido, de cuello alto, "
+                "manga larga y cobertura completa hasta muñecas y tobillos. Solo deben quedar visibles la "
+                "cabeza, las manos y los pies. No añadas guantes, zapatos ni accesorios que oculten las uñas. "
+                "No copies la ropa ni los zapatos expuestos del vestidor sobre la persona. "
+                "No realices todavía el vestido ni ningún cambio de la composición final. Devuelve una sola "
+                "imagen vertical completa, fotorrealista, con la persona claramente visible y el vestidor "
+                "integrado como escenario. Esta imagen será la BASE de continuidad para la composición posterior."
+            )
+            preparation_order = [{
+                "filename": "Vestidor.jpg",
+                "label": "Vestidor oficial VickIA — fondo y pose de presentación",
+                "image": vestidor_image,
+            }]
+        else:
+            preparation_prompt = (
+                "PREPARACIÓN PREVIA — GENERAR LA BASE EN MONO CHROMA. "
+                "Utiliza original.jpg como única fotografía de partida. "
+                "Realiza exclusivamente la preparación técnica de la persona: sustituye TODA la ropa "
+                "que lleve por un mono enterizo verde chroma uniforme, opaco y mate, como el mono chroma "
+                "estándar de Cambiador. Incluye todas las prendas y capas superpuestas: vestido, pantalón, "
+                "falda, camisa, camiseta, blusa, chaqueta, abrigo, jersey, conjuntos y cualquier otra prenda. "
+                "No dejes fragmentos de la ropa original ni inventes prendas nuevas. "
+                "No cambies el calzado ni los accesorios; conserva también exactamente el pelo y sus accesorios. "
+                "CONSERVACIÓN OBLIGATORIA: la persona debe seguir siendo inequívocamente la misma. "
+                "Conserva su identidad, rostro, rasgos faciales, expresión, gafas, tono y textura de piel, "
+                "cabello, anatomía, silueta, proporciones, volumen corporal, postura, orientación, posición "
+                "de brazos y piernas, manos, pies, iluminación, perspectiva, encuadre, recorte y fondo. "
+                "No embellezcas, estilices, rejuvenezcas, adelgaces, ensanches ni remodeles el cuerpo. "
+                "El verde pertenece únicamente al mono: nunca colorees la piel, el pelo, el calzado ni el fondo. "
+                "Adapta el mono a la postura y anatomía reales, sin modificar el cuerpo para ajustarlo a la prenda. "
+                "No apliques ninguna referencia de ropa ni ningún otro cambio de la composición final en esta fase. "
+                "Devuelve una única imagen completa, fotorrealista y con el mismo encuadre de la fotografía original. "
+                "Esta imagen será la BASE chroma para el siguiente bloque; no es todavía la composición final."
+            )
 
         try:
             package_dir = create_model_package(self.cfg)
@@ -3690,10 +3752,15 @@ class App(PromptMixin, BaseTk):
                 preparation_dir / "original.jpg",
                 "JPEG", quality=100, subsampling=0, optimize=True,
             )
+            if is_vestido:
+                vestidor_image.save(
+                    preparation_dir / "Vestidor.jpg",
+                    "JPEG", quality=95, subsampling=0, optimize=True,
+                )
             (preparation_dir / "mensaje.txt").write_text(
                 preparation_prompt, encoding="utf-8"
             )
-            parts.append((preparation_prompt, []))
+            parts.append((preparation_prompt, preparation_order))
 
             for index, (composition_prompt, order) in enumerate(composition_parts, start=1):
                 if index == 1:
@@ -3752,17 +3819,28 @@ class App(PromptMixin, BaseTk):
         self.status.configure(
             text=f"Preparación chroma y {len(composition_parts)} bloque(s) de composición listos: {package_dir}"
         )
-        labels = ["Copiar preparación chroma"] + [
+        labels = [
+            "Copiar transformación con Vestidor" if is_vestido else "Copiar preparación chroma"
+        ] + [
             "Copiar composición" if index == 1 else f"Copiar continuación {index}"
             for index in range(1, len(composition_parts) + 1)
         ]
-        intro = (
-            "Primero copia «Preparación chroma» y envíala en una conversación nueva de la IA. "
-            "Cuando recibas la imagen con el mono chroma, sin cambiar de conversación, copia «Composición». "
-            "La IA debe utilizar la imagen que acaba de generar como BASE del bloque de composición: "
-            "no adjuntes otra vez la foto original ni vuelvas a seleccionar referencias. "
-            "Si hay continuaciones adicionales por el número de referencias, envíalas en orden y en esa misma conversación."
-        )
+        if is_vestido:
+            intro = (
+                "Primero copia «Transformación con Vestidor» y envíala en una conversación nueva de la IA. "
+                "Cuando recibas la imagen de la persona con el mono azul en el vestidor VickIA, sin cambiar "
+                "de conversación, copia «Composición». La imagen recién generada será la BASE de continuidad; "
+                "las referencias originales adjuntas en cada bloque conservan su función exclusiva. "
+                "Envía las continuaciones en orden y en esa misma conversación."
+            )
+        else:
+            intro = (
+                "Primero copia «Preparación chroma» y envíala en una conversación nueva de la IA. "
+                "Cuando recibas la imagen con el mono chroma, sin cambiar de conversación, copia «Composición». "
+                "La IA debe utilizar la imagen que acaba de generar como BASE del bloque de composición: "
+                "no adjuntes otra vez la foto original ni vuelvas a seleccionar referencias. "
+                "Si hay continuaciones adicionales por el número de referencias, envíalas en orden y en esa misma conversación."
+            )
         self._show_multi_phase_window(
             package_dir, phase_dirs, parts,
             step_labels=labels,

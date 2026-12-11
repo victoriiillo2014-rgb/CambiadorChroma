@@ -1,0 +1,37 @@
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class Cambiador110d3IntegradaTests(unittest.TestCase):
+    def test_vestidor_preparation_is_specific(self):
+        app = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn("mono corporal azul real", app)
+        self.assertIn("Vestidor.jpg", app)
+        self.assertIn("Estoy a punto de conocer a VickIA", app)
+        self.assertIn("Mirad lo que me hizo ponerme", app)
+
+    def test_dress_authority_map_is_mode_specific(self):
+        prompts = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
+        self.assertIn("MODO VESTIDO — MAPA EXCLUSIVO DE AUTORIDAD", prompts)
+        self.assertIn('if str(self.clothing_var.get()).strip().lower() == "vestido":', prompts)
+
+    def test_design_preview_uses_adaptive_review_window(self):
+        app = (ROOT / "app.py").read_text(encoding="utf-8")
+        start = app.index("    def _confirm_design_preview(")
+        end = app.index("\n    def ", start + 6)
+        method = app[start:end]
+        self.assertIn("self._center_window(win, self)", method)
+        self.assertIn("ttk.Scrollbar", method)
+        self.assertIn('text="Aceptar"', method)
+
+    def test_splash_message_and_minimum_display_time(self):
+        splash = (ROOT / "cambiador" / "pantalla_carga.py").read_text(encoding="utf-8")
+        self.assertIn("VickIA está organizando todo.", splash)
+        self.assertIn("elapsed < 3.2", splash)
+        self.assertIn('font=("Segoe UI", 11, "bold")', splash)
+
+
+if __name__ == "__main__":
+    unittest.main()
