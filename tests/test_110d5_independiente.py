@@ -42,6 +42,28 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
         self.assertIn("elapsed < 5.0", splash)
         self.assertIn('font=("Segoe UI", 11, "bold")', splash)
 
+    def test_generation_protocol_has_eleven_steps_without_mirror_steps(self):
+        text1 = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
+        protocol = text1.split("## SECUENCIA GLOBAL OBLIGATORIA DE 11 PASOS", 1)[1].split("# INTEGRIDAD VISUAL", 1)[0]
+        for number in range(1, 12):
+            self.assertIn(f"{number}. **", protocol)
+        self.assertNotIn("espejo", protocol.lower())
+        self.assertIn("POSE determina la postura completa", protocol)
+        self.assertIn("FONDO aporta el escenario", protocol)
+
+    def test_output_format_is_preference_order(self):
+        constants = (ROOT / "cambiador" / "constantes.py").read_text(encoding="utf-8")
+        app = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn('OUTPUT_FORMATS = ["WEBP", "PNG", "JPG"]', constants)
+        self.assertIn("Preferencia de formato:", app)
+        self.assertIn("No garantiza que la IA entregue la imagen en ese formato.", app)
+
+    def test_generation_wait_has_five_second_minimum(self):
+        app = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn("def _begin_generation_wait", app)
+        self.assertIn("if elapsed < 5.0:", app)
+        self.assertIn("VickIA está preparando la generación.", app)
+
     def test_application_version_is_110d5(self):
         version = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
         self.assertIn('APP_VERSION = "1.10d5 independiente"', version)
