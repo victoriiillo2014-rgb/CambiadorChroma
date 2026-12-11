@@ -205,6 +205,11 @@ class App(PromptMixin, BaseTk):
 
     def __init__(self):
         super().__init__()
+        # En el arranque independiente, la pantalla de carga permanece visible
+        # mientras esta ventana raíz se construye completamente en segundo plano.
+        self._start_hidden = os.environ.get("CAMBIADOR_START_HIDDEN") == "1"
+        if self._start_hidden:
+            self.withdraw()
         self.title("Cambiador")
         # Generar el icono actualizado al ejecutar desde el código fuente.
         import sys
@@ -744,6 +749,14 @@ class App(PromptMixin, BaseTk):
         self.update_scene_controls()
         # 1.06a es una instalación independiente y arranca directamente:
         # no muestra bienvenida, aceptación de condiciones ni tutorial inicial.
+        if self._start_hidden:
+            self.update_idletasks()
+            self.deiconify()
+            try:
+                self.state("zoomed")
+            except tk.TclError:
+                pass
+            self.lift()
 
     def open_bitacora(self):
         """Abre la historia del proyecto con la fotografía original de la Bitácora."""
@@ -876,18 +889,56 @@ class App(PromptMixin, BaseTk):
 
     @staticmethod
     def _center_window(win, parent):
-        """Centra una ventana modal respecto a su ventana principal."""
+        """Mide la ventana, respeta el área útil del monitor y la centra sin tapar la barra de tareas."""
         win.update_idletasks()
         parent.update_idletasks()
-        width = win.winfo_reqwidth()
-        height = win.winfo_reqheight()
+        requested_width = max(1, win.winfo_reqwidth())
+        requested_height = max(1, win.winfo_reqheight())
+
+        # Obtener el área de trabajo del monitor donde está la ventana principal.
+        area = None
+        if sys.platform == "win32":
+            try:
+                import ctypes
+                from ctypes import wintypes
+
+                class RECT(ctypes.Structure):
+                    _fields_ = [("left", wintypes.LONG), ("top", wintypes.LONG),
+                                ("right", wintypes.LONG), ("bottom", wintypes.LONG)]
+
+                class MONITORINFO(ctypes.Structure):
+                    _fields_ = [("cbSize", wintypes.DWORD), ("rcMonitor", RECT),
+                                ("rcWork", RECT), ("dwFlags", wintypes.DWORD)]
+
+                hwnd = parent.winfo_id()
+                monitor = ctypes.windll.user32.MonitorFromWindow(hwnd, 2)
+                info = MONITORINFO()
+                info.cbSize = ctypes.sizeof(MONITORINFO)
+                if monitor and ctypes.windll.user32.GetMonitorInfoW(monitor, ctypes.byref(info)):
+                    r = info.rcWork
+                    area = (r.left, r.top, r.right - r.left, r.bottom - r.top)
+            except Exception:
+                area = None
+
+        if area is None:
+            area = (0, 0, parent.winfo_screenwidth(), parent.winfo_screenheight())
+
+        left, top, available_width, available_height = area
+        margin = 24
+        max_width = max(320, available_width - margin * 2)
+        max_height = max(240, available_height - margin * 2)
+        width = min(requested_width, max_width)
+        height = min(requested_height, max_height)
+
         px = parent.winfo_rootx()
         py = parent.winfo_rooty()
         pw = max(parent.winfo_width(), 1)
         ph = max(parent.winfo_height(), 1)
         x = px + (pw - width) // 2
         y = py + (ph - height) // 2
-        win.geometry(f"+{max(0, x)}+{max(0, y)}")
+        x = min(max(left + margin, x), left + available_width - width - margin)
+        y = min(max(top + margin, y), top + available_height - height - margin)
+        win.geometry(f"{width}x{height}+{x}+{y}")
 
     def ask_clothing_reference_type(self):
         """Identifica el tipo de prenda mostrado en la foto que se está cargando en Ropa."""
