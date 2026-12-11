@@ -107,6 +107,14 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
         self.assertIn('text="Preparando la cuenta atrás…"', app)
         self.assertIn('text=f"Esperando que generes el modelo', app)
 
+    def test_hair_reference_uses_dedicated_crop_and_preserves_left_right_orientation(self):
+        views = (ROOT / "cambiador" / "vistas_imagen.py").read_text(encoding="utf-8")
+        prompts = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
+        self.assertIn('crop_label = "PELO / cabello" if self is app.slots.get("peinado") else self.base_title', views)
+        self.assertIn("seleccionar solo el cabello", views)
+        self.assertIn("lado izquierdo de la imagen sigue siendo el izquierdo", prompts)
+        self.assertIn("No espejes, voltees horizontalmente ni inviertas la referencia", prompts)
+
     def test_application_version_is_110d5(self):
         version = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
         self.assertIn('APP_VERSION = "1.10d5 independiente"', version)
