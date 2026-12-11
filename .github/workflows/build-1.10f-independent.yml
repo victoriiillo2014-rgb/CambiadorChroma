@@ -112,7 +112,8 @@ jobs:
       - name: Preparar fotografía de la Bitácora
         run: |
           New-Item -ItemType Directory -Force -Path assets | Out-Null
-          if (-not (Test-Path "assets/bitacora_camino.jpg")) { throw "Falta la fotografía de la Bitácora." }\n          if (-not (Test-Path "assets/vickia_cambiador_loading.gif")) { throw "Falta el GIF de carga de Cambiador." }
+          if (-not (Test-Path "assets/bitacora_camino.jpg")) { throw "Falta la fotografía de la Bitácora." }
+          if (-not (Test-Path "assets/vickia_cambiador_loading.gif")) { throw "Falta el GIF de carga de Cambiador." }
 
       - name: Crear ejecutable independiente
         run: python -m PyInstaller --clean --noconfirm --onedir --windowed --exclude-module cambiador --name Cambiador --icon=icono.ico --version-file version_info.txt --add-data "icono.ico;." --add-data "assets/bitacora_camino.jpg;assets" --add-data "assets/vickia_cambiador_loading.gif;assets" --collect-all google.genai --collect-all tkinterdnd2 app_independiente.py
