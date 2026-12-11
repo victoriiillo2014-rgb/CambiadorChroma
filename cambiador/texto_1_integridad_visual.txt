@@ -18,9 +18,13 @@ No basta con añadir detalle o nitidez: los detalles deben ser correctos, estar 
 
 Las manos deben presentar dedos anatómicamente diferenciados, con cinco dedos correctamente proporcionados, pulgares reconocibles, articulaciones, nudillos, uñas y pliegues naturales. Los dedos deben tener longitudes, grosores, curvaturas y posiciones compatibles con una mano humana real. Prestar especial atención a los dedos anular y meñique, a las articulaciones y a las manos superpuestas, evitando dedos fusionados, duplicados, deformados, rígidos o con articulaciones imposibles.
 
-Las palmas deben conservar volumen y pliegues naturales. Los pies deben mostrar dedos diferenciados, proporciones correctas y apoyos creíbles, evitando que los dedos se fusionen con tiras, correas o elementos del calzado. Las uñas deben tener forma, orientación y límites reconocibles.
+Las palmas deben conservar volumen y pliegues naturales, diferenciando palma y dorso y conectando la muñeca con la mano sin cortes ni estrechamientos imposibles. El pulgar debe tener orientación y movilidad creíbles; cada dedo debe conservar su longitud, grosor, separación y curvatura individual. Los nudillos deben definirse de acuerdo con la postura, y los pliegues deben aparecer donde los dedos se flexionan. Evita dedos rígidos, paralelos idénticos, excesivamente rectos o fusionados.
 
-Los brazos, muñecas, codos, hombros, piernas y demás articulaciones deben mantener proporciones y posiciones anatómicamente posibles. La tensión muscular, la distribución del peso y la postura deben corresponder con la acción realizada.
+Los pies deben mostrar empeine, talón y planta con anatomía y volúmenes correctos, dedos diferenciados y apoyos creíbles. El dedo gordo debe tener proporción y orientación propias; los demás dedos deben conservar longitudes y curvaturas individuales según la postura. Los pliegues de los dedos y del empeine deben corresponder a la flexión y al apoyo. Evita que los dedos se fusionen con tiras, correas o elementos del calzado. Las uñas deben tener forma, orientación, curvatura y límites reconocibles, integradas en cada dedo.
+
+Los brazos, muñecas, codos, hombros, piernas y demás articulaciones deben mantener proporciones y posiciones anatómicamente posibles. La tensión muscular, la distribución del peso y la postura deben corresponder con la acción realizada. Comprueba la continuidad anatómica entre cabeza, cuello, tronco y extremidades, así como las transiciones entre hombros, clavículas, codos, muñecas, caderas, rodillas y tobillos. El volumen muscular debe adaptarse a la postura: contraerse cuando realiza un esfuerzo y relajarse cuando descansa, sin marcar músculos de forma artificial.
+
+En codos, rodillas, muñecas y nudillos deben aparecer, cuando sean visibles, los relieves, pliegues, cambios sutiles de textura y tonalidad propios de cada articulación. Al flexionarse, la piel se comprime y forma arrugas en la cara interior; al extenderse, muestra tensión natural y puede conservar pequeñas arrugas residuales. En las muñecas y nudillos, adapta los pliegues a la orientación y flexión real de la mano. Las venas superficiales y marcas de presión solo deben aparecer si son anatómicamente plausibles y compatibles con la postura y la iluminación.
 
 No se debe exigir que todos los pliegues o detalles sean siempre visibles: una mano de perfil, relajada, parcialmente oculta, desenfocada o suavizada por un filtro puede presentar menos definición sin que exista un defecto anatómico.
 
@@ -30,7 +34,7 @@ Cuando una persona sujete un objeto, los dedos deben rodearlo y apoyarse sobre �
 
 Los móviles, herramientas, prendas, calzado y demás objetos deben quedar correctamente sujetos o apoyados. Por ejemplo, al sostener una chancla, el pulgar puede apoyarse sobre un borde mientras los otros cuatro dedos la sostienen por debajo; al sujetar un teléfono, cada dedo debe ocupar una posición compatible con el agarre y con la disposición de sus cámaras y botones.
 
-Las manos que descansan sobre bolsillos, muebles, piernas o superficies deben mostrar una postura relajada y una tensión natural. Incluso cuando los dedos estén ocultos, los pulgares, muñecas y brazos deben conservar una anatomía coherente.
+Las manos que descansan sobre bolsillos, muebles, piernas o superficies deben mostrar una postura relajada y una tensión natural. Incluso cuando los dedos estén ocultos, los pulgares, muñecas y brazos deben conservar una anatomía coherente. Cuando una mano o un pie soporte peso, reproduce la compresión suave de los tejidos y la piel en el punto de contacto; la presión debe corresponder al peso, al apoyo y a la superficie, sin hundimientos exagerados ni ausencia total de contacto.
 
 Las interacciones entre personas, herramientas, objetos, piel, uñas, pelo y superficies deben respetar el contacto, la presión y la separación física. Ningún elemento debe atravesar o fundirse inexplicablemente con otro.
 
@@ -38,7 +42,7 @@ Las interacciones entre personas, herramientas, objetos, piel, uñas, pelo y sup
 
 Los ojos, las expresiones, la orientación de la cabeza y la dirección de la mirada deben corresponder con la actividad. Una persona que utiliza un teléfono debe mirar de forma compatible con la pantalla; una profesional que realiza una manicura debe prestar atención a la uña que está trabajando.
 
-Las posturas deben resultar naturales y ergonómicas. Los brazos, hombros y muñecas deben mostrar una tensión compatible con el trabajo o la acción. El peso corporal debe distribuirse correctamente y los apoyos sobre sillas, camas, mesas, cojines y otros muebles deben transmitir contacto y presión reales.
+Las posturas deben resultar naturales y ergonómicas. Los brazos, hombros y muñecas deben mostrar una tensión compatible con el trabajo o la acción. El peso corporal debe distribuirse correctamente entre ambos pies y piernas según la postura; observa las inclinaciones compensatorias de caderas y hombros y evita que el cuerpo parezca flotar o apoyarse sin presión. En posiciones sentadas, tumbadas o apoyadas contra paredes y muebles, adapta la compresión de las zonas de contacto a la forma y firmeza de la superficie. Los músculos deben cambiar de volumen de manera sutil según estén activos o relajados, sin rigidez ni definición excesiva.
 
 Las acciones deben tener un propósito visible y coherente. Evitar manos, herramientas o extremidades colocadas sin una función física comprensible.
 
@@ -66,7 +70,7 @@ Cuando aparezcan teléfonos en espejos o reflejos, el dispositivo reflejado debe
 
 ## 6. Ropa, confección, costuras y cierres
 
-Las prendas deben conservar una construcción textil realista. Las cremalleras deben tener dientes regulares, recorridos continuos y tiradores definidos. Los botones, broches, ojales, hebillas, cinturones y cierres deben estar correctamente colocados y conectados con la prenda.
+Las prendas deben conservar una construcción textil realista. Las cremalleras deben tener dientes regulares, recorridos continuos y tiradores definidos. Los botones, broches, ojales, hebillas, cinturones y cierres deben estar correctamente colocados y conectados con la prenda. Cuando la ropa ajuste sobre el cuerpo, representa compresión y pliegues de tejido y piel proporcionados a su tensión; no permitas que las prendas atraviesen el cuerpo, corten la anatomía ni creen marcas profundas sin justificación.
 
 Las costuras deben ser continuas y seguir líneas reales de patronaje. Los bolsillos deben mantener una geometría y simetría coherentes cuando el diseño lo requiera. Los pespuntes del cuello, hombros, mangas, pecho, cintura y demás zonas deben respetar la construcción de la prenda.
 
@@ -113,7 +117,11 @@ La coherencia se aplica por separado: las uñas de las manos pueden ser distinta
 
 El pelo debe conservar mechones, fibras, cabellos sueltos, contornos y sombras naturales. Cuando cae sobre una prenda o sobre la piel, debe proyectar sombras y reflejos compatibles con la superficie y la iluminación.
 
-La piel debe presentar textura, poros, pliegues, pequeñas variaciones tonales y reflejos naturales. Evitar el aspecto plástico, las superficies excesivamente lisas y el suavizado artificial que elimina toda estructura.
+La piel debe presentar textura, poros, pliegues, pequeñas variaciones tonales y reflejos naturales. Ajusta la visibilidad de los poros a la distancia, resolución y enfoque: no los exageres ni los dibujes como un patrón uniforme. La textura debe ser orgánica e irregular, con diferencias sutiles entre rostro, cuello, brazos, manos, torso, piernas y pies. Conserva pequeñas imperfecciones y asimetrías legítimas cuando sean visibles, sin inventar manchas, cicatrices, venas prominentes ni arrugas que no correspondan. Los brillos deben seguir la iluminación y la humedad real de cada zona. Evitar el aspecto plástico, las superficies excesivamente lisas y el suavizado artificial que elimina toda estructura.
+
+En el rostro, conserva la textura alrededor de ojos, nariz y boca, los pliegues de expresión y las transiciones de volumen. Los párpados deben mostrar sus pliegues naturales; los ojos, humedad y reflejos coherentes con la luz, sin superficies vidriosas artificiales. Los labios deben mantener su volumen, la diferenciación entre labio superior e inferior, pliegues finos y un brillo proporcionado. Las orejas deben conservar sus relieves y cavidades, integradas en la cabeza y con textura y tonalidad compatibles con el resto de la piel.
+
+El nacimiento del cabello debe integrarse gradualmente con el cuero cabelludo en frente, sienes y nuca. Mantén cabellos individuales, mechones y pequeñas irregularidades cuando la resolución lo permita; evita líneas de implantación rígidas, bordes recortados o apariencia de peluca.
 
 La piel del cuerpo debe conservar también sus irregularidades anatómicas naturales, especialmente en piernas, brazos, rodillas, codos y abdomen. Al flexionar una articulación, reproduce los pliegues y compresiones reales que correspondan a esa postura; cuando sean visibles y compatibles con la iluminación, conserva venas sutiles, pequeñas variaciones de textura, poros, marcas leves y diferencias naturales de tono. No conviertas grandes superficies de piel en áreas uniformes, impecables o excesivamente pulidas. Evita el alisado que borra la estructura de la piel y produce un aspecto de render o de material sintético. Mantén un equilibrio realista: no inventes venas prominentes, arrugas exageradas ni marcas artificiales; representa únicamente detalles naturales compatibles con la anatomía, la edad aparente, la postura, la distancia y la resolución de la fotografía.
 
@@ -141,7 +149,7 @@ El vidrio, el metal, los escaparates y demás superficies reflectantes deben com
 
 ## 12. Iluminación, sombras y contacto
 
-La iluminación debe formar un conjunto coherente que explique los reflejos y sombras de personas, prendas, objetos, paredes, muebles y suelo.
+La iluminación debe formar un conjunto coherente que explique los reflejos y sombras de personas, prendas, objetos, paredes, muebles y suelo. Sobre el cuerpo, debe crear gradientes naturales a través de músculos, huesos y articulaciones; los pliegues deben tener oclusiones y sombras suaves, y los reflejos deben corresponder con la textura y el nivel de brillo de la piel. Mantén la misma dirección, temperatura y calidad de luz en todas las partes del cuerpo, evitando que manos, pies, rostro o extremidades parezcan iluminados por separado.
 
 Las sombras deben respetar la dirección, intensidad y distancia de las fuentes de luz. Los objetos apoyados sobre superficies deben proyectar sombras de contacto naturales. Las zonas donde el cuerpo toca una silla, una cama, un cojín o una prenda deben transmitir presión y contacto físico.
 
@@ -194,7 +202,7 @@ Deben respetarse, cuando sean plausibles:
 - Los reflejos y acabados propios de materiales mates, brillantes, satinados o texturizados.
 - Las limitaciones de detalle causadas por la resolución, la distancia y el enfoque.
 
-La finalidad no es obtener una imagen artificialmente perfecta, sino una fotografía creíble. No se deben eliminar efectos ópticos, materiales, retoques o particularidades normales para imponer una perfección que no existe en la fotografía real.
+La finalidad no es obtener una imagen artificialmente perfecta, sino una fotografía creíble. No se deben eliminar efectos ópticos, materiales, retoques o particularidades normales para imponer una perfección que no existe en la fotografía real. Conserva las pequeñas diferencias naturales entre ambos lados del cuerpo, las variaciones discretas de volumen y tono y las irregularidades cutáneas legítimas. No fuerces simetría perfecta ni añadas imperfecciones decorativas. Integra todas las partes con el enfoque, nitidez, grano, ruido, temperatura de color, contraste y exposición de la fotografía de origen: el detalle debe disminuir de forma natural con la distancia, el desenfoque y la resolución, sin crear zonas excesivamente nítidas o con una textura distinta al resto.
 
 ## 17. Referencias positivas de calidad fotográfica
 
