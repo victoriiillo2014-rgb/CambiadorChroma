@@ -3846,7 +3846,7 @@ class App(PromptMixin, BaseTk):
         scene_frame.grid(row=6, column=0, columnspan=2, padx=18, sticky="w")
         ttk.Radiobutton(scene_frame, text="Vestidor · VickIA asesora; chaqueta naranja y shorts colgados",
                         variable=scene_var, value="Vestidor").pack(anchor="w", pady=2)
-        ttk.Radiobutton(scene_frame, text="Peluquería · VickIA maquilladora y clienta en el sillón",
+        ttk.Radiobutton(scene_frame, text="Peluquería · VickIA estilista y clienta en el sillón",
                         variable=scene_var, value="Peluquería").pack(anchor="w", pady=2)
         ttk.Radiobutton(scene_frame, text="Uñas · VickIA manicurista en la mesa de manicura",
                         variable=scene_var, value="Uñas").pack(anchor="w", pady=2)
@@ -3899,7 +3899,7 @@ class App(PromptMixin, BaseTk):
             ]
             scene_assets = {
                 "Vestidor": ("Vestidor_VickIA.jpg", "asesora de vestuario"),
-                "Peluquería": ("Peluqueria_VickIA.jpg", "maquilladora"),
+                "Peluquería": ("Peluqueria_VickIA.jpg", "estilista"),
                 "Uñas": ("Unas_VickIA.jpg", "manicurista"),
             }
             scene_filename, vickia_role = scene_assets[vestido_options["escenario"]]
