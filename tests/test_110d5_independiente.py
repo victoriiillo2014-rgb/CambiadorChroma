@@ -7,10 +7,26 @@ ROOT = Path(__file__).resolve().parents[1]
 class Cambiador110d4IndependienteTests(unittest.TestCase):
     def test_vestidor_preparation_is_specific(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
-        self.assertIn("mono corporal azul real", app)
+        self.assertIn("mono corto femenino", app)
+        self.assertIn("mono largo masculino", app)
+        self.assertIn("vestido_tipo_mono", app)
+        self.assertIn("vestido_color_chroma", app)
+        self.assertIn("Verde chroma", app)
+        self.assertIn("Blanco neutro", app)
+        self.assertIn("Azul croma", app)
+        self.assertIn("Rosa / magenta", app)
         self.assertIn("Vestidor.jpg", app)
         self.assertIn("Estoy a punto de conocer a VickIA", app)
         self.assertIn("Mirad lo que me hizo ponerme", app)
+
+    def test_vestido_mono_and_chroma_color_preferences_are_persisted(self):
+        config = (ROOT / "cambiador" / "configuracion.py").read_text(encoding="utf-8")
+        app = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn('"vestido_tipo_mono": data.get("vestido_tipo_mono", "Largo")', config)
+        self.assertIn('"vestido_color_chroma": data.get("vestido_color_chroma", "Verde chroma")', config)
+        self.assertIn('self.cfg["vestido_tipo_mono"]', app)
+        self.assertIn('self.cfg["vestido_color_chroma"]', app)
+        self.assertIn("if is_vestido and vestido_options is None:", app)
 
     def test_dress_authority_map_is_mode_specific(self):
         prompts = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
