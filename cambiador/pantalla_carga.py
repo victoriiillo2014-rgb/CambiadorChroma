@@ -76,7 +76,8 @@ def run_splash(marker):
     text_label = tk.Label(panel, text=WELCOME, bg=NAVY, fg="white",
                           font=("Segoe UI", 11, "bold"), wraplength=440,
                           justify="center", padx=12, pady=4)
-    text_label.pack(fill="x")\n    text_label.lift()
+    text_label.pack(fill="x")
+    text_label.lift()
 
     gif_path = _make_gif_if_missing()
     frames = []
