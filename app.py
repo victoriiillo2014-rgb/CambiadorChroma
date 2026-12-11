@@ -697,10 +697,15 @@ class App(PromptMixin, BaseTk):
         self.extra.grid(row=1, column=0, sticky="nsew")
         fmt_row = ttk.Frame(extra_f)
         fmt_row.grid(row=2, column=0, sticky="w", pady=(6, 0))
-        ttk.Label(fmt_row, text="Formato del resultado:").pack(side="left")
+        ttk.Label(fmt_row, text="Preferencia de formato:").pack(side="left")
         self.output_format_var = sv("formato_salida", OUTPUT_FORMATS[0])
         ttk.Combobox(fmt_row, textvariable=self.output_format_var, values=OUTPUT_FORMATS,
-                     state="readonly", width=22).pack(side="left", padx=6)
+                     state="readonly", width=12).pack(side="left", padx=6)
+        ttk.Label(
+            extra_f,
+            text="El formato seleccionado es solo una preferencia orientativa. No garantiza que la IA entregue la imagen en ese formato.",
+            wraplength=900, justify="left",
+        ).grid(row=3, column=0, sticky="w", pady=(3, 0))
         ttk.Label(fmt_row, text="Mensaje:").pack(side="left", padx=(12, 0))
         self.prompt_style_var = sv("estilo_mensaje", PROMPT_STYLES[0])
         ttk.Combobox(fmt_row, textvariable=self.prompt_style_var, values=PROMPT_STYLES,
@@ -1781,7 +1786,7 @@ class App(PromptMixin, BaseTk):
             if not win.winfo_exists():
                 return
             seconds = state["seconds"]
-            label.configure(text=f"Esperando que generes el modelo\\n\\n{seconds} segundos")
+            label.configure(text=f"Esperando que generes el modelo\n\n{seconds} segundos")
             if seconds <= 0:
                 show_question()
                 return
@@ -3227,6 +3232,86 @@ class App(PromptMixin, BaseTk):
         self.skin_ref_label.configure(text="Sin foto")
 
 
+    def _begin_generation_wait(self):
+        """Muestra el GIF y el mensaje mientras se preparan las referencias y ventanas."""
+        import time
+        current = getattr(self, "_generation_wait_window", None)
+        if current is not None:
+            try:
+                if current.winfo_exists():
+                    current.destroy()
+            except tk.TclError:
+                pass
+        win = tk.Toplevel(self)
+        self._generation_wait_window = win
+        self._generation_wait_started = time.monotonic()
+        win.title("Cambiador")
+        win.resizable(False, False)
+        win.transient(self)
+        frame = ttk.Frame(win, padding=18)
+        frame.pack(fill="both", expand=True)
+        image_label = ttk.Label(frame)
+        image_label.pack(pady=(0, 10))
+        ttk.Label(
+            frame,
+            text="VickIA está preparando la generación. Enseguida tendrás las instrucciones listas…",
+            wraplength=420, justify="center",
+            font=("Segoe UI", 10, "bold"),
+        ).pack(fill="x")
+        self._generation_wait_frames = []
+        try:
+            from PIL import ImageSequence
+            gif_path = Path(getattr(sys, "_MEIPASS", app_folder())) / "assets" / "vickia_cambiador_loading.gif"
+            if gif_path.is_file():
+                with Image.open(gif_path) as source:
+                    for frame_image in ImageSequence.Iterator(source):
+                        self._generation_wait_frames.append(
+                            ImageTk.PhotoImage(frame_image.convert("RGBA").copy())
+                        )
+        except Exception:
+            self._generation_wait_frames = []
+        if self._generation_wait_frames:
+            state = {"index": 0}
+            def animate():
+                if not win.winfo_exists():
+                    return
+                index = state["index"] % len(self._generation_wait_frames)
+                image_label.configure(image=self._generation_wait_frames[index])
+                state["index"] += 1
+                win.after(180, animate)
+            animate()
+        self._center_window(win, self)
+        win.lift()
+        win.attributes("-topmost", True)
+        win.update_idletasks()
+        # Cierre de seguridad si alguna validación interrumpe el flujo antes de crear la ventana final.
+        win.after(60000, self._close_generation_wait)
+
+    def _close_generation_wait(self):
+        """Cierra la espera al estar lista la siguiente ventana, respetando cinco segundos mínimos."""
+        import time
+        win = getattr(self, "_generation_wait_window", None)
+        if win is None:
+            return
+        try:
+            if not win.winfo_exists():
+                self._generation_wait_window = None
+                return
+        except tk.TclError:
+            self._generation_wait_window = None
+            return
+        elapsed = time.monotonic() - getattr(self, "_generation_wait_started", time.monotonic())
+        remaining = 5.0 - elapsed
+        if remaining > 0:
+            win.after(max(50, int(remaining * 1000)), self._close_generation_wait)
+            return
+        try:
+            win.destroy()
+        except tk.TclError:
+            pass
+        self._generation_wait_window = None
+        self._generation_wait_frames = []
+
     def copy_instructions(self):
         """Genera un paquete único o varias partes sin superar 10 archivos por parte."""
         if not self.slots["base"].image:
@@ -3405,12 +3490,14 @@ class App(PromptMixin, BaseTk):
         # primero se genera el mono chroma y después se compone sobre ese resultado.
         # Solo uñas y el flujo Mono actual mantienen su comportamiento original.
         if self.base_is_normal and self.base_description.lower() == "con ropa":
+            self._begin_generation_wait()
             return self._copy_clothed_base_two_step(references)
 
         reference_count = len(references)
         total_photo_count = reference_count + 1
         hand_mode = self.base_is_normal and self.base_description.lower() == "solo uñas"
         if total_photo_count <= 8 or hand_mode:
+            self._begin_generation_wait()
             return self._copy_instructions_single()
 
         # La primera parte reserva un archivo para Texto 1: admite 7 referencias;
@@ -3429,6 +3516,7 @@ class App(PromptMixin, BaseTk):
         )
         if not accepted:
             return
+        self._begin_generation_wait()
         return self._copy_instructions_split(references)
 
     def _copy_instructions_split(self, full_order):
@@ -3639,6 +3727,16 @@ class App(PromptMixin, BaseTk):
         window_title=None, intro_text=None,
     ):
         """Ventana con un botón por fase y continuación secuencial hasta la última."""
+        wait = getattr(self, "_generation_wait_window", None)
+        if wait is not None:
+            import time
+            elapsed = time.monotonic() - getattr(self, "_generation_wait_started", time.monotonic())
+            if elapsed < 5.0:
+                self.after(max(50, int((5.0 - elapsed) * 1000)), lambda: self._show_multi_phase_window(
+                    package_dir, phase_dirs, parts, step_labels, window_title, intro_text
+                ))
+                return
+            self._close_generation_wait()
         self._multi_phase_total_parts = len(parts)
         win = tk.Toplevel(self)
         self.multi_phase_window = win
@@ -4077,6 +4175,7 @@ class App(PromptMixin, BaseTk):
         except Exception:
             pass
         self.status.configure(text=f"Paquete preparado en: {package_dir}")
+        self._close_generation_wait()
         messagebox.showinfo(
             "Paquete preparado",
             "Se ha generado y copiado el paquete con Texto 1, las fotografías y mensaje.txt (Texto 2).\n\n"
