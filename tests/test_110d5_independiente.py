@@ -41,6 +41,9 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
         self.assertIn("VickIA está organizando todo.", splash)
         self.assertIn("elapsed < 5.0", splash)
         self.assertIn('font=("Segoe UI", 11, "bold")', splash)
+        self.assertIn("image_label.configure(image=frames[0])", splash)
+        self.assertLess(splash.index("image_label.configure(image=frames[0])"), splash.index("width, height = root.winfo_reqwidth(), root.winfo_reqheight()"))
+        self.assertIn("image_label.image = frames[0]", splash)
 
     def test_generation_protocol_has_eleven_steps_without_mirror_steps(self):
         text1 = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
