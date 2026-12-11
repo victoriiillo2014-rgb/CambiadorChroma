@@ -100,6 +100,13 @@ def run_splash(marker):
         frames = [ImageTk.PhotoImage(fallback)]
         durations = [400]
 
+    # IMPORTANTE: asignar el primer fotograma antes de medir la ventana.
+    # Si se mide con el Label vacío, Tk calcula una altura insuficiente y el mensaje
+    # queda empaquetado fuera del área visible, aunque exista en el árbol de widgets.
+    image_label.configure(image=frames[0])
+    image_label.image = frames[0]
+    root.update_idletasks()
+
     state = {"index": 0, "closed": False, "shown_at": None}
 
     def animate():
