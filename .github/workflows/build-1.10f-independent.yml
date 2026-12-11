@@ -1,8 +1,8 @@
-name: Crear Cambiador 1.10f independiente
+name: Probar Cambiador 1.10f - carga y ventanas
 
 on:
   push:
-    branches: [1.10f-independiente]
+    branches: [1.10f-carga-y-ventanas]
   workflow_dispatch:
 
 permissions:
@@ -15,7 +15,7 @@ jobs:
       - name: Descargar código 1.10f independiente
         uses: actions/checkout@v4
         with:
-          ref: 1.10f-independiente
+          ref: 1.10f-carga-y-ventanas
 
       - uses: actions/setup-python@v5
         with:
@@ -106,13 +106,16 @@ jobs:
       - name: Generar icono
         run: python generar_icono.py
 
+      - name: Generar GIF de carga de Cambiador
+        run: python -c "from cambiador.pantalla_carga import _make_gif_if_missing; print(_make_gif_if_missing())"
+
       - name: Preparar fotografía de la Bitácora
         run: |
           New-Item -ItemType Directory -Force -Path assets | Out-Null
-          if (-not (Test-Path "assets/bitacora_camino.jpg")) { throw "Falta la fotografía de la Bitácora." }
+          if (-not (Test-Path "assets/bitacora_camino.jpg")) { throw "Falta la fotografía de la Bitácora." }\n          if (-not (Test-Path "assets/vickia_cambiador_loading.gif")) { throw "Falta el GIF de carga de Cambiador." }
 
       - name: Crear ejecutable independiente
-        run: python -m PyInstaller --clean --noconfirm --onedir --windowed --exclude-module cambiador --name Cambiador --icon=icono.ico --version-file version_info.txt --add-data "icono.ico;." --add-data "assets/bitacora_camino.jpg;assets" --collect-all google.genai --collect-all tkinterdnd2 app_independiente.py
+        run: python -m PyInstaller --clean --noconfirm --onedir --windowed --exclude-module cambiador --name Cambiador --icon=icono.ico --version-file version_info.txt --add-data "icono.ico;." --add-data "assets/bitacora_camino.jpg;assets" --add-data "assets/vickia_cambiador_loading.gif;assets" --collect-all google.genai --collect-all tkinterdnd2 app_independiente.py
 
       - name: Preparar instalación 1.10f independiente
         shell: pwsh
