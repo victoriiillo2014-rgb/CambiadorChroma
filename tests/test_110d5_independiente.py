@@ -132,6 +132,14 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
         self.assertNotIn("mono azul en el vestidor VickIA", app)
         self.assertNotIn("previous Vestidor step", prompts)
 
+    def test_creation_workflow_has_ordered_eleven_stage_protocol(self):
+        prompts = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
+        self.assertIn("Execute the creation workflow in this exact order", prompts)
+        self.assertIn("inventaría todas las imágenes adjuntas por nombre e índice", prompts)
+        self.assertIn("valida anatomía, apoyos, agarres y oclusiones", prompts)
+        self.assertIn("compara cada detalle con su referencia de autoridad", prompts)
+        self.assertIn("última imagen generada como lienzo acumulado", prompts)
+
     def test_application_version_is_110d5(self):
         version = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
         self.assertIn('APP_VERSION = "1.10d5 independiente"', version)
