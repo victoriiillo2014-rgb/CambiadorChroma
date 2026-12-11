@@ -29,6 +29,16 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
         self.assertIn("preparation_order.extend(presentation_refs)", app)
         self.assertIn("camiseta negra identificativa VickIA", app)
 
+    def test_clothed_base_always_opens_mono_style_and_color_options(self):
+        app = (ROOT / "app.py").read_text(encoding="utf-8")
+        start = app.index("    def _copy_clothed_base_two_step(")
+        end = app.index("\n    def ", start + 6)
+        method = app[start:end]
+        self.assertIn('str(self.base_description).strip().lower() == "con ropa"', method)
+        self.assertIn("bool(self.base_is_normal)", method)
+        self.assertIn("self._ask_vestido_chroma_options() if is_vestido else None", method)
+        self.assertNotIn('self.clothing_var.get()).strip().lower() == "vestido"', method)
+
     def test_vestido_mono_and_chroma_color_preferences_are_persisted(self):
         config = (ROOT / "cambiador" / "configuracion.py").read_text(encoding="utf-8")
         app = (ROOT / "app.py").read_text(encoding="utf-8")
