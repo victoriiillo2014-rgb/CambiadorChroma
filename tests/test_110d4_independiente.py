@@ -36,6 +36,14 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
         version = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
         self.assertIn('APP_VERSION = "1.10d4 independiente"', version)
 
+    def test_splash_is_connected_to_independent_startup(self):
+        launcher = (ROOT / "app_independiente.py").read_text(encoding="utf-8")
+        app = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn("--cambiador-splash", launcher)
+        self.assertIn('CAMBIADOR_START_HIDDEN"] = "1"', launcher)
+        self.assertIn('self._start_hidden = os.environ.get("CAMBIADOR_START_HIDDEN") == "1"', app)
+        self.assertIn("self.deiconify()", app)
+
 
 if __name__ == "__main__":
     unittest.main()

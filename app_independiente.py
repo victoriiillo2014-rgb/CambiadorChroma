@@ -5,21 +5,29 @@ import subprocess
 import sys
 import tempfile
 
+# Cada instalación guarda sus ajustes en su propia carpeta. No usa archivos
+# ocultos del perfil de Windows, así borrar la carpeta de la app elimina
+# también su configuración y evita recuperar preferencias antiguas.
 if getattr(sys, "frozen", False):
     _installation_dir = Path(sys.executable).resolve().parent
 else:
     _installation_dir = Path(__file__).resolve().parent
+# En el paquete PyInstaller --onedir, los módulos propios se distribuyen
+# externamente junto al EXE; añadir la raíz antes de importar «cambiador»
+# permite leer la versión centralizada y mantener la actualización modular.
 _installation_dir_text = str(_installation_dir)
 if _installation_dir_text not in sys.path:
     sys.path.insert(0, _installation_dir_text)
 
 from cambiador.version import APP_VERSION, VERSION_TAG
+# La versión y su etiqueta proceden del módulo común; el nombre del archivo
+# de preferencias cambia automáticamente al cambiar la versión de la app.
 _config_path = (_installation_dir / "Configuración" / f"Cambiador_{VERSION_TAG}_configuracion.json").resolve()
 os.environ["CAMBIADOR_CONFIG_FILE"] = str(_config_path)
 os.environ["CAMBIADOR_APP_VERSION"] = APP_VERSION
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 
-# Modo auxiliar: el segundo proceso solo mantiene viva la animación.
+# Modo auxiliar: este segundo proceso solo mantiene viva la animación.
 if len(sys.argv) > 1 and sys.argv[1] == "--cambiador-splash":
     from cambiador.pantalla_carga import run_splash
     run_splash(sys.argv[2] if len(sys.argv) > 2 else "")
@@ -52,10 +60,15 @@ def _launch_splash():
         return None
 
 
+_splash_close_requested = False
+
+
 def _close_splash(marker):
-    if marker:
+    global _splash_close_requested
+    if marker and not _splash_close_requested:
         try:
             Path(marker).touch(exist_ok=True)
+            _splash_close_requested = True
         except OSError:
             pass
 

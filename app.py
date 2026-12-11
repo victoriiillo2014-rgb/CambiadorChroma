@@ -205,6 +205,10 @@ class App(PromptMixin, BaseTk):
 
     def __init__(self):
         super().__init__()
+        # En el arranque independiente, la pantalla de carga cubre la ventana mientras se prepara.
+        self._start_hidden = os.environ.get("CAMBIADOR_START_HIDDEN") == "1"
+        if self._start_hidden:
+            self.withdraw()
         self.title("Cambiador")
         # Generar el icono actualizado al ejecutar desde el código fuente.
         import sys
@@ -744,6 +748,14 @@ class App(PromptMixin, BaseTk):
         self.update_scene_controls()
         # 1.06a es una instalación independiente y arranca directamente:
         # no muestra bienvenida, aceptación de condiciones ni tutorial inicial.
+        if self._start_hidden:
+            self.update_idletasks()
+            self.deiconify()
+            try:
+                self.state("zoomed")
+            except tk.TclError:
+                pass
+            self.lift()
 
     def open_bitacora(self):
         """Abre la historia del proyecto con la fotografía original de la Bitácora."""
