@@ -15,17 +15,24 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
         self.assertIn("Blanco neutro", app)
         self.assertIn("Azul croma", app)
         self.assertIn("Rosa / magenta", app)
-        self.assertIn("Vestidor.jpg", app)
+        for asset in ("Vestidor_VickIA.jpg", "Peluqueria_VickIA.jpg", "Unas_VickIA.jpg"):
+            self.assertIn(asset, app)
+        for scene in ("Vestidor", "Peluquería", "Uñas"):
+            self.assertIn(scene, app)
         self.assertIn("Estoy a punto de conocer a VickIA", app)
-        self.assertIn("Mirad lo que me hizo ponerme", app)
+        self.assertIn("Mirad cómo VickIA me hizo posar", app)
+        self.assertIn("chaqueta naranja de cuero y los shorts vaqueros característicos", app)
+        self.assertIn("camiseta negra identificativa VickIA", app)
 
     def test_vestido_mono_and_chroma_color_preferences_are_persisted(self):
         config = (ROOT / "cambiador" / "configuracion.py").read_text(encoding="utf-8")
         app = (ROOT / "app.py").read_text(encoding="utf-8")
         self.assertIn('"vestido_tipo_mono": data.get("vestido_tipo_mono", "Largo")', config)
         self.assertIn('"vestido_color_chroma": data.get("vestido_color_chroma", "Verde chroma")', config)
+        self.assertIn('"vestido_escenario": data.get("vestido_escenario", "Vestidor")', config)
         self.assertIn('self.cfg["vestido_tipo_mono"]', app)
         self.assertIn('self.cfg["vestido_color_chroma"]', app)
+        self.assertIn('self.cfg["vestido_escenario"]', app)
         self.assertIn("if is_vestido and vestido_options is None:", app)
 
     def test_dress_authority_map_is_mode_specific(self):
@@ -89,10 +96,10 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
         self.assertIn("ORDEN ABSOLUTA: elimina cualquier zapato", app)
         self.assertIn("No pongas ningún calzado a la persona bajo ninguna circunstancia", app)
         self.assertIn("perneras cortas que terminan en la parte superior del muslo", app)
-        self.assertIn('"filename": "Vestidor.jpg"', app)
+        self.assertIn('"filename": "Escenario_preparacion.jpg"', app)
         clipboard = app.split("def _copy_phase_to_clipboard", 1)[1].split("\n    def ", 1)[0]
-        self.assertIn('phase_dir / "Vestidor.jpg"', clipboard)
-        self.assertIn("files.append(str(vestidor_path))", clipboard)
+        self.assertIn('phase_dir / "Escenario_preparacion.jpg"', clipboard)
+        self.assertIn("files.append(str(scene_path))", clipboard)
 
     def test_countdown_window_has_initial_message(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
