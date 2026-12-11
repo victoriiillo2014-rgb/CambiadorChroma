@@ -141,7 +141,7 @@ UPPER_CLOTHING_TYPES = ["Camiseta", "Top", "Polo", "Blusa", "Camisa", "Body", "C
 LOWER_CLOTHING_TYPES = ["Shorts", "Pantalón corto", "Falda", "Pantalón", "Leggings", "Mallas", "Otra"]
 GARMENT_LENGTH_OPTIONS = [AUTO, "Corto", "Por encima de la rodilla", "Midi", "Largo"]
 SLEEVE_OPTIONS = [AUTO, "Sin mangas", "Tirantes", "Mangas cortas", "Tres cuartos", "Mangas largas"]
-OUTPUT_FORMATS = ["JPEG, calidad máxima", "PNG (sin pérdida)"]
+OUTPUT_FORMATS = ["WEBP", "PNG", "JPG"]
 PROMPT_STYLES = ["Breve (recomendado)", "Detallado"]
 
 # Traducciones para el mensaje breve (en inglés, como la versión que mejor funcionó).
