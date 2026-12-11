@@ -3817,9 +3817,65 @@ class App(PromptMixin, BaseTk):
         win.grab_set()
         win.focus_set()
 
+    def _ask_vestido_chroma_options(self):
+        """Permite elegir el mono corto/largo y su color chroma para el paso Vestido."""
+        win = tk.Toplevel(self)
+        win.title("Preparación del mono chroma")
+        win.transient(self)
+        win.resizable(False, False)
+        win.grab_set()
+        ttk.Label(win, text="Elige cómo quieres preparar a la persona antes de la composición:",
+                  wraplength=430, justify="left").grid(
+            row=0, column=0, columnspan=2, padx=18, pady=(16, 10), sticky="w")
+        mono_var = tk.StringVar(value=self.cfg.get("vestido_tipo_mono", "Largo"))
+        color_var = tk.StringVar(value=self.cfg.get("vestido_color_chroma", "Verde chroma"))
+        ttk.Label(win, text="Tipo de mono").grid(row=1, column=0, padx=18, pady=(4, 2), sticky="w")
+        mono_frame = ttk.Frame(win)
+        mono_frame.grid(row=2, column=0, columnspan=2, padx=18, sticky="w")
+        ttk.Radiobutton(mono_frame, text="Corto · mono de mujer (manga corta y short)",
+                        variable=mono_var, value="Corto").pack(anchor="w", pady=2)
+        ttk.Radiobutton(mono_frame, text="Largo · mono de hombre (manga y pantalón largos)",
+                        variable=mono_var, value="Largo").pack(anchor="w", pady=2)
+        ttk.Label(win, text="Color chroma").grid(row=3, column=0, padx=18, pady=(12, 2), sticky="w")
+        ttk.Combobox(win, textvariable=color_var,
+                     values=("Verde chroma", "Blanco neutro", "Azul croma", "Rosa / magenta"),
+                     state="readonly", width=25).grid(row=4, column=0, padx=18, pady=(2, 8), sticky="w")
+        ttk.Label(win, text="El color se aplica al mono. En el modo Vestido se conserva el vestidor oficial como escenario.",
+                  wraplength=430, justify="left").grid(
+            row=5, column=0, columnspan=2, padx=18, pady=(2, 10), sticky="w")
+        result = {"value": None}
+        def accept():
+            if mono_var.get() not in ("Corto", "Largo"):
+                return
+            if color_var.get() not in ("Verde chroma", "Blanco neutro", "Azul croma", "Rosa / magenta"):
+                return
+            result["value"] = {"tipo": mono_var.get(), "color": color_var.get()}
+            win.destroy()
+        buttons = ttk.Frame(win)
+        buttons.grid(row=6, column=0, columnspan=2, padx=18, pady=(0, 14), sticky="e")
+        ttk.Button(buttons, text="Cancelar", command=win.destroy).pack(side="right", padx=(6, 0))
+        ttk.Button(buttons, text="Continuar", command=accept).pack(side="right")
+        win.bind("<Return>", lambda _event: accept())
+        win.bind("<Escape>", lambda _event: win.destroy())
+        self._center_window(win, self)
+        self.wait_window(win)
+        if result["value"] is None:
+            return None
+        self.cfg["vestido_tipo_mono"] = result["value"]["tipo"]
+        self.cfg["vestido_color_chroma"] = result["value"]["color"]
+        if not save_config(self.cfg):
+            messagebox.showerror("No se pudieron guardar las opciones",
+                                 "No se han podido guardar las opciones del mono chroma. Comprueba los permisos de la carpeta de configuración.",
+                                 parent=self)
+            return None
+        return result["value"]
+
     def _copy_clothed_base_two_step(self, full_order):
         """Prepara primero una BASE chroma/Vestidor y después la composición completa."""
         is_vestido = str(self.clothing_var.get()).strip().lower() == "vestido"
+        vestido_options = self._ask_vestido_chroma_options() if is_vestido else None
+        if is_vestido and vestido_options is None:
+            return
         vestidor_source = None
         vestidor_image = None
         if is_vestido:
@@ -3924,13 +3980,14 @@ class App(PromptMixin, BaseTk):
                 "relajada: ambas manos a la vista a los lados del cuerpo, dedos naturales y uñas visibles; "
                 "ambos pies visibles. Si hace falta, adapta suavemente la postura de la persona BASE a esa "
                 "posición neutra sin cambiar su anatomía ni proporciones. "
-                "Sustituye toda la ropa por un mono corporal azul real, opaco, liso y ceñido, de cuello alto y manga larga, "
-                "que termine en los tobillos SIN CUBRIR LOS PIES. Los pies deben quedar completamente desnudos y visibles. "
+                f"Sustituye toda la ropa por {('un mono corto femenino, opaco, liso y ceñido, de manga corta y pantalón corto tipo short' if vestido_options['tipo'] == 'Corto' else 'un mono largo masculino, opaco, liso y ceñido, de manga larga y pantalón largo hasta los tobillos')}, "
+                f"en color {vestido_options['color'].lower()}, con acabado mate y tejido textil realista. "
+                "El mono debe adaptarse a la anatomía sin alterar el cuerpo. Los pies deben quedar completamente desnudos y visibles. "
                 "ORDEN ABSOLUTA: elimina cualquier zapato, zapatilla, bota, sandalia, chancla o calcetín que lleve la persona "
                 "en la fotografía original. No conserves ni reconstruyas su calzado original. No pongas ningún calzado "
                 "a la persona bajo ninguna circunstancia. Ambos pies deben mostrar piel natural, empeine, talón, planta "
                 "en la medida visible y dedos separados anatómicamente; uñas visibles y naturales. El mono azul acaba "
-                "justo en los tobillos y deja ambos pies totalmente libres. Esta condición tiene prioridad sobre cualquier "
+                "deja ambos pies totalmente libres, sin cubrirlos. Esta condición tiene prioridad sobre cualquier "
                 "detalle visible en las imágenes de referencia o en el vestidor. No añadas guantes ni accesorios que oculten las uñas. "
                 "No copies la ropa, los zapatos ni los accesorios expuestos del vestidor sobre la persona. "
                 "REALISMO FOTOGRÁFICO OBLIGATORIO: evita por completo el aspecto artificial típico de imágenes IA. "
