@@ -3284,6 +3284,7 @@ class App(PromptMixin, BaseTk):
         win.lift()
         win.attributes("-topmost", True)
         win.update_idletasks()
+        self.update()
         # Cierre de seguridad si alguna validación interrumpe el flujo antes de crear la ventana final.
         win.after(60000, self._close_generation_wait)
 
@@ -3617,6 +3618,7 @@ class App(PromptMixin, BaseTk):
                     )
                 (phase_dir / "mensaje.txt").write_text(prompt, encoding="utf-8")
         except Exception as e:
+            self._close_generation_wait()
             messagebox.showerror(
                 "No se pudo preparar la generación",
                 "No se han podido preparar todas las partes de fotografías y prompts.\n\n"
@@ -3873,6 +3875,7 @@ class App(PromptMixin, BaseTk):
             self.base_description = ""
             composition_parts = self.build_prompts_multi_phase(full_order)
         except Exception as e:
+            self._close_generation_wait()
             messagebox.showerror(
                 "No se pudo preparar la composición",
                 f"No se han podido construir los bloques de composición.\n\nDetalle: {e}",
@@ -3904,9 +3907,11 @@ class App(PromptMixin, BaseTk):
                 "ambos pies visibles. Si hace falta, adapta suavemente la postura de la persona BASE a esa "
                 "posición neutra sin cambiar su anatomía ni proporciones. "
                 "Sustituye toda la ropa por un mono corporal azul real, opaco, liso y ceñido, de cuello alto, "
-                "manga larga y cobertura completa hasta muñecas y tobillos. Solo deben quedar visibles la "
-                "cabeza, las manos y los pies. No añadas guantes, zapatos ni accesorios que oculten las uñas. "
-                "No copies la ropa ni los zapatos expuestos del vestidor sobre la persona. "
+                "manga larga y cobertura completa hasta muñecas y tobillos. El mono azul debe verse claramente "
+                "en el resultado y cubrir el cuerpo como una única prenda continua. La persona debe aparecer "
+                "DESCALZA: ambos pies sin zapatos, sin zapatillas, sin sandalias, sin botas y sin calcetines; "
+                "muestra los pies y los dedos de forma natural. No añadas guantes ni accesorios que oculten las uñas. "
+                "No copies la ropa ni el calzado expuestos del vestidor sobre la persona. "
                 "No realices todavía el vestido ni ningún cambio de la composición final. Devuelve una sola "
                 "imagen vertical completa, fotorrealista, con la persona claramente visible y el vestidor "
                 "integrado como escenario. Esta imagen será la BASE de continuidad para la composición posterior."
@@ -4006,6 +4011,7 @@ class App(PromptMixin, BaseTk):
                 parts.append((composition_prompt, order))
 
         except Exception as e:
+            self._close_generation_wait()
             messagebox.showerror(
                 "No se pudo crear el paquete de dos pasos",
                 "No se han podido guardar la preparación y la composición completa.\n\n"
