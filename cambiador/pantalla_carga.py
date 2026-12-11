@@ -76,7 +76,7 @@ def run_splash(marker):
     text_label = tk.Label(panel, text=WELCOME, bg=NAVY, fg="white",
                           font=("Segoe UI", 11, "bold"), wraplength=440,
                           justify="center", padx=12, pady=4)
-    text_label.pack()
+    text_label.pack(fill="x")\n    text_label.lift()
 
     gif_path = _make_gif_if_missing()
     frames = []
@@ -113,8 +113,8 @@ def run_splash(marker):
         if os.path.exists(marker):
             # Aunque Cambiador termine de inicializarse rápido, deja visible el GIF y el mensaje.
             elapsed = time.monotonic() - (state["shown_at"] or time.monotonic())
-            if elapsed < 3.2:
-                root.after(max(100, int((3.2 - elapsed) * 1000)), poll_close)
+            if elapsed < 5.0:
+                root.after(max(100, int((5.0 - elapsed) * 1000)), poll_close)
                 return
             state["closed"] = True
             try:
@@ -128,8 +128,7 @@ def run_splash(marker):
     root.update_idletasks()
     x0, y0, aw, ah = _work_area(root)
     width, height = root.winfo_reqwidth(), root.winfo_reqheight()
-    x = x0 + max(0, (aw - width) // 2)
-    y = y0 + max(0, (ah - height) // 2)
+    # Reserva un 5 % adicional en la parte inferior del área útil como margen de seguridad.\n    usable_height = max(1, int(ah * 0.95))\n    x = x0 + max(0, (aw - width) // 2)\n    y = y0 + max(0, (usable_height - height) // 2)
     root.geometry(f"{width}x{height}+{x}+{y}")
     root.deiconify()
     state["shown_at"] = time.monotonic()
