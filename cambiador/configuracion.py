@@ -142,6 +142,7 @@ def load_config():
             "catalogador_exe": data.get("catalogador_exe", ""),
             "vestido_tipo_mono": data.get("vestido_tipo_mono", "Largo"),
             "vestido_color_chroma": data.get("vestido_color_chroma", "Verde chroma"),
+            "vestido_escenario": data.get("vestido_escenario", "Vestidor"),
         }
         if clean_independent:
             clean["independiente_memoria_limpia_v2"] = True
@@ -200,6 +201,7 @@ def save_config(cfg):
             "catalogador_exe": cfg.get("catalogador_exe", ""),
             "vestido_tipo_mono": cfg.get("vestido_tipo_mono", "Largo"),
             "vestido_color_chroma": cfg.get("vestido_color_chroma", "Verde chroma"),
+            "vestido_escenario": cfg.get("vestido_escenario", "Vestidor"),
         }
         if "independiente_memoria_limpia_v1" in cfg:
             clean["independiente_memoria_limpia_v1"] = bool(cfg["independiente_memoria_limpia_v1"])
