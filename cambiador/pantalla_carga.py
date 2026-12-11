@@ -1,0 +1,136 @@
+"""Pantalla de carga independiente de Cambiador."""
+import os
+import sys
+import time
+import tkinter as tk
+from pathlib import Path
+from PIL import Image, ImageTk, ImageSequence, ImageDraw
+
+WELCOME = "VickIA está organizando todo. Ve pensando cuál será tu próximo proyecto…"
+NAVY = "#101b36"
+
+
+def _asset_root():
+    if getattr(sys, "frozen", False):
+        return Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
+    return Path(__file__).resolve().parents[1]
+
+
+def _make_gif_if_missing():
+    root = _asset_root()
+    gif_path = root / "assets" / "vickia_cambiador_loading.gif"
+    if gif_path.is_file():
+        return gif_path
+    icon_path = root / "icono.ico"
+    if not icon_path.is_file():
+        return None
+    try:
+        icon = Image.open(icon_path).convert("RGBA").resize((112, 112), Image.Resampling.LANCZOS)
+        frames = []
+        # Revelado progresivo del propio icono de Cambiador, sin sustituirlo por otro símbolo.
+        for fraction in (0.18, 0.38, 0.58, 0.78, 1.0, 1.0):
+            frame = Image.new("RGBA", (160, 160), NAVY)
+            visible_h = max(1, round(112 * fraction))
+            crop = icon.crop((0, 112 - visible_h, 112, 112))
+            frame.alpha_composite(crop, (24, 24 + 112 - visible_h))
+            frames.append(frame.convert("RGB"))
+        gif_path.parent.mkdir(parents=True, exist_ok=True)
+        frames[0].save(gif_path, save_all=True, append_images=frames[1:],
+                       duration=[180, 180, 180, 180, 180, 650], loop=0, optimize=True)
+        return gif_path
+    except Exception:
+        return None
+
+
+def _work_area(root):
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            from ctypes import wintypes
+            class RECT(ctypes.Structure):
+                _fields_ = [("left", wintypes.LONG), ("top", wintypes.LONG),
+                            ("right", wintypes.LONG), ("bottom", wintypes.LONG)]
+            rect = RECT()
+            if ctypes.windll.user32.SystemParametersInfoW(0x0030, 0, ctypes.byref(rect), 0):
+                return rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top
+        except Exception:
+            pass
+    return 0, 0, root.winfo_screenwidth(), root.winfo_screenheight()
+
+
+def run_splash(marker):
+    root = tk.Tk()
+    root.withdraw()
+    root.title("Cambiador")
+    root.configure(background=NAVY)
+    root.resizable(False, False)
+    try:
+        root.iconbitmap(str(_asset_root() / "icono.ico"))
+    except Exception:
+        pass
+
+    panel = tk.Frame(root, bg=NAVY, padx=26, pady=20)
+    panel.pack(fill="both", expand=True)
+    image_label = tk.Label(panel, bg=NAVY, bd=0)
+    image_label.pack(pady=(2, 12))
+    text_label = tk.Label(panel, text=WELCOME, bg=NAVY, fg="white",
+                          font=("Segoe UI", 10), wraplength=390, justify="center")
+    text_label.pack()
+
+    gif_path = _make_gif_if_missing()
+    frames = []
+    durations = []
+    if gif_path:
+        try:
+            source = Image.open(gif_path)
+            for frame in ImageSequence.Iterator(source):
+                frames.append(ImageTk.PhotoImage(frame.convert("RGBA")))
+                durations.append(max(80, int(frame.info.get("duration", 180))))
+        except Exception:
+            frames = []
+    if not frames:
+        fallback = Image.new("RGBA", (112, 112), NAVY)
+        try:
+            icon = Image.open(_asset_root() / "icono.ico").convert("RGBA").resize((112, 112))
+            fallback.alpha_composite(icon)
+        except Exception:
+            pass
+        frames = [ImageTk.PhotoImage(fallback)]
+        durations = [400]
+
+    state = {"index": 0, "closed": False}
+
+    def animate():
+        if state["closed"]:
+            return
+        index = state["index"] % len(frames)
+        image_label.configure(image=frames[index])
+        state["index"] += 1
+        root.after(durations[index], animate)
+
+    def poll_close():
+        if os.path.exists(marker):
+            state["closed"] = True
+            try:
+                os.remove(marker)
+            except OSError:
+                pass
+            root.destroy()
+            return
+        root.after(100, poll_close)
+
+    root.update_idletasks()
+    x0, y0, aw, ah = _work_area(root)
+    width, height = root.winfo_reqwidth(), root.winfo_reqheight()
+    x = x0 + max(0, (aw - width) // 2)
+    y = y0 + max(0, (ah - height) // 2)
+    root.geometry(f"{width}x{height}+{x}+{y}")
+    root.deiconify()
+    root.attributes("-topmost", True)
+    animate()
+    poll_close()
+    root.mainloop()
+
+
+if __name__ == "__main__":
+    run_splash(sys.argv[1] if len(sys.argv) > 1 else "")
