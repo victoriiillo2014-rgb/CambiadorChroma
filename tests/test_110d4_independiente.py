@@ -4,7 +4,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 
 
-class Cambiador110d4IntegradaTests(unittest.TestCase):
+class Cambiador110d4IndependienteTests(unittest.TestCase):
     def test_vestidor_preparation_is_specific(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
         self.assertIn("mono corporal azul real", app)
