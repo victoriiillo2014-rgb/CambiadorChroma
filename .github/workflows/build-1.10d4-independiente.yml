@@ -1,5 +1,5 @@
 name: Crear Cambiador 1.10d4 independiente
-# Build independiente de la rama 1.10d4.
+# Build independiente de la rama 1.10d4; incluye splash visible y arranque oculto.
 
 on:
   push:
