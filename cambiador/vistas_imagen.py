@@ -116,7 +116,12 @@ class HairCropDialog:
         self.win.minsize(600, 450)
         self.win.transient(parent)
         self.win.grab_set()
-        ttk.Label(self.win, text="Amplía con +/− y arrastra para marcar la zona exacta que quieres que la IA observe.").pack(pady=(10, 5))
+        instruction = (
+            "Amplía con +/− y arrastra para seleccionar solo el cabello: incluye la raya, flequillo, contorno, volumen y caída; evita incluir cara o fondo innecesarios."
+            if "peinado" in str(slot_label).lower() or "cabello" in str(slot_label).lower()
+            else "Amplía con +/− y arrastra para marcar la zona exacta que quieres que la IA observe."
+        )
+        ttk.Label(self.win, text=instruction, wraplength=900, justify="center").pack(pady=(10, 5))
         tools = ttk.Frame(self.win)
         tools.pack(fill="x", padx=10)
         ttk.Button(tools, text="−", width=4, command=lambda: self.zoom(0.8)).pack(side="left")
@@ -568,7 +573,8 @@ class ImageSlot(ttk.LabelFrame):
             # En Fondo con varias personas se conserva la fotografía completa:
             # el rectángulo identifica a la persona principal, no recorta la escena.
             if self is self._controller().slots.get("base") or (not skip_crop and not multi_person_background):
-                crop = HairCropDialog(self.winfo_toplevel(), img, self.base_title).result
+                crop_label = "PELO / cabello" if self is app.slots.get("peinado") else self.base_title
+                crop = HairCropDialog(self.winfo_toplevel(), img, crop_label).result
                 if crop is None:
                     if is_background:
                         app.background_person_count, app.background_person_selection = previous_background_state
@@ -632,7 +638,8 @@ class ImageSlot(ttk.LabelFrame):
                     getattr(app, "background_person_count", 1) > 1
                 )
             if self is not self._controller().slots.get("base") and not multi_person_background:
-                crop = HairCropDialog(self.winfo_toplevel(), img, self.base_title).result
+                crop_label = "PELO / cabello" if self is app.slots.get("peinado") else self.base_title
+                crop = HairCropDialog(self.winfo_toplevel(), img, crop_label).result
                 if crop is None:
                     if is_background:
                         app.background_person_count, app.background_person_selection = previous_background_state
