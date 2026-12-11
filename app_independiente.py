@@ -5,9 +5,6 @@ import subprocess
 import sys
 import tempfile
 
-# Cada instalación guarda sus ajustes en su propia carpeta. No usa archivos
-# ocultos del perfil de Windows, así borrar la carpeta de la app elimina
-# también su configuración y evita recuperar preferencias antiguas.
 if getattr(sys, "frozen", False):
     _installation_dir = Path(sys.executable).resolve().parent
 else:
@@ -22,54 +19,56 @@ os.environ["CAMBIADOR_CONFIG_FILE"] = str(_config_path)
 os.environ["CAMBIADOR_APP_VERSION"] = APP_VERSION
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 
-# El proceso auxiliar muestra el GIF en su propio bucle Tkinter. Así sigue
-# animándose aunque App() tarde en construir la interfaz principal.
+# Modo auxiliar: el segundo proceso solo mantiene viva la animación.
 if len(sys.argv) > 1 and sys.argv[1] == "--cambiador-splash":
     from cambiador.pantalla_carga import run_splash
     run_splash(sys.argv[2] if len(sys.argv) > 2 else "")
     raise SystemExit(0)
 
 os.environ["CAMBIADOR_START_HIDDEN"] = "1"
-_splash_marker = None
-_splash_process = None
-try:
-    _fd, _splash_marker = tempfile.mkstemp(prefix="cambiador_splash_", suffix=".ready")
-    os.close(_fd)
-    os.unlink(_splash_marker)
-    if getattr(sys, "frozen", False):
-        _command = [sys.executable, "--cambiador-splash", _splash_marker]
-    else:
-        _command = [sys.executable, str(Path(__file__).resolve()),
-                    "--cambiador-splash", _splash_marker]
-    _creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
-    _splash_process = subprocess.Popen(
-        _command, close_fds=True, creationflags=_creationflags
-    )
-except Exception:
-    # Si el proceso visual no pudiera arrancar, Cambiador debe seguir abriendo.
-    _splash_process = None
-
 import app
 
 
-def _close_splash():
-    global _splash_marker
-    if _splash_marker:
+def _launch_splash():
+    marker = None
+    try:
+        fd, marker = tempfile.mkstemp(prefix="cambiador_splash_", suffix=".ready")
+        os.close(fd)
+        os.unlink(marker)
+        if getattr(sys, "frozen", False):
+            command = [sys.executable, "--cambiador-splash", marker]
+        else:
+            command = [sys.executable, str(Path(__file__).resolve()),
+                       "--cambiador-splash", marker]
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
+        subprocess.Popen(command, close_fds=True, creationflags=flags)
+        return marker
+    except Exception:
+        if marker:
+            try:
+                Path(marker).unlink(missing_ok=True)
+            except OSError:
+                pass
+        return None
+
+
+def _close_splash(marker):
+    if marker:
         try:
-            Path(_splash_marker).touch(exist_ok=True)
+            Path(marker).touch(exist_ok=True)
         except OSError:
             pass
-        _splash_marker = None
 
 
 if __name__ == "__main__":
+    marker = _launch_splash()
     try:
         application = app.App()
         application.report_callback_exception = app._report_startup_error
-        _close_splash()
+        _close_splash(marker)
         application.mainloop()
     except Exception:
-        _close_splash()
+        _close_splash(marker)
         app._report_startup_error(*sys.exc_info())
     finally:
-        _close_splash()
+        _close_splash(marker)
