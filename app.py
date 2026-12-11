@@ -1566,14 +1566,19 @@ class App(PromptMixin, BaseTk):
 
         win = tk.Toplevel(self)
         win.title("Guardar diseño")
-        win.geometry("390x150")
+        # Ventana de espera amplia y con el mensaje dividido explícitamente en líneas.
+        # Así no depende del ajuste automático de texto de Tk en Windows/DPI alto.
+        win.geometry("520x190")
+        win.minsize(520, 190)
         win.resizable(False, False)
         win.transient(self)
-        frame = ttk.Frame(win, padding=16)
+        frame = ttk.Frame(win, padding=20)
         frame.pack(fill="both", expand=True)
         label = ttk.Label(
-            frame, text="Preparando la cuenta atrás…", wraplength=350, justify="center",
-            font=("Segoe UI", 10),
+            frame,
+            text="Esperando a que generes el modelo.\\n\\nCuando termines, podrás continuar y guardar el resultado.",
+            wraplength=470, justify="center",
+            font=("Segoe UI", 11),
         )
         label.pack(fill="both", expand=True)
         state = {"seconds": 60}
@@ -1791,7 +1796,13 @@ class App(PromptMixin, BaseTk):
             if not win.winfo_exists():
                 return
             seconds = state["seconds"]
-            label.configure(text=f"Esperando que generes el modelo\n\n{seconds} segundos")
+            label.configure(
+                text=(
+                    "Esperando a que generes el modelo.\\n\\n"
+                    f"Cuando termines, podrás continuar y guardar el resultado.\\n"
+                    f"Tiempo de espera: {seconds} segundos."
+                )
+            )
             if seconds <= 0:
                 show_question()
                 return
@@ -4043,9 +4054,10 @@ class App(PromptMixin, BaseTk):
                 "La persona de original.jpg sustituye a la clienta modelo de la referencia: no copies la identidad, cara, "
                 "cuerpo, cabello ni rasgos físicos de la modelo de referencia. "
                 + pose_instructions
-                + f"Sustituye toda la ropa de la clienta por {('un mono corto de una pieza, ajustado y opaco, con manga corta y perneras cortas que terminan en la parte superior del muslo' if vestido_options['tipo'] == 'Corto' else 'un mono largo de una pieza, ajustado y opaco, con manga larga y perneras largas hasta los tobillos')}, "
-                + f"en color {vestido_options['color'].lower()}, acabado mate y tejido textil realista. "
-                "El mono debe adaptarse a la anatomía sin alterarla. Los pies deben quedar totalmente desnudos, sin zapatos, "
+                + f"Sustituye toda la ropa de la clienta por {('un mono corto de una pieza, de ajuste MUY CEÑIDO y entallado al cuerpo, con manga corta y perneras cortas que terminan en la parte superior del muslo' if vestido_options['tipo'] == 'Corto' else 'un mono largo de una pieza, de ajuste MUY CEÑIDO y entallado al cuerpo, con manga larga y perneras largas hasta los tobillos')}, "
+                + f"en color {vestido_options['color'].lower()}, acabado mate y tejido textil elástico realista. "
+                "AJUSTE DEL MONO — REQUISITO CRÍTICO: debe quedar pegado al cuerpo como una segunda piel, siguiendo de forma continua y precisa el contorno real del torso, pecho, cintura, abdomen, caderas, glúteos, brazos y piernas. La tela debe estar en contacto con el cuerpo en toda su superficie, con tensión suave, pequeñas arrugas naturales solo en articulaciones y pliegues de movimiento. No debe quedar holgado, ancho, recto, flotante ni separado del cuerpo; no debe formar bolsas, volumen extra, perneras acampanadas ni mangas amplias. No añadas cinturón, cordones, bolsillos ni adornos. Mantén exactamente las proporciones anatómicas originales: ajusta la tela al cuerpo, nunca el cuerpo a la tela. "
+                "Los pies deben quedar totalmente desnudos, sin zapatos, "
                 "zapatillas, botas, sandalias, chanclas ni calcetines. Dedos separados y uñas naturales visibles cuando "
                 "el encuadre lo permita. No copies la ropa ni los accesorios de la clienta de la fotografía de referencia. "
                 "REALISMO FOTOGRÁFICO OBLIGATORIO: piel con poros y microtextura, tejido con trama, costuras y pliegues "
