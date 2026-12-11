@@ -4177,18 +4177,25 @@ class App(PromptMixin, BaseTk):
         self.status.configure(
             text=f"Preparación chroma y {len(composition_parts)} bloque(s) de composición listos: {package_dir}"
         )
-        labels = [
-            "Copiar transformación con Vestidor" if is_vestido else "Copiar preparación chroma"
-        ] + [
+        scene_name = vestido_options["escenario"] if is_vestido else ""
+        preparation_label = (
+            f"Copiar preparación con VickIA — {scene_name}"
+            if is_vestido else "Copiar preparación chroma"
+        )
+        labels = [preparation_label] + [
             "Copiar composición" if index == 1 else f"Copiar continuación {index}"
             for index in range(1, len(composition_parts) + 1)
         ]
         if is_vestido:
+            mono_description = (
+                "mono corto" if vestido_options["tipo"] == "Corto" else "mono largo"
+            )
             intro = (
-                "Primero copia «Transformación con Vestidor» y envíala en una conversación nueva de la IA. "
-                "Cuando recibas la imagen de la persona con el mono azul en el vestidor VickIA, sin cambiar "
-                "de conversación, copia «Composición». La imagen recién generada será la BASE de continuidad; "
-                "las referencias originales adjuntas en cada bloque conservan su función exclusiva. "
+                f"Primero copia «{preparation_label.replace('Copiar ', '')}» y envíala en una conversación nueva de la IA. "
+                f"Cuando recibas la imagen de la clienta con el {mono_description} de color "
+                f"{vestido_options['color']} en el escenario VickIA de {scene_name}, sin cambiar "
+                "de conversación, copia «Copiar composición». La imagen recién generada será la BASE "
+                "de continuidad; las referencias originales adjuntas en cada bloque conservan su función exclusiva. "
                 "Envía las continuaciones en orden y en esa misma conversación."
             )
         else:
