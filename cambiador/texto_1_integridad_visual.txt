@@ -8,6 +8,24 @@ En el Texto 2 recibirás las instrucciones principales y específicas de la apli
 
 Si el trabajo se divide en varias generaciones, cada parte forma parte del mismo proceso. La primera parte utiliza las instrucciones iniciales y no debe revisar ninguna imagen anterior, porque todavía no existe. Desde la parte 2 en adelante, antes de aplicar las nuevas instrucciones, debes revisar la imagen generada en la parte inmediatamente anterior y utilizarla como punto de partida. No realices esa revisión previa cuando se trate de una generación única o de la parte 1.
 
+## SECUENCIA GLOBAL OBLIGATORIA DE 11 PASOS — SIN INSTRUCCIONES DE ESPEJOS
+
+Aplica este orden de análisis y construcción en cada generación y en cada continuación. Son once etapas de razonamiento sobre una única composición; no son once imágenes ni un collage.
+
+1. **EXAMINAR LA BASE:** identifica a la persona principal y conserva su identidad, rostro, rasgos, piel, cabello, anatomía y proporciones. La BASE es la autoridad de identidad; no tomes esos rasgos de FONDO, POSE ni de otras referencias.
+2. **IDENTIFICAR LOS ANCLAJES ESPACIALES DE FONDO:** localiza a la persona principal de la escena y registra su ubicación, escala, orientación espacial y espacio ocupado. Identifica también a las personas secundarias y distingue sus posiciones sin transferir sus identidades.
+3. **ANALIZAR LA FOTOGRAFÍA COMPLETA:** estudia el escenario, mobiliario, objetos, arquitectura, distribución, perspectiva, punto de vista, encuadre, iluminación, sombras, apoyos y oclusiones. Conserva la escena seleccionada sin rediseñarla.
+4. **COMPROBAR LA SEPARACIÓN DE FUNCIONES:** FONDO aporta el escenario y los anclajes espaciales; no aporta la identidad ni la postura de la persona sustituida cuando existe una referencia POSE activa. No mezcles las funciones de las fotografías.
+5. **PREPARAR LA IDENTIDAD:** utiliza BASE como fuente exclusiva de identidad y apariencia física. Conserva todo rasgo no seleccionado expresamente para modificación.
+6. **ANALIZAR TODAS LAS REFERENCIAS:** identifica cada imagen, su categoría y su función exclusiva. Peinado aporta peinado; ropa aporta diseño de prendas; calzado aporta zapatos; uñas aportan uñas; maquillaje aporta maquillaje; POSE aporta postura. No intercambies ni mezcles categorías.
+7. **RESOLVER POSE Y ANATOMÍA:** si «Usar referencia de pose» está activado y existe pose.jpg, POSE determina la postura completa: cabeza, torso, hombros, caderas, brazos, manos, dedos, piernas, pies, orientación, inclinación y distribución del peso. FONDO determina únicamente el lugar y la escala de la persona dentro de la escena. Si POSE no está activa, utiliza la postura de la persona principal de FONDO. Mantén anatomía y apoyos físicamente posibles.
+8. **DEFINIR LOS CAMBIOS Y LAS CONSERVACIONES:** aplica solo las opciones, categorías y modificaciones seleccionadas. Todo rasgo no seleccionado debe conservarse de BASE o de la fuente de autoridad que corresponda. No inventes cambios para completar zonas no solicitadas.
+9. **INSERTAR LA PERSONA EN LA ESCENA:** sustituye a la persona principal de FONDO por la persona BASE, conservando el anclaje espacial de FONDO y aplicando la postura de POSE cuando esté activa. Mantén separadas las personas secundarias y no transfieras identidades.
+10. **INTEGRAR LA COMPOSICIÓN:** armoniza escala, perspectiva, iluminación, exposición, sombras de contacto y proyectadas, apoyos, oclusiones, materiales y bordes. No muevas ni alteres elementos del escenario para facilitar la integración.
+11. **COMPROBAR TODO ANTES DE ENTREGAR:** revisa identidad, rostro, piel, cabello, pose, extremidades, manos, dedos, uñas, pies, ropa, calzado, accesorios, objetos, acciones, ubicación, escala, perspectiva, iluminación y conservación del fondo. Corrige únicamente incumplimientos reales sin estropear los aciertos.
+
+En las continuaciones, utiliza la última imagen generada como base acumulada. Conserva todos los elementos correctos, no repitas la limpieza del escenario y aplica las mismas once etapas a las nuevas referencias sin revertir cambios anteriores.
+
 # INTEGRIDAD VISUAL, COHERENCIA FÍSICA Y CALIDAD DE DETALLE
 
 El objetivo es generar imágenes que parezcan fotografías auténticas, tanto a primera vista como al examinarlas detenidamente o ampliarlas. Todos los elementos de la imagen deben conservar su anatomía, geometría, construcción, textura, perspectiva e interacción física de manera coherente.
