@@ -1134,7 +1134,7 @@ class App(PromptMixin, BaseTk):
             self.tattoo_index = len(self.tattoos) - 1
             self._show_tattoo()
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo pegar o recortar la imagen:\\n{e}", parent=self)
+            messagebox.showerror("Error", f"No se pudo pegar o recortar la imagen:\n{e}", parent=self)
 
     def configure_catalogador(self):
         """Vincula Catalogador.exe y valida su repositorio de fotografías."""
@@ -1554,7 +1554,7 @@ class App(PromptMixin, BaseTk):
                 messagebox.showerror(
                     "No se pudo guardar el diseño",
                     "La generación se ha preparado, pero no se ha podido crear el archivo "
-                    "del diseño. No se cerrará ni se eliminará el paquete de fotografías.\\n\\n"
+                    "del diseño. No se cerrará ni se eliminará el paquete de fotografías.\n\n"
                     f"Detalle: {exc}",
                     parent=self,
                 )
@@ -1576,7 +1576,7 @@ class App(PromptMixin, BaseTk):
         frame.pack(fill="both", expand=True)
         label = ttk.Label(
             frame,
-            text="Esperando a que generes el modelo.\\n\\nCuando termines, podrás continuar y guardar el resultado.",
+            text="Esperando a que generes el modelo.\n\nCuando termines, podrás continuar y guardar el resultado.",
             wraplength=470, justify="center",
             font=("Segoe UI", 11),
         )
@@ -1612,7 +1612,7 @@ class App(PromptMixin, BaseTk):
                 except Exception as exc:
                     messagebox.showerror(
                         "No se pudo descartar el modelo",
-                        f"No se ha podido eliminar el archivo de modelo.\\n\\n{exc}",
+                        f"No se ha podido eliminar el archivo de modelo.\n\n{exc}",
                         parent=win,
                     )
                     return
@@ -1736,7 +1736,7 @@ class App(PromptMixin, BaseTk):
                     except Exception as exc:
                         messagebox.showerror(
                             "No se pudo cambiar el nombre",
-                            f"El diseño sigue guardado con su nombre automático.\\n\\n{exc}",
+                            f"El diseño sigue guardado con su nombre automático.\n\n{exc}",
                             parent=win,
                         )
                         return
@@ -1748,7 +1748,7 @@ class App(PromptMixin, BaseTk):
                     except Exception as exc:
                         messagebox.showerror(
                             "No se pudo adjuntar la fotografía",
-                            f"El diseño se ha conservado, pero no se pudo adjuntar la foto.\\n\\n{exc}",
+                            f"El diseño se ha conservado, pero no se pudo adjuntar la foto.\n\n{exc}",
                             parent=win,
                         )
                         return
@@ -1798,8 +1798,8 @@ class App(PromptMixin, BaseTk):
             seconds = state["seconds"]
             label.configure(
                 text=(
-                    "Esperando a que generes el modelo.\\n\\n"
-                    f"Cuando termines, podrás continuar y guardar el resultado.\\n"
+                    "Esperando a que generes el modelo.\n\n"
+                    f"Cuando termines, podrás continuar y guardar el resultado.\n"
                     f"Tiempo de espera: {seconds} segundos."
                 )
             )
