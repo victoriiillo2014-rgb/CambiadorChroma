@@ -1,8 +1,8 @@
-name: Crear Cambiador 1.10d3 integrada
+name: Crear Cambiador 1.10d4 independiente
 
 on:
   push:
-    branches: [1.10d3-integrada]
+    branches: [1.10d4-independiente]
   workflow_dispatch:
 
 permissions:
@@ -12,10 +12,10 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - name: Descargar código 1.10d3 integrada
+      - name: Descargar código 1.10d4 independiente
         uses: actions/checkout@v4
         with:
-          ref: 1.10d3-integrada
+          ref: 1.10d4-independiente
 
       - uses: actions/setup-python@v5
         with:
@@ -92,7 +92,7 @@ jobs:
           print("OK: resumen, estilo, pose y limpieza temporal segura")
           '@ | Set-Content -Encoding utf8 regression_109d.py
           python regression_109d.py
-          "Pruebas de regresión 1.10d3: correctas" | Set-Content -Encoding utf8 informe-pruebas-1.10d3.txt
+          "Pruebas de regresión 1.10d4: correctas" | Set-Content -Encoding utf8 informe-pruebas-1.10d4.txt
 
       - name: Ejecutar pruebas unitarias de regresión
         run: python -m unittest discover -s tests -v
@@ -100,8 +100,8 @@ jobs:
       - name: Conservar informe de pruebas
         uses: actions/upload-artifact@v4
         with:
-          name: informe-pruebas-1.10d3
-          path: informe-pruebas-1.10d3.txt
+          name: informe-pruebas-1.10d4
+          path: informe-pruebas-1.10d4.txt
 
       - name: Generar icono
         run: python generar_icono.py
@@ -124,19 +124,19 @@ jobs:
       - name: Crear ejecutable independiente
         run: python -m PyInstaller --clean --noconfirm --onedir --windowed --exclude-module cambiador --name Cambiador --icon=icono.ico --version-file version_info.txt --add-data "icono.ico;." --add-data "assets/bitacora_camino.jpg;assets" --add-data "assets/vickia_cambiador_loading.gif;assets" --add-data "assets/Vestidor.jpg;assets" --collect-all google.genai --collect-all tkinterdnd2 app_independiente.py
 
-      - name: Preparar instalación 1.10d3 integrada
+      - name: Preparar instalación 1.10d4 independiente
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path paquete-1.10d3 | Out-Null
+          New-Item -ItemType Directory -Force -Path paquete-1.10d4 | Out-Null
           # El ejecutable y sus dependencias de terceros se distribuyen en modo onedir.
-          Copy-Item "dist/Cambiador/*" "paquete-1.10d3/" -Recurse -Force
+          Copy-Item "dist/Cambiador/*" "paquete-1.10d4/" -Recurse -Force
           # Los módulos propios se mantienen fuera del EXE para poder actualizarlos por separado.
-          Copy-Item "cambiador" "paquete-1.10d3/cambiador" -Recurse -Force
-          New-Item -ItemType Directory -Force -Path "paquete-1.10d3/Modelos" | Out-Null
-          Set-Content -Encoding utf8 "paquete-1.10d3/Modelos/LEEME.txt" -Value "Carpeta para los archivos locales de modelos de esta instalación."
-          Set-Content -Encoding utf8 "paquete-1.10d3/LEEME.txt" -Value @(
-            "Cambiador 1.10d3 integrada y modular",
+          Copy-Item "cambiador" "paquete-1.10d4/cambiador" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete-1.10d4/Modelos" | Out-Null
+          Set-Content -Encoding utf8 "paquete-1.10d4/Modelos/LEEME.txt" -Value "Carpeta para los archivos locales de modelos de esta instalación."
+          Set-Content -Encoding utf8 "paquete-1.10d4/LEEME.txt" -Value @(
+            "Cambiador 1.10d4 independiente y modular",
             "",
             "Ejecuta Cambiador.exe para iniciar la aplicación.",
             "La carpeta cambiador contiene los módulos propios externos; no la elimines ni la muevas.",
@@ -144,26 +144,26 @@ jobs:
             "Los diseños .cdesign se guardan en la carpeta indicada en Ajustes (por defecto, junto a Cambiador.exe).",
             "La configuración de esta instalación se guarda en Configuración, junto al ejecutable."
           )
-          if (-not (Test-Path "paquete-1.10d3/Cambiador.exe")) { throw "Falta Cambiador.exe." }
-          if (-not (Test-Path "paquete-1.10d3/cambiador/prompts.py")) { throw "Falta el módulo externo cambiador/prompts.py." }
-          if (-not (Test-Path "paquete-1.10d3/cambiador/configuracion.py")) { throw "Falta el módulo externo cambiador/configuracion.py." }
-          if (-not (Test-Path "paquete-1.10d3/cambiador/texto_1_integridad_visual.txt")) { throw "Falta el Texto 1 de reglas generales." }
-          python -c "import sys; from pathlib import Path; sys.path.insert(0, str(Path('paquete-1.10d3').resolve())); import cambiador; import cambiador.constantes; import cambiador.configuracion; import cambiador.vistas_imagen; import cambiador.prompts; import cambiador.referencias; print('OK: módulos externos importables desde la carpeta instalada')"
-          Compress-Archive -Path "paquete-1.10d3/*" -DestinationPath Cambiador_v1.10d3_integrada.zip -Force
+          if (-not (Test-Path "paquete-1.10d4/Cambiador.exe")) { throw "Falta Cambiador.exe." }
+          if (-not (Test-Path "paquete-1.10d4/cambiador/prompts.py")) { throw "Falta el módulo externo cambiador/prompts.py." }
+          if (-not (Test-Path "paquete-1.10d4/cambiador/configuracion.py")) { throw "Falta el módulo externo cambiador/configuracion.py." }
+          if (-not (Test-Path "paquete-1.10d4/cambiador/texto_1_integridad_visual.txt")) { throw "Falta el Texto 1 de reglas generales." }
+          python -c "import sys; from pathlib import Path; sys.path.insert(0, str(Path('paquete-1.10d4').resolve())); import cambiador; import cambiador.constantes; import cambiador.configuracion; import cambiador.vistas_imagen; import cambiador.prompts; import cambiador.referencias; print('OK: módulos externos importables desde la carpeta instalada')"
+          Compress-Archive -Path "paquete-1.10d4/*" -DestinationPath Cambiador_v1.10d4_independiente.zip -Force
 
       - name: Publicar ZIP de instalación
         uses: actions/upload-artifact@v4
         with:
-          name: Cambiador_v1.10d3_independiente
-          path: Cambiador_v1.10d3_integrada.zip
+          name: Cambiador_v1.10d4_independiente
+          path: Cambiador_v1.10d4_independiente.zip
           retention-days: 90
 
       - name: Publicar versión independiente en borrador
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.10d3-integrada
-          name: Cambiador 1.10d3 integrada
+          tag_name: v1.10d4-independiente
+          name: Cambiador 1.10d4 independiente
           draft: true
-          body: Versión independiente 1.10d3. ZIP de instalación generado y comprobado mediante GitHub Actions.
-          files: Cambiador_v1.10d3_integrada.zip
+          body: Versión independiente 1.10d4. ZIP de instalación generado y comprobado mediante GitHub Actions.
+          files: Cambiador_v1.10d4_independiente.zip
           overwrite_files: true
