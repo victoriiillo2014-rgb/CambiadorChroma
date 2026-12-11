@@ -120,6 +120,18 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
         self.assertIn("lado izquierdo de la imagen sigue siendo el izquierdo", prompts)
         self.assertIn("No espejes, voltees horizontalmente ni inviertas la referencia", prompts)
 
+    def test_vickia_preparation_flow_uses_selected_scene_mono_and_color(self):
+        app = (ROOT / "app.py").read_text(encoding="utf-8")
+        prompts = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
+        self.assertIn('scene_name = vestido_options["escenario"] if is_vestido else ""', app)
+        self.assertIn('f"Copiar preparación con VickIA — {scene_name}"', app)
+        self.assertIn('f"{vestido_options[\'color\']}"', app)
+        self.assertIn('vestido_options["tipo"] == "Corto"', app)
+        self.assertIn('BASE (image 1, the result of the previous VickIA preparation step)', prompts)
+        self.assertIn('BASE (imagen 1, resultado del paso previo de preparación con VickIA)', prompts)
+        self.assertNotIn("mono azul en el vestidor VickIA", app)
+        self.assertNotIn("previous Vestidor step", prompts)
+
     def test_application_version_is_110d5(self):
         version = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
         self.assertIn('APP_VERSION = "1.10d5 independiente"', version)
