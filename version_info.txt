@@ -17,9 +17,9 @@ VSVersionInfo(
         [
           StringStruct('CompanyName', 'Vic & ChatGPT'),
           StringStruct('FileDescription', 'Cambiador'),
-          StringStruct('ProductName', 'Cambiador versión 1.10f4 independiente'),
-          StringStruct('FileVersion', '1.10f4 independiente'),
-          StringStruct('ProductVersion', '1.10f4 independiente'),
+          StringStruct('ProductName', 'Cambiador versión 1.10f5 independiente'),
+          StringStruct('FileVersion', '1.10f5 independiente'),
+          StringStruct('ProductVersion', '1.10f5 independiente'),
           StringStruct('OriginalFilename', 'Cambiador.exe'),
           StringStruct('InternalName', 'Cambiador'),
           StringStruct('LegalCopyright', 'Creado por Vic & ChatGPT'),
