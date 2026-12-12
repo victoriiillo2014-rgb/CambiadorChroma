@@ -444,6 +444,15 @@ class App(PromptMixin, BaseTk):
                     ImageSlot(left, slot_title, self))
             slot.grid(row=i // 4, column=i % 4, padx=6, pady=6, sticky="nsew")
             self.slots[key] = slot
+        # La chroma reutilizable se guarda y selecciona manualmente; no hay biblioteca ni asociación automática de identidades.
+        ttk.Button(
+            self.slots["base"], text="Guardar chroma preparada…",
+            command=self.save_reusable_chroma,
+        ).grid(row=2, column=0, columnspan=2, sticky="ew", pady=(5, 0), padx=(0, 2))
+        ttk.Button(
+            self.slots["base"], text="Usar chroma guardada…",
+            command=self.load_reusable_chroma,
+        ).grid(row=2, column=2, columnspan=2, sticky="ew", pady=(5, 0), padx=(2, 0))
         self.slot_original_positions = {key: (i // 4, i % 4) for i, (key, _title) in enumerate(SLOTS)}
 
         saved = self.cfg.get("ajustes", {})
@@ -1209,6 +1218,73 @@ class App(PromptMixin, BaseTk):
             self._show_tattoo()
         except Exception as e:
             messagebox.showerror("Error", f"No se pudo pegar o recortar la imagen:\\n{e}", parent=self)
+
+    def save_reusable_chroma(self):
+        """Copia una imagen chroma preparada a la ubicación que el usuario elija."""
+        source = filedialog.askopenfilename(
+            parent=self,
+            title="Seleccionar la imagen chroma preparada",
+            initialdir=self.cfg.get("directorios", {}).get("imagenes", str(Path.home())),
+            filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos los archivos", "*.*")],
+        )
+        if not source:
+            return
+        try:
+            # Validar que el archivo es una imagen legible antes de copiarlo.
+            with Image.open(source) as image:
+                image.verify()
+            suggested = Path(source).stem + "_chroma" + Path(source).suffix
+            destination = filedialog.asksaveasfilename(
+                parent=self,
+                title="Guardar chroma preparada",
+                initialdir=self.cfg.get("directorios", {}).get("modelos", str(app_folder() / "Modelos")),
+                initialfile=suggested,
+                defaultextension=Path(source).suffix or ".png",
+                filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos los archivos", "*.*")],
+            )
+            if not destination:
+                return
+            shutil.copy2(source, destination)
+            messagebox.showinfo(
+                "Chroma guardada",
+                "La imagen chroma se ha guardado en la ubicación elegida. Para reutilizarla, selecciónala manualmente con «Usar chroma guardada». Cambiador no asociará automáticamente fotografías ni identidades.",
+                parent=self,
+            )
+        except Exception as exc:
+            messagebox.showerror("No se pudo guardar la chroma", str(exc), parent=self)
+
+    def load_reusable_chroma(self):
+        """Carga como BASE una chroma elegida expresamente por el usuario."""
+        selected = filedialog.askopenfilename(
+            parent=self,
+            title="Seleccionar una chroma guardada para usar como BASE",
+            initialdir=self.cfg.get("directorios", {}).get("modelos", str(app_folder() / "Modelos")),
+            filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos los archivos", "*.*")],
+        )
+        if not selected:
+            return
+        if not messagebox.askyesno(
+            "Confirmar BASE chroma",
+            "Vas a utilizar esta imagen chroma como BASE y omitir la preparación previa. "
+            "Confirma que corresponde a la persona que quieres utilizar en este trabajo. "
+            "Cambiador no identifica personas ni relaciona fotografías automáticamente.\n\n¿Continuar?",
+            parent=self,
+            default="no",
+        ):
+            return
+        try:
+            with Image.open(selected) as source:
+                image = ImageOps.exif_transpose(source)
+                image.load()
+                image = image.convert("RGB").copy()
+            self.base_is_normal = False
+            self.base_description = ""
+            self.slots["base"].set_image(image, source_path=selected)
+            self.update_photo_mode_ui()
+            self.update_scene_controls()
+            self.status.configure(text=f"BASE chroma reutilizada manualmente: {Path(selected).name}")
+        except Exception as exc:
+            messagebox.showerror("No se pudo cargar la chroma", str(exc), parent=self)
 
     def configure_catalogador(self):
         """Vincula Catalogador.exe y valida su repositorio de fotografías."""
