@@ -407,12 +407,16 @@ class App(PromptMixin, BaseTk):
         scene_frame.columnconfigure(0, weight=1, uniform="sceneopts")
         scene_frame.columnconfigure(1, weight=2, uniform="sceneopts")
 
-        self.scene_pose_check = ttk.Checkbutton(scene_frame, text="Usar referencia de pose",
-            variable=self.scene_use_pose_var, command=self.save_scene_settings)
+        self.scene_pose_check = ttk.Label(
+            scene_frame, text="Referencia POSE: automática al subir una fotografía",
+            font=("Segoe UI", 9, "bold"),
+        )
         self.scene_pose_check.grid(row=0, column=0, sticky="w")
-        self.scene_pose_help = ttk.Label(scene_frame,
-            text="Activa pose.jpg para dirigir la postura. Si hay fondo, la pose se adapta al mobiliario y la perspectiva de esa escena.",
-            wraplength=430, justify="left")
+        self.scene_pose_help = ttk.Label(
+            scene_frame,
+            text="La fotografía del apartado POSE dirige siempre la postura. Si también hay FONDO, la postura se adapta al mobiliario y a la perspectiva de esa escena.",
+            wraplength=430, justify="left",
+        )
         self.scene_pose_help.grid(row=1, column=0, sticky="nw", pady=(0, 4))
 
         self.scene_people_check = ttk.Checkbutton(scene_frame, text="Conservar personas de la escena",
@@ -4014,7 +4018,9 @@ class App(PromptMixin, BaseTk):
             preparation_prompt = (
                 f"PASO PREVIO DE VESTIDO — ESCENARIO {scene.upper()} CON VICKIA COMO {vickia_role.upper()}. "
                 "La primera imagen, original.jpg, es la única autoridad para la identidad de la clienta: conserva "
-                "exactamente rostro, rasgos, edad aparente, tono y textura de piel, cabello, anatomía, silueta y proporciones. "
+                "exactamente rostro, rasgos, edad aparente, tono y subtono de piel, pecas, lunares, manchas, cicatrices, marcas, "
+                "arrugas, líneas de expresión, poros, textura e imperfecciones naturales, cabello, anatomía, silueta y proporciones. "
+                "No borres ni suavices esas particularidades. "
                 f"La segunda imagen, {scene_filename}, es la referencia visual OBLIGATORIA del escenario, la composición "
                 "y la pose. Sustituye por completo el fondo original por el escenario de esa fotografía; no mezcles "
                 "escenarios ni inventes otra distribución. "
@@ -4028,9 +4034,10 @@ class App(PromptMixin, BaseTk):
                 "La persona de original.jpg sustituye a la clienta modelo de la referencia: no copies la identidad, cara, "
                 "cuerpo, cabello ni rasgos físicos de la modelo de referencia. "
                 + pose_instructions
-                + f"Sustituye toda la ropa de la clienta por {('un mono corto de una pieza, ajustado y opaco, con manga corta y perneras cortas que terminan en la parte superior del muslo' if vestido_options['tipo'] == 'Corto' else 'un mono largo de una pieza, ajustado y opaco, con manga larga y perneras largas hasta los tobillos')}, "
-                + f"en color {vestido_options['color'].lower()}, acabado mate y tejido textil realista. "
-                "El mono debe adaptarse a la anatomía sin alterarla. Los pies deben quedar totalmente desnudos, sin zapatos, "
+                + f"Sustituye toda la ropa de la clienta por {('un MAILLOT DEPORTIVO TÉCNICO DE COMPETICIÓN, de una sola pieza, con manga corta y corte tipo short; las perneras cortas terminan en la parte superior del muslo y dejan las piernas al descubierto desde ese borde' if vestido_options['tipo'] == 'Corto' else 'un MONO DEPORTIVO TÉCNICO DE COMPETICIÓN, de una sola pieza, con mangas largas y perneras largas hasta los tobillos')}, "
+                + f"en color {vestido_options['color'].lower()}, tejido técnico elástico, opaco, mate y de compresión. Debe quedar EXTREMADAMENTE CEÑIDO, como una segunda piel: pegado al torso, cintura, caderas, brazos y piernas, sin holguras, bolsas, pliegues ni volumen sobrante. "
+                "Es ropa deportiva funcional para entrenar y practicar deporte, no una prenda de moda ni un disfraz. El tejido se adapta a la anatomía real de BASE sin modificarla, estilizarla, adelgazarla ni cambiar sus proporciones. El color elegido pertenece exclusivamente al tejido del maillot/mono y nunca tiñe la piel. "
+                "Los pies deben quedar totalmente desnudos, sin zapatos, "
                 "zapatillas, botas, sandalias, chanclas ni calcetines. Dedos separados y uñas naturales visibles cuando "
                 "el encuadre lo permita. No copies la ropa ni los accesorios de la clienta de la fotografía de referencia. "
                 "REALISMO FOTOGRÁFICO OBLIGATORIO: piel con poros y microtextura, tejido con trama, costuras y pliegues "
