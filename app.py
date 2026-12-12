@@ -380,7 +380,7 @@ class App(PromptMixin, BaseTk):
         ttk.Button(bar, text="🎨 Estilo", style="Top.TButton", command=self.open_image_style_dialog).pack(side="left", padx=(0, 3))
         ttk.Button(bar, text="🌐 Gemini", style="Top.TButton",
                    command=lambda: __import__("webbrowser").open_new_tab("https://gemini.google.com/")).pack(side="left", padx=(0, 6))
-        ttk.Button(bar, text="🔎 Google IA", style="Top.TButton",
+        ttk.Button(bar, text="Abrir Google IA", style="Top.TButton",
                    command=lambda: __import__("webbrowser").open_new_tab("https://www.google.com/webhp?hl=es")).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="🤖 ChatGPT", style="Top.TButton",
                    command=lambda: __import__("webbrowser").open_new_tab("https://chatgpt.com/")).pack(side="left", padx=(0, 6))
