@@ -2710,13 +2710,22 @@ class PromptMixin:
         if self.slots["peinado"].image is not None:
             preserve_base_hair_color = bool(self.hair_ref_preserve_color_var.get())
             if preserve_base_hair_color:
-                hair_detail += (
-                    " COLOR DE REFERENCIA BLOQUEADO POR LA CASILLA ACTIVADA: utiliza la referencia "
-                    "exclusivamente para el peinado, corte, forma, longitud, volumen, raya, flequillo, "
-                    "dirección y textura. IGNORA POR COMPLETO el color de pelo de la fotografía de "
-                    "referencia y conserva exactamente el color y los matices del cabello de BASE. "
-                    "No transfieras mechas, reflejos, raíces ni degradados de color de la referencia. "
-                )
+                if hair_color == "Automático" or hair_color == "Fantasía sin tono seleccionado":
+                    hair_detail += (
+                        " COLOR DE REFERENCIA BLOQUEADO POR LA CASILLA ACTIVADA: utiliza la referencia "
+                        "exclusivamente para el peinado, corte, forma, longitud, volumen, raya, flequillo, "
+                        "dirección y textura. IGNORA POR COMPLETO el color de pelo de la fotografía de "
+                        "referencia y conserva exactamente el color y los matices del cabello de BASE. "
+                        "No transfieras mechas, reflejos, raíces ni degradados de color de la referencia. "
+                    )
+                else:
+                    hair_detail += (
+                        " COLOR DE REFERENCIA BLOQUEADO: ignora por completo el color, mechas, reflejos, "
+                        "raíces y degradados de la fotografía de peinado. La casilla limita únicamente "
+                        "el color que se puede extraer de esa referencia; el COLOR DE PELO SELECCIONADO "
+                        "por el usuario sigue siendo obligatorio y tiene prioridad sobre el color BASE. "
+                        "Aplica exclusivamente ese color seleccionado sin modificar la estructura del peinado. "
+                    )
             elif hair_color == "Automático":
                 hair_detail += (
                     " COLOR DE REFERENCIA PERMITIDO: la casilla de conservar el color original está "
