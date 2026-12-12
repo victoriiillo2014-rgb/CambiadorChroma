@@ -15,9 +15,9 @@ class DirectoryConfigurationTests(unittest.TestCase):
             expected_images = root / "Pictures"
             expected_documents = root / "Documents"
             expected_documents.mkdir()
-            with patch.object(configuracion, "app_folder", return_value=app_root), \\
-                 patch.object(configuracion.Path, "home", return_value=root), \\
-                 patch.object(configuracion, "windows_documents_directory", return_value=expected_documents), \\
+            with patch.object(configuracion, "app_folder", return_value=app_root), \
+                 patch.object(configuracion.Path, "home", return_value=root), \
+                 patch.object(configuracion, "windows_documents_directory", return_value=expected_documents), \
                  patch.object(configuracion, "windows_pictures_directory", return_value=expected_images):
                 dirs = configuracion.default_directories()
             self.assertTrue((expected_documents / "Modelos").is_dir())
