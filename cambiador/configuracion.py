@@ -16,26 +16,10 @@ def app_folder():
 
 
 def windows_pictures_directory():
-    """Devuelve la carpeta Imágenes/Pictures estándar del usuario de Windows."""
-    if os.name == "nt":
-        try:
-            import ctypes
-            from ctypes import wintypes
-            # CSIDL_MYPICTURES = 0x0027; SHGFP_TYPE_CURRENT = 0
-            buffer = ctypes.create_unicode_buffer(wintypes.MAX_PATH)
-            result = ctypes.windll.shell32.SHGetFolderPathW(
-                None, 0x0027, None, 0, buffer
-            )
-            if result == 0 and buffer.value:
-                return Path(buffer.value)
-        except Exception:
-            pass
-    candidates = (Path.home() / "Pictures", Path.home() / "Imágenes", Path.home() / "Images")
-    for candidate in candidates:
-        if candidate.is_dir():
-            return candidate
-    return Path.home() / "Pictures"
-
+    """Devuelve Imágenes local del perfil, sin usar carpetas redirigidas a OneDrive."""
+    home = Path.home()
+    candidates = (home / "Pictures", home / "Imágenes", home / "Images")
+    return next((path for path in candidates if path.is_dir()), candidates[0])
 
 def windows_documents_directory():
     """Devuelve Documentos local del perfil, sin redirigir a OneDrive."""
