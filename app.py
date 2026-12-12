@@ -1424,89 +1424,113 @@ class App(PromptMixin, BaseTk):
         )
 
     def _confirm_design_preview(self, state, decoded_images, filename):
-        """Revisa foto y resumen en una ventana adaptable; los botones nunca quedan fuera de pantalla."""
+        """Previsualización de carga con la misma estructura estable de Compositor 0.8g."""
         win = tk.Toplevel(self)
         win.title("Revisar diseño antes de cargar")
-        win.transient(self)
-        screen_width = self.winfo_screenwidth()
-        screen_height = self.winfo_screenheight()
-        width = min(1120, max(640, screen_width - 100))
-        height = min(820, max(500, screen_height - 100))
+        sw, sh = win.winfo_screenwidth(), win.winfo_screenheight()
+        width = min(1120, max(640, sw - 80))
+        height = min(760, max(500, sh - 100))
         win.geometry(f"{width}x{height}")
         win.minsize(min(620, width), min(460, height))
-        win.resizable(True, True)
+        win.transient(self)
 
-        photo_key = state.get("final_photo_key")
-        final_image = decoded_images.get(photo_key) if photo_key else None
-        has_photo = final_image is not None
+        outer = ttk.Frame(win, padding=14)
+        outer.pack(fill="both", expand=True)
+        outer.columnconfigure(0, weight=1)
+        outer.rowconfigure(2, weight=1)
 
-        frame = ttk.Frame(win, padding=12)
-        frame.grid(row=0, column=0, sticky="nsew")
-        win.columnconfigure(0, weight=1)
-        win.rowconfigure(0, weight=1)
-        frame.columnconfigure(0, weight=1)
-        frame.rowconfigure(0, weight=3 if has_photo else 0)
-        frame.rowconfigure(1, weight=2)
-        frame.rowconfigure(2, weight=0)
+        ttk.Label(
+            outer,
+            text="Este es el diseño que tengo guardado. ¿Lo cargo?",
+            font=("Segoe UI", 13, "bold"),
+        ).pack(pady=(0, 10))
 
-        if has_photo:
-            image_label = ttk.Label(frame, anchor="center")
-            image_label.grid(row=0, column=0, sticky="nsew", pady=(0, 8))
-            image_state = {"photo": None}
-
-            def resize_design_preview(_event=None):
-                available_width = image_label.winfo_width() - 20
-                available_height = image_label.winfo_height() - 20
-                if available_width < 40 or available_height < 40:
-                    return
-                preview_image = final_image.copy()
-                preview_image.thumbnail((available_width, available_height), Image.Resampling.LANCZOS)
-                image_state["photo"] = ImageTk.PhotoImage(preview_image)
-                image_label.configure(image=image_state["photo"])
-
-            image_label.bind("<Configure>", resize_design_preview)
-        else:
-            notice = ttk.Label(
-                frame, text="Este diseño no tiene una fotografía final adjunta.",
-                wraplength=width - 48, justify="left",
-            )
-            notice.grid(row=0, column=0, sticky="ew", pady=(0, 8))
-
-        summary_frame = ttk.Frame(frame)
-        summary_frame.grid(row=1, column=0, sticky="nsew", pady=(0, 8))
-        summary_frame.columnconfigure(0, weight=1)
-        summary_frame.rowconfigure(0, weight=1)
-        viewer = tk.Text(
-            summary_frame, wrap="word", height=8, font=("Segoe UI", 9),
-            relief="flat", borderwidth=0, padx=4, pady=4, highlightthickness=0,
+        # Igual que Compositor: las vistas previas ocupan una franja propia
+        # y nunca compiten por espacio con el resumen ni con los botones.
+        images_row = ttk.Frame(outer)
+        images_row.pack(fill="x", pady=(0, 12))
+        preview_items = (
+            ("slot:base", "BASE"),
+            ("slot:fondo", "FONDO"),
+            (state.get("final_photo_key", "final_photo"), "Resultado final"),
         )
-        scrollbar = ttk.Scrollbar(summary_frame, orient="vertical", command=viewer.yview)
+        preview_images = []
+        for key, caption in preview_items:
+            image = decoded_images.get(key) if key else None
+            if image is None:
+                continue
+            tile = ttk.LabelFrame(images_row, text=caption, padding=5)
+            tile.pack(side="left", fill="both", expand=True, padx=4)
+            preview = image.convert("RGB").copy()
+            preview.thumbnail((330, 205), Image.Resampling.LANCZOS)
+            photo = ImageTk.PhotoImage(preview)
+            preview_images.append(photo)
+            ttk.Label(tile, image=photo, anchor="center").pack(fill="both", expand=True)
+
+        if not preview_images:
+            ttk.Label(
+                images_row,
+                text="Este diseño no contiene fotografías para mostrar en la previsualización.",
+                justify="center",
+            ).pack(fill="x", pady=12)
+
+        # Tkinter necesita conservar vivas las referencias PhotoImage.
+        win._preview_images = preview_images
+
+        summary = ttk.LabelFrame(
+            outer,
+            text="Resumen del diseño",
+            padding=10,
+        )
+        summary.pack(fill="both", expand=True)
+        summary.columnconfigure(0, weight=1)
+        summary.rowconfigure(0, weight=1)
+        viewer = tk.Text(
+            summary,
+            wrap="word",
+            height=10,
+            font=("Segoe UI", 9),
+            relief="flat",
+            borderwidth=0,
+            padx=4,
+            pady=4,
+            highlightthickness=0,
+        )
+        scrollbar = ttk.Scrollbar(summary, orient="vertical", command=viewer.yview)
         viewer.configure(yscrollcommand=scrollbar.set)
         viewer.grid(row=0, column=0, sticky="nsew")
         scrollbar.grid(row=0, column=1, sticky="ns")
-        viewer.tag_configure("heading", font=("Segoe UI", 9, "bold"), spacing1=3, spacing3=1)
+        viewer.tag_configure(
+            "heading",
+            font=("Segoe UI", 9, "bold"),
+            spacing1=3,
+            spacing3=1,
+        )
         viewer.tag_configure("body", font=("Segoe UI", 9), spacing1=0, spacing3=4)
         for heading, body in self._design_change_summary(state):
-            viewer.insert("end", heading + "\n", "heading")
-            viewer.insert("end", body + "\n", "body")
+            viewer.insert("end", heading + "\\n", "heading")
+            viewer.insert("end", body + "\\n", "body")
         viewer.configure(state="disabled")
 
         result = {"accepted": False}
-        buttons = ttk.Frame(frame)
-        buttons.grid(row=2, column=0, sticky="ew")
-        buttons.columnconfigure(0, weight=1)
+        buttons = ttk.Frame(outer)
+        buttons.pack(side="bottom", fill="x", pady=(12, 0))
 
         def accept():
             result["accepted"] = True
             win.destroy()
 
-        ttk.Button(buttons, text="Cancelar", command=win.destroy).pack(side="right", padx=(6, 0), pady=4)
-        ttk.Button(buttons, text="Aceptar", command=accept).pack(side="right", pady=4)
-        win.bind("<Escape>", lambda _e: win.destroy())
-        win.bind("<Return>", lambda _e: accept())
+        ttk.Button(
+            buttons, text="Cancelar", command=win.destroy
+        ).pack(side="right", padx=(6, 0))
+        ttk.Button(buttons, text="Aceptar", command=accept).pack(side="right")
+        win.bind("<Escape>", lambda _event: win.destroy())
+        win.bind("<Return>", lambda _event: accept())
         self._center_window(win, self)
-        win.focus_set()
         win.grab_set()
+        win.focus_set()
+        win.lift()
+        win.focus_force()
         self.wait_window(win)
         return result["accepted"]
 
