@@ -1271,7 +1271,14 @@ class App(PromptMixin, BaseTk):
             }.get(Path(destination).suffix.lower())
             if output_format is None:
                 raise ValueError("El archivo de destino debe tener extensión PNG, JPG, WEBP o BMP.")
-            image.save(destination, format=output_format)
+            save_options = {}
+            if output_format == "JPEG":
+                save_options.update(quality=100, subsampling=0, optimize=True)
+            elif output_format == "WEBP":
+                save_options.update(lossless=True, method=6)
+            elif output_format == "PNG":
+                save_options.update(optimize=True)
+            image.save(destination, format=output_format, **save_options)
             messagebox.showinfo(
                 "Chroma guardada",
                 "La imagen chroma se ha guardado en la ubicación elegida. Para reutilizarla, selecciónala manualmente con «Usar chroma guardada». Cambiador no asociará automáticamente fotografías ni identidades.",
