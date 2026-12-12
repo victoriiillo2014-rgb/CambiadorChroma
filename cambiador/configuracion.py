@@ -165,7 +165,7 @@ def load_config():
             "funko_moments_respect_background_pose": True,
         }
         if clean_independent:
-            clean["independiente_memoria_limpia_v1"] = True
+            clean["independiente_memoria_limpia_v2"] = True
         # El primer arranque independiente guarda una marca para no vaciar
         # de nuevo las preferencias que el usuario configure posteriormente.
         if clean_independent:
