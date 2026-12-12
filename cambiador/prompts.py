@@ -936,7 +936,7 @@ class PromptMixin:
             if use_pose:
                 parts.append("POSE MODE: fondo.jpg controls only the environment, lighting, camera framing, perspective and aspect ratio. Use pose.jpg for the user's body posture and limb gestures, adapting them naturally to the furniture, supports, action and physical layout of fondo.jpg. Do not copy pose.jpg's separate background or force its camera crop over fondo.jpg.")
             else:
-                parts.append("INTEGRATED SCENE POSE: use fondo.jpg for the main person's exact body posture, contact points, orientation and position within the scene. The BASE user takes that exact integrated position and posture. Ignore pose.jpg completely, even if a pose file is attached but its checkbox is off")
+                parts.append("INTEGRATED SCENE POSE: no separate POSE photograph has been uploaded. Therefore use fondo.jpg only for the main person's exact body posture, contact points, orientation and position within the scene. The BASE person takes that exact integrated position and posture. Do not invent a different pose.")
             if keep_people:
                 parts.append("SECONDARY PEOPLE — KEEP (checkbox enabled): preserve every person in fondo.jpg other than the main focal person being replaced by BASE. Keep each secondary person's exact position, scale, posture, outfit and recognizable appearance. Adapt only gestures, actions, hands or tools when needed to fit the generated scene; keep interactions physically believable. Never transfer a secondary person's identity or face to BASE.")
             else:
@@ -957,7 +957,7 @@ class PromptMixin:
         if use_pose:
             parts.append("MODO POSE: fondo.jpg controla únicamente el entorno, la iluminación, el encuadre de cámara, la perspectiva y la proporción. Utiliza pose.jpg para la postura corporal y los gestos de la persona, adaptándolos naturalmente al mobiliario, apoyos, acción y disposición física de fondo.jpg. No copies el fondo independiente de pose.jpg ni impongas su recorte de cámara sobre fondo.jpg.")
         else:
-            parts.append("POSE INTEGRADA EN LA ESCENA: utiliza fondo.jpg para reproducir la postura corporal exacta de la persona principal, sus puntos de contacto, orientación y posición dentro de la escena. La persona BASE ocupa esa misma posición y postura integrada. Ignora por completo pose.jpg, aunque haya un archivo cargado cuya casilla no esté activada")
+            parts.append("POSE INTEGRADA EN LA ESCENA: no se ha subido ninguna fotografía en el apartado POSE. Por tanto, utiliza fondo.jpg para reproducir la postura corporal exacta de la persona principal, sus puntos de contacto, orientación y posición dentro de la escena. La persona BASE ocupa esa misma posición y postura integrada. No inventes otra postura.")
         if keep_people:
             parts.append("PERSONAS SECUNDARIAS — CONSERVAR (casilla activada): conserva a todas las personas de fondo.jpg excepto a la persona principal, que será sustituida por BASE. Mantén la posición, escala, postura, vestuario y aspecto reconocible de cada persona secundaria. Adapta sus gestos, acciones, manos o herramientas únicamente cuando sea necesario para integrarlas de forma físicamente creíble. No transfieras su identidad ni su rostro a BASE.")
         else:
