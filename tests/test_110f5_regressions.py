@@ -20,7 +20,7 @@ class Cambiador110f5Regressions(unittest.TestCase):
         )
         text = " ".join(lines)
         self.assertIn("FONDO ya se estableció en una parte anterior", text)
-        self.assertIn("conserva exactamente toda la escena", text)
+        self.assertIn("conserva exactamente toda esa escena", text)
         self.assertIn("POSE ya se estableció en una parte anterior", text)
         self.assertIn("conserva exactamente toda la postura corporal", text)
         self.assertIn("No deduzcas una postura nueva a partir de FONDO", text)
