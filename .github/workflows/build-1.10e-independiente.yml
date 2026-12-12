@@ -159,6 +159,14 @@ jobs:
           if (-not (Test-Path "paquete-1.10e/cambiador/texto_1_integridad_visual.txt")) { throw "Falta el Texto 1 de reglas generales." }
           python -c "import sys; from pathlib import Path; sys.path.insert(0, str(Path('paquete-1.10e').resolve())); import cambiador; import cambiador.constantes; import cambiador.configuracion; import cambiador.vistas_imagen; import cambiador.prompts; import cambiador.referencias; print('OK: módulos externos importables desde la carpeta instalada')"
           Compress-Archive -Path "paquete-1.10e/*" -DestinationPath Cambiador_v1.10e_independiente.zip -Force
+          if (-not (Test-Path "Cambiador_v1.10e_independiente.zip")) { throw "No se ha creado el ZIP de instalación." }
+          $zipCheck = Join-Path $env:RUNNER_TEMP "cambiador-zip-check"
+          if (Test-Path $zipCheck) { Remove-Item $zipCheck -Recurse -Force }
+          Expand-Archive -Path "Cambiador_v1.10e_independiente.zip" -DestinationPath $zipCheck -Force
+          foreach ($required in @("Cambiador.exe", "cambiador/prompts.py", "cambiador/configuracion.py", "_internal/assets/Vestidor_VickIA.jpg", "_internal/assets/Peluqueria_VickIA.jpg", "_internal/assets/Unas_VickIA.jpg")) {
+            if (-not (Test-Path (Join-Path $zipCheck $required))) { throw "El ZIP no contiene el archivo requerido: $required" }
+          }
+          Get-FileHash "Cambiador_v1.10e_independiente.zip" -Algorithm SHA256 | Format-List | Out-String | Write-Host
 
       - name: Publicar ZIP de instalación
         uses: actions/upload-artifact@v4
