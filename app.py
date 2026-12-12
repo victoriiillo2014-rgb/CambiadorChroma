@@ -10,8 +10,8 @@ Ejecutar: python app.py
 import json
 import os
 # Esta distribución independiente usa su propia configuración y comienza limpia una sola vez.
-os.environ["CAMBIADOR_APP_VERSION"] = "1.10g2 independiente"
-os.environ["CAMBIADOR_START_HIDDEN"] = "1"
+os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.10g2 independiente")
+os.environ.setdefault("CAMBIADOR_START_HIDDEN", "1")
 import re
 import shutil
 import traceback
