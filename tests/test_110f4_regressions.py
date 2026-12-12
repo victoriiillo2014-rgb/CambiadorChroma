@@ -27,6 +27,11 @@ class Cambiador110f4RegressionTests(unittest.TestCase):
         for area in ("axilas", "antebrazos", "muñecas", "manos", "muslos", "pantorrillas", "empeines"):
             self.assertIn(area, method)
 
+    def test_single_phase_body_hair_rule_checks_follicle_dots_and_shadow(self):
+        prompts = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
+        self.assertIn("no debe quedar ningún pelo residual, vello fino, punto oscuro de folículo ni sombra de vello", prompts)
+        self.assertIn("no residual hair, fine body hair, dark follicle dots or visible hair shadow may remain", prompts)
+
     def test_existing_design_review_and_active_vestidor_assets_remain_in_place(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
         workflow = (ROOT / ".github" / "workflows" / "build-1.10f4-independiente.yml").read_text(encoding="utf-8")
