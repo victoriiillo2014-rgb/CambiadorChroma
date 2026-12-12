@@ -1635,14 +1635,19 @@ class App(PromptMixin, BaseTk):
         def show_personalization():
             for child in frame.winfo_children():
                 child.destroy()
-            frame.configure(padding=16)
-            win.geometry("540x500")
+            frame.configure(padding=18)
+            screen_w = max(420, win.winfo_screenwidth() - 80)
+            screen_h = max(420, win.winfo_screenheight() - 100)
+            dialog_w = min(620, screen_w)
+            dialog_h = min(720, screen_h)
+            win.geometry("{}x{}".format(dialog_w, dialog_h))
+            win.minsize(min(460, dialog_w), min(420, dialog_h))
 
             ttk.Label(
                 frame,
-                text="Personaliza el nombre automático y, si quieres, adjunta la fotografía final del modelo.",
-                wraplength=490, justify="center",
-            ).pack(fill="x", pady=(0, 8))
+                text="Si tu diseño se ha generado correctamente, ¿quieres ponerle un nombre y adjuntar su fotografía?",
+                wraplength=max(360, dialog_w - 90), justify="center",
+            ).pack(fill="x", pady=(0, 10))
 
             ttk.Label(frame, text="Texto adicional para el nombre automático (opcional):").pack(anchor="w")
             name_var = tk.StringVar()
@@ -1707,8 +1712,8 @@ class App(PromptMixin, BaseTk):
 
             photo_buttons = ttk.Frame(frame)
             photo_buttons.pack(fill="x", pady=(0, 8))
-            ttk.Button(photo_buttons, text="Elegir archivo…", command=choose_photo).pack(side="left")
-            ttk.Button(photo_buttons, text="Pegar aquí", command=paste_photo).pack(side="left", padx=(8, 0))
+            ttk.Button(photo_buttons, text="Elegir fotografía…", command=choose_photo).pack(side="left")
+            ttk.Button(photo_buttons, text="Pegar fotografía", command=paste_photo).pack(side="left", padx=(8, 0))
 
             buttons = ttk.Frame(frame)
             buttons.pack(fill="x")
@@ -1795,7 +1800,6 @@ class App(PromptMixin, BaseTk):
                 buttons, text="Aceptar", command=finish
             ).pack(side="right")
             win.protocol("WM_DELETE_WINDOW", lambda: finish(skip=True))
-            win.geometry("540x500")
             self._center_window(win, self)
             name_entry.focus_set()
 
