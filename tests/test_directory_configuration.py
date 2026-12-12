@@ -19,6 +19,17 @@ class DirectoryConfigurationTests(unittest.TestCase):
                 selected = configuracion.windows_documents_directory()
             self.assertEqual(selected, local_documents)
 
+    def test_pictures_default_stays_out_of_onedrive(self):
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp)
+            local_pictures = home / "Pictures"
+            onedrive_pictures = home / "OneDrive" / "Pictures"
+            local_pictures.mkdir()
+            onedrive_pictures.mkdir(parents=True)
+            with patch.object(configuracion.Path, "home", return_value=home):
+                selected = configuracion.windows_pictures_directory()
+            self.assertEqual(selected, local_pictures)
+
     def test_default_models_and_images_folders_are_created_under_local_documents_and_pictures(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
