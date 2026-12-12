@@ -309,24 +309,25 @@ class PromptMixin:
 
     @staticmethod
     def secondary_inspiration_line_en():
-        """Permite inspiración secundaria de otras referencias, nunca de la BASE."""
+        """Impide transferencias entre categorías: cada selector tiene una fuente exclusiva."""
         return (
-            "SECONDARY INSPIRATION: when a visual category has no dedicated reference and no explicit "
-            "app setting or written instruction, use suitable visible cues from the other attached non-BASE reference images "
-            "as secondary inspiration for that missing category. Do not use the BASE as a style source. "
-            "Never copy a reference person's identity, and never override a category that has its own "
-            "dedicated reference, explicit user-selected setting or written instruction."
+            "STRICT CATEGORY ISOLATION: never use another category's reference as a substitute, "
+            "fallback or inspiration for a selector with no dedicated reference. For each category, "
+            "use only its own dedicated reference when supplied; otherwise preserve that category "
+            "exactly as it appears in BASE, except for an explicit setting assigned to that category. "
+            "The only no-reference pose exception is to follow the principal person in BACKGROUND."
         )
 
     @staticmethod
     def secondary_inspiration_line_es():
-        """Permite inspiración secundaria de otras referencias, nunca de la BASE."""
+        """Impide transferencias entre categorías: cada selector tiene una fuente exclusiva."""
         return (
-            "INSPIRACIÓN SECUNDARIA: cuando una categoría visual no tenga referencia propia ni un ajuste "
-            "explícito en la aplicación ni una indicación escrita, utiliza como inspiración secundaria los rasgos adecuados que "
-            "puedan observarse en las demás referencias adjuntas, nunca en la foto BASE. No copies la "
-            "identidad de ninguna persona de referencia ni alteres una categoría que sí tenga referencia "
-            "propia o una opción seleccionada expresamente."
+            "AISLAMIENTO ESTRICTO DE CATEGORÍAS: nunca utilices la referencia de otra categoría como "
+            "sustitución, recurso alternativo o inspiración para un selector sin referencia propia. "
+            "Cada categoría utiliza exclusivamente su referencia dedicada si existe; si no existe, "
+            "conserva exactamente esa categoría de la foto BASE, salvo un ajuste explícito asignado "
+            "a esa misma categoría. La única excepción sin referencia es POSE: seguir a la persona "
+            "principal del FONDO."
         )
 
     @staticmethod
@@ -2334,20 +2335,8 @@ class PromptMixin:
         gloves_selected = any(item.get("kind") == "Guantes" for item in self.accessories)
         preserve_hand_nails = bool(getattr(self, "keep_hand_nails_var", None) and self.keep_hand_nails_var.get())
         preserve_foot_nails = bool(getattr(self, "keep_foot_nails_var", None) and self.keep_foot_nails_var.get())
-        if (
-            not preserve_hand_nails
-            and self.slots["unas_manos"].image is None
-            and not gloves_selected
-        ):
-            lines.append(
-                "- HAND NAIL REFERENCE FALLBACK: if no dedicated hand-nail photo is attached, "
-                "inspect the other attached non-BASE references in the exact order shown in the image manifest, "
-                "starting with the hairstyle reference. Use a hand-nail appearance only if fingernails are "
-                "clearly visible in one of those photos. Never use toenails, feet or footwear as a fingernail "
-                "reference; never guess or invent details when no fingernails are clearly visible. "
-                "Do not copy the reference person's hand, skin or identity. Apply any selected hand-nail "
-                "settings only to the BASE person's naturally visible fingernails."
-            )
+        if not preserve_hand_nails and self.slots["unas_manos"].image is None and not gloves_selected:
+            lines.append("- FINGERNAILS WITHOUT DEDICATED REFERENCE: preserve the BASE person's own fingernails exactly. Never borrow nail designs from hair, clothing, footwear, accessories or any other reference.")
         if preserve_hand_nails:
             lines.append("- FINGERNAILS: preserve the BASE person's original fingernails exactly. Do not modify their length, shape, color, polish, art, texture or details; do not use any hand-nail reference.")
         elif self.slots["unas_manos"].image is not None and not gloves_selected:
@@ -2696,7 +2685,7 @@ class PromptMixin:
         if not self.bare_legs_requested():
             category_rule("PARTE DE ARRIBA", "parte_arriba", "", upper_detail)
             if self.slots["parte_arriba"].image is not None and self.slots["parte_abajo"].image is None:
-                lines.append("PARTE INFERIOR: mantén las piernas cubiertas con una prenda inferior sencilla y neutra que complete la prenda superior. Utiliza otras referencias adjuntas como inspiración secundaria cuando resulte útil, sin inventar detalles elaborados.")
+                lines.append("PARTE INFERIOR SIN REFERENCIA: conserva exactamente la prenda inferior que lleva la persona en BASE, con su corte, largo, ajuste, color, tejido y detalles. No inventes una prenda neutra ni la tomes de otra referencia.")
         if self.bare_legs_requested():
             # La continuidad corporal queda cubierta por COMPOSICIÓN DEL CONJUNTO;
             # no añadir instrucciones anatómicas específicas ni otra prenda inferior.
@@ -2731,7 +2720,7 @@ class PromptMixin:
         if not any(item.get("kind") == "Guantes" for item in self.accessories):
             category_rule("UÑAS DE MANOS", "unas_manos", nail_desc, nail_detail)
         category_rule("UÑAS DE PIES", "unas_pies", "", "Utiliza esta fotografía exclusivamente como referencia del diseño de las uñas de los pies. Reproduce el color, acabado, patrón y decoración visibles, pero conserva exactamente la longitud, tamaño y forma natural de las uñas de los pies de la foto BASE: no las alargues, extiendas, remodeles ni alteres. Los selectores de longitud, forma y acabado de la aplicación se aplican únicamente a las uñas de las manos. Si no hay referencia específica de pies, conserva las uñas de los pies tal como aparecen en la foto BASE. No transfieras el diseño a las uñas de las manos ni copies la persona o el tono de piel de la referencia.")
-        category_rule("CALZADO", "calzado", detail="Utiliza un calzado adecuado y conserva los detalles visibles de su diseño. Colócalo correctamente en los pies.")
+        category_rule("CALZADO", "calzado", detail="Si no hay referencia específica de calzado, conserva exactamente el calzado original de BASE (modelo, color, forma, materiales y detalles); no lo sustituyas ni inventes otro. Si hay referencia propia, reproduce únicamente ese calzado en los pies.")
         lines.append("PRIORIDAD DEL CALZADO: el calzado seleccionado tiene prioridad sobre el diseño de las uñas de los pies. Si los zapatos cubren los dedos, mantenlos puestos y no descubras, expongas ni remodeles los pies para mostrar las uñas. Aplica detalles de uñas de pies únicamente a los dedos que queden visibles de forma natural.")
         if accessory_refs:
             lines.append("VISIBILIDAD NATURAL DE ACCESORIOS: muestra cada accesorio únicamente si su ubicación queda visible de forma natural con la pose y el encuadre finales. Si la ropa, el pelo, la postura o el recorte lo ocultan, omítelo. Nunca cambies la pose, la ropa, la anatomía ni el encuadre para mostrar un accesorio.")
