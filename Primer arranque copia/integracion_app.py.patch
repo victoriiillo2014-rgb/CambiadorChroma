@@ -1,0 +1,14 @@
+--- a/app.py
++++ b/app.py
+@@
+ from cambiador.prompts import PromptMixin
++from cambiador.bienvenida import show_first_run
+@@
+ if __name__ == "__main__":
+     try:
+         application = App()
+         application.report_callback_exception = _report_startup_error
++        show_first_run(application)
+         application.mainloop()
+     except Exception:
+         _report_startup_error(*__import__("sys").exc_info())
