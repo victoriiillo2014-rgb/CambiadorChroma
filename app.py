@@ -503,6 +503,20 @@ class App(PromptMixin, BaseTk):
         )
         self.keep_foot_nails_check.grid(row=2, column=0, columnspan=4, sticky="w", pady=(4, 0))
 
+        # Si hay referencia de peinado, esta casilla decide si su color se ignora.
+        self.hair_ref_preserve_color_var = tk.BooleanVar(
+            value=bool(saved.get("respetar_color_pelo_base", True))
+        )
+        self.hair_ref_preserve_color_check = ttk.Checkbutton(
+            self.slots["peinado"],
+            text="¿Respetamos el color de pelo de la persona original?",
+            variable=self.hair_ref_preserve_color_var,
+            command=self.save_hair_reference_setting,
+        )
+        self.hair_ref_preserve_color_check.grid(
+            row=2, column=0, columnspan=4, sticky="w", pady=(4, 0)
+        )
+
         # Integración de escena: controles agrupados debajo de las referencias.
         self.scene_use_pose_var = tk.BooleanVar(value=bool(saved.get("usar_pose_referencia", False)))
         self.scene_keep_people_var = tk.BooleanVar(value=bool(saved.get("conservar_personas_fondo", False)))
@@ -2777,7 +2791,7 @@ class App(PromptMixin, BaseTk):
         names = (
             "chest_var", "figure_var", "height_var", "build_var", "intensity_var",
             "hair_color_var", "hair_custom_var", "hair_fantasy_var", "bangs_var", "hairstyle_var",
-            "hair_length_var", "skin_tone_var", "skin_custom_var", "nail_length_var",
+            "hair_length_var", "hair_ref_preserve_color_var", "skin_tone_var", "skin_custom_var", "nail_length_var",
             "nail_shape_var", "nail_finish_var", "clothing_var", "garment_length_var",
             "sleeves_var", "upper_clothing_var", "lower_clothing_var", "bare_legs_var",
             "avoid_cleavage_var", "output_format_var", "prompt_style_var",
@@ -2841,7 +2855,7 @@ class App(PromptMixin, BaseTk):
         names = (
             "chest_var", "figure_var", "height_var", "build_var", "intensity_var",
             "hair_color_var", "hair_custom_var", "hair_fantasy_var", "bangs_var", "hairstyle_var",
-            "hair_length_var", "skin_tone_var", "skin_custom_var", "nail_length_var",
+            "hair_length_var", "hair_ref_preserve_color_var", "skin_tone_var", "skin_custom_var", "nail_length_var",
             "nail_shape_var", "nail_finish_var", "clothing_var", "garment_length_var",
             "sleeves_var", "upper_clothing_var", "lower_clothing_var", "bare_legs_var",
             "avoid_cleavage_var", "output_format_var", "prompt_style_var",
@@ -3184,6 +3198,8 @@ class App(PromptMixin, BaseTk):
 
         # Pelo.
         self.hair_color_var.set(AUTO)
+        self.hair_ref_preserve_color_var.set(True)
+        self.save_hair_reference_setting()
         self.hair_custom_var.set("")
         self.hair_fantasy_var.set("Seleccionar tono")
         self.bangs_var.set(AUTO)
@@ -3307,6 +3323,13 @@ class App(PromptMixin, BaseTk):
         ajustes["no_modificar_unas_pies"] = bool(self.keep_foot_nails_var.get())
         save_config(self.cfg)
         self.update_photo_mode_ui()
+
+    def save_hair_reference_setting(self):
+        """Guarda la preferencia de conservar el color de cabello de BASE."""
+        self.cfg.setdefault("ajustes", {})["respetar_color_pelo_base"] = bool(
+            self.hair_ref_preserve_color_var.get()
+        )
+        save_config(self.cfg)
 
     def save_crop_mode_setting(self):
         """Guarda el modificador crop sin alterar el resto de ajustes."""
@@ -4028,8 +4051,11 @@ class App(PromptMixin, BaseTk):
         mono_frame.grid(row=2, column=0, columnspan=2, padx=18, sticky="w")
         ttk.Radiobutton(mono_frame, text="Corto · manga corta y short (según la imagen de referencia)",
                         variable=mono_var, value="Corto").pack(anchor="w", pady=2)
-        ttk.Radiobutton(mono_frame, text="Largo · manga larga y pantalón largo",
-                        variable=mono_var, value="Largo").pack(anchor="w", pady=2)
+        ttk.Radiobutton(
+            mono_frame,
+            text="Largo · mono ajustado de una pieza; manos y pies libres, descalza",
+            variable=mono_var, value="Largo",
+        ).pack(anchor="w", pady=2)
         ttk.Label(win, text="Color chroma").grid(row=3, column=0, padx=18, pady=(12, 2), sticky="w")
         ttk.Combobox(win, textvariable=color_var,
                      values=("Verde chroma", "Blanco neutro", "Azul croma", "Rosa / magenta"),
@@ -4196,8 +4222,12 @@ class App(PromptMixin, BaseTk):
                     "La clienta está sentada en el sillón con el mono visible y los pies descalzos. "
                 )
                 pose_instructions = (
-                    "Replica la pose de la referencia: clienta sentada en el sillón, espalda apoyada, piernas hacia delante, "
+                    "Replica la pose de la referencia para la clienta sentada en el sillón, espalda apoyada, piernas hacia delante, "
                     "manos descansando naturalmente en los reposabrazos y pies descalzos visibles cerca del suelo. "
+                    "REFLEJO DEL ESPEJO: el reflejo debe basarse en la pose real de la persona de original.jpg; "
+                    "muestra a esa misma clienta con la misma postura, orientación de cabeza, torso, brazos, manos y piernas, "
+                    "aplicando únicamente la inversión izquierda/derecha propia del espejo. No inventes una segunda pose, "
+                    "no muestres una persona distinta y no contradigas la postura de original.jpg. "
                 )
             else:
                 scene_instructions = (
@@ -4225,9 +4255,12 @@ class App(PromptMixin, BaseTk):
                 "real completo: constitución, silueta, anchura de hombros, pecho, cintura, caderas, brazos, "
                 "muslos, piernas, manos, pies y proporciones. Conserva el tono, subtono y color natural de la piel "
                 "en todas las zonas visibles, así como pecas, lunares, manchas, cicatrices, marcas, arrugas, "
-                "líneas de expresión, poros, textura, asimetrías e imperfecciones. No suavices, borres, aclares, "
-                "oscurezcas ni sustituyas ninguno de esos rasgos. No adelgaces, ensanches, rejuvenezcas ni remodeles "
-                "el cuerpo. La clienta debe ser reconocible como la persona de BASE incluso al comparar ambas fotos. "
+                "líneas de expresión, poros, textura, asimetrías e imperfecciones. Conserva también íntegramente "
+                "la anatomía de ambas manos y ambos pies, cada dedo, articulación, uñas de manos y pies, cutículas, "
+                "forma, longitud, color, acabado y estado natural de cada uña; no las embellezcas, rediseñes, "
+                "alargues, acortes ni sustituyas. No suavices, borres, aclares, oscurezcas ni sustituyas ninguno "
+                "de esos rasgos. No adelgaces, ensanches, rejuvenezcas ni remodeles el cuerpo. La clienta debe "
+                "ser reconocible como la persona de BASE incluso al comparar ambas fotos. "
                 "ALCANCE DE LA SEGUNDA IMAGEN: úsala únicamente para reproducir el decorado, los muebles, "
                 "los objetos, la iluminación ambiental, la composición espacial y la identidad/vestuario de VickIA. "
                 "La modelo/clienta que aparezca en esa fotografía es SOLO una guía de colocación y debe ser "
@@ -4244,12 +4277,13 @@ class App(PromptMixin, BaseTk):
                 "el texto exacto «Mirad cómo VickIA me hizo posar… 😉», con corazones y estilo rosa/morado. "
                 "Mantén ambos textos despejados, grandes y legibles, sin tapar a las personas. "
                 + pose_instructions
-                + f"Sustituye toda la ropa de la clienta por {('un MAILLOT DEPORTIVO TÉCNICO DE COMPETICIÓN, de una sola pieza, con manga corta y corte tipo short; las perneras cortas que terminan en la parte superior del muslo y dejan las piernas al descubierto desde ese borde' if vestido_options['tipo'] == 'Corto' else 'un MONO DEPORTIVO TÉCNICO DE COMPETICIÓN, de una sola pieza, con mangas largas y perneras largas hasta los tobillos')}, "
+                + f"Sustituye toda la ropa de la clienta por {('un MAILLOT DEPORTIVO TÉCNICO DE COMPETICIÓN, de una sola pieza, con manga corta y corte tipo short; las perneras cortas que terminan en la parte superior del muslo y dejan las piernas al descubierto desde ese borde' if vestido_options['tipo'] == 'Corto' else 'un MONO DEPORTIVO TÉCNICO DE COMPETICIÓN LARGO, ajustado y de una sola pieza continua, con mangas hasta las muñecas y perneras hasta los tobillos; no es una camiseta y un pantalón separados')}, "
                 + f"en color {vestido_options['color'].lower()}, tejido técnico elástico, opaco, mate y de compresión. Debe quedar EXTREMADAMENTE CEÑIDO, como una segunda piel: pegado al torso, cintura, caderas, brazos y piernas, sin holguras, bolsas, pliegues ni volumen sobrante. "
                 "Es ropa deportiva funcional para entrenar y practicar deporte, no una prenda de moda ni un disfraz. El tejido se adapta a la anatomía real de BASE sin modificarla, estilizarla, adelgazarla ni cambiar sus proporciones. El color elegido pertenece exclusivamente al tejido del maillot/mono y nunca tiñe la piel. "
-                "Los pies deben quedar totalmente desnudos, sin zapatos, "
-                "zapatillas, botas, sandalias, chanclas ni calcetines. Dedos separados y uñas naturales visibles cuando "
-                "el encuadre lo permita. No copies la ropa ni los accesorios de la clienta de la fotografía de referencia. "
+                "Las manos deben quedar completamente libres y visibles desde las muñecas: las mangas terminan en las muñecas, "
+                "sin guantes ni extensiones que cubran las manos o los dedos. Los pies deben quedar completamente libres y desnudos, "
+                "sin zapatos, zapatillas, botas, sandalias, chanclas, calcetines, medias ni cubrepiés; las perneras terminan en los tobillos. "
+                "Dedos separados y uñas naturales visibles cuando el encuadre lo permita. No copies la ropa ni los accesorios de la clienta de la fotografía de referencia. "
                 "REALISMO FOTOGRÁFICO OBLIGATORIO: piel con poros y microtextura, tejido con trama, costuras y pliegues "
                 "naturales, sombras direccionales suaves, manos y pies anatómicamente correctos, sin dedos fusionados, "
                 "sin acabado CGI, sin piel plastificada ni retoque de belleza. "
@@ -4274,9 +4308,12 @@ class App(PromptMixin, BaseTk):
                 "Conserva exactamente el pelo y sus accesorios, pero prepara SIEMPRE a la persona descalza: elimina zapatos, zapatillas, botas, sandalias, chanclas, calcetines y medias, sin dejar restos. Muestra ambos pies completos y anatómicamente correctos, con dedos separados y uñas naturales cuando el encuadre lo permita. "
                 "CONSERVACIÓN OBLIGATORIA: la persona debe seguir siendo inequívocamente la misma. "
                 "Conserva su identidad, rostro, rasgos faciales, expresión, gafas, tono y textura de piel, "
-                "cabello, anatomía, silueta, proporciones, volumen corporal, postura, orientación, posición "
-                "de brazos y piernas, manos, pies, iluminación, perspectiva, encuadre, recorte y fondo. "
-                "No embellezcas, estilices, rejuvenezcas, adelgaces, ensanches ni remodeles el cuerpo. "
+                "cabello, anatomía completa, silueta, proporciones, volumen corporal, postura, orientación, posición "
+                "de brazos y piernas, manos, dedos, articulaciones, piernas, pies, iluminación, perspectiva, encuadre, "
+                "recorte y fondo. Conserva exactamente las uñas originales de ambas manos y ambos pies: forma, "
+                "longitud, color, acabado, cutículas y estado natural, sin embellecerlas ni rediseñarlas. "
+                "No inventes, elimines ni reconstruyas rasgos anatómicos. No embellezcas, estilices, rejuvenezcas, "
+                "adelgaces, ensanches ni remodeles el cuerpo. "
                 "El verde pertenece únicamente al mono: nunca colorees la piel, el pelo, el calzado ni el fondo. "
                 "Adapta el mono a la postura y anatomía reales, sin modificar el cuerpo para ajustarlo a la prenda. "
                 "No apliques ninguna referencia de ropa ni ningún otro cambio de la composición final en esta fase. "
