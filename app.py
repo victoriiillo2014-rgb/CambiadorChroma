@@ -1964,7 +1964,7 @@ class App(PromptMixin, BaseTk):
         retention = tk.StringVar(value="Últimas 24 horas")
         choices = ttk.Combobox(
             frame, textvariable=retention, state="readonly",
-            values=("Últimas 24 horas", "Últimos 7 días", "Últimos 30 días"),
+            values=("Últimas 24 horas", "Últimos 7 días", "Últimos 30 días", "Últimos 3 meses"),
         )
         choices.pack(fill="x", pady=(0, 14))
         buttons = ttk.Frame(frame)
@@ -1972,10 +1972,10 @@ class App(PromptMixin, BaseTk):
 
         def confirm_cleanup():
             selected = retention.get()
-            hours = {"Últimas 24 horas": 24, "Últimos 7 días": 168, "Últimos 30 días": 720}.get(selected)
-            if hours is None:
+            retention_days = {"Últimas 24 horas": 1, "Últimos 7 días": 7, "Últimos 30 días": 30, "Últimos 3 meses": 90}.get(selected)
+            if retention_days is None:
                 return
-            cutoff = datetime.now() - timedelta(hours=hours)
+            cutoff = datetime.now() - timedelta(days=retention_days)
             candidates = []
             for child in root.iterdir():
                 if child.is_symlink() or not child.is_dir():
