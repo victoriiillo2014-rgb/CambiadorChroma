@@ -1,7 +1,12 @@
 """Regresiones funcionales de Cambiador 1.10f5 independiente."""
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
+from PIL import Image
+import app
 from cambiador.prompts import PromptMixin
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,6 +54,59 @@ class Cambiador110f5Regressions(unittest.TestCase):
             self.assertIn(area, english)
         self.assertIn("No alteres ningún otro rasgo", spanish)
         self.assertIn("Do not change any other correct feature", english)
+
+    def test_saved_chroma_can_be_loaded_only_by_explicit_user_selection(self):
+        class Slot:
+            def set_image(self, image, source_path=None):
+                self.image = image
+                self.source_path = source_path
+
+        class Status:
+            def configure(self, **kwargs):
+                self.kwargs = kwargs
+
+        with TemporaryDirectory() as tmp:
+            image_path = Path(tmp) / "prepared.webp"
+            Image.new("RGB", (20, 30), (10, 200, 30)).save(image_path, "WEBP")
+            dummy = SimpleNamespace(
+                cfg={"directorios": {"modelos": tmp}},
+                slots={"base": Slot()},
+                base_is_normal=True,
+                base_description="con ropa",
+                update_photo_mode_ui=lambda: None,
+                update_scene_controls=lambda: None,
+                status=Status(),
+            )
+            with patch("app.filedialog.askopenfilename", return_value=str(image_path)), \
+                 patch("app.messagebox.askyesno", return_value=True):
+                app.App.load_reusable_chroma(dummy)
+            self.assertFalse(dummy.base_is_normal)
+            self.assertEqual(dummy.base_description, "")
+            self.assertEqual(dummy.slots["base"].source_path, str(image_path))
+            self.assertEqual(dummy.slots["base"].image.size, (20, 30))
+
+    def test_saved_chroma_is_copied_to_user_selected_path_with_matching_format(self):
+        with TemporaryDirectory() as tmp:
+            source = Path(tmp) / "prepared.jpg"
+            destination = Path(tmp) / "saved.webp"
+            Image.new("RGB", (24, 18), (30, 60, 90)).save(source, "JPEG")
+            dummy = SimpleNamespace(cfg={"directorios": {"imagenes": tmp, "modelos": tmp}})
+            with patch("app.filedialog.askopenfilename", return_value=str(source)), \
+                 patch("app.filedialog.asksaveasfilename", return_value=str(destination)), \
+                 patch("app.messagebox.showinfo"):
+                app.App.save_reusable_chroma(dummy)
+            self.assertTrue(destination.is_file())
+            with Image.open(destination) as result:
+                self.assertEqual(result.format, "WEBP")
+                self.assertEqual(result.size, (24, 18))
+
+    def test_chroma_controls_are_attached_only_to_base_slot(self):
+        source = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn('self.slots["base"], text="Guardar chroma preparada…"', source)
+        self.assertIn('self.slots["base"], text="Usar chroma guardada…"', source)
+        self.assertIn("def save_reusable_chroma(self):", source)
+        self.assertIn("def load_reusable_chroma(self):", source)
+        self.assertIn("no identifica personas ni relaciona fotografías automáticamente", source)
 
     def test_multi_phase_builder_applies_continuity_and_hair_review(self):
         source = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
