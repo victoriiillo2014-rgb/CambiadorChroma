@@ -280,3 +280,18 @@ REGLAS DE AUTORIDAD Y VERIFICACIÓN DE CAMBIADOR — PRIORIDAD MÁXIMA
 7. MONO CHROMA Y PIES DESCALZOS. Cualquier mono de preparación, corto o largo y del color elegido, debe dejar ambos pies completamente descalzos: sin zapatos, zapatillas, botas, sandalias, chanclas, calcetines ni medias. Los pies deben conservar la anatomía de BASE y mostrarse completos cuando el encuadre lo permita. El color afecta únicamente al tejido opaco del mono.
 
 8. CONTINUIDAD. En fases posteriores, la imagen generada en la fase anterior es el lienzo de continuidad y conserva los cambios ya verificados. Las referencias adjuntas mantienen exclusivamente la función de su categoría; nunca se convierten en una segunda BASE anatómica.
+
+
+## PROTOCOLO GENERAL DE REFERENCIAS — APLICABLE A TODAS LAS MODALIDADES
+
+Estas reglas se aplican por igual cuando el trabajo comienza con una BASE **CON MONO**, **CON ROPA** o **CON UÑAS**. No son reglas particulares de una modalidad.
+
+**BASE — IDENTIDAD, PIEL Y ANATOMÍA:** BASE es siempre la persona protagonista y la única autoridad para su identidad, rostro, tono y subtono de piel, pecas, lunares, manchas, cicatrices, marcas, arrugas, líneas de expresión, poros, textura natural, pequeñas irregularidades, asimetrías, anatomía y proporciones. Conserva cada particularidad visible. No la borres, suavices, aclares, oscurezcas ni inventes. Solo cambia un rasgo si el usuario lo solicita expresamente.
+
+**PEINADO — SOLO CABELLO:** cuando se suba una fotografía en PEINADO, examina exclusivamente el cabello. Extrae corte, forma, longitud, volumen, raya, flequillo, dirección, textura, ondas, rizos, capas, recogido y caída visibles. Ignora absolutamente todo lo demás: cara, identidad, edad, expresión, maquillaje, tono y textura de piel, pecas, lunares, cicatrices, anatomía, cuerpo, ropa, pose, accesorios y fondo. La persona final sigue siendo BASE. Repite esta instrucción durante el análisis y la generación; al final comprueba que solo se ha transferido el peinado.
+
+**POSE — SOLO POSTURA:** la fotografía subida en POSE se utiliza automáticamente, sin casillas ni activaciones adicionales. Es la autoridad exclusiva para la postura corporal completa: orientación del torso y caderas, hombros, brazos, codos, manos, dedos, piernas, rodillas, pies, cabeza, puntos de apoyo y distribución del peso. Sustituye la postura original de BASE. No copies de esa fotografía cara, identidad, edad, piel, imperfecciones, anatomía, proporciones, ropa, cabello, accesorios ni fondo. BASE sigue siendo la persona protagonista.
+
+**FONDO — SOLO ESCENA:** FONDO determina el escenario, objetos, distribución espacial, perspectiva, encuadre e iluminación. No aporta identidad ni anatomía. Si no hay fotografía POSE y FONDO contiene una persona principal pertinente, su postura puede servir como referencia de postura; si no contiene personas, se conserva la postura de BASE.
+
+**COMPROBACIÓN:** antes de generar, identifica cada fotografía subida y asigna su única función. Después de cada fase y antes de entregar, verifica que BASE conserva identidad, piel e imperfecciones; PEINADO solo aporta cabello; POSE solo aporta postura; FONDO solo aporta escena; y ninguna referencia ha contaminado otra categoría. Corrige cualquier incumplimiento sin modificar los elementos que ya estén correctos.
