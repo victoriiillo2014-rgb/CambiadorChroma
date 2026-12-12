@@ -2821,7 +2821,16 @@ class PromptMixin:
             }.get(self.intensity_var.get(), "moderada")
             lines.append(f"Aplica los cambios seleccionados con intensidad {intensity_text}, manteniendo una anatomía natural.")
         if not self.base_is_normal:
-            lines.append("ELIMINACIÓN DEL CHROMA: retira el mono chroma de todas las zonas no cubiertas por las prendas finales. Reconstruye como piel humana natural las zonas descubiertas y como ropa las zonas cubiertas.")
+            lines.append("ELIMINACIÓN DEL CHROMA: sustituye el mono chroma únicamente en las zonas para las que exista una prenda final seleccionada mediante su selector o referencia específica. No inventes prendas para selectores vacíos ni tomes ropa de otras referencias. Si una categoría de ropa no tiene referencia ni elección explícita, conserva exactamente la cobertura que presenta la BASE chroma; no retires esa cobertura ni reconstruyas piel por iniciativa propia.")
+        lines.append(
+            "JERARQUÍA UNIVERSAL DE ORIGEN — OBLIGATORIA PARA TODOS LOS SELECTORES Y TAMBIÉN EN MODO MONO/CHROMA: "
+            "comprueba cada selector por separado. Si tiene una fotografía de referencia propia adjunta, esa fotografía es la fuente visual exclusiva de su categoría y solo se transfiere el atributo indicado; nunca la identidad, cara, piel, cuerpo, pose, ropa ni fondo de la persona de esa fotografía. "
+            "Si NO tiene fotografía propia, conserva exactamente ese elemento tal como aparece en la BASE. No adivines, inventes, rediseñes, elimines, sustituyas ni tomes prestado ese elemento de la fotografía de otro selector. "
+            "La regla se aplica individualmente a ROPA GENERAL, PARTE DE ARRIBA, PARTE DE ABAJO, PEINADO, COLOR DE PELO, UÑAS DE MANOS, UÑAS DE PIES, CALZADO, MAQUILLAJE, cada tipo de ACCESORIO, TATUAJES, TONO DE PIEL, EXPRESIÓN FACIAL, ajustes corporales, FONDO y POSE. "
+            "Una referencia de un selector jamás puede convertirse en fuente alternativa de otro selector. Los ajustes elegidos expresamente en Cambiador (tipo/largo/mangas de prenda, color de pelo, forma/largo/acabado de uñas, tipo/ubicación de accesorio y ajustes corporales) solo afectan a sus atributos correspondientes y prevalecen únicamente en ellos. "
+            "En MODO MONO, el mono chroma es la cobertura técnica que presenta la BASE: una referencia de ropa puede sustituir exclusivamente la categoría que le corresponde; un selector de ropa vacío no autoriza a inventar otra prenda, copiar una categoría distinta ni descubrir piel. Mantén el mono chroma donde ningún selector haya indicado una prenda que lo sustituya. "
+            "Repite esta comprobación de origen para todos los selectores durante el análisis, la generación y la revisión final."
+        )
         if self.image_style_enabled():
             lines.append(self.image_style_line_es())
         else:
