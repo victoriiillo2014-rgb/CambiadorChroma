@@ -8,6 +8,17 @@ from cambiador import configuracion
 
 
 class DirectoryConfigurationTests(unittest.TestCase):
+    def test_documents_default_stays_out_of_onedrive(self):
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp)
+            local_documents = home / "Documents"
+            onedrive_documents = home / "OneDrive" / "Documents"
+            local_documents.mkdir()
+            onedrive_documents.mkdir(parents=True)
+            with patch.object(configuracion.Path, "home", return_value=home):
+                selected = configuracion.windows_documents_directory()
+            self.assertEqual(selected, local_documents)
+
     def test_default_models_and_images_folders_are_created_under_local_documents_and_pictures(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
