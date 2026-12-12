@@ -1,9 +1,9 @@
-name: Build Cambiador 1.10g independiente
+name: Build Cambiador 1.10g2 independiente
 
 on:
   push:
     branches:
-      - 1.10g-independiente
+      - 1.10g2-independiente
   workflow_dispatch:
 
 permissions:
@@ -43,6 +43,7 @@ jobs:
           --icon=icono.ico
           --version-file version_info.txt
           --add-data "icono.ico;."
+          --add-data "assets;assets"
           --add-data "cambiador/texto_1_integridad_visual.txt;cambiador"
           --collect-all google.genai
           --collect-all tkinterdnd2
@@ -51,7 +52,7 @@ jobs:
       - name: Preparar ZIP de distribución
         shell: pwsh
         run: |
-          $folder = "Cambiador-1.10g-independiente"
+          $folder = "Cambiador-1.10g2-independiente"
           New-Item -ItemType Directory -Force -Path $folder | Out-Null
           Copy-Item "dist/Cambiador/*" $folder -Recurse -Force
           Copy-Item "README.md" $folder -Force
