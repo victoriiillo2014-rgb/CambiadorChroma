@@ -68,7 +68,7 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
     def test_design_preview_uses_only_final_photo_and_persistent_bottom_actions(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
         start = app.index("    def _confirm_design_preview(")
-        end = app.index("\\n    def ", start + 6)
+        end = app.index("\n    def ", start + 6)
         method = app[start:end]
         self.assertIn('state.get("final_photo_key", "final_photo")', method)
         self.assertIn('decoded_images.get(final_key)', method)
