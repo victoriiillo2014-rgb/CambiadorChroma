@@ -1080,40 +1080,44 @@ class PromptMixin:
                 "y la revisión final."
             )
 
-        # En modo Vestido, cada atributo tiene una única fuente de autoridad.
+        # En modo Vestido, cada referencia conserva su autoridad sin contradicciones.
         if str(self.clothing_var.get()).strip().lower() == "vestido":
             if english:
                 prompt += (
                     "\\n\\nDRESS MODE — EXCLUSIVE REFERENCE AUTHORITY MAP: "
                     "BASE (image 1, the result of the previous Vestidor step) is the ONLY authority for identity, "
-                    "face, skin, hair, anatomy and body proportions. FONDO is the ONLY authority for the actual "
-                    "work scene, its furniture, objects, layout, perspective and lighting. If FONDO contains a "
-                    "person, preserve only that person's exact location and scale as a spatial anchor; ignore "
-                    "that person's identity, clothing and posture. POSE is the ONLY authority for the requested "
-                    "body posture, including torso, head, arms, both hands, legs and feet; do not borrow posture "
-                    "from a person in FONDO. VESTIDO is the ONLY authority for the dress design and construction. "
-                    "ZAPATILLAS / footwear reference is the ONLY authority for shoes. Never let one source define "
-                    "another source's category. The previous generated image is a continuity canvas: preserve its "
-                    "successful edits, but do not treat it as a new authority or use it to reinterpret any original "
-                    "reference. In every continuation, preserve the already established scene and posture exactly; "
-                    "apply only the new category changes and keep all original category authorities in force."
+                    "face, skin tone and texture, hair, anatomy and body proportions. FONDO is the ONLY authority "
+                    "for the actual work scene, furniture, objects, layout, perspective, lighting and the exact "
+                    "spatial location and scale of the main person being replaced. Never copy that person's identity, "
+                    "face, skin, anatomy or clothing. POSE RULE: if POSE is uploaded, POSE alone controls the complete "
+                    "body posture and overrides posture from both BASE and FONDO. If no POSE is uploaded and FONDO "
+                    "contains a person, use the selected main person's posture from FONDO for BASE, without copying "
+                    "their identity or anatomy. If FONDO contains no person, preserve BASE posture. VESTIDO is the "
+                    "ONLY authority for dress design and construction. ZAPATILLAS / footwear reference is the ONLY "
+                    "authority for shoes. Never let one source define another source's category. The previous "
+                    "generated image is a continuity canvas: preserve its successful edits, but do not treat it as "
+                    "a new authority or use it to reinterpret original references. In every continuation, preserve "
+                    "the already established scene and posture exactly unless the corresponding authoritative "
+                    "reference is attached again; apply only the new category changes."
                 )
             else:
                 prompt += (
                     "\\n\\nMODO VESTIDO — MAPA EXCLUSIVO DE AUTORIDAD DE REFERENCIAS: "
                     "BASE (imagen 1, resultado del paso previo Vestidor) es la ÚNICA autoridad para identidad, "
-                    "rostro, piel, cabello, anatomía y proporciones corporales. FONDO es la ÚNICA autoridad para "
-                    "el escenario real del trabajo, muebles, objetos, distribución, perspectiva e iluminación. "
-                    "Si FONDO contiene una persona, conserva únicamente su ubicación y escala exactas como ancla "
-                    "espacial; ignora su identidad, ropa y postura. POSE es la ÚNICA autoridad para la postura "
-                    "corporal solicitada, incluidos torso, cabeza, brazos, ambas manos, piernas y pies; nunca "
-                    "tomes la postura de una persona que aparezca en FONDO. VESTIDO es la ÚNICA autoridad para "
-                    "el diseño y construcción del vestido. La referencia de ZAPATILLAS / calzado es la ÚNICA "
-                    "autoridad para los zapatos. Ninguna fuente puede definir la categoría de otra. La imagen "
-                    "generada anteriormente es un soporte de continuidad: conserva sus aciertos, pero no la "
-                    "conviertas en una nueva autoridad ni la uses para reinterpretar las referencias originales. "
-                    "En cada continuación, conserva exactamente el escenario y la postura ya establecidos; "
-                    "aplica solo los cambios de las nuevas categorías y mantén vigentes las autoridades originales."
+                    "rostro, tono y textura de piel, cabello, anatomía y proporciones corporales. FONDO es la ÚNICA "
+                    "autoridad para el escenario real del trabajo, muebles, objetos, distribución, perspectiva, "
+                    "iluminación y ubicación y escala espaciales exactas de la persona principal que se sustituye. "
+                    "Nunca copies su identidad, rostro, piel, anatomía ni ropa. REGLA DE POSE: si POSE está subida, "
+                    "POSE controla exclusivamente toda la postura corporal y sustituye la postura de BASE y FONDO. "
+                    "Si no se ha subido POSE y FONDO contiene una persona, utiliza la postura de la persona "
+                    "principal seleccionada de FONDO para BASE, sin copiar su identidad ni anatomía. Si FONDO no "
+                    "contiene personas, conserva la postura de BASE. VESTIDO es la ÚNICA autoridad para el diseño "
+                    "y construcción del vestido. La referencia de ZAPATILLAS / calzado es la ÚNICA autoridad para "
+                    "los zapatos. Ninguna fuente puede definir la categoría de otra. La imagen generada anteriormente "
+                    "es un soporte de continuidad: conserva sus aciertos, pero no la conviertas en una nueva autoridad "
+                    "ni la uses para reinterpretar las referencias originales. En cada continuación, conserva "
+                    "exactamente el escenario y la postura ya establecidos salvo que se adjunte de nuevo la referencia "
+                    "autoritativa correspondiente; aplica solo los cambios de las nuevas categorías."
                 )
         has_head_accessory = any(item.get("kind") == "Complementos de cabeza" for item in self.accessories)
         has_hair_reference = self.slots["peinado"].image is not None
@@ -1591,6 +1595,8 @@ class PromptMixin:
                        "No POSE reference is attached in Part 2: preserve the complete body posture from Part 1 "
                        "exactly, including torso, head, both arms, hands, legs, feet, orientation and weight "
                        "distribution; do not take a posture from a person in FONDO. ")
+                    + ("If no POSE reference exists anywhere in this task and FONDO is attached in Part 2, use the selected main person's posture from FONDO; if POSE was established in Part 1, preserve that POSE exactly. "
+                       if "pose.jpg" not in phase2_names and "fondo.jpg" in phase2_names else "")
                     + "Change only the new categories assigned to Part 2."
                 )
             else:
@@ -1610,6 +1616,8 @@ class PromptMixin:
                        "POSE no está adjunta en la parte 2: conserva EXACTAMENTE la postura corporal de la parte 1, "
                        "incluidos torso, cabeza, ambos brazos, manos, piernas, pies, orientación y distribución del "
                        "peso; nunca tomes la postura de una persona que aparezca en FONDO. ")
+                    + ("Si no existe ninguna referencia POSE en este encargo y FONDO está adjunto en la parte 2, utiliza la postura de la persona principal seleccionada de FONDO; si POSE ya se estableció en la parte 1, conserva exactamente esa POSE. "
+                       if "pose.jpg" not in phase2_names and "fondo.jpg" in phase2_names else "")
                     + "Modifica únicamente las nuevas categorías asignadas a la parte 2."
                 )
 
@@ -1646,7 +1654,11 @@ class PromptMixin:
             return []
         if english:
             background_rule = (
-                "FONDO is attached in this part: follow that exact scene reference, but never borrow any person's identity or body posture from it. "
+                ("FONDO is attached in this part: follow that exact scene reference and preserve its complete spatial layout; "
+                 + ("POSE is attached in this part, so never borrow anyone's posture from FONDO; POSE alone controls posture. "
+                    if pose_in_part else
+                    "No POSE is attached in this part: if FONDO contains people, use the selected main person's posture for BASE, without copying identity or anatomy. "
+                    "FONDO never supplies identity or anatomy. "))
                 if background_in_part else
                 ("FONDO was already established in an earlier part: preserve that complete scene exactly as it appears in the previous generated image, including every object, layout, perspective, camera framing and lighting. Do not redesign, replace, simplify, move or reframe anything. "
                  if has_background else
@@ -1665,7 +1677,11 @@ class PromptMixin:
                 + "Change only the categories and details explicitly assigned to this current part. Preserve every previously correct feature and composition detail."
             ]
         background_rule = (
-            "FONDO está adjunto en esta parte: sigue exactamente esa referencia de escena, pero nunca tomes de ella la identidad ni la postura corporal de ninguna persona. "
+            ("FONDO está adjunto en esta parte: sigue exactamente esa referencia de escena y conserva toda su distribución espacial. "
+             + ("POSE está adjunta en esta parte, así que nunca tomes de FONDO la postura de ninguna persona; POSE controla exclusivamente la postura corporal. "
+                if pose_in_part else
+                "POSE no está adjunta en esta parte: si FONDO contiene personas, utiliza la postura de la persona principal seleccionada para BASE, sin copiar su identidad ni anatomía. "
+                "FONDO nunca aporta identidad ni anatomía. "))
             if background_in_part else
             ("FONDO ya se estableció en una parte anterior: conserva exactamente toda esa escena tal como aparece en la imagen generada inmediatamente antes, incluidos cada objeto, distribución, perspectiva, encuadre de cámara e iluminación. No rediseñes, sustituyas, simplifiques, desplaces ni reencuadres nada. "
              if has_background else
