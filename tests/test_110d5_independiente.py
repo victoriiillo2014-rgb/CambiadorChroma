@@ -149,7 +149,7 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
         self.assertIn("axilas, hombros, pecho, abdomen, espalda", prompts)
         self.assertIn("muñecas, manos, dedos, muslos, rodillas", prompts)
         self.assertIn("empeines y dedos de los pies", prompts)
-        self.assertIn("corrige cualquier resto de vello", prompts)
+        self.assertIn("no debe quedar ningún pelo residual", prompts)
         self.assertIn("COMPLETE VISIBLE BODY-HAIR REMOVAL", prompts)
         self.assertIn("underarms, shoulders, chest, abdomen, back", prompts)
         self.assertIn("instep", prompts.lower())
