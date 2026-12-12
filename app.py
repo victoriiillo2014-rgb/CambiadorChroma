@@ -1560,31 +1560,15 @@ class App(PromptMixin, BaseTk):
         self._final_photo_wait_active = True
 
         win = tk.Toplevel(self)
-        win.title("Guardar diseño")
-        win.geometry("460x190")
-        win.resizable(True, True)
+        win.title("Guardar diseño generado")
+        # Misma presentación compacta que la pantalla de espera de Compositor.
+        win.geometry("390x155")
+        win.resizable(False, False)
         win.transient(self)
-        content_host = ttk.Frame(win)
-        content_host.pack(fill="both", expand=True)
-        content_canvas = tk.Canvas(content_host, highlightthickness=0, borderwidth=0)
-        content_scroll = ttk.Scrollbar(content_host, orient="vertical", command=content_canvas.yview)
-        content_canvas.configure(yscrollcommand=content_scroll.set)
-        content_canvas.pack(side="left", fill="both", expand=True)
-        content_scroll.pack(side="right", fill="y")
-        frame = ttk.Frame(content_canvas, padding=16)
-        frame_window = content_canvas.create_window((0, 0), window=frame, anchor="nw")
-
-        def _sync_save_dialog_scroll(_event=None):
-            content_canvas.configure(scrollregion=content_canvas.bbox("all"))
-
-        def _fit_save_dialog_width(event):
-            content_canvas.itemconfigure(frame_window, width=event.width)
-
-        frame.bind("<Configure>", _sync_save_dialog_scroll)
-        content_canvas.bind("<Configure>", _fit_save_dialog_width)
-        content_canvas.bind("<MouseWheel>", lambda event: content_canvas.yview_scroll(int(-event.delta / 120), "units"))
+        frame = ttk.Frame(win, padding=18)
+        frame.pack(fill="both", expand=True)
         label = ttk.Label(
-            frame, text="Preparando la cuenta atrás…", wraplength=350, justify="center",
+            frame, text="", justify="center", wraplength=340,
             font=("Segoe UI", 10),
         )
         label.pack(fill="both", expand=True)
