@@ -1638,6 +1638,63 @@ class PromptMixin:
 
         return "\n".join(prompt1_lines), order1, "\n".join(prompt2_lines), order2
 
+    @staticmethod
+    def multi_phase_continuity_lines(part_number, has_background, has_pose,
+                                     background_in_part, pose_in_part, english=False):
+        """Bloquea escena y postura entre partes sin volver a adjuntar sus referencias."""
+        if part_number <= 1:
+            return []
+        if english:
+            background_rule = (
+                "FONDO is attached in this part: follow that exact scene reference, but never borrow any person's identity or body posture from it. "
+                if background_in_part else
+                ("FONDO was already established in an earlier part: preserve that complete scene exactly as it appears in the previous generated image, including every object, layout, perspective, camera framing and lighting. Do not redesign, replace, simplify, move or reframe anything. "
+                 if has_background else
+                 "No FONDO reference is attached in this task: preserve the complete scene and framing from the previous generated image exactly. Do not invent, replace or reframe the background. ")
+            )
+            pose_rule = (
+                "POSE is attached in this part: follow it exactly for torso, head, shoulders, both arms, hands, fingers, legs, knees, feet, laterality and weight distribution; do not copy identity or anatomy. "
+                if pose_in_part else
+                ("POSE was already established in an earlier part: preserve the complete body posture from the previous generated image exactly, including torso, head, shoulders, both arms, hands, fingers, legs, knees, feet, laterality, contact points and weight distribution. Do not derive a new pose from FONDO. "
+                 if has_pose else
+                 "No POSE reference is attached in this task: preserve the complete body posture from the previous generated image exactly. Do not invent movements or derive a new pose from FONDO. ")
+            )
+            return [
+                "MULTI-PART SCENE AND BODY-POSE CONTINUITY — ABSOLUTE: the image generated in the immediately preceding part is the only BASE. "
+                + background_rule + pose_rule
+                + "Change only the categories and details explicitly assigned to this current part. Preserve every previously correct feature and composition detail."
+            ]
+        background_rule = (
+            "FONDO está adjunto en esta parte: sigue exactamente esa referencia de escena, pero nunca tomes de ella la identidad ni la postura corporal de ninguna persona. "
+            if background_in_part else
+            ("FONDO ya se estableció en una parte anterior: conserva exactamente toda esa escena tal como aparece en la imagen generada inmediatamente antes, incluidos cada objeto, distribución, perspectiva, encuadre de cámara e iluminación. No rediseñes, sustituyas, simplifiques, desplaces ni reencuadres nada. "
+             if has_background else
+             "No se ha adjuntado ninguna referencia FONDO en este encargo: conserva exactamente la escena completa y el encuadre de la imagen generada inmediatamente antes. No inventes, sustituyas ni reencuadres el fondo. ")
+        )
+        pose_rule = (
+            "POSE está adjunta en esta parte: síguela exactamente en torso, cabeza, hombros, ambos brazos, manos, dedos, piernas, rodillas, pies, lateralidad y distribución del peso; no copies identidad ni anatomía. "
+            if pose_in_part else
+            ("POSE ya se estableció en una parte anterior: conserva exactamente toda la postura corporal de la imagen generada inmediatamente antes, incluidos torso, cabeza, hombros, ambos brazos, manos, dedos, piernas, rodillas, pies, lateralidad, puntos de apoyo y distribución del peso. No deduzcas una postura nueva a partir de FONDO. "
+             if has_pose else
+             "No se ha adjuntado ninguna referencia POSE en este encargo: conserva exactamente toda la postura corporal de la imagen generada inmediatamente antes. No inventes movimientos ni deduzcas una postura nueva a partir de FONDO. ")
+        )
+        return [
+            "CONTINUIDAD DE ESCENA Y POSTURA ENTRE PARTES — PRIORIDAD ABSOLUTA: la imagen generada en la parte inmediatamente anterior es la única BASE. "
+            + background_rule + pose_rule
+            + "Modifica únicamente las categorías y detalles asignados expresamente a esta parte. Conserva todos los rasgos y detalles de composición que ya sean correctos."
+        ]
+
+    @staticmethod
+    def multi_phase_body_hair_review_line(english=False):
+        """Revisa el vello corporal en cada continuación sin alterar otros rasgos."""
+        if english:
+            return (
+                "REPEATED BODY-HAIR FINAL CHECK — REQUIRED: inspect every visible skin area from head to feet and remove any remaining body hair, fine hair, stubble, dark follicle dots or hair shadow, including underarms, shoulders, chest, abdomen, back, arms, forearms, wrists, hands, fingers, thighs, knees, calves, ankles, insteps and toes. Preserve natural skin texture, pores, marks, identity, anatomy and proportions. Do not remove scalp hair, eyebrows, eyelashes or facial hair unless facial shaving was separately selected. Do not change any other correct feature."
+            )
+        return (
+            "REVISIÓN REPETIDA DEL VELLO CORPORAL — OBLIGATORIA: examina todas las zonas de piel visibles, de la cabeza a los pies, y elimina cualquier resto de vello corporal, pelo fino, barba de crecimiento, puntos oscuros de folículos o sombra de vello, incluidas axilas, hombros, pecho, abdomen, espalda, brazos, antebrazos, muñecas, manos, dedos, muslos, rodillas, pantorrillas, tobillos, empeines y dedos de los pies. Conserva la textura natural, poros, marcas, identidad, anatomía y proporciones. No elimines el cabello de la cabeza, cejas, pestañas ni vello facial salvo que también se haya seleccionado Afeitado. No alteres ningún otro rasgo que ya sea correcto."
+        )
+
     def build_prompts_multi_phase(self, full_order=None):
         """Genera tantas partes como hagan falta: 7 referencias en la primera y 8 en las siguientes."""
         if self.base_is_normal and self.base_description.lower() == "solo uñas":
@@ -1891,6 +1948,17 @@ class PromptMixin:
                             "devuelve únicamente UNA imagen final independiente, con una sola escena continua a pantalla completa; no hagas collage, tríptico, díptico, hoja de contactos, montaje ni paneles con varias fotos. Si falta el resultado anterior en esta conversación, solicítalo; "
                             "nunca lo sustituyas por la fotografía original."
                         )
+                if part_number > 1:
+                    lines.extend(self.multi_phase_continuity_lines(
+                        part_number,
+                        saved_slot_images.get("fondo") is not None,
+                        saved_slot_images.get("pose") is not None,
+                        "fondo.jpg" in keep_names,
+                        "pose.jpg" in keep_names,
+                        english=brief,
+                    ))
+                    if saved_checks.get("sin_vello", False):
+                        lines.append(self.multi_phase_body_hair_review_line(english=brief))
                 if 1 < part_number < len(chunks):
                     if brief:
                         lines.append(
