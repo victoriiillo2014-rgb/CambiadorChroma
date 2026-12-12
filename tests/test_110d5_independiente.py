@@ -19,6 +19,9 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
 
     def test_vestidor_preparation_is_specific(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn("MAILLOT DEPORTIVO TÉCNICO DE COMPETICIÓN", app)
+        self.assertIn("MONO DEPORTIVO TÉCNICO DE COMPETICIÓN", app)
+        self.assertIn("EXTREMADAMENTE CEÑIDO", app)
         self.assertIn("perneras cortas que terminan en la parte superior del muslo", app)
         self.assertIn("perneras largas hasta los tobillos", app)
         self.assertIn("vestido_tipo_mono", app)
@@ -118,6 +121,29 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
         self.assertIn('text="Preparando la cuenta atrás…"', app)
         self.assertIn('text=f"Esperando que generes el modelo', app)
+        self.assertIn("content_scroll = ttk.Scrollbar", app)
+        self.assertIn("content_canvas.configure(scrollregion=content_canvas.bbox", app)
+        self.assertIn("Si tu diseño se ha generado correctamente", app)
+        self.assertIn("Elegir fotografía…", app)
+
+
+    def test_universal_photo_reference_protocol_and_skin_details(self):
+        prompts = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
+        text1 = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
+        self.assertIn("MAPA UNIVERSAL DE AUTORIDAD DE REFERENCIAS FOTOGRÁFICAS", prompts)
+        self.assertIn("BASE también define el tono y subtono natural de la piel", prompts)
+        self.assertIn("PEINADO aporta EXCLUSIVAMENTE EL CABELLO", prompts)
+        self.assertIn("POSE, siempre que se haya subido", prompts)
+        self.assertIn("CON MONO, CON ROPA o CON UÑAS", prompts)
+        self.assertIn("PROTOCOLO GENERAL DE REFERENCIAS", text1)
+        self.assertIn("pecas, lunares, manchas, cicatrices", text1)
+
+    def test_pose_reference_is_automatic_when_photo_is_uploaded(self):
+        prompts = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
+        app = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn("return bool(slot and slot.image is not None)", prompts)
+        self.assertIn("Referencia POSE: automática al subir una fotografía", app)
+        self.assertNotIn('text="Usar referencia de pose"', app)
 
     def test_application_version_is_110e(self):
         version = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
