@@ -1688,7 +1688,7 @@ class PromptMixin:
                  "No FONDO reference is attached in this task: preserve the complete scene and framing from the previous generated image exactly. Do not invent, replace or reframe the background. ")
             )
             pose_rule = (
-                "POSE is attached in this part: follow it exactly for torso, head, shoulders, both arms, hands, fingers, legs, knees, feet, laterality and weight distribution; do not copy identity or anatomy. "
+                "POSE is attached in this part: follow it exactly for torso, head, shoulders, both arms, hands, fingers, legs, knees, feet, laterality and weight distribution; never borrow any person's identity or anatomy. "
                 if pose_in_part else
                 ("POSE was already established in an earlier part: preserve the complete body posture from the previous generated image exactly, including torso, head, shoulders, both arms, hands, fingers, legs, knees, feet, laterality, contact points and weight distribution. Do not derive a new pose from FONDO. "
                  if has_pose else
