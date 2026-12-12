@@ -1796,11 +1796,13 @@ class App(PromptMixin, BaseTk):
             win.update_idletasks()
             ttk.Label(
                 frame,
-                text="¿Quieres guardar el modelo?",
+                text="¿Quieres guardar el diseño generado?",
                 wraplength=350, justify="center",
                 font=("Segoe UI", 11, "bold"),
             ).pack(fill="both", expand=True, pady=(0, 14))
 
+            # Compositor vuelve a centrar la ventana cuando pasa de espera a pregunta.
+            self._center_window(win, self)
             buttons = ttk.Frame(frame)
             buttons.pack(fill="x")
 
