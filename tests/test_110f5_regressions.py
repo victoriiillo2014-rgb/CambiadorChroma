@@ -115,10 +115,13 @@ class Cambiador110f5Regressions(unittest.TestCase):
             recent = root / "20260109_120000.txt"
             recent.write_text("keep", encoding="utf-8")
             candidates = app._timestamp_cleanup_candidates(root, datetime(2026, 1, 5))
-            self.assertEqual(set(candidates), {old_folder, old_file})
-            self.assertNotIn(ordinary, candidates)
-            self.assertNotIn(invalid_date, candidates)
-            self.assertNotIn(recent, candidates)
+            # Windows puede devolver rutas con distinta capitalización/alias 8.3
+            # al resolver el directorio temporal; comparar rutas normalizadas.
+            normalized = {path.resolve() for path in candidates}
+            self.assertEqual(normalized, {old_folder.resolve(), old_file.resolve()})
+            self.assertNotIn(ordinary.resolve(), normalized)
+            self.assertNotIn(invalid_date.resolve(), normalized)
+            self.assertNotIn(recent.resolve(), normalized)
 
     def test_funko_moments_description_has_no_deluxe_wording(self):
         source = (ROOT / "app.py").read_text(encoding="utf-8")
