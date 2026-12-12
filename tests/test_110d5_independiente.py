@@ -64,6 +64,21 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
         self.assertIn("ttk.Scrollbar", method)
         self.assertIn('text="Aceptar"', method)
 
+
+    def test_design_preview_uses_only_final_photo_and_persistent_bottom_actions(self):
+        app = (ROOT / "app.py").read_text(encoding="utf-8")
+        start = app.index("    def _confirm_design_preview(")
+        end = app.index("\\n    def ", start + 6)
+        method = app[start:end]
+        self.assertIn('state.get("final_photo_key", "final_photo")', method)
+        self.assertIn('decoded_images.get(final_key)', method)
+        self.assertIn('text="Resumen del diseño"', method)
+        self.assertIn('buttons.pack(side="bottom", fill="x"', method)
+        self.assertIn('text="Cancelar"', method)
+        self.assertIn('text="Aceptar"', method)
+        self.assertNotIn('decoded_images.get("slot:base")', method)
+        self.assertNotIn('decoded_images.get("slot:fondo")', method)
+
     def test_center_window_respects_monitor_work_area(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
         start = app.index("    def _center_window(")
@@ -107,10 +122,10 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
 
     def test_vestidor_is_mandatory_and_person_is_barefoot(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
-        self.assertIn("Sustituye por completo el fondo original", app)
+        self.assertIn("Sustituye toda la ropa de la clienta", app)
         self.assertIn("Los pies deben quedar totalmente desnudos", app)
         self.assertIn("sin zapatos, ", app)
-        self.assertIn("VickIA es la anfitriona y debe aparecer en la imagen final de preparación", app)
+        self.assertIn("con la clienta claramente reconocible, VickIA visible y el escenario elegido fielmente reproducido", app)
         self.assertIn("perneras cortas que terminan en la parte superior del muslo", app)
         self.assertIn('"filename": "Escenario_preparacion.jpg"', app)
         clipboard = app.split("def _copy_phase_to_clipboard", 1)[1].split("\n    def ", 1)[0]
@@ -119,12 +134,12 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
 
     def test_countdown_window_has_initial_message(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
-        self.assertIn('text="Preparando la cuenta atrás…"', app)
-        self.assertIn('text=f"Esperando que generes el modelo', app)
-        self.assertIn("content_scroll = ttk.Scrollbar", app)
-        self.assertIn("content_canvas.configure(scrollregion=content_canvas.bbox", app)
-        self.assertIn("Si tu diseño se ha generado correctamente", app)
-        self.assertIn("Elegir fotografía…", app)
+        self.assertIn('win.geometry("390x155")', app)
+        self.assertIn('text=f"Esperando a que termines de generar la imagen…', app)
+        self.assertIn('state = {"seconds": 60}', app)
+        self.assertIn('label.pack(fill="both", expand=True)', app)
+        self.assertIn("¿Quieres guardar el modelo?", app)
+        self.assertIn("Pega aquí una imagen o elige un archivo", app)
 
 
     def test_universal_photo_reference_protocol_and_skin_details(self):
