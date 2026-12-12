@@ -20,7 +20,7 @@ class Independent108bTests(unittest.TestCase):
 
 
     def test_configuration_file_is_separate_from_105(self):
-        self.assertEqual(CONFIG_FILE.name, "Cambiador_1.10f3_configuracion.json")
+        self.assertEqual(CONFIG_FILE.name, "Cambiador_1.10f4_configuracion.json")
         self.assertNotEqual(CONFIG_FILE.name, ".transformador_chroma.json")
 
     def test_independent_entrypoint_uses_clean_first_run_mode(self):
@@ -35,7 +35,7 @@ class Independent108bTests(unittest.TestCase):
 
     def test_independent_first_configuration_is_blank_then_persists_user_choices(self):
         with tempfile.TemporaryDirectory() as folder:
-            config_path = Path(folder) / "Cambiador_1.10f3_configuracion.json"
+            config_path = Path(folder) / "Cambiador_1.10f4_configuracion.json"
             directories = {"prompts": str(Path(folder) / "Modelos"),
                            "imagenes": ""}
             with mock.patch.dict(os.environ, {"CAMBIADOR_INDEPENDIENTE_LIMPIO": "1"}):
