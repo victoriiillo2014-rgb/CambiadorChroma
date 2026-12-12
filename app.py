@@ -11,7 +11,6 @@ import json
 import os
 # Esta distribución independiente usa su propia configuración y comienza limpia una sola vez.
 os.environ["CAMBIADOR_APP_VERSION"] = "1.10g2 independiente"
-os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 os.environ["CAMBIADOR_START_HIDDEN"] = "1"
 import re
 import shutil
@@ -4583,6 +4582,9 @@ def _report_startup_error(exc_type, exc_value, exc_tb):
 
 if __name__ == "__main__":
     try:
+        # La limpieza de preferencias se aplica solo al arranque real del EXE,
+        # nunca al importar el módulo ni a pruebas o herramientas externas.
+        os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
         application = App()
         application.report_callback_exception = _report_startup_error
         application.mainloop()
