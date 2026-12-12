@@ -9,8 +9,12 @@ import sys
 from pathlib import Path
 
 os.environ.setdefault(
+    "CAMBIADOR_APP_VERSION",
+    "1.10gC compartir",
+)
+os.environ.setdefault(
     "CAMBIADOR_CONFIG_FILE",
-    str(Path.home() / ".cambiador_chroma_106a_compartir.json"),
+    str(Path.home() / ".cambiador_chroma_110gC_compartir.json"),
 )
 
 import app
