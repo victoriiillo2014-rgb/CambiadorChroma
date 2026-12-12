@@ -34,7 +34,7 @@ class Cambiador110f4RegressionTests(unittest.TestCase):
 
     def test_existing_design_review_and_active_vestidor_assets_remain_in_place(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
-        workflow = (ROOT / ".github" / "workflows" / "build-1.10f4-independiente.yml").read_text(encoding="utf-8")
+        workflow = (ROOT / ".github" / "workflows" / "build-1.10f5-independiente.yml").read_text(encoding="utf-8")
         start = app.index("    def _confirm_design_preview(")
         end = app.index("\n    def ", start + 6)
         preview = app[start:end]
