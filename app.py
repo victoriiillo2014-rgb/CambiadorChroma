@@ -4067,7 +4067,7 @@ class App(PromptMixin, BaseTk):
         scene_frame.grid(row=6, column=0, columnspan=2, padx=18, sticky="w")
         ttk.Radiobutton(scene_frame, text="Vestidor · VickIA asesora; chaqueta naranja y shorts colgados",
                         variable=scene_var, value="Vestidor").pack(anchor="w", pady=2)
-        ttk.Radiobutton(scene_frame, text="Peluquería · VickIA maquilladora y clienta en el sillón",
+        ttk.Radiobutton(scene_frame, text="Peluquería · VickIA peluquera y clienta en el sillón",
                         variable=scene_var, value="Peluquería").pack(anchor="w", pady=2)
         ttk.Radiobutton(scene_frame, text="Uñas · VickIA manicurista en la mesa de manicura",
                         variable=scene_var, value="Uñas").pack(anchor="w", pady=2)
@@ -4126,7 +4126,7 @@ class App(PromptMixin, BaseTk):
             ]
             scene_assets = {
                 "Vestidor": ("Vestidor_VickIA.jpg", "asesora de vestuario"),
-                "Peluquería": ("Peluqueria_VickIA.jpg", "maquilladora"),
+                "Peluquería": ("Peluqueria_VickIA.jpg", "peluquera"),
                 "Uñas": ("Unas_VickIA.jpg", "manicurista"),
             }
             scene_filename, vickia_role = scene_assets[vestido_options["escenario"]]
@@ -4219,7 +4219,7 @@ class App(PromptMixin, BaseTk):
             elif scene == "Peluquería":
                 scene_instructions = (
                     "Reproduce el salón de peluquería rosa y malva, el sillón de peluquería rosa, espejo iluminado, "
-                    "tocador, productos, flores y carros auxiliares. VickIA aparece de pie junto al sillón como maquilladora, "
+                    "tocador, productos, flores y carros auxiliares. VickIA aparece de pie junto al sillón como peluquera, "
                     "con camiseta negra identificativa VickIA, cinturón de brochas y una brocha de maquillaje en la mano. "
                     "La clienta está sentada en el sillón con el mono visible y los pies descalzos. "
                 )
