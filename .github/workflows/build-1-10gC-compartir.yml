@@ -1,0 +1,63 @@
+name: Build Cambiador 1.10gC compartir
+
+on:
+  push:
+    branches:
+      - 1.10gC-compartir
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Comprobar sintaxis Python
+        run: python -m compileall -q app.py app_compartir.py cambiador
+
+      - name: Generar icono
+        run: python generar_icono.py
+
+      - name: Construir aplicación para compartir
+        run: >
+          python -m PyInstaller --noconfirm --clean --windowed
+          --name Cambiador
+          --icon=icono.ico
+          --version-file version_info.txt
+          --add-data "icono.ico;."
+          --add-data "cambiador/texto_1_integridad_visual.txt;cambiador"
+          --collect-all google.genai
+          --collect-all tkinterdnd2
+          app_compartir.py
+
+      - name: Preparar ZIP de distribución
+        shell: pwsh
+        run: |
+          $folder = "Cambiador-1.10gC-compartir"
+          New-Item -ItemType Directory -Force -Path $folder | Out-Null
+          Copy-Item "dist/Cambiador/*" $folder -Recurse -Force
+          Copy-Item "README-1.10gC-compartir.md" "$folder/README.md" -Force
+          Compress-Archive -Path "$folder/*" -DestinationPath "$folder.zip" -Force
+
+      - name: Publicar ZIP como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cambiador-1.10gC-compartir
+          path: Cambiador-1.10gC-compartir.zip
+          if-no-files-found: error
+          retention-days: 14
