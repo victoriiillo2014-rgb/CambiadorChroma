@@ -5,6 +5,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class Cambiador110d4IndependienteTests(unittest.TestCase):
+    def test_prompt_cleanup_includes_three_month_retention(self):
+        app = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn('"Últimos 3 meses"', app)
+        self.assertIn('"Últimos 3 meses": 90', app)
+        self.assertIn("timedelta(days=retention_days)", app)
+
     def test_vestidor_preparation_is_specific(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
         self.assertIn("perneras cortas que terminan en la parte superior del muslo", app)
