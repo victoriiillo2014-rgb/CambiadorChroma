@@ -3522,7 +3522,7 @@ class App(PromptMixin, BaseTk):
                 "Diamond Collection": "Brillo tipo purpurina fina en los elementos indicados.",
                 "Special Edition": "Pegatina especial de edición exclusiva.",
                 "Limited Edition Numbered": "Pegatina numerada; se indicará el número total de unidades.",
-                "Funko Pop! Moments": "Diorama panorámico Deluxe: la figura sustituye a la persona de la foto de fondo.",
+                "Funko Pop! Moments": "Diorama panorámico: la figura sustituye a la persona de la foto de fondo.",
             }
             edition_win = tk.Toplevel(self)
             edition_win.title("Edición de la figura Funko")
