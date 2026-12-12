@@ -49,7 +49,7 @@ def default_directories():
     models_dir.mkdir(parents=True, exist_ok=True)
     designs_dir = app_folder() / "Diseños"
     designs_dir.mkdir(parents=True, exist_ok=True)
-    # La independiente 1.09 parte de la carpeta Imágenes estándar de Windows.
+    # La independiente utiliza la carpeta Imágenes estándar del usuario.
     images_dir = windows_pictures_directory()
     images_dir.mkdir(parents=True, exist_ok=True)
     props_candidates = (
