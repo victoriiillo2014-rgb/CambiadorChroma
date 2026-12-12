@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class Independent108bTests(unittest.TestCase):
     def test_version_is_independent_109c(self):
-        self.assertEqual(app.APP_VERSION, "1.10f3 independiente")
+        self.assertEqual(app.APP_VERSION, "1.10f4 independiente")
 
 
     def test_configuration_file_is_separate_from_105(self):
