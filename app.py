@@ -873,7 +873,7 @@ class App(PromptMixin, BaseTk):
         footer = ttk.Frame(win, padding=(18, 4, 18, 14))
         footer.grid(row=5, column=0, sticky="ew")
         ttk.Button(footer, text="Volver", command=win.destroy).pack(anchor="e")
-        win.update_idletasks()
+        self._center_window(win, self)
         try:
             win.state("zoomed")
         except tk.TclError:
@@ -1240,7 +1240,7 @@ class App(PromptMixin, BaseTk):
         win.title("Prompts")
         win.geometry("340x150")
         win.resizable(False, False)
-        win.transient(parent)
+        win.transient(self)
         frame = ttk.Frame(win, padding=16)
         frame.pack(fill="both", expand=True)
         ttk.Label(frame, text="Gestión de la carpeta de prompts", font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(0, 12))
@@ -4053,7 +4053,7 @@ class App(PromptMixin, BaseTk):
                 "estándar de Cambiador. Incluye todas las prendas y capas superpuestas: vestido, pantalón, "
                 "falda, camisa, camiseta, blusa, chaqueta, abrigo, jersey, conjuntos y cualquier otra prenda. "
                 "No dejes fragmentos de la ropa original ni inventes prendas nuevas. "
-                "No cambies el calzado ni los accesorios; conserva también exactamente el pelo y sus accesorios. "
+                "Conserva exactamente el pelo y sus accesorios, pero prepara SIEMPRE a la persona descalza: elimina zapatos, zapatillas, botas, sandalias, chanclas, calcetines y medias, sin dejar restos. Muestra ambos pies completos y anatómicamente correctos, con dedos separados y uñas naturales cuando el encuadre lo permita. "
                 "CONSERVACIÓN OBLIGATORIA: la persona debe seguir siendo inequívocamente la misma. "
                 "Conserva su identidad, rostro, rasgos faciales, expresión, gafas, tono y textura de piel, "
                 "cabello, anatomía, silueta, proporciones, volumen corporal, postura, orientación, posición "

@@ -404,18 +404,22 @@ class PromptMixin:
         """Revisión obligatoria del resultado generado antes de entregar cada parte."""
         if english:
             return (
-                "FINAL REVIEW AFTER THIS GENERATION — REQUIRED: inspect the generated image against every rule in Text 1 "
-                "and every instruction for this part. Check anatomy, hands, fingers, nails, physical contacts, objects, "
-                "materials, clothing construction, perspective, lighting, shadows, reflections and photographic realism. "
-                "Correct genuine inconsistencies before delivering this part, but preserve everything already correct and "
-                "all legitimate photographic imperfections. Return only the finished image for this part."
+                "FINAL REVIEW AFTER THIS GENERATION — REQUIRED: inspect the actual image against the complete CAMBIOS matrix, "
+                "the original BASE authority rules, every selected modifier and this phase's instructions. Verify each selected "
+                "setting independently, confirm unselected BASE features remain unchanged, ensure no reference influenced anatomy "
+                "outside its category, and ensure no later-phase edit was applied early. Check anatomy, hands, fingers, nails, feet, "
+                "physical contacts, objects, materials, clothing construction, perspective, lighting, shadows, reflections and realism. "
+                "Correct every genuine failure before delivering this phase, preserving everything already correct and legitimate "
+                "photographic imperfections. Return only the finished image for this phase."
             )
         return (
-            "REVISIÓN FINAL OBLIGATORIA DESPUÉS DE ESTA GENERACIÓN: examina la imagen generada y compárala con todas las "
-            "reglas del Texto 1 y todas las instrucciones de esta parte. Comprueba anatomía, manos, dedos, uñas, contactos "
-            "físicos, objetos, materiales, confección, perspectiva, iluminación, sombras, reflejos y realismo fotográfico. "
-            "Corrige las incoherencias reales antes de entregar esta parte, pero conserva todo lo que ya esté correcto y "
-            "las imperfecciones fotográficas legítimas. Devuelve únicamente la imagen terminada de esta parte."
+            "REVISIÓN FINAL OBLIGATORIA DESPUÉS DE ESTA GENERACIÓN: examina la imagen real frente a CAMBIOS, la autoridad "
+            "de la BASE original, cada modificador seleccionado y las instrucciones de esta fase. Verifica por separado cada "
+            "ajuste seleccionado, que los rasgos BASE no seleccionados sigan intactos, que ninguna referencia haya influido "
+            "en anatomía ajena a su categoría y que no se haya adelantado ningún cambio posterior. Comprueba también anatomía, "
+            "manos, dedos, uñas, pies, contactos físicos, objetos, materiales, confección, perspectiva, iluminación, sombras, "
+            "reflejos y realismo fotográfico. Corrige cada incumplimiento real antes de entregar esta fase, conservando lo "
+            "que ya esté correcto y las imperfecciones fotográficas legítimas. Devuelve únicamente la imagen terminada de esta fase."
         )
 
     def clothing_description(self):
@@ -1008,6 +1012,44 @@ class PromptMixin:
                 "modificar ese rasgo cuando las instrucciones indiquen que debe conservarse. Aplica el plan de "
                 "forma coherente a toda la imagen y a cada persona; no te limites a repetir las opciones como una lista."
             )
+        # Fuente única de identidad y anatomía: BASE original; las continuaciones solo aportan continuidad.
+        if english:
+            prompt += (
+                "\\n\\nCAMBIADOR — SINGLE BASE AUTHORITY AND CHANGE MATRIX — HIGHEST PRIORITY: "
+                "The original BASE photograph is the one and only source for identity, face, skin tone, skin characteristics, "
+                "anatomy, body shape, proportions and every feature not explicitly selected for change. No category reference "
+                "(hair, clothing, footwear, pose, background, accessories, makeup, nails or model photos) may determine, replace, "
+                "average or influence anatomy or body-modifier values. Apply each selected body modifier (bust size, figure/waist/hips, "
+                "height, build and intensity) directly to the BASE person's own anatomy, changing only its named attribute. Never copy "
+                "another person's body or proportions from a reference. Fit garments to the resulting BASE anatomy. Every selected "
+                "selector or checkbox is mandatory and high priority; every unselected feature remains faithful to BASE. A selected "
+                "change excludes only its own attribute from preservation. POSE AUTHORITY: if POSE is selected, use only pose.jpg and "
+                "ignore posture from BASE and FONDO. If POSE is not selected and FONDO contains people, use the relevant person's "
+                "posture from FONDO, not BASE. If neither condition applies, preserve BASE posture. FONDO never supplies identity "
+                "or anatomy. After EACH editing phase, inspect the actual result against CAMBIOS and that phase's instructions. Verify "
+                "every selected change, all unselected preserved features, category boundaries and that no later-phase change was "
+                "applied early. Correct failures before proceeding; image production alone does not complete a phase."
+            )
+        else:
+            prompt += (
+                "\\n\\nCAMBIADOR — BASE ÚNICA Y MATRIZ DE CAMBIOS — PRIORIDAD MÁXIMA: "
+                "La fotografía BASE original es la única fuente de identidad, rostro, tono y características de piel, anatomía, "
+                "forma corporal, proporciones y todos los rasgos no seleccionados expresamente para cambiar. Ninguna referencia "
+                "de categoría (pelo, ropa, calzado, pose, fondo, accesorios, maquillaje, uñas o fotografías de modelos) puede "
+                "determinar, sustituir, promediar ni influir en la anatomía o en los modificadores corporales. Aplica cada "
+                "modificador corporal seleccionado (tamaño de pecho, figura/cintura/caderas, altura, complexión e intensidad) "
+                "directamente sobre la anatomía propia de BASE y cambia únicamente el atributo indicado. Nunca copies el cuerpo "
+                "ni las proporciones de otra persona. Adapta las prendas a la anatomía BASE resultante. Cada selector o casilla "
+                "seleccionado es obligatorio y prioritario; cada rasgo no seleccionado se conserva fielmente desde BASE. Un cambio "
+                "seleccionado excluye de la conservación únicamente su propio atributo. AUTORIDAD DE POSE: si POSE está seleccionada, "
+                "utiliza exclusivamente pose.jpg e ignora la postura de BASE y FONDO. Si POSE no está seleccionada y FONDO contiene "
+                "personas, utiliza la postura de la persona pertinente de FONDO, no la de BASE. Si no se da ninguna de esas condiciones, "
+                "conserva la postura de BASE. FONDO nunca aporta identidad ni anatomía. Después de CADA fase de edición, examina el "
+                "resultado real frente a CAMBIOS y las instrucciones de esa fase. Verifica cada cambio seleccionado, todos los rasgos "
+                "no seleccionados que deben conservarse, los límites entre categorías y que no se haya adelantado ningún cambio de "
+                "fases posteriores. Corrige los incumplimientos antes de continuar; producir una imagen no basta para completar una fase."
+            )
+
         # En modo Vestido, cada atributo tiene una única fuente de autoridad.
         if str(self.clothing_var.get()).strip().lower() == "vestido":
             if english:

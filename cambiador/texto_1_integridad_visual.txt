@@ -262,3 +262,21 @@ Cuando exista una generación anterior, la revisión de esa imagen se realizará
 Después de generar cada parte, revisa el resultado frente a todas las reglas de este Texto 1 y frente a las instrucciones específicas de esa parte. Corrige las incoherencias reales que detectes antes de entregar el resultado, conservando lo que esté correcto y las imperfecciones fotográficas legítimas.
 
 **La revisión general se realiza en todas las partes; la revisión previa de una imagen anterior solo se activa desde la parte 2.**
+
+REGLAS DE AUTORIDAD Y VERIFICACIÓN DE CAMBIADOR — PRIORIDAD MÁXIMA
+
+1. BASE ES LA ÚNICA FUENTE ANATÓMICA. La fotografía BASE original determina identidad, rostro, tono y características de piel, anatomía, silueta, complexión y proporciones. Las referencias de pelo, ropa, calzado, pose, fondo, accesorios, maquillaje, uñas o modelos nunca sustituyen ni influyen en la anatomía BASE ni en los modificadores corporales.
+
+2. MODIFICADORES CORPORALES INDEPENDIENTES. Cada selector de Cuerpo (pecho, figura, altura, complexión e intensidad) se aplica sobre la anatomía de BASE y solo modifica el atributo indicado. Cambiar el tamaño del pecho no permite copiar el pecho de otra persona ni alterar cintura, caderas, cara, piel o complexión. La intensidad gradúa únicamente los modificadores seleccionados. Ajusta las prendas a la anatomía resultante, nunca la anatomía a la ropa.
+
+3. CASILLAS Y SELECTORES. Toda opción seleccionada es una instrucción obligatoria y prioritaria. Ejecuta cada una según su función concreta. Una opción no seleccionada no debe aplicarse. Un cambio excluye de la conservación únicamente el rasgo que modifica; el resto se conserva desde BASE. Una casilla activada no autoriza a cambiar otros rasgos.
+
+4. AUTORIDAD DE POSE. Si POSE está seleccionada, utiliza exclusivamente la postura de POSE; no uses la postura de BASE ni de FONDO. Si POSE no está seleccionada y FONDO contiene personas, utiliza la postura de la persona pertinente de FONDO; no conserves la postura de BASE. Si POSE no está seleccionada y FONDO no contiene personas, conserva la postura de BASE. FONDO nunca transfiere identidad ni anatomía.
+
+5. TONO DE PIEL. Memoriza y conserva siempre el tono de piel de BASE, salvo selección expresa de un modificador de tono de piel. El color chroma pertenece exclusivamente al tejido del mono y nunca debe teñir la piel.
+
+6. VERIFICACIÓN DESPUÉS DE CADA FASE. Examina el resultado generado frente a CAMBIOS y las instrucciones específicas de esa fase. Comprueba individualmente cada cambio de esa fase, los rasgos no seleccionados que deben conservarse, que no se incorporen rasgos de referencias ajenas y que no se adelanten cambios de fases posteriores. Corrige los incumplimientos reales antes de continuar. No cambies lo que ya está correcto ni inventes mejoras.
+
+7. MONO CHROMA Y PIES DESCALZOS. Cualquier mono de preparación, corto o largo y del color elegido, debe dejar ambos pies completamente descalzos: sin zapatos, zapatillas, botas, sandalias, chanclas, calcetines ni medias. Los pies deben conservar la anatomía de BASE y mostrarse completos cuando el encuadre lo permita. El color afecta únicamente al tejido opaco del mono.
+
+8. CONTINUIDAD. En fases posteriores, la imagen generada en la fase anterior es el lienzo de continuidad y conserva los cambios ya verificados. Las referencias adjuntas mantienen exclusivamente la función de su categoría; nunca se convierten en una segunda BASE anatómica.
