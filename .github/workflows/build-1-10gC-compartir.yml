@@ -52,6 +52,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path $folder | Out-Null
           Copy-Item "dist/Cambiador/*" $folder -Recurse -Force
           Copy-Item "README-1.10gC-compartir.md" "$folder/README.md" -Force
+          Copy-Item "Yo.png" "$folder/Yo.png" -Force
           Compress-Archive -Path "$folder/*" -DestinationPath "$folder.zip" -Force
 
       - name: Publicar ZIP como artefacto
