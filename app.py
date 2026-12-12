@@ -4231,7 +4231,8 @@ class App(PromptMixin, BaseTk):
                 scene_instructions = (
                     "Reproduce el salón de peluquería rosa y malva, el sillón de peluquería rosa, espejo iluminado, "
                     "tocador, productos, flores y carros auxiliares. VickIA aparece de pie junto al sillón como peluquera, "
-                    "con camiseta negra identificativa VickIA, cinturón de brochas y una brocha de maquillaje en la mano. "
+                    "con camiseta negra identificativa VickIA, cinturón de herramientas de peluquería con peines y cepillos, "
+                    "y un cepillo de peluquería en la mano. "
                     "La clienta está sentada en el sillón con el mono visible y los pies descalzos. "
                 )
                 pose_instructions = (
