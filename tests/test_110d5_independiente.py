@@ -131,7 +131,7 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
         prompts = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
         text1 = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
         self.assertIn("MAPA UNIVERSAL DE AUTORIDAD DE REFERENCIAS FOTOGRÁFICAS", prompts)
-        self.assertIn("BASE también define el tono y subtono natural de la piel", prompts)
+        self.assertIn("BASE también determina el tono y subtono natural de la piel", prompts)
         self.assertIn("PEINADO aporta EXCLUSIVAMENTE EL CABELLO", prompts)
         self.assertIn("POSE, siempre que se haya subido", prompts)
         self.assertIn("CON MONO, CON ROPA o CON UÑAS", prompts)
