@@ -61,3 +61,88 @@ class Cambiador110f5Regressions(unittest.TestCase):
         self.assertNotIn("def load_reusable_chroma", source)
         self.assertNotIn("Usar chroma guardada", source)
 
+    def test_saved_chroma_is_copied_to_user_selected_path_with_matching_format(self):
+        source = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertNotIn("def save_reusable_chroma", source)
+        self.assertNotIn("Guardar chroma preparada", source)
+
+    def test_prompt_cleanup_targets_only_timestamp_named_files_and_folders(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            old_folder = root / "20260101_120000"
+            old_folder.mkdir()
+            old_file = root / "20260102_120000.txt"
+            old_file.write_text("temporary", encoding="utf-8")
+            ordinary = root / "Original_del_usuario"
+            ordinary.mkdir()
+            invalid_date = root / "20261301_120000"
+            invalid_date.mkdir()
+            recent = root / "20260109_120000.txt"
+            recent.write_text("keep", encoding="utf-8")
+            candidates = app._timestamp_cleanup_candidates(root, datetime(2026, 1, 5))
+            # Windows puede devolver rutas con distinta capitalización/alias 8.3
+            # al resolver el directorio temporal; comparar rutas normalizadas.
+            normalized = {path.resolve() for path in candidates}
+            self.assertEqual(normalized, {old_folder.resolve(), old_file.resolve()})
+            self.assertNotIn(ordinary.resolve(), normalized)
+            self.assertNotIn(invalid_date.resolve(), normalized)
+            self.assertNotIn(recent.resolve(), normalized)
+
+    def test_funko_moments_description_has_no_deluxe_wording(self):
+        source = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn('"Funko Pop! Moments": "Diorama panorámico:', source)
+        self.assertNotIn("Diorama panorámico Deluxe", source)
+
+    def test_google_ai_button_uses_the_requested_label_and_url(self):
+        source = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn('text="Abrir Google IA"', source)
+        self.assertIn("https://www.google.com/webhp?hl=es", source)
+
+    def test_chroma_controls_are_attached_only_to_base_slot(self):
+        source = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertNotIn("Guardar chroma preparada", source)
+        self.assertNotIn("Usar chroma guardada", source)
+        self.assertNotIn("def save_reusable_chroma(self):", source)
+        self.assertNotIn("def load_reusable_chroma(self):", source)
+
+    def test_multi_phase_builder_applies_continuity_and_hair_review(self):
+        source = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
+        start = source.index("def build_prompts_multi_phase")
+        end = source.index("\n    # -------------", start)
+        method = source[start:end]
+        self.assertIn("self.multi_phase_continuity_lines(", method)
+        self.assertIn("saved_checks.get(\"sin_vello\", False)", method)
+        self.assertIn("self.multi_phase_body_hair_review_line(", method)
+
+
+    def test_dress_mode_pose_authority_matches_global_priority(self):
+        source = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
+        start = source.index("# En modo Vestido, cada referencia conserva su autoridad")
+        end = source.index("has_head_accessory =", start)
+        dress_block = source[start:end]
+        self.assertIn("If no POSE is uploaded and FONDO ", dress_block)
+        self.assertIn("contains a person", dress_block)
+        self.assertIn("utiliza la postura de la persona principal seleccionada de FONDO", dress_block)
+        self.assertNotIn("ignore that person's identity, clothing and posture", dress_block)
+        self.assertNotIn("ignora su identidad, ropa y postura", dress_block)
+
+    def test_dress_multiphase_can_use_background_pose_when_no_pose_reference_exists(self):
+        source = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
+        self.assertIn("if \"pose.jpg\" not in phase2_names and \"fondo.jpg\" in phase2_names", source)
+        self.assertIn("use the selected main person's posture from FONDO", source)
+        self.assertIn("utiliza la postura de la persona principal seleccionada de FONDO", source)
+
+    def test_final_countdown_question_uses_compositor_sized_window(self):
+        source = (ROOT / "app.py").read_text(encoding="utf-8")
+        start = source.index("def _start_final_photo_wait")
+        end = source.index("def precargar_diseno", start)
+        wait_block = source[start:end]
+        self.assertIn('win.geometry("390x155")', wait_block)
+        self.assertIn('win.geometry("560x250")', wait_block)
+        self.assertIn("Esperando a que termines de generar la imagen", wait_block)
+        self.assertIn("60", wait_block)
+
+
+
+if __name__ == "__main__":
+    unittest.main()
