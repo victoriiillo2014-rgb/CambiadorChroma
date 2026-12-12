@@ -2469,7 +2469,19 @@ class PromptMixin:
         else:
             lines.append("Everything must remain fully clothed, tasteful and non-explicit: the clothing stays on and covers the body naturally.")
         if not self.base_is_normal:
-            lines.append("Remove the chroma suit from every area not covered by the final selected garments. Reconstruct exposed areas as natural human skin and replace covered areas with the selected clothing.")
+            lines.append("Remove the chroma suit only from areas that are explicitly covered by a selected final garment. Do not invent a garment for an empty selector; where no garment reference or explicit garment choice exists, preserve the BASE appearance/coverage rather than borrowing from another category.")
+        lines.append(
+            "UNIVERSAL SELECTOR SOURCE PRIORITY — APPLIES TO EVERY SELECTOR IN EVERY WORKFLOW, INCLUDING MONO/CHROMA BASE: "
+            "For EACH selector independently, first check whether its own dedicated reference image is attached. "
+            "If it is attached, use that image as the sole visual source for that selector's category and transfer only the selected attribute, never the reference person's identity, face, skin, body, pose, clothing or background. "
+            "If its own reference is NOT attached, preserve that same category exactly as it appears on the BASE; do not guess, invent, redesign, remove, replace or borrow the feature from another selector's photo. "
+            "This rule applies separately to general clothing, upper clothing, lower clothing, hairstyle, hair color, hand nails, toenails, footwear, makeup, every accessory type, tattoos, skin tone, facial expression, body adjustments, background and pose. "
+            "A reference belonging to one selector must never become a substitute source for another selector. "
+            "Explicit settings chosen in Cambiador (for example garment type/length/sleeves, hair color, nail shape/length/finish, accessory kind/location and body adjustments) apply only to their own named attributes and take priority only for those attributes. "
+            "In MONO mode, the chroma suit is the technical BASE clothing: a clothing selector with its own reference may replace only its assigned clothing category; an empty clothing selector must not cause another clothing category or unrelated reference to be invented or copied. "
+            "Keep the chroma BASE intact wherever no selected garment explicitly replaces it, and do not expose skin or add clothing merely to fill an empty selector. "
+            "Repeat this source check for every selector during analysis, generation and final review."
+        )
         if extra:
             lines.append(f"Additional instructions from the user: {extra}")
         lines.append("FINAL CHECK: keep anatomy, proportions, materials, lighting and perspective coherent. Avoid malformed details, duplicated elements, cut-out edges and invented features.")
