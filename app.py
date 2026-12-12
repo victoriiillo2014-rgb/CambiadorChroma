@@ -3433,8 +3433,8 @@ class App(PromptMixin, BaseTk):
         # Cierre de seguridad si alguna validación interrumpe el flujo antes de crear la ventana final.
         win.after(60000, self._close_generation_wait)
 
-    def _close_generation_wait(self):
-        """Cierra la espera al estar lista la siguiente ventana, respetando cinco segundos mínimos."""
+    def _close_generation_wait(self, force=False):
+        """Cierra la espera al estar lista la siguiente ventana."""
         import time
         win = getattr(self, "_generation_wait_window", None)
         if win is None:
@@ -3448,7 +3448,7 @@ class App(PromptMixin, BaseTk):
             return
         elapsed = time.monotonic() - getattr(self, "_generation_wait_started", time.monotonic())
         remaining = 5.0 - elapsed
-        if remaining > 0:
+        if not force and remaining > 0:
             win.after(max(50, int(remaining * 1000)), self._close_generation_wait)
             return
         try:
@@ -3891,16 +3891,9 @@ class App(PromptMixin, BaseTk):
         window_title=None, intro_text=None,
     ):
         """Ventana con un botón por fase y continuación secuencial hasta la última."""
-        wait = getattr(self, "_generation_wait_window", None)
-        if wait is not None:
-            import time
-            elapsed = time.monotonic() - getattr(self, "_generation_wait_started", time.monotonic())
-            if elapsed < 5.0:
-                self.after(max(50, int((5.0 - elapsed) * 1000)), lambda: self._show_multi_phase_window(
-                    package_dir, phase_dirs, parts, step_labels, window_title, intro_text
-                ))
-                return
-            getattr(self, "_close_generation_wait", lambda: None)()
+        # La ventana de copia sustituye inmediatamente a la espera de preparación:
+        # no dejar una pantalla intermedia ni retrasar la aparición de las partes.
+        getattr(self, "_close_generation_wait", lambda: None)(force=True)
         self._multi_phase_total_parts = len(parts)
         win = tk.Toplevel(self)
         self.multi_phase_window = win
@@ -3912,9 +3905,13 @@ class App(PromptMixin, BaseTk):
         win.transient(self)
 
         ttk.Label(
-            win, text=f"Generación preparada en {len(parts)} partes",
+            win, text="Pulsar para copiar",
             font=("Segoe UI", 13, "bold"),
-        ).pack(padx=18, pady=(16, 5))
+        ).pack(padx=18, pady=(16, 3))
+        ttk.Label(
+            win, text=f"Generación preparada en {len(parts)} partes",
+            font=("Segoe UI", 10, "bold"),
+        ).pack(padx=18, pady=(0, 7))
 
         ttk.Label(
             win,
@@ -3952,13 +3949,13 @@ class App(PromptMixin, BaseTk):
         for index, (_prompt, _order) in enumerate(parts):
             ttk.Button(
                 buttons_frame,
-                text=(step_labels[index] if step_labels and index < len(step_labels) else f"Copiar parte {index + 1}"),
+                text=(step_labels[index] if step_labels and index < len(step_labels) else f"COPIAR PARTE {index + 1}"),
                 command=lambda i=index: self._copy_phase_to_clipboard(
                     phase_dirs[i], parts[i][0], parts[i][1], i + 1
                 ),
             ).pack(fill="x", pady=3)
 
-        ttk.Button(win, text="Cerrar", command=win.destroy).pack(padx=24, pady=(10, 14), anchor="center")
+        ttk.Button(win, text="Volver al selector", command=win.destroy).pack(padx=24, pady=(10, 14), anchor="center")
         win.bind("<Escape>", lambda _event: win.destroy())
         self._center_window(win, self)
         win.grab_set()
