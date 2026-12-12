@@ -23,7 +23,7 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
         self.assertIn("MONO DEPORTIVO TÉCNICO DE COMPETICIÓN", app)
         self.assertIn("EXTREMADAMENTE CEÑIDO", app)
         self.assertIn("perneras cortas que terminan en la parte superior del muslo", app)
-        self.assertIn("perneras largas hasta los tobillos", app)
+        self.assertIn("perneras hasta los tobillos", app)
         self.assertIn("vestido_tipo_mono", app)
         self.assertIn("vestido_color_chroma", app)
         self.assertIn("Verde chroma", app)
@@ -117,13 +117,14 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
     def test_generation_wait_has_five_second_minimum(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
         self.assertIn("def _begin_generation_wait", app)
-        self.assertIn("if elapsed < 5.0:", app)
+        self.assertIn("remaining = 5.0 - elapsed", app)
+        self.assertIn("if not force and remaining > 0:", app)
         self.assertIn("VickIA está preparando la generación.", app)
 
     def test_vestidor_is_mandatory_and_person_is_barefoot(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
         self.assertIn("Sustituye toda la ropa de la clienta", app)
-        self.assertIn("Los pies deben quedar totalmente desnudos", app)
+        self.assertIn("Los pies deben quedar completamente libres y desnudos", app)
         self.assertIn("sin zapatos, ", app)
         self.assertIn("con la clienta claramente reconocible, VickIA visible y el escenario elegido fielmente reproducido", app)
         self.assertIn("perneras cortas que terminan en la parte superior del muslo", app)
@@ -138,7 +139,7 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
         self.assertIn('text=f"Esperando a que termines de generar la imagen…', app)
         self.assertIn('state = {"seconds": 60}', app)
         self.assertIn('label.pack(fill="both", expand=True)', app)
-        self.assertIn("¿Quieres guardar el modelo?", app)
+        self.assertIn("¿Quieres guardar el diseño generado?", app)
         self.assertIn("Pega aquí una imagen o elige un archivo", app)
 
 
@@ -175,7 +176,7 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
 
     def test_application_version_is_110e(self):
         version = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "1.10f5 independiente"', version)
+        self.assertIn('APP_VERSION = "1.10g2 independiente"', version)
 
     def test_splash_is_connected_to_independent_startup(self):
         launcher = (ROOT / "app_independiente.py").read_text(encoding="utf-8")
@@ -189,9 +190,11 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
     def test_last_clicks_busy_window_matches_compositor_09a_pattern(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
         self.assertIn("class AnimatedLoadingWindow:", app)
-        self.assertIn('message="Procesando tus últimos clics…"', app)
+        self.assertIn('message="Estoy trabajando. Espera un momento…"', app)
         self.assertIn("self.win.overrideredirect(True)", app)
-        self.assertIn("width, height = 310, 235", app)
+        self.assertIn("width = max(640, parent.winfo_width())", app)
+        self.assertIn("height = max(420, parent.winfo_height())", app)
+        self.assertIn("self.win.grab_set()", app)
         self.assertIn('bg="#071530"', app)
         self.assertIn("75, self._animate", app)
         self.assertIn("vickia_cambiador_loading.gif", app)
