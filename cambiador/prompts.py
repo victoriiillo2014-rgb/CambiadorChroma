@@ -684,7 +684,7 @@ class PromptMixin:
         if v["sin_bulto"].get():
             out.append("- SILUETA: dejar lisa y plana la zona de la entrepierna bajo la ropa, sin bulto visible.")
         if v["sin_vello"].get():
-            out.append("- VELLO CORPORAL: primero elimina por completo el vello corporal visible de brazos, piernas y demás zonas de piel visibles, conservando la anatomía y un aspecto natural.")
+            out.append("- ELIMINACIÓN INTEGRAL DEL VELLO CORPORAL VISIBLE: recorre toda la persona de BASE de cabeza a pies y elimina por completo el vello corporal de TODAS las zonas de piel que queden expuestas en el resultado, sin omitir ninguna: axilas, hombros, pecho, abdomen, espalda, brazos, antebrazos, muñecas, manos, dedos, muslos, rodillas, pantorrillas, tobillos, empeines y dedos de los pies, además de cualquier otra zona de piel visible. Comprueba zona por zona al terminar y corrige cualquier resto de vello que haya quedado. Mantén intactas la anatomía, las proporciones, el tono y la textura natural de la piel; no borres poros ni imperfecciones. No elimines el cabello de la cabeza, cejas o pestañas, ni el vello facial, salvo que también esté activado Afeitado facial.")
         if v["piel_suave"].get():
             out.append("- PIEL: después de eliminar el vello corporal (si está seleccionado), aplica un suavizado ligero y selectivo de la superficie, sin borrar la textura realista ni la estructura natural de la piel. Conserva los pliegues anatómicos que correspondan a la postura (especialmente en rodillas, codos y articulaciones), las venas sutiles, las pequeñas irregularidades y las variaciones naturales de tono. No conviertas piernas, brazos ni abdomen en superficies uniformes de aspecto artificial o de render.")
         else:
@@ -1903,7 +1903,7 @@ class PromptMixin:
         if v["sin_bulto"].get():
             out.append("- SILHOUETTE: make the groin area under the clothing look smooth and flat, with no visible bulge.")
         if v["sin_vello"].get():
-            out.append("- BODY HAIR: first completely remove visible body hair from the arms, legs and other visible skin, preserving anatomy and a natural appearance")
+            out.append("- COMPLETE VISIBLE BODY-HAIR REMOVAL: inspect the entire BASE person from head to toe and completely remove body hair from EVERY area of skin exposed in the final image, without omissions: underarms, shoulders, chest, abdomen, back, upper arms, forearms, wrists, hands, fingers, thighs, knees, calves, ankles, insteps and toes, plus every other exposed skin area. Check each area individually at the end and correct any remaining visible hair. Preserve anatomy, proportions, natural skin tone and skin texture; do not erase pores or imperfections. Do not remove scalp hair, eyebrows or eyelashes, or facial hair unless Complete Facial Shave is also selected.")
         if v["piel_suave"].get():
             out.append("- SKIN: after body-hair removal (if selected), apply light, selective surface softening without erasing realistic texture or the skin’s natural structure. Preserve anatomical folds appropriate to the pose (especially at knees, elbows and joints), subtle veins, small irregularities and natural tonal variation. Do not turn the legs, arms or abdomen into uniformly smooth, artificial render-like surfaces.")
         else:
