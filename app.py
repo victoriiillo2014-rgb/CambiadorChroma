@@ -3881,7 +3881,12 @@ class App(PromptMixin, BaseTk):
 
     def _copy_clothed_base_two_step(self, full_order):
         """Prepara primero una BASE chroma/Vestidor y después la composición completa."""
-        is_vestido = str(self.clothing_var.get()).strip().lower() == "vestido"
+        # Este flujo se activa para la BASE normal cuyo modo real es «Con ropa».
+        # clothing_var contiene el tipo de prenda (camiseta, vestido, etc.), no el modo de foto.
+        is_vestido = (
+            self.base_is_normal
+            and str(self.base_description).strip().lower() == "con ropa"
+        )
         vestido_options = self._ask_vestido_chroma_options() if is_vestido else None
         if is_vestido and vestido_options is None:
             return
