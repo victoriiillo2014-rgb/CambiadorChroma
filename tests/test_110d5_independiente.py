@@ -5,6 +5,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class Cambiador110d4IndependienteTests(unittest.TestCase):
+    def test_clean_independent_first_run_marker_survives_fallback(self):
+        config = (ROOT / "cambiador" / "configuracion.py").read_text(encoding="utf-8")
+        fallback = config.split("    except Exception:", 1)[1]
+        self.assertIn('clean["independiente_memoria_limpia_v2"] = True', fallback)
+        self.assertNotIn('clean["independiente_memoria_limpia_v1"] = True', fallback)
+
     def test_prompt_cleanup_includes_three_month_retention(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
         self.assertIn('"Últimos 3 meses"', app)
