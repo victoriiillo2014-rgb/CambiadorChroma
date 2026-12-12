@@ -1791,7 +1791,7 @@ class App(PromptMixin, BaseTk):
             if not win.winfo_exists():
                 return
             seconds = state["seconds"]
-            label.configure(text=f"Esperando que generes el modelo\n\n{seconds} segundos")
+            label.configure(text=f"Esperando a que termines de generar la imagen…\n\n{seconds} segundos")
             if seconds <= 0:
                 show_question()
                 return
