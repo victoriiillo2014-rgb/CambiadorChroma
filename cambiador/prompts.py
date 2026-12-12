@@ -2282,7 +2282,7 @@ class PromptMixin:
             upper_line = f"- UPPER-BODY CLOTHING: use image {n} ({FILE_NAMES['parte_arriba']}) only for the upper garment ({upper_type_label}). Reproduce its visible cut, neckline, sleeves or straps, length, fit, color, fabric, texture and details. Treat Body as an ordinary upper-body garment, without the special general-clothing Body rule or bare-leg instructions."
             lines.append(upper_line)
         if has_upper and not has_lower and not self.bare_legs_requested():
-            lines.append("- LOWER-BODY COVERAGE: keep the legs naturally covered with a simple, neutral lower garment that completes the selected upper garment. Use other attached references as secondary inspiration when available; do not invent elaborate details.")
+            lines.append("- LOWER-BODY CLOTHING WITHOUT ITS OWN REFERENCE: preserve exactly the lower garment worn by the BASE person, including cut, length, fit, color, fabric and details. Do not invent a neutral garment or borrow one from another reference.")
         if self.bare_legs_requested():
             if self.clothing_var.get() == "Body":
                 lines.append("- GENERAL BODY OUTFIT COMPOSITION: reproduce the ROPA GENERAL Body reference faithfully as a one-piece athletic bodysuit only when the visible design supports that classification. Preserve its exact design, color, fabric, cut, neckline, straps, fit, finishes and actual coverage. Leave the legs uncovered from the garment's actual edge; do not add lower-body clothing.")
@@ -2781,11 +2781,13 @@ class PromptMixin:
         if moments_mode and not respect_background_pose and self.slots["pose"].image is None and not self.pose_text.get().strip():
             lines.append("POSE MOMENTS — MODO NO: no copies la postura de la persona de fondo. Mantén la ubicación exacta de esa persona, pero aplica la pose forzada que el usuario haya definido en las instrucciones adicionales de Cambiador; si no hay una pose concreta indicada, utiliza una pose Funko natural y estable sin desplazar la figura.")
 
-        if self.bare_legs_requested() and self.slots["pose"].image is None and not moments_mode:
+        if self.slots["pose"].image is None and not moments_mode:
             lines.append(
-                "POSE NATURAL: adopta una postura relajada y anatómicamente cómoda. Si hay otras referencias "
-                "adjuntas, utilízalas como inspiración secundaria para la postura; no uses la BASE como modelo "
-                "de estilo ni fuerces una posición artificial."
+                "POSE SIN REFERENCIA PROPIA: utiliza como fuente de postura a la persona principal de la "
+                "fotografía FONDO, respetando orientación, torso, hombros, brazos, manos, piernas, pies, "
+                "cabeza y distribución del peso. No tomes la pose de referencias de pelo, ropa, uñas, "
+                "calzado ni de ninguna otra categoría. Si FONDO no contiene una persona principal, conserva "
+                "la postura de BASE. Adapta únicamente lo imprescindible al escenario y a la anatomía real."
             )
 
         # Si el bloque de categoría no se pudo insertar (por ejemplo, en Funko Moments),
@@ -2815,7 +2817,7 @@ class PromptMixin:
             "JERARQUÍA UNIVERSAL DE ORIGEN — OBLIGATORIA PARA TODOS LOS SELECTORES Y TAMBIÉN EN MODO MONO/CHROMA: "
             "comprueba cada selector por separado. Si tiene una fotografía de referencia propia adjunta, esa fotografía es la fuente visual exclusiva de su categoría y solo se transfiere el atributo indicado; nunca la identidad, cara, piel, cuerpo, pose, ropa ni fondo de la persona de esa fotografía. "
             "Si NO tiene fotografía propia, conserva exactamente ese elemento tal como aparece en la BASE. No adivines, inventes, rediseñes, elimines, sustituyas ni tomes prestado ese elemento de la fotografía de otro selector. "
-            "La regla se aplica individualmente a ROPA GENERAL, PARTE DE ARRIBA, PARTE DE ABAJO, PEINADO, COLOR DE PELO, UÑAS DE MANOS, UÑAS DE PIES, CALZADO, MAQUILLAJE, cada tipo de ACCESORIO, TATUAJES, TONO DE PIEL, EXPRESIÓN FACIAL, ajustes corporales, FONDO y POSE. "
+            "La regla se aplica individualmente a ROPA GENERAL, PARTE DE ARRIBA, PARTE DE ABAJO, PEINADO, COLOR DE PELO, UÑAS DE MANOS, UÑAS DE PIES, CALZADO, MAQUILLAJE, cada tipo de ACCESORIO, TATUAJES, TONO DE PIEL, EXPRESIÓN FACIAL, ajustes corporales y FONDO. EXCEPCIÓN POSE: si no hay referencia POSE, sigue a la persona principal de FONDO; si FONDO no contiene una persona principal, conserva la pose de BASE. "
             "Una referencia de un selector jamás puede convertirse en fuente alternativa de otro selector. Los ajustes elegidos expresamente en Cambiador (tipo/largo/mangas de prenda, color de pelo, forma/largo/acabado de uñas, tipo/ubicación de accesorio y ajustes corporales) solo afectan a sus atributos correspondientes y prevalecen únicamente en ellos. "
             "En MODO MONO, el mono chroma es la cobertura técnica que presenta la BASE: una referencia de ropa puede sustituir exclusivamente la categoría que le corresponde; un selector de ropa vacío no autoriza a inventar otra prenda, copiar una categoría distinta ni descubrir piel. Mantén el mono chroma donde ningún selector haya indicado una prenda que lo sustituya. "
             "Repite esta comprobación de origen para todos los selectores durante el análisis, la generación y la revisión final."
