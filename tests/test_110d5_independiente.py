@@ -186,5 +186,22 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
         self.assertIn("self.deiconify()", app)
 
 
+    def test_last_clicks_busy_window_matches_compositor_09a_pattern(self):
+        app = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn("class AnimatedLoadingWindow:", app)
+        self.assertIn('message="Procesando tus últimos clics…"', app)
+        self.assertIn("self.win.overrideredirect(True)", app)
+        self.assertIn("width, height = 310, 235", app)
+        self.assertIn('bg="#071530"', app)
+        self.assertIn("75, self._animate", app)
+        self.assertIn("vickia_cambiador_loading.gif", app)
+        for method in (
+            "_copy_clothed_base_two_step",
+            "_copy_instructions_split",
+            "_copy_instructions_single",
+        ):
+            self.assertIn(f"@_busy_indicator\\n    def {method}", app)
+
+
 if __name__ == "__main__":
     unittest.main()
