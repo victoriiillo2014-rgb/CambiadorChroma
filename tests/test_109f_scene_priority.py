@@ -28,10 +28,10 @@ def dummy(background=True, pose=True, use_pose=False, keep_people=False, keep_de
 
 d=dummy(use_pose=False)
 scene=PromptMixin.scene_integration_prompt(d, False)
-assert "postura corporal exacta" in scene and "Ignora por completo pose.jpg" in scene
+assert "MODO POSE" in scene and "pose.jpg" in scene
+assert "postura corporal exacta" not in scene
 assert "elimina a todas las demás personas de fondo.jpg" in scene
 assert "No transfieras de fondo.jpg el diseño de ropa" in scene
-assert "MODO POSE" not in scene
 
 d=dummy(use_pose=False, keep_people=True)
 scene=PromptMixin.scene_integration_prompt(d, False)
@@ -52,7 +52,8 @@ assert "PERSONAS SECUNDARIAS" in scene and "DETALLES ESTÉTICOS DE LA ESCENA" in
 
 assert "fondo.jpg" in PromptMixin.output_framing_line_es(dummy(use_pose=True), 900, 1600)
 assert "pose.jpg" in PromptMixin.output_framing_line_es(dummy(background=False, use_pose=True), 900, 1600)
-assert "BASE" in PromptMixin.output_framing_line_es(dummy(background=False, use_pose=False), 900, 1600)
-assert not PromptMixin._pose_reference_active(dummy(background=False, pose=True, use_pose=False))
-assert PromptMixin._pose_reference_active(dummy(background=False, pose=True, use_pose=True))
+assert "pose.jpg" in PromptMixin.output_framing_line_es(dummy(background=False, pose=True, use_pose=False), 900, 1600)
+assert "BASE" in PromptMixin.output_framing_line_es(dummy(background=False, pose=False, use_pose=False), 900, 1600)
+assert PromptMixin._pose_reference_active(dummy(background=False, pose=True, use_pose=False))
+assert not PromptMixin._pose_reference_active(dummy(background=False, pose=False, use_pose=True))
 print("OK: 1.09f scene switches, pose hierarchy and framing priority")
