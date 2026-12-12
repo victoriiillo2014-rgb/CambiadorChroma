@@ -1656,8 +1656,8 @@ class PromptMixin:
             background_rule = (
                 ("FONDO is attached in this part: follow that exact scene reference and preserve its complete spatial layout; "
                  + ("POSE is attached in this part, so never borrow anyone's posture from FONDO; POSE alone controls posture. "
-                    if pose_in_part else
-                    "No POSE is attached in this part: if FONDO contains people, use the selected main person's posture for BASE, without copying identity or anatomy. "
+                    if pose_in_part or has_pose else
+                    "No POSE reference exists anywhere in this task: if FONDO contains people, use the selected main person's posture for BASE, without copying identity or anatomy; if FONDO contains no people, preserve BASE posture. "
                     "FONDO never supplies identity or anatomy. "))
                 if background_in_part else
                 ("FONDO was already established in an earlier part: preserve that complete scene exactly as it appears in the previous generated image, including every object, layout, perspective, camera framing and lighting. Do not redesign, replace, simplify, move or reframe anything. "
@@ -1679,8 +1679,8 @@ class PromptMixin:
         background_rule = (
             ("FONDO está adjunto en esta parte: sigue exactamente esa referencia de escena y conserva toda su distribución espacial. "
              + ("POSE está adjunta en esta parte, así que nunca tomes de FONDO la postura de ninguna persona; POSE controla exclusivamente la postura corporal. "
-                if pose_in_part else
-                "POSE no está adjunta en esta parte: si FONDO contiene personas, utiliza la postura de la persona principal seleccionada para BASE, sin copiar su identidad ni anatomía. "
+                if pose_in_part or has_pose else
+                "No existe ninguna referencia POSE en este encargo: si FONDO contiene personas, utiliza la postura de la persona principal seleccionada para BASE, sin copiar su identidad ni anatomía; si FONDO no contiene personas, conserva la postura de BASE. "
                 "FONDO nunca aporta identidad ni anatomía. "))
             if background_in_part else
             ("FONDO ya se estableció en una parte anterior: conserva exactamente toda esa escena tal como aparece en la imagen generada inmediatamente antes, incluidos cada objeto, distribución, perspectiva, encuadre de cámara e iluminación. No rediseñes, sustituyas, simplifiques, desplaces ni reencuadres nada. "
