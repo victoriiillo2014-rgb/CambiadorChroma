@@ -142,6 +142,19 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
         self.assertIn("Pega aquí una imagen o elige un archivo", app)
 
 
+
+    def test_body_hair_removal_checks_all_exposed_zones_in_both_languages(self):
+        prompts = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
+        self.assertIn("ELIMINACIÓN INTEGRAL DEL VELLO CORPORAL VISIBLE", prompts)
+        self.assertIn("axilas, hombros, pecho, abdomen, espalda", prompts)
+        self.assertIn("muñecas, manos, dedos, muslos, rodillas", prompts)
+        self.assertIn("empeines y dedos de los pies", prompts)
+        self.assertIn("corrige cualquier resto de vello", prompts)
+        self.assertIn("COMPLETE VISIBLE BODY-HAIR REMOVAL", prompts)
+        self.assertIn("underarms, shoulders, chest, abdomen, back", prompts)
+        self.assertIn("instep and toes", prompts)
+        self.assertIn("unless Complete Facial Shave is also selected", prompts)
+
     def test_universal_photo_reference_protocol_and_skin_details(self):
         prompts = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
         text1 = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
