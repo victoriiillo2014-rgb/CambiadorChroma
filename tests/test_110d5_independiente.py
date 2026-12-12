@@ -152,7 +152,7 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
         self.assertIn("corrige cualquier resto de vello", prompts)
         self.assertIn("COMPLETE VISIBLE BODY-HAIR REMOVAL", prompts)
         self.assertIn("underarms, shoulders, chest, abdomen, back", prompts)
-        self.assertIn("instep and toes", prompts)
+        self.assertIn("instepS and toes", prompts)
         self.assertIn("unless Complete Facial Shave is also selected", prompts)
 
     def test_universal_photo_reference_protocol_and_skin_details(self):
