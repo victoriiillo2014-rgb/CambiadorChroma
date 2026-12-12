@@ -217,7 +217,7 @@ class Independent108bTests(unittest.TestCase):
         self.assertIn("def _timestamp_cleanup_candidates(root, cutoff):", source)
         self.assertIn('re.fullmatch(r"\\d{8}_\\d{6}", stamp)', source)
         self.assertIn('datetime.strptime(stamp, "%Y%m%d_%H%M%S")', source)
-        self.assertIn("child.stem if child.is_dir() else child.name", source)
+        self.assertIn("child.name if child.is_dir() else child.stem", source)
         self.assertIn("shutil.rmtree(folder)", source)
         self.assertIn("folder.unlink()", source)
         self.assertIn('"Últimas 24 horas", "Últimos 7 días", "Últimos 30 días"', source)
