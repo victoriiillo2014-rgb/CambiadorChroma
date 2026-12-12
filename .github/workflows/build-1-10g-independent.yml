@@ -61,7 +61,7 @@ jobs:
       - name: Publicar ZIP como artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: Cambiador-1.10g-independiente
-          path: Cambiador-1.10g-independiente.zip
+          name: Cambiador-1.10g2-independiente
+          path: Cambiador-1.10g2-independiente.zip
           if-no-files-found: error
           retention-days: 14
