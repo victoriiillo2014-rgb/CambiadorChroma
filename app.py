@@ -68,19 +68,18 @@ def _busy_indicator(method):
 
 
 class AnimatedLoadingWindow:
-    """Ventana animada de trabajo, basada en Compositor 0.9a."""
-    def __init__(self, parent, message="Procesando tus últimos clics…"):
+    """Pantalla modal que cubre Cambiador mientras termina el último clic."""
+    def __init__(self, parent, message="Estoy trabajando. Espera un momento…"):
         self.parent = parent
         self.win = tk.Toplevel(parent)
         self.win.overrideredirect(True)
         self.win.configure(bg="#071530")
         self.win.attributes("-topmost", True)
-        width, height = 310, 235
-        self.win.geometry(
-            f"{width}x{height}+"
-            f"{(self.win.winfo_screenwidth()-width)//2}+"
-            f"{(self.win.winfo_screenheight()-height)//2}"
-        )
+        parent.update_idletasks()
+        width = max(640, parent.winfo_width())
+        height = max(420, parent.winfo_height())
+        x, y = parent.winfo_rootx(), parent.winfo_rooty()
+        self.win.geometry(f"{width}x{height}+{x}+{y}")
         self.frames = []
         self._after_id = None
         gif_path = Path(__file__).resolve().parent / "assets" / "vickia_cambiador_loading.gif"
@@ -90,17 +89,23 @@ class AnimatedLoadingWindow:
             with Image.open(gif_path) as source:
                 for frame in ImageSequence.Iterator(source):
                     frame = frame.convert("RGBA")
-                    frame.thumbnail((132, 132), Image.Resampling.LANCZOS)
+                    frame.thumbnail((148, 148), Image.Resampling.LANCZOS)
                     self.frames.append(ImageTk.PhotoImage(frame.copy()))
         except Exception:
             self.frames = []
-        self.image_label = tk.Label(self.win, bg="#071530", bd=0)
-        self.image_label.pack(pady=(24, 10))
+        content = tk.Frame(self.win, bg="#071530")
+        content.place(relx=0.5, rely=0.5, anchor="center")
+        self.image_label = tk.Label(content, bg="#071530", bd=0)
+        self.image_label.pack(pady=(0, 16))
         tk.Label(
-            self.win, text=message, bg="#071530", fg="#eaf8ff",
-            font=("Segoe UI", 9, "bold"), wraplength=274, justify="center",
-        ).pack(padx=16, pady=(0, 20))
+            content, text=message, bg="#071530", fg="#eaf8ff",
+            font=("Segoe UI", 12, "bold"), wraplength=min(620, width - 80), justify="center",
+        ).pack(padx=32, pady=(0, 8))
         self.win.update_idletasks()
+        self.win.transient(parent)
+        self.win.lift()
+        self.win.grab_set()
+        self.win.focus_force()
         self._animate(0)
 
     def _animate(self, index):
@@ -115,6 +120,10 @@ class AnimatedLoadingWindow:
         try:
             if self._after_id is not None:
                 self.win.after_cancel(self._after_id)
+            try:
+                self.win.grab_release()
+            except tk.TclError:
+                pass
             self.win.destroy()
         except tk.TclError:
             pass
@@ -293,7 +302,6 @@ class App(PromptMixin, BaseTk):
             return
         self._busy_loading = AnimatedLoadingWindow(self)
         self.update_idletasks()
-        self.update()
 
     def _hide_busy(self):
         window = getattr(self, "_busy_loading", None)
@@ -463,15 +471,6 @@ class App(PromptMixin, BaseTk):
                     ImageSlot(left, slot_title, self))
             slot.grid(row=i // 4, column=i % 4, padx=6, pady=6, sticky="nsew")
             self.slots[key] = slot
-        # La chroma reutilizable se guarda y selecciona manualmente; no hay biblioteca ni asociación automática de identidades.
-        ttk.Button(
-            self.slots["base"], text="Guardar chroma preparada…",
-            command=self.save_reusable_chroma,
-        ).grid(row=2, column=0, columnspan=2, sticky="ew", pady=(5, 0), padx=(0, 2))
-        ttk.Button(
-            self.slots["base"], text="Usar chroma guardada…",
-            command=self.load_reusable_chroma,
-        ).grid(row=2, column=2, columnspan=2, sticky="ew", pady=(5, 0), padx=(2, 0))
         self.slot_original_positions = {key: (i // 4, i % 4) for i, (key, _title) in enumerate(SLOTS)}
 
         saved = self.cfg.get("ajustes", {})
@@ -1252,88 +1251,6 @@ class App(PromptMixin, BaseTk):
         except Exception as e:
             messagebox.showerror("Error", f"No se pudo pegar o recortar la imagen:\\n{e}", parent=self)
 
-    def save_reusable_chroma(self):
-        """Copia una imagen chroma preparada a la ubicación que el usuario elija."""
-        source = filedialog.askopenfilename(
-            parent=self,
-            title="Seleccionar la imagen chroma preparada",
-            initialdir=self.cfg.get("directorios", {}).get("imagenes", str(Path.home())),
-            filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos los archivos", "*.*")],
-        )
-        if not source:
-            return
-        try:
-            # Validar que el archivo es una imagen legible antes de copiarlo.
-            with Image.open(source) as original:
-                image = ImageOps.exif_transpose(original)
-                image.load()
-                image = image.convert("RGB").copy()
-            suggested = Path(source).stem + "_chroma" + Path(source).suffix
-            destination = filedialog.asksaveasfilename(
-                parent=self,
-                title="Guardar chroma preparada",
-                initialdir=self.cfg.get("directorios", {}).get("modelos", str(app_folder() / "Modelos")),
-                initialfile=suggested,
-                defaultextension=Path(source).suffix or ".png",
-                filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos los archivos", "*.*")],
-            )
-            if not destination:
-                return
-            output_format = {
-                ".png": "PNG", ".jpg": "JPEG", ".jpeg": "JPEG",
-                ".webp": "WEBP", ".bmp": "BMP",
-            }.get(Path(destination).suffix.lower())
-            if output_format is None:
-                raise ValueError("El archivo de destino debe tener extensión PNG, JPG, WEBP o BMP.")
-            save_options = {}
-            if output_format == "JPEG":
-                save_options.update(quality=100, subsampling=0, optimize=True)
-            elif output_format == "WEBP":
-                save_options.update(lossless=True, method=6)
-            elif output_format == "PNG":
-                save_options.update(optimize=True)
-            image.save(destination, format=output_format, **save_options)
-            messagebox.showinfo(
-                "Chroma guardada",
-                "La imagen chroma se ha guardado en la ubicación elegida. Para reutilizarla, selecciónala manualmente con «Usar chroma guardada». Cambiador no asociará automáticamente fotografías ni identidades.",
-                parent=self,
-            )
-        except Exception as exc:
-            messagebox.showerror("No se pudo guardar la chroma", str(exc), parent=self)
-
-    def load_reusable_chroma(self):
-        """Carga como BASE una chroma elegida expresamente por el usuario."""
-        selected = filedialog.askopenfilename(
-            parent=self,
-            title="Seleccionar una chroma guardada para usar como BASE",
-            initialdir=self.cfg.get("directorios", {}).get("modelos", str(app_folder() / "Modelos")),
-            filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos los archivos", "*.*")],
-        )
-        if not selected:
-            return
-        if not messagebox.askyesno(
-            "Confirmar BASE chroma",
-            "Vas a utilizar esta imagen chroma como BASE y omitir la preparación previa. "
-            "Confirma que corresponde a la persona que quieres utilizar en este trabajo. "
-            "Cambiador no identifica personas ni relaciona fotografías automáticamente.\n\n¿Continuar?",
-            parent=self,
-            default="no",
-        ):
-            return
-        try:
-            with Image.open(selected) as source:
-                image = ImageOps.exif_transpose(source)
-                image.load()
-                image = image.convert("RGB").copy()
-            self.base_is_normal = False
-            self.base_description = ""
-            self.slots["base"].set_image(image, source_path=selected)
-            self.update_photo_mode_ui()
-            self.update_scene_controls()
-            self.status.configure(text=f"BASE chroma reutilizada manualmente: {Path(selected).name}")
-        except Exception as exc:
-            messagebox.showerror("No se pudo cargar la chroma", str(exc), parent=self)
-
     def configure_catalogador(self):
         """Vincula Catalogador.exe y valida su repositorio de fotografías."""
         current = self.cfg.get("catalogador_exe", "")
@@ -1791,15 +1708,16 @@ class App(PromptMixin, BaseTk):
             for child in frame.winfo_children():
                 child.destroy()
             frame.configure(padding=20)
-            # Misma ventana de pregunta que Compositor: espacio suficiente para texto y botones.
-            win.geometry("410x175")
+            # Ventana ampliada: pregunta completa y botones visibles incluso con escalado de Windows.
+            win.geometry("560x250")
+            win.minsize(520, 220)
             win.update_idletasks()
             ttk.Label(
                 frame,
                 text="¿Quieres guardar el diseño generado?",
-                wraplength=350, justify="center",
-                font=("Segoe UI", 11, "bold"),
-            ).pack(fill="both", expand=True, pady=(0, 14))
+                wraplength=480, justify="center",
+                font=("Segoe UI", 12, "bold"),
+            ).pack(fill="both", expand=True, pady=(8, 22))
 
             # Compositor vuelve a centrar la ventana cuando pasa de espera a pregunta.
             self._center_window(win, self)
