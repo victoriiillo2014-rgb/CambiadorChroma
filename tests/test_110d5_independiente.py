@@ -200,7 +200,7 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
             "_copy_instructions_split",
             "_copy_instructions_single",
         ):
-            self.assertIn(f"@_busy_indicator\\n    def {method}", app)
+            self.assertIn(f"@_busy_indicator\n    def {method}", app)
 
 
 if __name__ == "__main__":
