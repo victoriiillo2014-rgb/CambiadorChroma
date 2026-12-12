@@ -5,7 +5,7 @@ from ctypes import wintypes
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
-from .configuracion import app_folder, save_config
+from .configuracion import app_folder, default_directories, save_config
 from .constantes import CHECK_OPTIONS
 from .condiciones import accept_current_terms, TERMS_TEXT
 
@@ -97,13 +97,15 @@ def _show_wizard(app, first_run, start_page):
     directories = ttk.LabelFrame(outer, text="Carpetas de trabajo", padding=10)
     directories.columnconfigure(0, weight=1)
     saved_dirs = app.cfg.get("directorios", {})
-    default_models = app_folder() / "Modelos"
-    default_models.mkdir(parents=True, exist_ok=True)
-    default_images = Path.home() / "Pictures"
-    if not default_images.is_dir():
-        default_images = Path.home()
-    prompts_var = tk.StringVar(master=win, value=saved_dirs.get("prompts", str(default_models)))
-    images_var = tk.StringVar(master=win, value=saved_dirs.get("imagenes", str(default_images)))
+    defaults = default_directories()
+    # Usar exactamente los mismos directorios predeterminados que la 1.10g:
+    # Modelos junto a la instalación y Documentos/Imagenes en el perfil.
+    prompts_var = tk.StringVar(
+        master=win, value=saved_dirs.get("prompts", defaults["prompts"])
+    )
+    images_var = tk.StringVar(
+        master=win, value=saved_dirs.get("imagenes", defaults["imagenes"])
+    )
 
     def directory_row(parent, row, label, variable, choose_title):
         ttk.Label(parent, text=label).grid(row=row, column=0, sticky="w", pady=(5, 2))
