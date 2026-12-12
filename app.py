@@ -18,7 +18,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk, colorchooser
 
-from PIL import Image, ImageGrab, ImageTk, ImageOps
+from PIL import Image, ImageGrab, ImageTk, ImageOps, ImageSequence
 
 try:
     from tkinterdnd2 import DND_FILES, TkinterDnD
@@ -33,6 +33,72 @@ from cambiador.configuracion import app_folder, create_model_package, load_confi
 from cambiador.vistas_imagen import ImageView, ZoomImageView, HairCropDialog, ImageSlot
 from cambiador.prompts import PromptMixin
 from cambiador.referencias import ordered_package_files
+
+
+def _busy_indicator(method):
+    """Muestra el estado animado mientras Cambiador prepara una generación."""
+    def wrapped(self, *args, **kwargs):
+        self._show_busy()
+        try:
+            return method(self, *args, **kwargs)
+        finally:
+            self._hide_busy()
+    wrapped.__name__ = method.__name__
+    wrapped.__doc__ = method.__doc__
+    return wrapped
+
+
+class AnimatedLoadingWindow:
+    """Ventana animada de trabajo, basada en Compositor 0.9a."""
+    def __init__(self, parent, message="Procesando tus últimos clics…"):
+        self.parent = parent
+        self.win = tk.Toplevel(parent)
+        self.win.overrideredirect(True)
+        self.win.configure(bg="#071530")
+        self.win.attributes("-topmost", True)
+        width, height = 310, 235
+        self.win.geometry(
+            f"{width}x{height}+"
+            f"{(self.win.winfo_screenwidth()-width)//2}+"
+            f"{(self.win.winfo_screenheight()-height)//2}"
+        )
+        self.frames = []
+        self._after_id = None
+        gif_path = Path(__file__).resolve().parent / "assets" / "vickia_cambiador_loading.gif"
+        if not gif_path.is_file():
+            gif_path = Path(__file__).resolve().with_name("icono.ico")
+        try:
+            with Image.open(gif_path) as source:
+                for frame in ImageSequence.Iterator(source):
+                    frame = frame.convert("RGBA")
+                    frame.thumbnail((132, 132), Image.Resampling.LANCZOS)
+                    self.frames.append(ImageTk.PhotoImage(frame.copy()))
+        except Exception:
+            self.frames = []
+        self.image_label = tk.Label(self.win, bg="#071530", bd=0)
+        self.image_label.pack(pady=(24, 10))
+        tk.Label(
+            self.win, text=message, bg="#071530", fg="#eaf8ff",
+            font=("Segoe UI", 9, "bold"), wraplength=274, justify="center",
+        ).pack(padx=16, pady=(0, 20))
+        self.win.update_idletasks()
+        self._animate(0)
+
+    def _animate(self, index):
+        if not self.frames or not self.win.winfo_exists():
+            return
+        self.image_label.configure(image=self.frames[index])
+        self._after_id = self.win.after(
+            75, self._animate, (index + 1) % len(self.frames)
+        )
+
+    def close(self):
+        try:
+            if self._after_id is not None:
+                self.win.after_cancel(self._after_id)
+            self.win.destroy()
+        except tk.TclError:
+            pass
 
 
 class TattooSlot(ImageSlot):
@@ -202,6 +268,19 @@ class App(PromptMixin, BaseTk):
                 )
         except tk.TclError:
             pass
+
+    def _show_busy(self):
+        if getattr(self, "_busy_loading", None) is not None:
+            return
+        self._busy_loading = AnimatedLoadingWindow(self)
+        self.update_idletasks()
+        self.update()
+
+    def _hide_busy(self):
+        window = getattr(self, "_busy_loading", None)
+        if window is not None:
+            window.close()
+            self._busy_loading = None
 
     def __init__(self):
         super().__init__()
@@ -3540,6 +3619,7 @@ class App(PromptMixin, BaseTk):
             return
         return self._copy_instructions_split(references)
 
+    @_busy_indicator
     def _copy_instructions_split(self, full_order):
         """Prepara todas las partes manteniendo cada referencia con su bloque de instrucciones."""
         self.cfg["estilo_imagen"] = self.image_style_var.get()
@@ -3892,6 +3972,7 @@ class App(PromptMixin, BaseTk):
             return None
         return result["value"]
 
+    @_busy_indicator
     def _copy_clothed_base_two_step(self, full_order):
         """Prepara primero una BASE chroma/Vestidor y después la composición completa."""
         # Este flujo se activa para la BASE normal cuyo modo real es «Con ropa».
@@ -4229,6 +4310,7 @@ class App(PromptMixin, BaseTk):
             intro_text=intro,
         )
 
+    @_busy_indicator
     def _copy_instructions_single(self):
         if not self.slots["base"].image:
             messagebox.showwarning("Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).")
