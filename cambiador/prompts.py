@@ -1022,8 +1022,8 @@ class PromptMixin:
                 "height, build and intensity) directly to the BASE person's own anatomy, changing only its named attribute. Never copy "
                 "another person's body or proportions from a reference. Fit garments to the resulting BASE anatomy. Every selected "
                 "selector or checkbox is mandatory and high priority; every unselected feature remains faithful to BASE. A selected "
-                "change excludes only its own attribute from preservation. POSE AUTHORITY: if POSE is selected, use only pose.jpg and "
-                "ignore posture from BASE and FONDO. If POSE is not selected and FONDO contains people, use the relevant person's "
+                "change excludes only its own attribute from preservation. POSE AUTHORITY: if a photograph has been uploaded in the POSE slot, use only pose.jpg and "
+                "ignore posture from BASE and FONDO. If no POSE photograph has been uploaded and FONDO contains people, use the relevant person's "
                 "posture from FONDO, not BASE. If neither condition applies, preserve BASE posture. FONDO never supplies identity "
                 "or anatomy. After EACH editing phase, inspect the actual result against CAMBIOS and that phase's instructions. Verify "
                 "every selected change, all unselected preserved features, category boundaries and that no later-phase change was "
@@ -1047,6 +1047,37 @@ class PromptMixin:
                 "resultado real frente a CAMBIOS y las instrucciones de esa fase. Verifica cada cambio seleccionado, todos los rasgos "
                 "no seleccionados que deben conservarse, los límites entre categorías y que no se haya adelantado ningún cambio de "
                 "fases posteriores. Corrige los incumplimientos antes de continuar; producir una imagen no basta para completar una fase."
+            )
+
+        # Protocolo general: las referencias fotográficas funcionan igual en todos los modos.
+        if english:
+            prompt += (
+                "\\n\\nCAMBIADOR — UNIVERSAL PHOTO-REFERENCE AUTHORITY MAP (MONO / CLOTHED / NAILS): "
+                "BASE is always the only person and the exclusive source for identity, face, skin tone and undertone, "
+                "freckles, moles, spots, scars, marks, wrinkles, pores, natural skin texture, anatomy and proportions, "
+                "except for explicitly requested changes. HAIRSTYLE photo contributes HAIR ONLY; ignore every other "
+                "visible feature of the person in that photo. POSE photo, whenever uploaded, contributes BODY POSTURE ONLY "
+                "and automatically overrides BASE posture; it is not controlled by a checkbox. FONDO contributes the "
+                "scene, environment and spatial layout only; if it contains people and no POSE photo is uploaded, the "
+                "relevant person's posture may guide BASE, never their identity or anatomy. Every other reference contributes "
+                "only its named category. Never mix people or transfer face, skin, body, clothes, pose or background across "
+                "categories. Apply this same protocol whether the job starts from a chroma MONO BASE, a CLOTHED BASE or a "
+                "NAILS-only BASE. Re-check these boundaries during analysis, each editing phase and final review."
+            )
+        else:
+            prompt += (
+                "\\n\\nCAMBIADOR — MAPA UNIVERSAL DE AUTORIDAD DE REFERENCIAS FOTOGRÁFICAS (CON MONO / CON ROPA / CON UÑAS): "
+                "BASE siempre es la única persona y la única fuente de identidad, cara, tono y subtono de piel, pecas, lunares, "
+                "manchas, cicatrices, marcas, arrugas, poros, textura natural de la piel, anatomía y proporciones, salvo cambios "
+                "solicitados expresamente. La fotografía de PEINADO aporta EXCLUSIVAMENTE EL CABELLO; ignora todos los demás rasgos "
+                "visibles de la persona que aparece en ella. La fotografía de POSE, siempre que se haya subido, aporta EXCLUSIVAMENTE "
+                "LA POSTURA CORPORAL y sustituye automáticamente la postura de BASE; no depende de ninguna casilla. FONDO aporta "
+                "únicamente escenario, entorno y distribución espacial; si contiene personas y no se ha subido fotografía POSE, "
+                "la postura de la persona pertinente puede orientar la de BASE, nunca su identidad ni anatomía. Cada una de las "
+                "demás referencias aporta únicamente la categoría que le corresponde. Nunca mezcles personas ni transfieras caras, "
+                "piel, cuerpos, ropa, posturas o fondos entre categorías. Este mismo protocolo se aplica sin excepciones al iniciar "
+                "con una BASE CON MONO, CON ROPA o CON UÑAS. Repite y comprueba estos límites durante el análisis, cada fase de edición "
+                "y la revisión final."
             )
 
         # En modo Vestido, cada atributo tiene una única fuente de autoridad.
@@ -1167,9 +1198,22 @@ class PromptMixin:
                     )
         elif pose_active:
             if english:
-                prompt += "\n\nPOSE REFERENCE: transfer the body posture and limb gestures from pose.jpg while preserving the BASE person's identity and selected outfit."
+                prompt += (
+                    "\\n\\nPOSE PHOTO — AUTOMATIC AND EXCLUSIVE POSTURE AUTHORITY: the uploaded pose.jpg is the ONLY source for body posture. "
+                    "Reproduce its torso and hip orientation, shoulder angle, head direction, both arms, elbows, hands, fingers, legs, knees, feet, "
+                    "contact points and weight distribution. Do not retain BASE's original posture. Do not copy the reference person's face, identity, "
+                    "age, skin, anatomy, body proportions, clothing, hairstyle, accessories or background. BASE remains the person; POSE contributes "
+                    "posture only. Match pose.jpg's framing and composition when no FONDO photo exists. Verify the generated posture against pose.jpg."
+                )
             else:
-                prompt += "\n\nREFERENCIA DE POSE: transfiere la postura corporal y los gestos de pose.jpg, conservando la identidad de la persona BASE y el conjunto seleccionado."
+                prompt += (
+                    "\\n\\nFOTOGRAFÍA POSE — AUTORIDAD AUTOMÁTICA Y EXCLUSIVA DE LA POSTURA: pose.jpg se ha subido y por tanto es la ÚNICA fuente "
+                    "de la postura corporal. Reproduce la orientación del torso y las caderas, inclinación de hombros, dirección de la cabeza, ambos "
+                    "brazos, codos, manos, dedos, piernas, rodillas, pies, puntos de apoyo y distribución del peso. No conserves la postura original "
+                    "de BASE. No copies de la persona de POSE su cara, identidad, edad, piel, anatomía, proporciones, ropa, peinado, accesorios ni fondo. "
+                    "BASE sigue siendo la persona; POSE aporta exclusivamente la postura. Si no hay fotografía FONDO, respeta también el encuadre y la "
+                    "composición de pose.jpg. Comprueba la postura generada comparándola con pose.jpg."
+                )
 
         # Reglas comunes de resolución: aplican al prompt breve y al detallado.
         background = self.slots.get("fondo").image if self.slots.get("fondo") else None
