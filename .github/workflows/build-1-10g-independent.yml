@@ -27,8 +27,11 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
 
+      - name: Ejecutar pruebas de regresión
+        run: python -m unittest discover -s tests -v
+
       - name: Comprobar sintaxis Python
-        run: python -m compileall -q app.py cambiador
+        run: python -m compileall -q app.py cambiador tests
 
       - name: Generar icono
         run: python generar_icono.py
