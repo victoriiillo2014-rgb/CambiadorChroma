@@ -19,7 +19,6 @@ Por tanto, la pieza de integración que falta en la versión normal es conectar 
 ## Comprobaciones antes de integrar
 
 - La carpeta de imágenes predeterminada del asistente debe coincidir con la carpeta estándar de Cambiador definida en `cambiador/configuracion.py` (actualmente `Documentos/Imagenes`); el asistente actual usa un valor predeterminado distinto cuando no existe una ruta guardada. Ajustar esa inicialización al integrar.
-- El flujo opcional «¿Quieres crear tu YO virtual?» se acordó como parte del primer arranque, pero no está implementado en el `bienvenida.py` actual. No se incluye código ficticio en esta copia; habrá que añadir esa pantalla y conectarla con el editor/perfil «Yo» cuando esa función esté disponible.
 - El marcador `.cambiador_primer_arranque_completado` evita repetir el asistente en los siguientes inicios.
 
 Esta copia no modifica `main` ni incorpora todavía el asistente a la versión normal.
