@@ -35,6 +35,25 @@ from cambiador.prompts import PromptMixin
 from cambiador.referencias import ordered_package_files
 
 
+def _timestamp_cleanup_candidates(root, cutoff):
+    """Devuelve solo archivos/carpetas directos cuyo nombre sea una fecha válida."""
+    root = Path(root).resolve()
+    candidates = []
+    for child in root.iterdir():
+        if child.is_symlink() or not (child.is_dir() or child.is_file()):
+            continue
+        stamp = child.name if child.is_dir() else child.stem
+        if not re.fullmatch(r"\d{8}_\d{6}", stamp):
+            continue
+        try:
+            created = datetime.strptime(stamp, "%Y%m%d_%H%M%S")
+        except ValueError:
+            continue
+        if created < cutoff:
+            candidates.append(child)
+    return candidates
+
+
 def _busy_indicator(method):
     """Muestra el estado animado mientras Cambiador prepara una generación."""
     def wrapped(self, *args, **kwargs):
@@ -2152,29 +2171,18 @@ class App(PromptMixin, BaseTk):
             if retention_days is None:
                 return
             cutoff = datetime.now() - timedelta(days=retention_days)
-            candidates = []
-            for child in root.iterdir():
-                if child.is_symlink() or not child.is_dir():
-                    continue
-                if not re.fullmatch(r"\d{8}_\d{6}", child.name):
-                    continue
-                try:
-                    created = datetime.strptime(child.name, "%Y%m%d_%H%M%S")
-                except ValueError:
-                    continue
-                if created < cutoff:
-                    candidates.append(child)
+            candidates = _timestamp_cleanup_candidates(root, cutoff)
 
             if not candidates:
                 win.destroy()
-                messagebox.showinfo("Limpieza de prompts", "No hay carpetas antiguas que eliminar.", parent=parent)
+                messagebox.showinfo("Limpieza de prompts", "No hay archivos ni carpetas antiguos que eliminar.", parent=parent)
                 return
             question = (
-                f"Se eliminarán {len(candidates)} carpeta(s) con fecha anterior a "
+                f"Se eliminarán {len(candidates)} elemento(s) con fecha anterior a "
                 f"{cutoff.strftime('%d/%m/%Y %H:%M:%S')}.\n\n"
-                "Solo se borrarán carpetas directamente dentro de la carpeta de prompts "
-                "cuyo nombre tenga el formato AAAAMMDD_HHMMSS. Los demás archivos y carpetas "
-                "no se tocarán.\n\n¿Quieres continuar?"
+                "Solo se borrarán archivos o carpetas directamente dentro de la carpeta de prompts "
+                "cuyo nombre (o nombre base, si es un archivo) tenga el formato AAAAMMDD_HHMMSS. "
+                "Los demás archivos y carpetas no se tocarán.\n\n¿Quieres continuar?"
             )
             if not messagebox.askyesno("Confirmar limpieza de prompts", question, parent=win):
                 return
@@ -2185,7 +2193,10 @@ class App(PromptMixin, BaseTk):
                     resolved = folder.resolve()
                     if resolved.parent != root or folder.is_symlink():
                         continue
-                    shutil.rmtree(folder)
+                    if folder.is_dir():
+                        shutil.rmtree(folder)
+                    else:
+                        folder.unlink()
                     deleted += 1
                 except OSError as exc:
                     errors.append(f"{folder.name}: {exc}")
@@ -2193,7 +2204,7 @@ class App(PromptMixin, BaseTk):
             if errors:
                 messagebox.showwarning(
                     "Limpieza parcialmente completada",
-                    f"Se eliminaron {deleted} carpeta(s).\n\nNo se pudieron eliminar:\n" + "\n".join(errors),
+                    f"Se eliminaron {deleted} elemento(s).\n\nNo se pudieron eliminar:\n" + "\n".join(errors),
                     parent=self,
                 )
             else:
@@ -2202,7 +2213,7 @@ class App(PromptMixin, BaseTk):
                     "Ya lo he hecho, acepta para volver a la ventana principal.",
                     parent=self,
                 )
-            self.status.configure(text=f"Limpieza de prompts: {deleted} carpeta(s) eliminada(s).")
+            self.status.configure(text=f"Limpieza de prompts: {deleted} elemento(s) eliminado(s).")
 
         ttk.Button(buttons, text="Cancelar", command=win.destroy).pack(side="left", padx=(0, 8))
         ttk.Button(buttons, text="Continuar", command=confirm_cleanup).pack(side="left")
