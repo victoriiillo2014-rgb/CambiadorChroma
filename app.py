@@ -65,6 +65,10 @@ def _busy_indicator(method):
         try:
             return method(self, *args, **kwargs)
         finally:
+            # No dejar la ventana inicial de espera detrás del resultado ni de un error.
+            close_wait = getattr(self, "_close_generation_wait", None)
+            if close_wait is not None:
+                close_wait(force=True)
             self._hide_busy()
     wrapped.__name__ = method.__name__
     wrapped.__doc__ = method.__doc__
