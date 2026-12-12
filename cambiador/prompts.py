@@ -2707,6 +2707,23 @@ class PromptMixin:
             hair_detail += " Se ha seleccionado Fantasía, pero no un tono concreto. No inventes ni elijas un color: conserva el color de pelo de la BASE."
         elif hair_color != "Automático":
             hair_detail += f" COLOR DE PELO SELECCIONADO: {hair_color}. Si es un código hexadecimal, úsalo como referencia cromática aproximada. El color es independiente del peinado: modifica únicamente el color y conserva intactos corte, forma, longitud, volumen, capas, raya, dirección y distribución del cabello."
+        if self.slots["peinado"].image is not None:
+            preserve_base_hair_color = bool(self.hair_ref_preserve_color_var.get())
+            if preserve_base_hair_color:
+                hair_detail += (
+                    " COLOR DE REFERENCIA BLOQUEADO POR LA CASILLA ACTIVADA: utiliza la referencia "
+                    "exclusivamente para el peinado, corte, forma, longitud, volumen, raya, flequillo, "
+                    "dirección y textura. IGNORA POR COMPLETO el color de pelo de la fotografía de "
+                    "referencia y conserva exactamente el color y los matices del cabello de BASE. "
+                    "No transfieras mechas, reflejos, raíces ni degradados de color de la referencia. "
+                )
+            elif hair_color == "Automático":
+                hair_detail += (
+                    " COLOR DE REFERENCIA PERMITIDO: la casilla de conservar el color original está "
+                    "desactivada. Puedes reproducir también el color, matices, mechas y reflejos del "
+                    "cabello de la referencia, además de su peinado, sin copiar ningún otro rasgo "
+                    "de la persona de referencia. "
+                )
         hair_desc = self.hair_description()
         if hair_desc:
             hair_detail += " Los ajustes de flequillo, peinado y longitud seleccionados en la aplicación tienen prioridad sobre la referencia en esos aspectos."
