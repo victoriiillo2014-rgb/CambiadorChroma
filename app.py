@@ -1777,7 +1777,9 @@ class App(PromptMixin, BaseTk):
             for child in frame.winfo_children():
                 child.destroy()
             frame.configure(padding=20)
-            win.geometry("390x170")
+            # Misma ventana de pregunta que Compositor: espacio suficiente para texto y botones.
+            win.geometry("410x175")
+            win.update_idletasks()
             ttk.Label(
                 frame,
                 text="¿Quieres guardar el modelo?",
