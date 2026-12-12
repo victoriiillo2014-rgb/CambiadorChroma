@@ -11,7 +11,8 @@ assert 'APP_VERSION = os.environ.get("CAMBIADOR_APP_VERSION", _DEFAULT_APP_VERSI
 assert 'scene_frame.grid(row=5' in source
 assert 'details.grid(row=6' in source
 assert 'extra_f.grid(row=7' in source
-assert 'text="Usar referencia de pose"' in source
+assert 'Referencia POSE: automática al subir una fotografía' in source
+assert 'text="Usar referencia de pose"' not in source
 assert 'text="Conservar personas de la escena"' in source
 assert 'text="Conservar detalles estéticos de la escena"' in source
 assert 'def save_scene_settings(self):' in source
