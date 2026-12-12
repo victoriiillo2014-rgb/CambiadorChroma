@@ -8,19 +8,22 @@ from cambiador import configuracion
 
 
 class DirectoryConfigurationTests(unittest.TestCase):
-    def test_default_models_and_images_folders_are_created_under_windows_pictures(self):
+    def test_default_models_and_images_folders_are_created_under_local_documents_and_pictures(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             app_root = root / "app"
             expected_images = root / "Pictures"
-            with patch.object(configuracion, "app_folder", return_value=app_root), \
-                 patch.object(configuracion.Path, "home", return_value=root), \
+            expected_documents = root / "Documents"
+            expected_documents.mkdir()
+            with patch.object(configuracion, "app_folder", return_value=app_root), \\
+                 patch.object(configuracion.Path, "home", return_value=root), \\
+                 patch.object(configuracion, "windows_documents_directory", return_value=expected_documents), \\
                  patch.object(configuracion, "windows_pictures_directory", return_value=expected_images):
                 dirs = configuracion.default_directories()
-            self.assertTrue((app_root / "Modelos").is_dir())
+            self.assertTrue((expected_documents / "Modelos").is_dir())
             self.assertTrue((app_root / "Diseños").is_dir())
             self.assertEqual(Path(dirs["disenos"]), app_root / "Diseños")
-            self.assertEqual(Path(dirs["prompts"]), app_root / "Modelos")
+            self.assertEqual(Path(dirs["prompts"]), expected_documents / "Modelos")
             self.assertEqual(Path(dirs["imagenes"]), expected_images)
             self.assertTrue(expected_images.is_dir())
 
