@@ -93,7 +93,7 @@ class Independent108bTests(unittest.TestCase):
         source = (ROOT / "app_compartir.py").read_text(encoding="utf-8")
         self.assertIn("from cambiador.bienvenida import show_first_run", source)
         self.assertIn("show_first_run(application)", source)
-        self.assertIn(".cambiador_chroma_106a_compartir.json", source)
+        self.assertIn(".cambiador_chroma_110g2C_compartir.json", source)
         self.assertIn("application.mainloop()", source)
 
     def test_share_package_builds_from_dedicated_entrypoint(self):
