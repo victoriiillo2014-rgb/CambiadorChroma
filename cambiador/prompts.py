@@ -884,10 +884,9 @@ class PromptMixin:
         return f"ACCESORIO / JOYERÍA ({kind}): utiliza la imagen {number} ({filename}) como referencia de esta pieza. Reprodúcela fielmente y colócala correctamente, sin sustituirla ni añadir piezas no solicitadas. Muéstrala solo si su ubicación queda visible de forma natural; si la pose, la ropa o el encuadre la ocultan, omítela en lugar de modificar la pose, la ropa o la anatomía."
 
     def _pose_reference_active(self):
-        """La referencia de pose solo participa si el usuario activa su casilla."""
+        """Una fotografía subida en POSE queda activa automáticamente."""
         slot = self.slots.get("pose")
-        variable = getattr(self, "scene_use_pose_var", None)
-        return bool(slot and slot.image is not None and variable is not None and variable.get())
+        return bool(slot and slot.image is not None)
 
     def _scene_option(self, name):
         variable = getattr(self, name, None)
