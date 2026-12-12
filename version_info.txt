@@ -1,8 +1,8 @@
 # UTF-8 version resource for PyInstaller / Windows file properties.
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(1, 10, 8, 0),
-    prodvers=(1, 10, 8, 0),
+    filevers=(1, 10, 2, 0),
+    prodvers=(1, 10, 2, 0),
     mask=0x3f,
     flags=0x0,
     OS=0x40004,
@@ -15,16 +15,16 @@ VSVersionInfo(
       StringTable(
         '040904B0',
         [
-          StringStruct('CompanyName', 'Vic & ChatGPT'),
+          StringStruct('CompanyName', 'Victor Ortiz'),
           StringStruct('FileDescription', 'Cambiador'),
-          StringStruct('ProductName', 'Cambiador versión 1.10g2 independiente'),
-          StringStruct('FileVersion', '1.10g2 independiente'),
-          StringStruct('ProductVersion', '1.10g2 independiente'),
+          StringStruct('ProductName', 'Cambiador versión 1.10g2C compartir'),
+          StringStruct('FileVersion', '1.10g2C compartir'),
+          StringStruct('ProductVersion', '1.10g2C compartir'),
           StringStruct('OriginalFilename', 'Cambiador.exe'),
           StringStruct('InternalName', 'Cambiador'),
-          StringStruct('LegalCopyright', 'Creado por Vic & ChatGPT'),
-          StringStruct('Comments', 'Vic & ChatGPT'),
-          StringStruct('Authors', 'Vic & ChatGPT')
+          StringStruct('LegalCopyright', 'Creado por Victor Ortiz con ayuda de varias IAs'),
+          StringStruct('Comments', 'Victor Ortiz con ayuda de varias IAs'),
+          StringStruct('Authors', 'Victor Ortiz')
         ]
       )
     ]),
