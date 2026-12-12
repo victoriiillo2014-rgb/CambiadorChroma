@@ -9,6 +9,10 @@ Ejecutar: python app.py
 
 import json
 import os
+# Esta distribución independiente usa su propia configuración y comienza limpia una sola vez.
+os.environ["CAMBIADOR_APP_VERSION"] = "1.10g2 independiente"
+os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
+os.environ["CAMBIADOR_START_HIDDEN"] = "1"
 import re
 import shutil
 import traceback
@@ -18,7 +22,7 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog, ttk, colorchooser
 
-from PIL import Image, ImageGrab, ImageTk, ImageOps, ImageSequence
+from PIL import Image, ImageDraw, ImageGrab, ImageTk, ImageOps, ImageSequence
 
 try:
     from tkinterdnd2 import DND_FILES, TkinterDnD
@@ -83,14 +87,32 @@ class AnimatedLoadingWindow:
         self.frames = []
         self._after_id = None
         gif_path = Path(__file__).resolve().parent / "assets" / "vickia_cambiador_loading.gif"
-        if not gif_path.is_file():
-            gif_path = Path(__file__).resolve().with_name("icono.ico")
         try:
-            with Image.open(gif_path) as source:
-                for frame in ImageSequence.Iterator(source):
-                    frame = frame.convert("RGBA")
-                    frame.thumbnail((148, 148), Image.Resampling.LANCZOS)
-                    self.frames.append(ImageTk.PhotoImage(frame.copy()))
+            if gif_path.is_file():
+                with Image.open(gif_path) as source:
+                    for frame in ImageSequence.Iterator(source):
+                        frame = frame.convert("RGBA")
+                        frame.thumbnail((148, 148), Image.Resampling.LANCZOS)
+                        self.frames.append(ImageTk.PhotoImage(frame.copy()))
+            else:
+                # Animación de relleno progresivo usando el icono oficial de Cambiador.
+                import sys
+                icon_candidates = [
+                    Path(getattr(sys, "_MEIPASS", app_folder())) / "icono.ico",
+                    app_folder() / "icono.ico",
+                    Path(__file__).resolve().with_name("icono.ico"),
+                ]
+                icon_path = next((candidate for candidate in icon_candidates if candidate.is_file()), None)
+                if icon_path is not None:
+                    with Image.open(icon_path) as source:
+                        icon = source.convert("RGBA").resize((148, 148), Image.Resampling.LANCZOS)
+                    for step in range(1, 9):
+                        mask = Image.new("L", icon.size, 0)
+                        reveal_top = int(icon.height * (1 - step / 8))
+                        ImageDraw.Draw(mask).rectangle((0, reveal_top, icon.width, icon.height), fill=255)
+                        frame = Image.new("RGBA", icon.size, (7, 15, 48, 255))
+                        frame.paste(icon, (0, 0), mask)
+                        self.frames.append(ImageTk.PhotoImage(frame))
         except Exception:
             self.frames = []
         content = tk.Frame(self.win, bg="#071530")
@@ -875,8 +897,7 @@ class App(PromptMixin, BaseTk):
         self.update_photo_mode_ui()
         self.update_bare_legs_option()
         self.update_scene_controls()
-        # 1.06a es una instalación independiente y arranca directamente:
-        # no muestra bienvenida, aceptación de condiciones ni tutorial inicial.
+        # Pantalla de bienvenida VickIA: cubre toda la aplicación mientras se presenta.
         if self._start_hidden:
             self.update_idletasks()
             self.deiconify()
@@ -884,7 +905,19 @@ class App(PromptMixin, BaseTk):
                 self.state("zoomed")
             except tk.TclError:
                 pass
-            self.lift()
+            self.update_idletasks()
+            self._startup_loading = AnimatedLoadingWindow(
+                self,
+                message="VickIA está organizando todo. Ve pensando cuál será tu próximo proyecto…",
+            )
+            def finish_startup_loading():
+                window = getattr(self, "_startup_loading", None)
+                if window is not None:
+                    window.close()
+                    self._startup_loading = None
+                if self.winfo_exists():
+                    self.lift()
+            self.after(1900, finish_startup_loading)
 
     def open_bitacora(self):
         """Abre la historia del proyecto con la fotografía original de la Bitácora."""
