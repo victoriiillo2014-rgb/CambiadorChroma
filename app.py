@@ -874,10 +874,6 @@ class App(PromptMixin, BaseTk):
         footer.grid(row=5, column=0, sticky="ew")
         ttk.Button(footer, text="Volver", command=win.destroy).pack(anchor="e")
         self._center_window(win, self)
-        try:
-            win.state("zoomed")
-        except tk.TclError:
-            win.geometry(f"{self.winfo_screenwidth()}x{self.winfo_screenheight()}+0+0")
         resize_bitacora_photo()
         win.focus_set()
 
