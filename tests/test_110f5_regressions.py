@@ -151,5 +151,33 @@ class Cambiador110f5Regressions(unittest.TestCase):
         self.assertIn("self.multi_phase_body_hair_review_line(", method)
 
 
+    def test_dress_mode_pose_authority_matches_global_priority(self):
+        source = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
+        start = source.index("# En modo Vestido, cada referencia conserva su autoridad")
+        end = source.index("has_head_accessory =", start)
+        dress_block = source[start:end]
+        self.assertIn("If no POSE is uploaded and FONDO contains a person", dress_block)
+        self.assertIn("utiliza la postura de la persona principal seleccionada de FONDO", dress_block)
+        self.assertNotIn("ignore that person's identity, clothing and posture", dress_block)
+        self.assertNotIn("ignora su identidad, ropa y postura", dress_block)
+
+    def test_dress_multiphase_can_use_background_pose_when_no_pose_reference_exists(self):
+        source = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
+        self.assertIn("if \"pose.jpg\" not in phase2_names and \"fondo.jpg\" in phase2_names", source)
+        self.assertIn("use the selected main person's posture from FONDO", source)
+        self.assertIn("utiliza la postura de la persona principal seleccionada de FONDO", source)
+
+    def test_final_countdown_question_uses_compositor_sized_window(self):
+        source = (ROOT / "app.py").read_text(encoding="utf-8")
+        start = source.index("def _start_final_photo_wait")
+        end = source.index("def precargar_diseno", start)
+        wait_block = source[start:end]
+        self.assertIn('win.geometry("390x155")', wait_block)
+        self.assertIn('win.geometry("410x175")', wait_block)
+        self.assertIn("Esperando a que termines de generar la imagen", wait_block)
+        self.assertIn("60", wait_block)
+
+
+
 if __name__ == "__main__":
     unittest.main()
