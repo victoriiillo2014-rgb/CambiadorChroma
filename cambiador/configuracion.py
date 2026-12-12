@@ -37,8 +37,15 @@ def windows_pictures_directory():
     return Path.home() / "Pictures"
 
 
+def windows_documents_directory():
+    """Devuelve Documentos local del perfil, sin redirigir a OneDrive."""
+    home = Path.home()
+    candidates = (home / "Documents", home / "Documentos")
+    return next((path for path in candidates if path.is_dir()), candidates[0])
+
+
 def default_directories():
-    models_dir = app_folder() / "Modelos"
+    models_dir = windows_documents_directory() / "Modelos"
     models_dir.mkdir(parents=True, exist_ok=True)
     designs_dir = app_folder() / "Diseños"
     designs_dir.mkdir(parents=True, exist_ok=True)
