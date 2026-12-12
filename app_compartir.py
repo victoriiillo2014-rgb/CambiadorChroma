@@ -1,16 +1,16 @@
-"""Punto de entrada para el paquete destinado a compartir.
+"""Punto de entrada para el paquete destinado a compartir en 1.10g2C.
 
-A diferencia de la instalación independiente del propietario, esta copia
-muestra el asistente completo en el primer arranque de cada carpeta instalada
-y mantiene una configuración separada de la instalación independiente.
+Conserva el asistente de primer arranque y una configuración separada.
 """
 import os
 import sys
 from pathlib import Path
 
+os.environ["CAMBIADOR_APP_VERSION"] = "1.10g2C compartir"
+os.environ["CAMBIADOR_START_HIDDEN"] = "0"
 os.environ.setdefault(
     "CAMBIADOR_CONFIG_FILE",
-    str(Path.home() / ".cambiador_chroma_106a_compartir.json"),
+    str(Path.home() / ".cambiador_chroma_110g2C_compartir.json"),
 )
 
 import app
