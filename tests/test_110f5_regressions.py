@@ -122,7 +122,8 @@ class Cambiador110f5Regressions(unittest.TestCase):
         dress_block = source[start:end]
         self.assertIn("If no POSE is uploaded and FONDO ", dress_block)
         self.assertIn("contains a person", dress_block)
-        self.assertIn("utiliza la postura de la persona principal seleccionada de FONDO", dress_block)
+        self.assertIn("utiliza la postura de la persona ", dress_block)
+        self.assertIn("principal seleccionada de FONDO", dress_block)
         self.assertNotIn("ignore that person's identity, clothing and posture", dress_block)
         self.assertNotIn("ignora su identidad, ropa y postura", dress_block)
 
