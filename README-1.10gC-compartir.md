@@ -21,6 +21,10 @@ Al terminar se guarda el marcador `.cambiador_primer_arranque_completado` junto 
 
 El usuario puede elegir otras carpetas durante el asistente. Las rutas elegidas se guardan en un archivo de configuración propio de esta distribución, separado de la instalación independiente.
 
+## Recursos incluidos
+
+El archivo `Yo.png` se conserva en la raíz del paquete de distribución como recurso adicional.
+
 ## Distribución
 
-El ZIP contiene la aplicación empaquetada y este documento. No incluye el actualizador de la versión Vic.
+El ZIP contiene la aplicación empaquetada, este documento y `Yo.png`. No incluye el actualizador de la versión Vic.
