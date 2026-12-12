@@ -1571,6 +1571,71 @@ class PromptMixin:
             )
             prompt2_lines.append(self.final_generation_review_line(brief))
 
+        # En modo Vestido, la segunda parte debe conservar la escena y la postura
+        # de la primera parte salvo que la referencia correspondiente se adjunte de nuevo.
+        # La comprobación usa los valores originales guardados antes de preparar cada fase.
+        if str(saved_vars.get("clothing_var", "")).strip().lower() == "vestido":
+            if brief:
+                prompt2_lines.insert(1,
+                    "DRESS MODE — SCENE AND POSE CONTINUITY LOCK: BASE image 1 is the same client and "
+                    "the only identity/anatomy authority. "
+                    + ("FONDO is attached in Part 2: reproduce that exact scene, furniture, objects, layout, "
+                       "perspective and lighting; do not copy any person's identity or posture from it. "
+                       if "fondo.jpg" in phase2_names else
+                       "No FONDO reference is attached in Part 2: preserve the complete scene from the Part 1 "
+                       "image exactly, including every room detail, furniture item, object, layout, perspective "
+                       "and lighting; do not redesign, replace, simplify or move anything. ")
+                    + ("POSE is attached in Part 2: follow it exactly for torso, head, arms, both hands, legs, "
+                       "feet, orientation and weight distribution. "
+                       if "pose.jpg" in phase2_names else
+                       "No POSE reference is attached in Part 2: preserve the complete body posture from Part 1 "
+                       "exactly, including torso, head, both arms, hands, legs, feet, orientation and weight "
+                       "distribution; do not take a posture from a person in FONDO. ")
+                    + "Change only the new categories assigned to Part 2."
+                )
+            else:
+                prompt2_lines.insert(1,
+                    "MODO VESTIDO — BLOQUEO DE CONTINUIDAD DE ESCENA Y POSE: la imagen 1 de BASE es la misma "
+                    "clienta y la única autoridad de identidad y anatomía. "
+                    + ("FONDO está adjunto en la parte 2: reproduce exactamente esa escena, muebles, objetos, "
+                       "distribución, perspectiva e iluminación; no copies de él la identidad ni la postura de "
+                       "ninguna persona. "
+                       if "fondo.jpg" in phase2_names else
+                       "FONDO no está adjunto en la parte 2: conserva EXACTAMENTE la escena completa de la imagen "
+                       "de la parte 1, incluidos todos los detalles de la habitación, muebles, objetos, distribución, "
+                       "perspectiva e iluminación. No rediseñes, sustituyas, simplifiques ni desplaces nada. ")
+                    + ("POSE está adjunta en la parte 2: síguela exactamente en torso, cabeza, brazos, ambas manos, "
+                       "piernas, pies, orientación y distribución del peso. "
+                       if "pose.jpg" in phase2_names else
+                       "POSE no está adjunta en la parte 2: conserva EXACTAMENTE la postura corporal de la parte 1, "
+                       "incluidos torso, cabeza, ambos brazos, manos, piernas, pies, orientación y distribución del "
+                       "peso; nunca tomes la postura de una persona que aparezca en FONDO. ")
+                    + "Modifica únicamente las nuevas categorías asignadas a la parte 2."
+                )
+
+        # Si se pidió retirar el vello corporal en la parte 1, la parte 2
+        # también revisa y corrige los restos sin alterar el resto del resultado.
+        if saved_checks.get("sin_vello", False):
+            if brief:
+                prompt2_lines.insert(2,
+                    "FINAL BODY-HAIR CHECK: inspect the entire visible body in image 1 from head to feet. "
+                    "Remove any remaining body hair, stubble, dark hair dots or visible hair shadow from every "
+                    "exposed skin area, including underarms, shoulders, chest, abdomen, back, arms, forearms, "
+                    "wrists, hands, fingers, thighs, knees, calves, ankles, insteps and toes. Preserve natural "
+                    "skin texture, pores, marks, anatomy and proportions. Do not remove scalp hair, eyebrows, "
+                    "eyelashes or facial hair unless facial shaving was also selected."
+                )
+            else:
+                prompt2_lines.insert(2,
+                    "COMPROBACIÓN FINAL DE ELIMINACIÓN DEL VELLO CORPORAL: revisa toda la persona visible en "
+                    "la imagen 1, de la cabeza a los pies. Elimina cualquier resto de vello corporal, pelo fino, "
+                    "barba de crecimiento corporal, puntos oscuros de folículos o sombra de vello en todas las "
+                    "zonas de piel expuestas: axilas, hombros, pecho, abdomen, espalda, brazos, antebrazos, muñecas, "
+                    "manos, dedos, muslos, rodillas, pantorrillas, tobillos, empeines y dedos de los pies. Conserva "
+                    "la textura natural, poros, marcas, anatomía y proporciones de la piel. No elimines el cabello "
+                    "de la cabeza, cejas, pestañas ni vello facial salvo que también se haya seleccionado Afeitado facial."
+                )
+
         return "\n".join(prompt1_lines), order1, "\n".join(prompt2_lines), order2
 
     def build_prompts_multi_phase(self, full_order=None):
