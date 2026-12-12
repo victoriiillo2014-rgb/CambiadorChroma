@@ -1998,6 +1998,16 @@ class App(PromptMixin, BaseTk):
             self._center_window(win, self)
             name_entry.focus_set()
 
+        def close_wait():
+            # Cerrar la espera no descarta el diseño que ya se ha guardado automáticamente.
+            saved_path = Path(design_path)
+            win.destroy()
+            close_phase_window()
+            self._cleanup_pending_package()
+            self.status.configure(
+                text=f"Espera cerrada. El diseño sigue guardado: {saved_path.name}"
+            )
+
         def tick():
             if not win.winfo_exists():
                 return
@@ -2011,6 +2021,7 @@ class App(PromptMixin, BaseTk):
 
         self._center_window(win, self)
         win.grab_set()
+        win.protocol("WM_DELETE_WINDOW", close_wait)
         def release_wait_guard():
             self._final_photo_wait_active = False
         win.bind("<Destroy>", lambda event: release_wait_guard() if event.widget is win else None)
