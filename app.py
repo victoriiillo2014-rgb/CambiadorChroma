@@ -1231,8 +1231,10 @@ class App(PromptMixin, BaseTk):
             return
         try:
             # Validar que el archivo es una imagen legible antes de copiarlo.
-            with Image.open(source) as image:
-                image.verify()
+            with Image.open(source) as original:
+                image = ImageOps.exif_transpose(original)
+                image.load()
+                image = image.convert("RGB").copy()
             suggested = Path(source).stem + "_chroma" + Path(source).suffix
             destination = filedialog.asksaveasfilename(
                 parent=self,
@@ -1244,7 +1246,13 @@ class App(PromptMixin, BaseTk):
             )
             if not destination:
                 return
-            shutil.copy2(source, destination)
+            output_format = {
+                ".png": "PNG", ".jpg": "JPEG", ".jpeg": "JPEG",
+                ".webp": "WEBP", ".bmp": "BMP",
+            }.get(Path(destination).suffix.lower())
+            if output_format is None:
+                raise ValueError("El archivo de destino debe tener extensión PNG, JPG, WEBP o BMP.")
+            image.save(destination, format=output_format)
             messagebox.showinfo(
                 "Chroma guardada",
                 "La imagen chroma se ha guardado en la ubicación elegida. Para reutilizarla, selecciónala manualmente con «Usar chroma guardada». Cambiador no asociará automáticamente fotografías ni identidades.",
