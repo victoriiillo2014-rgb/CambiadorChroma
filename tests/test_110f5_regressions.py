@@ -1,5 +1,6 @@
 """Regresiones funcionales de Cambiador 1.10f5 independiente."""
 from pathlib import Path
+from datetime import datetime
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
@@ -99,6 +100,30 @@ class Cambiador110f5Regressions(unittest.TestCase):
             with Image.open(destination) as result:
                 self.assertEqual(result.format, "WEBP")
                 self.assertEqual(result.size, (24, 18))
+
+    def test_prompt_cleanup_targets_only_timestamp_named_files_and_folders(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            old_folder = root / "20260101_120000"
+            old_folder.mkdir()
+            old_file = root / "20260102_120000.txt"
+            old_file.write_text("temporary", encoding="utf-8")
+            ordinary = root / "Original_del_usuario"
+            ordinary.mkdir()
+            invalid_date = root / "20261301_120000"
+            invalid_date.mkdir()
+            recent = root / "20260109_120000.txt"
+            recent.write_text("keep", encoding="utf-8")
+            candidates = app._timestamp_cleanup_candidates(root, datetime(2026, 1, 5))
+            self.assertEqual(set(candidates), {old_folder, old_file})
+            self.assertNotIn(ordinary, candidates)
+            self.assertNotIn(invalid_date, candidates)
+            self.assertNotIn(recent, candidates)
+
+    def test_funko_moments_description_has_no_deluxe_wording(self):
+        source = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn('"Funko Pop! Moments": "Diorama panorámico:', source)
+        self.assertNotIn("Diorama panorámico Deluxe", source)
 
     def test_google_ai_button_uses_the_requested_label_and_url(self):
         source = (ROOT / "app.py").read_text(encoding="utf-8")
