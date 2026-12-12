@@ -100,6 +100,11 @@ class Cambiador110f5Regressions(unittest.TestCase):
                 self.assertEqual(result.format, "WEBP")
                 self.assertEqual(result.size, (24, 18))
 
+    def test_google_ai_button_uses_the_requested_label_and_url(self):
+        source = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn('text="Abrir Google IA"', source)
+        self.assertIn("https://www.google.com/webhp?hl=es", source)
+
     def test_chroma_controls_are_attached_only_to_base_slot(self):
         source = (ROOT / "app.py").read_text(encoding="utf-8")
         self.assertIn('self.slots["base"], text="Guardar chroma preparada…"', source)
