@@ -2279,6 +2279,19 @@ class PromptMixin:
             "Keep the chroma BASE intact wherever no selected garment explicitly replaces it, and do not expose skin or add clothing merely to fill an empty selector. "
             "Repeat this source check for every selector during analysis, generation and final review."
         )
+        lines.append(
+            "SCENE FALLBACK RULE — FONDO AND POSE: if a FONDO reference is selected, use it as the scene/background source; "
+            "if no FONDO reference is selected, retain the scene/background from the original BASE photograph. "
+            "If a POSE reference is selected, follow it for body posture. If no POSE reference is selected but a FONDO photo exists, "
+            "use the relevant person's pose in that FONDO photo as the pose source without copying that person's identity or body. "
+            "If neither POSE nor FONDO exists, preserve the pose from the original BASE photograph."
+        )
+        lines.append(
+            "MISSING COMPONENT FALLBACK: for footwear, makeup, hairstyle, hair details, nails, accessories and every other component, "
+            "use its own selected reference when present. If that component has no reference, preserve it as shown in the original BASE; "
+            "if a completion choice is unavoidable, choose only the closest natural match to the BASE's original appearance. "
+            "Never borrow the missing component from an unrelated reference or invent a contrasting style."
+        )
         if extra:
             lines.append(f"Additional instructions from the user: {extra}")
         lines.append("FINAL CHECK: keep anatomy, proportions, materials, lighting and perspective coherent. Avoid malformed details, duplicated elements, cut-out edges and invented features.")
