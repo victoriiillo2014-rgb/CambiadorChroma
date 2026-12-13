@@ -4565,7 +4565,7 @@ class App(PromptMixin, BaseTk):
                     'conserva la escena, la identidad y todos los cambios que ya estén correctamente realizados. '
                     'No reconstruyas la composición desde cero ni repitas la preparación chroma. '
                     'VickIA sigue siendo la otra persona de la escena y debe conservar su papel y posición; '
-                    'no confundas ambas personas ni intercambies sus identidades.\\n\\n'
+                    'no confundas ambas personas ni intercambies sus identidades.\n\n'
                     + composition_prompt
                 )
                 # Cada fase vuelve a adjuntar la BASE original como referencia anatómica selectiva.
@@ -4578,18 +4578,25 @@ class App(PromptMixin, BaseTk):
                 anatomy_instruction = (
                     f'REFERENCIA ANATÓMICA BASE — IMAGEN {anatomical_reference_number} '
                     '(base_anatomica_original.jpg). Consulta esta fotografía EXCLUSIVAMENTE para estos '
-                    'rasgos que Cambiador ha determinado que deben conservarse sin cambios:\\n'
-                    f'{preserve_text}\\n\\n'
+                    'rasgos que Cambiador ha determinado que deben conservarse sin cambios:\n'
+                    f'{preserve_text}\n\n'
                     'NO consultes ni recuperes de la BASE original ninguna característica seleccionada para '
                     'modificación. Ignora expresamente estos rasgos porque deben cambiarse según las instrucciones '
-                    'y referencias específicas de Cambiador:\\n'
-                    f'{changed_text}\\n\\n'
+                    'y referencias específicas de Cambiador:\n'
+                    f'{changed_text}\n\n'
                     'Si «Ocultar bulto» está activado, no reproduzcas el volumen genital original; si no está '
                     'activado, conserva el volumen y la anatomía que muestra la BASE. Aplica la misma lógica a '
                     'cada control: solo cambia lo seleccionado y conserva lo demás. La BASE original NO sustituye '
-                    'a la persona ni a la imagen generada anteriormente; es únicamente una fuente anatómica selectiva.\\n\\n'
+                    'a la persona ni a la imagen generada anteriormente; es únicamente una fuente anatómica selectiva.\n\n'
                 )
                 composition_prompt = anatomy_instruction + composition_prompt
+                if len(order) > 8 or len(order) + 2 > 10:
+                    raise RuntimeError(
+                        f'La composición {index} supera el máximo de 10 adjuntos al incluir la BASE anatómica.'
+                    )
+                filenames = [item['filename'] for item in order]
+                if len(filenames) != len(set(filenames)):
+                    raise RuntimeError(f'La composición {index} contiene una referencia duplicada.')
                 phase_dir = package_dir / f"Composicion_{index}"
                 phase_dir.mkdir(parents=True, exist_ok=False)
                 phase_dirs.append(phase_dir)
