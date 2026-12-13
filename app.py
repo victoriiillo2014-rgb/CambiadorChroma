@@ -9,6 +9,10 @@ Ejecutar: python app.py
 
 import json
 import os
+import logging
+import logging.handlers
+import threading
+import faulthandler
 # Esta distribución independiente usa su propia configuración y comienza limpia una sola vez.
 os.environ["CAMBIADOR_APP_VERSION"] = "1.12c independiente"
 os.environ["CAMBIADOR_START_HIDDEN"] = "1"
@@ -31,6 +35,98 @@ except ImportError:
     TkinterDnD = None
 
 BaseTk = TkinterDnD.Tk if TkinterDnD is not None else tk.Tk
+
+
+# Diagnóstico persistente para investigar bloqueos y cierres inesperados.
+_DIAG_LOGGER = logging.getLogger("cambiador.diagnostico")
+_DIAG_LOGGER.setLevel(logging.INFO)
+_DIAG_LOGGER.propagate = False
+_DIAG_STREAM = None
+_DIAG_HEARTBEAT = {"last": time.monotonic(), "last_warning": 0.0}
+_DIAG_LOCK = threading.RLock()
+
+
+def _start_diagnostics():
+    global _DIAG_STREAM
+    if _DIAG_LOGGER.handlers:
+        return
+    candidates = []
+    app_dir = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
+    candidates.append(app_dir / "logs")
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    if local_app_data:
+        candidates.append(Path(local_app_data) / "Cambiador" / "logs")
+    candidates.append(Path.home() / "Cambiador" / "logs")
+    for folder in candidates:
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+            log_path = folder / "Cambiador_diagnostico.log"
+            handler = logging.handlers.RotatingFileHandler(
+                log_path, maxBytes=5 * 1024 * 1024, backupCount=3, encoding="utf-8"
+            )
+            handler.setFormatter(logging.Formatter(
+                "%(asctime)s.%(msecs)03d | %(levelname)s | %(threadName)s | %(message)s",
+                datefmt="%Y-%m-%d %H:%M:%S",
+            ))
+            _DIAG_LOGGER.addHandler(handler)
+            _DIAG_STREAM = handler.stream
+            _DIAG_LOGGER.info("========== INICIO DE SESIÓN DE CAMBIADOR ==========")
+            _DIAG_LOGGER.info("Versión=%s | ejecutable=%s | Python=%s | Windows=%s",
+                              os.environ.get("CAMBIADOR_APP_VERSION", APP_VERSION),
+                              sys.executable, sys.version.split()[0], os.name)
+            _DIAG_LOGGER.info("Directorio de trabajo=%s | log=%s", os.getcwd(), log_path)
+            try:
+                faulthandler.enable(file=_DIAG_STREAM, all_threads=True)
+            except Exception:
+                _DIAG_LOGGER.exception("No se pudo activar faulthandler")
+            threading.Thread(target=_diagnostic_watchdog, name="Cambiador-DiagnosticWatchdog",
+                             daemon=True).start()
+            return
+        except Exception:
+            continue
+    # Si no se puede escribir, dejar constancia en stderr para ejecuciones con consola.
+    logging.basicConfig(level=logging.INFO)
+    _DIAG_LOGGER.warning("No se pudo crear el archivo de diagnóstico en las carpetas disponibles")
+
+
+def _diag_log(message, *args):
+    try:
+        _DIAG_LOGGER.info(message, *args)
+        for handler in _DIAG_LOGGER.handlers:
+            handler.flush()
+    except Exception:
+        pass
+
+
+def _diag_exception(context, exc_info=None):
+    try:
+        _DIAG_LOGGER.error("EXCEPCIÓN: %s", context, exc_info=exc_info or True)
+        for handler in _DIAG_LOGGER.handlers:
+            handler.flush()
+    except Exception:
+        pass
+
+
+def _diagnostic_watchdog():
+    while True:
+        time.sleep(3)
+        now = time.monotonic()
+        if now - _DIAG_HEARTBEAT["last"] > 15 and now - _DIAG_HEARTBEAT["last_warning"] > 15:
+            _DIAG_HEARTBEAT["last_warning"] = now
+            _diag_log("ALERTA: el hilo principal de la interfaz no responde desde hace más de 15 segundos")
+            try:
+                with _DIAG_LOCK:
+                    if _DIAG_STREAM is not None:
+                        faulthandler.dump_traceback(file=_DIAG_STREAM, all_threads=True)
+                        _DIAG_STREAM.flush()
+            except Exception:
+                _diag_exception("No se pudo volcar la traza de los hilos")
+
+
+def _report_thread_exception(args):
+    _diag_exception("Excepción en hilo secundario",
+                    (args.exc_type, args.exc_value, args.exc_traceback))
+
 
 from cambiador.constantes import *
 from cambiador.configuracion import app_folder, create_model_package, load_config, save_config
@@ -78,6 +174,7 @@ def _busy_indicator(method):
 class AnimatedLoadingWindow:
     """Pantalla modal que cubre Cambiador mientras termina el último clic."""
     def __init__(self, parent, message="Estoy trabajando. Espera un momento…"):
+        _diag_log("Se crea ventana de carga modal: %s", message)
         self.parent = parent
         self.win = tk.Toplevel(parent)
         self.win.overrideredirect(True)
@@ -143,6 +240,7 @@ class AnimatedLoadingWindow:
         )
 
     def close(self):
+        _diag_log("Se cierra ventana de carga modal")
         try:
             if self._after_id is not None:
                 self.win.after_cancel(self._after_id)
@@ -411,12 +509,14 @@ class App(PromptMixin, BaseTk):
             pass
 
     def _show_busy(self):
+        _diag_log("Solicitud de mostrar indicador de carga")
         if getattr(self, "_busy_loading", None) is not None:
             return
         self._busy_loading = AnimatedLoadingWindow(self)
         self.update_idletasks()
 
     def _hide_busy(self):
+        _diag_log("Solicitud de ocultar indicador de carga")
         window = getattr(self, "_busy_loading", None)
         if window is not None:
             window.close()
@@ -424,6 +524,8 @@ class App(PromptMixin, BaseTk):
 
     def __init__(self):
         super().__init__()
+        _diag_log("Comienza construcción de la ventana principal")
+        self.after(500, self._diagnostic_heartbeat)
         self._start_hidden = os.environ.get("CAMBIADOR_START_HIDDEN") == "1"
         self._startup_started_at = time.monotonic()
         self._startup_loading = None
@@ -436,11 +538,22 @@ class App(PromptMixin, BaseTk):
         else:
             self._initialize_app()
 
+    def _diagnostic_heartbeat(self):
+        _DIAG_HEARTBEAT["last"] = time.monotonic()
+        try:
+            if self.winfo_exists():
+                self.after(500, self._diagnostic_heartbeat)
+        except tk.TclError:
+            pass
+
     def _initialize_app_safely(self):
         """Evita dejar la pantalla de precarga abierta si falla la inicialización."""
+        _diag_log("Inicio de inicialización de la interfaz")
         try:
             self._initialize_app()
+            _diag_log("Finalizó la inicialización de la interfaz")
         except Exception:
+            _diag_exception("Fallo durante la inicialización de la interfaz")
             window = getattr(self, "_startup_loading", None)
             if window is not None:
                 window.close()
@@ -4282,13 +4395,16 @@ class App(PromptMixin, BaseTk):
     # Sin overlay de pantalla completa: este flujo abre selectores modales propios.
     def _copy_clothed_base_two_step(self, full_order):
         """Prepara primero una BASE chroma/Vestidor y después la composición completa."""
+        _diag_log("INICIO flujo BASE con ropa / preparación chroma-Vestidor; referencias=%d", len(full_order))
         # Este flujo se activa para la BASE normal cuyo modo real es «Con ropa».
         # clothing_var contiene el tipo de prenda (camiseta, vestido, etc.), no el modo de foto.
         is_vestido = (
             self.base_is_normal
             and str(self.base_description).strip().lower() == "con ropa"
         )
+        _diag_log("Flujo de vestido activo=%s | descripción BASE=%s", is_vestido, getattr(self, "base_description", ""))
         vestido_options = self._ask_vestido_chroma_options() if is_vestido else None
+        _diag_log("Selección de opciones Vestidor recibida=%s", bool(vestido_options))
         if is_vestido and vestido_options is None:
             return
         vestidor_source = None
@@ -4735,6 +4851,7 @@ class App(PromptMixin, BaseTk):
 
 def _report_startup_error(exc_type, exc_value, exc_tb):
     """Deja constancia visible de cualquier fallo de arranque o callback."""
+    _diag_exception("Error de arranque o callback de Tkinter", (exc_type, exc_value, exc_tb))
     details = "".join(traceback.format_exception(exc_type, exc_value, exc_tb))
     # En la versión empaquetada, guardar el informe junto al ejecutable.
     app_dir = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
@@ -4761,12 +4878,19 @@ def _report_startup_error(exc_type, exc_value, exc_tb):
 
 
 if __name__ == "__main__":
+    _start_diagnostics()
+    threading.excepthook = _report_thread_exception
+    _diag_log("Arranque del proceso")
     try:
         # La limpieza de preferencias se aplica solo al arranque real del EXE,
         # nunca al importar el módulo ni a pruebas o herramientas externas.
         os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
         application = App()
         application.report_callback_exception = _report_startup_error
+        _diag_log("Entrando en el bucle principal de Tkinter")
         application.mainloop()
+        _diag_log("Salida normal del bucle principal de Tkinter")
     except Exception:
         _report_startup_error(*__import__("sys").exc_info())
+    finally:
+        _diag_log("Fin del proceso de Cambiador")
