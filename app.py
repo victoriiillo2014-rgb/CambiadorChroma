@@ -4281,6 +4281,11 @@ class App(PromptMixin, BaseTk):
                 and self.slots["fondo"].image is None
                 and not self.background_text.get().strip()
             )
+            use_original_base_as_primary = (
+                use_original_base_background
+                and self.slots["pose"].image is None
+                and not self.pose_text.get().strip()
+            )
             composition_parts = self.build_prompts_multi_phase(
                 full_order,
                 max_attachments=10,
@@ -4595,6 +4600,15 @@ class App(PromptMixin, BaseTk):
                     preparation_dir / "Escenario_preparacion.jpg",
                     "JPEG", quality=95, subsampling=0, optimize=True,
                 )
+                # Guardar también todas las referencias incluidas en la primera fase
+                # (ropa completa, parte superior e inferior), además del escenario.
+                for item in preparation_order:
+                    reference_path = preparation_dir / item["filename"]
+                    if not reference_path.is_file():
+                        item["image"].convert("RGB").save(
+                            reference_path, "JPEG", quality=100,
+                            subsampling=0, optimize=True,
+                        )
             (preparation_dir / "mensaje.txt").write_text(
                 preparation_prompt, encoding="utf-8"
             )
@@ -4617,17 +4631,34 @@ class App(PromptMixin, BaseTk):
                         background_reference_number = len(order) + 2
                         order.append({
                             'filename': 'fondo_base_original.jpg',
-                            'label': 'BASE original — fuente exclusiva del escenario, no de la persona',
+                            'label': (
+                                'BASE original — referencia principal de la clienta, su pose y su escenario'
+                                if use_original_base_as_primary
+                                else 'BASE original — fuente exclusiva del escenario, no de la persona'
+                            ),
                             'image': original_background_image,
                         })
-                        composition_prompt = (
-                            f'FONDO DE BASE ORIGINAL — IMAGEN {background_reference_number} '
-                            '(fondo_base_original.jpg): utiliza esta copia EXCLUSIVAMENTE para recuperar '
-                            'el escenario, su distribución, objetos, perspectiva, encuadre e iluminación. '
-                            'No extraigas de esta copia identidad, rostro, anatomía, ropa ni pose. La consulta '
-                            'anatómica se realiza únicamente mediante base_anatomica_original.jpg.\n\n'
-                            + composition_prompt
-                        )
+                        if use_original_base_as_primary:
+                            original_base_instruction = (
+                                f'FOTOGRAFÍA BASE ORIGINAL — IMAGEN {background_reference_number} '
+                                '(fondo_base_original.jpg): al no haberse seleccionado FONDO ni POSE, '
+                                'esta es la referencia PRINCIPAL de la clienta. Conserva de ella su identidad '
+                                'reconocible, rostro, cuerpo, proporciones, orientación, postura, posición, '
+                                'encuadre y escenario original. La imagen generada en la fase previa sirve para '
+                                'mantener la continuidad de VickIA y del vestuario del vestidor; no sustituye '
+                                'a la BASE original como referencia de la protagonista. Aplica únicamente los '
+                                'cambios de ropa y demás modificaciones seleccionadas expresamente. '
+                                'No inventes otra pose ni otro fondo.\n\n'
+                            )
+                        else:
+                            original_base_instruction = (
+                                f'FONDO DE BASE ORIGINAL — IMAGEN {background_reference_number} '
+                                '(fondo_base_original.jpg): utiliza esta copia EXCLUSIVAMENTE para recuperar '
+                                'el escenario, su distribución, objetos, perspectiva, encuadre e iluminación. '
+                                'No extraigas de esta copia identidad, anatomía, ropa ni pose. La consulta '
+                                'anatómica se realiza únicamente mediante base_anatomica_original.jpg.\n\n'
+                            )
+                        composition_prompt = original_base_instruction + composition_prompt
                     if len(order) > 8 or len(order) + 2 > 10:
                         raise RuntimeError(
                             f"La composición {index} supera el máximo de 10 adjuntos "
