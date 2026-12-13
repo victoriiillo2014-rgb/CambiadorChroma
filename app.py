@@ -4437,7 +4437,7 @@ class App(PromptMixin, BaseTk):
                             "imagen NO es la BASE humana de este paso: ignora por completo su identidad, rostro, "
                             "cabello, piel, cuerpo, proporciones, ropa y pose. No recuperes de ella ninguna "
                             "característica que haya sido modificada. La única BASE humana sigue siendo la "
-                            "clienta de la imagen intermedia con el mono chroma.\\n\\n"
+                            "clienta de la imagen intermedia con el mono chroma.\n\n"
                             + composition_prompt
                         )
                     composition_prompt = (
