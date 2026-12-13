@@ -79,5 +79,11 @@ class GenerationFlow112cTests(unittest.TestCase):
         self.assertIn("Falta una imagen de", method)
         self.assertIn("png_bytes_to_image(data)", method)
         self.assertLess(method.index("variables = state.get"), method.index("for slot in self.slots.values()"))
+    def test_clipboard_deduplicates_shared_scenario_reference(self):
+        start = APP.index("    def _copy_phase_to_clipboard(")
+        end = APP.index("    def _show_multi_phase_window(", start)
+        method = APP[start:end]
+        self.assertIn("if str(scene_path) not in files:", method)
+        self.assertIn("if str(reference_path) not in files:", method)
 if __name__ == "__main__":
     unittest.main()
