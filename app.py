@@ -4245,7 +4245,10 @@ class App(PromptMixin, BaseTk):
                 and self.slots["fondo"].image is None
                 and not self.background_text.get().strip()
             )
-            composition_parts = self.build_prompts_multi_phase(full_order)
+            composition_parts = self.build_prompts_multi_phase(
+                full_order,
+                first_part_capacity=7 if use_original_base_background else 8,
+            )
         except Exception as e:
             getattr(self, "_close_generation_wait", lambda: None)()
             messagebox.showerror(
@@ -4436,6 +4439,16 @@ class App(PromptMixin, BaseTk):
                             "característica que haya sido modificada. La única BASE humana sigue siendo la "
                             "clienta de la imagen intermedia con el mono chroma.\n\n"
                             + composition_prompt
+                        )
+                    if len(order) > 8 or len(order) + 2 > 10:
+                        raise RuntimeError(
+                            f"La composición {index} supera el máximo de 10 adjuntos "
+                            "o el límite de 8 referencias."
+                        )
+                    filenames = [item["filename"] for item in order]
+                    if len(filenames) != len(set(filenames)):
+                        raise RuntimeError(
+                            f"La composición {index} contiene una referencia duplicada."
                         )
                     composition_prompt = (
                         "SEGUNDO ENVÍO TRAS LA TRANSFORMACIÓN EN VESTIDOR — CONTINUAR DESDE LA IMAGEN "
