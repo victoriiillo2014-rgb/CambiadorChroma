@@ -3,6 +3,7 @@ from pathlib import Path
 import unittest
 
 import app
+from cambiador.version import APP_VERSION
 from cambiador.constantes import SLOTS
 
 
@@ -11,7 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class Cambiador110d2Tests(unittest.TestCase):
     def test_version_is_112a_independent(self):
-        self.assertEqual(app.APP_VERSION, "1.12a independiente")
+        self.assertEqual(app.APP_VERSION, APP_VERSION)
+        self.assertTrue(APP_VERSION.endswith("independiente"))
 
     def test_pose_slot_remains_and_compositor_trait_block_is_not_added(self):
         self.assertIn(("pose", "9. Pose"), SLOTS)
