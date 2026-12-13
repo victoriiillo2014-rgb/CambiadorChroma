@@ -6,6 +6,7 @@ import unittest
 from unittest import mock
 
 from cambiador.constantes import CONFIG_FILE
+from cambiador.version import APP_VERSION, VERSION_TAG
 from cambiador.prompts import PromptMixin
 import cambiador.configuracion as configuracion
 import app
@@ -16,11 +17,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class Independent108bTests(unittest.TestCase):
     def test_version_is_independent_109c(self):
-        self.assertEqual(app.APP_VERSION, "1.12a independiente")
+        self.assertEqual(app.APP_VERSION, APP_VERSION)
+        self.assertEqual(APP_VERSION, f"{VERSION_TAG} independiente")
 
 
     def test_configuration_file_is_separate_from_105(self):
-        self.assertEqual(CONFIG_FILE.name, "Cambiador_1.12a_configuracion.json")
+        self.assertEqual(CONFIG_FILE.name, f"Cambiador_{VERSION_TAG}_configuracion.json")
         self.assertNotEqual(CONFIG_FILE.name, ".transformador_chroma.json")
 
     def test_independent_entrypoint_uses_clean_first_run_mode(self):
