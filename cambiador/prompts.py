@@ -1559,21 +1559,25 @@ class PromptMixin:
             "REVISIÓN REPETIDA DEL VELLO CORPORAL — OBLIGATORIA: examina todas las zonas de piel visibles, de la cabeza a los pies, y elimina cualquier resto de vello corporal, pelo fino, barba de crecimiento, puntos oscuros de folículos o sombra de vello, incluidas axilas, hombros, pecho, abdomen, espalda, brazos, antebrazos, muñecas, manos, dedos, muslos, rodillas, pantorrillas, tobillos, empeines y dedos de los pies. Conserva la textura natural, poros, marcas, identidad, anatomía y proporciones. No elimines el cabello de la cabeza, cejas, pestañas ni vello facial salvo que también se haya seleccionado Afeitado. No alteres ningún otro rasgo que ya sea correcto."
         )
 
-    def build_prompts_multi_phase(self, full_order=None):
-        """Genera tantas partes como hagan falta: 7 referencias en la primera y 8 en las siguientes."""
+    def build_prompts_multi_phase(self, full_order=None, first_part_capacity=7):
+        """Genera partes respetando la capacidad real de adjuntos de la primera fase."""
         if self.base_is_normal and self.base_description.lower() == "solo uñas":
             raise ValueError("El modo Solo uñas conserva su flujo de una sola fase.")
 
         if full_order is None:
             _full_prompt, full_order = self.build_prompt()
+        first_part_capacity = max(1, min(8, int(first_part_capacity)))
         total = len(full_order)
-        if total <= 7:
+        if total <= first_part_capacity:
             prompt, order = self.build_prompt()
             return [(prompt, order)]
 
-        # Texto 1 + mensaje.txt ocupan dos archivos. La parte 1 también adjunta BASE,
-        # por eso admite 7 referencias; las continuaciones admiten 8.
-        chunks = [full_order[:7]] + [full_order[index:index + 8] for index in range(7, total, 8)]
+        # La primera fase puede tener 7 referencias si adjunta BASE más Texto 1
+        # y mensaje.txt, u 8 si continúa desde una imagen ya generada.
+        chunks = [full_order[:first_part_capacity]] + [
+            full_order[index:index + 8]
+            for index in range(first_part_capacity, total, 8)
+        ]
         # Las referencias que dirigen postura o expresión deben estar disponibles
         # desde la primera imagen intermedia. Esto incluye pose.jpg cuando se activa
         # la pose corporal y la foto elegida para las importaciones faciales.
@@ -1608,12 +1612,12 @@ class PromptMixin:
                  if item.get("filename") == priority_filename),
                 None,
             )
-            if priority_index is None or priority_index < 7:
+            if priority_index is None or priority_index < first_part_capacity:
                 if priority_index is not None:
                     reserved_positions.add(priority_index)
                 continue
             target_index = next(
-                (i for i in range(6, -1, -1) if i not in reserved_positions),
+                (i for i in range(first_part_capacity - 1, -1, -1) if i not in reserved_positions),
                 None,
             )
             if target_index is None:
@@ -1625,9 +1629,9 @@ class PromptMixin:
             )
             reserved_positions.add(target_index)
 
-        chunks = [reordered_order[:7]] + [
+        chunks = [reordered_order[:first_part_capacity]] + [
             reordered_order[index:index + 8]
-            for index in range(7, total, 8)
+            for index in range(first_part_capacity, total, 8)
         ]
         first_part_names = {item["filename"] for item in chunks[0]}
         missing_priority = [
