@@ -10,7 +10,7 @@ Ejecutar: python app.py
 import json
 import os
 # Esta distribución independiente usa su propia configuración y comienza limpia una sola vez.
-os.environ["CAMBIADOR_APP_VERSION"] = "1.12c independiente"
+os.environ["CAMBIADOR_APP_VERSION"] = "1.12c2 independiente"
 os.environ["CAMBIADOR_START_HIDDEN"] = "1"
 import re
 import shutil
@@ -37,6 +37,7 @@ from cambiador.configuracion import app_folder, create_model_package, load_confi
 from cambiador.vistas_imagen import ImageView, ZoomImageView, HairCropDialog, ImageSlot
 from cambiador.prompts import PromptMixin
 from cambiador.referencias import ordered_package_files
+from cambiador.portapapeles import build_clipboard_payload
 
 
 def _timestamp_cleanup_candidates(root, cutoff):
@@ -1837,14 +1838,14 @@ class App(PromptMixin, BaseTk):
         win = tk.Toplevel(self)
         win.title("Guardar diseño generado")
         # Misma presentación compacta que la pantalla de espera de Compositor.
-        win.geometry("390x155")
+        win.geometry("440x180")
         win.resizable(False, False)
         win.transient(self)
         frame = ttk.Frame(win, padding=18)
         frame.pack(fill="both", expand=True)
         label = ttk.Label(
             frame, text="", justify="center", wraplength=340,
-            font=("Segoe UI", 10),
+            font=("Segoe UI", 14, "bold"),
         )
         label.pack(fill="both", expand=True)
         state = {"seconds": 60}
@@ -4032,7 +4033,7 @@ class App(PromptMixin, BaseTk):
                     raise OSError("Falta mensaje.txt en esta parte.")
                 files.append(str(message_path))
 
-                file_data = ("\\0".join(files) + "\\0\\0").encode("utf-16le")
+                file_data, text_data = build_clipboard_payload(files, prompt)
 
                 class DROPFILES(ctypes.Structure):
                     _fields_ = [
@@ -4070,7 +4071,6 @@ class App(PromptMixin, BaseTk):
                     finally:
                         kernel32.GlobalUnlock(hdrop)
 
-                    text_data = (prompt + "\\0").encode("utf-16le")
                     htext = kernel32.GlobalAlloc(0x0002, len(text_data))
                     if not htext:
                         raise OSError("No se pudo reservar memoria para copiar el prompt.")
@@ -4368,228 +4368,22 @@ class App(PromptMixin, BaseTk):
             composition_parts = self.build_prompts_multi_phase(full_order)
         except Exception as e:
             getattr(self, "_close_generation_wait", lambda: None)()
-            messagebox.showerror(
-                "No se pudo preparar la composición",
-                f"No se han podido construir los bloques de composición.\n\nDetalle: {e}",
-                parent=self,
-            )
-            return
-        finally:
-            self.base_is_normal = original_is_normal
-            self.base_description = original_description
-
-        # Paso previo: cada escenario tiene su imagen y pose de presentación propias.
-        preparation_order = []
-        if is_vestido:
-            scene = vestido_options["escenario"]
-            if scene == "Vestidor":
-                scene_instructions = (
-                    "Reproduce el vestidor luminoso rosa, malva y morado, los percheros, bolsos, zapatos, tocador y puf. "
-                    "VickIA aparece de pie como asesora de vestuario, vestida con camiseta negra identificativa VickIA, "
-                    "pantalones vaqueros y zapatillas. La chaqueta naranja de cuero y los shorts vaqueros característicos "
-                    "de VickIA deben estar colgados juntos en una percha claramente visible, no puestos en ella. "
-                    "La clienta aparece sentada en el puf, con postura relajada de presentación y pies descalzos visibles. "
-                )
-                pose_instructions = "La clienta está sentada en el puf, con torso erguido y manos descansando sobre las piernas. "
-            elif scene == "Peluquería":
-                scene_instructions = (
-                    "Reproduce el salón de peluquería rosa y malva, el sillón de peluquería rosa, espejo iluminado, "
-                    "tocador, productos, flores y carros auxiliares. VickIA aparece de pie junto al sillón como peluquera, "
-                    "con camiseta negra identificativa VickIA, cinturón de herramientas de peluquería con peines y cepillos, "
-                    "y un cepillo de peluquería en la mano. "
-                    "La clienta está sentada en el sillón con el mono visible y los pies descalzos. "
-                )
-                pose_instructions = (
-                    "Replica la pose de la referencia para la clienta sentada en el sillón, espalda apoyada, piernas hacia delante, "
-                    "manos descansando naturalmente en los reposabrazos y pies descalzos visibles cerca del suelo. "
-                    "REFLEJO DEL ESPEJO: el reflejo debe basarse en la pose real de la persona de original.jpg; "
-                    "muestra a esa misma clienta con la misma postura, orientación de cabeza, torso, brazos, manos y piernas, "
-                    "aplicando únicamente la inversión izquierda/derecha propia del espejo. No inventes una segunda pose, "
-                    "no muestres una persona distinta y no contradigas la postura de original.jpg. "
-                )
-            else:
-                scene_instructions = (
-                    "Reproduce el salón de uñas rosa y malva, mesa blanca de manicura, apoyamanos, lámpara UV, esmaltes, "
-                    "herramientas y plantas junto a las ventanas. VickIA aparece sentada frente a la clienta como manicurista, "
-                    "con camiseta negra identificativa VickIA, atendiendo sus uñas con un pincel fino. "
-                )
-                pose_instructions = (
-                    "Replica la pose de la referencia: clienta sentada de lado en la silla rosa, antebrazos y manos apoyados "
-                    "sobre la mesa y el cojín de manicura, mientras VickIA trabaja sobre sus uñas. "
-                )
-            preparation_prompt = (
-                f"PASO PREVIO DE CON ROPA — ESCENARIO {scene.upper()} CON VICKIA COMO {vickia_role.upper()}. "
-                "JERARQUÍA DE IDENTIDAD INNEGOCIABLE: IMAGEN 1 = original.jpg = CLIENTA/PROTAGONISTA. "
-                "IMAGEN 2 = fotografía del escenario = VICKIA + DECORADO + DISTRIBUCIÓN DE LA ESCENA. "
-                "Son dos personas distintas y nunca deben intercambiarse ni fusionarse. "
-                "REGLA PRINCIPAL: la persona protagonista de la imagen generada TIENE QUE SER LA MISMA PERSONA "
-                "DE original.jpg. No generes una clienta nueva ni uses a VickIA/la modelo de la segunda imagen "
-                "como plantilla, sustituta o referencia física de la clienta. Si hay cualquier conflicto entre "
-                "la apariencia de ambas personas, prevalece SIEMPRE y SIN EXCEPCIONES original.jpg. "
-                "COPIA FIEL DE BASE: conserva de original.jpg, sin reinterpretar ni embellecer, su cara completa "
-                "(forma del rostro, ojos, cejas, nariz, boca, mandíbula), identidad reconocible, edad aparente, "
-                "expresión, gafas y demás rasgos; conserva también EXACTAMENTE su peinado y cabello original "
-                "en esta fase, su línea de nacimiento, color, textura, longitud y volumen. Conserva su cuerpo "
-                "real completo: constitución, silueta, anchura de hombros, pecho, cintura, caderas, brazos, "
-                "muslos, piernas, manos, pies y proporciones. Conserva el tono, subtono y color natural de la piel "
-                "en todas las zonas visibles, así como pecas, lunares, manchas, cicatrices, marcas, arrugas, "
-                "líneas de expresión, poros, textura, asimetrías e imperfecciones. Conserva también íntegramente "
-                "la anatomía de ambas manos y ambos pies, cada dedo, articulación, uñas de manos y pies, cutículas, "
-                "forma, longitud, color, acabado y estado natural de cada uña; no las embellezcas, rediseñes, "
-                "alargues, acortes ni sustituyas. No suavices, borres, aclares, oscurezcas ni sustituyas ninguno "
-                "de esos rasgos. No adelgaces, ensanches, rejuvenezcas ni remodeles el cuerpo. La clienta debe "
-                "ser reconocible como la persona de BASE incluso al comparar ambas fotos. "
-                "ALCANCE DE LA SEGUNDA IMAGEN: úsala únicamente para reproducir el decorado, los muebles, "
-                "los objetos, la iluminación ambiental, la composición espacial y la identidad/vestuario de VickIA. "
-                "La modelo/clienta que aparezca en esa fotografía es SOLO una guía de colocación y debe ser "
-                "eliminada y reemplazada por la persona de original.jpg. NO tomes de ella la cara, pelo, edad, "
-                "piel, cuerpo, silueta, proporciones ni ningún rasgo físico de la clienta. "
-                f"Sustituye el fondo original por el escenario {scene_filename}, sin mezclar escenarios. "
-                + scene_instructions
-                + "VickIA es una SEGUNDA PERSONA, distinta de la clienta. Mantén a VickIA reconocible con sus "
-                "gafas, flequillo y cabello castaño, vestida de negro como en la referencia. La clienta es "
-                "exclusivamente la persona de original.jpg. No intercambies sus caras, cuerpos, cabellos ni ropas. "
-                "La pose y colocación de la clienta se toman de las instrucciones específicas de este escenario; "
-                "la referencia del escenario no puede cambiar su identidad ni su anatomía. "
-                "Incluye en la parte superior el rótulo «Estoy a punto de conocer a VickIA» y en una franja inferior "
-                "el texto exacto «Mirad cómo VickIA me hizo posar… 😉», con corazones y estilo rosa/morado. "
-                "Mantén ambos textos despejados, grandes y legibles, sin tapar a las personas. "
-                + pose_instructions
-                + f"Sustituye toda la ropa de la clienta por {('un MAILLOT DEPORTIVO TÉCNICO DE COMPETICIÓN, de una sola pieza, con manga corta y corte tipo short; las perneras cortas que terminan en la parte superior del muslo y dejan las piernas al descubierto desde ese borde' if vestido_options['tipo'] == 'Corto' else 'un MONO DEPORTIVO TÉCNICO DE COMPETICIÓN LARGO, ajustado y de una sola pieza continua, con mangas hasta las muñecas y perneras hasta los tobillos; no es una camiseta y un pantalón separados')}, "
-                + f"en color {vestido_options['color'].lower()}, tejido técnico elástico, opaco, mate y de compresión. Debe quedar EXTREMADAMENTE CEÑIDO, como una segunda piel: pegado al torso, cintura, caderas, brazos y piernas, sin holguras, bolsas, pliegues ni volumen sobrante. "
-                "Es ropa deportiva funcional para entrenar y practicar deporte, no una prenda de moda ni un disfraz. El tejido se adapta a la anatomía real de BASE sin modificarla, estilizarla, adelgazarla ni cambiar sus proporciones. El color elegido pertenece exclusivamente al tejido del maillot/mono y nunca tiñe la piel. "
-                "Las manos deben quedar completamente libres y visibles desde las muñecas: las mangas terminan en las muñecas, "
-                "sin guantes ni extensiones que cubran las manos o los dedos. Los pies deben quedar completamente libres y desnudos, "
-                "sin zapatos, zapatillas, botas, sandalias, chanclas, calcetines, medias ni cubrepiés; las perneras terminan en los tobillos. "
-                "Dedos separados y uñas naturales visibles cuando el encuadre lo permita. No copies la ropa ni los accesorios de la clienta de la fotografía de referencia. "
-                "REALISMO FOTOGRÁFICO OBLIGATORIO: piel con poros y microtextura, tejido con trama, costuras y pliegues "
-                "naturales, sombras direccionales suaves, manos y pies anatómicamente correctos, sin dedos fusionados, "
-                "sin acabado CGI, sin piel plastificada ni retoque de belleza. "
-                "No realices todavía el vestido ni la composición final. Devuelve una sola imagen vertical completa, "
-                "fotorrealista, con la clienta claramente reconocible, VickIA visible y el escenario elegido fielmente reproducido. "
-                "Esta imagen será la BASE de continuidad para la composición posterior."
-            )
-            preparation_order = [{
-                "filename": "Escenario_preparacion.jpg",
-                "label": f"Escenario {scene} con VickIA — fondo, pose y presentación",
-                "image": vestidor_image,
-            }]
-        else:
-            preparation_prompt = (
-                "PREPARACIÓN PREVIA — GENERAR LA BASE EN MONO CHROMA. "
-                "Utiliza original.jpg como única fotografía de partida. "
-                "Realiza exclusivamente la preparación técnica de la persona: sustituye TODA la ropa "
-                "que lleve por un mono enterizo verde chroma uniforme, opaco y mate, como el mono chroma "
-                "estándar de Cambiador. Incluye todas las prendas y capas superpuestas: vestido, pantalón, "
-                "falda, camisa, camiseta, blusa, chaqueta, abrigo, jersey, conjuntos y cualquier otra prenda. "
-                "No dejes fragmentos de la ropa original ni inventes prendas nuevas. "
-                "Conserva exactamente el pelo y sus accesorios, pero prepara SIEMPRE a la persona descalza: elimina zapatos, zapatillas, botas, sandalias, chanclas, calcetines y medias, sin dejar restos. Muestra ambos pies completos y anatómicamente correctos, con dedos separados y uñas naturales cuando el encuadre lo permita. "
-                "CONSERVACIÓN OBLIGATORIA: la persona debe seguir siendo inequívocamente la misma. "
-                "Conserva su identidad, rostro, rasgos faciales, expresión, gafas, tono y textura de piel, "
-                "cabello, anatomía completa, silueta, proporciones, volumen corporal, postura, orientación, posición "
-                "de brazos y piernas, manos, dedos, articulaciones, piernas, pies, iluminación, perspectiva, encuadre, "
-                "recorte y fondo. Conserva exactamente las uñas originales de ambas manos y ambos pies: forma, "
-                "longitud, color, acabado, cutículas y estado natural, sin embellecerlas ni rediseñarlas. "
-                "No inventes, elimines ni reconstruyas rasgos anatómicos. No embellezcas, estilices, rejuvenezcas, "
-                "adelgaces, ensanches ni remodeles el cuerpo. "
-                "El verde pertenece únicamente al mono: nunca colorees la piel, el pelo, el calzado ni el fondo. "
-                "Adapta el mono a la postura y anatomía reales, sin modificar el cuerpo para ajustarlo a la prenda. "
-                "No apliques ninguna referencia de ropa ni ningún otro cambio de la composición final en esta fase. "
-                "Devuelve una única imagen completa, fotorrealista y con el mismo encuadre de la fotografía original. "
-                "Esta imagen será la BASE chroma para el siguiente bloque; no es todavía la composición final."
-            )
-
-        try:
-            package_dir = create_model_package(self.cfg)
-            self._pending_package_cleanup = package_dir
-            rules_text = self.general_visual_rules_text()
-            phase_dirs = []
-            parts = []
-
-            preparation_dir = package_dir / "Paso_previo_chroma"
-            preparation_dir.mkdir(parents=True, exist_ok=False)
-            phase_dirs.append(preparation_dir)
-            (preparation_dir / "Texto_1_Reglas_generales.txt").write_text(
-                rules_text, encoding="utf-8"
-            )
-            self.slots["base"].image.convert("RGB").save(
-                preparation_dir / "original.jpg",
-                "JPEG", quality=100, subsampling=0, optimize=True,
-            )
-            if is_vestido:
-                vestidor_image.save(
-                    preparation_dir / "Escenario_preparacion.jpg",
-                    "JPEG", quality=95, subsampling=0, optimize=True,
-                )
-            (preparation_dir / "mensaje.txt").write_text(
-                preparation_prompt, encoding="utf-8"
-            )
-            parts.append((preparation_prompt, preparation_order))
-
-            for index, (composition_prompt, order) in enumerate(composition_parts, start=1):
-                if index == 1:
-                    # La salida del paso previo ocupa el lugar de mono.jpg/imagen 1.
-                    composition_prompt = "\n\n".join(
-                        line for line in composition_prompt.splitlines()
-                        if not line.startswith("FOTO BASE:")
-                    )
-                    composition_prompt = composition_prompt.replace(
-                        "mono.jpg", "imagen 1 (resultado generado en el paso previo: BASE con mono chroma)"
-                    ).replace(
-                        "original.jpg", "imagen 1 (resultado generado en el paso previo: BASE con mono chroma)"
-                    )
-                    composition_prompt = (
-                        "SEGUNDO ENVÍO TRAS LA TRANSFORMACIÓN EN VESTIDOR — CONTINUAR DESDE LA IMAGEN "
-                        "INTERMEDIA QUE ACABAS DE GENERAR EN ESTA MISMA CONVERSACIÓN. "
-                        "IMPORTANTE: esa imagen intermedia muestra A DOS PERSONAS: VickIA, la anfitriona/"
-                        "profesional del escenario, y la CLIENTA, que es la persona transformada desde la "
-                        "fotografía BASE original y lleva el mono chroma. "
-                        "IDENTIFICACIÓN OBLIGATORIA: localiza en esa imagen a la CLIENTA sentada en el puf/"
-                        "sillón/mesa según el escenario. ESA CLIENTA, Y SOLO ESA CLIENTA, es la BASE "
-                        "humana de la composición que vas a crear ahora. Parte directamente de su rostro, "
-                        "identidad, edad aparente, cabello, piel, cuerpo, anatomía, silueta y proporciones "
-                        "tal como aparecen en la imagen intermedia. No elijas a VickIA como BASE, no "
-                        "intercambies sus identidades y no fusiones a las dos personas. "
-                        "VickIA sigue siendo la segunda persona de la escena: consérvala en su papel y "
-                        "posición del Vestidor/Peluquería/Uñas cuando las reglas de composición y el fondo "
-                        "lo permitan; nunca la conviertas en la clienta ni uses su aspecto para modificarla. "
-                        "La clienta identificada en la imagen intermedia ocupa el lugar de imagen 1/BASE "
-                        "para todas las instrucciones de este bloque, aunque el paquete incluya otras "
-                        "fotografías de referencia. No busques una BASE alternativa en los archivos "
-                        "adjuntos. No vuelvas a utilizar ni solicites la fotografía original con ropa. "
-                        "No repitas la preparación chroma ni vuelvas a generar la escena desde cero. "
-                        "Aplica ahora las opciones, referencias y ajustes seleccionados en Cambiador "
-                        "sobre ESA MISMA CLIENTA. Cada fotografía adjunta aporta exclusivamente el "
-                        "atributo de la categoría que indica su nombre/instrucción; ninguna puede "
-                        "sustituir la identidad, el rostro, el cuerpo, la piel o el cabello de la clienta. "
-                        "La imagen intermedia anterior es la referencia visual de continuidad y la clienta "
-                        "que aparece en ella es la única BASE humana de este segundo envío.\n\n"
-                        + composition_prompt
-                    )
-                phase_dir = package_dir / f"Composicion_{index}"
-                phase_dir.mkdir(parents=True, exist_ok=False)
-                phase_dirs.append(phase_dir)
-                (phase_dir / "Texto_1_Reglas_generales.txt").write_text(
-                    rules_text, encoding="utf-8"
-                )
-                for item in order:
-                    item["image"].convert("RGB").save(
-                        phase_dir / item["filename"],
-                        "JPEG", quality=100, subsampling=0, optimize=True,
-                    )
-                (phase_dir / "mensaje.txt").write_text(
-                    composition_prompt, encoding="utf-8"
-                )
-                parts.append((composition_prompt, order))
-
-        except Exception as e:
-            getattr(self, "_close_generation_wait", lambda: None)()
-            if "package_dir" in locals() and getattr(self, "_pending_package_cleanup", None) == package_dir:
-                getattr(self, "_cleanup_pending_package", lambda: None)()
+            details = traceback.format_exc()
+            log_path = Path.home() / "Cambiador_error_generacion_1_12c2.txt"
+            try:
+                log_path.write_text(details, encoding="utf-8")
+            except Exception:
+                log_path = None
+            # Conservar el paquete parcial para no perder los archivos que sí se guardaron.
+            package_note = ""
+            if "package_dir" in locals() and package_dir.exists():
+                package_note = f"\\n\\nSe conserva el paquete parcial en:\\n{package_dir}"
+            log_note = f"\\n\\nRegistro técnico completo:\\n{log_path}" if log_path else ""
             messagebox.showerror(
                 "No se pudo crear el paquete de dos pasos",
-                "No se han podido guardar la preparación y la composición completa.\n\n"
-                f"Detalle: {e}",
+                "No se han podido guardar la preparación y la composición completa. "
+                "El error se ha registrado para localizar la operación que falla.\\n\\n"
+                f"Detalle: {e}" + package_note + log_note,
                 parent=self,
             )
             return
