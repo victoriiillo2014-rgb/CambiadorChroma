@@ -2228,14 +2228,16 @@ class PromptMixin:
             what = "cut, length, texture" if color_en else "cut, length, color, texture"
             text = f"- HAIRSTYLE — EXACT REFERENCE MATCH: inspect image {n} ({FILE_NAMES['peinado']}) and reproduce the hairstyle as faithfully as possible on the BASE person. Preserve the EXACT same hairstyle layout and direction shown in the reference: which side the parting is on, the precise parting line, which side the hair falls toward, the direction and sweep of the fringe/front strands, asymmetry, volume distribution, silhouette, length, layers, texture and wave/curl pattern. If the reference has long hair swept to the LEFT or RIGHT, it MUST remain swept to that same side in the result. NEVER mirror, flip, reverse, swap sides, re-part, re-sweep, center-part, or creatively reinterpret the hairstyle. Do not move the parting or change the direction of the hair even if another arrangement seems more balanced. Treat the reference as a strict visual blueprint, not loose inspiration. Do not invent strands, layers, volume, length, partings, separations or details that are not clearly visible in the reference; reproduce only what can actually be seen. Change only what is necessary to fit the BASE person's head and perspective; do not copy the reference person's face, identity or background."
         elif bits or color_en:
-            text = "- HAIRSTYLE: restyle the person's hair as described."
+            text = "- HAIRSTYLE: use the BASE person's own hair as the source and modify only the explicitly selected attributes."
         else:
             text = ""
         if text:
             if color_en:
                 text += f" Hair color: {color_en}. Hair color changes must affect only color, never hairstyle structure, cut, length, volume, parting, direction or arrangement."
             if bits:
-                text += f" These details take priority over the reference: {', '.join(bits)}."
+                text += f" Combine all selected settings and override only their matching attributes: {', '.join(bits)}. Preserve every other detail from the hairstyle reference when one is attached; otherwise preserve it exactly from BASE."
+            elif self.slots["peinado"].image is not None and not color_en:
+                text += " Use the attached hairstyle reference for its visible hair attributes, while preserving BASE identity and all non-hair features."
             lines.append(text)
 
         # Uñas
