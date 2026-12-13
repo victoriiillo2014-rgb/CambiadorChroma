@@ -47,7 +47,10 @@ def write_design_archive(path, state: dict, images: dict[str, bytes]) -> Path:
         return target
     except Exception:
         if temporary is not None:
-            temporary.unlink(missing_ok=True)
+            try:
+                temporary.unlink(missing_ok=True)
+            except OSError:
+                pass
         raise
 
 
@@ -59,8 +62,15 @@ def read_design_archive(path) -> tuple[dict, dict[str, bytes]]:
         if "design.json" not in names:
             raise ValueError("El archivo no contiene design.json.")
         state = json.loads(archive.read("design.json").decode("utf-8"))
-        if not isinstance(state, dict) or not isinstance(state.get("images", []), list):
+        image_keys = state.get("images", []) if isinstance(state, dict) else None
+        if (
+            not isinstance(state, dict)
+            or not isinstance(image_keys, list)
+            or any(not isinstance(key, str) or not key for key in image_keys)
+        ):
             raise ValueError("La estructura del diseño no es válida.")
+        if len(names) != len(set(names)):
+            raise ValueError("El archivo contiene entradas duplicadas.")
         images = {}
         for name in names:
             if not name.startswith("images/") or not name.endswith(".png"):
