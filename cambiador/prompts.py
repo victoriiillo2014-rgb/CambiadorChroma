@@ -1580,6 +1580,20 @@ class PromptMixin:
         priority_filenames = []
         if self._pose_reference_active():
             priority_filenames.append(FILE_NAMES.get("pose"))
+        else:
+            moments_uses_background_pose = (
+                self.selected_image_style() == "Funko"
+                and getattr(self, "funko_edition", "Normal") == "Funko Pop! Moments"
+                and bool(getattr(self, "funko_moments_respect_background_pose", True))
+            )
+            if (
+                self.slots["fondo"].image is not None
+                and (not (
+                    self.selected_image_style() == "Funko"
+                    and getattr(self, "funko_edition", "Normal") == "Funko Pop! Moments"
+                ) or moments_uses_background_pose)
+            ):
+                priority_filenames.append(FILE_NAMES.get("fondo"))
         if self.selected_expression_imports():
             expression_source = self.expression_reference_key()
             expression_filename = FILE_NAMES.get(expression_source) if expression_source else None
