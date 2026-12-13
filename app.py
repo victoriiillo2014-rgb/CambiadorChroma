@@ -2136,12 +2136,19 @@ class App(PromptMixin, BaseTk):
             funko = state.get("funko", {})
             if not isinstance(funko, dict):
                 raise ValueError("Los datos de la figura Funko no son válidos.")
+            for field_name in ("name", "type", "series", "number", "edition"):
+                field_value = funko.get(field_name, "")
+                if not isinstance(field_value, str):
+                    raise ValueError(f"El campo Funko {field_name} no es válido.")
             try:
                 if int(funko.get("units", 1000) or 1000) < 1:
                     raise ValueError("El número de unidades Funko debe ser positivo.")
                 for counter_name in ("accessory_counter", "makeup_counter", "tattoo_counter"):
                     if int(state.get(counter_name, 0) or 0) < 0:
                         raise ValueError(f"El contador {counter_name} no es válido.")
+                background_count = state.get("background_person_count")
+                if background_count is not None and int(background_count) < 0:
+                    raise ValueError("El número de personas del fondo no es válido.")
             except (TypeError, ValueError) as exc:
                 raise ValueError("El diseño contiene cantidades o contadores no válidos.") from exc
             saved_person_selection = state.get("background_person_selection")
