@@ -722,10 +722,24 @@ class App(PromptMixin, BaseTk):
         self.body_frame = body_f
         body_f.grid(row=4, column=0, padx=6, pady=4, sticky="nsew")
         body_f.columnconfigure(1, weight=1)
-        self.chest_var = sv("pecho", BODY_ADJUSTMENT_DEFAULTS["pecho"])
-        self.figure_var = sv("figura", BODY_ADJUSTMENT_DEFAULTS["figura"])
-        self.height_var = sv("altura", BODY_ADJUSTMENT_DEFAULTS["altura"])
-        self.build_var = sv("complexion", BODY_ADJUSTMENT_DEFAULTS["complexion"])
+        def body_sv(key, default):
+            variable = sv(key, default)
+            legacy_values = {
+                "Sin cambios": "Sin editar",
+                "Pequeño": "Reducidos",
+                "Mediano": "En la media",
+                "Grande": "Por encima de la media",
+            }
+            if variable.get() in legacy_values:
+                variable.set(legacy_values[variable.get()])
+            if not variable.get():
+                variable.set("Sin editar")
+            return variable
+
+        self.chest_var = body_sv("pecho", BODY_ADJUSTMENT_DEFAULTS["pecho"])
+        self.figure_var = body_sv("figura", BODY_ADJUSTMENT_DEFAULTS["figura"])
+        self.height_var = body_sv("altura", BODY_ADJUSTMENT_DEFAULTS["altura"])
+        self.build_var = body_sv("complexion", BODY_ADJUSTMENT_DEFAULTS["complexion"])
         self.intensity_var = sv("intensidad", BODY_ADJUSTMENT_DEFAULTS["intensidad"])
         combo_row(body_f, 0, "Pecho:", self.chest_var, CHEST_OPTIONS)
         combo_row(body_f, 1, "Figura:", self.figure_var, FIGURE_OPTIONS)
