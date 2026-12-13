@@ -136,7 +136,7 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
 
     def test_countdown_window_has_initial_message(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
-        self.assertIn('win.geometry("390x155")', app)
+        self.assertIn('win.geometry("440x180")', app)
         self.assertIn('text=f"Esperando a que termines de generar la imagen…', app)
         self.assertIn('state = {"seconds": 60}', app)
         self.assertIn('label.pack(fill="both", expand=True)', app)
@@ -177,7 +177,7 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
 
     def test_application_version_is_110e(self):
         version = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
-        self.assertRegex(version, r'APP_VERSION\s*=\s*"\d+\.\d+[a-z]? independiente"')
+        self.assertRegex(version, r'APP_VERSION\s*=\s*"\d+\.\d+[a-z]?\\d? independiente"')
 
     def test_splash_is_connected_to_independent_startup(self):
         launcher = (ROOT / "app_independiente.py").read_text(encoding="utf-8")
