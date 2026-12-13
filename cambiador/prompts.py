@@ -1721,13 +1721,28 @@ class PromptMixin:
             self.tattoos = [item for item in saved_tattoos if item["filename"] in keep_names]
             self.skin_reference_image = saved_skin_reference if "tono_piel_referencia.jpg" in keep_names else None
 
-            if "ropa.jpg" not in keep_names:
+            clothing_reference_names = ("ropa.jpg", "parte_arriba.jpg", "parte_abajo.jpg")
+            if (
+                ("ropa.jpg" in all_names and "ropa.jpg" not in keep_names)
+                or (part_number > 1 and "ropa.jpg" not in all_names)
+            ):
                 self.clothing_var.set("Otros")
-            if "parte_arriba.jpg" not in keep_names:
+            if (
+                ("parte_arriba.jpg" in all_names and "parte_arriba.jpg" not in keep_names)
+                or (part_number > 1 and "parte_arriba.jpg" not in all_names)
+            ):
                 self.upper_clothing_var.set(UPPER_CLOTHING_TYPES[0])
-            if "parte_abajo.jpg" not in keep_names:
+            if (
+                ("parte_abajo.jpg" in all_names and "parte_abajo.jpg" not in keep_names)
+                or (part_number > 1 and "parte_abajo.jpg" not in all_names)
+            ):
                 self.lower_clothing_var.set(LOWER_CLOTHING_TYPES[0])
-            if not any(name in keep_names for name in ("ropa.jpg", "parte_arriba.jpg", "parte_abajo.jpg")):
+            has_later_clothing_reference = any(
+                name in all_names and name not in keep_names for name in clothing_reference_names
+            )
+            if has_later_clothing_reference or (
+                part_number > 1 and not any(name in all_names for name in clothing_reference_names)
+            ):
                 self.bare_legs_var.set(False)
                 self.garment_length_var.set(AUTO)
                 self.sleeves_var.set(AUTO)
