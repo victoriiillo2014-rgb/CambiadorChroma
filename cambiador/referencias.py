@@ -40,3 +40,92 @@ def ordered_package_files(package_dir, base_filename, references, include_messag
     if missing:
         raise FileNotFoundError("Faltan archivos en el orden de adjuntos: " + ", ".join(missing))
     return ordered
+
+def attachment_reference_capacities(
+    max_attachments=10,
+    first_fixed_attachments=3,
+    continuation_fixed_attachments=2,
+    first_reserved_attachments=0,
+    continuation_reserved_attachments=0,
+):
+    """Calculate reference slots after counting every fixed/repeated file in each send."""
+    values = (
+        max_attachments,
+        first_fixed_attachments,
+        continuation_fixed_attachments,
+        first_reserved_attachments,
+        continuation_reserved_attachments,
+    )
+    if any(not isinstance(value, int) or value < 0 for value in values):
+        raise ValueError("Los recuentos de adjuntos deben ser enteros no negativos.")
+    first_capacity = max_attachments - first_fixed_attachments - first_reserved_attachments
+    continuation_capacity = max_attachments - continuation_fixed_attachments - continuation_reserved_attachments
+    if first_capacity < 1 or continuation_capacity < 1:
+        raise ValueError(
+            "Los archivos obligatorios de una fase superan el límite máximo de adjuntos."
+        )
+    return first_capacity, continuation_capacity
+
+
+def plan_reference_chunks(
+    references,
+    max_attachments=10,
+    first_fixed_attachments=3,
+    continuation_fixed_attachments=2,
+    first_reserved_attachments=0,
+    continuation_reserved_attachments=0,
+    priority_filenames=(),
+):
+    """Split references into as many valid phases as needed, counting repeated files."""
+    first_capacity, continuation_capacity = attachment_reference_capacities(
+        max_attachments=max_attachments,
+        first_fixed_attachments=first_fixed_attachments,
+        continuation_fixed_attachments=continuation_fixed_attachments,
+        first_reserved_attachments=first_reserved_attachments,
+        continuation_reserved_attachments=continuation_reserved_attachments,
+    )
+    ordered = list(references)
+    filenames = [str(item.get("filename", "")) for item in ordered]
+    if any(not name for name in filenames):
+        raise ValueError("Todas las referencias deben tener un nombre de archivo.")
+    if len(filenames) != len(set(filenames)):
+        raise ValueError("Hay nombres de archivo duplicados entre las referencias.")
+
+    reserved_positions = set()
+    for filename in dict.fromkeys(priority_filenames):
+        priority_index = next(
+            (index for index, item in enumerate(ordered)
+             if item.get("filename") == filename),
+            None,
+        )
+        if priority_index is None or priority_index < first_capacity:
+            if priority_index is not None:
+                reserved_positions.add(priority_index)
+            continue
+        target_index = next(
+            (index for index in range(first_capacity - 1, -1, -1)
+             if index not in reserved_positions),
+            None,
+        )
+        if target_index is None:
+            raise ValueError(
+                "No hay espacio en la primera parte para incluir todas las referencias prioritarias."
+            )
+        ordered[target_index], ordered[priority_index] = (
+            ordered[priority_index], ordered[target_index]
+        )
+        reserved_positions.add(target_index)
+
+    chunks = [ordered[:first_capacity]]
+    chunks.extend(
+        ordered[index:index + continuation_capacity]
+        for index in range(first_capacity, len(ordered), continuation_capacity)
+    )
+    for index, chunk in enumerate(chunks):
+        fixed = first_fixed_attachments if index == 0 else continuation_fixed_attachments
+        reserved = first_reserved_attachments if index == 0 else continuation_reserved_attachments
+        if len(chunk) + fixed + reserved > max_attachments:
+            raise RuntimeError(
+                f"La parte {index + 1} supera el máximo de {max_attachments} adjuntos."
+            )
+    return chunks, first_capacity, continuation_capacity
