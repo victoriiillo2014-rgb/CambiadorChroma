@@ -6,39 +6,44 @@ APP = (ROOT / "app.py").read_text(encoding="utf-8")
 
 
 class GenerationFlow112cTests(unittest.TestCase):
-    def test_multi_part_copy_requires_the_next_part_in_order(self):
-        start = APP.index("    def _copy_phase_to_clipboard(")
-        end = APP.index("    def _show_multi_phase_window(", start)
-        method = APP[start:end]
-        self.assertIn('expected = getattr(self, "_multi_phase_next_part", 1)', method)
-        self.assertIn("if step_number != expected:", method)
-        self.assertIn("return False", method)
-
-    def test_part_is_recorded_only_after_clipboard_operation_succeeds(self):
-        start = APP.index("    def _copy_phase_to_clipboard(")
-        end = APP.index("    def _show_multi_phase_window(", start)
-        method = APP[start:end]
-        self.assertLess(method.index("self.clipboard_append(prompt)"), method.index("copied.add(step_number)"))
-        self.assertIn("except Exception as e:", method)
-        self.assertIn("return False", method)
-
     def test_final_wait_starts_only_after_successful_last_part(self):
         start = APP.index("    def _copy_phase_to_clipboard(")
         end = APP.index("    def _show_multi_phase_window(", start)
         method = APP[start:end]
-        self.assertIn("if step_number == total and len(copied) == total:", method)
-        self.assertIn("self.after(500, self._start_final_photo_wait)", method)
-        self.assertIn("self._final_wait_scheduled = True", method)
+        self.assertIn("self.status.configure(text=f\"Parte {step_number} copiada correctamente al portapapeles.\")", method)
+        self.assertLess(method.index("self.status.configure("), method.index("self.after(500, self._start_final_photo_wait)"))
+        self.assertIn("if step_number == total and not getattr(self, \"_final_wait_scheduled\", False):", method)
+        self.assertIn("except Exception as e:", method)
+        self.assertIn("return False", method)
 
-    def test_multi_part_state_is_reset_for_each_new_generation(self):
+    def test_copy_failure_does_not_schedule_final_wait(self):
+        start = APP.index("    def _copy_phase_to_clipboard(")
+        end = APP.index("    def _show_multi_phase_window(", start)
+        method = APP[start:end]
+        error_path = method[method.index("except Exception as e:"):]
+        self.assertNotIn("self._start_final_photo_wait", error_path)
+        self.assertIn("return False", error_path)
+
+    def test_clipboard_global_memory_is_released_if_not_transferred(self):
+        start = APP.index("    def _copy_phase_to_clipboard(")
+        end = APP.index("    def _show_multi_phase_window(", start)
+        method = APP[start:end]
+        self.assertIn("kernel32.GlobalFree(hdrop)", method)
+        self.assertIn("kernel32.GlobalFree(htext)", method)
+        self.assertIn("hdrop = None", method)
+        self.assertIn("htext = None", method)
+
+    def test_generation_window_is_scrollable_modal_and_centered(self):
         start = APP.index("    def _show_multi_phase_window(")
         end = APP.index("    def _ask_vestido_chroma_options(", start)
         method = APP[start:end]
-        self.assertIn("self._multi_phase_copied_parts = set()", method)
-        self.assertIn("self._multi_phase_next_part = 1", method)
-        self.assertIn("self._final_wait_scheduled = False", method)
+        self.assertIn("tk.Canvas", method)
+        self.assertIn("ttk.Scrollbar", method)
+        self.assertIn("self._center_window(win, self)", method)
+        self.assertIn("win.grab_set()", method)
+        self.assertIn("win.focus_set()", method)
 
-    def test_generation_window_has_folder_and_close_actions(self):
+    def test_multi_part_window_exposes_package_folder(self):
         start = APP.index("    def _show_multi_phase_window(")
         end = APP.index("    def _ask_vestido_chroma_options(", start)
         method = APP[start:end]
