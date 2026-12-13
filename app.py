@@ -4352,7 +4352,7 @@ class App(PromptMixin, BaseTk):
             changed_features.append('postura descrita mediante instrucciones de texto')
             changed_keys.add('pose')
         preserve_features = [
-            'identidad y estructura facial propia: forma del rostro, ojos, nariz, labios y mandíbula',
+            'identidad, edad aparente y estructura facial propia: forma del rostro, ojos, nariz, labios y mandíbula',
             'rasgos faciales individuales que no se hayan seleccionado para modificar',
             'tono y subtono natural de piel, con sus matices y marcas propias',
             'complexión general y volumen corporal natural',
