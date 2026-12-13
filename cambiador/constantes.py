@@ -59,16 +59,16 @@ FILE_NAMES = {
     "maquillaje": "maquillaje.jpg",
 }
 
-CHEST_OPTIONS = ["Sin cambios", "Pequeño", "Mediano", "Grande"]
+CHEST_OPTIONS = ["Sin editar", "Reducidos", "En la media", "Por encima de la media"]
 BODY_ADJUSTMENT_DEFAULTS = {
-    "pecho": "Sin cambios",
-    "figura": "Sin cambios",
-    "altura": "Sin cambios",
-    "complexion": "Sin cambios",
+    "pecho": "Sin editar",
+    "figura": "Sin editar",
+    "altura": "Sin editar",
+    "complexion": "Sin editar",
     "intensidad": "",
 }
 FIGURE_OPTIONS = [
-    "Sin cambios", "Cintura más marcada", "Caderas más anchas", "Reloj de arena",
+    "Sin editar", "Cintura más marcada", "Caderas más anchas", "Reloj de arena",
 ]
 CHECK_OPTIONS = [
     ("sin_bulto", "Silueta lisa en la entrepierna (sin bulto)"),
@@ -103,8 +103,8 @@ CHECK_DEFAULTS = {
 }
 
 AUTO = "Automático"
-HEIGHT_OPTIONS = ["Sin cambios", "Más alto/a", "Más bajo/a"]
-BUILD_OPTIONS = ["Sin cambios", "Más delgado/a", "Más corpulento/a", "Más musculoso/a"]
+HEIGHT_OPTIONS = ["Sin editar", "Más alto/a", "Más bajo/a"]
+BUILD_OPTIONS = ["Sin editar", "Más delgado/a", "Más corpulento/a", "Más musculoso/a"]
 INTENSITY_OPTIONS = ["Sutil", "Moderada", "Marcada"]
 HAIR_COLORS = [AUTO, "Negro", "Castaño oscuro", "Castaño claro", "Rubio", "Rubio platino",
                "Pelirrojo", "Gris/plateado", "Fantasía", "Personalizado"]
