@@ -30,7 +30,7 @@ class SplitPackagePoseScopeTests(unittest.TestCase):
 
     def test_single_package_write_failure_cleans_its_partial_folder(self):
         start = APP.index("    def _copy_instructions_single(")
-        end = APP.index("\\n\\n\\ndef _report_startup_error", start)
+        end = APP.index("def _report_startup_error", start)
         method = APP[start:end]
         error_path = method[method.index("except Exception as e:"):]
         self.assertIn("self._cleanup_pending_package()", error_path)
