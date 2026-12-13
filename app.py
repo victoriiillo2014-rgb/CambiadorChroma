@@ -4412,6 +4412,11 @@ class App(PromptMixin, BaseTk):
                     preparation_dir / "Escenario_preparacion.jpg",
                     "JPEG", quality=95, subsampling=0, optimize=True,
                 )
+                if garment_reference is not None:
+                    garment_reference["image"].convert("RGB").save(
+                        preparation_dir / "prenda_seleccionada.jpg",
+                        "JPEG", quality=100, subsampling=0, optimize=True,
+                    )
             (preparation_dir / "mensaje.txt").write_text(
                 preparation_prompt, encoding="utf-8"
             )
