@@ -3856,10 +3856,10 @@ class App(PromptMixin, BaseTk):
         if not accepted:
             getattr(self, "_close_generation_wait", lambda: None)()
             return
-        return self._copy_instructions_split(references)
+        return self._copy_instructions_split(references, pose_expected=pose_expected)
 
     @_busy_indicator
-    def _copy_instructions_split(self, full_order):
+    def _copy_instructions_split(self, full_order, pose_expected):
         """Prepara todas las partes manteniendo cada referencia con su bloque de instrucciones."""
         self.cfg["estilo_imagen"] = self.image_style_var.get()
         self.cfg["ajustes"] = {
