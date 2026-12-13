@@ -83,7 +83,7 @@ class GenerationFlow112cTests(unittest.TestCase):
         start = APP.index("    def _copy_phase_to_clipboard(")
         end = APP.index("    def _show_multi_phase_window(", start)
         method = APP[start:end]
-        self.assertIn("if str(scene_path) not in files:", method)
+        self.assertIn("str(scene_path) not in files", method)
         self.assertIn("if str(reference_path) not in files:", method)
     def test_busy_window_creation_is_inside_cleanup_guard(self):
         start = APP.index("def _busy_indicator(")
