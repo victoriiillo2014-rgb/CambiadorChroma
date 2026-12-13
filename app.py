@@ -3928,11 +3928,21 @@ class App(PromptMixin, BaseTk):
         self._show_multi_phase_window(package_dir, phase_dirs, parts)
 
     def _copy_phase_to_clipboard(self, phase_dir, prompt, references, step_number):
-        """Copia el prompt y las fotografías de una parte en el orden exacto del mensaje."""
+        """Copia una parte y solo avanza cuando el portapapeles confirma la operación."""
+        expected = getattr(self, "_multi_phase_next_part", 1)
+        if step_number != expected:
+            messagebox.showwarning(
+                "Sigue el orden de las partes",
+                f"Primero debes copiar la parte {expected}. Después podrás copiar la parte {step_number}.",
+                parent=self,
+            )
+            return False
+
         try:
             self.clipboard_clear()
             self.clipboard_append(prompt)
             self.update()
+
             if os.name == "nt":
                 import ctypes
                 from ctypes import wintypes
@@ -3947,7 +3957,6 @@ class App(PromptMixin, BaseTk):
                         if base_path.is_file():
                             files.append(str(base_path))
                             break
-                    # En Vestido, adjuntar la imagen exacta del escenario seleccionado.
                     scene_path = phase_dir / "Escenario_preparacion.jpg"
                     if scene_path.is_file():
                         files.append(str(scene_path))
@@ -3961,7 +3970,7 @@ class App(PromptMixin, BaseTk):
                 if not files:
                     raise OSError("No se encontraron archivos para copiar en esta parte.")
 
-                file_data = ("\0".join(files) + "\0\0").encode("utf-16le")
+                file_data = ("\\0".join(files) + "\\0\\0").encode("utf-16le")
 
                 class DROPFILES(ctypes.Structure):
                     _fields_ = [
@@ -3976,49 +3985,69 @@ class App(PromptMixin, BaseTk):
                 kernel32.GlobalLock.restype = ctypes.c_void_p
                 kernel32.GlobalLock.argtypes = [wintypes.HGLOBAL]
                 kernel32.GlobalUnlock.argtypes = [wintypes.HGLOBAL]
+                kernel32.GlobalFree.argtypes = [wintypes.HGLOBAL]
                 user32.SetClipboardData.restype = wintypes.HANDLE
                 user32.SetClipboardData.argtypes = [wintypes.UINT, wintypes.HANDLE]
 
                 hdrop = kernel32.GlobalAlloc(0x0002, ctypes.sizeof(drop) + len(file_data))
+                htext = None
                 if not hdrop:
                     raise OSError("No se pudo reservar memoria para copiar las fotografías.")
-                ptr = kernel32.GlobalLock(hdrop)
-                if not ptr:
-                    raise OSError("No se pudo acceder a la memoria de las fotografías.")
-                ctypes.memmove(ptr, ctypes.byref(drop), ctypes.sizeof(drop))
-                ctypes.memmove(ptr + ctypes.sizeof(drop), file_data, len(file_data))
-                kernel32.GlobalUnlock(hdrop)
-
-                text_data = (prompt + "\0").encode("utf-16le")
-                htext = kernel32.GlobalAlloc(0x0002, len(text_data))
-                if not htext:
-                    raise OSError("No se pudo reservar memoria para copiar el prompt.")
-                tptr = kernel32.GlobalLock(htext)
-                if not tptr:
-                    raise OSError("No se pudo acceder a la memoria del prompt.")
-                ctypes.memmove(tptr, text_data, len(text_data))
-                kernel32.GlobalUnlock(htext)
-
-                if not user32.OpenClipboard(None):
-                    raise OSError("Windows no ha permitido abrir el portapapeles.")
                 try:
-                    user32.EmptyClipboard()
-                    if not user32.SetClipboardData(15, hdrop):
-                        raise OSError("No se pudieron copiar las fotografías.")
-                    if not user32.SetClipboardData(13, htext):
-                        raise OSError("No se pudo copiar el texto del prompt.")
-                finally:
-                    user32.CloseClipboard()
+                    ptr = kernel32.GlobalLock(hdrop)
+                    if not ptr:
+                        raise OSError("No se pudo acceder a la memoria de las fotografías.")
+                    ctypes.memmove(ptr, ctypes.byref(drop), ctypes.sizeof(drop))
+                    ctypes.memmove(ptr + ctypes.sizeof(drop), file_data, len(file_data))
+                    kernel32.GlobalUnlock(hdrop)
 
-            self.status.configure(text=f"Parte {step_number} copiada al portapapeles: {phase_dir}")
-            if step_number == getattr(self, "_multi_phase_total_parts", 2):
-                self.after(500, self._start_final_photo_wait)
+                    text_data = (prompt + "\\0").encode("utf-16le")
+                    htext = kernel32.GlobalAlloc(0x0002, len(text_data))
+                    if not htext:
+                        raise OSError("No se pudo reservar memoria para copiar el prompt.")
+                    tptr = kernel32.GlobalLock(htext)
+                    if not tptr:
+                        raise OSError("No se pudo acceder a la memoria del prompt.")
+                    ctypes.memmove(tptr, text_data, len(text_data))
+                    kernel32.GlobalUnlock(htext)
+
+                    if not user32.OpenClipboard(None):
+                        raise OSError("Windows no ha permitido abrir el portapapeles.")
+                    try:
+                        user32.EmptyClipboard()
+                        if not user32.SetClipboardData(15, hdrop):
+                            raise OSError("No se pudieron copiar las fotografías.")
+                        hdrop = None
+                        if not user32.SetClipboardData(13, htext):
+                            raise OSError("No se pudo copiar el texto del prompt.")
+                        htext = None
+                    finally:
+                        user32.CloseClipboard()
+                finally:
+                    if hdrop:
+                        kernel32.GlobalFree(hdrop)
+                    if htext:
+                        kernel32.GlobalFree(htext)
+
+            copied = getattr(self, "_multi_phase_copied_parts", set())
+            copied.add(step_number)
+            self._multi_phase_copied_parts = copied
+            self._multi_phase_next_part = step_number + 1
+            self.status.configure(text=f"Parte {step_number} copiada correctamente al portapapeles.")
+
+            total = getattr(self, "_multi_phase_total_parts", 0)
+            if step_number == total and len(copied) == total:
+                if not getattr(self, "_final_wait_scheduled", False):
+                    self._final_wait_scheduled = True
+                    self.after(500, self._start_final_photo_wait)
+            return True
         except Exception as e:
             messagebox.showerror(
                 "No se pudo copiar la parte",
-                f"Los archivos siguen guardados en esta carpeta:\n{phase_dir}\n\nDetalle: {e}",
+                f"Los archivos siguen guardados en esta carpeta:\\n{phase_dir}\\n\\nDetalle: {e}",
                 parent=self,
             )
+            return False
 
     def _show_multi_phase_window(
         self, package_dir, phase_dirs, parts, step_labels=None,
@@ -4029,6 +4058,9 @@ class App(PromptMixin, BaseTk):
         # no dejar una pantalla intermedia ni retrasar la aparición de las partes.
         getattr(self, "_close_generation_wait", lambda: None)(force=True)
         self._multi_phase_total_parts = len(parts)
+        self._multi_phase_copied_parts = set()
+        self._multi_phase_next_part = 1
+        self._final_wait_scheduled = False
         win = tk.Toplevel(self)
         self.multi_phase_window = win
         height = min(680, 230 + len(parts) * 42)
@@ -4089,7 +4121,18 @@ class App(PromptMixin, BaseTk):
                 ),
             ).pack(fill="x", pady=3)
 
-        ttk.Button(win, text="Volver al selector", command=win.destroy).pack(padx=24, pady=(10, 14), anchor="center")
+        footer = ttk.Frame(win)
+        footer.pack(fill="x", padx=24, pady=(10, 14))
+        def open_package_folder():
+            try:
+                if os.name == "nt":
+                    os.startfile(str(package_dir))
+                else:
+                    raise OSError("La apertura directa de carpetas está disponible en Windows.")
+            except Exception as exc:
+                messagebox.showerror("No se pudo abrir la carpeta", str(exc), parent=win)
+        ttk.Button(footer, text="Abrir carpeta", command=open_package_folder).pack(side="left")
+        ttk.Button(footer, text="Cerrar", command=win.destroy).pack(side="right")
         win.bind("<Escape>", lambda _event: win.destroy())
         self._center_window(win, self)
         win.grab_set()
