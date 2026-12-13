@@ -5,8 +5,6 @@ on:
   push:
     branches:
       - 1.12d-independiente-distribucion-B
-    paths:
-      - ".github/workflows/build-1-12d-independent-B.yml"
   workflow_dispatch:
 
 concurrency:
