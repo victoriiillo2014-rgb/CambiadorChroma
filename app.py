@@ -3927,7 +3927,7 @@ class App(PromptMixin, BaseTk):
         self.status.configure(text=f"{len(parts)} partes preparadas en: {package_dir}")
         self._show_multi_phase_window(package_dir, phase_dirs, parts)
 
-    def _copy_phase_to_clipboard(self, phase_dir, prompt, references, step_number):
+    def _copy_phase_to_clipboard(self, phase_dir, prompt, references, step_number, schedule_final_wait=True):
         """Publica archivos y texto sin reentradas ni transferencias parciales silenciosas."""
         try:
             if os.name == "nt":
@@ -4037,7 +4037,7 @@ class App(PromptMixin, BaseTk):
 
             self.status.configure(text=f"Parte {step_number} copiada correctamente al portapapeles.")
             total = getattr(self, "_multi_phase_total_parts", 0)
-            if step_number == total and not getattr(self, "_final_wait_scheduled", False):
+            if schedule_final_wait and step_number == total and not getattr(self, "_final_wait_scheduled", False):
                 self._final_wait_scheduled = True
                 self.after(500, self._start_final_photo_wait)
             return True
@@ -4627,52 +4627,12 @@ class App(PromptMixin, BaseTk):
                 "en la carpeta donde está el programa.",
             )
             return
-        try:
-            self.clipboard_clear()
-            self.clipboard_append(prompt)
-            self.update()
-            # En Windows, publica los archivos reales (CF_HDROP) y el prompt (CF_UNICODETEXT)
-            # como dos formatos del mismo portapapeles, para que la app destino elija.
-            if os.name == "nt":
-                import ctypes
-                from ctypes import wintypes
-                files = [str(package_dir / "Texto_1_Reglas_generales.txt")] + [
-                    str(path) for path in ordered_package_files(package_dir, base_filename, order)
-                ]
-                file_data = ("\0".join(files) + "\0\0").encode("utf-16le")
-                class DROPFILES(ctypes.Structure):
-                    _fields_ = [("pFiles", wintypes.DWORD), ("pt_x", wintypes.LONG), ("pt_y", wintypes.LONG), ("fNC", wintypes.BOOL), ("fWide", wintypes.BOOL)]
-                drop = DROPFILES(ctypes.sizeof(DROPFILES), 0, 0, False, True)
-                user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
-                kernel32.GlobalAlloc.restype = wintypes.HGLOBAL
-                kernel32.GlobalAlloc.argtypes = [wintypes.UINT, ctypes.c_size_t]
-                kernel32.GlobalLock.restype = ctypes.c_void_p
-                kernel32.GlobalLock.argtypes = [wintypes.HGLOBAL]
-                kernel32.GlobalUnlock.argtypes = [wintypes.HGLOBAL]
-                user32.SetClipboardData.restype = wintypes.HANDLE
-                user32.SetClipboardData.argtypes = [wintypes.UINT, wintypes.HANDLE]
-                hdrop = kernel32.GlobalAlloc(0x0002, ctypes.sizeof(drop) + len(file_data))
-                ptr = kernel32.GlobalLock(hdrop)
-                ctypes.memmove(ptr, ctypes.byref(drop), ctypes.sizeof(drop))
-                ctypes.memmove(ptr + ctypes.sizeof(drop), file_data, len(file_data))
-                kernel32.GlobalUnlock(hdrop)
-                text_data = (prompt + "\0").encode("utf-16le")
-                htext = kernel32.GlobalAlloc(0x0002, len(text_data))
-                tptr = kernel32.GlobalLock(htext)
-                ctypes.memmove(tptr, text_data, len(text_data))
-                kernel32.GlobalUnlock(htext)
-                if not user32.OpenClipboard(None):
-                    raise OSError("Windows no ha permitido abrir el portapapeles.")
-                try:
-                    user32.EmptyClipboard()
-                    if not user32.SetClipboardData(15, hdrop):
-                        raise OSError("No se pudieron copiar las fotografías.")
-                    if not user32.SetClipboardData(13, htext):
-                        raise OSError("No se pudo copiar el texto del prompt.")
-                finally:
-                    user32.CloseClipboard()
-        except Exception as e:
-            messagebox.showerror("Error con el portapapeles", f"Se preparó la carpeta, pero no se pudo copiar su contenido al portapapeles:\n{e}")
+        self._multi_phase_total_parts = 1
+        self._final_wait_scheduled = False
+        if not self._copy_phase_to_clipboard(
+            package_dir, prompt, order, 1, schedule_final_wait=False
+        ):
+            return
         self.last_package_dir = str(package_dir)
         try:
             self.last_package_file.write_text(self.last_package_dir, encoding="utf-8")
@@ -4687,6 +4647,7 @@ class App(PromptMixin, BaseTk):
             f"Carpeta: {package_dir}\n\n"
             f"Contenido: {listing}",
         )
+        self._final_wait_scheduled = True
         self.after(500, self._start_final_photo_wait)
 
 
