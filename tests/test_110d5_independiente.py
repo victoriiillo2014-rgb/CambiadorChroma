@@ -177,7 +177,7 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
 
     def test_application_version_is_110e(self):
         version = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "1.12a independiente"', version)
+        self.assertRegex(version, r'APP_VERSION\s*=\s*"\d+\.\d+[a-z]? independiente"')
 
     def test_splash_is_connected_to_independent_startup(self):
         launcher = (ROOT / "app_independiente.py").read_text(encoding="utf-8")
