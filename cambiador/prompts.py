@@ -1694,17 +1694,20 @@ class PromptMixin:
                 self.sleeves_var.set(AUTO)
                 self.avoid_cleavage_var.set(False)
 
-            if "peinado.jpg" not in keep_names:
+            if "peinado.jpg" in all_names and "peinado.jpg" not in keep_names:
                 self.hair_color_var.set(AUTO)
                 self.hair_custom_var.set("")
                 self.hair_fantasy_var.set("Seleccionar tono")
                 self.bangs_var.set(AUTO)
                 self.hairstyle_var.set(AUTO)
                 self.hair_length_var.set(AUTO)
-            if "tono_piel_referencia.jpg" not in keep_names:
+            if (
+                "tono_piel_referencia.jpg" in all_names
+                and "tono_piel_referencia.jpg" not in keep_names
+            ):
                 self.skin_tone_var.set(SKIN_OPTIONS[0])
                 self.skin_custom_var.set("")
-            if not any(name in keep_names for name in ("uñas_manos.jpg", "uñas_pies.jpg")):
+            if "uñas_manos.jpg" in all_names and "uñas_manos.jpg" not in keep_names:
                 self.nail_length_var.set(AUTO)
                 self.nail_shape_var.set(AUTO)
                 self.nail_finish_var.set(AUTO)
