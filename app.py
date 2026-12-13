@@ -412,17 +412,9 @@ class App(PromptMixin, BaseTk):
             pass
 
     def _show_busy(self):
-        if getattr(self, "_busy_loading", None) is not None:
-            return
-        self._busy_loading = AnimatedLoadingWindow(self)
         self.update_idletasks()
-
     def _hide_busy(self):
-        window = getattr(self, "_busy_loading", None)
-        if window is not None:
-            window.close()
-            self._busy_loading = None
-
+        self.update_idletasks()
     def __init__(self):
         super().__init__()
         self._start_hidden = os.environ.get("CAMBIADOR_START_HIDDEN") == "1"
