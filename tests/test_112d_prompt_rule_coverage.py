@@ -14,6 +14,20 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("CHANGE EXCLUSION RULE", common_builder)
         self.assertIn("REGLA DE EXCLUSIÓN CAMBIOS", common_builder)
 
+    def test_detailed_prompt_contains_inverse_rule_for_every_control(self):
+        start = PROMPTS.index("def build_prompt_detailed(self):")
+        detailed_prompt = PROMPTS[start:]
+        self.assertIn("REGLA CAMBIOS INVERSA — PRIORIDAD OBLIGATORIA PARA TODOS LOS CONTROLES", detailed_prompt)
+        self.assertIn("EXCLÚYELA DE LA FOTO BASE", detailed_prompt)
+        self.assertIn("no examines, describas, memorices, compares", detailed_prompt)
+        self.assertIn("La característica modificada nunca debe recuperarse de BASE", detailed_prompt)
+
+    def test_multi_phase_builder_uses_dynamic_handoff_instruction(self):
+        self.assertIn(
+            "multi_phase_flow_instruction(part_number, len(chunks)",
+            PROMPTS,
+        )
+
     def test_brief_prompt_gets_background_and_pose_fallbacks(self):
         start = PROMPTS.index("def build_prompt(self):")
         end = PROMPTS.index("def build_prompts_two_phase(", start)
