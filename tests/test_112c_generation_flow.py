@@ -71,5 +71,13 @@ class GenerationFlow112cTests(unittest.TestCase):
         self.assertIn("window.close()", method)
         self.assertIn("self.deiconify()", method)
         self.assertIn("raise", method)
+    def test_design_archive_is_validated_before_current_work_is_cleared(self):
+        start = APP.index("    def precargar_diseno(")
+        end = APP.index("    def ", start + 10)
+        method = APP[start:end]
+        self.assertIn("Las variables guardadas no tienen una estructura válida.", method)
+        self.assertIn("Falta una imagen de", method)
+        self.assertIn("png_bytes_to_image(data)", method)
+        self.assertLess(method.index("variables = state.get"), method.index("for slot in self.slots.values()"))
 if __name__ == "__main__":
     unittest.main()
