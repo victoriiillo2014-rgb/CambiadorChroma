@@ -4331,6 +4331,7 @@ class App(PromptMixin, BaseTk):
             ('build_var', 'Sin cambios', 'complexión y volumen corporal', 'complexion'),
             ('skin_tone_var', 'Automático', 'tono y subtono de piel', 'piel'),
             ('hair_color_var', 'Automático', 'color del cabello', 'cabello'),
+            ('bangs_var', 'Automático', 'flequillo', 'cabello'),
             ('hairstyle_var', 'Automático', 'forma del peinado', 'cabello'),
             ('hair_length_var', 'Automático', 'longitud del cabello', 'cabello'),
             ('bangs_var', 'Automático', 'flequillo', 'cabello'),
