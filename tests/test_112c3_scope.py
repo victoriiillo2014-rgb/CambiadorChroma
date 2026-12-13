@@ -1,4 +1,5 @@
 from pathlib import Path
+import json
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -10,6 +11,8 @@ CLIPBOARD = (ROOT / "cambiador" / "portapapeles.py").read_text(encoding="utf-8")
 PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
 CONSTANTS = (ROOT / "cambiador" / "constantes.py").read_text(encoding="utf-8")
 INTEGRITY_RULES = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
+CONFIG_TEMPLATE = ROOT / "Cambiador_1.12d_configuracion.json"
+CONFIGURATION = (ROOT / "cambiador" / "configuracion.py").read_text(encoding="utf-8")
 
 
 class Cambiador112c3ScopeTests(unittest.TestCase):
@@ -19,12 +22,12 @@ class Cambiador112c3ScopeTests(unittest.TestCase):
         end = APP.index(next_marker, start)
         return APP[start:end]
 
-    def test_distribution_identity_is_112c3_3(self):
-        self.assertIn('APP_VERSION = "1.12c3-4 independiente"', VERSION)
-        self.assertIn('os.environ["CAMBIADOR_APP_VERSION"] = "1.12c3-4 independiente"', APP)
-        self.assertIn("1.12c3-4 independiente", VERSION_INFO)
-        self.assertIn("Cambiador_1.12c3-4_configuracion.json", WORKFLOW)
-        self.assertIn("Cambiador-1.12c3-4-independiente.zip", WORKFLOW)
+    def test_distribution_identity_is_112d(self):
+        self.assertIn('APP_VERSION = "1.12d independiente"', VERSION)
+        self.assertIn('os.environ["CAMBIADOR_APP_VERSION"] = "1.12d independiente"', APP)
+        self.assertIn("1.12d independiente", VERSION_INFO)
+        self.assertIn("Cambiador_1.12d_configuracion.json", WORKFLOW)
+        self.assertIn("Cambiador-1.12d-independiente.zip", WORKFLOW)
 
     def test_phase_copy_preserves_c2_file_order_and_d4_clipboard_protocol(self):
         method = self.method("_copy_phase_to_clipboard", "_show_multi_phase_window")
@@ -80,12 +83,12 @@ class Cambiador112c3ScopeTests(unittest.TestCase):
         self.assertLess(WORKFLOW.index("Ejecutar pruebas de regresión"), WORKFLOW.index("Construir aplicación independiente"))
 
     def test_vestidor_carries_selected_garment_to_vickia_and_keeps_identity_separate(self):
-        self.assertIn('os.environ["CAMBIADOR_APP_VERSION"] = "1.12c3-4 independiente"', APP)
+        self.assertIn('os.environ["CAMBIADOR_APP_VERSION"] = "1.12d independiente"', APP)
         self.assertIn('garment_reference = next(', APP)
         self.assertIn('"filename": "prenda_seleccionada.jpg"', APP)
         self.assertIn("VickIA debe sostener", APP)
         self.assertIn("REGLA ESPECÍFICA DE ROPA", APP)
-        self.assertIn("la clienta recuperada de la imagen intermedia", APP)
+        self.assertIn("la clienta original de la fotografía BASE", APP)
 
     def test_missing_reference_fallback_rules_are_explicit(self):
         self.assertIn("SCENE FALLBACK RULE — FONDO AND POSE", PROMPTS)
@@ -93,6 +96,52 @@ class Cambiador112c3ScopeTests(unittest.TestCase):
         self.assertIn("Si no hay FONDO", INTEGRITY_RULES)
         self.assertIn("Si no hay POSE", INTEGRITY_RULES)
 
+
+    def test_vestidor_first_package_includes_selected_garment_in_clipboard_order(self):
+        method = self.method("_copy_clothed_base_two_step", "_copy_instructions_single")
+        copy_method = self.method("_copy_phase_to_clipboard", "_show_multi_phase_window")
+        self.assertIn('"filename": "prenda_seleccionada.jpg"', method)
+        self.assertIn('preparation_dir / "prenda_seleccionada.jpg"', method)
+        self.assertIn("preparation_order.append(", method)
+        self.assertIn("for item in references:", copy_method)
+        self.assertIn('reference_path = phase_dir / item["filename"]', copy_method)
+
+    def test_second_package_attaches_base_only_when_both_scene_references_are_missing(self):
+        method = self.method("_copy_clothed_base_two_step", "_copy_instructions_single")
+        copy_method = self.method("_copy_phase_to_clipboard", "_show_multi_phase_window")
+        self.assertIn('self.slots["fondo"].image is None', method)
+        self.assertIn('self.slots["pose"].image is None', method)
+        self.assertIn('phase_dir / "base_referencia_original.jpg"', method)
+        self.assertIn('base_fallback_path = phase_dir / "base_referencia_original.jpg"', copy_method)
+        self.assertIn("files.append(str(base_fallback_path))", copy_method)
+        self.assertIn("porque no se ha seleccionado FONDO ni POSE", method)
+
+    def test_vestidor_second_part_keeps_base_identity_and_selected_garment(self):
+        method = self.method("_copy_clothed_base_two_step", "_copy_instructions_single")
+        self.assertIn("la clienta/protagonista es SIEMPRE la misma", method)
+        self.assertIn("fotografía BASE original", method)
+        self.assertIn("La imagen intermedia conserva la continuidad del escenario", method)
+        self.assertIn("La ropa seleccionada debe aplicarse exclusivamente", method)
+        self.assertNotIn("No vuelvas a utilizar ni solicites la fotografía original", method)
+
+    def test_final_wait_uses_compositor_close_protocol_without_deleting_saved_design(self):
+        method = self.method("_start_final_photo_wait", "precargar_diseno")
+        self.assertIn('state = {"seconds": 60}', method)
+        self.assertIn('win.protocol("WM_DELETE_WINDOW", close_wait)', method)
+        self.assertIn("self._cleanup_pending_package()", method)
+        self.assertIn("close_phase_window()", method)
+        self.assertNotIn("current_path.unlink", method[method.index("def close_wait():"):])
+
+    def test_112d_config_template_and_default_directories(self):
+        data = json.loads(CONFIG_TEMPLATE.read_text(encoding="utf-8"))
+        self.assertEqual(data["ajustes"], {})
+        self.assertEqual(data["directorios"], {})
+        self.assertTrue(data["independiente_memoria_limpia_v2"])
+        self.assertIn('models_dir = root / "Modelos"', CONFIGURATION)
+        self.assertIn('prompts_dir = root / "Prompts"', CONFIGURATION)
+        self.assertIn('designs_dir = root / "Diseños"', CONFIGURATION)
+        self.assertIn('props_dir = root / "Props"', CONFIGURATION)
+        self.assertIn("images_dir = windows_pictures_directory()", CONFIGURATION)
     def test_configuration_json_is_resolved_inside_application_folder(self):
         self.assertIn("_CONFIG_DIR = _APP_ROOT", CONSTANTS)
         self.assertIn("str(_CONFIG_DIR / f\"Cambiador_{_VERSION_FOR_FILE}_configuracion.json\")", CONSTANTS)
