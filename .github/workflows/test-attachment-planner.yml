@@ -1,4 +1,5 @@
 name: Pruebas de división lógica de paquetitos
+run-name: Validación de paquetitos - ${{ github.sha }}
 
 on:
   push:
