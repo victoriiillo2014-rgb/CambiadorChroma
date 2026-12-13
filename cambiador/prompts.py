@@ -998,7 +998,7 @@ class PromptMixin:
         if self.prompt_style_var.get().startswith("Breve"):
             if english:
                 prompt += (
-                    "\\n\\nCHANGE EXCLUSION RULE — apply separately to EVERY selected control, checkbox, "
+                    "\n\nCHANGE EXCLUSION RULE — apply separately to EVERY selected control, checkbox, "
                     "reference and modifier. When a feature is selected to change by a photo, value, color, "
                     "size, shape, length or written instruction, IGNORE that feature in the BASE completely: "
                     "do not inspect, describe, remember, compare or preserve its original appearance before "
@@ -1015,7 +1015,7 @@ class PromptMixin:
                 )
             else:
                 prompt += (
-                    "\\n\\nREGLA DE EXCLUSIÓN CAMBIOS — aplica por separado a CADA control, casilla, "
+                    "\n\nREGLA DE EXCLUSIÓN CAMBIOS — aplica por separado a CADA control, casilla, "
                     "referencia y modificador seleccionado. Cuando una característica se haya elegido para "
                     "cambiar mediante foto, valor, color, tamaño, forma, longitud o instrucción escrita, "
                     "IGNORA POR COMPLETO esa característica en BASE: no examines, describas, recuerdes, "
