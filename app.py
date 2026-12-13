@@ -3928,16 +3928,7 @@ class App(PromptMixin, BaseTk):
         self._show_multi_phase_window(package_dir, phase_dirs, parts)
 
     def _copy_phase_to_clipboard(self, phase_dir, prompt, references, step_number):
-        """Copia una parte y solo avanza cuando el portapapeles confirma la operación."""
-        expected = getattr(self, "_multi_phase_next_part", 1)
-        if step_number != expected:
-            messagebox.showwarning(
-                "Sigue el orden de las partes",
-                f"Primero debes copiar la parte {expected}. Después podrás copiar la parte {step_number}.",
-                parent=self,
-            )
-            return False
-
+        """Copia la parte seleccionada; la espera final solo se activa tras copiar la última."""
         try:
             self.clipboard_clear()
             self.clipboard_append(prompt)
@@ -4029,17 +4020,12 @@ class App(PromptMixin, BaseTk):
                     if htext:
                         kernel32.GlobalFree(htext)
 
-            copied = getattr(self, "_multi_phase_copied_parts", set())
-            copied.add(step_number)
-            self._multi_phase_copied_parts = copied
-            self._multi_phase_next_part = step_number + 1
             self.status.configure(text=f"Parte {step_number} copiada correctamente al portapapeles.")
 
             total = getattr(self, "_multi_phase_total_parts", 0)
-            if step_number == total and len(copied) == total:
-                if not getattr(self, "_final_wait_scheduled", False):
-                    self._final_wait_scheduled = True
-                    self.after(500, self._start_final_photo_wait)
+            if step_number == total and not getattr(self, "_final_wait_scheduled", False):
+                self._final_wait_scheduled = True
+                self.after(500, self._start_final_photo_wait)
             return True
         except Exception as e:
             messagebox.showerror(
@@ -4058,8 +4044,6 @@ class App(PromptMixin, BaseTk):
         # no dejar una pantalla intermedia ni retrasar la aparición de las partes.
         getattr(self, "_close_generation_wait", lambda: None)(force=True)
         self._multi_phase_total_parts = len(parts)
-        self._multi_phase_copied_parts = set()
-        self._multi_phase_next_part = 1
         self._final_wait_scheduled = False
         win = tk.Toplevel(self)
         self.multi_phase_window = win
