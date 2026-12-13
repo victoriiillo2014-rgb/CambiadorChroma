@@ -6,6 +6,10 @@ on:
       - 1.12c3
   workflow_dispatch:
 
+concurrency:
+  group: build-1-12c3-independent
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
