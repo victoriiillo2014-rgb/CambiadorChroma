@@ -29,7 +29,10 @@ class GenerationFlow112cTests(unittest.TestCase):
         end = APP.index("    def _show_multi_phase_window(", start)
         method = APP[start:end]
         self.assertIn("kernel32.GlobalFree(hdrop)", method)
+        self.assertIn("clipboard_open = True", method)
+        self.assertIn("user32.EmptyClipboard()", method)
         self.assertIn("kernel32.GlobalFree(htext)", method)
+        self.assertNotIn("self.update()", method)
         self.assertIn("hdrop = None", method)
         self.assertIn("htext = None", method)
 
@@ -48,7 +51,7 @@ class GenerationFlow112cTests(unittest.TestCase):
         end = APP.index("    def _ask_vestido_chroma_options(", start)
         method = APP[start:end]
         self.assertIn('text="Abrir carpeta"', method)
-        self.assertIn('text="Cerrar"', method)
+        self.assertIn('text="Volver al selector"', method)
 
 
 if __name__ == "__main__":
