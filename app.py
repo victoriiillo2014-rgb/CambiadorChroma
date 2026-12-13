@@ -4455,7 +4455,7 @@ class App(PromptMixin, BaseTk):
                         "Localiza a la clienta en la imagen intermedia y conserva fielmente su rostro, "
                         "identidad, edad aparente, cabello, piel, cuerpo, anatomía, silueta y proporciones "
                         "de la fotografía BASE. No elijas a VickIA como BASE, no intercambies sus "
-                        "identidades y no fusiones a las dos personas. 
+                        "identidades y no fusiones a las dos personas. "
                         "VickIA sigue siendo la segunda persona de la escena: consérvala en su papel y "
                         "posición del Vestidor/Peluquería/Uñas cuando las reglas de composición y el fondo "
                         "lo permitan; nunca la conviertas en la clienta ni uses su aspecto para modificarla. "
@@ -4464,7 +4464,7 @@ class App(PromptMixin, BaseTk):
                         "continuación de esa misma persona, no una identidad nueva. Si se adjunta "
                         "base_referencia_original.jpg porque faltan FONDO y POSE, úsala para confirmar "
                         "identidad y recuperar únicamente el fondo y la pose que faltan; no copies de ella "
-                        "ninguna prenda que contradiga las opciones seleccionadas. 
+                        "ninguna prenda que contradiga las opciones seleccionadas. "
                         "No repitas la preparación chroma ni vuelvas a generar la escena desde cero. "
                         "Aplica ahora las opciones, referencias y ajustes seleccionados en Cambiador "
                         "sobre ESA MISMA CLIENTA. Cada fotografía adjunta aporta exclusivamente el "
@@ -4479,7 +4479,7 @@ class App(PromptMixin, BaseTk):
                         "seleccionadas en Cambiador, sin alterar la identidad ni el cuerpo de BASE. La imagen " 
                         "intermedia conserva la continuidad del escenario y la colocación de la clienta; " 
                         "la fotografía BASE original determina quién es esa clienta. La imagen intermedia "
-                        "que aparece en ella es la única BASE humana de este segundo envío.\n\n"
+
                         + composition_prompt
                     )
                     if use_original_base_fallback:
@@ -4489,7 +4489,7 @@ class App(PromptMixin, BaseTk):
                             "Utilízala para recuperar el fondo/escena original y la pose original de la "
                             "fotografía BASE, además de conservar los componentes no seleccionados según "
                             "las reglas generales. La identidad y el cuerpo de la clienta deben seguir "
-                            "siendo los de la imagen intermedia; esta foto no sustituye a esa clienta. "
+
                             "No recuperes prendas originales que contradigan las prendas seleccionadas "
                             "en Cambiador.\\n\\n"
                             + composition_prompt
