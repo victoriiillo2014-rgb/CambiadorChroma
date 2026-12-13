@@ -2060,8 +2060,19 @@ class App(PromptMixin, BaseTk):
 
         self._center_window(win, self)
         win.grab_set()
+
+        def close_wait():
+            self._final_photo_wait_active = False
+            win.destroy()
+            close_phase_window()
+            self._cleanup_pending_package()
+            self.status.configure(text="Generación terminada. Archivos temporales eliminados.")
+
+        win.protocol("WM_DELETE_WINDOW", close_wait)
+
         def release_wait_guard():
             self._final_photo_wait_active = False
+
         win.bind("<Destroy>", lambda event: release_wait_guard() if event.widget is win else None)
         tick()
     def precargar_diseno(self):
