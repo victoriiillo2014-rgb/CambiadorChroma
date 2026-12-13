@@ -29,22 +29,22 @@ def windows_documents_directory():
 
 
 def default_directories():
-    models_dir = windows_documents_directory() / "Modelos"
-    models_dir.mkdir(parents=True, exist_ok=True)
-    designs_dir = app_folder() / "Diseños"
-    designs_dir.mkdir(parents=True, exist_ok=True)
-    # La independiente utiliza la carpeta Imágenes estándar del usuario.
+    # Todos los directorios preestablecidos viven junto a la aplicación.
+    root = app_folder()
+    models_dir = root / "Modelos"
+    prompts_dir = root / "Prompts"
+    designs_dir = root / "Diseños"
+    props_dir = root / "Props"
+    for directory in (models_dir, prompts_dir, designs_dir, props_dir):
+        directory.mkdir(parents=True, exist_ok=True)
+
+    # La carpeta de imágenes permanece en la ubicación estándar de Windows.
     images_dir = windows_pictures_directory()
     images_dir.mkdir(parents=True, exist_ok=True)
-    props_candidates = (
-        app_folder() / "Props",
-        models_dir / "Props",
-    )
-    existing_props = next((path for path in props_candidates if path.is_dir()), None)
     return {
         "modelos": str(models_dir),
-        "props": str(existing_props) if existing_props else "",
-        "prompts": str(models_dir),
+        "props": str(props_dir),
+        "prompts": str(prompts_dir),
         "imagenes": str(images_dir),
         "disenos": str(designs_dir),
     }
