@@ -66,14 +66,23 @@ class DirectoryConfigurationTests(unittest.TestCase):
                 cfg["directorios"] = {
                     "prompts": str(selected_prompts),
                     "imagenes": str(selected_images),
+                    "props": str(root / "Props_antiguo"),
+                }
+                cfg["ajustes_iniciales"] = {
+                    "sin_bulto": True,
+                    "maquillaje_natural": False,
                 }
                 self.assertTrue(configuracion.save_config(cfg))
+                saved_json = json.loads(config_file.read_text(encoding="utf-8"))
+                self.assertNotIn("props", saved_json["directorios"])
                 loaded = configuracion.load_config()
                 package = configuracion.create_model_package(loaded)
 
             self.assertEqual(Path(loaded["directorios"]["prompts"]), selected_prompts)
             self.assertNotIn("props", loaded["directorios"])
             self.assertEqual(Path(loaded["directorios"]["imagenes"]), selected_images)
+            self.assertTrue(loaded["ajustes_iniciales"]["sin_bulto"])
+            self.assertFalse(loaded["ajustes_iniciales"]["maquillaje_natural"])
             self.assertTrue(package.is_dir())
             self.assertEqual(package.parent, selected_prompts)
 
