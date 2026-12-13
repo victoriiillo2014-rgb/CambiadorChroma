@@ -3,7 +3,7 @@ name: Build Cambiador 1.12a independiente
 on:
   push:
     branches:
-      - 1.12a-independiente
+      - 1.12a
   workflow_dispatch:
 
 permissions:
