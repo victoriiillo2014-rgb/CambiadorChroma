@@ -3911,7 +3911,8 @@ class App(PromptMixin, BaseTk):
                 (phase_dir / "mensaje.txt").write_text(prompt, encoding="utf-8")
         except Exception as e:
             getattr(self, "_close_generation_wait", lambda: None)()
-            getattr(self, "_cleanup_pending_package", lambda: None)()
+            if "package_dir" in locals() and getattr(self, "_pending_package_cleanup", None) == package_dir:
+                getattr(self, "_cleanup_pending_package", lambda: None)()
             messagebox.showerror(
                 "No se pudo preparar la generación",
                 "No se han podido preparar todas las partes de fotografías y prompts.\n\n"
@@ -4514,7 +4515,8 @@ class App(PromptMixin, BaseTk):
 
         except Exception as e:
             getattr(self, "_close_generation_wait", lambda: None)()
-            getattr(self, "_cleanup_pending_package", lambda: None)()
+            if "package_dir" in locals() and getattr(self, "_pending_package_cleanup", None) == package_dir:
+                getattr(self, "_cleanup_pending_package", lambda: None)()
             messagebox.showerror(
                 "No se pudo crear el paquete de dos pasos",
                 "No se han podido guardar la preparación y la composición completa.\n\n"
@@ -4626,7 +4628,8 @@ class App(PromptMixin, BaseTk):
                 )
             (package_dir / "mensaje.txt").write_text(prompt, encoding="utf-8")
         except Exception as e:
-            getattr(self, "_cleanup_pending_package", lambda: None)()
+            if "package_dir" in locals() and getattr(self, "_pending_package_cleanup", None) == package_dir:
+                getattr(self, "_cleanup_pending_package", lambda: None)()
             messagebox.showerror(
                 "No se pudo crear el paquete",
                 "No se han podido guardar las fotografías.\n\n"
