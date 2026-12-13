@@ -5,6 +5,7 @@ ROOT = Path(__file__).resolve().parents[1]
 APP = (ROOT / "app.py").read_text(encoding="utf-8")
 VERSION = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
 WORKFLOW = (ROOT / ".github" / "workflows" / "build-1-12c3-independent.yml").read_text(encoding="utf-8")
+VERSION_INFO = (ROOT / "version_info.txt").read_text(encoding="utf-8")
 CLIPBOARD = (ROOT / "cambiador" / "portapapeles.py").read_text(encoding="utf-8")
 
 
@@ -18,6 +19,7 @@ class Cambiador112c3ScopeTests(unittest.TestCase):
     def test_distribution_identity_is_112c3(self):
         self.assertIn('APP_VERSION = "1.12c3 independiente"', VERSION)
         self.assertIn('os.environ["CAMBIADOR_APP_VERSION"] = "1.12c3 independiente"', APP)
+        self.assertIn("1.12c3 independiente", VERSION_INFO)
         self.assertIn("Cambiador_1.12c3_configuracion.json", WORKFLOW)
         self.assertIn("Cambiador-1.12c3-independiente.zip", WORKFLOW)
 
