@@ -1,0 +1,28 @@
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
+
+
+class PromptModeRuleCoverageTests(unittest.TestCase):
+    def test_brief_prompt_gets_inverse_changes_rule(self):
+        start = PROMPTS.index("def build_prompt(self):")
+        end = PROMPTS.index("def build_prompts_two_phase(", start)
+        common_builder = PROMPTS[start:end]
+        self.assertIn('if self.prompt_style_var.get().startswith("Breve"):', common_builder)
+        self.assertIn("CHANGE EXCLUSION RULE", common_builder)
+        self.assertIn("REGLA DE EXCLUSIÓN CAMBIOS", common_builder)
+
+    def test_brief_prompt_gets_background_and_pose_fallbacks(self):
+        start = PROMPTS.index("def build_prompt(self):")
+        end = PROMPTS.index("def build_prompts_two_phase(", start)
+        common_builder = PROMPTS[start:end]
+        self.assertIn("BACKGROUND FALLBACK", common_builder)
+        self.assertIn("POSE FALLBACK", common_builder)
+        self.assertIn("FONDO: utiliza FONDO si existe", common_builder)
+        self.assertIn("persona principal de FONDO", common_builder)
+
+
+if __name__ == "__main__":
+    unittest.main()
