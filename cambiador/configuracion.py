@@ -29,13 +29,15 @@ def windows_documents_directory():
 
 
 def default_directories():
-    models_dir = windows_documents_directory() / "Modelos"
+    # En la distribución independiente, las carpetas de trabajo viven junto al EXE.
+    base_dir = app_folder()
+    models_dir = base_dir / "Modelos"
     models_dir.mkdir(parents=True, exist_ok=True)
-    prompts_dir = windows_documents_directory() / "Prompts"
+    prompts_dir = base_dir / "Prompts"
     prompts_dir.mkdir(parents=True, exist_ok=True)
-    designs_dir = app_folder() / "Diseños"
+    designs_dir = base_dir / "Diseños"
     designs_dir.mkdir(parents=True, exist_ok=True)
-    # La independiente utiliza la carpeta Imágenes estándar del usuario.
+    # Imágenes conserva la carpeta estándar local del usuario de Windows.
     images_dir = windows_pictures_directory()
     images_dir.mkdir(parents=True, exist_ok=True)
     return {
@@ -96,9 +98,8 @@ def load_config():
         defaults.update({key: bool(stored_defaults.get(key, value)) for key, value in defaults.items()})
         stored_dirs = data.get("directorios", {})
 
-        # Migrar solo la antigua ruta predeterminada de Windows (Pictures o
-        # la carpeta personal usada como fallback). Las carpetas elegidas por
-        # el usuario se conservan sin cambios.
+        # Migrar las rutas predeterminadas de la versión anterior a las carpetas
+        # que ahora viven junto al EXE. Las rutas elegidas manualmente se conservan.
         legacy_default_images = (
             Path.home() / "Pictures",
             Path.home(),
@@ -107,6 +108,17 @@ def load_config():
         if saved_images and any(_same_path(saved_images, old_path) for old_path in legacy_default_images):
             stored_dirs = dict(stored_dirs)
             stored_dirs["imagenes"] = dirs["imagenes"]
+
+        stored_dirs = dict(stored_dirs)
+        legacy_work_dirs = {
+            "modelos": windows_documents_directory() / "Modelos",
+            "prompts": windows_documents_directory() / "Prompts",
+            "disenos": app_folder() / "Diseños",
+        }
+        for key, old_path in legacy_work_dirs.items():
+            saved_path = stored_dirs.get(key)
+            if saved_path and _same_path(saved_path, old_path):
+                stored_dirs[key] = dirs[key]
 
         dirs.update({key: str(stored_dirs.get(key) or value) for key, value in dirs.items()})
         clean = {
