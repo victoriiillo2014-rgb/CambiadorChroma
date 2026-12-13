@@ -1,13 +1,14 @@
-name: Build Cambiador 1.12c3 independiente
+name: Build Cambiador 1.12c3-3 independiente
 
 on:
   push:
     branches:
       - 1.12c3
+      - 1.12c3-3
   workflow_dispatch:
 
 concurrency:
-  group: build-1-12c3-independent
+  group: build-1-12c3-3-independent
   cancel-in-progress: true
 
 permissions:
@@ -59,17 +60,17 @@ jobs:
       - name: Preparar ZIP de distribución
         shell: pwsh
         run: |
-          $folder = "Cambiador-1.12c3-independiente"
+          $folder = "Cambiador-1.12c3-3-independiente"
           New-Item -ItemType Directory -Force -Path $folder | Out-Null
           Copy-Item "dist/Cambiador/*" $folder -Recurse -Force
           Copy-Item "README.md" $folder -Force
-          Copy-Item "Cambiador_1.12c3_configuracion.json" $folder -Force
+          Copy-Item "Cambiador_1.12c3-3_configuracion.json" $folder -Force
           Compress-Archive -Path "$folder/*" -DestinationPath "$folder.zip" -Force
 
       - name: Publicar ZIP como artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: Cambiador-1.12c3-independiente
-          path: Cambiador-1.12c3-independiente.zip
+          name: Cambiador-1.12c3-3-independiente
+          path: Cambiador-1.12c3-3-independiente.zip
           if-no-files-found: error
           retention-days: 14
