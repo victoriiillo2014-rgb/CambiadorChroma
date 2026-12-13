@@ -114,7 +114,7 @@ class Cambiador112c3ScopeTests(unittest.TestCase):
         self.assertIn('base_fallback_path = phase_dir / "base_referencia_original.jpg"', copy_method)
         self.assertIn("files.append(str(base_fallback_path))", copy_method)
         self.assertIn("porque no se ha seleccionado FONDO", method)
-        self.assertIn("si tampoco se ha seleccionado", method)
+        self.assertIn("Si tampoco se ha seleccionado", method)
         self.assertIn("si hay una POSE seleccionada", method)
 
     def test_vestidor_second_part_keeps_base_identity_and_selected_garment(self):
