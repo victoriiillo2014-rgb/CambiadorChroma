@@ -8,7 +8,7 @@ PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
 class SplitManualModifierPreservationTests(unittest.TestCase):
     def test_hair_controls_are_reserved_only_when_hair_reference_is_later(self):
         self.assertIn(
-            'if "peinado.jpg" in all_names and "peinado.jpg" not in keep_names:',
+            '("peinado.jpg" in all_names and "peinado.jpg" not in keep_names)',
             PROMPTS,
         )
 
