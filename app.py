@@ -36,7 +36,7 @@ from cambiador.constantes import *
 from cambiador.configuracion import app_folder, create_model_package, load_config, save_config
 from cambiador.vistas_imagen import ImageView, ZoomImageView, HairCropDialog, ImageSlot
 from cambiador.prompts import PromptMixin
-from cambiador.referencias import ordered_package_files
+from cambiador.referencias import ordered_package_files, attachment_reference_capacities
 from cambiador.portapapeles import build_clipboard_payload, publish_clipboard_payload
 
 
@@ -3850,17 +3850,27 @@ class App(PromptMixin, BaseTk):
         reference_count = len(references)
         total_photo_count = reference_count + 1
         hand_mode = self.base_is_normal and self.base_description.lower() == "solo uñas"
-        if total_photo_count <= 8 or hand_mode:
+        first_capacity, continuation_capacity = attachment_reference_capacities()
+        if reference_count <= first_capacity:
             return self._copy_instructions_single()
+        if hand_mode:
+            messagebox.showerror(
+                "Demasiados adjuntos para Solo uñas",
+                f"Este modo necesita enviar {reference_count + 3} archivos y el máximo es 10. "
+                "No se dividirá automáticamente para evitar alterar su flujo especial.",
+                parent=self,
+            )
+            getattr(self, "_close_generation_wait", lambda: None)()
+            return
 
-        # La primera parte reserva un archivo para Texto 1: admite 7 referencias;
-        # las continuaciones admiten 8 porque no adjuntan de nuevo la foto BASE.
-        part_count = 1 + (reference_count // 8)
+        remaining = reference_count - first_capacity
+        part_count = 1 + (remaining + continuation_capacity - 1) // continuation_capacity
         accepted = messagebox.askokcancel(
             "Generación en varias partes",
             f"Hay {total_photo_count} fotografías contando la foto BASE. Cambiador lo dividirá en {part_count} partes.\n\n"
-            "Cada parte tendrá un máximo de 10 archivos: Texto 1, el archivo de instrucciones y las fotografías. "
-            "La parte 1 incluirá la foto BASE y hasta 7 referencias; las partes siguientes, hasta 8 referencias. "
+            "Cada envío se calcula con un máximo de 10 adjuntos, contando Texto 1, mensaje.txt, la BASE cuando corresponda "
+            "y todas las fotografías adicionales que esa fase necesite. "
+            f"La parte 1 admite hasta {first_capacity} referencias; las continuaciones, hasta {continuation_capacity}. "
             "Copia cada parte en orden y continúa siempre en la misma conversación de la IA; cada parte posterior "
             "continuará desde el resultado generado en la parte anterior.\n\n"
             "FORMATO DE IMAGEN: Gemini genera normalmente las imágenes en WEBP y Google IA en JPG. "
@@ -3935,13 +3945,14 @@ class App(PromptMixin, BaseTk):
                     "La referencia de pose está activada, pero pose.jpg no se conserva exactamente "
                     "una vez al repartir las fotografías entre las partes."
                 )
+            first_capacity, continuation_capacity = attachment_reference_capacities()
             for index, (_prompt, order) in enumerate(parts):
-                reference_limit = 7 if index == 0 else 8
+                reference_limit = first_capacity if index == 0 else continuation_capacity
                 if len(order) > reference_limit:
                     raise RuntimeError(
-                        f"La parte {index + 1} supera su límite de {reference_limit} referencias."
+                        f"La parte {index + 1} supera su capacidad calculada de {reference_limit} referencias."
                     )
-                attached_files = len(order) + 2 + (1 if index == 0 else 0)
+                attached_files = len(order) + (3 if index == 0 else 2)
                 if attached_files > 10:
                     raise RuntimeError(
                         f"La parte {index + 1} necesitaría {attached_files} archivos; el máximo permitido es 10."
@@ -3994,8 +4005,9 @@ class App(PromptMixin, BaseTk):
             if os.name == "nt":
                 files = []
                 rules_path = phase_dir / "Texto_1_Reglas_generales.txt"
-                if rules_path.is_file():
-                    files.append(str(rules_path))
+                if not rules_path.is_file():
+                    raise OSError("Falta Texto_1_Reglas_generales.txt en esta parte.")
+                files.append(str(rules_path))
                 if step_number == 1:
                     for base_name in ("original.jpg", "mono.jpg"):
                         base_path = phase_dir / base_name
@@ -4010,10 +4022,16 @@ class App(PromptMixin, BaseTk):
                     if reference_path.is_file() and str(reference_path) not in files:
                         files.append(str(reference_path))
                 message_path = phase_dir / "mensaje.txt"
-                if message_path.is_file():
-                    files.append(str(message_path))
-                if not files:
-                    raise OSError("No se encontraron archivos para copiar en esta parte.")
+                if not message_path.is_file():
+                    raise OSError("Falta mensaje.txt en esta parte.")
+                files.append(str(message_path))
+                if len(files) > 10:
+                    raise OSError(
+                        f"Esta parte contiene {len(files)} adjuntos; el máximo permitido es 10. "
+                        "No se copiará un envío incompleto o fuera de límite."
+                    )
+                if len(files) != len(set(files)):
+                    raise OSError("Esta parte contiene archivos duplicados en el envío.")
                 file_data, text_data = build_clipboard_payload(files, prompt)
                 publish_clipboard_payload(file_data, text_data)
             else:
@@ -4261,8 +4279,11 @@ class App(PromptMixin, BaseTk):
             )
             composition_parts = self.build_prompts_multi_phase(
                 full_order,
-                first_part_capacity=6 if use_original_base_background else 7,
-                continuation_capacity=7,
+                max_attachments=10,
+                first_fixed_attachments=2,
+                continuation_fixed_attachments=2,
+                first_reserved_attachments=1 + (1 if use_original_base_background else 0),
+                continuation_reserved_attachments=1,
             )
         except Exception as e:
             getattr(self, "_close_generation_wait", lambda: None)()
