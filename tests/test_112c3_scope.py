@@ -10,7 +10,8 @@ WORKFLOW = (ROOT / ".github" / "workflows" / "build-1-12c3-independent.yml").rea
 class Cambiador112c3ScopeTests(unittest.TestCase):
     def method(self, name, next_name):
         start = APP.index(f"    def {name}(")
-        end = APP.index(f"    def {next_name}(", start)
+        next_marker = f"def {next_name}("
+        end = APP.index(next_marker, start)
         return APP[start:end]
 
     def test_distribution_identity_is_112c3(self):
@@ -46,7 +47,7 @@ class Cambiador112c3ScopeTests(unittest.TestCase):
 
     def test_busy_guard_covers_generation_entry_points(self):
         for name in ("copy_instructions", "_copy_instructions_split", "_copy_clothed_base_two_step", "_copy_instructions_single"):
-            marker = f"    @_busy_indicator\\n    def {name}("
+            marker = f"    @_busy_indicator\n    def {name}("
             self.assertIn(marker, APP)
 
     def test_build_runs_scope_tests_before_packaging(self):
