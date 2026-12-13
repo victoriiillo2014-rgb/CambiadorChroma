@@ -2062,7 +2062,7 @@ class PromptMixin:
                     "or reinterpret the design. Do not copy the reference hand, fingers or skin."
                 )
             else:
-                lines.append("- FINGERNAILS: do not create a new design; preserve the BASE fingernails unchanged.")
+                lines.append("- FINGERNAILS: use the BASE fingernails as the source. If no hand-nail selector is active, preserve them unchanged; otherwise modify only the selected attributes and preserve every other original detail.")
             if self.slots["unas_pies"].image is not None:
                 n = ref(FILE_NAMES["unas_pies"], NAMES["unas_pies"], self.slots["unas_pies"].image)
                 lines.append(
@@ -2080,7 +2080,7 @@ class PromptMixin:
                 f"finish: {self._en(NAIL_FINISH_EN, self.nail_finish_var.get())}" if self._en(NAIL_FINISH_EN, self.nail_finish_var.get()) else "",
             ) if b]
             if bits:
-                lines.append(f"- HAND NAIL SETTINGS ONLY (do not override the feet reference): {', '.join(bits)}.")
+                lines.append(f"- HAND NAIL SETTINGS ONLY (do not override the feet reference): combine the selected settings and modify only these attributes: {', '.join(bits)}. Preserve all other nail attributes from the hand-nail reference if attached; otherwise preserve them from BASE.")
             if self.image_style_enabled():
                 lines.append(self.image_style_line_en())
             else:
@@ -2416,7 +2416,7 @@ class PromptMixin:
                 order.append({"filename": FILE_NAMES["unas_manos"], "label": NAMES["unas_manos"], "image": self.slots["unas_manos"].image})
                 lines.append(f"REFERENCIA EXCLUSIVA DE UÑAS DE MANOS: {FILE_NAMES['unas_manos']} es la autoridad visual para las uñas de las manos. Reproduce fielmente cada diseño visible, sin copiar la mano, dedos ni piel de la referencia.")
             else:
-                lines.append("SIN REFERENCIA DE UÑAS DE MANOS: conserva exactamente las uñas de las manos de la BASE; no inventes un diseño.")
+                lines.append("SIN REFERENCIA DE UÑAS DE MANOS: utiliza las uñas de la BASE como fuente. Si no hay selectores activos, consérvalas exactamente; si los hay, modifica solo los atributos seleccionados y conserva todos los demás detalles originales.")
             if self.slots["unas_pies"].image is not None:
                 order.append({"filename": FILE_NAMES["unas_pies"], "label": NAMES["unas_pies"], "image": self.slots["unas_pies"].image})
                 lines.append(f"REFERENCIA EXCLUSIVA DE UÑAS DE PIES: {FILE_NAMES['unas_pies']} es la autoridad visual para las uñas de los pies. Reproduce fielmente cada diseño visible, sin copiar los pies, dedos ni piel de la referencia.")
@@ -2424,7 +2424,7 @@ class PromptMixin:
                 lines.append("SIN REFERENCIA DE UÑAS DE PIES: conserva exactamente las uñas de los pies de la BASE; no inventes un diseño.")
             nail_desc = self.nail_description()
             if nail_desc:
-                lines.append(f"AJUSTES DE UÑAS DE LA APLICACIÓN ({nail_desc}): se aplican exclusivamente a las uñas de las manos y solo en los aspectos indicados; no deben alterar ni sustituir el diseño de la referencia de pies.")
+                lines.append(f"AJUSTES DE UÑAS DE LA APLICACIÓN ({nail_desc}): combina todos los selectores activos y modifica únicamente los atributos indicados. Si hay referencia de manos, conserva de ella todos los demás detalles; si no la hay, conserva esos detalles de BASE. Se aplican exclusivamente a las uñas de las manos y nunca deben alterar ni sustituir el diseño de la referencia de pies.")
             if self.image_style_enabled():
                 lines.append(self.image_style_line_es())
             else:
