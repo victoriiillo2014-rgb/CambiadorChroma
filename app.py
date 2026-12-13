@@ -1846,7 +1846,7 @@ class App(PromptMixin, BaseTk):
         frame = ttk.Frame(win, padding=18)
         frame.pack(fill="both", expand=True)
         label = ttk.Label(
-            frame, text="", wraplength=350, justify="center",
+            frame, text="", wraplength=340, justify="center",
             font=("Segoe UI", 10),
         )
         label.pack(fill="both", expand=True)
