@@ -139,7 +139,11 @@ def load_config():
             clean["independiente_memoria_limpia_v2"] = True
         CONFIG_FILE.write_text(json.dumps(clean, ensure_ascii=False), encoding="utf-8")
         return clean
-    except Exception:
+    except Exception as exc:
+        # En la independiente, si el JSON local existe pero no puede leerse o procesarse,
+        # no se sustituye por valores nuevos ni se busca otra configuración.
+        if clean_independent and CONFIG_FILE.exists():
+            raise RuntimeError(f"No se pudo leer la configuración local de Cambiador: {CONFIG_FILE}") from exc
         clean = {
             "ajustes": {},
             "ajustes_iniciales": defaults,
