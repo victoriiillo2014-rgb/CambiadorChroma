@@ -38,7 +38,6 @@ from cambiador.vistas_imagen import ImageView, ZoomImageView, HairCropDialog, Im
 from cambiador.prompts import PromptMixin
 from cambiador.referencias import ordered_package_files
 from cambiador.portapapeles import build_clipboard_payload, publish_clipboard_payload
-from cambiador.portapapeles import build_clipboard_payload
 
 
 def _timestamp_cleanup_candidates(root, cutoff):
