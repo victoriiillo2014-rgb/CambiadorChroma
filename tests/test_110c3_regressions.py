@@ -68,9 +68,9 @@ class Cambiador110c3RegressionTests(unittest.TestCase):
         self.assertIn('_installation_dir / f"Cambiador_{VERSION_TAG}_configuracion.json"', entry)
 
     def test_version_is_112a(self):
-        self.assertEqual(app.APP_VERSION, "1.12a independiente")
+        self.assertEqual(app.APP_VERSION, "1.12b independiente")
         version_source = Path("cambiador/version.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "1.12a independiente"', version_source)
+        self.assertIn('APP_VERSION = "1.12b independiente"', version_source)
         self.assertIn("VERSION_TAG = APP_VERSION.split()[0].replace", version_source)
 
 
