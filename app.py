@@ -4113,8 +4113,8 @@ class App(PromptMixin, BaseTk):
             self.status.configure(text=f"Parte {step_number} copiada correctamente al portapapeles.")
             total = getattr(self, "_multi_phase_total_parts", 0)
             if schedule_final_wait and step_number == total and not getattr(self, "_final_wait_scheduled", False):
-                self._final_wait_scheduled = True
                 self.after(500, self._start_final_photo_wait)
+                self._final_wait_scheduled = True
             return True
         except Exception as e:
             messagebox.showerror(
@@ -4728,8 +4728,8 @@ class App(PromptMixin, BaseTk):
             f"Carpeta: {package_dir}\n\n"
             f"Contenido: {listing}",
         )
-        self._final_wait_scheduled = True
         self.after(500, self._start_final_photo_wait)
+        self._final_wait_scheduled = True
 
 
 
