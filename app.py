@@ -4600,7 +4600,7 @@ class App(PromptMixin, BaseTk):
                     'y referencias específicas de Cambiador:\n'
                     f'{changed_text}\n\n'
                     'Si está marcada la casilla «Silueta lisa en la entrepierna (sin bulto)» («Ocultar bulto»), '
-                    'no reproduzcas el volumen genital original. Si no está marcada, conserva el volumen y la anatomía '
+                    'no reproduzcas el volumen genital original. Si no está marcada, conserva el volumen y la anatomía genital masculina que muestra la BASE. Aplica la misma lógica a '
                     'cada control: solo cambia lo seleccionado y conserva lo demás. La BASE original NO sustituye '
                     'a la persona ni a la imagen generada anteriormente; es únicamente una fuente anatómica selectiva.\n\n'
                 )
