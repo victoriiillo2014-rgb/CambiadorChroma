@@ -9,17 +9,17 @@ PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
 class VickiaPackageCapacityTests(unittest.TestCase):
     def test_composition_capacity_depends_on_original_background_attachment(self):
         self.assertIn(
-            "first_part_capacity=7 if use_original_base_background else 8",
+            "first_reserved_attachments=1 + (1 if use_original_base_background else 0)",
             APP,
         )
 
     def test_prompt_splitter_accepts_bounded_first_part_capacity(self):
         self.assertIn(
-            "def build_prompts_multi_phase(self, full_order=None, first_part_capacity=7):",
+            "def build_prompts_multi_phase(",
             PROMPTS,
         )
         self.assertIn(
-            "first_part_capacity = max(1, min(8, int(first_part_capacity)))",
+            "first_part_capacity, continuation_capacity = attachment_reference_capacities(",
             PROMPTS,
         )
 
