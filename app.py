@@ -1502,7 +1502,7 @@ class App(PromptMixin, BaseTk):
         win.geometry("340x150")
         win.resizable(False, False)
         win.transient(self)
-        frame = ttk.Frame(win, padding=18)
+        frame = ttk.Frame(win, padding=16)
         frame.pack(fill="both", expand=True)
         ttk.Label(frame, text="Gestión de la carpeta de prompts", font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(0, 12))
         def run_action(action):
@@ -1829,7 +1829,7 @@ class App(PromptMixin, BaseTk):
         win.geometry("390x155")
         win.resizable(False, False)
         win.transient(self)
-        frame = ttk.Frame(win, padding=16)
+        frame = ttk.Frame(win, padding=18)
         frame.pack(fill="both", expand=True)
         label = ttk.Label(
             frame, text="", wraplength=350, justify="center",
