@@ -2111,8 +2111,52 @@ class App(PromptMixin, BaseTk):
             state, images = read_design_archive(selected)
             if state.get("version") != 1:
                 raise ValueError("La versión del archivo de diseño no es compatible.")
+            # Validar toda la estructura y los valores que se convertirán antes de tocar la interfaz.
+            variables = state.get("variables", {})
+            if not isinstance(variables, dict) or not isinstance(variables.get("checks", {}), dict):
+                raise ValueError("Las variables guardadas no tienen una estructura válida.")
+            for variable_name, value in variables.items():
+                if variable_name == "checks":
+                    continue
+                variable = self.__dict__.get(variable_name)
+                if isinstance(variable, tk.Variable) and not isinstance(value, (str, int, float, bool)):
+                    raise ValueError(f"El valor guardado para {variable_name} no es válido.")
+            if not isinstance(state.get("extra_text", ""), str):
+                raise ValueError("Las instrucciones adicionales guardadas no son válidas.")
+            if not isinstance(state.get("base_description", ""), str):
+                raise ValueError("La descripción de la foto BASE no es válida.")
+            for collection_name in ("accessories", "tattoos", "makeup_references"):
+                records = state.get(collection_name, [])
+                if not isinstance(records, list) or any(not isinstance(item, dict) for item in records):
+                    raise ValueError(f"La colección {collection_name} no tiene un formato válido.")
+                for record in records:
+                    image_key = record.get("image_key")
+                    if image_key is not None and (not isinstance(image_key, str) or image_key not in images):
+                        raise ValueError(f"Falta una imagen de {collection_name} dentro del diseño.")
+            funko = state.get("funko", {})
+            if not isinstance(funko, dict):
+                raise ValueError("Los datos de la figura Funko no son válidos.")
+            try:
+                if int(funko.get("units", 1000) or 1000) < 1:
+                    raise ValueError("El número de unidades Funko debe ser positivo.")
+                for counter_name in ("accessory_counter", "makeup_counter", "tattoo_counter"):
+                    if int(state.get(counter_name, 0) or 0) < 0:
+                        raise ValueError(f"El contador {counter_name} no es válido.")
+            except (TypeError, ValueError) as exc:
+                raise ValueError("El diseño contiene cantidades o contadores no válidos.") from exc
+            saved_person_selection = state.get("background_person_selection")
+            if saved_person_selection is not None:
+                if not isinstance(saved_person_selection, (list, tuple)) or len(saved_person_selection) != 4:
+                    raise ValueError("La selección de persona del fondo no es válida.")
+                import math
+                try:
+                    selection_values = tuple(float(value) for value in saved_person_selection)
+                except (TypeError, ValueError) as exc:
+                    raise ValueError("La selección de persona del fondo no es válida.") from exc
+                if not all(math.isfinite(value) for value in selection_values):
+                    raise ValueError("La selección de persona del fondo contiene coordenadas no válidas.")
             from cambiador.disenos import png_bytes_to_image
-            # Validar y decodificar todas las referencias antes de modificar el diseño actual.
+            # Decodificar todas las referencias antes de modificar el diseño actual.
             decoded_images = {key: png_bytes_to_image(data) for key, data in images.items()}
             if not self._confirm_design_preview(state, decoded_images, Path(selected).name):
                 return
