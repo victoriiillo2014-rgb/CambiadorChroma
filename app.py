@@ -4478,7 +4478,7 @@ class App(PromptMixin, BaseTk):
                         "chroma de la imagen intermedia es solo la preparación temporal: sustitúyelo por las prendas " 
                         "seleccionadas en Cambiador, sin alterar la identidad ni el cuerpo de BASE. La imagen " 
                         "intermedia conserva la continuidad del escenario y la colocación de la clienta; " 
-                        "la fotografía BASE original determina quién es esa clienta. La imagen intermedia "
+                        "la fotografía BASE original determina quién es esa clienta. "
 
                         + composition_prompt
                     )
@@ -4488,10 +4488,10 @@ class App(PromptMixin, BaseTk):
                             "base_referencia_original.jpg porque no se ha seleccionado FONDO ni POSE. "
                             "Utilízala para recuperar el fondo/escena original y la pose original de la "
                             "fotografía BASE, además de conservar los componentes no seleccionados según "
-                            "las reglas generales. La identidad y el cuerpo de la clienta deben seguir "
+                            "las reglas generales y confirmar la identidad, rostro, cuerpo y rasgos de la clienta original. "
 
-                            "No recuperes prendas originales que contradigan las prendas seleccionadas "
-                            "en Cambiador.\\n\\n"
+                            "No recuperes prendas originales que contradigan las prendas seleccionadas en Cambiador. "
+
                             + composition_prompt
                         )
                 phase_dir = package_dir / f"Composicion_{index}"
