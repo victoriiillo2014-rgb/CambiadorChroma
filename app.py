@@ -61,8 +61,8 @@ def _timestamp_cleanup_candidates(root, cutoff):
 def _busy_indicator(method):
     """Muestra el estado animado mientras Cambiador prepara una generación."""
     def wrapped(self, *args, **kwargs):
-        self._show_busy()
         try:
+            self._show_busy()
             return method(self, *args, **kwargs)
         finally:
             # No dejar la ventana inicial de espera detrás del resultado ni de un error.
