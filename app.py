@@ -3832,6 +3832,7 @@ class App(PromptMixin, BaseTk):
             return
         return self._copy_instructions_split(references)
 
+    @_busy_indicator
     def _copy_instructions_split(self, full_order):
         """Prepara todas las partes manteniendo cada referencia con su bloque de instrucciones."""
         self.cfg["estilo_imagen"] = self.image_style_var.get()
@@ -4424,6 +4425,7 @@ class App(PromptMixin, BaseTk):
             intro_text=intro,
         )
 
+    @_busy_indicator
     def _copy_instructions_single(self):
         if not self.slots["base"].image:
             messagebox.showwarning("Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).")
