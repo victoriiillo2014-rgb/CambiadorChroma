@@ -4475,6 +4475,7 @@ class App(PromptMixin, BaseTk):
 
         except Exception as e:
             messagebox.showerror("Error con el portapapeles", f"Se preparó la carpeta, pero no se pudo copiar su contenido al portapapeles:\n{e}")
+            return
         self.last_package_dir = str(package_dir)
         try:
             self.last_package_file.write_text(self.last_package_dir, encoding="utf-8")
