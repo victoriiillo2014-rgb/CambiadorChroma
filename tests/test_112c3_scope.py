@@ -106,21 +106,22 @@ class Cambiador112c3ScopeTests(unittest.TestCase):
         self.assertIn("for item in references:", copy_method)
         self.assertIn('reference_path = phase_dir / item["filename"]', copy_method)
 
-    def test_second_package_attaches_base_only_when_both_scene_references_are_missing(self):
+    def test_second_package_attaches_base_when_background_reference_is_missing(self):
         method = self.method("_copy_clothed_base_two_step", "_copy_instructions_single")
         copy_method = self.method("_copy_phase_to_clipboard", "_show_multi_phase_window")
         self.assertIn('self.slots["fondo"].image is None', method)
-        self.assertIn('self.slots["pose"].image is None', method)
         self.assertIn('phase_dir / "base_referencia_original.jpg"', method)
         self.assertIn('base_fallback_path = phase_dir / "base_referencia_original.jpg"', copy_method)
         self.assertIn("files.append(str(base_fallback_path))", copy_method)
-        self.assertIn("porque no se ha seleccionado FONDO ni POSE", method)
+        self.assertIn("porque no se ha seleccionado FONDO", method)
+        self.assertIn("si tampoco se ha seleccionado", method)
+        self.assertIn("si hay una POSE seleccionada", method)
 
     def test_vestidor_second_part_keeps_base_identity_and_selected_garment(self):
         method = self.method("_copy_clothed_base_two_step", "_copy_instructions_single")
         self.assertIn("la clienta/protagonista es SIEMPRE la misma", method)
         self.assertIn("fotografía BASE original", method)
-        self.assertIn("La imagen intermedia conserva la continuidad del escenario", method)
+        self.assertIn("intermedia conserva la continuidad del escenario", method)
         self.assertIn("La ropa seleccionada debe aplicarse exclusivamente", method)
         self.assertNotIn("No vuelvas a utilizar ni solicites la fotografía original", method)
 
