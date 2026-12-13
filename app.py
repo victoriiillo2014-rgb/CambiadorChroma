@@ -1825,7 +1825,7 @@ class App(PromptMixin, BaseTk):
                 messagebox.showerror(
                     "No se pudo guardar el diseño",
                     "La generación se ha preparado, pero no se ha podido crear el archivo "
-                    "del diseño. No se cerrará ni se eliminará el paquete de fotografías.\n\n"
+                    "del diseño. No se cerrará ni se eliminará el paquete de fotografías.\\n\\n"
                     f"Detalle: {exc}",
                     parent=self,
                 )
@@ -1836,16 +1836,15 @@ class App(PromptMixin, BaseTk):
         self._final_photo_wait_active = True
 
         win = tk.Toplevel(self)
-        win.title("Guardar diseño generado")
-        # Misma presentación compacta que la pantalla de espera de Compositor.
-        win.geometry("440x180")
+        win.title("Guardar diseño")
+        win.geometry("390x150")
         win.resizable(False, False)
         win.transient(self)
-        frame = ttk.Frame(win, padding=18)
+        frame = ttk.Frame(win, padding=16)
         frame.pack(fill="both", expand=True)
         label = ttk.Label(
-            frame, text="", justify="center", wraplength=340,
-            font=("Segoe UI", 14, "bold"),
+            frame, text="", wraplength=350, justify="center",
+            font=("Segoe UI", 10),
         )
         label.pack(fill="both", expand=True)
         state = {"seconds": 60}
@@ -1860,19 +1859,14 @@ class App(PromptMixin, BaseTk):
             for child in frame.winfo_children():
                 child.destroy()
             frame.configure(padding=20)
-            # Ventana ampliada: pregunta completa y botones visibles incluso con escalado de Windows.
-            win.geometry("560x250")
-            win.minsize(520, 220)
-            win.update_idletasks()
+            win.geometry("390x170")
             ttk.Label(
                 frame,
-                text="¿Quieres guardar el diseño generado?",
-                wraplength=480, justify="center",
-                font=("Segoe UI", 12, "bold"),
-            ).pack(fill="both", expand=True, pady=(8, 22))
+                text="¿Quieres guardar el modelo?",
+                wraplength=350, justify="center",
+                font=("Segoe UI", 11, "bold"),
+            ).pack(fill="both", expand=True, pady=(0, 14))
 
-            # Compositor vuelve a centrar la ventana cuando pasa de espera a pregunta.
-            self._center_window(win, self)
             buttons = ttk.Frame(frame)
             buttons.pack(fill="x")
 
@@ -1884,7 +1878,7 @@ class App(PromptMixin, BaseTk):
                 except Exception as exc:
                     messagebox.showerror(
                         "No se pudo descartar el modelo",
-                        f"No se ha podido eliminar el archivo de modelo.\n\n{exc}",
+                        f"No se ha podido eliminar el archivo de modelo.\\n\\n{exc}",
                         parent=win,
                     )
                     return
@@ -1900,19 +1894,14 @@ class App(PromptMixin, BaseTk):
         def show_personalization():
             for child in frame.winfo_children():
                 child.destroy()
-            frame.configure(padding=18)
-            screen_w = max(420, win.winfo_screenwidth() - 80)
-            screen_h = max(420, win.winfo_screenheight() - 100)
-            dialog_w = min(620, screen_w)
-            dialog_h = min(720, screen_h)
-            win.geometry("{}x{}".format(dialog_w, dialog_h))
-            win.minsize(min(460, dialog_w), min(420, dialog_h))
+            frame.configure(padding=16)
+            win.geometry("540x500")
 
             ttk.Label(
                 frame,
-                text="Si tu diseño se ha generado correctamente, ¿quieres ponerle un nombre y adjuntar su fotografía?",
-                wraplength=max(360, dialog_w - 90), justify="center",
-            ).pack(fill="x", pady=(0, 10))
+                text="Personaliza el nombre automático y, si quieres, adjunta la fotografía final del modelo.",
+                wraplength=490, justify="center",
+            ).pack(fill="x", pady=(0, 8))
 
             ttk.Label(frame, text="Texto adicional para el nombre automático (opcional):").pack(anchor="w")
             name_var = tk.StringVar()
@@ -1977,8 +1966,8 @@ class App(PromptMixin, BaseTk):
 
             photo_buttons = ttk.Frame(frame)
             photo_buttons.pack(fill="x", pady=(0, 8))
-            ttk.Button(photo_buttons, text="Elegir fotografía…", command=choose_photo).pack(side="left")
-            ttk.Button(photo_buttons, text="Pegar fotografía", command=paste_photo).pack(side="left", padx=(8, 0))
+            ttk.Button(photo_buttons, text="Elegir archivo…", command=choose_photo).pack(side="left")
+            ttk.Button(photo_buttons, text="Pegar aquí", command=paste_photo).pack(side="left", padx=(8, 0))
 
             buttons = ttk.Frame(frame)
             buttons.pack(fill="x")
@@ -2013,7 +2002,7 @@ class App(PromptMixin, BaseTk):
                     except Exception as exc:
                         messagebox.showerror(
                             "No se pudo cambiar el nombre",
-                            f"El diseño sigue guardado con su nombre automático.\n\n{exc}",
+                            f"El diseño sigue guardado con su nombre automático.\\n\\n{exc}",
                             parent=win,
                         )
                         return
@@ -2025,7 +2014,7 @@ class App(PromptMixin, BaseTk):
                     except Exception as exc:
                         messagebox.showerror(
                             "No se pudo adjuntar la fotografía",
-                            f"El diseño se ha conservado, pero no se pudo adjuntar la foto.\n\n{exc}",
+                            f"El diseño se ha conservado, pero no se pudo adjuntar la foto.\\n\\n{exc}",
                             parent=win,
                         )
                         return
@@ -2065,24 +2054,15 @@ class App(PromptMixin, BaseTk):
                 buttons, text="Aceptar", command=finish
             ).pack(side="right")
             win.protocol("WM_DELETE_WINDOW", lambda: finish(skip=True))
+            win.geometry("540x500")
             self._center_window(win, self)
             name_entry.focus_set()
-
-        def close_wait():
-            # Cerrar la espera no descarta el diseño que ya se ha guardado automáticamente.
-            saved_path = Path(design_path)
-            win.destroy()
-            close_phase_window()
-            self._cleanup_pending_package()
-            self.status.configure(
-                text=f"Espera cerrada. El diseño sigue guardado: {saved_path.name}"
-            )
 
         def tick():
             if not win.winfo_exists():
                 return
             seconds = state["seconds"]
-            label.configure(text=f"Esperando a que termines de generar la imagen…\n\n{seconds} segundos restantes")
+            label.configure(text=f"Esperando que generes el modelo\\n\\n{seconds} segundos")
             if seconds <= 0:
                 show_question()
                 return
@@ -2091,12 +2071,10 @@ class App(PromptMixin, BaseTk):
 
         self._center_window(win, self)
         win.grab_set()
-        win.protocol("WM_DELETE_WINDOW", close_wait)
         def release_wait_guard():
             self._final_photo_wait_active = False
         win.bind("<Destroy>", lambda event: release_wait_guard() if event.widget is win else None)
         tick()
-
     def precargar_diseno(self):
         """Carga un archivo .cdesign y reconstruye el diseño editable completo."""
         from cambiador.disenos import read_design_archive
@@ -3665,9 +3643,7 @@ class App(PromptMixin, BaseTk):
         """Genera un paquete único o varias partes sin superar 10 archivos por parte."""
         if not self.slots["base"].image:
             messagebox.showwarning("Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).", parent=self)
-            getattr(self, "_close_generation_wait", lambda: None)()
             return
-        getattr(self, "_begin_generation_wait", lambda: None)()
         style_var = getattr(self, "image_style_var", None)
         if style_var is not None and style_var.get() == "Funko":
             name = simpledialog.askstring(
@@ -3675,14 +3651,12 @@ class App(PromptMixin, BaseTk):
                 initialvalue=self.funko_name, parent=self,
             )
             if name is None:
-                getattr(self, "_close_generation_wait", lambda: None)()
                 return
             series = simpledialog.askstring(
                 "Figura Funko", "¿Qué nombre quieres para la serie de la caja?",
                 initialvalue=self.funko_series or "Cambiador de Vic", parent=self,
             )
             if series is None:
-                getattr(self, "_close_generation_wait", lambda: None)()
                 return
 
             edition_options = (
@@ -3699,7 +3673,7 @@ class App(PromptMixin, BaseTk):
                 "Diamond Collection": "Brillo tipo purpurina fina en los elementos indicados.",
                 "Special Edition": "Pegatina especial de edición exclusiva.",
                 "Limited Edition Numbered": "Pegatina numerada; se indicará el número total de unidades.",
-                "Funko Pop! Moments": "Diorama panorámico: la figura sustituye a la persona de la foto de fondo.",
+                "Funko Pop! Moments": "Diorama panorámico Deluxe: la figura sustituye a la persona de la foto de fondo.",
             }
             edition_win = tk.Toplevel(self)
             edition_win.title("Edición de la figura Funko")
@@ -3736,7 +3710,6 @@ class App(PromptMixin, BaseTk):
             edition_win.grab_set()
             self.wait_window(edition_win)
             if edition_result["value"] is None:
-                getattr(self, "_close_generation_wait", lambda: None)()
                 return
 
             self.funko_edition = edition_result["value"]
@@ -3748,7 +3721,6 @@ class App(PromptMixin, BaseTk):
                         "Para Funko Pop! Moments, carga primero una fotografía en la ranura «Fondo».",
                         parent=self,
                     )
-                    getattr(self, "_close_generation_wait", lambda: None)()
                     return
                 collection_number = simpledialog.askstring(
                     "Funko Pop! Moments",
@@ -3757,7 +3729,6 @@ class App(PromptMixin, BaseTk):
                     parent=self,
                 )
                 if collection_number is None:
-                    getattr(self, "_close_generation_wait", lambda: None)()
                     return
                 collection_number = collection_number.strip()
                 if collection_number and not re.fullmatch(r"\d{2}", collection_number):
@@ -3766,7 +3737,6 @@ class App(PromptMixin, BaseTk):
                         "El número de colección debe tener exactamente dos cifras (00–99).",
                         parent=self,
                     )
-                    getattr(self, "_close_generation_wait", lambda: None)()
                     return
                 self.funko_number = collection_number
                 self.funko_moments_respect_background_pose = messagebox.askyesno(
@@ -3784,7 +3754,6 @@ class App(PromptMixin, BaseTk):
                     parent=self,
                 )
                 if units is None:
-                    getattr(self, "_close_generation_wait", lambda: None)()
                     return
                 self.funko_units = units
                 kind = simpledialog.askstring(
@@ -3792,7 +3761,6 @@ class App(PromptMixin, BaseTk):
                     initialvalue=self.funko_type, parent=self,
                 )
                 if kind is None:
-                    getattr(self, "_close_generation_wait", lambda: None)()
                     return
                 self.funko_type = kind.strip() or ""
             else:
@@ -3801,7 +3769,6 @@ class App(PromptMixin, BaseTk):
                     initialvalue=self.funko_type, parent=self,
                 )
                 if kind is None:
-                    getattr(self, "_close_generation_wait", lambda: None)()
                     return
                 self.funko_type = kind.strip() or ""
 
@@ -3820,7 +3787,6 @@ class App(PromptMixin, BaseTk):
             _prompt, references = self.build_prompt()
         except Exception as e:
             messagebox.showerror("No se pudo preparar la generación", f"Detalle: {e}", parent=self)
-            getattr(self, "_close_generation_wait", lambda: None)()
             return
 
         moments_pose_from_background = (
@@ -3838,7 +3804,6 @@ class App(PromptMixin, BaseTk):
                 "la generación para evitar enviar instrucciones sin su fotografía.",
                 parent=self,
             )
-            getattr(self, "_close_generation_wait", lambda: None)()
             return
 
         try:
@@ -3846,7 +3811,6 @@ class App(PromptMixin, BaseTk):
             self.status.configure(text=f"Diseño guardado: {design_path.name}")
         except Exception as e:
             messagebox.showerror("No se pudo guardar el diseño", f"No se ha preparado la generación para evitar perder la configuración completa.\n\nDetalle: {e}", parent=self)
-            getattr(self, "_close_generation_wait", lambda: None)()
             return
 
         # Las BASE con ropa se preparan en dos envíos consecutivos:
@@ -3876,10 +3840,8 @@ class App(PromptMixin, BaseTk):
             parent=self,
         )
         if not accepted:
-            getattr(self, "_close_generation_wait", lambda: None)()
             return
         return self._copy_instructions_split(references)
-
     @_busy_indicator
     def _copy_instructions_split(self, full_order):
         """Prepara todas las partes manteniendo cada referencia con su bloque de instrucciones."""
@@ -3998,42 +3960,37 @@ class App(PromptMixin, BaseTk):
         self.status.configure(text=f"{len(parts)} partes preparadas en: {package_dir}")
         self._show_multi_phase_window(package_dir, phase_dirs, parts)
 
-    def _copy_phase_to_clipboard(self, phase_dir, prompt, references, step_number, schedule_final_wait=True):
-        """Publica archivos y texto sin reentradas ni transferencias parciales silenciosas."""
+    def _copy_phase_to_clipboard(self, phase_dir, prompt, references, step_number):
+        """Copia el prompt y las fotografías de una parte en el orden exacto del mensaje."""
         try:
+            self.clipboard_clear()
+            self.clipboard_append(prompt)
+            self.update()
             if os.name == "nt":
                 import ctypes
                 from ctypes import wintypes
 
                 files = []
                 rules_path = phase_dir / "Texto_1_Reglas_generales.txt"
-                if not rules_path.is_file():
-                    raise OSError("Falta Texto_1_Reglas_generales.txt en esta parte.")
-                files.append(str(rules_path))
+                if rules_path.is_file():
+                    files.append(str(rules_path))
                 if step_number == 1:
-                    base_path = next(
-                        (phase_dir / name for name in ("original.jpg", "mono.jpg")
-                         if (phase_dir / name).is_file()),
-                        None,
-                    )
-                    if base_path is None:
-                        raise OSError("Falta la fotografía BASE de la primera parte.")
-                    files.append(str(base_path))
-                    scene_path = phase_dir / "Escenario_preparacion.jpg"
-                    if scene_path.is_file() and str(scene_path) not in files:
-                        files.append(str(scene_path))
+                    for base_name in ("original.jpg", "mono.jpg"):
+                        base_path = phase_dir / base_name
+                        if base_path.is_file():
+                            files.append(str(base_path))
+                            break
                 for item in references:
                     reference_path = phase_dir / item["filename"]
-                    if not reference_path.is_file():
-                        raise OSError(f"Falta la referencia {item['filename']} en esta parte.")
-                    if str(reference_path) not in files:
+                    if reference_path.is_file():
                         files.append(str(reference_path))
                 message_path = phase_dir / "mensaje.txt"
-                if not message_path.is_file():
-                    raise OSError("Falta mensaje.txt en esta parte.")
-                files.append(str(message_path))
+                if message_path.is_file():
+                    files.append(str(message_path))
+                if not files:
+                    raise OSError("No se encontraron archivos para copiar en esta parte.")
 
-                file_data, text_data = build_clipboard_payload(files, prompt)
+                file_data = ("\0".join(files) + "\0\0").encode("utf-16le")
 
                 class DROPFILES(ctypes.Structure):
                     _fields_ = [
@@ -4048,91 +4005,55 @@ class App(PromptMixin, BaseTk):
                 kernel32.GlobalLock.restype = ctypes.c_void_p
                 kernel32.GlobalLock.argtypes = [wintypes.HGLOBAL]
                 kernel32.GlobalUnlock.argtypes = [wintypes.HGLOBAL]
-                kernel32.GlobalFree.argtypes = [wintypes.HGLOBAL]
-                user32.OpenClipboard.restype = wintypes.BOOL
-                user32.OpenClipboard.argtypes = [wintypes.HWND]
-                user32.EmptyClipboard.restype = wintypes.BOOL
                 user32.SetClipboardData.restype = wintypes.HANDLE
                 user32.SetClipboardData.argtypes = [wintypes.UINT, wintypes.HANDLE]
-                user32.CloseClipboard.restype = wintypes.BOOL
 
                 hdrop = kernel32.GlobalAlloc(0x0002, ctypes.sizeof(drop) + len(file_data))
-                htext = None
                 if not hdrop:
                     raise OSError("No se pudo reservar memoria para copiar las fotografías.")
-                clipboard_open = False
+                ptr = kernel32.GlobalLock(hdrop)
+                if not ptr:
+                    raise OSError("No se pudo acceder a la memoria de las fotografías.")
+                ctypes.memmove(ptr, ctypes.byref(drop), ctypes.sizeof(drop))
+                ctypes.memmove(ptr + ctypes.sizeof(drop), file_data, len(file_data))
+                kernel32.GlobalUnlock(hdrop)
+
+                text_data = (prompt + "\0").encode("utf-16le")
+                htext = kernel32.GlobalAlloc(0x0002, len(text_data))
+                if not htext:
+                    raise OSError("No se pudo reservar memoria para copiar el prompt.")
+                tptr = kernel32.GlobalLock(htext)
+                if not tptr:
+                    raise OSError("No se pudo acceder a la memoria del prompt.")
+                ctypes.memmove(tptr, text_data, len(text_data))
+                kernel32.GlobalUnlock(htext)
+
+                if not user32.OpenClipboard(None):
+                    raise OSError("Windows no ha permitido abrir el portapapeles.")
                 try:
-                    ptr = kernel32.GlobalLock(hdrop)
-                    if not ptr:
-                        raise OSError("No se pudo acceder a la memoria de las fotografías.")
-                    try:
-                        ctypes.memmove(ptr, ctypes.byref(drop), ctypes.sizeof(drop))
-                        ctypes.memmove(ptr + ctypes.sizeof(drop), file_data, len(file_data))
-                    finally:
-                        kernel32.GlobalUnlock(hdrop)
-
-                    htext = kernel32.GlobalAlloc(0x0002, len(text_data))
-                    if not htext:
-                        raise OSError("No se pudo reservar memoria para copiar el prompt.")
-                    tptr = kernel32.GlobalLock(htext)
-                    if not tptr:
-                        raise OSError("No se pudo acceder a la memoria del prompt.")
-                    try:
-                        ctypes.memmove(tptr, text_data, len(text_data))
-                    finally:
-                        kernel32.GlobalUnlock(htext)
-
-                    if not user32.OpenClipboard(None):
-                        raise OSError("Windows no ha permitido abrir el portapapeles.")
-                    clipboard_open = True
-                    if not user32.EmptyClipboard():
-                        raise OSError("Windows no ha permitido vaciar el portapapeles.")
+                    user32.EmptyClipboard()
                     if not user32.SetClipboardData(15, hdrop):
                         raise OSError("No se pudieron copiar las fotografías.")
-                    hdrop = None
                     if not user32.SetClipboardData(13, htext):
-                        if not user32.EmptyClipboard():
-                            raise OSError("Falló el texto y Windows no permitió retirar la copia parcial. Vuelve a copiar la parte.")
-                        raise OSError("No se pudo copiar el prompt. Se ha vaciado el portapapeles para evitar una copia parcial; inténtalo de nuevo.")
-                    htext = None
+                        raise OSError("No se pudo copiar el texto del prompt.")
                 finally:
-                    close_error = None
-                    if clipboard_open and not user32.CloseClipboard():
-                        close_error = OSError("Windows no pudo cerrar el portapapeles.")
-                    if hdrop:
-                        kernel32.GlobalFree(hdrop)
-                    if htext:
-                        kernel32.GlobalFree(htext)
-                    if close_error is not None:
-                        raise close_error
-            else:
-                self.clipboard_clear()
-                self.clipboard_append(prompt)
-                self.update_idletasks()
+                    user32.CloseClipboard()
 
-            self.status.configure(text=f"Parte {step_number} copiada correctamente al portapapeles.")
-            total = getattr(self, "_multi_phase_total_parts", 0)
-            if schedule_final_wait and step_number == total and not getattr(self, "_final_wait_scheduled", False):
+            self.status.configure(text=f"Parte {step_number} copiada al portapapeles: {phase_dir}")
+            if step_number == getattr(self, "_multi_phase_total_parts", 2):
                 self.after(500, self._start_final_photo_wait)
-                self._final_wait_scheduled = True
-            return True
         except Exception as e:
             messagebox.showerror(
                 "No se pudo copiar la parte",
-                f"Los archivos siguen guardados en esta carpeta:\\n{phase_dir}\\n\\nDetalle: {e}",
+                f"Los archivos siguen guardados en esta carpeta:\n{phase_dir}\n\nDetalle: {e}",
                 parent=self,
             )
-            return False
     def _show_multi_phase_window(
         self, package_dir, phase_dirs, parts, step_labels=None,
         window_title=None, intro_text=None,
     ):
         """Ventana con un botón por fase y continuación secuencial hasta la última."""
-        # La ventana de copia sustituye inmediatamente a la espera de preparación:
-        # no dejar una pantalla intermedia ni retrasar la aparición de las partes.
-        getattr(self, "_close_generation_wait", lambda: None)(force=True)
         self._multi_phase_total_parts = len(parts)
-        self._final_wait_scheduled = False
         win = tk.Toplevel(self)
         self.multi_phase_window = win
         height = min(680, 230 + len(parts) * 42)
@@ -4143,13 +4064,9 @@ class App(PromptMixin, BaseTk):
         win.transient(self)
 
         ttk.Label(
-            win, text="Pulsar para copiar",
-            font=("Segoe UI", 13, "bold"),
-        ).pack(padx=18, pady=(16, 3))
-        ttk.Label(
             win, text=f"Generación preparada en {len(parts)} partes",
-            font=("Segoe UI", 10, "bold"),
-        ).pack(padx=18, pady=(0, 7))
+            font=("Segoe UI", 13, "bold"),
+        ).pack(padx=18, pady=(16, 5))
 
         ttk.Label(
             win,
@@ -4187,29 +4104,17 @@ class App(PromptMixin, BaseTk):
         for index, (_prompt, _order) in enumerate(parts):
             ttk.Button(
                 buttons_frame,
-                text=(step_labels[index] if step_labels and index < len(step_labels) else f"COPIAR PARTE {index + 1}"),
+                text=(step_labels[index] if step_labels and index < len(step_labels) else f"Copiar parte {index + 1}"),
                 command=lambda i=index: self._copy_phase_to_clipboard(
                     phase_dirs[i], parts[i][0], parts[i][1], i + 1
                 ),
             ).pack(fill="x", pady=3)
 
-        footer = ttk.Frame(win)
-        footer.pack(fill="x", padx=24, pady=(10, 14))
-        def open_package_folder():
-            try:
-                if os.name == "nt":
-                    os.startfile(str(package_dir))
-                else:
-                    raise OSError("La apertura directa de carpetas está disponible en Windows.")
-            except Exception as exc:
-                messagebox.showerror("No se pudo abrir la carpeta", str(exc), parent=win)
-        ttk.Button(footer, text="Abrir carpeta", command=open_package_folder).pack(side="left")
-        ttk.Button(footer, text="Volver al selector", command=win.destroy).pack(side="right")
+        ttk.Button(win, text="Cerrar", command=win.destroy).pack(padx=24, pady=(10, 14), anchor="center")
         win.bind("<Escape>", lambda _event: win.destroy())
         self._center_window(win, self)
         win.grab_set()
         win.focus_set()
-
     def _ask_vestido_chroma_options(self):
         """Permite elegir el mono corto/largo y su color chroma para el paso Vestido."""
         win = tk.Toplevel(self)
