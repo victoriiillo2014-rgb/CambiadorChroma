@@ -1,4 +1,4 @@
-"""Pruebas de aislamiento de la configuración local de Cambiador 1.12b."""
+"""Pruebas de aislamiento de la configuración local de Cambiador 1.12c."""
 import json
 import os
 import tempfile
