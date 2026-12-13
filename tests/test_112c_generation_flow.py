@@ -12,7 +12,7 @@ class GenerationFlow112cTests(unittest.TestCase):
         method = APP[start:end]
         self.assertIn("self.status.configure(text=f\"Parte {step_number} copiada correctamente al portapapeles.\")", method)
         self.assertLess(method.index("self.status.configure("), method.index("self.after(500, self._start_final_photo_wait)"))
-        self.assertIn("if step_number == total and not getattr(self, \"_final_wait_scheduled\", False):", method)
+        self.assertIn("if schedule_final_wait and step_number == total and not getattr(self, \"_final_wait_scheduled\", False):", method)
         self.assertIn("except Exception as e:", method)
         self.assertIn("return False", method)
 
@@ -54,5 +54,14 @@ class GenerationFlow112cTests(unittest.TestCase):
         self.assertIn('text="Volver al selector"', method)
 
 
+    def test_single_phase_uses_the_same_safe_clipboard_path(self):
+        start = APP.index("    def _copy_instructions_single(")
+        end = APP.index("\n\n\ndef _report_startup_error", start)
+        method = APP[start:end]
+        self.assertIn("self._copy_phase_to_clipboard(", method)
+        self.assertIn("schedule_final_wait=False", method)
+        self.assertIn("if not self._copy_phase_to_clipboard(", method)
+        self.assertNotIn("self.clipboard_clear()", method)
+        self.assertNotIn("self.update()", method)
 if __name__ == "__main__":
     unittest.main()
