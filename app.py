@@ -4645,7 +4645,7 @@ class App(PromptMixin, BaseTk):
                     'sobre esa misma persona. La imagen generada anteriormente mantiene la continuidad de VickIA, '
                     'del vestuario y de los cambios ya realizados; no reconstruyas esa escena desde cero ni repitas '
                     'la preparación chroma. VickIA sigue siendo la otra persona de la escena y debe conservar su '
-                    'papel y posición; no confundas ambas personas ni intercambies sus identidades.\\n\\n'
+                    'papel y posición; no confundas ambas personas ni intercambies sus identidades.\n\n'
                     + composition_prompt
                 )
                 if (
@@ -4662,7 +4662,7 @@ class App(PromptMixin, BaseTk):
                         'solo aporta la continuidad de VickIA y del vestuario; no debe sustituir la foto BASE '
                         'como referencia de la persona protagonista. La imagen base_anatomica_original.jpg '
                         'es la fuente de identidad y anatomía, y la persona final debe seguir siendo la misma '
-                        'de esa fotografía. No inventes un fondo o una pose nuevos.\\n\\n'
+                        'de esa fotografía. No inventes un fondo o una pose nuevos.\n\n'
                         + composition_prompt
                     )
                 # Cada fase vuelve a adjuntar la BASE original como referencia anatómica selectiva.
