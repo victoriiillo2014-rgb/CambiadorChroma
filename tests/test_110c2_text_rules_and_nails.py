@@ -35,7 +35,7 @@ class TestTextosYPartes(unittest.TestCase):
         self.assertIn("RESULTADO INTERMEDIO PARA LA SIGUIENTE PARTE", PROMPTS)
         self.assertIn("INTERMEDIATE RESULT FOR THE NEXT PART", PROMPTS)
         self.assertIn("_multi_phase_total_parts = len(parts)", APP)
-        self.assertIn('if step_number == total and not getattr(self, "_final_wait_scheduled", False):', APP)
+        self.assertIn('if schedule_final_wait and step_number == total and not getattr(self, "_final_wait_scheduled", False):', APP)
         self.assertIn("range(7, total, 8)", PROMPTS)
         self.assertIn("attached_files > 10", APP)
         self.assertIn("reference_limit = 7 if index == 0 else 8", APP)
