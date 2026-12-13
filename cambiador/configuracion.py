@@ -76,20 +76,43 @@ def load_config():
         if clean_independent else dict(CHECK_DEFAULTS)
     )
     dirs = default_directories()
+
+    # En la instalación independiente, la existencia del JSON LOCAL es la
+    # única señal de primera ejecución. Nunca se consulta ni se migra desde
+    # el perfil de Windows, AppData o configuraciones de otras instalaciones.
+    if clean_independent and not CONFIG_FILE.exists():
+        clean = {
+            "ajustes": {},
+            "ajustes_iniciales": defaults,
+            "directorios": dirs,
+            "ajustes_cuerpo_neutros_v1": True,
+            "estilo_imagen": "Fotorealista",
+            "funko_name": "",
+            "funko_type": "",
+            "funko_series": "Cambiador de Vic",
+            "funko_number": "",
+            "funko_chase": False,
+            "funko_edition": "Normal",
+            "funko_units": 1000,
+            "funko_moments_respect_background_pose": True,
+            "catalogador_instalado": False,
+            "catalogador_exe": "",
+        }
+        CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
+        CONFIG_FILE.write_text(json.dumps(clean, ensure_ascii=False, indent=2), encoding="utf-8")
+        return clean
+
+    if clean_independent:
+        try:
+            data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+            raise RuntimeError(
+                f"No se puede leer la configuración local de esta instalación: {CONFIG_FILE}"
+            ) from exc
+
     try:
-        data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
-        # La primera ejecución independiente de esta versión comienza limpia:
-        # conserva únicamente la carpeta local Modelos; no hereda rutas anteriores.
-        if clean_independent and not data.get("independiente_memoria_limpia_v2", False):
-            clean = {
-                "ajustes": {},
-                "ajustes_iniciales": defaults,
-                "directorios": dirs,
-                "ajustes_cuerpo_neutros_v1": True,
-                "independiente_memoria_limpia_v2": True,
-            }
-            CONFIG_FILE.write_text(json.dumps(clean, ensure_ascii=False), encoding="utf-8")
-            return clean
+        if not clean_independent:
+            data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
 
         stored_defaults = data.get("ajustes_iniciales", {})
         stored_adjustments = data.get("ajustes", {})
@@ -132,7 +155,11 @@ def load_config():
             clean["independiente_memoria_limpia_v2"] = True
         CONFIG_FILE.write_text(json.dumps(clean, ensure_ascii=False), encoding="utf-8")
         return clean
-    except Exception:
+    except Exception as exc:
+        if clean_independent:
+            raise RuntimeError(
+                f"No se pudo procesar la configuración local de esta instalación: {CONFIG_FILE}"
+            ) from exc
         clean = {
             "ajustes": {},
             "ajustes_iniciales": defaults,
