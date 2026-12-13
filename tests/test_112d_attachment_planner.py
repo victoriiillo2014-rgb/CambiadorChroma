@@ -2,6 +2,7 @@ import unittest
 
 from cambiador.referencias import (
     attachment_reference_capacities,
+    multi_phase_flow_instruction,
     plan_reference_chunks,
 )
 
@@ -77,6 +78,41 @@ class AttachmentPlannerTests(unittest.TestCase):
                 first_fixed_attachments=5,
                 first_reserved_attachments=5,
             )
+
+
+class MultiPhaseFlowInstructionTests(unittest.TestCase):
+    def test_two_part_flow_keeps_existing_finish_message(self):
+        instruction = multi_phase_flow_instruction(1, 2)
+        self.assertIn("Pégame ahora la parte 2 y terminamos la composición", instruction)
+
+    def test_first_part_of_three_or_more_does_not_claim_to_finish(self):
+        instruction = multi_phase_flow_instruction(1, 4)
+        self.assertIn("Pégame ahora la parte 2", instruction)
+        self.assertIn("NO es la composición definitiva", instruction)
+        self.assertNotIn("terminamos la composición", instruction)
+
+    def test_middle_part_requests_the_actual_next_part(self):
+        instruction = multi_phase_flow_instruction(2, 4)
+        self.assertIn("FASE INTERMEDIA 2 DE 4", instruction)
+        self.assertIn("Pégame ahora la parte 3", instruction)
+        self.assertNotIn("composición definitiva", instruction)
+
+    def test_last_part_marks_the_definitive_composition(self):
+        instruction = multi_phase_flow_instruction(4, 4)
+        self.assertIn("PARTE FINAL 4 DE 4", instruction)
+        self.assertIn("composición definitiva", instruction)
+        self.assertIn("No solicites ni esperes otra parte", instruction)
+
+    def test_english_flow_uses_matching_part_numbers(self):
+        instruction = multi_phase_flow_instruction(2, 3, language="en")
+        self.assertIn("INTERMEDIATE PHASE 2 OF 3", instruction)
+        self.assertIn("Paste Part 3 now", instruction)
+
+    def test_invalid_phase_numbers_are_rejected(self):
+        with self.assertRaises(ValueError):
+            multi_phase_flow_instruction(1, 1)
+        with self.assertRaises(ValueError):
+            multi_phase_flow_instruction(3, 2)
 
 
 if __name__ == "__main__":
