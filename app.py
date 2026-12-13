@@ -432,9 +432,26 @@ class App(PromptMixin, BaseTk):
             self._startup_loading = StartupLoadingWindow(self)
             # La ventana principal se prepara después de que Tkinter haya podido
             # mostrar la precarga y comenzar a animarla.
-            self.after(150, self._initialize_app)
+            self.after(150, self._initialize_app_safely)
         else:
             self._initialize_app()
+
+    def _initialize_app_safely(self):
+        """Evita dejar la pantalla de precarga abierta si falla la inicialización."""
+        try:
+            self._initialize_app()
+        except Exception:
+            window = getattr(self, "_startup_loading", None)
+            if window is not None:
+                window.close()
+                self._startup_loading = None
+            try:
+                if self.winfo_exists():
+                    self.deiconify()
+                    self.lift()
+            except tk.TclError:
+                pass
+            raise
 
     def _initialize_app(self):
         self.title("Cambiador")
