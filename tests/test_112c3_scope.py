@@ -64,6 +64,14 @@ class Cambiador112c3ScopeTests(unittest.TestCase):
         self.assertIn("hdrop = None", CLIPBOARD)
         self.assertIn("htext = None", CLIPBOARD)
 
+
+    def test_single_phase_copy_failure_does_not_start_final_wait(self):
+        method = self.method("_copy_instructions_single", "_report_startup_error")
+        copy_start = method.index("publish_clipboard_payload")
+        error_path = method[method.index("except Exception as e:", copy_start):]
+        self.assertIn("            return", error_path)
+        self.assertLess(error_path.index("            return"), error_path.index("self.last_package_dir"))
+
     def test_build_runs_scope_tests_before_packaging(self):
         self.assertIn("python -m unittest discover -s tests -p \"test_112c3_scope.py\" -v", WORKFLOW)
         self.assertLess(WORKFLOW.index("Ejecutar pruebas de regresión"), WORKFLOW.index("Construir aplicación independiente"))
