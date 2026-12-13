@@ -3967,9 +3967,12 @@ class App(PromptMixin, BaseTk):
                         if base_path.is_file():
                             files.append(str(base_path))
                             break
+                    scene_path = phase_dir / "Escenario_preparacion.jpg"
+                    if scene_path.is_file() and str(scene_path) not in files:
+                        files.append(str(scene_path))
                 for item in references:
                     reference_path = phase_dir / item["filename"]
-                    if reference_path.is_file():
+                    if reference_path.is_file() and str(reference_path) not in files:
                         files.append(str(reference_path))
                 message_path = phase_dir / "mensaje.txt"
                 if message_path.is_file():
@@ -4507,9 +4510,18 @@ class App(PromptMixin, BaseTk):
             if os.name == "nt":
                 import ctypes
                 from ctypes import wintypes
-                files = [str(package_dir / "Texto_1_Reglas_generales.txt")] + [
-                    str(path) for path in ordered_package_files(package_dir, base_filename, order)
-                ]
+                files = [str(package_dir / "Texto_1_Reglas_generales.txt")]
+                base_path = package_dir / base_filename
+                files.append(str(base_path))
+                scene_path = package_dir / "Escenario_preparacion.jpg"
+                if scene_path.is_file() and str(scene_path) not in files:
+                    files.append(str(scene_path))
+                for item in order:
+                    reference_path = package_dir / item["filename"]
+                    if str(reference_path) not in files:
+                        files.append(str(reference_path))
+                message_path = package_dir / "mensaje.txt"
+                files.append(str(message_path))
                 file_data = ("\0".join(files) + "\0\0").encode("utf-16le")
                 class DROPFILES(ctypes.Structure):
                     _fields_ = [("pFiles", wintypes.DWORD), ("pt_x", wintypes.LONG), ("pt_y", wintypes.LONG), ("fNC", wintypes.BOOL), ("fWide", wintypes.BOOL)]
