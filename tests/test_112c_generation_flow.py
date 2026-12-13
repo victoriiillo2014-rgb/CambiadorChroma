@@ -63,5 +63,13 @@ class GenerationFlow112cTests(unittest.TestCase):
         self.assertIn("if not self._copy_phase_to_clipboard(", method)
         self.assertNotIn("self.clipboard_clear()", method)
         self.assertNotIn("self.update()", method)
+    def test_startup_failure_closes_splash_and_unhides_main_window(self):
+        self.assertIn("self.after(150, self._initialize_app_safely)", APP)
+        start = APP.index("    def _initialize_app_safely(")
+        end = APP.index("    def _initialize_app(", start)
+        method = APP[start:end]
+        self.assertIn("window.close()", method)
+        self.assertIn("self.deiconify()", method)
+        self.assertIn("raise", method)
 if __name__ == "__main__":
     unittest.main()
