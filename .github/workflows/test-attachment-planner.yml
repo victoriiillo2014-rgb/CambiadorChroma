@@ -1,0 +1,37 @@
+name: Pruebas de división lógica de paquetitos
+
+on:
+  push:
+    branches:
+      - 1.12d-independiente-distribucion-B
+    paths:
+      - "app.py"
+      - "cambiador/prompts.py"
+      - "cambiador/referencias.py"
+      - "tests/test_112d_*.py"
+      - ".github/workflows/test-attachment-planner.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-attachment-planner:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1.12d-independiente-distribucion-B
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Ejecutar pruebas específicas de división
+        run: |
+          python -m unittest \
+            tests.test_112d_attachment_planner \
+            tests.test_112d_vickia_package_capacity \
+            tests.test_112d_split_pose_scope \
+            tests.test_112d_split_manual_modifiers
+      - name: Comprobar sintaxis Python de los módulos modificados
+        run: |
+          python -m py_compile app.py cambiador/prompts.py cambiador/referencias.py
