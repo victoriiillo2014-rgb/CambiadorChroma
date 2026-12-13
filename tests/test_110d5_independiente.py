@@ -7,7 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 class Cambiador110d4IndependienteTests(unittest.TestCase):
     def test_clean_independent_first_run_marker_survives_fallback(self):
         config = (ROOT / "cambiador" / "configuracion.py").read_text(encoding="utf-8")
-        fallback = config.split("    except Exception:", 1)[1]
+        load_config = config.split("def load_config():", 1)[1].split("\ndef save_config(", 1)[0]
+        fallback = load_config.split("    except Exception as exc:", 1)[1]
         self.assertIn('clean["independiente_memoria_limpia_v2"] = True', fallback)
         self.assertNotIn('clean["independiente_memoria_limpia_v1"] = True', fallback)
 
@@ -176,7 +177,7 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
 
     def test_application_version_is_110e(self):
         version = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "1.10g2 independiente"', version)
+        self.assertIn('APP_VERSION = "1.12a independiente"', version)
 
     def test_splash_is_connected_to_independent_startup(self):
         launcher = (ROOT / "app_independiente.py").read_text(encoding="utf-8")
