@@ -10,7 +10,7 @@ Ejecutar: python app.py
 import json
 import os
 # Esta distribución independiente usa su propia configuración y comienza limpia una sola vez.
-os.environ["CAMBIADOR_APP_VERSION"] = "1.12c3-3 independiente"
+os.environ["CAMBIADOR_APP_VERSION"] = "1.12c3-4 independiente"
 os.environ["CAMBIADOR_START_HIDDEN"] = "1"
 import re
 import shutil
@@ -4280,6 +4280,27 @@ class App(PromptMixin, BaseTk):
                     "Replica la pose de la referencia: clienta sentada de lado en la silla rosa, antebrazos y manos apoyados "
                     "sobre la mesa y el cojín de manicura, mientras VickIA trabaja sobre sus uñas. "
                 )
+            garment_reference = next(
+                (
+                    item for filename in ("ropa.jpg", "parte_arriba.jpg", "parte_abajo.jpg")
+                    for item in full_order
+                    if item.get("filename") == filename
+                ),
+                None,
+            ) if scene == "Vestidor" else None
+            garment_instruction = ""
+            if garment_reference is not None:
+                garment_instruction = (
+                    "REFERENCIA DE PRENDA PARA VICKIA: el archivo prenda_seleccionada.jpg "
+                    "muestra exclusivamente la prenda elegida en Cambiador. VickIA debe sostener "
+                    "esa misma prenda en sus manos, claramente visible y reconocible, reproduciendo "
+                    "fielmente su diseño, color, tejido, estampado y detalles. No la sustituyas por "
+                    "la chaqueta naranja ni por los shorts que forman parte del decorado. "
+                    "La persona que aparezca llevando la prenda en la foto de referencia no debe "
+                    "aparecer en la escena: no copies su cara, identidad, cuerpo, piel, pelo ni pose. "
+                    "La referencia aporta únicamente la prenda que VickIA sostiene; la clienta sigue "
+                    "siendo exclusivamente la persona de original.jpg. "
+                )
             preparation_prompt = (
                 f"PASO PREVIO DE CON ROPA — ESCENARIO {scene.upper()} CON VICKIA COMO {vickia_role.upper()}. "
                 "JERARQUÍA DE IDENTIDAD INNEGOCIABLE: IMAGEN 1 = original.jpg = CLIENTA/PROTAGONISTA. "
@@ -4309,6 +4330,7 @@ class App(PromptMixin, BaseTk):
                 "piel, cuerpo, silueta, proporciones ni ningún rasgo físico de la clienta. "
                 f"Sustituye el fondo original por el escenario {scene_filename}, sin mezclar escenarios. "
                 + scene_instructions
+                + garment_instruction
                 + "VickIA es una SEGUNDA PERSONA, distinta de la clienta. Mantén a VickIA reconocible con sus "
                 "gafas, flequillo y cabello castaño, vestida de negro como en la referencia. La clienta es "
                 "exclusivamente la persona de original.jpg. No intercambies sus caras, cuerpos, cabellos ni ropas. "
@@ -4337,6 +4359,12 @@ class App(PromptMixin, BaseTk):
                 "label": f"Escenario {scene} con VickIA — fondo, pose y presentación",
                 "image": vestidor_image,
             }]
+            if garment_reference is not None:
+                preparation_order.append({
+                    "filename": "prenda_seleccionada.jpg",
+                    "label": "Prenda elegida en Cambiador — VickIA debe sostenerla",
+                    "image": garment_reference["image"],
+                })
         else:
             preparation_prompt = (
                 "PREPARACIÓN PREVIA — GENERAR LA BASE EN MONO CHROMA. "
@@ -4425,6 +4453,11 @@ class App(PromptMixin, BaseTk):
                         "sobre ESA MISMA CLIENTA. Cada fotografía adjunta aporta exclusivamente el "
                         "atributo de la categoría que indica su nombre/instrucción; ninguna puede "
                         "sustituir la identidad, el rostro, el cuerpo, la piel o el cabello de la clienta. "
+                        "REGLA ESPECÍFICA DE ROPA: las imágenes ropa.jpg, parte_arriba.jpg y parte_abajo.jpg "
+                        "aportan únicamente la prenda o prendas seleccionadas. Si en ellas aparece una modelo, "
+                        "elimínala por completo como fuente de identidad: no copies ni reconstruyas su cara, "
+                        "cuerpo, piel, pelo, edad ni apariencia. La ropa debe aplicarse exclusivamente sobre "
+                        "la clienta recuperada de la imagen intermedia, que lleva el mono azul/chroma. "
                         "La imagen intermedia anterior es la referencia visual de continuidad y la clienta "
                         "que aparece en ella es la única BASE humana de este segundo envío.\n\n"
                         + composition_prompt
