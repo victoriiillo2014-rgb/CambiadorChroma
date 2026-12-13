@@ -45,7 +45,9 @@ class DirectoryConfigurationTests(unittest.TestCase):
             self.assertTrue((expected_documents / "Modelos").is_dir())
             self.assertTrue((app_root / "Diseños").is_dir())
             self.assertEqual(Path(dirs["disenos"]), app_root / "Diseños")
-            self.assertEqual(Path(dirs["prompts"]), expected_documents / "Modelos")
+            self.assertEqual(Path(dirs["prompts"]), expected_documents / "Prompts")
+            self.assertTrue((expected_documents / "Prompts").is_dir())
+            self.assertNotIn("props", dirs)
             self.assertEqual(Path(dirs["imagenes"]), expected_images)
             self.assertTrue(expected_images.is_dir())
 
@@ -70,6 +72,7 @@ class DirectoryConfigurationTests(unittest.TestCase):
                 package = configuracion.create_model_package(loaded)
 
             self.assertEqual(Path(loaded["directorios"]["prompts"]), selected_prompts)
+            self.assertNotIn("props", loaded["directorios"])
             self.assertEqual(Path(loaded["directorios"]["imagenes"]), selected_images)
             self.assertTrue(package.is_dir())
             self.assertEqual(package.parent, selected_prompts)
