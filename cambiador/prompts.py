@@ -650,10 +650,18 @@ class PromptMixin:
     def adjustment_lines(self):
         """Devuelve en español los ajustes corporales y de aspecto seleccionados."""
         out = []
-        sizes = {"Pequeño": "pecho pequeño", "Mediano": "pecho mediano", "Grande": "pecho grande"}
+        sizes = {
+            "Reducidos": "un volumen mamario discreto, por debajo de la media para la complexión y estructura torácica de esta persona",
+            "En la media": "un volumen mamario medio y natural, proporcionado a la complexión y estructura torácica de esta persona",
+            "Por encima de la media": "un volumen mamario más lleno, por encima de la media para la complexión y estructura torácica de esta persona",
+            # Compatibilidad con diseños guardados que usaban las opciones antiguas.
+            "Pequeño": "un volumen mamario discreto, por debajo de la media para la complexión y estructura torácica de esta persona",
+            "Mediano": "un volumen mamario medio y natural, proporcionado a la complexión y estructura torácica de esta persona",
+            "Grande": "un volumen mamario más lleno, por encima de la media para la complexión y estructura torácica de esta persona",
+        }
         chest = self.chest_var.get()
         if chest in sizes:
-            out.append(f"- PECHO: dar a la persona un {sizes[chest]}, de aspecto natural y proporcionado bajo la ropa.")
+            out.append(f"- PECHO: ajusta únicamente el volumen mamario a {sizes[chest]}. No asignes ni deduzcas una talla de copa; mantén una anatomía realista y una integración natural bajo la ropa.")
         figures = {
             "Cintura más marcada": "una cintura más definida y estrecha",
             "Caderas más anchas": "caderas más anchas y llenas",
@@ -1941,10 +1949,18 @@ class PromptMixin:
 
     def adjustment_lines_en(self):
         out = []
-        sizes = {"Pequeño": "small", "Mediano": "medium", "Grande": "large"}
+        sizes = {
+            "Reducidos": "a modest bust volume, below average for this person's own build and chest frame",
+            "En la media": "an average, natural bust volume proportionate to this person's own build and chest frame",
+            "Por encima de la media": "a fuller bust volume, above average for this person's own build and chest frame",
+            # Backward compatibility with previously saved designs.
+            "Pequeño": "a modest bust volume, below average for this person's own build and chest frame",
+            "Mediano": "an average, natural bust volume proportionate to this person's own build and chest frame",
+            "Grande": "a fuller bust volume, above average for this person's own build and chest frame",
+        }
         chest = self.chest_var.get()
         if chest in sizes:
-            out.append(f"- BUST: give the person a natural-looking {sizes[chest]} bust, shaped realistically under the clothing.")
+            out.append(f"- BUST: adjust bust volume only to {sizes[chest]}. Do not assign or infer a bra cup size; keep anatomy realistic and naturally integrated under clothing.")
         figs = {"Cintura más marcada": "a more defined, narrower waist", "Caderas más anchas": "wider, fuller hips",
                 "Reloj de arena": "an hourglass figure (defined waist with fuller hips)"}
         if self.figure_var.get() in figs:
@@ -2232,17 +2248,20 @@ class PromptMixin:
         preserve_hand_nails = bool(getattr(self, "keep_hand_nails_var", None) and self.keep_hand_nails_var.get())
         preserve_foot_nails = bool(getattr(self, "keep_foot_nails_var", None) and self.keep_foot_nails_var.get())
         if not preserve_hand_nails and self.slots["unas_manos"].image is None and not gloves_selected:
-            lines.append("- FINGERNAILS WITHOUT DEDICATED REFERENCE: preserve the BASE person's own fingernails exactly. Never borrow nail designs from hair, clothing, footwear, accessories or any other reference.")
+            if bits:
+                lines.append("- FINGERNAILS WITHOUT DEDICATED REFERENCE: use the BASE fingernails as the source. Apply only the selected length, shape and/or finish settings; preserve the BASE color, polish, pattern, decoration and every other nail detail that has not been explicitly selected for change. Never borrow nail designs from another category.")
+            else:
+                lines.append("- FINGERNAILS WITHOUT DEDICATED REFERENCE: preserve the BASE person's own fingernails exactly. Never borrow nail designs from hair, clothing, footwear, accessories or any other reference.")
         if preserve_hand_nails:
             lines.append("- FINGERNAILS: preserve the BASE person's original fingernails exactly. Do not modify their length, shape, color, polish, art, texture or details; do not use any hand-nail reference.")
         elif self.slots["unas_manos"].image is not None and not gloves_selected:
             n = ref(FILE_NAMES["unas_manos"], NAMES["unas_manos"], self.slots["unas_manos"].image)
             text = f"- FINGERNAILS: apply the design (shape, length, color, pattern) shown in image {n} ({FILE_NAMES['unas_manos']}) to the person's fingernails only, if visible."
             if bits:
-                text += f" These details take priority over the reference: {', '.join(bits)}."
+                text += f" Combine all selected settings and override only their matching attributes: {', '.join(bits)}. Preserve every other detail from the nail reference."
             lines.append(text)
         elif bits and not gloves_selected:
-            lines.append(f"- FINGERNAILS: give the person's fingernails this look: {', '.join(bits)} (only if visible).")
+            lines.append(f"- FINGERNAILS: use the BASE person's own nails and modify only these selected attributes: {', '.join(bits)}. Preserve their original color, pattern, decoration and every other attribute not selected for change (only if visible).")
         if preserve_foot_nails:
             lines.append("- TOENAILS: preserve the BASE person's original toenails exactly. Do not modify their length, shape, color, polish, art, texture or details; do not use any foot-nail reference.")
         elif self.slots["unas_pies"].image is not None:
@@ -2631,14 +2650,16 @@ class PromptMixin:
                 )
         hair_desc = self.hair_description()
         if hair_desc:
-            hair_detail += " Los ajustes de flequillo, peinado y longitud seleccionados en la aplicación tienen prioridad sobre la referencia en esos aspectos."
+            hair_desc += ". Modifica exclusivamente los atributos enumerados en estos selectores; combina entre sí todos los que estén seleccionados. Si hay referencia de peinado, conserva de ella todos los demás detalles no modificados; si no la hay, conserva esos detalles de la foto BASE."
+            hair_detail += " Cada selector modifica únicamente su atributo correspondiente. Los ajustes seleccionados se complementan entre sí y solo prevalecen sobre esos mismos atributos de la referencia; conserva todos los demás detalles de la referencia. Si un atributo no está seleccionado y no aparece en la referencia, mantenlo exactamente como en BASE."
         elif hair_color != "Automático":
             hair_desc = f"Color de pelo seleccionado: {hair_color}."
         category_rule("PEINADO", "peinado", hair_desc, hair_detail)
         nail_desc = self.nail_description()
         nail_detail = "Analiza la referencia de uñas y reproduce únicamente los rasgos visibles del diseño: forma, longitud, color, acabado, patrón y decoración. No copies la mano, los dedos ni el tono de piel de la referencia."
         if nail_desc:
-            nail_detail += " Los ajustes de longitud, forma y acabado seleccionados en la aplicación tienen prioridad sobre la referencia en esos aspectos."
+            nail_desc += ". Combina todos los selectores activos: cada uno modifica únicamente su atributo correspondiente. Si hay referencia de uñas, conserva de ella los demás detalles no modificados; si no la hay, conserva esos detalles exactamente como en BASE."
+            nail_detail += " Cada selector modifica únicamente su atributo correspondiente; combina los ajustes activos entre sí y solo prevalecen sobre esos mismos atributos de la referencia. Conserva todos los demás rasgos del diseño de referencia."
         if not any(item.get("kind") == "Guantes" for item in self.accessories):
             category_rule("UÑAS DE MANOS", "unas_manos", nail_desc, nail_detail)
         category_rule("UÑAS DE PIES", "unas_pies", "", "Utiliza esta fotografía exclusivamente como referencia del diseño de las uñas de los pies. Reproduce el color, acabado, patrón y decoración visibles, pero conserva exactamente la longitud, tamaño y forma natural de las uñas de los pies de la foto BASE: no las alargues, extiendas, remodeles ni alteres. Los selectores de longitud, forma y acabado de la aplicación se aplican únicamente a las uñas de las manos. Si no hay referencia específica de pies, conserva las uñas de los pies tal como aparecen en la foto BASE. No transfieras el diseño a las uñas de las manos ni copies la persona o el tono de piel de la referencia.")
@@ -2750,7 +2771,7 @@ class PromptMixin:
         lines.append(
             "REGLA CAMBIOS INVERSA — PRIORIDAD OBLIGATORIA PARA TODOS LOS CONTROLES: revisa cada selector, casilla, referencia y modificador por separado. "
             "SI UNA CARACTERÍSTICA SE HA SELECCIONADO PARA CAMBIAR (mediante fotografía de referencia, valor de tamaño/color/forma/longitud, descripción escrita o casilla activada), EXCLÚYELA DE LA FOTO BASE: no examines, describas, memorices, compares ni utilices su aspecto original. No conserves primero ese valor para sustituirlo después. Utiliza exclusivamente el valor elegido o la referencia específica para construir esa característica. "
-            "SI NO SE HA SELECCIONADO NINGÚN CAMBIO para esa característica, deja actuar la lógica superior existente y consérvala fielmente tal como aparece en la BASE. No introduzcas modificaciones por iniciativa propia. "
+            "SI NO SE HA SELECCIONADO NINGÚN CAMBIO para esa característica, consérvala fielmente tal como aparece en la BASE, sin corregirla, embellecerla, reinterpretarla ni sustituirla. En los desplegables corporales, «Sin editar» significa copiar ese rasgo directamente de BASE. Si varios selectores de una misma categoría están activos, combínalos: cada uno modifica solo su atributo y los demás atributos proceden de la referencia de esa categoría o, si no existe, de BASE. "
             "Aplica esta inversión individualmente a pelo (peinado y color), pecho, figura, altura, complexión, tono de piel, uñas de manos y pies (tamaño, forma, longitud, color y acabado), ropa, calzado, maquillaje, expresión, accesorios, tatuajes y cualquier otro atributo personalizable. "
             "Una referencia solo aporta la característica de su propia categoría; ignora en ella la identidad, rostro, piel, cuerpo, pose, ropa y fondo que no correspondan a esa categoría. No uses otra referencia como sustituta. "
             "FONDO: si hay una fotografía FONDO seleccionada, utiliza su escenario y no recuperes el fondo de BASE. Si no hay fotografía FONDO ni descripción de fondo seleccionada, conserva el escenario de BASE; EXCEPCIÓN: en el segundo paso VickIA, si se adjunta fondo_base_original.jpg, utiliza ese archivo como única fuente del escenario y conserva la imagen intermedia como única BASE humana. Si hay una descripción escrita de fondo, aplícala como cambio y no uses el fondo original como modelo del escenario. "
