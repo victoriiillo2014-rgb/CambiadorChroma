@@ -4634,17 +4634,19 @@ class App(PromptMixin, BaseTk):
                 "en la carpeta donde está el programa.",
             )
             return
+        # Registrar el paquete antes de copiar: si el portapapeles falla, el usuario
+        # conserva una ruta recuperable a todos los archivos que ya se han preparado.
+        self.last_package_dir = str(package_dir)
+        try:
+            self.last_package_file.write_text(self.last_package_dir, encoding="utf-8")
+        except Exception:
+            pass
         self._multi_phase_total_parts = 1
         self._final_wait_scheduled = False
         if not self._copy_phase_to_clipboard(
             package_dir, prompt, order, 1, schedule_final_wait=False
         ):
             return
-        self.last_package_dir = str(package_dir)
-        try:
-            self.last_package_file.write_text(self.last_package_dir, encoding="utf-8")
-        except Exception:
-            pass
         self.status.configure(text=f"Paquete preparado en: {package_dir}")
         getattr(self, "_close_generation_wait", lambda: None)()
         messagebox.showinfo(
