@@ -34,8 +34,9 @@ class Cambiador112c3ScopeTests(unittest.TestCase):
         self.assertLess(base, scene)
         self.assertLess(scene, refs)
         self.assertLess(refs, message)
-        self.assertIn('user32.SetClipboardData(15, hdrop)', method)
-        self.assertIn('user32.SetClipboardData(13, htext)', method)
+        self.assertIn("publish_clipboard_payload(file_data, text_data)", method)
+        self.assertIn("user32.SetClipboardData(15, hdrop)", CLIPBOARD)
+        self.assertIn("user32.SetClipboardData(13, htext)", CLIPBOARD)
 
     def test_single_phase_package_order_is_preserved(self):
         method = self.method("_copy_instructions_single", "_report_startup_error")
