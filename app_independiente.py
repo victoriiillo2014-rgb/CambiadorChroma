@@ -22,7 +22,7 @@ if _installation_dir_text not in sys.path:
 from cambiador.version import APP_VERSION, VERSION_TAG
 # La versión y su etiqueta proceden del módulo común; el nombre del archivo
 # de preferencias cambia automáticamente al cambiar la versión de la app.
-_config_path = (_installation_dir / "Configuración" / f"Cambiador_{VERSION_TAG}_configuracion.json").resolve()
+_config_path = (_installation_dir / f"Cambiador_{VERSION_TAG}_configuracion.json").resolve()
 os.environ["CAMBIADOR_CONFIG_FILE"] = str(_config_path)
 os.environ["CAMBIADOR_APP_VERSION"] = APP_VERSION
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
