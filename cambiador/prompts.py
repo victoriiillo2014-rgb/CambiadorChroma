@@ -1,7 +1,11 @@
 from .constantes import *
 
 from pathlib import Path
-from .referencias import attachment_reference_capacities, plan_reference_chunks
+from .referencias import (
+    attachment_reference_capacities,
+    multi_phase_flow_instruction,
+    plan_reference_chunks,
+)
 from tkinter import filedialog, messagebox, colorchooser
 from PIL import Image, ImageOps
 
@@ -1869,10 +1873,8 @@ class PromptMixin:
                             "incluidos en esta primera parte. Devuelve una sola imagen completa. Esa imagen será la única "
                             "FOTO BASE de la parte 2; no intentes aplicar cambios cuyas referencias se han reservado "
                             "para partes posteriores. "
-                            "FLUJO OBLIGATORIO DE DOS MENSAJES: después de entregar esta imagen intermedia, detente y "
-                            "pide al usuario exactamente: «Pégame ahora la parte 2 y terminamos la composición». No des "
-                            "la generación por finalizada ni intentes completar la composición hasta recibir el prompt y "
-                            "las referencias de la parte 2. En la parte 2 continúa editando ESTA imagen intermedia."
+                            "No des la generación por finalizada hasta recibir la siguiente parte. En la siguiente "
+                            "fase continúa editando ESTA imagen intermedia; no vuelvas a la fotografía original."
                         )
                     else:
                         lines = [
@@ -1909,6 +1911,17 @@ class PromptMixin:
                             f"de la parte {part_number + 1}. Aplica únicamente las instrucciones de esta parte; "
                             "no adelantes cambios cuyas referencias se han reservado para partes posteriores."
                         )
+                language = (
+                    "en" if (
+                        prompt.startswith("ONE-PASS")
+                        or prompt.startswith("Edit the FIRST image")
+                        or "MY OWN PHOTO" in prompt
+                        or "BASE IDENTITY" in prompt
+                    ) else "es"
+                )
+                lines.append(
+                    multi_phase_flow_instruction(part_number, len(chunks), language=language)
+                )
                 lines.append(self.final_generation_review_line(brief))
                 parts.append(("\n".join(lines), order))
         finally:
