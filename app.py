@@ -4296,10 +4296,23 @@ class App(PromptMixin, BaseTk):
             ('hairstyle_var', 'Automático', 'forma del peinado', 'cabello'),
             ('hair_length_var', 'Automático', 'longitud del cabello', 'cabello'),
             ('bangs_var', 'Automático', 'flequillo', 'cabello'),
+            ('hair_custom_var', '', 'color personalizado del cabello', 'cabello'),
+            ('skin_custom_var', '', 'tono de piel personalizado', 'piel'),
             ('nail_length_var', 'Automático', 'longitud de uñas', 'uñas'),
+            ('garment_length_var', 'Automático', 'longitud de la prenda', 'ropa'),
+            ('sleeves_var', 'Automático', 'tipo y longitud de mangas', 'ropa'),
             ('nail_shape_var', 'Automático', 'forma de uñas', 'uñas'),
             ('nail_finish_var', 'Automático', 'acabado de uñas', 'uñas'),
         )
+        if getattr(self, 'bare_legs_var', None) is not None and self.bare_legs_var.get():
+            changed_features.append('piernas al descubierto')
+            changed_keys.add('ropa')
+        if getattr(self, 'avoid_cleavage_var', None) is not None and self.avoid_cleavage_var.get():
+            changed_features.append('cobertura del escote')
+            changed_keys.add('ropa')
+        if getattr(self, 'crop_mode_var', None) is not None and self.crop_mode_var.get():
+            changed_features.append('modo crop de la prenda superior')
+            changed_keys.add('ropa')
         for variable_name, default_value, description, key in setting_features:
             variable = getattr(self, variable_name, None)
             if variable is not None and variable.get() != default_value:
@@ -4355,8 +4368,8 @@ class App(PromptMixin, BaseTk):
             preserve_features.append('vello corporal original')
         changed_features = list(dict.fromkeys(changed_features))
         preserve_features = list(dict.fromkeys(preserve_features))
-        preserve_text = '\\n'.join('- ' + x for x in preserve_features)
-        changed_text = ('\\n'.join('- ' + x for x in changed_features)
+        preserve_text = '\n'.join('- ' + x for x in preserve_features)
+        changed_text = ('\n'.join('- ' + x for x in changed_features)
                         if changed_features else '- Ningún rasgo físico o anatómico está seleccionado para cambiar.')
         # Paso previo: cada escenario tiene su imagen y pose de presentación propias.
         preparation_order = []
@@ -4544,17 +4557,17 @@ class App(PromptMixin, BaseTk):
                         raise RuntimeError(
                             f"La composición {index} contiene una referencia duplicada."
                         )
-                    composition_prompt = (
-                        'CONTINUACIÓN SOBRE LA IMAGEN GENERADA EN LA FASE ANTERIOR. '
-                        'Identifica a la persona que va con el mono chroma en esa imagen y continúa trabajando '
-                        'sobre esa misma persona. La imagen generada anteriormente es el punto de partida visual: '
-                        'conserva la escena, la identidad y todos los cambios que ya estén correctamente realizados. '
-                        'No reconstruyas la composición desde cero ni repitas la preparación chroma. '
-                        'VickIA sigue siendo la otra persona de la escena y debe conservar su papel y posición; '
-                        'no confundas ambas personas ni intercambies sus identidades.\\n\\n'
-                        + composition_prompt
-                    )
 
+                composition_prompt = (
+                    'CONTINUACIÓN SOBRE LA IMAGEN GENERADA EN LA FASE ANTERIOR. '
+                    'Identifica a la persona que va con el mono chroma en esa imagen y continúa trabajando '
+                    'sobre esa misma persona. La imagen generada anteriormente es el punto de partida visual: '
+                    'conserva la escena, la identidad y todos los cambios que ya estén correctamente realizados. '
+                    'No reconstruyas la composición desde cero ni repitas la preparación chroma. '
+                    'VickIA sigue siendo la otra persona de la escena y debe conservar su papel y posición; '
+                    'no confundas ambas personas ni intercambies sus identidades.\\n\\n'
+                    + composition_prompt
+                )
                 # Cada fase vuelve a adjuntar la BASE original como referencia anatómica selectiva.
                 anatomical_reference_number = len(order) + 2
                 order.append({
@@ -4578,6 +4591,229 @@ class App(PromptMixin, BaseTk):
                 )
                 composition_prompt = anatomy_instruction + composition_prompt
                 phase_dir = package_dir / f"Composicion_{index}"
+                phase_dir.mkdir(parents=True, exist_ok=False)
+                phase_dirs.append(phase_dir)
+                (phase_dir / "Texto_1_Reglas_generales.txt").write_text(
+                    rules_text, encoding="utf-8"
+                )
+                for item in order:
+                    item["image"].convert("RGB").save(
+                        phase_dir / item["filename"],
+                        "JPEG", quality=100, subsampling=0, optimize=True,
+                    )
+                (phase_dir / "mensaje.txt").write_text(
+                    composition_prompt, encoding="utf-8"
+                )
+                parts.append((composition_prompt, order))
+
+        except Exception as e:
+            getattr(self, "_close_generation_wait", lambda: None)()
+            details = traceback.format_exc()
+            log_path = Path.home() / "Cambiador_error_generacion_1_12c2.txt"
+            try:
+                log_path.write_text(details, encoding="utf-8")
+            except Exception:
+                log_path = None
+            # Conservar el paquete parcial para no perder los archivos que sí se guardaron.
+            package_note = ""
+            if "package_dir" in locals() and package_dir.exists():
+                package_note = f"\\n\\nSe conserva el paquete parcial en:\\n{package_dir}"
+            log_note = f"\\n\\nRegistro técnico completo:\\n{log_path}" if log_path else ""
+            messagebox.showerror(
+                "No se pudo crear el paquete de dos pasos",
+                "No se han podido guardar la preparación y la composición completa. "
+                "El error se ha registrado para localizar la operación que falla.\\n\\n"
+                f"Detalle: {e}" + package_note + log_note,
+                parent=self,
+            )
+            return
+
+        self.last_package_dir = str(package_dir)
+        try:
+            self.last_package_file.write_text(self.last_package_dir, encoding="utf-8")
+        except Exception:
+            pass
+        self.status.configure(
+            text=f"Preparación chroma y {len(composition_parts)} bloque(s) de composición listos: {package_dir}"
+        )
+        labels = [
+            "Copiar transformación con Vestidor" if is_vestido else "Copiar preparación chroma"
+        ] + [
+            "Copiar composición" if index == 1 else f"Copiar continuación {index}"
+            for index in range(1, len(composition_parts) + 1)
+        ]
+        if is_vestido:
+            intro = (
+                "Primero copia «Transformación con Vestidor» y envíala en una conversación nueva de la IA. "
+                "Cuando recibas la imagen de la persona con el mono azul en el vestidor VickIA, sin cambiar "
+                "de conversación, copia «Composición». La imagen recién generada será la BASE de continuidad; "
+                "las referencias originales adjuntas en cada bloque conservan su función exclusiva. "
+                "Envía las continuaciones en orden y en esa misma conversación."
+            )
+        else:
+            intro = (
+                "Primero copia «Preparación chroma» y envíala en una conversación nueva de la IA. "
+                "Cuando recibas la imagen con el mono chroma, sin cambiar de conversación, copia «Composición». "
+                "La IA debe utilizar la imagen que acaba de generar como BASE del bloque de composición: "
+                "no adjuntes otra vez la foto original ni vuelvas a seleccionar referencias. "
+                "Si hay continuaciones adicionales por el número de referencias, envíalas en orden y en esa misma conversación."
+            )
+        self._show_multi_phase_window(
+            package_dir, phase_dirs, parts,
+            step_labels=labels,
+            window_title="Preparación chroma y composición — Cambiador",
+            intro_text=intro,
+        )
+
+    @_busy_indicator
+    def _copy_instructions_single(self):
+        if not self.slots["base"].image:
+            messagebox.showwarning("Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).")
+            return
+
+        self.cfg["estilo_imagen"] = self.image_style_var.get()
+        self.cfg["ajustes"] = {
+            "pecho": self.chest_var.get(),
+            "figura": self.figure_var.get(),
+            "tipo_prenda": self.clothing_var.get(),
+            "tipo_prenda_arriba": self.upper_clothing_var.get(),
+            "tipo_prenda_abajo": self.lower_clothing_var.get(),
+            "piernas_al_descubierto": self.bare_legs_var.get(),
+            "modo_crop": self.crop_mode_var.get(),
+            "tono_piel_modo_unas": self.nail_skin_source_var.get(),
+            "altura": self.height_var.get(),
+            "complexion": self.build_var.get(),
+            "tono_piel": self.skin_tone_var.get(),
+            "tono_piel_personalizado": self.skin_custom_var.get(),
+            "color_pelo": self.hair_color_var.get(),
+            "color_pelo_personalizado": self.hair_custom_var.get(),
+            "color_pelo_fantasia": self.hair_fantasy_var.get(),
+            "evitar_escote": self.avoid_cleavage_var.get(),
+            "intensidad": self.intensity_var.get(),
+            "formato_salida": self.output_format_var.get(),
+            "estilo_mensaje": self.prompt_style_var.get(),
+            "flequillo": self.bangs_var.get(),
+            "peinado_estilo": self.hairstyle_var.get(),
+            "longitud_pelo": self.hair_length_var.get(),
+            "unas_longitud": self.nail_length_var.get(),
+            "unas_forma": self.nail_shape_var.get(),
+            "unas_acabado": self.nail_finish_var.get(),
+            "largo_prenda": self.garment_length_var.get(),
+            "mangas": self.sleeves_var.get(),
+            "usar_pose_referencia": bool(self.scene_use_pose_var.get()),
+            "conservar_personas_fondo": bool(self.scene_keep_people_var.get()),
+            "conservar_detalles_fondo": bool(self.scene_keep_aesthetic_var.get()),
+            **{key: var.get() for key, var in self.check_vars.items()},
+        }
+        save_config(self.cfg)
+        prompt, order = self.build_prompt()
+        if len(order) + 3 > 10:
+            raise RuntimeError("El paquete único supera el máximo de 10 archivos contando Texto 1, mensaje.txt y la foto BASE.")
+        base_filename = "original.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas" else ("original.jpg" if self.base_is_normal else "mono.jpg")
+        listing = "\n".join(
+            ["  1. Texto_1_Reglas_generales.txt — reglas generales obligatorias",
+             f"  2. {base_filename} — foto BASE original"]
+            + [f'  {i}. {item["filename"]} — {item["label"]}' for i, item in enumerate(order, 3)]
+            + [f"  {len(order) + 3}. mensaje.txt — Texto 2, prompt principal"]
+        )
+        try:
+            package_dir = create_model_package(self.cfg)
+            self._pending_package_cleanup = package_dir
+            (package_dir / "Texto_1_Reglas_generales.txt").write_text(
+                self.general_visual_rules_text(), encoding="utf-8"
+            )
+            self.slots["base"].image.convert("RGB").save(
+                package_dir / base_filename, "JPEG", quality=100, subsampling=0, optimize=True
+            )
+            for item in order:
+                item["image"].convert("RGB").save(
+                    package_dir / item["filename"], "JPEG", quality=100, subsampling=0, optimize=True
+                )
+            (package_dir / "mensaje.txt").write_text(prompt, encoding="utf-8")
+        except Exception as e:
+            self._cleanup_pending_package()
+            messagebox.showerror(
+                "No se pudo crear el paquete",
+                "No se han podido guardar las fotografías.\n\n"
+                f"Detalle: {e}\n\nComprueba que tienes permisos para escribir "
+                "en la carpeta donde está el programa.",
+            )
+            return
+        try:
+            if os.name == "nt":
+                files = [str(package_dir / "Texto_1_Reglas_generales.txt")]
+                base_path = package_dir / base_filename
+                files.append(str(base_path))
+                scene_path = package_dir / "Escenario_preparacion.jpg"
+                if scene_path.is_file() and str(scene_path) not in files:
+                    files.append(str(scene_path))
+                for item in order:
+                    reference_path = package_dir / item["filename"]
+                    if str(reference_path) not in files:
+                        files.append(str(reference_path))
+                message_path = package_dir / "mensaje.txt"
+                files.append(str(message_path))
+                file_data, text_data = build_clipboard_payload(files, prompt)
+                publish_clipboard_payload(file_data, text_data)
+            else:
+                self.clipboard_clear()
+                self.clipboard_append(prompt)
+                self.update()
+
+        except Exception as e:
+            messagebox.showerror("Error con el portapapeles", f"Se preparó la carpeta, pero no se pudo copiar su contenido al portapapeles:\n{e}")
+            return
+        self.last_package_dir = str(package_dir)
+        try:
+            self.last_package_file.write_text(self.last_package_dir, encoding="utf-8")
+        except Exception:
+            pass
+        self.status.configure(text=f"Paquete preparado en: {package_dir}")
+        messagebox.showinfo(
+            "Paquete preparado",
+            "Se ha generado y copiado el paquete con Texto 1, las fotografías y mensaje.txt (Texto 2).\n\n"
+            "IMPORTANTE: comprueba que Texto_1_Reglas_generales.txt y las fotografías aparecen como archivos adjuntos en el chat de la IA. Después pega el prompt (Texto 2). Pegar solo el texto NO envía las fotografías ni el Texto 1.\n\n"
+            f"Carpeta: {package_dir}\n\n"
+            f"Contenido: {listing}",
+        )
+        self.after(500, self._start_final_photo_wait)
+
+
+
+def _report_startup_error(exc_type, exc_value, exc_tb):
+    """Deja constancia visible de cualquier fallo de arranque o callback."""
+    details = "".join(traceback.format_exception(exc_type, exc_value, exc_tb))
+    # En la versión empaquetada, guardar el informe junto al ejecutable.
+    app_dir = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
+    log_path = app_dir / "Cambiador_error_arranque.txt"
+    try:
+        log_path.write_text(details, encoding="utf-8")
+    except Exception:
+        # Si la carpeta de instalación está protegida, usar la carpeta del usuario.
+        log_path = Path.home() / "Cambiador_error_arranque.txt"
+        try:
+            log_path.write_text(details, encoding="utf-8")
+        except Exception:
+            log_path = None
+    try:
+        message = (
+            "Cambiador ha encontrado un error y no puede continuar.\n\n"
+            + str(exc_value)
+        )
+        if log_path is not None:
+            message += f"\n\nSe ha guardado el detalle completo en:\n{log_path}"
+        messagebox.showerror("Error al iniciar Cambiador", message)
+    except Exception:
+        pass
+
+
+if __name__ == "__main__":
+    try:
+        application = App()
+        application.report_callback_exception = _report_startup_error
+        application.mainloop()
+    except Exception:
+        _report_startup_error(*__import__("sys").exc_info())                phase_dir = package_dir / f"Composicion_{index}"
                 phase_dir.mkdir(parents=True, exist_ok=False)
                 phase_dirs.append(phase_dir)
                 (phase_dir / "Texto_1_Reglas_generales.txt").write_text(
