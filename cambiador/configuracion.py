@@ -121,17 +121,17 @@ def load_config():
         defaults.update({key: bool(stored_defaults.get(key, value)) for key, value in defaults.items()})
         stored_dirs = data.get("directorios", {})
 
-        # Migrar solo la antigua ruta predeterminada de Windows (Pictures o
-        # la carpeta personal usada como fallback). Las carpetas elegidas por
-        # el usuario se conservan sin cambios.
-        legacy_default_images = (
-            Path.home() / "Pictures",
-            Path.home(),
-        )
-        saved_images = stored_dirs.get("imagenes")
-        if saved_images and any(_same_path(saved_images, old_path) for old_path in legacy_default_images):
-            stored_dirs = dict(stored_dirs)
-            stored_dirs["imagenes"] = dirs["imagenes"]
+        # La aplicación normal conserva su migración histórica. La versión
+        # independiente no consulta Path.home() ni migra rutas del perfil.
+        if not clean_independent:
+            legacy_default_images = (
+                Path.home() / "Pictures",
+                Path.home(),
+            )
+            saved_images = stored_dirs.get("imagenes")
+            if saved_images and any(_same_path(saved_images, old_path) for old_path in legacy_default_images):
+                stored_dirs = dict(stored_dirs)
+                stored_dirs["imagenes"] = dirs["imagenes"]
 
         dirs.update({key: str(stored_dirs.get(key) or value) for key, value in dirs.items()})
         clean = {
