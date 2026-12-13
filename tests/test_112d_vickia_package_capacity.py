@@ -5,10 +5,28 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 APP = (ROOT / "app.py").read_text(encoding="utf-8")
 CONSTANTS = (ROOT / "cambiador" / "constantes.py").read_text(encoding="utf-8")
+VERSION = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
+CONFIGURATION = (ROOT / "cambiador" / "configuracion.py").read_text(encoding="utf-8")
 PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
 
 
 class VickiaPackageCapacityTests(unittest.TestCase):
+    def test_independent_distribution_starts_clean_once_and_reports_1_12d(self):
+        self.assertIn(
+            'os.environ["CAMBIADOR_APP_VERSION"] = "1.12d independiente"',
+            APP,
+        )
+        self.assertIn(
+            'os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"',
+            APP,
+        )
+        self.assertIn('APP_VERSION = "1.12d independiente"', VERSION)
+        self.assertIn(
+            'clean_independent = os.environ.get("CAMBIADOR_INDEPENDIENTE_LIMPIO") == "1"',
+            CONFIGURATION,
+        )
+        self.assertIn('{key: False for key in CHECK_DEFAULTS}', CONFIGURATION)
+
     def test_composition_capacity_depends_on_original_background_attachment(self):
         self.assertIn(
             "first_reserved_attachments=1 + (1 if use_original_base_background else 0)",
