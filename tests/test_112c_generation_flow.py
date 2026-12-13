@@ -85,5 +85,11 @@ class GenerationFlow112cTests(unittest.TestCase):
         method = APP[start:end]
         self.assertIn("if str(scene_path) not in files:", method)
         self.assertIn("if str(reference_path) not in files:", method)
+    def test_busy_window_creation_is_inside_cleanup_guard(self):
+        start = APP.index("def _busy_indicator(")
+        end = APP.index("\n\nclass AnimatedLoadingWindow", start)
+        wrapper = APP[start:end]
+        self.assertLess(wrapper.index("        try:"), wrapper.index("            self._show_busy()"))
+        self.assertIn("            self._hide_busy()", wrapper)
 if __name__ == "__main__":
     unittest.main()
