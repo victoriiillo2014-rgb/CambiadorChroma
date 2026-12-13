@@ -4245,10 +4245,7 @@ class App(PromptMixin, BaseTk):
                 and self.slots["fondo"].image is None
                 and not self.background_text.get().strip()
             )
-            composition_parts = self.build_prompts_multi_phase(
-                full_order,
-                reserve_first_part=1 if use_original_base_background else 0,
-            )
+            composition_parts = self.build_prompts_multi_phase(full_order)
         except Exception as e:
             getattr(self, "_close_generation_wait", lambda: None)()
             messagebox.showerror(
