@@ -138,7 +138,7 @@ class Cambiador110f5Regressions(unittest.TestCase):
         start = source.index("def _start_final_photo_wait")
         end = source.index("def precargar_diseno", start)
         wait_block = source[start:end]
-        self.assertIn('win.geometry("390x155")', wait_block)
+        self.assertIn('win.geometry("440x180")', wait_block)
         self.assertIn('win.geometry("560x250")', wait_block)
         self.assertIn("Esperando a que termines de generar la imagen", wait_block)
         self.assertIn("60", wait_block)
