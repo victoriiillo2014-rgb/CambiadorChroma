@@ -1012,135 +1012,40 @@ class PromptMixin:
                 "modificar ese rasgo cuando las instrucciones indiquen que debe conservarse. Aplica el plan de "
                 "forma coherente a toda la imagen y a cada persona; no te limites a repetir las opciones como una lista."
             )
-        # Fuente única de identidad y anatomía: BASE original; las continuaciones solo aportan continuidad.
-        if english:
-            prompt += (
-                "\\n\\nCAMBIADOR — SINGLE BASE AUTHORITY AND CHANGE MATRIX — HIGHEST PRIORITY: "
-                "The original BASE photograph is the one and only source for identity, face, skin tone, skin characteristics, "
-                "anatomy, body shape, proportions and every feature not explicitly selected for change. No category reference "
-                "(hair, clothing, footwear, pose, background, accessories, makeup, nails or model photos) may determine, replace, "
-                "average or influence anatomy or body-modifier values. Apply each selected body modifier (bust size, figure/waist/hips, "
-                "height, build and intensity) directly to the BASE person's own anatomy, changing only its named attribute. Never copy "
-                "another person's body or proportions from a reference. Fit garments to the resulting BASE anatomy. Every selected "
-                "selector or checkbox is mandatory and high priority; every unselected feature remains faithful to BASE. A selected "
-                "change excludes only its own attribute from preservation. POSE AUTHORITY: if a photograph has been uploaded in the POSE slot, use only pose.jpg and "
-                "ignore posture from BASE and FONDO. If no POSE photograph has been uploaded and FONDO contains people, use the relevant person's "
-                "posture from FONDO, not BASE. If neither condition applies, preserve BASE posture. FONDO never supplies identity "
-                "or anatomy. After EACH editing phase, inspect the actual result against CAMBIOS and that phase's instructions. Verify "
-                "every selected change, all unselected preserved features, category boundaries and that no later-phase change was "
-                "applied early. Correct failures before proceeding; image production alone does not complete a phase."
-            )
-        else:
-            prompt += (
-                "\\n\\nCAMBIADOR — BASE ÚNICA Y MATRIZ DE CAMBIOS — PRIORIDAD MÁXIMA: "
-                "La fotografía BASE original es la única fuente de identidad, rostro, tono y características de piel, anatomía, "
-                "forma corporal, proporciones y todos los rasgos no seleccionados expresamente para cambiar. Ninguna referencia "
-                "de categoría (pelo, ropa, calzado, pose, fondo, accesorios, maquillaje, uñas o fotografías de modelos) puede "
-                "determinar, sustituir, promediar ni influir en la anatomía o en los modificadores corporales. Aplica cada "
-                "modificador corporal seleccionado (tamaño de pecho, figura/cintura/caderas, altura, complexión e intensidad) "
-                "directamente sobre la anatomía propia de BASE y cambia únicamente el atributo indicado. Nunca copies el cuerpo "
-                "ni las proporciones de otra persona. Adapta las prendas a la anatomía BASE resultante. Cada selector o casilla "
-                "seleccionado es obligatorio y prioritario; cada rasgo no seleccionado se conserva fielmente desde BASE. Un cambio "
-                "seleccionado excluye de la conservación únicamente su propio atributo. AUTORIDAD DE POSE: si POSE está seleccionada, "
-                "utiliza exclusivamente pose.jpg e ignora la postura de BASE y FONDO. Si POSE no está seleccionada y FONDO contiene "
-                "personas, utiliza la postura de la persona pertinente de FONDO, no la de BASE. Si no se da ninguna de esas condiciones, "
-                "conserva la postura de BASE. FONDO nunca aporta identidad ni anatomía. Después de CADA fase de edición, examina el "
-                "resultado real frente a CAMBIOS y las instrucciones de esa fase. Verifica cada cambio seleccionado, todos los rasgos "
-                "no seleccionados que deben conservarse, los límites entre categorías y que no se haya adelantado ningún cambio de "
-                "fases posteriores. Corrige los incumplimientos antes de continuar; producir una imagen no basta para completar una fase."
-            )
-
-        # Protocolo general: las referencias fotográficas funcionan igual en todos los modos.
-        if english:
-            prompt += (
-                "\\n\\nCAMBIADOR — UNIVERSAL PHOTO-REFERENCE AUTHORITY MAP (MONO / CLOTHED / NAILS): "
-                "BASE is always the only person and the exclusive source for identity, face, skin tone and undertone, "
-                "freckles, moles, spots, scars, marks, wrinkles, pores, natural skin texture, anatomy and proportions, "
-                "except for explicitly requested changes. HAIRSTYLE photo contributes HAIR ONLY; ignore every other "
-                "visible feature of the person in that photo. POSE photo, whenever uploaded, contributes BODY POSTURE ONLY "
-                "and automatically overrides BASE posture; it is not controlled by a checkbox. FONDO contributes the "
-                "scene, environment and spatial layout only; if it contains people and no POSE photo is uploaded, the "
-                "relevant person's posture may guide BASE, never their identity or anatomy. Every other reference contributes "
-                "only its named category. If a category has NO uploaded reference, preserve that category exactly as it appears "
-                "on the BASE person: original clothing in each of the three clothing categories, original nails on hands and "
-                "feet, original footwear, original tattoos and original accessories. Do not invent, remove, replace or redesign "
-                "any of those BASE details merely because its reference slot is empty. HAIR exception: with no hairstyle photo, "
-                "preserve BASE hair; when the dedicated hair-color-preservation option is enabled, take hairstyle shape/cut "
-                "only from the hairstyle photo and retain BASE hair color; otherwise its color may also follow that photo. "
-                "POSE exception: if no POSE photo is uploaded, use the main person's posture from FONDO when available; "
-                "otherwise preserve BASE posture. Never mix people or transfer face, skin, body, clothes, pose or background "
-                "across categories. In every MONO workflow, the generated chroma-clothed person must remain the exact BASE "
-                "person: preserve facial identity, complete anatomy, body proportions, hands, every finger, legs, feet, "
-                "natural skin details, and the original appearance of fingernails and toenails. The only intended change is "
-                "the required one-piece fitted chroma suit; do not beautify, reshape, reconstruct or reinterpret the person. "
-                "Apply this same protocol whether the job starts from a chroma MONO BASE, a CLOTHED BASE or a "
-                "NAILS-only BASE. Re-check these boundaries during analysis, each editing phase and final review."
-            )
-        else:
-            prompt += (
-                "\\n\\nCAMBIADOR — MAPA UNIVERSAL DE AUTORIDAD DE REFERENCIAS FOTOGRÁFICAS (CON MONO / CON ROPA / CON UÑAS): "
-                "BASE siempre es la única persona y la única fuente de identidad, cara, tono y subtono de piel, pecas, lunares, "
-                "manchas, cicatrices, marcas, arrugas, poros, textura natural de la piel, anatomía y proporciones, salvo cambios "
-                "solicitados expresamente. La fotografía de PEINADO aporta EXCLUSIVAMENTE EL CABELLO; ignora todos los demás rasgos "
-                "visibles de la persona que aparece en ella. La fotografía de POSE, siempre que se haya subido, aporta EXCLUSIVAMENTE "
-                "LA POSTURA CORPORAL y sustituye automáticamente la postura de BASE; no depende de ninguna casilla. FONDO aporta "
-                "únicamente escenario, entorno y distribución espacial; si contiene personas y no se ha subido fotografía POSE, "
-                "la postura de la persona pertinente puede orientar la de BASE, nunca su identidad ni anatomía. Cada una de las "
-                "demás referencias aporta únicamente la categoría que le corresponde. Nunca mezcles personas ni transfieras caras, "
-                "piel, cuerpos, ropa, posturas o fondos entre categorías. Si una categoría NO tiene ninguna referencia subida, "
-                "conserva exactamente en la persona BASE los elementos originales de esa categoría: la ropa de cada una de las "
-                "tres categorías, las uñas de manos y pies, el calzado, los tatuajes y los accesorios. No inventes, elimines, "
-                "sustituyas ni rediseñes esos elementos BASE porque su casilla esté vacía. Excepción PEINADO: sin fotografía "
-                "de peinado, conserva el cabello BASE; cuando esté activada la opción de respetar el color original, toma de la "
-                "referencia únicamente la forma, corte y estructura del peinado y conserva el color BASE; si está desactivada, "
-                "también se puede tomar el color de esa referencia. Excepción POSE: si no se ha subido fotografía POSE, utiliza "
-                "la postura de la persona principal de FONDO cuando esté disponible; en caso contrario, conserva la postura BASE. "
-                "En todos los trabajos CON MONO, la persona generada con el mono chroma debe seguir siendo exactamente la persona "
-                "BASE: conserva su identidad facial, toda su anatomía, proporciones corporales, manos, cada dedo, piernas, pies, "
-                "detalles naturales de la piel y aspecto original de las uñas de manos y pies. El único cambio previsto es vestirla "
-                "con el mono chroma ajustado de una sola pieza; no embellezcas, remodeles, reconstruyas ni reinterpretes a la persona. "
-                "Este mismo protocolo se aplica al iniciar con una BASE CON MONO, CON ROPA o CON UÑAS. Repite y comprueba estos "
-                "límites durante el análisis, cada fase de edición y la revisión final."
-            )
-
-        # En modo Vestido, cada referencia conserva su autoridad sin contradicciones.
+        # En modo Vestido, cada atributo tiene una única fuente de autoridad.
         if str(self.clothing_var.get()).strip().lower() == "vestido":
             if english:
                 prompt += (
                     "\\n\\nDRESS MODE — EXCLUSIVE REFERENCE AUTHORITY MAP: "
                     "BASE (image 1, the result of the previous Vestidor step) is the ONLY authority for identity, "
-                    "face, skin tone and texture, hair, anatomy and body proportions. FONDO is the ONLY authority "
-                    "for the actual work scene, furniture, objects, layout, perspective, lighting and the exact "
-                    "spatial location and scale of the main person being replaced. Never copy that person's identity, "
-                    "face, skin, anatomy or clothing. POSE RULE: if POSE is uploaded, POSE alone controls the complete "
-                    "body posture and overrides posture from both BASE and FONDO. If no POSE is uploaded and FONDO "
-                    "contains a person, use the selected main person's posture from FONDO for BASE, without copying "
-                    "their identity or anatomy. If FONDO contains no person, preserve BASE posture. VESTIDO is the "
-                    "ONLY authority for dress design and construction. ZAPATILLAS / footwear reference is the ONLY "
-                    "authority for shoes. Never let one source define another source's category. The previous "
-                    "generated image is a continuity canvas: preserve its successful edits, but do not treat it as "
-                    "a new authority or use it to reinterpret original references. In every continuation, preserve "
-                    "the already established scene and posture exactly unless the corresponding authoritative "
-                    "reference is attached again; apply only the new category changes."
+                    "face, skin, hair, anatomy and body proportions. FONDO is the ONLY authority for the actual "
+                    "work scene, its furniture, objects, layout, perspective and lighting. If FONDO contains a "
+                    "person, preserve only that person's exact location and scale as a spatial anchor; ignore "
+                    "that person's identity, clothing and posture. POSE is the ONLY authority for the requested "
+                    "body posture, including torso, head, arms, both hands, legs and feet; do not borrow posture "
+                    "from a person in FONDO. VESTIDO is the ONLY authority for the dress design and construction. "
+                    "ZAPATILLAS / footwear reference is the ONLY authority for shoes. Never let one source define "
+                    "another source's category. The previous generated image is a continuity canvas: preserve its "
+                    "successful edits, but do not treat it as a new authority or use it to reinterpret any original "
+                    "reference. In every continuation, preserve the already established scene and posture exactly; "
+                    "apply only the new category changes and keep all original category authorities in force."
                 )
             else:
                 prompt += (
                     "\\n\\nMODO VESTIDO — MAPA EXCLUSIVO DE AUTORIDAD DE REFERENCIAS: "
                     "BASE (imagen 1, resultado del paso previo Vestidor) es la ÚNICA autoridad para identidad, "
-                    "rostro, tono y textura de piel, cabello, anatomía y proporciones corporales. FONDO es la ÚNICA "
-                    "autoridad para el escenario real del trabajo, muebles, objetos, distribución, perspectiva, "
-                    "iluminación y ubicación y escala espaciales exactas de la persona principal que se sustituye. "
-                    "Nunca copies su identidad, rostro, piel, anatomía ni ropa. REGLA DE POSE: si POSE está subida, "
-                    "POSE controla exclusivamente toda la postura corporal y sustituye la postura de BASE y FONDO. "
-                    "Si no se ha subido POSE y FONDO contiene una persona, utiliza la postura de la persona "
-                    "principal seleccionada de FONDO para BASE, sin copiar su identidad ni anatomía. Si FONDO no "
-                    "contiene personas, conserva la postura de BASE. VESTIDO es la ÚNICA autoridad para el diseño "
-                    "y construcción del vestido. La referencia de ZAPATILLAS / calzado es la ÚNICA autoridad para "
-                    "los zapatos. Ninguna fuente puede definir la categoría de otra. La imagen generada anteriormente "
-                    "es un soporte de continuidad: conserva sus aciertos, pero no la conviertas en una nueva autoridad "
-                    "ni la uses para reinterpretar las referencias originales. En cada continuación, conserva "
-                    "exactamente el escenario y la postura ya establecidos salvo que se adjunte de nuevo la referencia "
-                    "autoritativa correspondiente; aplica solo los cambios de las nuevas categorías."
+                    "rostro, piel, cabello, anatomía y proporciones corporales. FONDO es la ÚNICA autoridad para "
+                    "el escenario real del trabajo, muebles, objetos, distribución, perspectiva e iluminación. "
+                    "Si FONDO contiene una persona, conserva únicamente su ubicación y escala exactas como ancla "
+                    "espacial; ignora su identidad, ropa y postura. POSE es la ÚNICA autoridad para la postura "
+                    "corporal solicitada, incluidos torso, cabeza, brazos, ambas manos, piernas y pies; nunca "
+                    "tomes la postura de una persona que aparezca en FONDO. VESTIDO es la ÚNICA autoridad para "
+                    "el diseño y construcción del vestido. La referencia de ZAPATILLAS / calzado es la ÚNICA "
+                    "autoridad para los zapatos. Ninguna fuente puede definir la categoría de otra. La imagen "
+                    "generada anteriormente es un soporte de continuidad: conserva sus aciertos, pero no la "
+                    "conviertas en una nueva autoridad ni la uses para reinterpretar las referencias originales. "
+                    "En cada continuación, conserva exactamente el escenario y la postura ya establecidos; "
+                    "aplica solo los cambios de las nuevas categorías y mantén vigentes las autoridades originales."
                 )
         has_head_accessory = any(item.get("kind") == "Complementos de cabeza" for item in self.accessories)
         has_hair_reference = self.slots["peinado"].image is not None
@@ -1225,22 +1130,9 @@ class PromptMixin:
                     )
         elif pose_active:
             if english:
-                prompt += (
-                    "\\n\\nPOSE PHOTO — AUTOMATIC AND EXCLUSIVE POSTURE AUTHORITY: the uploaded pose.jpg is the ONLY source for body posture. "
-                    "Reproduce its torso and hip orientation, shoulder angle, head direction, both arms, elbows, hands, fingers, legs, knees, feet, "
-                    "contact points and weight distribution. Do not retain BASE's original posture. Do not copy the reference person's face, identity, "
-                    "age, skin, anatomy, body proportions, clothing, hairstyle, accessories or background. BASE remains the person; POSE contributes "
-                    "posture only. Match pose.jpg's framing and composition when no FONDO photo exists. Verify the generated posture against pose.jpg."
-                )
+                prompt += "\n\nPOSE REFERENCE: transfer the body posture and limb gestures from pose.jpg while preserving the BASE person's identity and selected outfit."
             else:
-                prompt += (
-                    "\\n\\nFOTOGRAFÍA POSE — AUTORIDAD AUTOMÁTICA Y EXCLUSIVA DE LA POSTURA: pose.jpg se ha subido y por tanto es la ÚNICA fuente "
-                    "de la postura corporal. Reproduce la orientación del torso y las caderas, inclinación de hombros, dirección de la cabeza, ambos "
-                    "brazos, codos, manos, dedos, piernas, rodillas, pies, puntos de apoyo y distribución del peso. No conserves la postura original "
-                    "de BASE. No copies de la persona de POSE su cara, identidad, edad, piel, anatomía, proporciones, ropa, peinado, accesorios ni fondo. "
-                    "BASE sigue siendo la persona; POSE aporta exclusivamente la postura. Si no hay fotografía FONDO, respeta también el encuadre y la "
-                    "composición de pose.jpg. Comprueba la postura generada comparándola con pose.jpg."
-                )
+                prompt += "\n\nREFERENCIA DE POSE: transfiere la postura corporal y los gestos de pose.jpg, conservando la identidad de la persona BASE y el conjunto seleccionado."
 
         # Reglas comunes de resolución: aplican al prompt breve y al detallado.
         background = self.slots.get("fondo").image if self.slots.get("fondo") else None
@@ -1271,9 +1163,6 @@ class PromptMixin:
         prompt += "\n\n" + image_index_manifest(base_filename, order, language="en" if english else "es")
         prompt += "\n\n" + self.final_generation_review_line(english)
         return prompt, order
-
-
-
     def build_prompts_two_phase(self, full_order=None):
         """Divide las referencias en dos partes consecutivas, respetando el orden real del prompt."""
         if self.base_is_normal and self.base_description.lower() == "solo uñas":
@@ -1598,77 +1487,7 @@ class PromptMixin:
             )
             prompt2_lines.append(self.final_generation_review_line(brief))
 
-        # En modo Vestido, la segunda parte debe conservar la escena y la postura
-        # de la primera parte salvo que la referencia correspondiente se adjunte de nuevo.
-        # La comprobación usa los valores originales guardados antes de preparar cada fase.
-        if str(saved_vars.get("clothing_var", "")).strip().lower() == "vestido":
-            if brief:
-                prompt2_lines.insert(1,
-                    "DRESS MODE — SCENE AND POSE CONTINUITY LOCK: BASE image 1 is the same client and "
-                    "the only identity/anatomy authority. "
-                    + ("FONDO is attached in Part 2: reproduce that exact scene, furniture, objects, layout, "
-                       "perspective and lighting; do not copy any person's identity or posture from it. "
-                       if "fondo.jpg" in phase2_names else
-                       "No FONDO reference is attached in Part 2: preserve the complete scene from the Part 1 "
-                       "image exactly, including every room detail, furniture item, object, layout, perspective "
-                       "and lighting; do not redesign, replace, simplify or move anything. ")
-                    + ("POSE is attached in Part 2: follow it exactly for torso, head, arms, both hands, legs, "
-                       "feet, orientation and weight distribution. "
-                       if "pose.jpg" in phase2_names else
-                       "No POSE reference is attached in Part 2: preserve the complete body posture from Part 1 "
-                       "exactly, including torso, head, both arms, hands, legs, feet, orientation and weight "
-                       "distribution; do not take a posture from a person in FONDO. ")
-                    + ("If no POSE reference exists anywhere in this task and FONDO is attached in Part 2, use the selected main person's posture from FONDO; if POSE was established in Part 1, preserve that POSE exactly. "
-                       if "pose.jpg" not in phase2_names and "fondo.jpg" in phase2_names else "")
-                    + "Change only the new categories assigned to Part 2."
-                )
-            else:
-                prompt2_lines.insert(1,
-                    "MODO VESTIDO — BLOQUEO DE CONTINUIDAD DE ESCENA Y POSE: la imagen 1 de BASE es la misma "
-                    "clienta y la única autoridad de identidad y anatomía. "
-                    + ("FONDO está adjunto en la parte 2: reproduce exactamente esa escena, muebles, objetos, "
-                       "distribución, perspectiva e iluminación; no copies de él la identidad ni la postura de "
-                       "ninguna persona. "
-                       if "fondo.jpg" in phase2_names else
-                       "FONDO no está adjunto en la parte 2: conserva EXACTAMENTE la escena completa de la imagen "
-                       "de la parte 1, incluidos todos los detalles de la habitación, muebles, objetos, distribución, "
-                       "perspectiva e iluminación. No rediseñes, sustituyas, simplifiques ni desplaces nada. ")
-                    + ("POSE está adjunta en la parte 2: síguela exactamente en torso, cabeza, brazos, ambas manos, "
-                       "piernas, pies, orientación y distribución del peso. "
-                       if "pose.jpg" in phase2_names else
-                       "POSE no está adjunta en la parte 2: conserva EXACTAMENTE la postura corporal de la parte 1, "
-                       "incluidos torso, cabeza, ambos brazos, manos, piernas, pies, orientación y distribución del "
-                       "peso; nunca tomes la postura de una persona que aparezca en FONDO. ")
-                    + ("Si no existe ninguna referencia POSE en este encargo y FONDO está adjunto en la parte 2, utiliza la postura de la persona principal seleccionada de FONDO; si POSE ya se estableció en la parte 1, conserva exactamente esa POSE. "
-                       if "pose.jpg" not in phase2_names and "fondo.jpg" in phase2_names else "")
-                    + "Modifica únicamente las nuevas categorías asignadas a la parte 2."
-                )
-
-        # Si se pidió retirar el vello corporal en la parte 1, la parte 2
-        # también revisa y corrige los restos sin alterar el resto del resultado.
-        if saved_checks.get("sin_vello", False):
-            if brief:
-                prompt2_lines.insert(2,
-                    "FINAL BODY-HAIR CHECK: inspect the entire visible body in image 1 from head to feet. "
-                    "Remove any remaining body hair, stubble, dark hair dots or visible hair shadow from every "
-                    "exposed skin area, including underarms, shoulders, chest, abdomen, back, arms, forearms, "
-                    "wrists, hands, fingers, thighs, knees, calves, ankles, insteps and toes. Preserve natural "
-                    "skin texture, pores, marks, anatomy and proportions. Do not remove scalp hair, eyebrows, "
-                    "eyelashes or facial hair unless facial shaving was also selected."
-                )
-            else:
-                prompt2_lines.insert(2,
-                    "COMPROBACIÓN FINAL DE ELIMINACIÓN DEL VELLO CORPORAL: revisa toda la persona visible en "
-                    "la imagen 1, de la cabeza a los pies. Elimina cualquier resto de vello corporal, pelo fino, "
-                    "barba de crecimiento corporal, puntos oscuros de folículos o sombra de vello en todas las "
-                    "zonas de piel expuestas: axilas, hombros, pecho, abdomen, espalda, brazos, antebrazos, muñecas, "
-                    "manos, dedos, muslos, rodillas, pantorrillas, tobillos, empeines y dedos de los pies. Conserva "
-                    "la textura natural, poros, marcas, anatomía y proporciones de la piel. No elimines el cabello "
-                    "de la cabeza, cejas, pestañas ni vello facial salvo que también se haya seleccionado Afeitado facial."
-                )
-
         return "\n".join(prompt1_lines), order1, "\n".join(prompt2_lines), order2
-
     @staticmethod
     def multi_phase_continuity_lines(part_number, has_background, has_pose,
                                      background_in_part, pose_in_part, english=False):
@@ -1987,17 +1806,6 @@ class PromptMixin:
                             "devuelve únicamente UNA imagen final independiente, con una sola escena continua a pantalla completa; no hagas collage, tríptico, díptico, hoja de contactos, montaje ni paneles con varias fotos. Si falta el resultado anterior en esta conversación, solicítalo; "
                             "nunca lo sustituyas por la fotografía original."
                         )
-                if part_number > 1:
-                    lines.extend(self.multi_phase_continuity_lines(
-                        part_number,
-                        saved_slot_images.get("fondo") is not None,
-                        saved_slot_images.get("pose") is not None,
-                        "fondo.jpg" in keep_names,
-                        "pose.jpg" in keep_names,
-                        english=brief,
-                    ))
-                    if saved_checks.get("sin_vello", False):
-                        lines.append(self.multi_phase_body_hair_review_line(english=brief))
                 if 1 < part_number < len(chunks):
                     if brief:
                         lines.append(
