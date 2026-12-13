@@ -412,8 +412,10 @@ class App(PromptMixin, BaseTk):
             pass
 
     def _show_busy(self):
+        self.attributes("-disabled", True)
         self.update_idletasks()
     def _hide_busy(self):
+        self.attributes("-disabled", False)
         self.update_idletasks()
     def __init__(self):
         super().__init__()
