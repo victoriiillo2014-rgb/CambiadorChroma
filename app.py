@@ -4009,18 +4009,24 @@ class App(PromptMixin, BaseTk):
                     raise OSError("Falta Texto_1_Reglas_generales.txt en esta parte.")
                 files.append(str(rules_path))
                 if step_number == 1:
-                    for base_name in ("original.jpg", "mono.jpg"):
-                        base_path = phase_dir / base_name
-                        if base_path.is_file():
-                            files.append(str(base_path))
-                            break
+                    base_path = next(
+                        (phase_dir / name for name in ("original.jpg", "mono.jpg")
+                         if (phase_dir / name).is_file()),
+                        None,
+                    )
+                    if base_path is None:
+                        raise OSError("Falta la fotografía BASE de la primera parte.")
+                    files.append(str(base_path))
                     scene_path = phase_dir / "Escenario_preparacion.jpg"
                     if scene_path.is_file() and str(scene_path) not in files:
                         files.append(str(scene_path))
                 for item in references:
                     reference_path = phase_dir / item["filename"]
-                    if reference_path.is_file() and str(reference_path) not in files:
-                        files.append(str(reference_path))
+                    if not reference_path.is_file():
+                        raise OSError(f"Falta la fotografía de referencia {item['filename']}.")
+                    if str(reference_path) in files:
+                        raise OSError(f"La fotografía {item['filename']} aparece duplicada en el envío.")
+                    files.append(str(reference_path))
                 message_path = phase_dir / "mensaje.txt"
                 if not message_path.is_file():
                     raise OSError("Falta mensaje.txt en esta parte.")
