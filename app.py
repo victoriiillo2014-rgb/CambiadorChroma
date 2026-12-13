@@ -3979,6 +3979,9 @@ class App(PromptMixin, BaseTk):
                     scene_path = phase_dir / "Escenario_preparacion.jpg"
                     if scene_path.is_file() and str(scene_path) not in files:
                         files.append(str(scene_path))
+                base_fallback_path = phase_dir / "base_referencia_original.jpg"
+                if base_fallback_path.is_file() and str(base_fallback_path) not in files:
+                    files.append(str(base_fallback_path))
                 for item in references:
                     reference_path = phase_dir / item["filename"]
                     if reference_path.is_file() and str(reference_path) not in files:
@@ -4422,6 +4425,11 @@ class App(PromptMixin, BaseTk):
             )
             parts.append((preparation_prompt, preparation_order))
 
+            use_original_base_fallback = (
+                is_vestido
+                and self.slots["fondo"].image is None
+                and self.slots["pose"].image is None
+            )
             for index, (composition_prompt, order) in enumerate(composition_parts, start=1):
                 if index == 1:
                     # La salida del paso previo ocupa el lugar de mono.jpg/imagen 1.
@@ -4467,12 +4475,29 @@ class App(PromptMixin, BaseTk):
                         "que aparece en ella es la única BASE humana de este segundo envío.\n\n"
                         + composition_prompt
                     )
+                    if use_original_base_fallback:
+                        composition_prompt = (
+                            "REFERENCIA DE RECUPERACIÓN DE LA FOTO BASE: se adjunta "
+                            "base_referencia_original.jpg porque no se ha seleccionado FONDO ni POSE. "
+                            "Utilízala para recuperar el fondo/escena original y la pose original de la "
+                            "fotografía BASE, además de conservar los componentes no seleccionados según "
+                            "las reglas generales. La identidad y el cuerpo de la clienta deben seguir "
+                            "siendo los de la imagen intermedia; esta foto no sustituye a esa clienta. "
+                            "No recuperes prendas originales que contradigan las prendas seleccionadas "
+                            "en Cambiador.\\n\\n"
+                            + composition_prompt
+                        )
                 phase_dir = package_dir / f"Composicion_{index}"
                 phase_dir.mkdir(parents=True, exist_ok=False)
                 phase_dirs.append(phase_dir)
                 (phase_dir / "Texto_1_Reglas_generales.txt").write_text(
                     rules_text, encoding="utf-8"
                 )
+                if index == 1 and use_original_base_fallback:
+                    self.slots["base"].image.convert("RGB").save(
+                        phase_dir / "base_referencia_original.jpg",
+                        "JPEG", quality=100, subsampling=0, optimize=True,
+                    )
                 for item in order:
                     item["image"].convert("RGB").save(
                         phase_dir / item["filename"],
