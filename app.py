@@ -1383,7 +1383,7 @@ class App(PromptMixin, BaseTk):
             self.tattoo_index = len(self.tattoos) - 1
             self._show_tattoo()
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo pegar o recortar la imagen:\\n{e}", parent=self)
+            messagebox.showerror("Error", f"No se pudo pegar o recortar la imagen:\n{e}", parent=self)
 
     def configure_catalogador(self):
         """Vincula Catalogador.exe y valida su repositorio de fotografías."""
@@ -1740,8 +1740,8 @@ class App(PromptMixin, BaseTk):
         viewer.pack(side="left", fill="both", expand=True)
         scrollbar.pack(side="right", fill="y")
         for heading, body in self._design_change_summary(state):
-            viewer.insert("end", heading + "\\n", "heading")
-            viewer.insert("end", body + "\\n", "body")
+            viewer.insert("end", heading + "\n", "heading")
+            viewer.insert("end", body + "\n", "body")
         viewer.tag_configure("heading", font=("Segoe UI", 9, "bold"), spacing1=3, spacing3=1)
         viewer.tag_configure("body", font=("Segoe UI", 9), spacing1=0, spacing3=4)
         viewer.configure(state="disabled")
@@ -1807,7 +1807,7 @@ class App(PromptMixin, BaseTk):
                 messagebox.showerror(
                     "No se pudo guardar el diseño",
                     "La generación se ha preparado, pero no se ha podido crear el archivo "
-                    "del diseño. No se cerrará ni se eliminará el paquete de fotografías.\\n\\n"
+                    "del diseño. No se cerrará ni se eliminará el paquete de fotografías.\n\n"
                     f"Detalle: {exc}",
                     parent=self,
                 )
@@ -1866,7 +1866,7 @@ class App(PromptMixin, BaseTk):
                 except Exception as exc:
                     messagebox.showerror(
                         "No se pudo descartar el modelo",
-                        f"No se ha podido eliminar el archivo de modelo.\\n\\n{exc}",
+                        f"No se ha podido eliminar el archivo de modelo.\n\n{exc}",
                         parent=win,
                     )
                     return
@@ -1995,7 +1995,7 @@ class App(PromptMixin, BaseTk):
                     except Exception as exc:
                         messagebox.showerror(
                             "No se pudo cambiar el nombre",
-                            f"El diseño sigue guardado con su nombre automático.\\n\\n{exc}",
+                            f"El diseño sigue guardado con su nombre automático.\n\n{exc}",
                             parent=win,
                         )
                         return
@@ -2007,7 +2007,7 @@ class App(PromptMixin, BaseTk):
                     except Exception as exc:
                         messagebox.showerror(
                             "No se pudo adjuntar la fotografía",
-                            f"El diseño se ha conservado, pero no se pudo adjuntar la foto.\\n\\n{exc}",
+                            f"El diseño se ha conservado, pero no se pudo adjuntar la foto.\n\n{exc}",
                             parent=win,
                         )
                         return
@@ -3970,7 +3970,7 @@ class App(PromptMixin, BaseTk):
                 if not files:
                     raise OSError("No se encontraron archivos para copiar en esta parte.")
 
-                file_data = ("\\0".join(files) + "\\0\\0").encode("utf-16le")
+                file_data = ("\0".join(files) + "\0\0").encode("utf-16le")
 
                 class DROPFILES(ctypes.Structure):
                     _fields_ = [
@@ -4001,7 +4001,7 @@ class App(PromptMixin, BaseTk):
                     ctypes.memmove(ptr + ctypes.sizeof(drop), file_data, len(file_data))
                     kernel32.GlobalUnlock(hdrop)
 
-                    text_data = (prompt + "\\0").encode("utf-16le")
+                    text_data = (prompt + "\0").encode("utf-16le")
                     htext = kernel32.GlobalAlloc(0x0002, len(text_data))
                     if not htext:
                         raise OSError("No se pudo reservar memoria para copiar el prompt.")
@@ -4044,7 +4044,7 @@ class App(PromptMixin, BaseTk):
         except Exception as e:
             messagebox.showerror(
                 "No se pudo copiar la parte",
-                f"Los archivos siguen guardados en esta carpeta:\\n{phase_dir}\\n\\nDetalle: {e}",
+                f"Los archivos siguen guardados en esta carpeta:\n{phase_dir}\n\nDetalle: {e}",
                 parent=self,
             )
             return False
