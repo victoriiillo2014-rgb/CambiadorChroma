@@ -4247,7 +4247,8 @@ class App(PromptMixin, BaseTk):
             )
             composition_parts = self.build_prompts_multi_phase(
                 full_order,
-                first_part_capacity=7 if use_original_base_background else 8,
+                first_part_capacity=6 if use_original_base_background else 7,
+                continuation_capacity=7,
             )
         except Exception as e:
             getattr(self, "_close_generation_wait", lambda: None)()
@@ -4261,6 +4262,102 @@ class App(PromptMixin, BaseTk):
             self.base_is_normal = original_is_normal
             self.base_description = original_description
 
+        # Listas dinámicas de rasgos que Gemini debe consultar o excluir de la BASE original.
+        changed_features = []
+        changed_keys = set()
+        reference_features = {
+            'peinado.jpg': ('peinado y cabello', 'cabello'),
+            'uñas_manos.jpg': ('uñas de las manos', 'uñas'),
+            'uñas_pies.jpg': ('uñas de los pies', 'uñas'),
+            'ropa.jpg': ('vestuario general', 'ropa'),
+            'parte_arriba.jpg': ('prenda superior', 'ropa'),
+            'parte_abajo.jpg': ('prenda inferior', 'ropa'),
+            'fondo.jpg': ('escenario y fondo', 'fondo'),
+            'pose.jpg': ('postura corporal y orientación', 'pose'),
+            'calzado.jpg': ('calzado', 'calzado'),
+            'maquillaje.jpg': ('maquillaje', 'maquillaje'),
+            'tono_piel_referencia.jpg': ('tono y subtono de piel', 'piel'),
+        }
+        for reference in full_order:
+            filename = str(reference.get('filename', ''))
+            mapped = reference_features.get(filename)
+            if mapped:
+                changed_features.append(mapped[0])
+                changed_keys.add(mapped[1])
+            elif filename.startswith(('maquillaje_ref_', 'accesorio_', 'tatuaje_')):
+                changed_features.append(str(reference.get('label') or filename))
+        setting_features = (
+            ('chest_var', 'Sin cambios', 'volumen y forma del pecho', 'pecho'),
+            ('figure_var', 'Sin cambios', 'silueta de cintura y caderas', 'figura'),
+            ('height_var', 'Sin cambios', 'altura y proporciones verticales', 'altura'),
+            ('build_var', 'Sin cambios', 'complexión y volumen corporal', 'complexion'),
+            ('skin_tone_var', 'Automático', 'tono y subtono de piel', 'piel'),
+            ('hair_color_var', 'Automático', 'color del cabello', 'cabello'),
+            ('hairstyle_var', 'Automático', 'forma del peinado', 'cabello'),
+            ('hair_length_var', 'Automático', 'longitud del cabello', 'cabello'),
+            ('bangs_var', 'Automático', 'flequillo', 'cabello'),
+            ('nail_length_var', 'Automático', 'longitud de uñas', 'uñas'),
+            ('nail_shape_var', 'Automático', 'forma de uñas', 'uñas'),
+            ('nail_finish_var', 'Automático', 'acabado de uñas', 'uñas'),
+        )
+        for variable_name, default_value, description, key in setting_features:
+            variable = getattr(self, variable_name, None)
+            if variable is not None and variable.get() != default_value:
+                changed_features.append(description)
+                changed_keys.add(key)
+        check_features = {
+            'sin_bulto': 'ocultación del volumen genital masculino',
+            'sin_vello': 'vello corporal visible',
+            'sin_vello_facial': 'vello facial',
+            'piel_suave': 'textura superficial de la piel',
+            'maquillaje_natural': 'maquillaje facial',
+            'importar_sonrisa': 'sonrisa y expresión de la boca',
+            'importar_mirada': 'dirección de la mirada',
+            'importar_inclinacion_actitud': 'inclinación y actitud corporal',
+            'importar_cejas': 'expresión de las cejas',
+            'importar_apertura_ojos': 'apertura de los ojos',
+            'importar_mejillas': 'expresión de las mejillas',
+            'reducir_falda_shorts': 'longitud de falda o shorts',
+        }
+        for key, variable in self.check_vars.items():
+            if variable.get() and key in check_features:
+                changed_features.append(check_features[key])
+                changed_keys.add(key)
+        if self.slots['peinado'].image is not None:
+            changed_keys.add('cabello')
+        if self.slots['unas_manos'].image is not None or self.slots['unas_pies'].image is not None:
+            changed_keys.add('uñas')
+        if self.skin_reference_image is not None:
+            changed_keys.add('piel')
+            changed_features.append('tono y subtono de piel (referencia fotográfica)')
+        if self.slots['pose'].image is not None:
+            changed_keys.add('pose')
+        preserve_features = [
+            'identidad y estructura facial propia: forma del rostro, ojos, nariz, labios y mandíbula',
+            'rasgos faciales individuales que no se hayan seleccionado para modificar',
+            'tono y subtono natural de piel, con sus matices y marcas propias',
+            'complexión general y proporciones corporales no seleccionadas para modificar',
+            'anatomía corporal real: brazos, piernas, manos y pies',
+            'estructura anatómica de manos y pies, incluidos dedos y articulaciones',
+            'anatomía genital masculina y volumen natural de la entrepierna',
+        ]
+        if 'piel' in changed_keys:
+            preserve_features = [x for x in preserve_features if not x.startswith('tono y subtono')]
+        if changed_keys.intersection(('complexion', 'figura', 'altura', 'pecho')):
+            preserve_features = [x for x in preserve_features if not x.startswith('complexión general')]
+        if 'sin_bulto' in changed_keys:
+            preserve_features = [x for x in preserve_features if not x.startswith('anatomía genital masculina')]
+        if 'cabello' not in changed_keys:
+            preserve_features.append('cabello original')
+        if 'sin_vello_facial' not in changed_keys:
+            preserve_features.append('vello facial original')
+        if 'sin_vello' not in changed_keys:
+            preserve_features.append('vello corporal original')
+        changed_features = list(dict.fromkeys(changed_features))
+        preserve_features = list(dict.fromkeys(preserve_features))
+        preserve_text = '\\n'.join('- ' + x for x in preserve_features)
+        changed_text = ('\\n'.join('- ' + x for x in changed_features)
+                        if changed_features else '- Ningún rasgo físico o anatómico está seleccionado para cambiar.')
         # Paso previo: cada escenario tiene su imagen y pose de presentación propias.
         preparation_order = []
         if is_vestido:
@@ -4422,22 +4519,19 @@ class App(PromptMixin, BaseTk):
                         "original.jpg", "imagen 1 (resultado generado en el paso previo: BASE con mono chroma)"
                     )
                     if use_original_base_background:
-                        original_background_image = self.slots["base"].image
+                        original_background_image = self.slots['base'].image
                         background_reference_number = len(order) + 2
                         order.append({
-                            "filename": "fondo_base_original.jpg",
-                            "label": "Foto BASE original — fuente exclusiva del escenario, no de la persona",
-                            "image": original_background_image,
+                            'filename': 'fondo_base_original.jpg',
+                            'label': 'BASE original — fuente exclusiva del escenario, no de la persona',
+                            'image': original_background_image,
                         })
                         composition_prompt = (
-                            f"FONDO DE BASE ORIGINAL — IMAGEN {background_reference_number} "
-                            "(fondo_base_original.jpg): utiliza esta fotografía ÚNICAMENTE para recuperar "
-                            "el escenario original, su distribución, objetos, perspectiva, encuadre e iluminación, "
-                            "porque no se ha seleccionado una fotografía FONDO. La persona que aparece en esta "
-                            "imagen NO es la BASE humana de este paso: ignora por completo su identidad, rostro, "
-                            "cabello, piel, cuerpo, proporciones, ropa y pose. No recuperes de ella ninguna "
-                            "característica que haya sido modificada. La única BASE humana sigue siendo la "
-                            "clienta de la imagen intermedia con el mono chroma.\n\n"
+                            f'FONDO DE BASE ORIGINAL — IMAGEN {background_reference_number} '
+                            '(fondo_base_original.jpg): utiliza esta copia EXCLUSIVAMENTE para recuperar '
+                            'el escenario, su distribución, objetos, perspectiva, encuadre e iluminación. '
+                            'No extraigas de esta copia identidad, rostro, anatomía, ropa ni pose. La consulta '
+                            'anatómica se realiza únicamente mediante base_anatomica_original.jpg.\n\n'
                             + composition_prompt
                         )
                     if len(order) > 8 or len(order) + 2 > 10:
@@ -4451,36 +4545,38 @@ class App(PromptMixin, BaseTk):
                             f"La composición {index} contiene una referencia duplicada."
                         )
                     composition_prompt = (
-                        "SEGUNDO ENVÍO TRAS LA TRANSFORMACIÓN EN VESTIDOR — CONTINUAR DESDE LA IMAGEN "
-                        "INTERMEDIA QUE ACABAS DE GENERAR EN ESTA MISMA CONVERSACIÓN. "
-                        "IMPORTANTE: esa imagen intermedia muestra A DOS PERSONAS: VickIA, la anfitriona/"
-                        "profesional del escenario, y la CLIENTA, que es la persona transformada desde la "
-                        "fotografía BASE original y lleva el mono chroma. "
-                        "IDENTIFICACIÓN OBLIGATORIA: localiza en esa imagen a la CLIENTA sentada en el puf/"
-                        "sillón/mesa según el escenario. ESA CLIENTA, Y SOLO ESA CLIENTA, es la BASE "
-                        "humana de la composición que vas a crear ahora. Parte directamente de su rostro, "
-                        "identidad, edad aparente, cabello, piel, cuerpo, anatomía, silueta y proporciones "
-                        "tal como aparecen en la imagen intermedia. No elijas a VickIA como BASE, no "
-                        "intercambies sus identidades y no fusiones a las dos personas. "
-                        "VickIA sigue siendo la segunda persona de la escena: consérvala en su papel y "
-                        "posición del Vestidor/Peluquería/Uñas cuando las reglas de composición y el fondo "
-                        "lo permitan; nunca la conviertas en la clienta ni uses su aspecto para modificarla. "
-                        "La clienta identificada en la imagen intermedia ocupa el lugar de imagen 1/BASE "
-                        "para todas las instrucciones de este bloque, aunque el paquete incluya otras "
-                        "fotografías de referencia. No busques una BASE alternativa en los archivos "
-                        "adjuntos. No utilices la fotografía original con ropa como BASE humana. Si se adjunta "
-                        "identificada como FONDO DE BASE ORIGINAL, úsala exclusivamente para recuperar "
-                        "el escenario y sus elementos: ignora por completo a la persona que aparece en ella "
-                        "y no extraigas su identidad, rostro, cabello, piel, cuerpo, ropa ni pose. "
-                        "No repitas la preparación chroma ni vuelvas a generar la escena desde cero. "
-                        "Aplica ahora las opciones, referencias y ajustes seleccionados en Cambiador "
-                        "sobre ESA MISMA CLIENTA. Cada fotografía adjunta aporta exclusivamente el "
-                        "atributo de la categoría que indica su nombre/instrucción; ninguna puede "
-                        "sustituir la identidad, el rostro, el cuerpo, la piel o el cabello de la clienta. "
-                        "La imagen intermedia anterior es la referencia visual de continuidad y la clienta "
-                        "que aparece en ella es la única BASE humana de este segundo envío.\n\n"
+                        'CONTINUACIÓN SOBRE LA IMAGEN GENERADA EN LA FASE ANTERIOR. '
+                        'Identifica a la persona que va con el mono chroma en esa imagen y continúa trabajando '
+                        'sobre esa misma persona. La imagen generada anteriormente es el punto de partida visual: '
+                        'conserva la escena, la identidad y todos los cambios que ya estén correctamente realizados. '
+                        'No reconstruyas la composición desde cero ni repitas la preparación chroma. '
+                        'VickIA sigue siendo la otra persona de la escena y debe conservar su papel y posición; '
+                        'no confundas ambas personas ni intercambies sus identidades.\\n\\n'
                         + composition_prompt
                     )
+
+                # Cada fase vuelve a adjuntar la BASE original como referencia anatómica selectiva.
+                anatomical_reference_number = len(order) + 2
+                order.append({
+                    'filename': 'base_anatomica_original.jpg',
+                    'label': 'BASE original — referencia anatómica exclusiva de rasgos que deben conservarse',
+                    'image': self.slots['base'].image,
+                })
+                anatomy_instruction = (
+                    f'REFERENCIA ANATÓMICA BASE — IMAGEN {anatomical_reference_number} '
+                    '(base_anatomica_original.jpg). Consulta esta fotografía EXCLUSIVAMENTE para estos '
+                    'rasgos que Cambiador ha determinado que deben conservarse sin cambios:\\n'
+                    f'{preserve_text}\\n\\n'
+                    'NO consultes ni recuperes de la BASE original ninguna característica seleccionada para '
+                    'modificación. Ignora expresamente estos rasgos porque deben cambiarse según las instrucciones '
+                    'y referencias específicas de Cambiador:\\n'
+                    f'{changed_text}\\n\\n'
+                    'Si «Ocultar bulto» está activado, no reproduzcas el volumen genital original; si no está '
+                    'activado, conserva el volumen y la anatomía que muestra la BASE. Aplica la misma lógica a '
+                    'cada control: solo cambia lo seleccionado y conserva lo demás. La BASE original NO sustituye '
+                    'a la persona ni a la imagen generada anteriormente; es únicamente una fuente anatómica selectiva.\\n\\n'
+                )
+                composition_prompt = anatomy_instruction + composition_prompt
                 phase_dir = package_dir / f"Composicion_{index}"
                 phase_dir.mkdir(parents=True, exist_ok=False)
                 phase_dirs.append(phase_dir)
