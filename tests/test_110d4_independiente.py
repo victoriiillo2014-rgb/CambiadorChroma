@@ -44,9 +44,9 @@ class Cambiador110d5IndependienteTests(unittest.TestCase):
         self.assertIn("elapsed < 5.0", splash)
         self.assertIn('font=("Segoe UI", 11, "bold")', splash)
 
-    def test_application_version_is_110d4(self):
+    def test_application_version_is_112a(self):
         version = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "1.10g2 independiente"', version)
+        self.assertIn('APP_VERSION = "1.12a independiente"', version)
 
     def test_splash_is_connected_to_independent_startup(self):
         launcher = (ROOT / "app_independiente.py").read_text(encoding="utf-8")
