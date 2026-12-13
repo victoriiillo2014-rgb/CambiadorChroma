@@ -218,11 +218,11 @@ class App(PromptMixin, BaseTk):
             pass
 
     def _show_busy(self):
+        self.attributes("-disabled", True)
         self.update_idletasks()
-
     def _hide_busy(self):
+        self.attributes("-disabled", False)
         self.update_idletasks()
-
     def __init__(self):
         super().__init__()
         # En el arranque independiente, la pantalla de carga cubre la ventana mientras se prepara.
