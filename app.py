@@ -3911,6 +3911,7 @@ class App(PromptMixin, BaseTk):
                 (phase_dir / "mensaje.txt").write_text(prompt, encoding="utf-8")
         except Exception as e:
             getattr(self, "_close_generation_wait", lambda: None)()
+            getattr(self, "_cleanup_pending_package", lambda: None)()
             messagebox.showerror(
                 "No se pudo preparar la generación",
                 "No se han podido preparar todas las partes de fotografías y prompts.\n\n"
@@ -3936,26 +3937,30 @@ class App(PromptMixin, BaseTk):
 
                 files = []
                 rules_path = phase_dir / "Texto_1_Reglas_generales.txt"
-                if rules_path.is_file():
-                    files.append(str(rules_path))
+                if not rules_path.is_file():
+                    raise OSError("Falta Texto_1_Reglas_generales.txt en esta parte.")
+                files.append(str(rules_path))
                 if step_number == 1:
-                    for base_name in ("original.jpg", "mono.jpg"):
-                        base_path = phase_dir / base_name
-                        if base_path.is_file():
-                            files.append(str(base_path))
-                            break
+                    base_path = next(
+                        (phase_dir / name for name in ("original.jpg", "mono.jpg")
+                         if (phase_dir / name).is_file()),
+                        None,
+                    )
+                    if base_path is None:
+                        raise OSError("Falta la fotografía BASE de la primera parte.")
+                    files.append(str(base_path))
                     scene_path = phase_dir / "Escenario_preparacion.jpg"
                     if scene_path.is_file():
                         files.append(str(scene_path))
                 for item in references:
                     reference_path = phase_dir / item["filename"]
-                    if reference_path.is_file():
-                        files.append(str(reference_path))
+                    if not reference_path.is_file():
+                        raise OSError(f"Falta la referencia {item['filename']} en esta parte.")
+                    files.append(str(reference_path))
                 message_path = phase_dir / "mensaje.txt"
-                if message_path.is_file():
-                    files.append(str(message_path))
-                if not files:
-                    raise OSError("No se encontraron archivos para copiar en esta parte.")
+                if not message_path.is_file():
+                    raise OSError("Falta mensaje.txt en esta parte.")
+                files.append(str(message_path))
 
                 file_data = ("\\0".join(files) + "\\0\\0").encode("utf-16le")
 
@@ -4509,6 +4514,7 @@ class App(PromptMixin, BaseTk):
 
         except Exception as e:
             getattr(self, "_close_generation_wait", lambda: None)()
+            getattr(self, "_cleanup_pending_package", lambda: None)()
             messagebox.showerror(
                 "No se pudo crear el paquete de dos pasos",
                 "No se han podido guardar la preparación y la composición completa.\n\n"
@@ -4620,6 +4626,7 @@ class App(PromptMixin, BaseTk):
                 )
             (package_dir / "mensaje.txt").write_text(prompt, encoding="utf-8")
         except Exception as e:
+            getattr(self, "_cleanup_pending_package", lambda: None)()
             messagebox.showerror(
                 "No se pudo crear el paquete",
                 "No se han podido guardar las fotografías.\n\n"
