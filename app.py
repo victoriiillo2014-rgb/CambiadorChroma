@@ -37,6 +37,7 @@ from cambiador.configuracion import app_folder, create_model_package, load_confi
 from cambiador.vistas_imagen import ImageView, ZoomImageView, HairCropDialog, ImageSlot
 from cambiador.prompts import PromptMixin
 from cambiador.referencias import ordered_package_files
+from cambiador.portapapeles import build_clipboard_payload, publish_clipboard_payload
 from cambiador.portapapeles import build_clipboard_payload
 
 
@@ -3950,13 +3951,7 @@ class App(PromptMixin, BaseTk):
     def _copy_phase_to_clipboard(self, phase_dir, prompt, references, step_number):
         """Copia el prompt y las fotografías de una parte en el orden exacto del mensaje."""
         try:
-            self.clipboard_clear()
-            self.clipboard_append(prompt)
-            self.update()
             if os.name == "nt":
-                import ctypes
-                from ctypes import wintypes
-
                 files = []
                 rules_path = phase_dir / "Texto_1_Reglas_generales.txt"
                 if rules_path.is_file():
@@ -3979,55 +3974,12 @@ class App(PromptMixin, BaseTk):
                     files.append(str(message_path))
                 if not files:
                     raise OSError("No se encontraron archivos para copiar en esta parte.")
-
-                file_data = ("\0".join(files) + "\0\0").encode("utf-16le")
-
-                class DROPFILES(ctypes.Structure):
-                    _fields_ = [
-                        ("pFiles", wintypes.DWORD), ("pt_x", wintypes.LONG),
-                        ("pt_y", wintypes.LONG), ("fNC", wintypes.BOOL), ("fWide", wintypes.BOOL),
-                    ]
-
-                drop = DROPFILES(ctypes.sizeof(DROPFILES), 0, 0, False, True)
-                user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
-                kernel32.GlobalAlloc.restype = wintypes.HGLOBAL
-                kernel32.GlobalAlloc.argtypes = [wintypes.UINT, ctypes.c_size_t]
-                kernel32.GlobalLock.restype = ctypes.c_void_p
-                kernel32.GlobalLock.argtypes = [wintypes.HGLOBAL]
-                kernel32.GlobalUnlock.argtypes = [wintypes.HGLOBAL]
-                user32.SetClipboardData.restype = wintypes.HANDLE
-                user32.SetClipboardData.argtypes = [wintypes.UINT, wintypes.HANDLE]
-
-                hdrop = kernel32.GlobalAlloc(0x0002, ctypes.sizeof(drop) + len(file_data))
-                if not hdrop:
-                    raise OSError("No se pudo reservar memoria para copiar las fotografías.")
-                ptr = kernel32.GlobalLock(hdrop)
-                if not ptr:
-                    raise OSError("No se pudo acceder a la memoria de las fotografías.")
-                ctypes.memmove(ptr, ctypes.byref(drop), ctypes.sizeof(drop))
-                ctypes.memmove(ptr + ctypes.sizeof(drop), file_data, len(file_data))
-                kernel32.GlobalUnlock(hdrop)
-
-                text_data = (prompt + "\0").encode("utf-16le")
-                htext = kernel32.GlobalAlloc(0x0002, len(text_data))
-                if not htext:
-                    raise OSError("No se pudo reservar memoria para copiar el prompt.")
-                tptr = kernel32.GlobalLock(htext)
-                if not tptr:
-                    raise OSError("No se pudo acceder a la memoria del prompt.")
-                ctypes.memmove(tptr, text_data, len(text_data))
-                kernel32.GlobalUnlock(htext)
-
-                if not user32.OpenClipboard(None):
-                    raise OSError("Windows no ha permitido abrir el portapapeles.")
-                try:
-                    user32.EmptyClipboard()
-                    if not user32.SetClipboardData(15, hdrop):
-                        raise OSError("No se pudieron copiar las fotografías.")
-                    if not user32.SetClipboardData(13, htext):
-                        raise OSError("No se pudo copiar el texto del prompt.")
-                finally:
-                    user32.CloseClipboard()
+                file_data, text_data = build_clipboard_payload(files, prompt)
+                publish_clipboard_payload(file_data, text_data)
+            else:
+                self.clipboard_clear()
+                self.clipboard_append(prompt)
+                self.update()
 
             self.status.configure(text=f"Parte {step_number} copiada al portapapeles: {phase_dir}")
             if step_number == getattr(self, "_multi_phase_total_parts", 2):
@@ -4502,14 +4454,7 @@ class App(PromptMixin, BaseTk):
             )
             return
         try:
-            self.clipboard_clear()
-            self.clipboard_append(prompt)
-            self.update()
-            # En Windows, publica los archivos reales (CF_HDROP) y el prompt (CF_UNICODETEXT)
-            # como dos formatos del mismo portapapeles, para que la app destino elija.
             if os.name == "nt":
-                import ctypes
-                from ctypes import wintypes
                 files = [str(package_dir / "Texto_1_Reglas_generales.txt")]
                 base_path = package_dir / base_filename
                 files.append(str(base_path))
@@ -4522,38 +4467,13 @@ class App(PromptMixin, BaseTk):
                         files.append(str(reference_path))
                 message_path = package_dir / "mensaje.txt"
                 files.append(str(message_path))
-                file_data = ("\0".join(files) + "\0\0").encode("utf-16le")
-                class DROPFILES(ctypes.Structure):
-                    _fields_ = [("pFiles", wintypes.DWORD), ("pt_x", wintypes.LONG), ("pt_y", wintypes.LONG), ("fNC", wintypes.BOOL), ("fWide", wintypes.BOOL)]
-                drop = DROPFILES(ctypes.sizeof(DROPFILES), 0, 0, False, True)
-                user32, kernel32 = ctypes.windll.user32, ctypes.windll.kernel32
-                kernel32.GlobalAlloc.restype = wintypes.HGLOBAL
-                kernel32.GlobalAlloc.argtypes = [wintypes.UINT, ctypes.c_size_t]
-                kernel32.GlobalLock.restype = ctypes.c_void_p
-                kernel32.GlobalLock.argtypes = [wintypes.HGLOBAL]
-                kernel32.GlobalUnlock.argtypes = [wintypes.HGLOBAL]
-                user32.SetClipboardData.restype = wintypes.HANDLE
-                user32.SetClipboardData.argtypes = [wintypes.UINT, wintypes.HANDLE]
-                hdrop = kernel32.GlobalAlloc(0x0002, ctypes.sizeof(drop) + len(file_data))
-                ptr = kernel32.GlobalLock(hdrop)
-                ctypes.memmove(ptr, ctypes.byref(drop), ctypes.sizeof(drop))
-                ctypes.memmove(ptr + ctypes.sizeof(drop), file_data, len(file_data))
-                kernel32.GlobalUnlock(hdrop)
-                text_data = (prompt + "\0").encode("utf-16le")
-                htext = kernel32.GlobalAlloc(0x0002, len(text_data))
-                tptr = kernel32.GlobalLock(htext)
-                ctypes.memmove(tptr, text_data, len(text_data))
-                kernel32.GlobalUnlock(htext)
-                if not user32.OpenClipboard(None):
-                    raise OSError("Windows no ha permitido abrir el portapapeles.")
-                try:
-                    user32.EmptyClipboard()
-                    if not user32.SetClipboardData(15, hdrop):
-                        raise OSError("No se pudieron copiar las fotografías.")
-                    if not user32.SetClipboardData(13, htext):
-                        raise OSError("No se pudo copiar el texto del prompt.")
-                finally:
-                    user32.CloseClipboard()
+                file_data, text_data = build_clipboard_payload(files, prompt)
+                publish_clipboard_payload(file_data, text_data)
+            else:
+                self.clipboard_clear()
+                self.clipboard_append(prompt)
+                self.update()
+
         except Exception as e:
             messagebox.showerror("Error con el portapapeles", f"Se preparó la carpeta, pero no se pudo copiar su contenido al portapapeles:\n{e}")
         self.last_package_dir = str(package_dir)
