@@ -95,12 +95,12 @@ class MultiPhaseFlowInstructionTests(unittest.TestCase):
         instruction = multi_phase_flow_instruction(2, 4)
         self.assertIn("FASE INTERMEDIA 2 DE 4", instruction)
         self.assertIn("Pégame ahora la parte 3", instruction)
-        self.assertNotIn("composición definitiva", instruction)
+        self.assertIn("NO es la composición definitiva", instruction)
 
     def test_last_part_marks_the_definitive_composition(self):
         instruction = multi_phase_flow_instruction(4, 4)
         self.assertIn("PARTE FINAL 4 DE 4", instruction)
-        self.assertIn("composición definitiva", instruction)
+        self.assertIn("COMPOSICIÓN DEFINITIVA", instruction)
         self.assertIn("No solicites ni esperes otra parte", instruction)
 
     def test_english_flow_uses_matching_part_numbers(self):
