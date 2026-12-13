@@ -31,20 +31,16 @@ def windows_documents_directory():
 def default_directories():
     models_dir = windows_documents_directory() / "Modelos"
     models_dir.mkdir(parents=True, exist_ok=True)
+    prompts_dir = windows_documents_directory() / "Prompts"
+    prompts_dir.mkdir(parents=True, exist_ok=True)
     designs_dir = app_folder() / "Diseños"
     designs_dir.mkdir(parents=True, exist_ok=True)
     # La independiente utiliza la carpeta Imágenes estándar del usuario.
     images_dir = windows_pictures_directory()
     images_dir.mkdir(parents=True, exist_ok=True)
-    props_candidates = (
-        app_folder() / "Props",
-        models_dir / "Props",
-    )
-    existing_props = next((path for path in props_candidates if path.is_dir()), None)
     return {
         "modelos": str(models_dir),
-        "props": str(existing_props) if existing_props else "",
-        "prompts": str(models_dir),
+        "prompts": str(prompts_dir),
         "imagenes": str(images_dir),
         "disenos": str(designs_dir),
     }
@@ -176,10 +172,16 @@ def save_config(cfg):
     temporary_file = CONFIG_FILE.with_name(CONFIG_FILE.name + ".tmp")
     try:
         CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
+        directories = cfg.get("directorios")
+        if directories is None:
+            directories = default_directories()
+        directories = dict(directories)
+        # "props" pertenecía al mapa antiguo y ya no forma parte de Cambiador.
+        directories.pop("props", None)
         clean = {
             "ajustes": cfg.get("ajustes", {}),
             "ajustes_iniciales": cfg.get("ajustes_iniciales", {}),
-            "directorios": cfg.get("directorios", default_directories()),
+            "directorios": directories,
             "ajustes_cuerpo_neutros_v1": bool(cfg.get("ajustes_cuerpo_neutros_v1", True)),
             "estilo_imagen": cfg.get("estilo_imagen", "Fotorealista"),
             "funko_name": cfg.get("funko_name", ""),
