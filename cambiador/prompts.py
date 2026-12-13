@@ -1,6 +1,7 @@
 from .constantes import *
 
 from pathlib import Path
+from .referencias import attachment_reference_capacities, plan_reference_chunks
 from tkinter import filedialog, messagebox, colorchooser
 from PIL import Image, ImageOps
 
@@ -1606,26 +1607,39 @@ class PromptMixin:
             "REVISIÓN REPETIDA DEL VELLO CORPORAL — OBLIGATORIA: examina todas las zonas de piel visibles, de la cabeza a los pies, y elimina cualquier resto de vello corporal, pelo fino, barba de crecimiento, puntos oscuros de folículos o sombra de vello, incluidas axilas, hombros, pecho, abdomen, espalda, brazos, antebrazos, muñecas, manos, dedos, muslos, rodillas, pantorrillas, tobillos, empeines y dedos de los pies. Conserva la textura natural, poros, marcas, identidad, anatomía y proporciones. No elimines el cabello de la cabeza, cejas, pestañas ni vello facial salvo que también se haya seleccionado Afeitado. No alteres ningún otro rasgo que ya sea correcto."
         )
 
-    def build_prompts_multi_phase(self, full_order=None, first_part_capacity=7, continuation_capacity=8):
-        """Genera partes respetando la capacidad real de adjuntos de la primera fase."""
+    def build_prompts_multi_phase(
+        self,
+        full_order=None,
+        max_attachments=10,
+        first_fixed_attachments=3,
+        continuation_fixed_attachments=2,
+        first_reserved_attachments=0,
+        continuation_reserved_attachments=0,
+    ):
+        """Divide referencias contando BASE, TXT y fotos adicionales repetidas en cada envío."""
         if self.base_is_normal and self.base_description.lower() == "solo uñas":
             raise ValueError("El modo Solo uñas conserva su flujo de una sola fase.")
 
         if full_order is None:
             _full_prompt, full_order = self.build_prompt()
-        first_part_capacity = max(1, min(8, int(first_part_capacity)))
-        continuation_capacity = max(1, min(8, int(continuation_capacity)))
+        first_part_capacity, continuation_capacity = attachment_reference_capacities(
+            max_attachments=max_attachments,
+            first_fixed_attachments=first_fixed_attachments,
+            continuation_fixed_attachments=continuation_fixed_attachments,
+            first_reserved_attachments=first_reserved_attachments,
+            continuation_reserved_attachments=continuation_reserved_attachments,
+        )
         total = len(full_order)
         if total <= first_part_capacity:
             prompt, order = self.build_prompt()
+            actual_count = len(order) + first_fixed_attachments + first_reserved_attachments
+            if actual_count > max_attachments:
+                raise RuntimeError(
+                    f"El envío único necesitaría {actual_count} adjuntos; el máximo es {max_attachments}."
+                )
             return [(prompt, order)]
 
-        # La primera fase puede tener 7 referencias si adjunta BASE más Texto 1
-        # y mensaje.txt, u 8 si continúa desde una imagen ya generada.
-        chunks = [full_order[:first_part_capacity]] + [
-            full_order[index:index + continuation_capacity]
-            for index in range(first_part_capacity, total, continuation_capacity)
-        ]
+        # La capacidad se calcula descontando archivos fijos y referencias repetidas.
         # Las referencias que dirigen postura o expresión deben estar disponibles
         # desde la primera imagen intermedia. Esto incluye pose.jpg cuando se activa
         # la pose corporal y la foto elegida para las importaciones faciales.
@@ -1652,35 +1666,15 @@ class PromptMixin:
             if expression_filename:
                 priority_filenames.append(expression_filename)
 
-        reordered_order = list(full_order)
-        reserved_positions = set()
-        for priority_filename in dict.fromkeys(priority_filenames):
-            priority_index = next(
-                (i for i, item in enumerate(reordered_order)
-                 if item.get("filename") == priority_filename),
-                None,
-            )
-            if priority_index is None or priority_index < first_part_capacity:
-                if priority_index is not None:
-                    reserved_positions.add(priority_index)
-                continue
-            target_index = next(
-                (i for i in range(first_part_capacity - 1, -1, -1) if i not in reserved_positions),
-                None,
-            )
-            if target_index is None:
-                raise RuntimeError(
-                    "No hay espacio en la primera parte para incluir las referencias de pose y expresión."
-                )
-            reordered_order[target_index], reordered_order[priority_index] = (
-                reordered_order[priority_index], reordered_order[target_index]
-            )
-            reserved_positions.add(target_index)
-
-        chunks = [reordered_order[:first_part_capacity]] + [
-            reordered_order[index:index + continuation_capacity]
-            for index in range(first_part_capacity, total, continuation_capacity)
-        ]
+        chunks, first_part_capacity, continuation_capacity = plan_reference_chunks(
+            full_order,
+            max_attachments=max_attachments,
+            first_fixed_attachments=first_fixed_attachments,
+            continuation_fixed_attachments=continuation_fixed_attachments,
+            first_reserved_attachments=first_reserved_attachments,
+            continuation_reserved_attachments=continuation_reserved_attachments,
+            priority_filenames=priority_filenames,
+        )
         first_part_names = {item["filename"] for item in chunks[0]}
         missing_priority = [
             filename for filename in dict.fromkeys(priority_filenames)
