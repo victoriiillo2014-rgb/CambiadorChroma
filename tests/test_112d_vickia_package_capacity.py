@@ -23,6 +23,12 @@ class VickiaPackageCapacityTests(unittest.TestCase):
             PROMPTS,
         )
 
+    def test_bangs_modifier_is_included_in_base_exclusion_summary(self):
+        start = APP.index("        setting_features = (")
+        end = APP.index("        )", start)
+        setting_block = APP[start:end]
+        self.assertIn("('bangs_var', 'Automático', 'flequillo', 'cabello')", setting_block)
+
     def test_vickia_composition_checks_attachment_limit_and_duplicate_names(self):
         start = APP.index("    def _copy_clothed_base_two_step(")
         end = APP.index("    def _copy_instructions_single(", start)
