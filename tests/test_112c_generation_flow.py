@@ -12,6 +12,7 @@ class GenerationFlow112cTests(unittest.TestCase):
         method = APP[start:end]
         self.assertIn("self.status.configure(text=f\"Parte {step_number} copiada correctamente al portapapeles.\")", method)
         self.assertLess(method.index("self.status.configure("), method.index("self.after(500, self._start_final_photo_wait)"))
+        self.assertLess(method.index("self.after(500, self._start_final_photo_wait)"), method.index("self._final_wait_scheduled = True"))
         self.assertIn("if schedule_final_wait and step_number == total and not getattr(self, \"_final_wait_scheduled\", False):", method)
         self.assertIn("except Exception as e:", method)
         self.assertIn("return False", method)
@@ -33,6 +34,7 @@ class GenerationFlow112cTests(unittest.TestCase):
         self.assertIn("user32.EmptyClipboard()", method)
         self.assertIn("kernel32.GlobalFree(htext)", method)
         self.assertNotIn("self.update()", method)
+        self.assertLess(method.index("self.after(500, self._start_final_photo_wait)"), method.index("self._final_wait_scheduled = True"))
         self.assertIn("hdrop = None", method)
         self.assertIn("htext = None", method)
 
