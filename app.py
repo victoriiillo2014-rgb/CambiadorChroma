@@ -4345,19 +4345,34 @@ class App(PromptMixin, BaseTk):
             changed_features.append('tono y subtono de piel (referencia fotográfica)')
         if self.slots['pose'].image is not None:
             changed_keys.add('pose')
+        if self.background_text.get().strip():
+            changed_features.append('escenario descrito mediante instrucciones de texto')
+            changed_keys.add('fondo')
+        if self.pose_text.get().strip():
+            changed_features.append('postura descrita mediante instrucciones de texto')
+            changed_keys.add('pose')
         preserve_features = [
             'identidad y estructura facial propia: forma del rostro, ojos, nariz, labios y mandíbula',
             'rasgos faciales individuales que no se hayan seleccionado para modificar',
             'tono y subtono natural de piel, con sus matices y marcas propias',
-            'complexión general y proporciones corporales no seleccionadas para modificar',
+            'complexión general y volumen corporal natural',
+            'proporción natural de cintura y caderas',
+            'altura y proporciones verticales originales',
+            'forma y volumen natural del pecho',
             'anatomía corporal real: brazos, piernas, manos y pies',
             'estructura anatómica de manos y pies, incluidos dedos y articulaciones',
             'anatomía genital masculina y volumen natural de la entrepierna',
         ]
         if 'piel' in changed_keys:
             preserve_features = [x for x in preserve_features if not x.startswith('tono y subtono')]
-        if changed_keys.intersection(('complexion', 'figura', 'altura', 'pecho')):
+        if 'complexion' in changed_keys:
             preserve_features = [x for x in preserve_features if not x.startswith('complexión general')]
+        if 'figura' in changed_keys:
+            preserve_features = [x for x in preserve_features if not x.startswith('proporción natural')]
+        if 'altura' in changed_keys:
+            preserve_features = [x for x in preserve_features if not x.startswith('altura y proporciones')]
+        if 'pecho' in changed_keys:
+            preserve_features = [x for x in preserve_features if not x.startswith('forma y volumen natural del pecho')]
         if 'sin_bulto' in changed_keys:
             preserve_features = [x for x in preserve_features if not x.startswith('anatomía genital masculina')]
         if 'cabello' not in changed_keys:
