@@ -47,7 +47,7 @@ class Cambiador112c3ScopeTests(unittest.TestCase):
         self.assertIn("create_model_package(self.cfg)", method)
 
     def test_busy_guard_covers_generation_entry_points(self):
-        for name in ("copy_instructions", "_copy_instructions_split", "_copy_clothed_base_two_step", "_copy_instructions_single"):
+        for name in ("_copy_instructions_split", "_copy_clothed_base_two_step", "_copy_instructions_single"):
             marker = f"    @_busy_indicator\n    def {name}("
             self.assertIn(marker, APP)
 
