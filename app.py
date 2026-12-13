@@ -4019,13 +4019,14 @@ class App(PromptMixin, BaseTk):
                         raise OSError("Falta la fotografía BASE de la primera parte.")
                     files.append(str(base_path))
                     scene_path = phase_dir / "Escenario_preparacion.jpg"
-                    if scene_path.is_file():
+                    if scene_path.is_file() and str(scene_path) not in files:
                         files.append(str(scene_path))
                 for item in references:
                     reference_path = phase_dir / item["filename"]
                     if not reference_path.is_file():
                         raise OSError(f"Falta la referencia {item['filename']} en esta parte.")
-                    files.append(str(reference_path))
+                    if str(reference_path) not in files:
+                        files.append(str(reference_path))
                 message_path = phase_dir / "mensaje.txt"
                 if not message_path.is_file():
                     raise OSError("Falta mensaje.txt en esta parte.")
