@@ -5,6 +5,7 @@ ROOT = Path(__file__).resolve().parents[1]
 APP = (ROOT / "app.py").read_text(encoding="utf-8")
 VERSION = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
 WORKFLOW = (ROOT / ".github" / "workflows" / "build-1-12c3-independent.yml").read_text(encoding="utf-8")
+CLIPBOARD = (ROOT / "cambiador" / "portapapeles.py").read_text(encoding="utf-8")
 
 
 class Cambiador112c3ScopeTests(unittest.TestCase):
@@ -49,6 +50,16 @@ class Cambiador112c3ScopeTests(unittest.TestCase):
         for name in ("copy_instructions", "_copy_instructions_split", "_copy_clothed_base_two_step", "_copy_instructions_single"):
             marker = f"    @_busy_indicator\n    def {name}("
             self.assertIn(marker, APP)
+
+
+    def test_windows_clipboard_uses_checked_payload_and_releases_untransferred_memory(self):
+        self.assertIn("build_clipboard_payload(files, prompt)", APP)
+        self.assertIn("publish_clipboard_payload(file_data, text_data)", APP)
+        self.assertIn("kernel32.GlobalFree(hdrop)", CLIPBOARD)
+        self.assertIn("kernel32.GlobalFree(htext)", CLIPBOARD)
+        self.assertIn("clipboard_open = False", CLIPBOARD)
+        self.assertIn("hdrop = None", CLIPBOARD)
+        self.assertIn("htext = None", CLIPBOARD)
 
     def test_build_runs_scope_tests_before_packaging(self):
         self.assertIn("python -m unittest discover -s tests -p \"test_112c3_scope.py\" -v", WORKFLOW)
