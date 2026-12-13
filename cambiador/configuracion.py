@@ -70,8 +70,6 @@ def create_model_package(cfg=None):
         counter += 1
     package_dir.mkdir(parents=True, exist_ok=False)
     return package_dir
-
-
 def load_config():
     """Carga preferencias conocidas; la Independiente puede iniciar con memoria vacía."""
     clean_independent = os.environ.get("CAMBIADOR_INDEPENDIENTE_LIMPIO") == "1"
