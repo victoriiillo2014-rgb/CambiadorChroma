@@ -2603,7 +2603,7 @@ class PromptMixin:
             ):
                 lines.append(
                     "FONDO SIN REFERENCIA NI DESCRIPCIÓN: no inventes ni sustituyas el escenario. "
-                    "Conserva exactamente el fondo de la fotografía BASE, incluida su distribución, objetos, perspectiva, encuadre e iluminación."
+                    "Conserva exactamente el fondo de la fotografía BASE, incluida su distribución, objetos, perspectiva, encuadre e iluminación. EXCEPCIÓN DEL SEGUNDO PASO VICKIA: si está adjunto fondo_base_original.jpg, utiliza ese archivo exclusivamente para el escenario y mantén la imagen intermedia como única BASE humana."
                 )
             if moments_mode:
                 if not respect_background_pose:
@@ -2669,7 +2669,7 @@ class PromptMixin:
             "SI NO SE HA SELECCIONADO NINGÚN CAMBIO para esa característica, deja actuar la lógica superior existente y consérvala fielmente tal como aparece en la BASE. No introduzcas modificaciones por iniciativa propia. "
             "Aplica esta inversión individualmente a pelo (peinado y color), pecho, figura, altura, complexión, tono de piel, uñas de manos y pies (tamaño, forma, longitud, color y acabado), ropa, calzado, maquillaje, expresión, accesorios, tatuajes y cualquier otro atributo personalizable. "
             "Una referencia solo aporta la característica de su propia categoría; ignora en ella la identidad, rostro, piel, cuerpo, pose, ropa y fondo que no correspondan a esa categoría. No uses otra referencia como sustituta. "
-            "FONDO: si hay una fotografía FONDO seleccionada, utiliza su escenario y no recuperes el fondo de BASE. Si no hay fotografía FONDO ni descripción de fondo seleccionada, conserva el escenario de BASE. Si hay una descripción escrita de fondo, aplícala como cambio y no uses el fondo original como modelo del escenario. "
+            "FONDO: si hay una fotografía FONDO seleccionada, utiliza su escenario y no recuperes el fondo de BASE. Si no hay fotografía FONDO ni descripción de fondo seleccionada, conserva el escenario de BASE; EXCEPCIÓN: en el segundo paso VickIA, si se adjunta fondo_base_original.jpg, utiliza ese archivo como única fuente del escenario y conserva la imagen intermedia como única BASE humana. Si hay una descripción escrita de fondo, aplícala como cambio y no uses el fondo original como modelo del escenario. "
             "POSE: una fotografía POSE específica tiene prioridad. Si no existe, utiliza primero la postura de la persona principal de FONDO, respetando orientación, torso, brazos, manos, piernas, pies y distribución del peso. Si no hay FONDO o no contiene una persona principal, conserva la pose de BASE. "
             "MODO MONO: el mono chroma es la cobertura técnica de BASE. Sustitúyelo solo en las categorías de ropa que tengan una prenda final seleccionada; en las demás conserva la cobertura chroma. "
             "Repite esta comprobación antes de generar y durante la revisión final. La característica modificada nunca debe recuperarse de BASE, ni siquiera parcialmente."
