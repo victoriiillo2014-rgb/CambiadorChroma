@@ -1553,21 +1553,25 @@ class PromptMixin:
             "REVISIÓN REPETIDA DEL VELLO CORPORAL — OBLIGATORIA: examina todas las zonas de piel visibles, de la cabeza a los pies, y elimina cualquier resto de vello corporal, pelo fino, barba de crecimiento, puntos oscuros de folículos o sombra de vello, incluidas axilas, hombros, pecho, abdomen, espalda, brazos, antebrazos, muñecas, manos, dedos, muslos, rodillas, pantorrillas, tobillos, empeines y dedos de los pies. Conserva la textura natural, poros, marcas, identidad, anatomía y proporciones. No elimines el cabello de la cabeza, cejas, pestañas ni vello facial salvo que también se haya seleccionado Afeitado. No alteres ningún otro rasgo que ya sea correcto."
         )
 
-    def build_prompts_multi_phase(self, full_order=None):
-        """Genera tantas partes como hagan falta: 7 referencias en la primera y 8 en las siguientes."""
+    def build_prompts_multi_phase(self, full_order=None, reserve_first_part=0):
+        """Genera tantas partes como hagan falta, reservando espacio opcional en la primera."""
         if self.base_is_normal and self.base_description.lower() == "solo uñas":
             raise ValueError("El modo Solo uñas conserva su flujo de una sola fase.")
 
         if full_order is None:
             _full_prompt, full_order = self.build_prompt()
         total = len(full_order)
-        if total <= 7:
+        first_part_limit = max(1, 7 - max(0, min(1, int(reserve_first_part))))
+        if total <= first_part_limit:
             prompt, order = self.build_prompt()
             return [(prompt, order)]
 
-        # Texto 1 + mensaje.txt ocupan dos archivos. La parte 1 también adjunta BASE,
-        # por eso admite 7 referencias; las continuaciones admiten 8.
-        chunks = [full_order[:7]] + [full_order[index:index + 8] for index in range(7, total, 8)]
+        # La primera parte admite 7 referencias; se reserva una plaza si se adjunta
+        # una imagen auxiliar de fondo. Las continuaciones admiten 8.
+        chunks = [full_order[:first_part_limit]] + [
+            full_order[index:index + 8]
+            for index in range(first_part_limit, total, 8)
+        ]
         # Las referencias que dirigen postura o expresión deben estar disponibles
         # desde la primera imagen intermedia. Esto incluye pose.jpg cuando se activa
         # la pose corporal y la foto elegida para las importaciones faciales.
@@ -1588,12 +1592,12 @@ class PromptMixin:
                  if item.get("filename") == priority_filename),
                 None,
             )
-            if priority_index is None or priority_index < 7:
+            if priority_index is None or priority_index < first_part_limit:
                 if priority_index is not None:
                     reserved_positions.add(priority_index)
                 continue
             target_index = next(
-                (i for i in range(6, -1, -1) if i not in reserved_positions),
+                (i for i in range(first_part_limit - 1, -1, -1) if i not in reserved_positions),
                 None,
             )
             if target_index is None:
@@ -1605,9 +1609,9 @@ class PromptMixin:
             )
             reserved_positions.add(target_index)
 
-        chunks = [reordered_order[:7]] + [
+        chunks = [reordered_order[:first_part_limit]] + [
             reordered_order[index:index + 8]
-            for index in range(7, total, 8)
+            for index in range(first_part_limit, total, 8)
         ]
         first_part_names = {item["filename"] for item in chunks[0]}
         missing_priority = [
@@ -2592,6 +2596,15 @@ class PromptMixin:
                 "FONDO", "fondo", self.background_text.get(),
                 "Analiza fondo.jpg y extrae el escenario completo: ubicación/interior, paredes, suelo, muebles, objetos, distribución, paleta de color, perspectiva, punto de vista de cámara y tipo/dirección de luz. Identifica por separado a la persona principal y a las personas secundarias; no decidas por tu cuenta si deben conservarse o eliminarse. La persona principal será sustituida por BASE. La casilla «Conservar personas de la escena» determina si las personas secundarias permanecen o se eliminan; la casilla «Conservar detalles estéticos de la escena» determina si se extraen detalles compatibles de estilismo de la persona principal. Reproduce el escenario con máxima fidelidad: conserva la distribución espacial, posición de objetos, líneas arquitectónicas, perspectiva, punto de vista, iluminación, encuadre y detalles visibles. No rediseñes ni inventes otro escenario. Si también hay texto descriptivo, intégralo. Ajusta la integración de BASE mediante escala, perspectiva, iluminación, sombras y reflejos. No copies la identidad de ninguna persona del fondo."
             )
+            if (
+                not moments_mode
+                and self.slots["fondo"].image is None
+                and not self.background_text.get().strip()
+            ):
+                lines.append(
+                    "FONDO SIN REFERENCIA NI DESCRIPCIÓN: no inventes ni sustituyas el escenario. "
+                    "Conserva exactamente el fondo de la fotografía BASE, incluida su distribución, objetos, perspectiva, encuadre e iluminación."
+                )
             if moments_mode:
                 if not respect_background_pose:
                     category_rule(
@@ -2635,9 +2648,12 @@ class PromptMixin:
             else:
                 lines.append("IMPORTACIÓN DE EXPRESIÓN FACIAL: no hay una referencia no BASE válida; conserva la expresión de BASE.")
 
-        lines.append("FIDELIDAD: conserva la identidad y anatomía de la BASE. Modifica únicamente las características corporales y visuales seleccionadas.")
+        lines.append(
+            "IDENTIDAD Y CONTINUIDAD: conserva la identidad reconocible de la persona, sus rasgos faciales no modificados y toda característica que el usuario no haya pedido cambiar. "
+            "Conservar la identidad no significa conservar una característica concreta que tenga un cambio seleccionado."
+        )
         if adj:
-            lines.append("CAMBIOS QUE QUIERO PROBAR SOBRE MI PROPIO CUERPO: aplica sobre la persona de la foto BASE cada uno de los siguientes ajustes seleccionados. Son modificaciones de mi propia apariencia, no instrucciones para crear otra persona:")
+            lines.append("CAMBIOS QUE QUIERO PROBAR SOBRE MI PROPIO CUERPO: aplica sobre la persona protagonista los siguientes ajustes seleccionados. Son modificaciones de su propia apariencia, no instrucciones para crear otra persona:")
             lines.extend(adj)
             intensity_text = {
                 "Sutil": "sutil",
@@ -2648,13 +2664,15 @@ class PromptMixin:
         if not self.base_is_normal:
             lines.append("ELIMINACIÓN DEL CHROMA: sustituye el mono chroma únicamente en las zonas para las que exista una prenda final seleccionada mediante su selector o referencia específica. No inventes prendas para selectores vacíos ni tomes ropa de otras referencias. Si una categoría de ropa no tiene referencia ni elección explícita, conserva exactamente la cobertura que presenta la BASE chroma; no retires esa cobertura ni reconstruyas piel por iniciativa propia.")
         lines.append(
-            "JERARQUÍA UNIVERSAL DE ORIGEN — OBLIGATORIA PARA TODOS LOS SELECTORES Y TAMBIÉN EN MODO MONO/CHROMA: "
-            "comprueba cada selector por separado. Si tiene una fotografía de referencia propia adjunta, esa fotografía es la fuente visual exclusiva de su categoría y solo se transfiere el atributo indicado; nunca la identidad, cara, piel, cuerpo, pose, ropa ni fondo de la persona de esa fotografía. "
-            "Si NO tiene fotografía propia, conserva exactamente ese elemento tal como aparece en la BASE. No adivines, inventes, rediseñes, elimines, sustituyas ni tomes prestado ese elemento de la fotografía de otro selector. "
-            "La regla se aplica individualmente a ROPA GENERAL, PARTE DE ARRIBA, PARTE DE ABAJO, PEINADO, COLOR DE PELO, UÑAS DE MANOS, UÑAS DE PIES, CALZADO, MAQUILLAJE, cada tipo de ACCESORIO, TATUAJES, TONO DE PIEL, EXPRESIÓN FACIAL, ajustes corporales y FONDO. EXCEPCIÓN POSE: si no hay referencia POSE, sigue a la persona principal de FONDO; si FONDO no contiene una persona principal, conserva la pose de BASE. "
-            "Una referencia de un selector jamás puede convertirse en fuente alternativa de otro selector. Los ajustes elegidos expresamente en Cambiador (tipo/largo/mangas de prenda, color de pelo, forma/largo/acabado de uñas, tipo/ubicación de accesorio y ajustes corporales) solo afectan a sus atributos correspondientes y prevalecen únicamente en ellos. "
-            "En MODO MONO, el mono chroma es la cobertura técnica que presenta la BASE: una referencia de ropa puede sustituir exclusivamente la categoría que le corresponde; un selector de ropa vacío no autoriza a inventar otra prenda, copiar una categoría distinta ni descubrir piel. Mantén el mono chroma donde ningún selector haya indicado una prenda que lo sustituya. "
-            "Repite esta comprobación de origen para todos los selectores durante el análisis, la generación y la revisión final."
+            "REGLA CAMBIOS INVERSA — PRIORIDAD OBLIGATORIA PARA TODOS LOS CONTROLES: revisa cada selector, casilla, referencia y modificador por separado. "
+            "SI UNA CARACTERÍSTICA SE HA SELECCIONADO PARA CAMBIAR (mediante fotografía de referencia, valor de tamaño/color/forma/longitud, descripción escrita o casilla activada), EXCLÚYELA DE LA FOTO BASE: no examines, describas, memorices, compares ni utilices su aspecto original. No conserves primero ese valor para sustituirlo después. Utiliza exclusivamente el valor elegido o la referencia específica para construir esa característica. "
+            "SI NO SE HA SELECCIONADO NINGÚN CAMBIO para esa característica, deja actuar la lógica superior existente y consérvala fielmente tal como aparece en la BASE. No introduzcas modificaciones por iniciativa propia. "
+            "Aplica esta inversión individualmente a pelo (peinado y color), pecho, figura, altura, complexión, tono de piel, uñas de manos y pies (tamaño, forma, longitud, color y acabado), ropa, calzado, maquillaje, expresión, accesorios, tatuajes y cualquier otro atributo personalizable. "
+            "Una referencia solo aporta la característica de su propia categoría; ignora en ella la identidad, rostro, piel, cuerpo, pose, ropa y fondo que no correspondan a esa categoría. No uses otra referencia como sustituta. "
+            "FONDO: si hay una fotografía FONDO seleccionada, utiliza su escenario y no recuperes el fondo de BASE. Si no hay fotografía FONDO ni descripción de fondo seleccionada, conserva el escenario de BASE. Si hay una descripción escrita de fondo, aplícala como cambio y no uses el fondo original como modelo del escenario. "
+            "POSE: una fotografía POSE específica tiene prioridad. Si no existe, respeta cualquier modificador «Coger pose de…» que el usuario haya activado y la fuente que indique; si ese modificador no aporta otra fuente, utiliza primero la postura de la persona principal de FONDO. Si tampoco hay FONDO con una persona principal, conserva la pose de BASE. "
+            "MODO MONO: el mono chroma es la cobertura técnica de BASE. Sustitúyelo solo en las categorías de ropa que tengan una prenda final seleccionada; en las demás conserva la cobertura chroma. "
+            "Repite esta comprobación antes de generar y durante la revisión final. La característica modificada nunca debe recuperarse de BASE, ni siquiera parcialmente."
         )
         if self.image_style_enabled():
             lines.append(self.image_style_line_es())
