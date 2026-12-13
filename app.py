@@ -3949,7 +3949,7 @@ class App(PromptMixin, BaseTk):
         self.status.configure(text=f"{len(parts)} partes preparadas en: {package_dir}")
         self._show_multi_phase_window(package_dir, phase_dirs, parts)
 
-    def _copy_phase_to_clipboard(self, phase_dir, prompt, references, step_number):
+    def _copy_phase_to_clipboard(self, phase_dir, prompt, references, step_number, schedule_final_wait=True):
         """Copia el prompt y las fotografías de una parte en el orden exacto del mensaje."""
         try:
             self.clipboard_clear()
@@ -4029,14 +4029,17 @@ class App(PromptMixin, BaseTk):
                     user32.CloseClipboard()
 
             self.status.configure(text=f"Parte {step_number} copiada al portapapeles: {phase_dir}")
-            if step_number == getattr(self, "_multi_phase_total_parts", 2):
+            if schedule_final_wait and step_number == getattr(self, "_multi_phase_total_parts", 2):
                 self.after(500, self._start_final_photo_wait)
+            return True
         except Exception as e:
             messagebox.showerror(
                 "No se pudo copiar la parte",
                 f"Los archivos siguen guardados en esta carpeta:\n{phase_dir}\n\nDetalle: {e}",
                 parent=self,
             )
+            return False
+
     def _show_multi_phase_window(
         self, package_dir, phase_dirs, parts, step_labels=None,
         window_title=None, intro_text=None,
