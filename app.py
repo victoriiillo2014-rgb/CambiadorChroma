@@ -4240,7 +4240,15 @@ class App(PromptMixin, BaseTk):
             # Construye el flujo de composición exactamente como el modo Mono.
             self.base_is_normal = False
             self.base_description = ""
-            composition_parts = self.build_prompts_multi_phase(full_order)
+            use_original_base_background = (
+                is_vestido
+                and self.slots["fondo"].image is None
+                and not self.background_text.get().strip()
+            )
+            composition_parts = self.build_prompts_multi_phase(
+                full_order,
+                reserve_first_part=1 if use_original_base_background else 0,
+            )
         except Exception as e:
             getattr(self, "_close_generation_wait", lambda: None)()
             messagebox.showerror(
@@ -4413,6 +4421,25 @@ class App(PromptMixin, BaseTk):
                     ).replace(
                         "original.jpg", "imagen 1 (resultado generado en el paso previo: BASE con mono chroma)"
                     )
+                    if use_original_base_background:
+                        original_background_image = self.slots["base"].image
+                        background_reference_number = len(order) + 2
+                        order.append({
+                            "filename": "fondo_base_original.jpg",
+                            "label": "Foto BASE original — fuente exclusiva del escenario, no de la persona",
+                            "image": original_background_image,
+                        })
+                        composition_prompt = (
+                            f"FONDO DE BASE ORIGINAL — IMAGEN {background_reference_number} "
+                            "(fondo_base_original.jpg): utiliza esta fotografía ÚNICAMENTE para recuperar "
+                            "el escenario original, su distribución, objetos, perspectiva, encuadre e iluminación, "
+                            "porque no se ha seleccionado una fotografía FONDO. La persona que aparece en esta "
+                            "imagen NO es la BASE humana de este paso: ignora por completo su identidad, rostro, "
+                            "cabello, piel, cuerpo, proporciones, ropa y pose. No recuperes de ella ninguna "
+                            "característica que haya sido modificada. La única BASE humana sigue siendo la "
+                            "clienta de la imagen intermedia con el mono chroma.\\n\\n"
+                            + composition_prompt
+                        )
                     composition_prompt = (
                         "SEGUNDO ENVÍO TRAS LA TRANSFORMACIÓN EN VESTIDOR — CONTINUAR DESDE LA IMAGEN "
                         "INTERMEDIA QUE ACABAS DE GENERAR EN ESTA MISMA CONVERSACIÓN. "
@@ -4431,7 +4458,10 @@ class App(PromptMixin, BaseTk):
                         "La clienta identificada en la imagen intermedia ocupa el lugar de imagen 1/BASE "
                         "para todas las instrucciones de este bloque, aunque el paquete incluya otras "
                         "fotografías de referencia. No busques una BASE alternativa en los archivos "
-                        "adjuntos. No vuelvas a utilizar ni solicites la fotografía original con ropa. "
+                        "adjuntos. No utilices la fotografía original con ropa como BASE humana. Si se adjunta "
+                        "identificada como FONDO DE BASE ORIGINAL, úsala exclusivamente para recuperar "
+                        "el escenario y sus elementos: ignora por completo a la persona que aparece en ella "
+                        "y no extraigas su identidad, rostro, cabello, piel, cuerpo, ropa ni pose. "
                         "No repitas la preparación chroma ni vuelvas a generar la escena desde cero. "
                         "Aplica ahora las opciones, referencias y ajustes seleccionados en Cambiador "
                         "sobre ESA MISMA CLIENTA. Cada fotografía adjunta aporta exclusivamente el "
