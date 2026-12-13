@@ -993,6 +993,45 @@ class PromptMixin:
         english = (prompt.startswith("ONE-PASS") or prompt.startswith("Edit the FIRST image")
                    or "MY OWN PHOTO" in prompt or "BASE IDENTITY" in prompt)
 
+        # El estilo breve también debe respetar la inversión CAMBIOS y los fallbacks
+        # de fondo/pose; no depender de las reglas extensas del estilo detallado.
+        if self.prompt_style_var.get().startswith("Breve"):
+            if english:
+                prompt += (
+                    "\\n\\nCHANGE EXCLUSION RULE — apply separately to EVERY selected control, checkbox, "
+                    "reference and modifier. When a feature is selected to change by a photo, value, color, "
+                    "size, shape, length or written instruction, IGNORE that feature in the BASE completely: "
+                    "do not inspect, describe, remember, compare or preserve its original appearance before "
+                    "replacing it. Use only the selected value or its dedicated reference for that feature. "
+                    "For every feature with no selected change, preserve the BASE exactly and let the existing "
+                    "higher-level logic stand. This applies to hair, bust, body shape, height, build, skin tone, "
+                    "nails, clothing, footwear, makeup, accessories and all other editable attributes. "
+                    "BACKGROUND FALLBACK: use the selected FONDO if present; otherwise preserve the BASE "
+                    "background, except when the second VickIA composition explicitly attaches "
+                    "fondo_base_original.jpg, which is then the exclusive background source. "
+                    "POSE FALLBACK: a dedicated POSE photo has priority; if absent, use the main person's "
+                    "posture in FONDO; if FONDO has no main person, preserve the BASE pose. Never borrow "
+                    "pose or appearance from unrelated category references."
+                )
+            else:
+                prompt += (
+                    "\\n\\nREGLA DE EXCLUSIÓN CAMBIOS — aplica por separado a CADA control, casilla, "
+                    "referencia y modificador seleccionado. Cuando una característica se haya elegido para "
+                    "cambiar mediante foto, valor, color, tamaño, forma, longitud o instrucción escrita, "
+                    "IGNORA POR COMPLETO esa característica en BASE: no examines, describas, recuerdes, "
+                    "compares ni conserves su aspecto original antes de sustituirlo. Utiliza únicamente el "
+                    "valor elegido o su referencia específica. Para cada característica sin cambio seleccionado, "
+                    "conserva BASE exactamente y deja actuar la lógica superior existente. Se aplica a pelo, "
+                    "pecho, figura, altura, complexión, tono de piel, uñas, ropa, calzado, maquillaje, accesorios "
+                    "y cualquier otro atributo editable. "
+                    "FONDO: utiliza FONDO si existe; si no, conserva el fondo de BASE, salvo que la segunda "
+                    "composición VickIA adjunte expresamente fondo_base_original.jpg, que será entonces la única "
+                    "fuente del escenario. "
+                    "POSE: la fotografía POSE específica tiene prioridad; si no existe, utiliza la postura de "
+                    "la persona principal de FONDO; si FONDO no contiene persona principal, conserva la pose de "
+                    "BASE. Nunca tomes pose ni aspecto de referencias de otras categorías."
+                )
+
         # Análisis previo obligatorio: razonar sobre la configuración completa antes de ejecutar.
         if english:
             prompt += (
