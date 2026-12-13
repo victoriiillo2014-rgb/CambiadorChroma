@@ -8,6 +8,7 @@ APP = (ROOT / "app.py").read_text(encoding="utf-8")
 
 
 class Clipboard112c2Tests(unittest.TestCase):
+    # Regression suite for the clipboard payload and the visible 60-second flow.
     def test_windows_file_drop_and_unicode_text_have_real_nul_terminators(self):
         files = [r"C:\Modelos\uno.jpg", r"C:\Modelos\dos.jpg"]
         prompt = "Instrucciones con ñ y acentos"
