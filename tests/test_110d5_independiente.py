@@ -199,11 +199,9 @@ class Cambiador110d4IndependienteTests(unittest.TestCase):
         self.assertIn('bg="#071530"', app)
         self.assertIn("75, self._animate", app)
         self.assertIn("vickia_cambiador_loading.gif", app)
-        for method in (
-            "_copy_clothed_base_two_step",
-            "_copy_instructions_split",
-            "_copy_instructions_single",
-        ):
+        self.assertNotIn("@_busy_indicator\n    def _copy_clothed_base_two_step", app)
+        self.assertIn("# Sin overlay de pantalla completa: este flujo abre selectores modales propios.", app)
+        for method in ("_copy_instructions_split", "_copy_instructions_single"):
             self.assertIn(f"@_busy_indicator\n    def {method}", app)
 
 
