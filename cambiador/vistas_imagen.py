@@ -360,6 +360,12 @@ class ImageSlot(ttk.LabelFrame):
             # Crop pertenece a la prenda superior seleccionada: al quitarla,
             # la casilla se oculta y el modo se desactiva inmediatamente.
             app.update_crop_mode_ui()
+        if self is app.slots.get("pose"):
+            # La referencia POSE activa automáticamente el refuerzo de
+            # inclinación y actitud; al retirar la foto, deja de aplicarse.
+            pose_attitude_var = app.check_vars.get("importar_inclinacion_actitud")
+            if pose_attitude_var is not None:
+                pose_attitude_var.set(img is not None)
         if self in (app.slots.get("fondo"), app.slots.get("pose"), app.slots.get("base")):
             app.update_scene_controls()
 
