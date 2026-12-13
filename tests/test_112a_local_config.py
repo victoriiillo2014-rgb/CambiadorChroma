@@ -16,10 +16,10 @@ ROOT = Path(__file__).resolve().parents[1]
 class LocalConfiguration112aTests(unittest.TestCase):
     def test_config_file_is_next_to_the_application(self):
         self.assertEqual(CONFIG_FILE.parent, ROOT)
-        self.assertEqual(CONFIG_FILE.name, "Cambiador_1.12c_configuracion.json")
+        self.assertEqual(CONFIG_FILE.name, "Cambiador_1.12c2_configuracion.json")
 
     def test_distribution_contains_clean_initial_template(self):
-        template_path = ROOT / "Cambiador_1.12c_configuracion.json"
+        template_path = ROOT / "Cambiador_1.12c2_configuracion.json"
         data = json.loads(template_path.read_text(encoding="utf-8"))
         self.assertTrue(data["independiente_memoria_limpia_v2"])
         self.assertEqual(data["estilo_imagen"], "Fotorealista")
@@ -29,7 +29,7 @@ class LocalConfiguration112aTests(unittest.TestCase):
 
     def test_corrupt_local_json_reports_error_instead_of_resetting(self):
         with tempfile.TemporaryDirectory() as temporary:
-            config_path = Path(temporary) / "Cambiador_1.12c_configuracion.json"
+            config_path = Path(temporary) / "Cambiador_1.12c2_configuracion.json"
             config_path.write_text("{ JSON dañado", encoding="utf-8")
             directories = {
                 "modelos": str(Path(temporary) / "Modelos"),
