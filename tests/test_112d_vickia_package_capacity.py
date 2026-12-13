@@ -1,8 +1,10 @@
 import unittest
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = (ROOT / "app.py").read_text(encoding="utf-8")
+CONSTANTS = (ROOT / "cambiador" / "constantes.py").read_text(encoding="utf-8")
 PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
 
 
@@ -23,11 +25,35 @@ class VickiaPackageCapacityTests(unittest.TestCase):
             PROMPTS,
         )
 
-    def test_bangs_modifier_is_included_in_base_exclusion_summary(self):
+    def test_all_specific_checkboxes_are_included_in_base_exclusion_summary(self):
+        constants_start = CONSTANTS.index("CHECK_OPTIONS = [")
+        constants_end = CONSTANTS.index("]", constants_start)
+        checkbox_keys = re.findall(
+            r'\("([^"]+)",\s*"[^"]+"\)',
+            CONSTANTS[constants_start:constants_end],
+        )
+        mapping_start = APP.index("        check_features = {")
+        mapping_end = APP.index("        for key, variable in self.check_vars.items():", mapping_start)
+        mapping = APP[mapping_start:mapping_end]
+        self.assertEqual(len(checkbox_keys), 12)
+        for key in checkbox_keys:
+            with self.subTest(key=key):
+                self.assertIn(f"'{key}':", mapping)
+
+    def test_all_bottom_manual_modifiers_are_included_in_base_exclusion_summary(self):
         start = APP.index("        setting_features = (")
         end = APP.index("        )", start)
         setting_block = APP[start:end]
-        self.assertIn("('bangs_var', 'Automático', 'flequillo', 'cabello')", setting_block)
+        expected = (
+            "chest_var", "figure_var", "height_var", "build_var",
+            "skin_tone_var", "hair_color_var", "bangs_var", "hairstyle_var",
+            "hair_length_var", "hair_custom_var", "skin_custom_var",
+            "nail_length_var", "nail_shape_var", "nail_finish_var",
+            "garment_length_var", "sleeves_var",
+        )
+        for variable in expected:
+            with self.subTest(variable=variable):
+                self.assertIn(f"('{variable}',", setting_block)
 
     def test_vickia_composition_checks_attachment_limit_and_duplicate_names(self):
         start = APP.index("    def _copy_clothed_base_two_step(")
