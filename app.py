@@ -16,6 +16,7 @@ import re
 import shutil
 import traceback
 import sys
+import time
 from datetime import datetime, timedelta
 from pathlib import Path
 import tkinter as tk
@@ -309,6 +310,93 @@ class MakeupSlot(ImageSlot):
 # APLICACIÓN
 # ----------------------------------------------------------------------
 
+
+class StartupLoadingWindow:
+    """Ventana de precarga inicial de Cambiador, independiente de la interfaz principal."""
+    def __init__(self, parent):
+        self.parent = parent
+        self.win = tk.Toplevel(parent)
+        self.win.overrideredirect(True)
+        self.win.configure(bg="#071530")
+        self.win.attributes("-topmost", True)
+        self.frames = []
+        self._after_id = None
+
+        width, height = 410, 300
+        self.win.update_idletasks()
+        x = (self.win.winfo_screenwidth() - width) // 2
+        y = (self.win.winfo_screenheight() - height) // 2
+        self.win.geometry(f"{width}x{height}+{x}+{y}")
+
+        gif_candidates = [
+            Path(__file__).resolve().parent / "precarga.gif",
+            Path(__file__).resolve().parent / "assets" / "precarga.gif",
+        ]
+        gif_path = next((path for path in gif_candidates if path.is_file()), None)
+        try:
+            if gif_path is not None:
+                with Image.open(gif_path) as source:
+                    for frame in ImageSequence.Iterator(source):
+                        frame = frame.convert("RGBA")
+                        frame.thumbnail((132, 132), Image.Resampling.LANCZOS)
+                        self.frames.append(ImageTk.PhotoImage(frame.copy()))
+            else:
+                icon_candidates = [
+                    Path(getattr(sys, "_MEIPASS", app_folder())) / "icono.ico",
+                    app_folder() / "icono.ico",
+                    Path(__file__).resolve().parent / "icono.ico",
+                ]
+                icon_path = next((path for path in icon_candidates if path.is_file()), None)
+                if icon_path is not None:
+                    with Image.open(icon_path) as source:
+                        icon = source.convert("RGBA")
+                        icon.thumbnail((132, 132), Image.Resampling.LANCZOS)
+                    self.frames.append(ImageTk.PhotoImage(icon.copy()))
+        except Exception:
+            self.frames = []
+
+        content = tk.Frame(self.win, bg="#071530")
+        content.place(relx=0.5, rely=0.5, anchor="center")
+        self.image_label = tk.Label(content, bg="#071530", bd=0)
+        self.image_label.pack(pady=(0, 18))
+        tk.Label(
+            content,
+            text="VickIA está organizando todo. Ve pensando cuál será tu próximo proyecto…",
+            bg="#071530",
+            fg="white",
+            font=("Segoe UI", 12, "bold"),
+            wraplength=360,
+            justify="center",
+        ).pack(padx=24)
+
+        self.win.update_idletasks()
+        self.win.lift()
+        self._animate(0)
+
+    def _animate(self, index):
+        if not self.frames or not self.win.winfo_exists():
+            return
+        self.image_label.configure(image=self.frames[index])
+        self._after_id = self.win.after(
+            75, self._animate, (index + 1) % len(self.frames)
+        )
+
+    def close(self):
+        try:
+            if self._after_id is not None:
+                self.win.after_cancel(self._after_id)
+            self.win.destroy()
+        except tk.TclError:
+            pass
+
+
+def _minimum_startup_delay_ms(started_at, now=None):
+    """Milisegundos que faltan para completar los 3 segundos mínimos de precarga."""
+    current = time.monotonic() if now is None else now
+    elapsed_ms = (current - started_at) * 1000
+    return max(0, int(3000 - elapsed_ms))
+
+
 class App(PromptMixin, BaseTk):
     def _keep_main_window_maximized(self, event=None):
         """Evita que la ventana principal quede restaurada o redimensionada."""
@@ -336,10 +424,19 @@ class App(PromptMixin, BaseTk):
 
     def __init__(self):
         super().__init__()
-        # En el arranque independiente, la pantalla de carga cubre la ventana mientras se prepara.
         self._start_hidden = os.environ.get("CAMBIADOR_START_HIDDEN") == "1"
+        self._startup_started_at = time.monotonic()
+        self._startup_loading = None
         if self._start_hidden:
             self.withdraw()
+            self._startup_loading = StartupLoadingWindow(self)
+            # La ventana principal se prepara después de que Tkinter haya podido
+            # mostrar la precarga y comenzar a animarla.
+            self.after(150, self._initialize_app)
+        else:
+            self._initialize_app()
+
+    def _initialize_app(self):
         self.title("Cambiador")
         # Generar el icono actualizado al ejecutar desde el código fuente.
         import sys
@@ -900,27 +997,28 @@ class App(PromptMixin, BaseTk):
         self.update_photo_mode_ui()
         self.update_bare_legs_option()
         self.update_scene_controls()
-        # Pantalla de bienvenida VickIA: cubre toda la aplicación mientras se presenta.
+        # La ventana principal solo aparece cuando la preparación ha terminado
+        # y se han cumplido al menos 3 segundos desde que se mostró la precarga.
         if self._start_hidden:
             self.update_idletasks()
-            self.deiconify()
             try:
                 self.state("zoomed")
             except tk.TclError:
                 pass
-            self.update_idletasks()
-            self._startup_loading = AnimatedLoadingWindow(
-                self,
-                message="VickIA está organizando todo. Ve pensando cuál será tu próximo proyecto…",
-            )
+
             def finish_startup_loading():
-                window = getattr(self, "_startup_loading", None)
+                window = self._startup_loading
                 if window is not None:
                     window.close()
                     self._startup_loading = None
                 if self.winfo_exists():
+                    self.deiconify()
                     self.lift()
-            self.after(1900, finish_startup_loading)
+
+            self.after(
+                _minimum_startup_delay_ms(self._startup_started_at),
+                finish_startup_loading,
+            )
 
     def open_bitacora(self):
         """Abre la historia del proyecto con la fotografía original de la Bitácora."""
