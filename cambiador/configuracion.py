@@ -1,4 +1,7 @@
-"""Rutas locales, paquetes de modelos y preferencias de interfaz."""
+"""Rutas locales, paquetes de modelos y preferencias de interfaz.
+
+La distribución independiente guarda Modelos, Prompts y Diseños junto al ejecutable.
+"""
 import json
 import os
 from datetime import datetime
