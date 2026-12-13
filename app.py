@@ -4522,6 +4522,32 @@ class App(PromptMixin, BaseTk):
                 "label": f"Escenario {scene} con VickIA — fondo, pose y presentación",
                 "image": vestidor_image,
             }]
+            # Adjuntar las prendas elegidas también en la primera fase del Vestidor.
+            clothing_reference_names = {"ropa.jpg", "parte_arriba.jpg", "parte_abajo.jpg"}
+            preparation_clothing_refs = [
+                item for item in full_order
+                if str(item.get("filename", "")) in clothing_reference_names
+            ]
+            if scene == "Vestidor" and preparation_clothing_refs:
+                clothing_lines = [
+                    "REFERENCIAS DE ROPA PARA LA PERCHA — NO PARA VESTIR A LA CLIENTA:"
+                ]
+                for ref_index, item in enumerate(preparation_clothing_refs, start=3):
+                    filename = str(item["filename"])
+                    label = str(item.get("label") or filename)
+                    clothing_lines.append(
+                        f"IMAGEN {ref_index} = {filename} — {label}. "
+                        "Reproduce fielmente esta prenda y cuélgala en una percha visible del vestidor."
+                    )
+                clothing_lines.append(
+                    "Estas fotografías se usan exclusivamente para mostrar las prendas colgadas en la percha. "
+                    "NO las pongas sobre VickIA ni sobre la clienta. No cambies la ropa que ya lleva VickIA, "
+                    "no sustituyas la ropa de la protagonista y no alteres ningún otro elemento del vestuario, "
+                    "mobiliario, decorado o composición. Si hay ropa completa, cuélgala como conjunto; "
+                    "si es ropa de arriba o de abajo, muestra únicamente esa prenda."
+                )
+                preparation_prompt += "\n\n" + "\n".join(clothing_lines)
+                preparation_order.extend(preparation_clothing_refs)
         else:
             preparation_prompt = (
                 "PREPARACIÓN PREVIA — GENERAR LA BASE EN MONO CHROMA. "
@@ -4616,13 +4642,29 @@ class App(PromptMixin, BaseTk):
                 composition_prompt = (
                     'CONTINUACIÓN SOBRE LA IMAGEN GENERADA EN LA FASE ANTERIOR. '
                     'Identifica a la persona que va con el mono chroma en esa imagen y continúa trabajando '
-                    'sobre esa misma persona. La imagen generada anteriormente es el punto de partida visual: '
-                    'conserva la escena, la identidad y todos los cambios que ya estén correctamente realizados. '
-                    'No reconstruyas la composición desde cero ni repitas la preparación chroma. '
-                    'VickIA sigue siendo la otra persona de la escena y debe conservar su papel y posición; '
-                    'no confundas ambas personas ni intercambies sus identidades.\n\n'
+                    'sobre esa misma persona. La imagen generada anteriormente mantiene la continuidad de VickIA, '
+                    'del vestuario y de los cambios ya realizados; no reconstruyas esa escena desde cero ni repitas '
+                    'la preparación chroma. VickIA sigue siendo la otra persona de la escena y debe conservar su '
+                    'papel y posición; no confundas ambas personas ni intercambies sus identidades.\\n\\n'
                     + composition_prompt
                 )
+                if (
+                    self.slots["fondo"].image is None
+                    and self.slots["pose"].image is None
+                    and not self.background_text.get().strip()
+                    and not self.pose_text.get().strip()
+                ):
+                    composition_prompt = (
+                        'SIN REFERENCIAS FONDO NI POSE — PRIORIDAD DE LA FOTO BASE ORIGINAL: '
+                        'al no haberse seleccionado FONDO ni POSE, conserva como referencia principal '
+                        'la fotografía BASE original de la persona: su encuadre, orientación, postura, '
+                        'posición corporal y apariencia reconocible. La imagen generada en la fase previa '
+                        'solo aporta la continuidad de VickIA y del vestuario; no debe sustituir la foto BASE '
+                        'como referencia de la persona protagonista. La imagen base_anatomica_original.jpg '
+                        'es la fuente de identidad y anatomía, y la persona final debe seguir siendo la misma '
+                        'de esa fotografía. No inventes un fondo o una pose nuevos.\\n\\n'
+                        + composition_prompt
+                    )
                 # Cada fase vuelve a adjuntar la BASE original como referencia anatómica selectiva.
                 anatomical_reference_number = len(order) + 2
                 order.append({
