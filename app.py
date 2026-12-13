@@ -3957,6 +3957,7 @@ class App(PromptMixin, BaseTk):
                     )
                 (phase_dir / "mensaje.txt").write_text(prompt, encoding="utf-8")
         except Exception as e:
+            self._cleanup_pending_package()
             messagebox.showerror(
                 "No se pudo preparar la generación",
                 "No se han podido preparar todas las partes de fotografías y prompts.\n\n"
@@ -4581,6 +4582,7 @@ class App(PromptMixin, BaseTk):
                 )
             (package_dir / "mensaje.txt").write_text(prompt, encoding="utf-8")
         except Exception as e:
+            self._cleanup_pending_package()
             messagebox.showerror(
                 "No se pudo crear el paquete",
                 "No se han podido guardar las fotografías.\n\n"
