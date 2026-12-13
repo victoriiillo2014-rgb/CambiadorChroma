@@ -1,15 +1,15 @@
-name: Build Cambiador 1.12c3-4 independiente
+name: Build Cambiador 1.12d independiente
 
 on:
   push:
     branches:
       - 1.12c3
       - 1.12c3-4
-      - 1.12c3-4
+      - 1.12d
   workflow_dispatch:
 
 concurrency:
-  group: build-1-12c3-4-independent
+  group: build-1-12d-independent
   cancel-in-progress: true
 
 permissions:
@@ -61,11 +61,11 @@ jobs:
       - name: Preparar ZIP de distribución
         shell: pwsh
         run: |
-          $folder = "Cambiador-1.12c3-4-independiente"
+          $folder = "Cambiador-1.12d-independiente"
           New-Item -ItemType Directory -Force -Path $folder | Out-Null
           Copy-Item "dist/Cambiador/*" $folder -Recurse -Force
           Copy-Item "README.md" $folder -Force
-          Copy-Item "Cambiador_1.12c3-4_configuracion.json" $folder -Force
+          Copy-Item "Cambiador_1.12d_configuracion.json" $folder -Force
           Compress-Archive -Path "$folder/*" -DestinationPath "$folder.zip" -Force
 
       - name: Publicar ZIP como artefacto
