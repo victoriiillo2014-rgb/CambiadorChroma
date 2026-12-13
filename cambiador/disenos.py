@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import io
 import json
+import os
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -27,17 +29,25 @@ def write_design_archive(path, state: dict, images: dict[str, bytes]) -> Path:
     """Escribe un archivo único ZIP con estado JSON e imágenes originales/cortadas."""
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    temporary = target.with_name(target.name + ".tmp")
+    temporary = None
     try:
+        # Cada escritura usa su propio temporal en el mismo volumen: evita
+        # colisiones entre guardados y permite sustituir el destino atómicamente.
+        handle = tempfile.NamedTemporaryFile(
+            prefix=f".{target.name}.", suffix=".tmp", dir=target.parent, delete=False
+        )
+        temporary = Path(handle.name)
+        handle.close()
         with zipfile.ZipFile(temporary, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
             archive.writestr("design.json", json.dumps(state, ensure_ascii=False, indent=2))
             for key, data in images.items():
                 safe_name = key.replace(":", "/")
                 archive.writestr(f"images/{safe_name}.png", data)
-        temporary.replace(target)
+        os.replace(temporary, target)
         return target
     except Exception:
-        temporary.unlink(missing_ok=True)
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
         raise
 
 
