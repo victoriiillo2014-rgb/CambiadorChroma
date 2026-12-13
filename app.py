@@ -4279,7 +4279,7 @@ class App(PromptMixin, BaseTk):
             return None
         return result["value"]
 
-    @_busy_indicator
+    # Sin overlay de pantalla completa: este flujo abre selectores modales propios.
     def _copy_clothed_base_two_step(self, full_order):
         """Prepara primero una BASE chroma/Vestidor y después la composición completa."""
         # Este flujo se activa para la BASE normal cuyo modo real es «Con ropa».
