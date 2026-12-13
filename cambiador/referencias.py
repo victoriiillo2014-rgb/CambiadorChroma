@@ -2,6 +2,73 @@
 from pathlib import Path
 
 
+def multi_phase_flow_instruction(part_number, total_parts, language="es"):
+    """Define el relevo entre fases y reserva la composición definitiva para la última."""
+    part_number = int(part_number)
+    total_parts = int(total_parts)
+    if total_parts < 2 or not 1 <= part_number <= total_parts:
+        raise ValueError("La fase debe estar dentro de una secuencia de dos o más partes.")
+
+    if language == "en":
+        if part_number == total_parts:
+            return (
+                f"FINAL PART {part_number} OF {total_parts} — DEFINITIVE COMPOSITION: "
+                "complete the final composition by integrating all successful previous changes "
+                "with the changes in this last part. Visually review the whole result, correct only "
+                "genuine inconsistencies, preserve everything already correct, and deliver the "
+                "definitive image. Do not request or wait for another part."
+            )
+        next_part = part_number + 1
+        if part_number == 1 and total_parts == 2:
+            return (
+                "MANDATORY TWO-PART HANDOFF: after generating this intermediate image, visually "
+                "check what is correct and must be preserved, then stop and ask exactly: "
+                "“Paste Part 2 now; then we will finish the composition.” Do not declare the task "
+                "finished before receiving Part 2."
+            )
+        if part_number == 1:
+            return (
+                f"INTERMEDIATE PHASE 1 OF {total_parts}: after generating this image, visually "
+                "check what is correct and must be preserved, then stop and ask exactly: "
+                "“Paste Part 2 now.” This is not the definitive composition. Continue in order "
+                "through every remaining part; do not finish early."
+            )
+        return (
+            f"INTERMEDIATE PHASE {part_number} OF {total_parts}: visually check this result, "
+            "preserve all correct elements, then stop and ask exactly: "
+            f"“Paste Part {next_part} now.” This is not the definitive composition; do not finish early."
+        )
+
+    if part_number == total_parts:
+        return (
+            f"PARTE FINAL {part_number} DE {total_parts} — COMPOSICIÓN DEFINITIVA: completa la "
+            "composición final integrando todos los cambios correctos de las partes anteriores "
+            "con los cambios de esta última parte. Revisa visualmente el resultado completo, "
+            "corrige únicamente incoherencias reales, conserva todo lo que ya esté correcto y "
+            "entrega la imagen definitiva. No solicites ni esperes otra parte."
+        )
+    next_part = part_number + 1
+    if part_number == 1 and total_parts == 2:
+        return (
+            "FLUJO OBLIGATORIO DE DOS PARTES: después de generar esta imagen intermedia, revisa "
+            "visualmente qué está correcto y debe conservarse; después detente y pide exactamente: "
+            "«Pégame ahora la parte 2 y terminamos la composición». No des la generación por "
+            "finalizada antes de recibir la parte 2."
+        )
+    if part_number == 1:
+        return (
+            f"FASE INTERMEDIA 1 DE {total_parts}: después de generar esta imagen, revisa "
+            "visualmente qué está correcto y debe conservarse; después detente y pide exactamente: "
+            "«Pégame ahora la parte 2». Esta NO es la composición definitiva. Continúa en orden "
+            "con todas las partes restantes; no finalices antes de tiempo."
+        )
+    return (
+        f"FASE INTERMEDIA {part_number} DE {total_parts}: revisa visualmente este resultado y "
+        "conserva todos sus elementos correctos; después detente y pide exactamente: "
+        f"«Pégame ahora la parte {next_part}». Esta NO es la composición definitiva; no finalices antes de tiempo."
+    )
+
+
 def image_index_manifest(base_filename, references, language="es"):
     """Build a human-readable image-index map matching the ordered files in the package."""
     if language == "en":
