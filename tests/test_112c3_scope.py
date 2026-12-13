@@ -16,12 +16,12 @@ class Cambiador112c3ScopeTests(unittest.TestCase):
         end = APP.index(next_marker, start)
         return APP[start:end]
 
-    def test_distribution_identity_is_112c3(self):
-        self.assertIn('APP_VERSION = "1.12c3 independiente"', VERSION)
-        self.assertIn('os.environ["CAMBIADOR_APP_VERSION"] = "1.12c3 independiente"', APP)
-        self.assertIn("1.12c3 independiente", VERSION_INFO)
-        self.assertIn("Cambiador_1.12c3_configuracion.json", WORKFLOW)
-        self.assertIn("Cambiador-1.12c3-independiente.zip", WORKFLOW)
+    def test_distribution_identity_is_112c3_3(self):
+        self.assertIn('APP_VERSION = "1.12c3-3 independiente"', VERSION)
+        self.assertIn('os.environ["CAMBIADOR_APP_VERSION"] = "1.12c3-3 independiente"', APP)
+        self.assertIn("1.12c3-3 independiente", VERSION_INFO)
+        self.assertIn("Cambiador_1.12c3-3_configuracion.json", WORKFLOW)
+        self.assertIn("Cambiador-1.12c3-3-independiente.zip", WORKFLOW)
 
     def test_phase_copy_preserves_c2_file_order_and_d4_clipboard_protocol(self):
         method = self.method("_copy_phase_to_clipboard", "_show_multi_phase_window")
