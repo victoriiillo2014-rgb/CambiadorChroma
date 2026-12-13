@@ -4439,7 +4439,6 @@ class App(PromptMixin, BaseTk):
             use_original_base_fallback = (
                 is_vestido
                 and self.slots["fondo"].image is None
-                and self.slots["pose"].image is None
             )
             for index, (composition_prompt, order) in enumerate(composition_parts, start=1):
                 if index == 1:
@@ -4496,10 +4495,11 @@ class App(PromptMixin, BaseTk):
                     if use_original_base_fallback:
                         composition_prompt = (
                             "REFERENCIA DE RECUPERACIÓN DE LA FOTO BASE: se adjunta "
-                            "base_referencia_original.jpg porque no se ha seleccionado FONDO ni POSE. "
-                            "Utilízala para recuperar el fondo/escena original y la pose original de la "
-                            "fotografía BASE, además de conservar los componentes no seleccionados según "
-                            "las reglas generales y confirmar la identidad, rostro, cuerpo y rasgos de la clienta original. "
+                            "base_referencia_original.jpg porque no se ha seleccionado FONDO. "
+                            "Utilízala para recuperar el fondo/escena original. Si tampoco se ha seleccionado "
+                            "POSE, úsala también para recuperar la pose original; si hay una POSE seleccionada, "
+                            "esa referencia prevalece para la pose. La fotografía BASE confirma además la "
+                            "identidad, rostro, cuerpo y rasgos de la clienta original. "
 
                             "No recuperes prendas originales que contradigan las prendas seleccionadas en Cambiador. "
 
