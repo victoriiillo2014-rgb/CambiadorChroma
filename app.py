@@ -1502,7 +1502,7 @@ class App(PromptMixin, BaseTk):
         win.geometry("340x150")
         win.resizable(False, False)
         win.transient(self)
-        frame = ttk.Frame(win, padding=16)
+        frame = ttk.Frame(win, padding=18)
         frame.pack(fill="both", expand=True)
         ttk.Label(frame, text="Gestión de la carpeta de prompts", font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(0, 12))
         def run_action(action):
@@ -1825,8 +1825,8 @@ class App(PromptMixin, BaseTk):
         self._final_photo_wait_active = True
 
         win = tk.Toplevel(self)
-        win.title("Guardar diseño")
-        win.geometry("390x150")
+        win.title("Guardar diseño generado")
+        win.geometry("390x155")
         win.resizable(False, False)
         win.transient(self)
         frame = ttk.Frame(win, padding=16)
@@ -1847,11 +1847,11 @@ class App(PromptMixin, BaseTk):
         def show_question():
             for child in frame.winfo_children():
                 child.destroy()
-            frame.configure(padding=20)
-            win.geometry("390x170")
+            frame.configure(padding=18)
+            win.geometry("410x175")
             ttk.Label(
                 frame,
-                text="¿Quieres guardar el modelo?",
+                text="¿Quieres guardar el diseño generado?",
                 wraplength=350, justify="center",
                 font=("Segoe UI", 11, "bold"),
             ).pack(fill="both", expand=True, pady=(0, 14))
@@ -2051,7 +2051,7 @@ class App(PromptMixin, BaseTk):
             if not win.winfo_exists():
                 return
             seconds = state["seconds"]
-            label.configure(text=f"Esperando que generes el modelo\\n\\n{seconds} segundos")
+            label.configure(text=f"Esperando a que termines de generar la imagen…\\n\\n{seconds} segundos")
             if seconds <= 0:
                 show_question()
                 return
