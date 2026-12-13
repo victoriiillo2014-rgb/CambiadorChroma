@@ -3262,7 +3262,18 @@ class App(PromptMixin, BaseTk):
             default="no",
         ):
             return
-        # Solo sobreviven los 12 modificadores guardados explícitamente.
+        # Leer el JSON en este momento para respetar los ajustes iniciales
+        # que el usuario haya editado manualmente desde el último inicio.
+        try:
+            self.cfg = load_config()
+        except Exception as exc:
+            messagebox.showerror(
+                "No se pudieron leer los ajustes iniciales",
+                "No se ha iniciado el diseño nuevo para evitar perder la configuración.\n\n"
+                f"Detalle: {exc}",
+                parent=self,
+            )
+            return
         saved_initial_settings = dict(self.cfg.get("ajustes_iniciales", {}))
         self._undo_snapshot = self._snapshot_before_clear()
         # Vaciar todas las fotografías, incluso si algún hueco estaba desactivado.
