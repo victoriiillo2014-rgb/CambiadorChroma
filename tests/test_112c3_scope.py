@@ -7,6 +7,9 @@ VERSION = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
 WORKFLOW = (ROOT / ".github" / "workflows" / "build-1-12c3-independent.yml").read_text(encoding="utf-8")
 VERSION_INFO = (ROOT / "version_info.txt").read_text(encoding="utf-8")
 CLIPBOARD = (ROOT / "cambiador" / "portapapeles.py").read_text(encoding="utf-8")
+PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
+CONSTANTS = (ROOT / "cambiador" / "constantes.py").read_text(encoding="utf-8")
+INTEGRITY_RULES = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
 
 
 class Cambiador112c3ScopeTests(unittest.TestCase):
@@ -75,6 +78,24 @@ class Cambiador112c3ScopeTests(unittest.TestCase):
     def test_build_runs_scope_tests_before_packaging(self):
         self.assertIn("python -m unittest discover -s tests -p \"test_112c3_scope.py\" -v", WORKFLOW)
         self.assertLess(WORKFLOW.index("Ejecutar pruebas de regresión"), WORKFLOW.index("Construir aplicación independiente"))
+
+    def test_vestidor_carries_selected_garment_to_vickia_and_keeps_identity_separate(self):
+        self.assertIn('os.environ["CAMBIADOR_APP_VERSION"] = "1.12c3-4 independiente"', APP)
+        self.assertIn('garment_reference = next(', APP)
+        self.assertIn('"filename": "prenda_seleccionada.jpg"', APP)
+        self.assertIn("VickIA debe sostener", APP)
+        self.assertIn("REGLA ESPECÍFICA DE ROPA", APP)
+        self.assertIn("la clienta recuperada de la imagen intermedia", APP)
+
+    def test_missing_reference_fallback_rules_are_explicit(self):
+        self.assertIn("SCENE FALLBACK RULE — FONDO AND POSE", PROMPTS)
+        self.assertIn("MISSING COMPONENT FALLBACK", PROMPTS)
+        self.assertIn("Si no hay FONDO", INTEGRITY_RULES)
+        self.assertIn("Si no hay POSE", INTEGRITY_RULES)
+
+    def test_configuration_json_is_resolved_inside_application_folder(self):
+        self.assertIn("_CONFIG_DIR = _APP_ROOT", CONSTANTS)
+        self.assertIn("str(_CONFIG_DIR / f\"Cambiador_{_VERSION_FOR_FILE}_configuracion.json\")", CONSTANTS)
 
 
 if __name__ == "__main__":
