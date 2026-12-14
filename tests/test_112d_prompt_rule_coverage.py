@@ -12,14 +12,37 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         end = APP.index("\n    def ", start + 10)
         wait_method = APP[start:end]
         self.assertIn('win = tk.Toplevel(self)', wait_method)
-        self.assertIn('win.title("Guardar diseño generado")', wait_method)
+        self.assertIn('win.title("Cambiador · Espera de generación")', wait_method)
         self.assertIn('win.geometry("390x155")', wait_method)
+        self.assertIn('win.resizable(False, False)', wait_method)
+        self.assertIn('Esperando a que termines de generar la imagen…', wait_method)
         self.assertIn('state = {"seconds": 60}', wait_method)
+        self.assertIn('timer_label.configure(text=f"{seconds:02d} s")', wait_method)
+        self.assertIn('progress.configure(value=seconds)', wait_method)
+        self.assertIn('Tiempo orientativo', wait_method)
         self.assertIn('win.after(1000, tick)', wait_method)
         self.assertIn('win.grab_set()', wait_method)
         self.assertIn('¿Quieres guardar el diseño generado?', wait_method)
         self.assertLess(wait_method.index('def show_question():'), wait_method.index('def show_personalization():'))
         self.assertLess(wait_method.index('def show_personalization():'), wait_method.index('self.save_current_design()'))
+
+    def test_base_hairstyle_orientation_and_ponytail_are_locked_when_unchanged(self):
+        self.assertIn("dirección y ubicación exactas de cualquier recogido o coleta", PROMPTS)
+        self.assertIn("misma posición de la goma", PROMPTS)
+        self.assertIn("PEINADO BASE — BLOQUEO ABSOLUTO SI NO SE HA PEDIDO CAMBIO", PROMPTS)
+        self.assertIn("nunca espejar, flip o reverse", PROMPTS.lower())
+
+    def test_initial_settings_include_persisted_default_mono_selectors(self):
+        start = APP.index("    def open_initial_settings(")
+        end = APP.index("\n    def clear_all(", start)
+        settings = APP[start:end]
+        self.assertIn('text="Tipo de mono predeterminado:"', settings)
+        self.assertIn('text="Color de mono predeterminado:"', settings)
+        self.assertIn('candidate["vestido_tipo_mono"] = mono_type_var.get()', settings)
+        self.assertIn('candidate["vestido_color_chroma"] = mono_color_var.get()', settings)
+
+    def test_header_uses_requested_branding_in_original_title_position(self):
+        self.assertIn('title = ttk.Label(top, text="CAMBIADOR, by VickIA"', APP)
 
     def test_vestidor_final_discards_vickia_scene_and_uses_selected_clothing(self):
         start = APP.index("CONTINUACIÓN TÉCNICA DE LA PREPARACIÓN PREVIA")
