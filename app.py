@@ -10,7 +10,7 @@ Ejecutar: python app.py
 import json
 import os
 # Esta distribución independiente usa su propia configuración y comienza limpia una sola vez.
-os.environ["CAMBIADOR_APP_VERSION"] = "1.12d independiente – rama D"
+os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.12e independiente – rama E")
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 os.environ["CAMBIADOR_START_HIDDEN"] = "1"
 import re
@@ -1588,6 +1588,40 @@ class App(PromptMixin, BaseTk):
             "images": sorted(images),
         }, images
 
+    def _ask_design_name(self):
+        """Diálogo de nombre integrado con el tema ttk de Cambiador."""
+        win = tk.Toplevel(self)
+        win.title("Guardar diseño")
+        win.transient(self)
+        win.resizable(False, False)
+        win.configure(background=self.cget("background"))
+        result = {"name": None}
+
+        frame = ttk.Frame(win, padding=18)
+        frame.pack(fill="both", expand=True)
+        ttk.Label(
+            frame, text="¿Qué nombre quieres ponerle a este diseño?",
+            font=("Segoe UI", 10, "bold"),
+        ).pack(anchor="w", pady=(0, 10))
+        name_var = tk.StringVar()
+        entry = ttk.Entry(frame, textvariable=name_var, width=42)
+        entry.pack(fill="x", pady=(0, 14))
+
+        buttons = ttk.Frame(frame)
+        buttons.pack(fill="x")
+        def accept():
+            result["name"] = name_var.get()
+            win.destroy()
+        ttk.Button(buttons, text="Cancelar", command=win.destroy).pack(side="right")
+        ttk.Button(buttons, text="Guardar", command=accept).pack(side="right", padx=(0, 8))
+        win.bind("<Return>", lambda _event: accept())
+        win.bind("<Escape>", lambda _event: win.destroy())
+        self._center_window(win, self)
+        win.grab_set()
+        entry.focus_set()
+        win.wait_window()
+        return result["name"]
+
     def save_design_as(self):
         """Guarda el diseño actual con un nombre elegido por el usuario."""
         from cambiador.disenos import write_design_archive
@@ -1595,11 +1629,7 @@ class App(PromptMixin, BaseTk):
         if not root_value:
             messagebox.showerror("Guardar diseño", "No hay una carpeta de Diseños configurada.", parent=self)
             return
-        name = simpledialog.askstring(
-            "Guardar diseño",
-            "Escribe un nombre para este diseño:",
-            parent=self,
-        )
+        name = self._ask_design_name()
         if name is None:
             return
         name = re.sub(r'[<>:"/\\\\|?*]+', "_", name).strip(" ._")
@@ -1619,11 +1649,7 @@ class App(PromptMixin, BaseTk):
         try:
             write_design_archive(path, state, images)
             self.status.configure(text=f"Diseño guardado: {path.name}")
-            messagebox.showinfo(
-                "Diseño guardado",
-                 "Diseño guardado.",
-                parent=self,
-            )
+            messagebox.showinfo("Diseño guardado", f"El diseño «{name}» se ha guardado correctamente.", parent=self)
         except Exception as exc:
             messagebox.showerror("No se pudo guardar el diseño", str(exc), parent=self)
 
