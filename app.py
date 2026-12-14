@@ -4549,9 +4549,10 @@ class App(PromptMixin, BaseTk):
                     )
                 clothing_lines.append(
                     "Estas fotografías se usan exclusivamente para mostrar las prendas colgadas en la percha. "
-                    "NO las pongas sobre VickIA ni sobre la clienta. No cambies la ropa que ya lleva VickIA, "
-                    "no sustituyas la ropa de la protagonista y no alteres ningún otro elemento del vestuario, "
-                    "mobiliario, decorado o composición. Si hay ropa completa, cuélgala como conjunto; "
+                    "NO vistas con ellas ni a VickIA ni a la clienta. No cambies la ropa que ya lleva VickIA. "
+                    "La clienta debe conservar exclusivamente el mono chroma indicado en este paso; no le pongas "
+                    "ninguna de las prendas de referencia. No alteres ningún otro elemento del vestuario, mobiliario, "
+                    "decorado o composición. Si hay ropa completa, cuélgala como conjunto; "
                     "si es ropa de arriba o de abajo, muestra únicamente esa prenda."
                 )
                 preparation_prompt += "\n\n" + "\n".join(clothing_lines)
