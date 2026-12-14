@@ -102,6 +102,43 @@ class _CambiadorQueryString(simpledialog._QueryString):
                     )
 
 
+def _show_cambiador_info(parent, title, message):
+    """Mensaje informativo con el mismo contenido y botón, usando colores de Cambiador."""
+    win = tk.Toplevel(parent)
+    win.title(title)
+    win.transient(parent)
+    win.configure(background="#f3f5f8")
+    win.resizable(True, True)
+    frame = tk.Frame(win, background="#f3f5f8", padx=18, pady=14)
+    frame.pack(fill="both", expand=True)
+    text = tk.Message(
+        frame, text=message, width=600,
+        background="#f3f5f8", foreground="#202938",
+        font=("Segoe UI", 9), justify="left",
+    )
+    text.pack(fill="both", expand=True, pady=(0, 12))
+    buttons = tk.Frame(frame, background="#f3f5f8")
+    buttons.pack(fill="x")
+    def close():
+        try:
+            win.grab_release()
+        except tk.TclError:
+            pass
+        win.destroy()
+    tk.Button(
+        buttons, text="Aceptar", command=close,
+        background="#e8eef8", foreground="#202938",
+        activebackground="#d9e6fa", activeforeground="#202938",
+        relief="flat", borderwidth=0, padx=16, pady=5,
+    ).pack(side="right")
+    win.bind("<Return>", lambda _event: close())
+    win.bind("<Escape>", lambda _event: close())
+    win.protocol("WM_DELETE_WINDOW", close)
+    parent._center_window(win, parent)
+    win.grab_set()
+    win.wait_window()
+
+
 class AnimatedLoadingWindow:
     """Pantalla modal que cubre Cambiador mientras termina el último clic."""
     def __init__(self, parent, message="Estoy trabajando. Espera un momento…"):
@@ -5064,7 +5101,8 @@ class App(PromptMixin, BaseTk):
         except Exception:
             pass
         self.status.configure(text=f"Paquete preparado en: {package_dir}")
-        messagebox.showinfo(
+        _show_cambiador_info(
+            self,
             "Paquete preparado",
             "Se ha generado y copiado el paquete con Texto 1, las fotografías y mensaje.txt (Texto 2).\n\n"
             "IMPORTANTE: comprueba que Texto_1_Reglas_generales.txt y las fotografías aparecen como archivos adjuntos en el chat de la IA. Después pega el prompt (Texto 2). Pegar solo el texto NO envía las fotografías ni el Texto 1.\n\n"
