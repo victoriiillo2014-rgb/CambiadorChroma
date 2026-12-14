@@ -114,6 +114,26 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         )
         self.assertNotIn("no sustituyas la ropa de la protagonista", APP)
 
+    def test_vestidor_clothing_references_are_saved_and_attached_in_first_phase(self):
+        start = APP.index("    def _copy_clothed_base_two_step(")
+        end = APP.index("    def _copy_instructions_single(", start)
+        method = APP[start:end]
+        self.assertIn(
+            'clothing_reference_names = {"ropa.jpg", "parte_arriba.jpg", "parte_abajo.jpg"}',
+            method,
+        )
+        self.assertIn("for ref_index, item in enumerate(preparation_clothing_refs, start=3):", method)
+        self.assertIn("preparation_order.extend(preparation_clothing_refs)", method)
+        self.assertIn("for item in preparation_order:", method)
+        self.assertIn("reference_path = preparation_dir / item[\"filename\"]", method)
+        self.assertIn("preparation_dir / item[\"filename\"]", method)
+        copy_start = APP.index("    def _copy_phase_to_clipboard(")
+        copy_end = APP.index("    def _show_multi_phase_window(", copy_start)
+        copy_method = APP[copy_start:copy_end]
+        self.assertIn("for item in references:", copy_method)
+        self.assertIn("reference_path = phase_dir / item[\"filename\"]", copy_method)
+        self.assertIn("files.append(str(reference_path))", copy_method)
+
     def test_vickia_composition_checks_attachment_limit_and_duplicate_names(self):
         start = APP.index("    def _copy_clothed_base_two_step(")
         end = APP.index("    def _copy_instructions_single(", start)
