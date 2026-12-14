@@ -162,6 +162,16 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         self.assertNotIn("frame.configure(padding=", method)
         self.assertIn("if seconds <= 0:\n                show_question()", method)
 
+    def test_final_pose_fallback_and_base_hair_lock_are_bilingual(self):
+        self.assertIn("FINAL BODY-POSE AUTHORITY — STRICT FALLBACK ORDER", PROMPTS)
+        self.assertIn("AUTORIDAD FINAL DE LA POSTURA CORPORAL — ORDEN ESTRICTO DE PRIORIDAD", PROMPTS)
+        self.assertIn("If no POSE photo is uploaded and a FONDO photo contains a relevant main person", PROMPTS)
+        self.assertIn("Si no hay foto POSE y la fotografía FONDO contiene una persona principal pertinente", PROMPTS)
+        self.assertIn("FINAL BASE HAIR LOCK", PROMPTS)
+        self.assertIn("BLOQUEO DEL CABELLO ORIGINAL DE BASE EN EL MONTAJE FINAL", PROMPTS)
+        self.assertIn("Do not redesign, rearrange, mirror, flip, reverse or move the hair", PROMPTS)
+        self.assertIn("No lo rediseñes, reorganices, espejes, voltees, inviertas ni desplaces", PROMPTS)
+
     def test_pose_photo_is_automatic_and_has_priority_in_mono_and_vickia(self):
         self.assertIn("return bool(slot and slot.image is not None)", PROMPTS)
         self.assertIn(
