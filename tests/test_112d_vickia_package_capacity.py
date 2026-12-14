@@ -103,16 +103,27 @@ class VickiaPackageCapacityTests(unittest.TestCase):
             APP,
         )
 
-    def test_vestidor_clothing_references_are_hanger_only_and_keep_chroma_suit(self):
+    def test_vestidor_clothing_references_are_presented_by_vickia_on_hanger(self):
         self.assertIn(
-            "Estas fotografías se usan exclusivamente para mostrar las prendas colgadas en la percha.",
+            "ropa que llena los percheros, estanterías y zonas de exposición del FONDO debe ser variada",
             APP,
         )
         self.assertIn(
-            "La clienta debe conservar exclusivamente el mono chroma indicado en este paso",
+            "aleatoria e inventada libremente para decorar el vestidor",
             APP,
         )
-        self.assertNotIn("no sustituyas la ropa de la protagonista", APP)
+        self.assertIn(
+            "VickIA sostiene y presenta claramente delante de ella, en una percha, la prenda o conjunto",
+            APP,
+        )
+        self.assertIn(
+            "haz que VickIA la sostenga y la enseñe claramente",
+            APP,
+        )
+        self.assertIn(
+            "La clienta conserva exclusivamente el mono chroma indicado en este paso.",
+            APP,
+        )
 
     def test_vestidor_clothing_references_are_saved_and_attached_in_first_phase(self):
         start = APP.index("    def _copy_clothed_base_two_step(")
