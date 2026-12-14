@@ -13,23 +13,22 @@ class IndependentConfiguration112dTests(unittest.TestCase):
     def test_new_version_uses_its_own_configuration_file(self):
         self.assertEqual(CONFIG_FILE.name, "Cambiador_1.12d_configuracion.json")
 
-    def test_default_work_folders_are_created_next_to_executable(self):
+    def test_default_work_folder_is_unified_and_fixed_next_to_executable(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             pictures = root / "Pictures"
-            documents = root / "Documents"
             with patch.object(configuracion, "app_folder", return_value=root), \
-                 patch.object(configuracion, "windows_documents_directory", return_value=documents), \
                  patch.object(configuracion, "windows_pictures_directory", return_value=pictures):
                 directories = configuracion.default_directories()
-            self.assertEqual(Path(directories["modelos"]), root / "Modelos")
-            self.assertEqual(Path(directories["prompts"]), root / "Prompts")
+            self.assertEqual(Path(directories["modelos_prompts"]), root / "Modelos_Prompts")
+            self.assertNotIn("modelos", directories)
+            self.assertNotIn("prompts", directories)
             self.assertEqual(Path(directories["disenos"]), root / "Diseños")
             self.assertEqual(Path(directories["imagenes"]), pictures)
-            for name in ("Modelos", "Prompts", "Diseños"):
+            for name in ("Modelos_Prompts", "Diseños"):
                 self.assertTrue((root / name).is_dir())
 
-    def test_previous_default_work_folders_migrate_but_custom_paths_are_preserved(self):
+    def test_previous_separate_work_folders_are_replaced_by_fixed_unified_folder(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             documents = root / "Documents"
@@ -56,23 +55,23 @@ class IndependentConfiguration112dTests(unittest.TestCase):
                  patch.object(configuracion, "windows_pictures_directory", return_value=pictures), \
                  patch.dict(os.environ, {"CAMBIADOR_INDEPENDIENTE_LIMPIO": "1"}):
                 migrated = configuracion.load_config()
-                self.assertEqual(Path(migrated["directorios"]["modelos"]), executable_folder / "Modelos")
-                self.assertEqual(Path(migrated["directorios"]["prompts"]), executable_folder / "Prompts")
+                self.assertEqual(Path(migrated["directorios"]["modelos_prompts"]), executable_folder / "Modelos_Prompts")
+                self.assertNotIn("modelos", migrated["directorios"])
+                self.assertNotIn("prompts", migrated["directorios"])
                 self.assertEqual(Path(migrated["directorios"]["disenos"]), executable_folder / "Diseños")
                 self.assertEqual(Path(migrated["directorios"]["imagenes"]), pictures)
 
                 data["directorios"]["modelos"] = str(custom_models)
                 config_path.write_text(json.dumps(data), encoding="utf-8")
                 custom = configuracion.load_config()
-                self.assertEqual(Path(custom["directorios"]["modelos"]), custom_models)
+                self.assertEqual(Path(custom["directorios"]["modelos_prompts"]), executable_folder / "Modelos_Prompts")
 
     def test_first_run_is_clean_and_marked_checkboxes_return_on_next_run(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             config_path = root / "Cambiador_1.12d_configuracion.json"
             directories = {
-                "modelos": str(root / "Modelos"),
-                "prompts": str(root / "Prompts"),
+                "modelos_prompts": str(root / "Modelos_Prompts"),
                 "imagenes": str(root / "Imágenes"),
                 "disenos": str(root / "Diseños"),
             }
