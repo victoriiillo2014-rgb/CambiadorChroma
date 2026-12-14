@@ -9,7 +9,7 @@ APP = (ROOT / "app.py").read_text(encoding="utf-8")
 class PromptModeRuleCoverageTests(unittest.TestCase):
     def test_final_photo_wait_keeps_modal_60_second_countdown_and_save_choice(self):
         start = APP.index("    def _start_final_photo_wait(")
-        end = APP.index("\\n    def ", start + 10)
+        end = APP.index("\n    def ", start + 10)
         wait_method = APP[start:end]
         self.assertIn('win = tk.Toplevel(self)', wait_method)
         self.assertIn('win.title("Guardar diseño generado")', wait_method)
