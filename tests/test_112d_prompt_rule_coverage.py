@@ -77,6 +77,16 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
             PROMPTS,
         )
 
+    def test_background_reference_always_overrides_pose_background_and_scene_composition(self):
+        self.assertIn("it controls BODY POSTURE ONLY", PROMPTS)
+        self.assertIn("FONDO is authoritative for the complete scene", PROMPTS)
+        self.assertIn("FONDO controla de forma exclusiva y prioritaria el escenario completo", PROMPTS)
+        self.assertIn("POSE aporta únicamente la postura corporal", PROMPTS)
+        self.assertIn("Do not copy any part of pose.jpg's background", PROMPTS)
+        self.assertIn("No copies ninguna parte del fondo de pose.jpg", PROMPTS)
+        self.assertNotIn("POSE Y COMPOSICIÓN", PROMPTS)
+        self.assertNotIn("pose.jpg aporta la postura, encuadre y composición", PROMPTS)
+
     def test_brief_prompt_gets_background_and_pose_fallbacks(self):
         start = PROMPTS.index("def build_prompt(self):")
         end = PROMPTS.index("def build_prompts_two_phase(", start)
