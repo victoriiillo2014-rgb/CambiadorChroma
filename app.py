@@ -1871,7 +1871,7 @@ class App(PromptMixin, BaseTk):
         def show_question():
             for child in frame.winfo_children():
                 child.destroy()
-            frame.configure(padding=18)
+            frame.configure(padx=18, pady=18)
             win.geometry("410x175")
             ttk.Label(
                 frame,
@@ -1908,7 +1908,7 @@ class App(PromptMixin, BaseTk):
                 return
             for child in frame.winfo_children():
                 child.destroy()
-            frame.configure(padding=16)
+            frame.configure(padx=16, pady=16)
             win.geometry("540x500")
 
             ttk.Label(
@@ -3855,8 +3855,8 @@ class App(PromptMixin, BaseTk):
         if pose_expected and pose_count != 1:
             messagebox.showerror(
                 "Referencia de pose no incluida",
-                "La casilla «Usar referencia de pose» está activada y hay una foto cargada, "
-                "pero pose.jpg no aparece exactamente una vez en el paquete. No se preparará "
+                "La fotografía del apartado POSE está cargada, pero pose.jpg no aparece exactamente una vez "
+                "en el paquete. No se preparará "
                 "la generación para evitar enviar instrucciones sin su fotografía.",
                 parent=self,
             )
