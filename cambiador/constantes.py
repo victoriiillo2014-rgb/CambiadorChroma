@@ -231,7 +231,8 @@ HAIRSTYLE_EN = {"Suelto": "worn down", "Coleta alta": "high ponytail", "Coleta b
                 "Con ondas": "waves", "Liso": "straight", "Rizado": "curly"}
 HAIR_LENGTH_EN = {"Muy corto": "very short", "Corto": "short", "Media melena": "medium length",
                   "Por los hombros": "shoulder-length", "Largo": "long", "Muy largo": "very long"}
-NAIL_LENGTH_EN = {"Muy cortas": "very short", "Cortas": "short", "Medias": "medium", "Largas": "long",
+NAIL_LENGTH_EN = {"Muy cortas": "very short", "Cortas": "short", "Algo cortas": "slightly short",
+                  "Medias": "medium", "Algo largas": "slightly long", "Largas": "long",
                   "Muy largas": "very long"}
 NAIL_SHAPE_EN = {"Cuadradas": "square", "Cuadradas redondeadas": "squoval", "Redondas": "round", "Ovaladas": "oval",
                  "Almendra": "almond", "Estilete": "stiletto", "Bailarina (coffin)": "coffin"}
