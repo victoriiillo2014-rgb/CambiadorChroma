@@ -3573,14 +3573,16 @@ class App(PromptMixin, BaseTk):
     def update_modifier_descriptions(self, _event=None):
         """Actualiza las explicaciones visibles de los modificadores seleccionados."""
         pairs = (
-            (getattr(self, "intensity_description_label", None), self.intensity_var.get(), INTENSITY_DESCRIPTIONS),
-            (getattr(self, "nail_length_description_label", None), self.nail_length_var.get(), NAIL_LENGTH_DESCRIPTIONS),
-            (getattr(self, "nail_shape_description_label", None), self.nail_shape_var.get(), NAIL_SHAPE_DESCRIPTIONS),
-            (getattr(self, "nail_finish_description_label", None), self.nail_finish_var.get(), NAIL_FINISH_DESCRIPTIONS),
+            (getattr(self, "intensity_description_label", None), self.intensity_var.get(), INTENSITY_DESCRIPTIONS, INTENSITY_DESCRIPTIONS_EN),
+            (getattr(self, "nail_length_description_label", None), self.nail_length_var.get(), NAIL_LENGTH_DESCRIPTIONS, NAIL_LENGTH_DESCRIPTIONS_EN),
+            (getattr(self, "nail_shape_description_label", None), self.nail_shape_var.get(), NAIL_SHAPE_DESCRIPTIONS, NAIL_SHAPE_DESCRIPTIONS_EN),
+            (getattr(self, "nail_finish_description_label", None), self.nail_finish_var.get(), NAIL_FINISH_DESCRIPTIONS, NAIL_FINISH_DESCRIPTIONS_EN),
         )
-        for label, value, descriptions in pairs:
+        for label, value, descriptions, descriptions_en in pairs:
             if label is not None:
-                label.configure(text=descriptions.get(value, ""))
+                es = descriptions.get(value, "")
+                en = descriptions_en.get(value, "")
+                label.configure(text=f"{es}\\n{en}" if es and en else es or en)
 
     def on_skin_tone_selected(self, _event=None):
         """Al elegir «Personalizado», abre directamente la foto de referencia."""
