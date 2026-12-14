@@ -78,7 +78,7 @@ def load_config():
     try:
         data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
         # La primera ejecución independiente de esta versión comienza limpia:
-        # conserva únicamente la carpeta local Modelos; no hereda rutas anteriores.
+        # conserva la carpeta fija Modelos_Prompts; no hereda rutas anteriores.
         if clean_independent and not data.get("independiente_memoria_limpia_v2", False):
             clean = {
                 "ajustes": {},
