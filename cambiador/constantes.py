@@ -128,7 +128,32 @@ BANGS_OPTIONS = [AUTO, "Sin flequillo", "Flequillo recto", "Flequillo cortina", 
 HAIRSTYLE_OPTIONS = [AUTO, "Suelto", "Coleta alta", "Coleta baja", "Moño alto", "Moño bajo", "Trenza",
                      "Semirrecogido", "Con ondas", "Liso", "Rizado"]
 HAIR_LENGTH_OPTIONS = [AUTO, "Muy corto", "Corto", "Media melena", "Por los hombros", "Largo", "Muy largo"]
-SKIN_OPTIONS = ["Automático", "Más claro", "Más oscuro", "Personalizado"]
+SKIN_OPTIONS = [
+    "Automático", "Blanco nórdico", "Porcelana", "Beige", "Miel", "Caramelo",
+    "Mulato", "Canela", "Chocolate", "Ébano",
+]
+SKIN_TONE_DESCRIPTIONS = {
+    "Blanco nórdico": "Muy pálido, casi blanco.",
+    "Porcelana": "Blanco claro y suave.",
+    "Beige": "Piel clarita, ligeramente cálida.",
+    "Miel": "Dorado suave, como piel tostada ligeramente.",
+    "Caramelo": "Marrón dorado, cálido.",
+    "Mulato": "Marrón medio, con matices cálidos.",
+    "Canela": "Moreno intenso, tono marrón cálido.",
+    "Chocolate": "Marrón oscuro y profundo.",
+    "Ébano": "Muy oscuro, profundo y uniforme.",
+}
+SKIN_TONE_DESCRIPTIONS_EN = {
+    "Blanco nórdico": "Very pale, almost white.",
+    "Porcelana": "Soft, light porcelain tone.",
+    "Beige": "Light skin with a slightly warm undertone.",
+    "Miel": "Soft golden tone, like lightly tanned skin.",
+    "Caramelo": "Warm golden-brown tone.",
+    "Mulato": "Medium brown tone with warm undertones.",
+    "Canela": "Deep tan, warm brown tone.",
+    "Chocolate": "Deep, dark brown tone.",
+    "Ébano": "Very dark, deep and even tone.",
+}
 NAIL_LENGTH_OPTIONS = [AUTO, "Muy cortas", "Cortas", "Algo cortas", "Medias", "Algo largas", "Largas", "Muy largas"]
 NAIL_SHAPE_OPTIONS = [AUTO, "Cuadradas", "Cuadradas redondeadas", "Redondas", "Ovaladas", "Almendra",
                       "Estilete", "Bailarina (coffin)"]
