@@ -2061,9 +2061,9 @@ class PromptMixin:
             out.append("- CROP MODE: turn the selected T-shirt, top or sweatshirt into a cropped version by shortening ONLY its bottom hem so it ends above the waist, with a believable garment edge. Preserve the exact original neckline, shoulder cut, sleeves, straps and coverage from the upper-garment reference. NEVER remove sleeves or straps or convert it into a strapless top, bandeau or tank top to imitate the pose. If the BASE navel is visible, preserve its exact appearance and location; if the BASE has a navel piercing, integrate it naturally in the same location. Do not invent a piercing if it is absent from the BASE or not requested.")
         if has_body_adjustments:
             level = {
-                "Sutil": "subtle",
-                "Moderada": "moderate",
-                "Marcada": "pronounced but still natural",
+                "Ligera": "light, small and discreet",
+                "Normal": "clearly visible while remaining natural",
+                "Fuerte": "strong and very noticeable",
             }.get(self.intensity_var.get(), "moderate")
             out.append(f"Apply all selected body adjustments with {level} intensity, without distorting the anatomy.")
         return out
@@ -2826,9 +2826,9 @@ class PromptMixin:
             lines.append("CAMBIOS QUE QUIERO PROBAR SOBRE MI PROPIO CUERPO: aplica sobre la persona protagonista los siguientes ajustes seleccionados. Son modificaciones de su propia apariencia, no instrucciones para crear otra persona:")
             lines.extend(adj)
             intensity_text = {
-                "Sutil": "sutil",
-                "Moderada": "moderada",
-                "Marcada": "marcada",
+                "Ligera": "ligera",
+                "Normal": "normal",
+                "Fuerte": "fuerte",
             }.get(self.intensity_var.get(), "moderada")
             lines.append(f"Aplica los cambios seleccionados con intensidad {intensity_text}, manteniendo una anatomía natural.")
         if not self.base_is_normal:
