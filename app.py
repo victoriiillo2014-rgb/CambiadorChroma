@@ -75,16 +75,16 @@ def _busy_indicator(method):
 class _CambiadorQueryString(simpledialog._QueryString):
     """El mismo diálogo askstring de Tk, con colores claros coherentes con Cambiador."""
     def body(self, master):
-        self.configure(background="#f3f5f8")
-        master.configure(background="#f3f5f8")
+        self.configure(background="#101b36")
+        master.configure(background="#101b36")
         result = super().body(master)
         for widget in master.winfo_children():
             if isinstance(widget, tk.Label):
-                widget.configure(background="#f3f5f8", foreground="#202938")
+                widget.configure(background="#101b36", foreground="#ffffff")
             elif isinstance(widget, tk.Entry):
                 widget.configure(
-                    background="#ffffff", foreground="#202938",
-                    insertbackground="#202938", relief="solid",
+                    background="#ffffff", foreground="#ffffff",
+                    insertbackground="#ffffff", relief="solid",
                 )
         return result
 
@@ -92,12 +92,12 @@ class _CambiadorQueryString(simpledialog._QueryString):
         super().buttonbox()
         for container in self.winfo_children():
             if isinstance(container, tk.Frame):
-                container.configure(background="#f3f5f8")
+                container.configure(background="#101b36")
             for widget in container.winfo_children():
                 if isinstance(widget, tk.Button):
                     widget.configure(
-                        background="#e8eef8", foreground="#202938",
-                        activebackground="#d9e6fa", activeforeground="#202938",
+                        background="#9fc5ff", foreground="#ffffff",
+                        activebackground="#c4dcff", activeforeground="#ffffff",
                         relief="flat", borderwidth=0, padx=12, pady=5,
                     )
 
@@ -107,17 +107,17 @@ def _show_cambiador_info(parent, title, message):
     win = tk.Toplevel(parent)
     win.title(title)
     win.transient(parent)
-    win.configure(background="#f3f5f8")
+    win.configure(background="#101b36")
     win.resizable(True, True)
-    frame = tk.Frame(win, background="#f3f5f8", padx=18, pady=14)
+    frame = tk.Frame(win, background="#101b36", padx=18, pady=14)
     frame.pack(fill="both", expand=True)
     text = tk.Message(
         frame, text=message, width=600,
-        background="#f3f5f8", foreground="#202938",
+        background="#101b36", foreground="#ffffff",
         font=("Segoe UI", 9), justify="left",
     )
     text.pack(fill="both", expand=True, pady=(0, 12))
-    buttons = tk.Frame(frame, background="#f3f5f8")
+    buttons = tk.Frame(frame, background="#101b36")
     buttons.pack(fill="x")
     def close():
         try:
@@ -127,8 +127,8 @@ def _show_cambiador_info(parent, title, message):
         win.destroy()
     tk.Button(
         buttons, text="Aceptar", command=close,
-        background="#e8eef8", foreground="#202938",
-        activebackground="#d9e6fa", activeforeground="#202938",
+        background="#9fc5ff", foreground="#ffffff",
+        activebackground="#c4dcff", activeforeground="#ffffff",
         relief="flat", borderwidth=0, padx=16, pady=5,
     ).pack(side="right")
     win.bind("<Return>", lambda _event: close())
