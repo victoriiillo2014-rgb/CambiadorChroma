@@ -1201,17 +1201,31 @@ class PromptMixin:
             import math
             divisor = math.gcd(bw, bh)
             ratio = f"{bw // divisor}:{bh // divisor}"
+            if english:
+                prompt += (
+                    f"\n\nOUTPUT RESOLUTION AND ASPECT RATIO — HIGH PRIORITY: generate the final image at the platform's MAXIMUM AVAILABLE NATIVE RESOLUTION, using the greatest possible pixel dimensions; do not deliver a thumbnail, reduced preview or low-quality compressed version. The aspect ratio must match EXACTLY the {ratio_source} photograph ({bw}×{bh} pixels; ratio {ratio}, {bw / bh:.6f}:1). Keep that ratio without stretching, deforming, cropping or adding bars to force another aspect ratio. Preserve fine details and natural texture; do not smooth or reduce sharpness when enlarging."
+                )
+            else:
+                prompt += (
+                    f"\n\nRESOLUCIÓN Y PROPORCIÓN DE SALIDA — PRIORIDAD ALTA: genera la imagen final con la MÁXIMA RESOLUCIÓN NATIVA DISPONIBLE en la plataforma, con el mayor número de píxeles posible; no entregues una miniatura, vista previa reducida ni versión comprimida de baja calidad. La proporción debe coincidir EXACTAMENTE con la fotografía {ratio_source} ({bw}×{bh} píxeles; proporción {ratio}, {bw / bh:.6f}:1). Mantén esa proporción sin estirar, deformar, recortar ni añadir bandas para forzar otra relación de aspecto. Conserva los detalles finos y la textura natural; no suavices ni reduzcas la nitidez al ampliar."
+                )
+        elif english:
             prompt += (
-                f"\n\nRESOLUCIÓN Y PROPORCIÓN DE SALIDA — PRIORIDAD ALTA: genera la imagen final con la MÁXIMA RESOLUCIÓN NATIVA DISPONIBLE en la plataforma, con el mayor número de píxeles posible; no entregues una miniatura, vista previa reducida ni versión comprimida de baja calidad. La proporción debe coincidir EXACTAMENTE con la fotografía {ratio_source} ({bw}×{bh} píxeles; proporción {ratio}, {bw / bh:.6f}:1). Mantén esa proporción sin estirar, deformar, recortar ni añadir bandas para forzar otra relación de aspecto. Conserva los detalles finos y la textura natural; no suavices ni reduzcas la nitidez al ampliar."
+                "\n\nOUTPUT RESOLUTION — HIGH PRIORITY: generate the final image at the platform's MAXIMUM AVAILABLE NATIVE RESOLUTION, not as a thumbnail or reduced preview. Preserve fine details and natural texture; avoid smoothing and loss of sharpness."
             )
         else:
             prompt += (
                 "\n\nRESOLUCIÓN DE SALIDA — PRIORIDAD ALTA: genera la imagen final con la MÁXIMA RESOLUCIÓN NATIVA DISPONIBLE en la plataforma, no una miniatura ni una vista previa reducida. Conserva los detalles finos y la textura natural; evita suavizado y pérdida de nitidez."
             )
         if self.tattoos:
-            prompt += (
-                "\n\nTATUAJES — VISIBILIDAD Y ESCALA: para cada tatuaje, conserva el diseño y la ubicación corporal solicitada, pero adapta y, cuando sea necesario, aumenta su tamaño sobre la piel para que se aprecie claramente en la imagen final. Un tatuaje en el muslo debe ocupar un área suficiente y legible del muslo, no quedar como una marca diminuta por copiar la escala de la referencia. Respeta anatomía, curvatura, perspectiva, iluminación y textura de la piel; no lo exageres ni lo muevas a otra zona."
-            )
+            if english:
+                prompt += (
+                    "\n\nTATTOOS — VISIBILITY AND SCALE: for each tattoo, preserve the requested design and body location, but adapt and, when necessary, increase its size on the skin so it remains clearly visible in the final image. A thigh tattoo must occupy a sufficiently large, legible area of the thigh; do not reduce it to a tiny mark by copying the reference scale. Respect anatomy, curvature, perspective, lighting and skin texture; do not exaggerate it or move it to another area."
+                )
+            else:
+                prompt += (
+                    "\n\nTATUAJES — VISIBILIDAD Y ESCALA: para cada tatuaje, conserva el diseño y la ubicación corporal solicitada, pero adapta y, cuando sea necesario, aumenta su tamaño sobre la piel para que se aprecie claramente en la imagen final. Un tatuaje en el muslo debe ocupar un área suficiente y legible del muslo, no quedar como una marca diminuta por copiar la escala de la referencia. Respeta anatomía, curvatura, perspectiva, iluminación y textura de la piel; no lo exageres ni lo muevas a otra zona."
+                )
 
         from .referencias import image_index_manifest
         base_filename = (
