@@ -913,6 +913,8 @@ class App(PromptMixin, BaseTk):
         self.skin_tone_description_label.grid(row=1, column=0, columnspan=2, sticky="w", pady=(0, 2))
         # Marco antiguo conservado oculto para que los diseños heredados puedan cargarse sin romperse.
         self.skin_ref_frame = ttk.Frame(skin_f)
+        self.skin_ref_frame.grid(row=2, column=0, columnspan=2, sticky="w")
+        self.skin_ref_frame.grid_remove()
         self.skin_ref_label = ttk.Label(self.skin_ref_frame, text="Sin foto", width=14)
 
         nails_f = ttk.LabelFrame(mid, text="Uñas", padding=6)
