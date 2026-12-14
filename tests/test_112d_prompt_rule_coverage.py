@@ -7,6 +7,20 @@ APP = (ROOT / "app.py").read_text(encoding="utf-8")
 
 
 class PromptModeRuleCoverageTests(unittest.TestCase):
+    def test_final_photo_wait_keeps_modal_60_second_countdown_and_save_choice(self):
+        start = APP.index("    def _start_final_photo_wait(")
+        end = APP.index("\\n    def ", start + 10)
+        wait_method = APP[start:end]
+        self.assertIn('win = tk.Toplevel(self)', wait_method)
+        self.assertIn('win.title("Guardar diseño generado")', wait_method)
+        self.assertIn('win.geometry("390x155")', wait_method)
+        self.assertIn('state = {"seconds": 60}', wait_method)
+        self.assertIn('win.after(1000, tick)', wait_method)
+        self.assertIn('win.grab_set()', wait_method)
+        self.assertIn('¿Quieres guardar el diseño generado?', wait_method)
+        self.assertLess(wait_method.index('def show_question():'), wait_method.index('def show_personalization():'))
+        self.assertLess(wait_method.index('def show_personalization():'), wait_method.index('self.save_current_design()'))
+
     def test_vestidor_final_discards_vickia_scene_and_uses_selected_clothing(self):
         start = APP.index("CONTINUACIÓN TÉCNICA DE LA PREPARACIÓN PREVIA")
         end = APP.index("+ composition_prompt", start)
