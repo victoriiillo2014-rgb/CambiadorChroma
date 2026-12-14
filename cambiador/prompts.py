@@ -1139,8 +1139,8 @@ class PromptMixin:
                     "sobre/alrededor de la capa cosmética cuando existan."
                 )
 
-        # Jerarquía única: fondo define escena y encuadre; la casilla de pose
-        # decide si la postura viene de fondo o de pose.jpg.
+        # Jerarquía única: FONDO define escena y encuadre; una fotografía POSE
+        # cargada se activa automáticamente y controla la postura corporal.
         has_background = self.slots["fondo"].image is not None and not (
             self.base_is_normal and self.base_description.lower() == "solo uñas"
         )
