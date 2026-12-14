@@ -1,6 +1,6 @@
-"""Rutas locales, paquetes de modelos y preferencias de interfaz.
+"""Rutas locales, paquetes de modelos/prompts y preferencias de interfaz.
 
-La distribución independiente guarda Modelos, Prompts y Diseños junto al ejecutable.
+La distribución independiente gestiona una única carpeta fija Modelos_Prompts.
 """
 import json
 import os
@@ -32,20 +32,16 @@ def windows_documents_directory():
 
 
 def default_directories():
-    # En la distribución independiente, las carpetas de trabajo viven junto al EXE.
+    # Modelos y Prompts comparten una única carpeta fija junto al EXE.
     base_dir = app_folder()
-    models_dir = base_dir / "Modelos"
-    models_dir.mkdir(parents=True, exist_ok=True)
-    prompts_dir = base_dir / "Prompts"
-    prompts_dir.mkdir(parents=True, exist_ok=True)
+    models_prompts_dir = base_dir / "Modelos_Prompts"
+    models_prompts_dir.mkdir(parents=True, exist_ok=True)
     designs_dir = base_dir / "Diseños"
     designs_dir.mkdir(parents=True, exist_ok=True)
-    # Imágenes conserva la carpeta estándar local del usuario de Windows.
     images_dir = windows_pictures_directory()
     images_dir.mkdir(parents=True, exist_ok=True)
     return {
-        "modelos": str(models_dir),
-        "prompts": str(prompts_dir),
+        "modelos_prompts": str(models_prompts_dir),
         "imagenes": str(images_dir),
         "disenos": str(designs_dir),
     }
@@ -61,7 +57,7 @@ def _same_path(first, second):
 def create_model_package(cfg=None):
     """Crea un paquete con fotos y prompt en el directorio de salida elegido."""
     directories = (cfg or {}).get("directorios", {})
-    output_root = Path(directories.get("prompts") or default_directories()["prompts"]).expanduser()
+    output_root = Path(directories.get("modelos_prompts") or default_directories()["modelos_prompts"]).expanduser()
     output_root.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     package_dir = output_root / stamp
@@ -101,29 +97,18 @@ def load_config():
         defaults.update({key: bool(stored_defaults.get(key, value)) for key, value in defaults.items()})
         stored_dirs = data.get("directorios", {})
 
-        # Migrar las rutas predeterminadas de la versión anterior a las carpetas
-        # que ahora viven junto al EXE. Las rutas elegidas manualmente se conservan.
-        legacy_default_images = (
-            Path.home() / "Pictures",
-            Path.home(),
-        )
+        # Modelos y Prompts tiene una ubicación fija junto al ejecutable.
+        # Las antiguas claves separadas se ignoran, sin borrar sus carpetas originales.
+        stored_dirs = dict(stored_dirs)
+        legacy_default_images = (Path.home() / "Pictures", Path.home())
         saved_images = stored_dirs.get("imagenes")
         if saved_images and any(_same_path(saved_images, old_path) for old_path in legacy_default_images):
-            stored_dirs = dict(stored_dirs)
             stored_dirs["imagenes"] = dirs["imagenes"]
-
-        stored_dirs = dict(stored_dirs)
-        legacy_work_dirs = {
-            "modelos": windows_documents_directory() / "Modelos",
-            "prompts": windows_documents_directory() / "Prompts",
-            "disenos": app_folder() / "Diseños",
-        }
-        for key, old_path in legacy_work_dirs.items():
-            saved_path = stored_dirs.get(key)
-            if saved_path and _same_path(saved_path, old_path):
-                stored_dirs[key] = dirs[key]
-
-        dirs.update({key: str(stored_dirs.get(key) or value) for key, value in dirs.items()})
+        dirs.update({
+            "modelos_prompts": dirs["modelos_prompts"],
+            "imagenes": str(stored_dirs.get("imagenes") or dirs["imagenes"]),
+            "disenos": str(stored_dirs.get("disenos") or dirs["disenos"]),
+        })
         clean = {
             "ajustes": stored_adjustments,
             "ajustes_iniciales": defaults,
@@ -191,8 +176,11 @@ def save_config(cfg):
         if directories is None:
             directories = default_directories()
         directories = dict(directories)
-        # "props" pertenecía al mapa antiguo y ya no forma parte de Cambiador.
+        # La carpeta unificada es fija y no personalizable.
+        directories.pop("modelos", None)
+        directories.pop("prompts", None)
         directories.pop("props", None)
+        directories["modelos_prompts"] = default_directories()["modelos_prompts"]
         clean = {
             "ajustes": cfg.get("ajustes", {}),
             "ajustes_iniciales": cfg.get("ajustes_iniciales", {}),
