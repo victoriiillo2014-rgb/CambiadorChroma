@@ -417,14 +417,12 @@ class PromptMixin:
                 "setting independently, confirm unselected BASE features remain unchanged, ensure no reference influenced anatomy "
                 "outside its category, and ensure no later-phase edit was applied early. Check anatomy, hands, fingers, nails, feet, "
                 "physical contacts, objects, materials, clothing construction, perspective, lighting, shadows, reflections and realism. "
-                "Correct every genuine failure before delivering this phase, preserving everything already correct and legitimate "
-                "photographic imperfections. Return only the finished image for this phase."
+                "Before delivery, compare every selected control with its exact chosen value, including body intensity, skin, hair, nail length/shape/finish, clothing, footwear, makeup, accessories and positions, tattoos, expression controls and active checkboxes. "
+                "Correct any missing, weak, mixed or misplaced change individually, while preserving everything already correct and legitimate photographic imperfections. Return only the finished image for this phase."
             )
         return (
             "REVISIÓN FINAL OBLIGATORIA DESPUÉS DE ESTA GENERACIÓN: examina la imagen real frente a CAMBIOS, la autoridad "
-            "de la BASE original, cada modificador seleccionado y las instrucciones de esta fase. Verifica por separado cada "
-            "ajuste seleccionado, que los rasgos BASE no seleccionados sigan intactos, que ninguna referencia haya influido "
-            "en anatomía ajena a su categoría y que no se haya adelantado ningún cambio posterior. Comprueba también anatomía, "
+            "de la BASE original, cada modificador seleccionado y las instrucciones de esta fase. Compara cada control con su valor exacto, incluidos intensidad corporal, tono de piel, cabello, longitud/forma/acabado de uñas, prendas, calzado, maquillaje, complementos y posiciones, tatuajes, expresión y casillas activadas. Verifica por separado que cada cambio se haya aplicado en la zona correcta, que no se haya recuperado de BASE la característica modificada y que los rasgos BASE no seleccionados sigan intactos. Comprueba también que ninguna referencia haya influido en anatomía ajena a su categoría ni se haya adelantado ningún cambio posterior. Revisa anatomía, "
             "manos, dedos, uñas, pies, contactos físicos, objetos, materiales, confección, perspectiva, iluminación, sombras, "
             "reflejos y realismo fotográfico. Corrige cada incumplimiento real antes de entregar esta fase, conservando lo "
             "que ya esté correcto y las imperfecciones fotográficas legítimas. Devuelve únicamente la imagen terminada de esta fase."
