@@ -1855,6 +1855,10 @@ class App(PromptMixin, BaseTk):
             maximum=60, value=60, length=310,
         )
         progress.pack(fill="x", pady=(5, 0))
+        tk.Label(
+            frame, text="Tiempo orientativo",
+            bg="#101b36", fg="#9fb0c9", font=("Segoe UI", 8),
+        ).pack(pady=(2, 0))
         state = {"seconds": 60}
 
         def close_phase_window():
