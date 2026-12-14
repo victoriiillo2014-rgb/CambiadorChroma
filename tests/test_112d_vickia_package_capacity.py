@@ -28,10 +28,9 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         self.assertIn('{key: False for key in CHECK_DEFAULTS}', CONFIGURATION)
 
     def test_composition_capacity_depends_on_original_background_attachment(self):
-        self.assertIn(
-            "first_reserved_attachments=1 + (1 if use_original_base_background else 0)",
-            APP,
-        )
+        self.assertIn("first_reserved_attachments=(", APP)
+        self.assertIn("1 if use_original_base_as_primary", APP)
+        self.assertIn("else 1 + (1 if use_original_base_background else 0)", APP)
 
     def test_prompt_splitter_accepts_bounded_first_part_capacity(self):
         self.assertIn(
@@ -77,10 +76,8 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         start = APP.index("    def _copy_clothed_base_two_step(")
         end = APP.index("    def _copy_instructions_single(", start)
         method = APP[start:end]
-        self.assertIn(
-            "first_reserved_attachments=(\\n                    1 if use_original_base_as_primary",
-            method,
-        )
+        self.assertIn("first_reserved_attachments=(", method)
+        self.assertIn("1 if use_original_base_as_primary", method)
         self.assertIn(
             "if use_original_base_background and not use_original_base_as_primary:",
             method,
