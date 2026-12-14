@@ -1511,20 +1511,21 @@ class App(PromptMixin, BaseTk):
         self.status.configure(text=f"Carpeta de imágenes actualizada: {selected}")
 
     def open_prompts_menu(self):
-        """Agrupa los dos accesos existentes sin alterar sus funciones."""
+        """Abre las tareas disponibles para la carpeta fija Modelos y Prompts."""
         win = tk.Toplevel(self)
-        win.title("Prompts")
-        win.geometry("340x150")
+        win.title("Modelos y Prompts")
+        win.geometry("360x120")
         win.resizable(False, False)
         win.transient(self)
         frame = ttk.Frame(win, padding=16)
         frame.pack(fill="both", expand=True)
-        ttk.Label(frame, text="Gestión de la carpeta de prompts", font=("Segoe UI", 10, "bold")).pack(anchor="w", pady=(0, 12))
+        ttk.Label(frame, text="Carpeta fija gestionada automáticamente por Cambiador.",
+                  font=("Segoe UI", 10, "bold"), wraplength=320).pack(anchor="w", pady=(0, 12))
         def run_action(action):
             win.destroy()
             self.after_idle(action)
-        ttk.Button(frame, text="📁 Carpeta de prompts", command=lambda: run_action(self.change_prompt_directory)).pack(fill="x", pady=3)
-        ttk.Button(frame, text="🧹 Limpieza de prompts", command=lambda: run_action(self.cleanup_prompts)).pack(fill="x", pady=3)
+        ttk.Button(frame, text="🧹 Limpieza de paquetes antiguos",
+                   command=lambda: run_action(self.cleanup_prompts)).pack(fill="x", pady=3)
         win.bind("<Escape>", lambda _event: win.destroy())
         self._center_window(win, self)
         win.grab_set()
@@ -1797,7 +1798,7 @@ class App(PromptMixin, BaseTk):
             return
         try:
             package_dir = Path(package_value).resolve()
-            output_root_value = self.cfg.get("directorios", {}).get("prompts")
+            output_root_value = self.cfg.get("directorios", {}).get("modelos_prompts")
             if not output_root_value:
                 return
             output_root = Path(output_root_value).expanduser().resolve()
@@ -2239,27 +2240,10 @@ class App(PromptMixin, BaseTk):
             messagebox.showerror("No se pudo precargar el diseño", f"El archivo no se ha aplicado.\n\nDetalle: {exc}", parent=self)
 
     def change_prompt_directory(self, parent=None):
-        """Cambia la carpeta donde se guardan los paquetes con fotografías y prompts."""
-        parent = parent or self
-        current = self.cfg.get("directorios", {}).get("prompts", str(app_folder() / "Modelos"))
-        selected = filedialog.askdirectory(
-            parent=parent,
-            title="Carpeta para guardar los prompts",
-            initialdir=current if Path(current).is_dir() else str(app_folder()),
-            mustexist=True,
-        )
-        if not selected:
-            return
-        self.cfg.setdefault("directorios", {})["prompts"] = str(Path(selected).resolve())
-        if not save_config(self.cfg):
-            messagebox.showerror(
-                "No se pudo guardar la carpeta",
-                "La carpeta se ha seleccionado, pero no se pudo guardar la preferencia. "
-                "Comprueba los permisos de escritura e inténtalo de nuevo.",
-                parent=parent,
-            )
-            return
-        self.status.configure(text=f"Carpeta de prompts actualizada: {selected}")
+        """La carpeta Modelos y Prompts es fija y no se puede cambiar."""
+        messagebox.showinfo("Modelos y Prompts",
+            f"Esta carpeta la gestiona automáticamente Cambiador:\n{app_folder() / 'Modelos_Prompts'}",
+            parent=parent or self)
 
 
     def change_design_directory(self, parent=None):
@@ -2288,7 +2272,7 @@ class App(PromptMixin, BaseTk):
     def cleanup_prompts(self, parent=None):
         """Elimina únicamente paquetes de prompts antiguos con nombre de fecha válido."""
         parent = parent or self
-        root_value = self.cfg.get("directorios", {}).get("prompts")
+        root_value = self.cfg.get("directorios", {}).get("modelos_prompts")
         if not root_value:
             messagebox.showwarning("Limpieza de prompts", "No hay una carpeta de prompts configurada.", parent=parent)
             return
@@ -3215,9 +3199,8 @@ class App(PromptMixin, BaseTk):
             dirs = self.cfg.get("directorios", {})
             from cambiador.configuracion import windows_pictures_directory
             return {
-                "Modelos": str(dirs.get("modelos") or app_folder() / "Modelos"),
+                "Modelos y Prompts": str(dirs.get("modelos_prompts") or app_folder() / "Modelos_Prompts"),
                 "Imágenes": str(dirs.get("imagenes") or windows_pictures_directory()),
-                "Prompts": str(dirs.get("prompts") or app_folder() / "Modelos"),
                 "Diseños": str(dirs.get("disenos") or app_folder() / "Diseños"),
             }
 
@@ -3227,10 +3210,9 @@ class App(PromptMixin, BaseTk):
 
         folder_actions = {
             "Imágenes": self.change_image_directory,
-            "Prompts": self.change_prompt_directory,
             "Diseños": self.change_design_directory,
         }
-        for row, name in enumerate(("Modelos", "Imágenes", "Prompts", "Diseños")):
+        for row, name in enumerate(("Modelos y Prompts", "Imágenes", "Diseños")):
             ttk.Label(folders_frame, text=f"{name}:").grid(
                 row=row, column=0, sticky="nw", padx=(4, 10), pady=5
             )
@@ -3245,7 +3227,7 @@ class App(PromptMixin, BaseTk):
                     folders_frame, text="Cambiar",
                     command=lambda action=folder_actions[name]: (action(win), refresh_paths()),
                 ).grid(row=row, column=2, sticky="e", padx=(8, 3), pady=3)
-            if name == "Prompts":
+            if name == "Modelos y Prompts":
                 ttk.Button(
                     folders_frame, text="Limpieza",
                     command=lambda: self.cleanup_prompts(win),
@@ -3253,7 +3235,7 @@ class App(PromptMixin, BaseTk):
 
         ttk.Label(
             frame,
-            text="Modelos muestran su ubicación actual. Imágenes y Prompts conservan las rutas que ya utiliza la aplicación.",
+            text="Modelos y Prompts es una carpeta fija gestionada automáticamente. Imágenes y Diseños mantienen sus opciones actuales.",
             wraplength=930,
         ).pack(anchor="w", pady=(10, 4))
 
