@@ -29,10 +29,9 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
     def test_base_hair_fall_direction_and_shape_are_preserved_when_unchanged(self):
         self.assertIn("HAIR SOURCE RULE:", PROMPTS)
         self.assertIn("ORIGEN DEL CABELLO:", PROMPTS)
-        self.assertIn("reproduce el cabello de BASE fiel y exactamente", PROMPTS)
+        self.assertIn("reproduce fiel y exactamente el cabello de la fotografía BASE", PROMPTS)
         self.assertIn("caída natural, dirección, orientación", PROMPTS)
         self.assertIn("No inventes, rediseñes, reorganices, espejes, voltees, inviertas", PROMPTS)
-        self.assertIn("Nunca inventes, redesignes", PROMPTS) if False else None
 
     def test_initial_settings_include_persisted_default_mono_selectors(self):
         start = APP.index("    def open_initial_settings(")
