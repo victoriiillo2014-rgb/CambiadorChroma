@@ -10,7 +10,7 @@ Ejecutar: python app.py
 import json
 import os
 # Esta distribución independiente usa su propia configuración y comienza limpia una sola vez.
-os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.12e independiente – rama E")
+os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.12f independiente – rama F")
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 os.environ["CAMBIADOR_START_HIDDEN"] = "1"
 import re
@@ -72,52 +72,73 @@ def _busy_indicator(method):
     wrapped.__doc__ = method.__doc__
     return wrapped
 
+def _main_window_palette(parent):
+    """Obtiene los colores del tema nativo que ya utiliza la ventana principal."""
+    root = parent._root()
+    style = ttk.Style(root)
+    background = style.lookup("TFrame", "background") or root.cget("background")
+    foreground = style.lookup("TLabel", "foreground") or root.cget("foreground")
+    entry_background = style.lookup("TEntry", "fieldbackground") or "#ffffff"
+    button_background = style.lookup("TButton", "background") or background
+    button_foreground = style.lookup("TButton", "foreground") or foreground
+    return {
+        "background": background,
+        "foreground": foreground,
+        "entry_background": entry_background,
+        "button_background": button_background,
+        "button_foreground": button_foreground,
+    }
+
+
 class _CambiadorQueryString(simpledialog._QueryString):
     """El mismo diálogo askstring de Tk, con la paleta azul de Cambiador."""
     def body(self, master):
-        self.configure(background="#101b36")
-        master.configure(background="#101b36")
+        palette = _main_window_palette(self.parent)
+        self.configure(background=palette["background"])
+        master.configure(background=palette["background"])
         result = super().body(master)
         for widget in master.winfo_children():
             if isinstance(widget, tk.Label):
-                widget.configure(background="#101b36", foreground="#ffffff")
+                widget.configure(background=palette["background"], foreground=palette["foreground"])
             elif isinstance(widget, tk.Entry):
                 widget.configure(
-                    background="#ffffff", foreground="#101b36",
-                    insertbackground="#101b36", relief="solid",
+                    background=palette["entry_background"], foreground=palette["foreground"],
+                    insertbackground=palette["foreground"], relief="solid",
                 )
         return result
 
     def buttonbox(self):
         super().buttonbox()
+        palette = _main_window_palette(self.parent)
         for container in self.winfo_children():
             if isinstance(container, tk.Frame):
-                container.configure(background="#101b36")
+                container.configure(background=palette["background"])
             for widget in container.winfo_children():
                 if isinstance(widget, tk.Button):
                     widget.configure(
-                        background="#9fc5ff", foreground="#101b36",
-                        activebackground="#c4dcff", activeforeground="#101b36",
+                        background=palette["button_background"], foreground=palette["button_foreground"],
+                        activebackground=palette["button_background"], activeforeground=palette["button_foreground"],
                         relief="flat", borderwidth=0, padx=12, pady=5,
                     )
 
 
 def _show_cambiador_info(parent, title, message):
     """Mensaje informativo con el mismo contenido y botón, usando colores de Cambiador."""
+    palette = _main_window_palette(parent)
     win = tk.Toplevel(parent)
     win.title(title)
     win.transient(parent)
-    win.configure(background="#101b36")
+    win.configure(background=palette["background"])
     win.resizable(True, True)
-    frame = tk.Frame(win, background="#101b36", padx=18, pady=14)
+    frame = tk.Frame(win, background=palette["background"], padx=18, pady=14)
     frame.pack(fill="both", expand=True)
     text = tk.Message(
         frame, text=message, width=600,
-        background="#101b36", foreground="#ffffff",
+        background=palette["background"], foreground=palette["foreground"],
         font=("Segoe UI", 9), justify="left",
     )
     text.pack(fill="both", expand=True, pady=(0, 12))
-    buttons = tk.Frame(frame, background="#101b36")
+    buttons = tk.Frame(frame, background=palette["background"])
     buttons.pack(fill="x")
     def close():
         try:
@@ -127,8 +148,8 @@ def _show_cambiador_info(parent, title, message):
         win.destroy()
     tk.Button(
         buttons, text="Aceptar", command=close,
-        background="#9fc5ff", foreground="#101b36",
-        activebackground="#c4dcff", activeforeground="#101b36",
+        background=palette["button_background"], foreground=palette["button_foreground"],
+        activebackground=palette["button_background"], activeforeground=palette["button_foreground"],
         relief="flat", borderwidth=0, padx=16, pady=5,
     ).pack(side="right")
     win.bind("<Return>", lambda _event: close())
@@ -143,9 +164,12 @@ class AnimatedLoadingWindow:
     """Pantalla modal que cubre Cambiador mientras termina el último clic."""
     def __init__(self, parent, message="Estoy trabajando. Espera un momento…"):
         self.parent = parent
+        palette = _main_window_palette(parent)
+        self._background = palette["background"]
+        self._foreground = palette["foreground"]
         self.win = tk.Toplevel(parent)
         self.win.overrideredirect(True)
-        self.win.configure(bg="#071530")
+        self.win.configure(bg=self._background)
         self.win.attributes("-topmost", True)
         parent.update_idletasks()
         width = max(640, parent.winfo_width())
@@ -178,17 +202,18 @@ class AnimatedLoadingWindow:
                         mask = Image.new("L", icon.size, 0)
                         reveal_top = int(icon.height * (1 - step / 8))
                         ImageDraw.Draw(mask).rectangle((0, reveal_top, icon.width, icon.height), fill=255)
-                        frame = Image.new("RGBA", icon.size, (7, 15, 48, 255))
+                        r, g, b = (value // 256 for value in self.win.winfo_rgb(self._background))
+                        frame = Image.new("RGBA", icon.size, (r, g, b, 255))
                         frame.paste(icon, (0, 0), mask)
                         self.frames.append(ImageTk.PhotoImage(frame))
         except Exception:
             self.frames = []
-        content = tk.Frame(self.win, bg="#071530")
+        content = tk.Frame(self.win, bg=self._background)
         content.place(relx=0.5, rely=0.5, anchor="center")
-        self.image_label = tk.Label(content, bg="#071530", bd=0)
+        self.image_label = tk.Label(content, bg=self._background, bd=0)
         self.image_label.pack(pady=(0, 16))
         tk.Label(
-            content, text=message, bg="#071530", fg="#eaf8ff",
+            content, text=message, bg=self._background, fg=self._foreground,
             font=("Segoe UI", 12, "bold"), wraplength=min(620, width - 80), justify="center",
         ).pack(padx=32, pady=(0, 8))
         self.win.update_idletasks()
@@ -379,9 +404,12 @@ class StartupLoadingWindow:
     """Ventana de precarga inicial de Cambiador, independiente de la interfaz principal."""
     def __init__(self, parent):
         self.parent = parent
+        palette = _main_window_palette(parent)
+        self._background = palette["background"]
+        self._foreground = palette["foreground"]
         self.win = tk.Toplevel(parent)
         self.win.overrideredirect(True)
-        self.win.configure(bg="#071530")
+        self.win.configure(bg=self._background)
         self.win.attributes("-topmost", True)
         self.frames = []
         self._after_id = None
@@ -419,15 +447,15 @@ class StartupLoadingWindow:
         except Exception:
             self.frames = []
 
-        content = tk.Frame(self.win, bg="#071530")
+        content = tk.Frame(self.win, bg=self._background)
         content.place(relx=0.5, rely=0.5, anchor="center")
-        self.image_label = tk.Label(content, bg="#071530", bd=0)
+        self.image_label = tk.Label(content, bg=self._background, bd=0)
         self.image_label.pack(pady=(0, 18))
         tk.Label(
             content,
             text="VickIA está organizando todo. Ve pensando cuál será tu próximo proyecto…",
-            bg="#071530",
-            fg="white",
+            bg=self._background,
+            fg=self._foreground,
             font=("Segoe UI", 12, "bold"),
             wraplength=360,
             justify="center",
@@ -927,13 +955,13 @@ class App(PromptMixin, BaseTk):
         ttk.Label(nails_f, text="Solo aplicable a manos").grid(
             row=0, column=0, columnspan=2, sticky="w", pady=(0, 3))
         nail_length_combo = combo_row(nails_f, 1, "Longitud:", self.nail_length_var, NAIL_LENGTH_OPTIONS)
-        self.nail_length_description_label = ttk.Label(nails_f, text="", wraplength=260, justify="left")
+        self.nail_length_description_label = ttk.Label(nails_f, text="", wraplength=260, justify="center", anchor="center")
         self.nail_length_description_label.grid(row=2, column=0, columnspan=2, sticky="w", pady=(0, 2))
         nail_shape_combo = combo_row(nails_f, 3, "Forma:", self.nail_shape_var, NAIL_SHAPE_OPTIONS)
-        self.nail_shape_description_label = ttk.Label(nails_f, text="", wraplength=260, justify="left")
+        self.nail_shape_description_label = ttk.Label(nails_f, text="", wraplength=260, justify="center", anchor="center")
         self.nail_shape_description_label.grid(row=4, column=0, columnspan=2, sticky="w", pady=(0, 2))
         nail_finish_combo = combo_row(nails_f, 5, "Acabado:", self.nail_finish_var, NAIL_FINISH_OPTIONS)
-        self.nail_finish_description_label = ttk.Label(nails_f, text="", wraplength=260, justify="left")
+        self.nail_finish_description_label = ttk.Label(nails_f, text="", wraplength=260, justify="center", anchor="center")
         self.nail_finish_description_label.grid(row=6, column=0, columnspan=2, sticky="w", pady=(0, 2))
         for combo in (nail_length_combo, nail_shape_combo, nail_finish_combo):
             combo.bind("<<ComboboxSelected>>", self.update_modifier_descriptions)
@@ -1957,22 +1985,23 @@ class App(PromptMixin, BaseTk):
         win.geometry("390x155")
         win.resizable(False, False)
         win.transient(self)
-        win.configure(background="#101b36")
-        frame = tk.Frame(win, bg="#101b36", padx=20, pady=13)
+        palette = _main_window_palette(self)
+        win.configure(background=palette["background"])
+        frame = tk.Frame(win, bg=palette["background"], padx=20, pady=13)
         frame.pack(fill="both", expand=True)
         heading = tk.Label(
-            frame, text="VICKIA", bg="#101b36", fg="#9fc5ff",
+            frame, text="VICKIA", bg=palette["background"], fg=palette["foreground"],
             font=("Segoe UI", 9, "bold"),
         )
         heading.pack(pady=(0, 5))
         label = tk.Label(
             frame, text="Esperando a que termines de generar la imagen…",
-            bg="#101b36", fg="#ffffff", wraplength=340,
+            bg=palette["background"], fg=palette["foreground"], wraplength=340,
             justify="center", font=("Segoe UI", 10, "bold"),
         )
         label.pack(fill="x", pady=(0, 7))
         timer_label = tk.Label(
-            frame, text="60 s", bg="#101b36", fg="#ffffff",
+            frame, text="60 s", bg=palette["background"], fg=palette["foreground"],
             font=("Segoe UI", 23, "bold"),
         )
         timer_label.pack()
@@ -1983,7 +2012,7 @@ class App(PromptMixin, BaseTk):
         progress.pack(fill="x", pady=(5, 0))
         tk.Label(
             frame, text="Tiempo orientativo",
-            bg="#101b36", fg="#9fb0c9", font=("Segoe UI", 8),
+            bg=palette["background"], fg=palette["foreground"], font=("Segoe UI", 8),
         ).pack(pady=(2, 0))
         state = {"seconds": 60}
 
@@ -3695,7 +3724,13 @@ class App(PromptMixin, BaseTk):
             if label is not None:
                 es = descriptions.get(value, "")
                 en = descriptions_en.get(value, "")
-                label.configure(text=f"{es}\\n{en}" if es and en else es or en)
+                nail_labels = (
+                    getattr(self, "nail_length_description_label", None),
+                    getattr(self, "nail_shape_description_label", None),
+                    getattr(self, "nail_finish_description_label", None),
+                )
+                # La interfaz está en castellano: las descripciones de uñas no muestran inglés.
+                label.configure(text=es if label in nail_labels else (f"{es}\\n{en}" if es and en else es or en))
 
     def on_skin_tone_selected(self, _event=None):
         """Compatibilidad con llamadas antiguas; los tonos ya no usan foto personalizada."""
@@ -4212,6 +4247,9 @@ class App(PromptMixin, BaseTk):
                 self.clipboard_append(prompt)
                 self.update()
 
+            copy_label = getattr(self, "_multi_phase_copy_labels", {}).get(step_number)
+            if copy_label is not None and copy_label.winfo_exists():
+                copy_label.configure(text=f"Parte {step_number} copiada correctamente.")
             self.status.configure(text=f"Parte {step_number} copiada al portapapeles: {phase_dir}")
             if step_number == getattr(self, "_multi_phase_total_parts", 2):
                 self.after(500, self._start_final_photo_wait)
@@ -4258,7 +4296,10 @@ class App(PromptMixin, BaseTk):
         list_frame.pack(fill="both", expand=True, padx=24, pady=4)
         list_frame.rowconfigure(0, weight=1)
         list_frame.columnconfigure(0, weight=1)
-        list_canvas = tk.Canvas(list_frame, highlightthickness=0, height=min(360, len(parts) * 38))
+        list_canvas = tk.Canvas(
+            list_frame, highlightthickness=0, height=min(360, len(parts) * 38),
+            background=_main_window_palette(self)["background"],
+        )
         list_scroll = ttk.Scrollbar(list_frame, orient="vertical", command=list_canvas.yview)
         list_canvas.configure(yscrollcommand=list_scroll.set)
         list_canvas.grid(row=0, column=0, sticky="nsew")
@@ -4275,6 +4316,7 @@ class App(PromptMixin, BaseTk):
         buttons_frame.bind("<Configure>", update_list_region)
         list_canvas.bind("<Configure>", fit_buttons_width)
         list_canvas.bind("<MouseWheel>", lambda event: list_canvas.yview_scroll(int(-event.delta / 120), "units"))
+        self._multi_phase_copy_labels = {}
         for index, (_prompt, _order) in enumerate(parts):
             ttk.Button(
                 buttons_frame,
@@ -4283,6 +4325,9 @@ class App(PromptMixin, BaseTk):
                     phase_dirs[i], parts[i][0], parts[i][1], i + 1
                 ),
             ).pack(fill="x", pady=3)
+            copy_label = ttk.Label(buttons_frame, text="", anchor="center", justify="center")
+            copy_label.pack(fill="x", pady=(0, 5))
+            self._multi_phase_copy_labels[index + 1] = copy_label
 
         ttk.Button(win, text="Cerrar", command=win.destroy).pack(padx=24, pady=(10, 14), anchor="center")
         win.bind("<Escape>", lambda _event: win.destroy())
