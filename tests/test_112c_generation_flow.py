@@ -93,5 +93,37 @@ class GenerationFlow112cTests(unittest.TestCase):
         wrapper = APP[start:end]
         self.assertLess(wrapper.index("        try:"), wrapper.index("            self._show_busy()"))
         self.assertIn("            self._hide_busy()", wrapper)
+
+    def test_final_wait_uses_60_second_modal_and_defers_design_save_until_yes(self):
+        start = APP.index("    def _start_final_photo_wait(")
+        end = APP.index("\\n    def ", start + 10)
+        method = APP[start:end]
+        self.assertIn('win = tk.Toplevel(self)', method)
+        self.assertIn('win.title("Guardar diseño generado")', method)
+        self.assertIn('win.geometry("390x155")', method)
+        self.assertIn('win.resizable(False, False)', method)
+        self.assertIn('win.transient(self)', method)
+        self.assertIn('state = {"seconds": 60}', method)
+        self.assertIn('win.after(1000, tick)', method)
+        self.assertIn('self._center_window(win, self)', method)
+        self.assertIn('win.grab_set()', method)
+        self.assertIn('text=f"Esperando a que termines de generar la imagen…\\\\n\\\\n{seconds} segundos"', method)
+        self.assertLess(method.index('state = {"seconds": 60}'), method.index('def show_question():'))
+        self.assertLess(method.index('def show_question():'), method.index('def show_personalization():'))
+        self.assertLess(method.index('def show_personalization():'), method.index('design_path = self.save_current_design()'))
+        self.assertNotIn('current_path.unlink', method)
+        self.assertNotIn('self.save_current_design()', method[:method.index('def show_personalization():')])
+
+    def test_declining_design_save_keeps_existing_designs_and_cleans_only_pending_package(self):
+        start = APP.index("    def _start_final_photo_wait(")
+        end = APP.index("\\n    def ", start + 10)
+        method = APP[start:end]
+        decline_start = method.index("def decline_save():")
+        decline_end = method.index("ttk.Button(buttons, text=\"No\"", decline_start)
+        decline = method[decline_start:decline_end]
+        self.assertIn("win.destroy()", decline)
+        self.assertNotIn(".unlink(", decline)
+        self.assertIn("self._cleanup_pending_package()", method)
+
 if __name__ == "__main__":
     unittest.main()
