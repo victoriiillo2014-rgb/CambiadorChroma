@@ -163,7 +163,7 @@ NAIL_LENGTH_LEVELS = {
 }
 NAIL_LENGTH_MM = {
     "Muy cortas": (0, 1), "Cortas": (2, 5), "Medias": (6, 10),
-    "Largas": (11, 16), "Muy largas": (17, 22), "Extremas": (23, 30),
+    "Largas": (11, 16), "Muy largas": (17, 22), "Extremas": (23, None),
 }
 NAIL_SHAPE_OPTIONS = [AUTO, "Cuadradas", "Cuadradas redondeadas", "Redondas", "Ovaladas", "Almendra",
                       "Estilete", "Bailarina (coffin)"]
@@ -187,7 +187,7 @@ NAIL_LENGTH_DESCRIPTIONS = {
     "Medias": "Nivel 2 · 6–10 mm de borde libre desde la punta del dedo. Longitud media, marcada y evidente.",
     "Largas": "Nivel 3 · 11–16 mm de borde libre desde la punta del dedo. Largas y muy llamativas.",
     "Muy largas": "Nivel 4 · 17–22 mm de borde libre desde la punta del dedo. Extra largas, muy exageradas.",
-    "Extremas": "Nivel 5 · 23–30 mm de borde libre desde la punta del dedo. Extremadamente largas, dramáticas y muy prominentes.",
+    "Extremas": "Nivel 5 · más de 22 mm de borde libre desde la punta del dedo. Extremadamente largas, dramáticas y muy prominentes.",
 }
 NAIL_LENGTH_DESCRIPTIONS_EN = {
     "Muy cortas": "Almost flush with the fingertip, 0–1 mm free edge.",
@@ -195,7 +195,7 @@ NAIL_LENGTH_DESCRIPTIONS_EN = {
     "Medias": "Medium nails, 6–10 mm free edge, clearly visible.",
     "Largas": "Long nails, 11–16 mm free edge, very noticeable.",
     "Muy largas": "Extra-long nails, 17–22 mm free edge, dramatically elongated.",
-    "Extremas": "Extreme nails, 23–30 mm free edge, very dramatic and prominent.",
+    "Extremas": "Extreme nails, more than 22 mm free edge, very dramatic and prominent.",
 }
 NAIL_SHAPE_DESCRIPTIONS = {
     "Cuadradas": "Punta recta y esquinas marcadas.",
