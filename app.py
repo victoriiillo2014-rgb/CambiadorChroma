@@ -4642,7 +4642,7 @@ class App(PromptMixin, BaseTk):
                             '(fondo_base_original.jpg): utiliza esta copia EXCLUSIVAMENTE para recuperar '
                             'el escenario, su distribución, objetos, perspectiva, encuadre e iluminación. '
                             'No extraigas de esta copia identidad, anatomía, ropa ni pose. La consulta '
-                            'anatómica se realiza únicamente mediante base_anatomica_original.jpg.\\n\\n'
+                            'anatómica se realiza únicamente mediante base_anatomica_original.jpg.\n\n'
                         )
                         composition_prompt = original_base_instruction + composition_prompt
                     if len(order) > 8 or len(order) + 2 > 10:
@@ -4679,7 +4679,7 @@ class App(PromptMixin, BaseTk):
                         'Esta BASE se adjunta de nuevo en cada parte de composición y sigue siendo la referencia '
                         'principal de la protagonista. La imagen generada en la fase previa y las continuaciones '
                         'solo aportan continuidad del trabajo; no sustituyen la BASE original. Aplica la exclusión '
-                        'de los rasgos seleccionados para modificación. No inventes un fondo o una pose nuevos.\\n\\n'
+                        'de los rasgos seleccionados para modificación. No inventes un fondo o una pose nuevos.\n\n'
                         + composition_prompt
                     )
                 # La BASE original se repite en cada parte para que no se pierda su función.
@@ -4697,15 +4697,15 @@ class App(PromptMixin, BaseTk):
                         'Conserva de ella identidad reconocible, rostro, cuerpo, proporciones, orientación, postura, '
                         'posición, encuadre y escenario original. La imagen generada en la fase previa y las imágenes '
                         'generadas en partes anteriores mantienen la continuidad del trabajo, pero NO sustituyen esta '
-                        'BASE original como referencia principal de la protagonista.\\n'
-                        'Conserva sin cambios únicamente los rasgos indicados aquí:\\n'
-                        f'{preserve_text}\\n\\n'
+                        'BASE original como referencia principal de la protagonista.\n'
+                        'Conserva sin cambios únicamente los rasgos indicados aquí:\n'
+                        f'{preserve_text}\n\n'
                         'NO recuperes de esta BASE los rasgos seleccionados para modificación; ignóralos expresamente '
-                        'y aplica en su lugar las instrucciones y referencias de Cambiador:\\n'
-                        f'{changed_text}\\n\\n'
+                        'y aplica en su lugar las instrucciones y referencias de Cambiador:\n'
+                        f'{changed_text}\n\n'
                         'Si está marcada «Silueta lisa en la entrepierna (sin bulto)» («Ocultar bulto»), no reproduzcas '
                         'el volumen genital original. Si no está marcada, conserva el volumen y la anatomía genital '
-                        'masculina de la BASE. No inventes otra pose ni otro fondo.\\n\\n'
+                        'masculina de la BASE. No inventes otra pose ni otro fondo.\n\n'
                     )
                 else:
                     anatomical_reference_number = len(order) + 2
@@ -4717,16 +4717,16 @@ class App(PromptMixin, BaseTk):
                     base_reference_instruction = (
                         f'REFERENCIA ANATÓMICA BASE — IMAGEN {anatomical_reference_number} '
                         '(base_anatomica_original.jpg). Consulta esta fotografía EXCLUSIVAMENTE para estos '
-                        'rasgos que Cambiador ha determinado que deben conservarse sin cambios:\\n'
-                        f'{preserve_text}\\n\\n'
+                        'rasgos que Cambiador ha determinado que deben conservarse sin cambios:\n'
+                        f'{preserve_text}\n\n'
                         'NO consultes ni recuperes de la BASE original ninguna característica seleccionada para '
                         'modificación. Ignora expresamente estos rasgos porque deben cambiarse según las instrucciones '
-                        'y referencias específicas de Cambiador:\\n'
-                        f'{changed_text}\\n\\n'
+                        'y referencias específicas de Cambiador:\n'
+                        f'{changed_text}\n\n'
                         'Si está marcada la casilla «Silueta lisa en la entrepierna (sin bulto)» («Ocultar bulto»), '
                         'no reproduzcas el volumen genital original. Si no está marcada, conserva el volumen y la anatomía genital masculina que muestra la BASE. Aplica la misma lógica a '
                         'cada control: solo cambia lo seleccionado y conserva lo demás. La BASE original NO sustituye '
-                        'a la persona ni a la imagen generada anteriormente; es únicamente una fuente anatómica selectiva.\\n\\n'
+                        'a la persona ni a la imagen generada anteriormente; es únicamente una fuente anatómica selectiva.\n\n'
                     )
                 composition_prompt = base_reference_instruction + composition_prompt
                 if len(order) > 8 or len(order) + 2 > 10:
