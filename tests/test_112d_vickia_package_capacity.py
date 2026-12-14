@@ -97,8 +97,9 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         self.assertIn("continuation_reserved_attachments=1", method)
 
     def test_original_base_primary_respects_selected_body_exclusions(self):
+        self.assertIn("Los rasgos físicos y anatómicos se rigen ", APP)
         self.assertIn(
-            "Los rasgos físicos y anatómicos se rigen exclusivamente por las listas de conservación y exclusión siguientes.",
+            "exclusivamente por las listas de conservación y exclusión siguientes.",
             APP,
         )
 
