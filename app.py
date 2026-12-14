@@ -91,7 +91,7 @@ def _main_window_palette(parent):
 
 
 class _CambiadorQueryString(simpledialog._QueryString):
-    """El mismo diálogo askstring de Tk, con la paleta azul de Cambiador."""
+    """El mismo diálogo askstring de Tk, con los colores de la ventana principal."""
     def body(self, master):
         palette = _main_window_palette(self.parent)
         self.configure(background=palette["background"])
