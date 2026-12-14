@@ -494,8 +494,10 @@ class ImageSlot(ttk.LabelFrame):
         try:
             app = self._controller()
             is_base = self is app.slots.get("base")
+            slot_key = next((key for key, slot in app.slots.items() if slot is self), None)
             path = app.choose_image_path(
                 catalogador=not is_base,
+                catalogador_category=slot_key,
                 title="Elegir imagen",
                 filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
                 parent=app,
