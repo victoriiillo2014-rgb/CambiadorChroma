@@ -153,5 +153,32 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         self.assertIn("if len(filenames) != len(set(filenames)):", method)
 
 
+    def test_final_photo_wait_uses_valid_tk_frame_options_and_opens_save_question(self):
+        start = APP.index("    def _start_final_photo_wait(")
+        end = APP.index("    def precargar_diseno(", start)
+        method = APP[start:end]
+        self.assertIn("frame.configure(padx=18, pady=18)", method)
+        self.assertIn("frame.configure(padx=16, pady=16)", method)
+        self.assertNotIn("frame.configure(padding=", method)
+        self.assertIn("if seconds <= 0:\\n                show_question()", method)
+
+    def test_pose_photo_is_automatic_and_has_priority_in_mono_and_vickia(self):
+        self.assertIn("return bool(slot and slot.image is not None)", PROMPTS)
+        self.assertIn(
+            'if self._pose_reference_active():\\n            priority_filenames.append(FILE_NAMES.get("pose"))',
+            PROMPTS,
+        )
+        self.assertIn("POSE REFERENCE LOCK", PROMPTS)
+        self.assertIn("POSE — SOLO POSTURA", (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8"))
+        start = APP.index("    def _copy_clothed_base_two_step(")
+        end = APP.index("    def _copy_instructions_single(", start)
+        vickia = APP[start:end]
+        self.assertIn(
+            'and self.slots["pose"].image is None',
+            vickia,
+        )
+        self.assertIn("POSE específica", PROMPTS)
+
+
 if __name__ == "__main__":
     unittest.main()
