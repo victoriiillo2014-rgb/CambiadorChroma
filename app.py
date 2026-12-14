@@ -76,6 +76,7 @@ class _CambiadorQueryString(simpledialog._QueryString):
     """El mismo diálogo askstring de Tk, con colores claros coherentes con Cambiador."""
     def body(self, master):
         self.top.configure(background="#f3f5f8")
+        master.configure(background="#f3f5f8")
         result = super().body(master)
         for widget in master.winfo_children():
             if isinstance(widget, tk.Label):
@@ -90,6 +91,8 @@ class _CambiadorQueryString(simpledialog._QueryString):
     def buttonbox(self):
         super().buttonbox()
         for container in self.top.winfo_children():
+            if isinstance(container, tk.Frame):
+                container.configure(background="#f3f5f8")
             for widget in container.winfo_children():
                 if isinstance(widget, tk.Button):
                     widget.configure(
