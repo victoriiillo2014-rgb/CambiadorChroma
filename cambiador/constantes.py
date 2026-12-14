@@ -155,6 +155,16 @@ SKIN_TONE_DESCRIPTIONS_EN = {
     "Ébano": "Very dark, deep and even tone.",
 }
 NAIL_LENGTH_OPTIONS = [AUTO, "Muy cortas", "Cortas", "Algo cortas", "Medias", "Algo largas", "Largas", "Muy largas"]
+# Medida operativa del borde libre: milímetros que sobresalen de la punta del dedo.
+# No existe una nomenclatura universal de salón; esta escala gradual mantiene saltos visibles.
+NAIL_LENGTH_LEVELS = {
+    "Muy cortas": 0, "Cortas": 1, "Algo cortas": 2, "Medias": 3,
+    "Algo largas": 4, "Largas": 5, "Muy largas": 6,
+}
+NAIL_LENGTH_MM = {
+    "Muy cortas": 0.5, "Cortas": 2.0, "Algo cortas": 3.5, "Medias": 5.0,
+    "Algo largas": 7.0, "Largas": 9.0, "Muy largas": 12.0,
+}
 NAIL_SHAPE_OPTIONS = [AUTO, "Cuadradas", "Cuadradas redondeadas", "Redondas", "Ovaladas", "Almendra",
                       "Estilete", "Bailarina (coffin)"]
 NAIL_FINISH_OPTIONS = [AUTO, "Brillo", "Mate", "Efecto gel", "Glitter", "Cromado / espejo", "Francesa",
@@ -172,13 +182,13 @@ INTENSITY_DESCRIPTIONS_EN = {
     "Fuerte": "Very noticeable and pronounced changes.",
 }
 NAIL_LENGTH_DESCRIPTIONS = {
-    "Muy cortas": "Uñas casi al ras del dedo, con muy poco borde libre.",
-    "Cortas": "Un poco de borde visible, prácticas y discretas.",
-    "Algo cortas": "Cortas, pero con algo más de longitud.",
-    "Medias": "Longitud intermedia, visible sin destacar demasiado.",
-    "Algo largas": "Más largas que las medias, con una silueta elegante.",
-    "Largas": "Longitud claramente larga y fácil de apreciar.",
-    "Muy largas": "Longitud muy llamativa y pronunciada.",
+    "Muy cortas": "Nivel 0 · 0,5 mm de borde libre desde la punta del dedo. Casi al ras, con apenas una línea visible.",
+    "Cortas": "Nivel 1 · 2 mm de borde libre desde la punta del dedo. Cortas, prácticas y discretas.",
+    "Algo cortas": "Nivel 2 · 3,5 mm de borde libre desde la punta del dedo. Un poco más visibles que las cortas.",
+    "Medias": "Nivel 3 · 5 mm de borde libre desde la punta del dedo. Longitud intermedia y claramente apreciable.",
+    "Algo largas": "Nivel 4 · 7 mm de borde libre desde la punta del dedo. Más largas, con una silueta elegante.",
+    "Largas": "Nivel 5 · 9 mm de borde libre desde la punta del dedo. Longitud larga, muy visible.",
+    "Muy largas": "Nivel 6 · 12 mm de borde libre desde la punta del dedo. Longitud muy pronunciada y llamativa.",
 }
 NAIL_LENGTH_DESCRIPTIONS_EN = {
     "Muy cortas": "Almost flush with the fingertip, with very little free edge.",
