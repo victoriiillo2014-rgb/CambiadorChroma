@@ -3190,14 +3190,14 @@ class App(PromptMixin, BaseTk):
         mono_defaults_frame = ttk.LabelFrame(frame, text="Mono chroma predeterminado", padding=10)
         mono_defaults_frame.pack(fill="x", pady=(0, 12))
         mono_defaults_frame.columnconfigure(1, weight=1)
-        ttk.Label(mono_defaults_frame, text="Tipo de mono:").grid(
+        ttk.Label(mono_defaults_frame, text="Tipo de mono predeterminado:").grid(
             row=0, column=0, sticky="w", padx=5, pady=3
         )
         ttk.Combobox(
             mono_defaults_frame, textvariable=mono_type_var,
             values=("Corto", "Largo"), state="readonly", width=22,
         ).grid(row=0, column=1, sticky="w", padx=5, pady=3)
-        ttk.Label(mono_defaults_frame, text="Color del mono:").grid(
+        ttk.Label(mono_defaults_frame, text="Color de mono predeterminado:").grid(
             row=1, column=0, sticky="w", padx=5, pady=3
         )
         ttk.Combobox(
