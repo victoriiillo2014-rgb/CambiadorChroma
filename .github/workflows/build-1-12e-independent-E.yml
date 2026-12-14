@@ -62,7 +62,7 @@ jobs:
       - name: Preparar ZIP de prueba
         shell: pwsh
         run: |
-          $folder = "Cambiador-1.12e-independiente-D"
+          $folder = "Cambiador-1.12e-independiente-E"
           New-Item -ItemType Directory -Force -Path $folder | Out-Null
           Copy-Item "dist/Cambiador/*" $folder -Recurse -Force
           Copy-Item "README.md" $folder -Force
@@ -71,7 +71,7 @@ jobs:
       - name: Publicar ZIP como artefacto de prueba
         uses: actions/upload-artifact@v4
         with:
-          name: Cambiador-1.12e-independiente-D
-          path: Cambiador-1.12e-independiente-D.zip
+          name: Cambiador-1.12e-independiente-E
+          path: Cambiador-1.12e-independiente-E.zip
           if-no-files-found: error
           retention-days: 14
