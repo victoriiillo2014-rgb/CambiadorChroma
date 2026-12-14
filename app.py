@@ -75,7 +75,7 @@ def _busy_indicator(method):
 class _CambiadorQueryString(simpledialog._QueryString):
     """El mismo diálogo askstring de Tk, con colores claros coherentes con Cambiador."""
     def body(self, master):
-        self.top.configure(background="#f3f5f8")
+        self.configure(background="#f3f5f8")
         master.configure(background="#f3f5f8")
         result = super().body(master)
         for widget in master.winfo_children():
@@ -90,7 +90,7 @@ class _CambiadorQueryString(simpledialog._QueryString):
 
     def buttonbox(self):
         super().buttonbox()
-        for container in self.top.winfo_children():
+        for container in self.winfo_children():
             if isinstance(container, tk.Frame):
                 container.configure(background="#f3f5f8")
             for widget in container.winfo_children():
