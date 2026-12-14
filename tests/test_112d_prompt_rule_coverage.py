@@ -30,7 +30,7 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("dirección y ubicación exactas de cualquier recogido o coleta", PROMPTS)
         self.assertIn("misma posición de la goma", PROMPTS)
         self.assertIn("PEINADO BASE — BLOQUEO ABSOLUTO SI NO SE HA PEDIDO CAMBIO", PROMPTS)
-        self.assertIn("nunca espejar, flip o reverse", PROMPTS.lower())
+        self.assertIn("nunca espejes, voltees, inviertas", PROMPTS.lower())
 
     def test_initial_settings_include_persisted_default_mono_selectors(self):
         start = APP.index("    def open_initial_settings(")
