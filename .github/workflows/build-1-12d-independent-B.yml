@@ -71,7 +71,7 @@ jobs:
       - name: Publicar ZIP como artefacto de prueba
         uses: actions/upload-artifact@v4
         with:
-          name: Cambiador-1.12d-independiente-B
-          path: Cambiador-1.12d-independiente-B.zip
+          name: Cambiador-1.12d-independiente-C
+          path: Cambiador-1.12d-independiente-C.zip
           if-no-files-found: error
           retention-days: 14
