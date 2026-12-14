@@ -868,6 +868,7 @@ class App(PromptMixin, BaseTk):
         self.nail_finish_description_label.grid(row=6, column=0, columnspan=2, sticky="w", pady=(0, 2))
         for combo in (nail_length_combo, nail_shape_combo, nail_finish_combo):
             combo.bind("<<ComboboxSelected>>", self.update_modifier_descriptions)
+        self.update_modifier_descriptions()
 
         # ---- Fila 2 · columna 4: accesorios (sustituye el panel de personalización de ropa)
         # Se mantienen las variables internas de ropa para no romper el prompt ni
