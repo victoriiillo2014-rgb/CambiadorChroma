@@ -4427,10 +4427,16 @@ class App(PromptMixin, BaseTk):
             scene = vestido_options["escenario"]
             if scene == "Vestidor":
                 scene_instructions = (
-                    "Reproduce el vestidor luminoso rosa, malva y morado, los percheros, bolsos, zapatos, tocador y puf. "
-                    "VickIA aparece de pie como asesora de vestuario, vestida con camiseta negra identificativa VickIA, "
-                    "pantalones vaqueros y zapatillas. La chaqueta naranja de cuero y los shorts vaqueros característicos "
-                    "de VickIA deben estar colgados juntos en una percha claramente visible, no puestos en ella. "
+                    "Reproduce el vestidor luminoso rosa, malva y morado, con percheros, bolsos, zapatos, tocador y puf. "
+                    "La ropa que llena los percheros, estanterías y zonas de exposición del FONDO debe ser variada, "
+                    "aleatoria e inventada libremente para decorar el vestidor; no tiene que coincidir con ninguna "
+                    "fotografía de referencia ni con el conjunto que se va a presentar. Evita repetir siempre las "
+                    "mismas prendas o colores. "
+                    "VickIA aparece de pie como asesora de vestuario, reconocible por sus gafas, flequillo y cabello "
+                    "castaño, con su camiseta negra identificativa VickIA, pantalones vaqueros y zapatillas. "
+                    "VickIA sostiene y presenta claramente delante de ella, en una percha, la prenda o conjunto "
+                    "exacto de las fotografías de referencia de ropa. La prenda de la percha debe ser el foco de "
+                    "presentación y no debe sustituirse por su chaqueta naranja ni por sus shorts habituales. "
                     "La clienta aparece sentada en el puf, con postura relajada de presentación y pies descalzos visibles. "
                 )
                 pose_instructions = "La clienta está sentada en el puf, con torso erguido y manos descansando sobre las piernas. "
@@ -4537,22 +4543,25 @@ class App(PromptMixin, BaseTk):
             ]
             if scene == "Vestidor" and preparation_clothing_refs:
                 clothing_lines = [
-                    "REFERENCIAS DE ROPA PARA LA PERCHA — NO PARA VESTIR A LA CLIENTA:"
+                    "REFERENCIAS DE ROPA QUE VICKIA DEBE MOSTRAR EN SU PERCHA — NO SON ROPA DECORATIVA DEL FONDO:"
                 ]
                 for ref_index, item in enumerate(preparation_clothing_refs, start=3):
                     filename = str(item["filename"])
                     label = str(item.get("label") or filename)
                     clothing_lines.append(
                         f"IMAGEN {ref_index} = {filename} — {label}. "
-                        "Reproduce fielmente esta prenda y cuélgala en una percha visible del vestidor."
+                        "Reproduce fielmente esta prenda y haz que VickIA la sostenga y la enseñe claramente "
+                        "en la percha que tiene en las manos."
                     )
                 clothing_lines.append(
-                    "Estas fotografías se usan exclusivamente para mostrar las prendas colgadas en la percha. "
-                    "NO vistas con ellas ni a VickIA ni a la clienta. No cambies la ropa que ya lleva VickIA. "
-                    "La clienta debe conservar exclusivamente el mono chroma indicado en este paso; no le pongas "
-                    "ninguna de las prendas de referencia. No alteres ningún otro elemento del vestuario, mobiliario, "
-                    "decorado o composición. Si hay ropa completa, cuélgala como conjunto; "
-                    "si es ropa de arriba o de abajo, muestra únicamente esa prenda."
+                    "Las prendas de referencia deben aparecer únicamente en la percha que VickIA sostiene y enseña; "
+                    "no las conviertas en ropa aleatoria del fondo. Si hay ropa completa, muéstrala como conjunto; "
+                    "si hay prenda superior o inferior, enseña exactamente esa pieza. "
+                    "NO vistas con esas prendas a VickIA ni a la clienta en esta fase. "
+                    "La clienta conserva exclusivamente el mono chroma indicado en este paso. "
+                    "El resto de la ropa del fondo del vestidor es decoración aleatoria inventada y no debe "
+                    "copiar ni reemplazar las prendas de referencia. No alteres la identidad de VickIA ni la "
+                    "composición general del vestidor."
                 )
                 preparation_prompt += "\n\n" + "\n".join(clothing_lines)
                 preparation_order.extend(preparation_clothing_refs)
