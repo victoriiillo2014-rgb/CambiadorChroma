@@ -901,7 +901,9 @@ class App(PromptMixin, BaseTk):
         skin_f.grid(row=0, column=0, sticky="ew", pady=(0, 6))
         skin_f.columnconfigure(1, weight=1)
         self.skin_tone_var = sv("tono_piel", SKIN_OPTIONS[0])
-        if self.skin_tone_var.get() == "Foto base":
+        if self.skin_tone_var.get() in ("Foto base", "Más claro", "Más oscuro", "Personalizado"):
+            self.skin_tone_var.set("Automático")
+        elif self.skin_tone_var.get() not in SKIN_OPTIONS:
             self.skin_tone_var.set("Automático")
         self.skin_custom_var = sv("tono_piel_personalizado", "")
         self.skin_reference_image = None
