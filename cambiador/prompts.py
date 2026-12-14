@@ -382,11 +382,29 @@ class PromptMixin:
         ])
 
     def nail_description(self):
+        length = self.nail_length_var.get()
+        if length in NAIL_LENGTH_MM:
+            length = (
+                f"{length} (nivel {NAIL_LENGTH_LEVELS[length]}, "
+                f"{str(NAIL_LENGTH_MM[length]).replace('.', ',')} mm de borde libre "
+                "medidos desde la punta del dedo)"
+            )
         return self._join_bits([
-            ("longitud de las uñas", self.nail_length_var.get()),
+            ("longitud de las uñas", length),
             ("forma de las uñas", self.nail_shape_var.get()),
             ("acabado de las uñas", self.nail_finish_var.get()),
         ])
+
+    def nail_length_prompt_en(self):
+        length = self.nail_length_var.get()
+        if length not in NAIL_LENGTH_MM:
+            return ""
+        value = self._en(NAIL_LENGTH_EN, length)
+        mm = str(NAIL_LENGTH_MM[length]).rstrip("0").rstrip(".")
+        return (
+            f"length: {value}, level {NAIL_LENGTH_LEVELS[length]}, "
+            f"exactly {mm} mm of free edge extending beyond the fingertip"
+        )
 
     def nail_skin_source_lines(self, english=False):
         """Instrucciones para importar el tono desde la fuente elegida en Modo Solo uñas."""
@@ -2126,13 +2144,16 @@ class PromptMixin:
                     f"- TOENAILS: reproduce the exact separate design from image {n} ({FILE_NAMES['unas_pies']}): "
                     "each nail's individual color, pattern, artwork, lines, decoration, placement, finish, "
                     "texture and visible small details. Do not simplify, omit, rearrange, mirror, invent "
-                    "or reinterpret it. Do not copy the reference feet, toes or skin, and never transfer "
-                    "the fingernail design to the toenails or vice versa."
+                    "or reinterpret it. Match the selected reference color faithfully on every visible toenail, "
+                    "with the same hue, saturation, brightness and finish on the LEFT and RIGHT feet. "
+                    "Inspect each foot separately and do not leave one foot paler, duller or differently colored. "
+                    "Do not copy the reference feet, toes or skin, and never transfer the fingernail design "
+                    "to the toenails or vice versa."
                 )
             else:
-                lines.append("- TOENAILS: do not create a new design; preserve the BASE toenails unchanged.")
+                lines.append("- TOENAILS: do not create a new design; preserve the BASE toenails unchanged, including their original color.")
             bits = [b for b in (
-                f"length: {self._en(NAIL_LENGTH_EN, self.nail_length_var.get())}" if self._en(NAIL_LENGTH_EN, self.nail_length_var.get()) else "",
+                self.nail_length_prompt_en(),
                 f"shape: {self._en(NAIL_SHAPE_EN, self.nail_shape_var.get())}" if self._en(NAIL_SHAPE_EN, self.nail_shape_var.get()) else "",
                 f"finish: {self._en(NAIL_FINISH_EN, self.nail_finish_var.get())}" if self._en(NAIL_FINISH_EN, self.nail_finish_var.get()) else "",
             ) if b]
@@ -2151,6 +2172,14 @@ class PromptMixin:
             lines.extend(self.fidelity_lines_en())
             if extra:
                 lines.append(f"Additional instructions from the user: {extra}")
+            lines.append(
+                "FINAL 20-DIGIT ANATOMY AND NAIL CHECK: verify the ten fingers and ten toes as separate anatomical digits. "
+                "Check LEFT HAND, RIGHT HAND, LEFT FOOT and RIGHT FOOT independently. Do not omit, duplicate, fuse or deform "
+                "digits; do not invent or expose parts hidden by the original pose, framing or footwear. Inspect every naturally "
+                "visible nail individually. Hand length/shape/finish settings apply ONLY to fingernails. If a toenail reference "
+                "is attached, its exact color must match across both feet, nail by nail; correct any pale, dull or mismatched nail. "
+                "Recheck the complete result before delivery."
+            )
             lines.extend(self.closing_lines_en(base_w, base_h))
             return "\n".join(lines), order
 
@@ -2298,7 +2327,7 @@ class PromptMixin:
 
         # Uñas
         bits = [b for b in (
-            f"length: {self._en(NAIL_LENGTH_EN, self.nail_length_var.get())}" if self._en(NAIL_LENGTH_EN, self.nail_length_var.get()) else "",
+            self.nail_length_prompt_en(),
             f"shape: {self._en(NAIL_SHAPE_EN, self.nail_shape_var.get())}" if self._en(NAIL_SHAPE_EN, self.nail_shape_var.get()) else "",
             f"finish: {self._en(NAIL_FINISH_EN, self.nail_finish_var.get())}" if self._en(NAIL_FINISH_EN, self.nail_finish_var.get()) else "",
         ) if b]
@@ -2324,8 +2353,8 @@ class PromptMixin:
             lines.append("- TOENAILS: preserve the BASE person's original toenails exactly. Do not modify their length, shape, color, polish, art, texture or details; do not use any foot-nail reference.")
         elif self.slots["unas_pies"].image is not None:
             n = ref(FILE_NAMES["unas_pies"], NAMES["unas_pies"], self.slots["unas_pies"].image)
-            lines.append(f"- TOENAILS: use image {n} ({FILE_NAMES['unas_pies']}) only as the toenail design reference, if visible. Preserve the BASE person's natural toenail length, size and shape exactly; do not lengthen, extend, reshape or otherwise alter the toenails. Do not transfer this design to fingernails or other areas.")
-        lines.append("FOOTWEAR PRIORITY: the selected footwear takes precedence over toenail styling. If shoes cover the toes, keep the shoes on and do not expose, uncover or reshape the feet to show toenails. Apply toenail details only to toes that are naturally visible.")
+            lines.append(f"- TOENAILS: use image {n} ({FILE_NAMES['unas_pies']}) only as the toenail design reference, if visible. Reproduce its chosen color faithfully on every visible toenail of BOTH feet, checking the left and right foot separately for identical color, saturation, brightness and finish. Preserve the BASE person's natural toenail length, size and shape exactly; do not lengthen, extend, reshape or otherwise alter the toenails. Hand-nail length, shape and finish modifiers NEVER apply to toenails. Do not transfer this design to fingernails or other areas.")
+        lines.append("FOOTWEAR PRIORITY: the selected footwear takes precedence over toenail styling. If shoes cover the toes, keep the shoes on and do not expose, uncover or reshape the feet to show toenails. Apply toenail details only to toes that are naturally visible. When a foot-nail reference is attached, match its color on every naturally visible toenail of both feet; inspect left and right separately and correct any mismatch. The hand-nail length, shape and finish modifiers never apply to feet.")
 
         # Fondo y pose
         bg_text = self.background_text.get().strip()
@@ -2448,6 +2477,14 @@ class PromptMixin:
         )
         if extra:
             lines.append(f"Additional instructions from the user: {extra}")
+        lines.append(
+            "FINAL CHECK — 20 DIGITS AND NAIL FIDELITY: verify all ten fingers and ten toes as separate anatomical digits. "
+            "Inspect LEFT HAND, RIGHT HAND, LEFT FOOT and RIGHT FOOT independently. Do not omit, duplicate, fuse or deform "
+            "digits; do not invent or expose hidden parts. Check every naturally visible nail individually. Length, shape and "
+            "finish modifiers apply ONLY to fingernails. When a toenail reference is attached, reproduce its exact color on "
+            "every visible toenail of both feet, with matching hue, saturation, brightness and finish; correct any mismatch. "
+            "Recheck anatomy and nail details before delivery."
+        )
         lines.append("FINAL CHECK: keep anatomy, proportions, materials, lighting and perspective coherent. Avoid malformed details, duplicated elements, cut-out edges and invented features.")
         lines.extend(self.closing_lines_en(base_w, base_h))
         return "\n".join(lines), order
@@ -2477,12 +2514,12 @@ class PromptMixin:
                 lines.append("SIN REFERENCIA DE UÑAS DE MANOS: utiliza las uñas de la BASE como fuente. Si no hay selectores activos, consérvalas exactamente; si los hay, modifica solo los atributos seleccionados y conserva todos los demás detalles originales.")
             if self.slots["unas_pies"].image is not None:
                 order.append({"filename": FILE_NAMES["unas_pies"], "label": NAMES["unas_pies"], "image": self.slots["unas_pies"].image})
-                lines.append(f"REFERENCIA EXCLUSIVA DE UÑAS DE PIES: {FILE_NAMES['unas_pies']} es la autoridad visual para las uñas de los pies. Reproduce fielmente cada diseño visible, sin copiar los pies, dedos ni piel de la referencia.")
+                lines.append(f"REFERENCIA EXCLUSIVA DE UÑAS DE PIES: {FILE_NAMES['unas_pies']} es la autoridad visual para las uñas de los pies. Reproduce fielmente cada diseño visible, sin copiar los pies, dedos ni piel de la referencia. El color elegido en esta referencia debe coincidir en todas las uñas visibles de ambos pies; revisa el pie izquierdo y el derecho por separado y corrige cualquier diferencia de tono, intensidad, brillo o cobertura.")
             else:
-                lines.append("SIN REFERENCIA DE UÑAS DE PIES: conserva exactamente las uñas de los pies de la BASE; no inventes un diseño.")
+                lines.append("SIN REFERENCIA DE UÑAS DE PIES: conserva exactamente las uñas de los pies de la BASE, incluido su color; no inventes un diseño ni apliques los modificadores de manos.")
             nail_desc = self.nail_description()
             if nail_desc:
-                lines.append(f"AJUSTES DE UÑAS DE LA APLICACIÓN ({nail_desc}): combina todos los selectores activos y modifica únicamente los atributos indicados. Si hay referencia de manos, conserva de ella todos los demás detalles; si no la hay, conserva esos detalles de BASE. Se aplican exclusivamente a las uñas de las manos y nunca deben alterar ni sustituir el diseño de la referencia de pies.")
+                lines.append(f"AJUSTES DE UÑAS DE LA APLICACIÓN ({nail_desc}): combina todos los selectores activos y modifica únicamente los atributos indicados. Si hay referencia de manos, conserva de ella todos los demás detalles; si no la hay, conserva esos detalles de BASE. Se aplican exclusivamente a las uñas de las manos y nunca deben alterar ni sustituir el diseño ni el color elegido para las uñas de los pies.")
             if self.image_style_enabled():
                 lines.append(self.image_style_line_es())
             else:
@@ -2726,9 +2763,9 @@ class PromptMixin:
             nail_detail += " Cada selector modifica únicamente su atributo correspondiente; combina los ajustes activos entre sí y solo prevalecen sobre esos mismos atributos de la referencia. Conserva todos los demás rasgos del diseño de referencia."
         if not any(item.get("kind") == "Guantes" for item in self.accessories):
             category_rule("UÑAS DE MANOS", "unas_manos", nail_desc, nail_detail)
-        category_rule("UÑAS DE PIES", "unas_pies", "", "Utiliza esta fotografía exclusivamente como referencia del diseño de las uñas de los pies. Reproduce el color, acabado, patrón y decoración visibles, pero conserva exactamente la longitud, tamaño y forma natural de las uñas de los pies de la foto BASE: no las alargues, extiendas, remodeles ni alteres. Los selectores de longitud, forma y acabado de la aplicación se aplican únicamente a las uñas de las manos. Si no hay referencia específica de pies, conserva las uñas de los pies tal como aparecen en la foto BASE. No transfieras el diseño a las uñas de las manos ni copies la persona o el tono de piel de la referencia.")
+        category_rule("UÑAS DE PIES", "unas_pies", "", "Utiliza esta fotografía exclusivamente como referencia del diseño de las uñas de los pies. Reproduce el color, acabado, patrón y decoración visibles con fidelidad exacta. Aplica el mismo color seleccionado a cada uña visible de ambos pies: comprueba el pie izquierdo y el derecho por separado y corrige cualquier uña más pálida, apagada, incompleta o de otro tono. Conserva exactamente la longitud, tamaño y forma natural de las uñas de los pies de la foto BASE: no las alargues, extiendas, remodeles ni alteres. Los selectores de longitud, forma y acabado de la aplicación se aplican únicamente a las uñas de las manos y NUNCA a las de los pies. Si no hay referencia específica de pies, conserva las uñas de los pies tal como aparecen en la foto BASE, incluido su color. No transfieras el diseño a las uñas de las manos ni copies la persona o el tono de piel de la referencia.")
         category_rule("CALZADO", "calzado", detail="Si no hay referencia específica de calzado, conserva exactamente el calzado original de BASE (modelo, color, forma, materiales y detalles); no lo sustituyas ni inventes otro. Si hay referencia propia, reproduce únicamente ese calzado en los pies.")
-        lines.append("PRIORIDAD DEL CALZADO: el calzado seleccionado tiene prioridad sobre el diseño de las uñas de los pies. Si los zapatos cubren los dedos, mantenlos puestos y no descubras, expongas ni remodeles los pies para mostrar las uñas. Aplica detalles de uñas de pies únicamente a los dedos que queden visibles de forma natural.")
+        lines.append("PRIORIDAD DEL CALZADO: el calzado seleccionado tiene prioridad sobre el diseño de las uñas de los pies. Si los zapatos cubren los dedos, mantenlos puestos y no descubras, expongas ni remodeles los pies para mostrar las uñas. Aplica detalles de uñas de pies únicamente a los dedos que queden visibles de forma natural. Si hay referencia de uñas de pies, comprueba el color de cada uña visible de ambos pies por separado y asegúrate de que coincide fielmente con el color elegido. Los modificadores de longitud, forma y acabado de uñas nunca se aplican a los pies.")
         if accessory_refs:
             lines.append("VISIBILIDAD NATURAL DE ACCESORIOS: muestra cada accesorio únicamente si su ubicación queda visible de forma natural con la pose y el encuadre finales. Si la ropa, el pelo, la postura o el recorte lo ocultan, omítelo. Nunca cambies la pose, la ropa, la anatomía ni el encuadre para mostrar un accesorio.")
             for item, n in accessory_refs:
@@ -2884,6 +2921,14 @@ class PromptMixin:
         extra = self.extra.get("1.0", "end").strip()
         if extra:
             lines.append(f"INSTRUCCIONES ADICIONALES DEL USUARIO (también deben cumplirse): {extra}")
+        lines.append(
+            "REVISIÓN ANATÓMICA FINAL — 20 DEDOS: verifica por separado mano izquierda, mano derecha, pie izquierdo y pie derecho. "
+            "Comprueba los diez dedos de las manos y los diez de los pies: anatomía correcta, sin dedos ausentes, duplicados, "
+            "fusionados ni deformados. No inventes ni hagas visibles partes ocultas por la pose, el encuadre o el calzado. "
+            "Revisa una por una todas las uñas que se vean de forma natural. Los modificadores de longitud, forma y acabado "
+            "solo afectan a las uñas de las manos. Si hay referencia de uñas de pies, el color elegido debe ser idéntico en "
+            "las uñas visibles de ambos pies; comprueba y corrige cada pie por separado antes de entregar."
+        )
         if moments_mode:
             lines.append("FORMATO MOMENTS — PRIORIDAD ABSOLUTA: genera un lienzo horizontal panorámico 4:3. Esta composición prevalece sobre cualquier formato u orientación heredados de la BASE o de instrucciones generales.")
         final_style = {
