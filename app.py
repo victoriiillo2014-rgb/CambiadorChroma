@@ -1820,22 +1820,8 @@ class App(PromptMixin, BaseTk):
         """Espera 60 segundos y ofrece guardar o personalizar el diseño generado."""
         if getattr(self, "_final_photo_wait_active", False):
             return
-        # No abandonar silenciosamente el flujo si se perdió la referencia al archivo.
-        design_path = getattr(self, "last_design_path", None)
-        if not design_path or not Path(design_path).is_file():
-            try:
-                design_path = self.save_current_design()
-            except Exception as exc:
-                messagebox.showerror(
-                    "No se pudo guardar el diseño",
-                    "La generación se ha preparado, pero no se ha podido crear el archivo "
-                    "del diseño. No se cerrará ni se eliminará el paquete de fotografías.\\n\\n"
-                    f"Detalle: {exc}",
-                    parent=self,
-                )
-                self.status.configure(text="No se pudo guardar el diseño; el paquete sigue disponible.")
-                return
-        self.last_design_path = Path(design_path)
+        # El diseño solo se crea si el usuario responde «Sí» al terminar la espera.
+        design_path = None
 
         self._final_photo_wait_active = True
 
@@ -1875,18 +1861,6 @@ class App(PromptMixin, BaseTk):
             buttons.pack(fill="x")
 
             def decline_save():
-                nonlocal design_path
-                current_path = Path(design_path)
-                try:
-                    current_path.unlink(missing_ok=True)
-                except Exception as exc:
-                    messagebox.showerror(
-                        "No se pudo descartar el modelo",
-                        f"No se ha podido eliminar el archivo de modelo.\\n\\n{exc}",
-                        parent=win,
-                    )
-                    return
-                self.last_design_path = None
                 win.destroy()
                 close_phase_window()
                 self._cleanup_pending_package()
@@ -1896,6 +1870,19 @@ class App(PromptMixin, BaseTk):
             ttk.Button(buttons, text="Sí", command=show_personalization).pack(side="right")
 
         def show_personalization():
+            nonlocal design_path
+            try:
+                design_path = self.save_current_design()
+                self.last_design_path = Path(design_path)
+            except Exception as exc:
+                messagebox.showerror(
+                    "No se pudo guardar el diseño",
+                    "No se ha podido crear el archivo del diseño. El paquete de fotografías "
+                    "se conservará para que no pierdas el trabajo.\\n\\n"
+                    f"Detalle: {exc}",
+                    parent=win,
+                )
+                return
             for child in frame.winfo_children():
                 child.destroy()
             frame.configure(padding=16)
@@ -2066,7 +2053,7 @@ class App(PromptMixin, BaseTk):
             if not win.winfo_exists():
                 return
             seconds = state["seconds"]
-            label.configure(text=f"Esperando a que termines de generar la imagen…\\n\\n{seconds} segundos")
+            label.configure(text=f"Esperando a que termines de generar la imagen…\n\n{seconds} segundos")
             if seconds <= 0:
                 show_question()
                 return
