@@ -18,7 +18,7 @@ jobs:
   build-windows:
     runs-on: windows-latest
     steps:
-      - name: Descargar código de la rama B
+      - name: Descargar código de la rama C
         uses: actions/checkout@v4
         with:
           ref: 1.12d-independiente-distribucion-B
