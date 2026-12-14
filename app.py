@@ -1642,7 +1642,7 @@ class App(PromptMixin, BaseTk):
             path = root / f"Diseno_{stamp}_{counter}.cdesign"
             counter += 1
         state, images = self._design_state()
-        # Se guarda en la raíz de Prompts, fuera de la carpeta de paquete que se copia a Gemini.
+        # Se guarda en la raíz de Modelos y Prompts, fuera del paquete que se copia a Gemini.
         write_design_archive(path, state, images)
         self.last_design_path = path
         return path
@@ -2247,7 +2247,7 @@ class App(PromptMixin, BaseTk):
 
 
     def change_design_directory(self, parent=None):
-        """Cambia la carpeta de archivos .cdesign sin alterar la carpeta Prompts."""
+        """Cambia la carpeta de archivos .cdesign sin alterar Modelos y Prompts."""
         parent = parent or self
         current = self.cfg.get("directorios", {}).get("disenos", str(app_folder() / "Diseños"))
         selected = filedialog.askdirectory(
