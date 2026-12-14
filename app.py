@@ -4291,7 +4291,10 @@ class App(PromptMixin, BaseTk):
                 max_attachments=10,
                 first_fixed_attachments=2,
                 continuation_fixed_attachments=2,
-                first_reserved_attachments=1 + (1 if use_original_base_background else 0),
+                first_reserved_attachments=(
+                    1 if use_original_base_as_primary
+                    else 1 + (1 if use_original_base_background else 0)
+                ),
                 continuation_reserved_attachments=1,
             )
         except Exception as e:
@@ -4626,38 +4629,21 @@ class App(PromptMixin, BaseTk):
                     ).replace(
                         "original.jpg", "imagen 1 (resultado generado en el paso previo: BASE con mono chroma)"
                     )
-                    if use_original_base_background:
+                    if use_original_base_background and not use_original_base_as_primary:
                         original_background_image = self.slots['base'].image
                         background_reference_number = len(order) + 2
                         order.append({
                             'filename': 'fondo_base_original.jpg',
-                            'label': (
-                                'BASE original — referencia principal de la clienta, su pose y su escenario'
-                                if use_original_base_as_primary
-                                else 'BASE original — fuente exclusiva del escenario, no de la persona'
-                            ),
+                            'label': 'BASE original — fuente exclusiva del escenario, no de la persona',
                             'image': original_background_image,
                         })
-                        if use_original_base_as_primary:
-                            original_base_instruction = (
-                                f'FOTOGRAFÍA BASE ORIGINAL — IMAGEN {background_reference_number} '
-                                '(fondo_base_original.jpg): al no haberse seleccionado FONDO ni POSE, '
-                                'esta es la referencia PRINCIPAL de la clienta. Conserva de ella su identidad '
-                                'reconocible, rostro, cuerpo, proporciones, orientación, postura, posición, '
-                                'encuadre y escenario original. La imagen generada en la fase previa sirve para '
-                                'mantener la continuidad de VickIA y del vestuario del vestidor; no sustituye '
-                                'a la BASE original como referencia de la protagonista. Aplica únicamente los '
-                                'cambios de ropa y demás modificaciones seleccionadas expresamente. '
-                                'No inventes otra pose ni otro fondo.\n\n'
-                            )
-                        else:
-                            original_base_instruction = (
-                                f'FONDO DE BASE ORIGINAL — IMAGEN {background_reference_number} '
-                                '(fondo_base_original.jpg): utiliza esta copia EXCLUSIVAMENTE para recuperar '
-                                'el escenario, su distribución, objetos, perspectiva, encuadre e iluminación. '
-                                'No extraigas de esta copia identidad, anatomía, ropa ni pose. La consulta '
-                                'anatómica se realiza únicamente mediante base_anatomica_original.jpg.\n\n'
-                            )
+                        original_base_instruction = (
+                            f'FONDO DE BASE ORIGINAL — IMAGEN {background_reference_number} '
+                            '(fondo_base_original.jpg): utiliza esta copia EXCLUSIVAMENTE para recuperar '
+                            'el escenario, su distribución, objetos, perspectiva, encuadre e iluminación. '
+                            'No extraigas de esta copia identidad, anatomía, ropa ni pose. La consulta '
+                            'anatómica se realiza únicamente mediante base_anatomica_original.jpg.\\n\\n'
+                        )
                         composition_prompt = original_base_instruction + composition_prompt
                     if len(order) > 8 or len(order) + 2 > 10:
                         raise RuntimeError(
@@ -4687,37 +4673,62 @@ class App(PromptMixin, BaseTk):
                 ):
                     composition_prompt = (
                         'SIN REFERENCIAS FONDO NI POSE — PRIORIDAD DE LA FOTO BASE ORIGINAL: '
-                        'al no haberse seleccionado FONDO ni POSE, conserva como referencia principal '
-                        'la fotografía BASE original de la persona: su encuadre, orientación, postura, '
-                        'posición corporal y apariencia reconocible. La imagen generada en la fase previa '
-                        'solo aporta la continuidad de VickIA y del vestuario; no debe sustituir la foto BASE '
-                        'como referencia de la persona protagonista. La imagen base_anatomica_original.jpg '
-                        'es la fuente de identidad y anatomía, y la persona final debe seguir siendo la misma '
-                        'de esa fotografía. No inventes un fondo o una pose nuevos.\n\n'
+                        'al no haberse seleccionado FONDO ni POSE, utiliza como referencia principal '
+                        'la fotografía BASE original adjunta como fondo_base_original.jpg: su identidad, rostro, '
+                        'cuerpo, proporciones, encuadre, orientación, postura, posición corporal y escenario. '
+                        'Esta BASE se adjunta de nuevo en cada parte de composición y sigue siendo la referencia '
+                        'principal de la protagonista. La imagen generada en la fase previa y las continuaciones '
+                        'solo aportan continuidad del trabajo; no sustituyen la BASE original. Aplica la exclusión '
+                        'de los rasgos seleccionados para modificación. No inventes un fondo o una pose nuevos.\\n\\n'
                         + composition_prompt
                     )
-                # Cada fase vuelve a adjuntar la BASE original como referencia anatómica selectiva.
-                anatomical_reference_number = len(order) + 2
-                order.append({
-                    'filename': 'base_anatomica_original.jpg',
-                    'label': 'BASE original — referencia anatómica exclusiva de rasgos que deben conservarse',
-                    'image': self.slots['base'].image,
-                })
-                anatomy_instruction = (
-                    f'REFERENCIA ANATÓMICA BASE — IMAGEN {anatomical_reference_number} '
-                    '(base_anatomica_original.jpg). Consulta esta fotografía EXCLUSIVAMENTE para estos '
-                    'rasgos que Cambiador ha determinado que deben conservarse sin cambios:\n'
-                    f'{preserve_text}\n\n'
-                    'NO consultes ni recuperes de la BASE original ninguna característica seleccionada para '
-                    'modificación. Ignora expresamente estos rasgos porque deben cambiarse según las instrucciones '
-                    'y referencias específicas de Cambiador:\n'
-                    f'{changed_text}\n\n'
-                    'Si está marcada la casilla «Silueta lisa en la entrepierna (sin bulto)» («Ocultar bulto»), '
-                    'no reproduzcas el volumen genital original. Si no está marcada, conserva el volumen y la anatomía genital masculina que muestra la BASE. Aplica la misma lógica a '
-                    'cada control: solo cambia lo seleccionado y conserva lo demás. La BASE original NO sustituye '
-                    'a la persona ni a la imagen generada anteriormente; es únicamente una fuente anatómica selectiva.\n\n'
-                )
-                composition_prompt = anatomy_instruction + composition_prompt
+                # La BASE original se repite en cada parte para que no se pierda su función.
+                if use_original_base_as_primary:
+                    primary_reference_number = len(order) + 2
+                    order.append({
+                        'filename': 'fondo_base_original.jpg',
+                        'label': 'BASE original — referencia visual principal de identidad, pose y escenario',
+                        'image': self.slots['base'].image,
+                    })
+                    base_reference_instruction = (
+                        f'FOTOGRAFÍA BASE ORIGINAL — IMAGEN {primary_reference_number} '
+                        '(fondo_base_original.jpg): al no haberse seleccionado FONDO ni POSE, esta fotografía '
+                        'es la REFERENCIA VISUAL PRINCIPAL de la clienta en TODAS las partes de composición. '
+                        'Conserva de ella identidad reconocible, rostro, cuerpo, proporciones, orientación, postura, '
+                        'posición, encuadre y escenario original. La imagen generada en la fase previa y las imágenes '
+                        'generadas en partes anteriores mantienen la continuidad del trabajo, pero NO sustituyen esta '
+                        'BASE original como referencia principal de la protagonista.\\n'
+                        'Conserva sin cambios únicamente los rasgos indicados aquí:\\n'
+                        f'{preserve_text}\\n\\n'
+                        'NO recuperes de esta BASE los rasgos seleccionados para modificación; ignóralos expresamente '
+                        'y aplica en su lugar las instrucciones y referencias de Cambiador:\\n'
+                        f'{changed_text}\\n\\n'
+                        'Si está marcada «Silueta lisa en la entrepierna (sin bulto)» («Ocultar bulto»), no reproduzcas '
+                        'el volumen genital original. Si no está marcada, conserva el volumen y la anatomía genital '
+                        'masculina de la BASE. No inventes otra pose ni otro fondo.\\n\\n'
+                    )
+                else:
+                    anatomical_reference_number = len(order) + 2
+                    order.append({
+                        'filename': 'base_anatomica_original.jpg',
+                        'label': 'BASE original — referencia anatómica exclusiva de rasgos que deben conservarse',
+                        'image': self.slots['base'].image,
+                    })
+                    base_reference_instruction = (
+                        f'REFERENCIA ANATÓMICA BASE — IMAGEN {anatomical_reference_number} '
+                        '(base_anatomica_original.jpg). Consulta esta fotografía EXCLUSIVAMENTE para estos '
+                        'rasgos que Cambiador ha determinado que deben conservarse sin cambios:\\n'
+                        f'{preserve_text}\\n\\n'
+                        'NO consultes ni recuperes de la BASE original ninguna característica seleccionada para '
+                        'modificación. Ignora expresamente estos rasgos porque deben cambiarse según las instrucciones '
+                        'y referencias específicas de Cambiador:\\n'
+                        f'{changed_text}\\n\\n'
+                        'Si está marcada la casilla «Silueta lisa en la entrepierna (sin bulto)» («Ocultar bulto»), '
+                        'no reproduzcas el volumen genital original. Si no está marcada, conserva el volumen y la anatomía genital masculina que muestra la BASE. Aplica la misma lógica a '
+                        'cada control: solo cambia lo seleccionado y conserva lo demás. La BASE original NO sustituye '
+                        'a la persona ni a la imagen generada anteriormente; es únicamente una fuente anatómica selectiva.\\n\\n'
+                    )
+                composition_prompt = base_reference_instruction + composition_prompt
                 if len(order) > 8 or len(order) + 2 > 10:
                     raise RuntimeError(
                         f'La composición {index} supera el máximo de 10 adjuntos al incluir la BASE anatómica.'
