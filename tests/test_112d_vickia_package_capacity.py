@@ -96,6 +96,12 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         self.assertNotIn("'filename': 'base_anatomica_original.jpg'", primary_branch)
         self.assertIn("continuation_reserved_attachments=1", method)
 
+    def test_original_base_primary_respects_selected_body_exclusions(self):
+        self.assertIn(
+            "Los rasgos físicos y anatómicos se rigen exclusivamente por las listas de conservación y exclusión siguientes.",
+            APP,
+        )
+
     def test_vestidor_clothing_references_are_hanger_only_and_keep_chroma_suit(self):
         self.assertIn(
             "Estas fotografías se usan exclusivamente para mostrar las prendas colgadas en la percha.",
