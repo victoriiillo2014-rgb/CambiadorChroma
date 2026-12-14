@@ -72,6 +72,33 @@ def _busy_indicator(method):
     wrapped.__doc__ = method.__doc__
     return wrapped
 
+class _CambiadorQueryString(simpledialog._QueryString):
+    """El mismo diálogo askstring de Tk, con colores claros coherentes con Cambiador."""
+    def body(self, master):
+        self.top.configure(background="#f3f5f8")
+        result = super().body(master)
+        for widget in master.winfo_children():
+            if isinstance(widget, tk.Label):
+                widget.configure(background="#f3f5f8", foreground="#202938")
+            elif isinstance(widget, tk.Entry):
+                widget.configure(
+                    background="#ffffff", foreground="#202938",
+                    insertbackground="#202938", relief="solid",
+                )
+        return result
+
+    def buttonbox(self):
+        super().buttonbox()
+        for container in self.top.winfo_children():
+            for widget in container.winfo_children():
+                if isinstance(widget, tk.Button):
+                    widget.configure(
+                        background="#e8eef8", foreground="#202938",
+                        activebackground="#d9e6fa", activeforeground="#202938",
+                        relief="flat", borderwidth=0, padx=12, pady=5,
+                    )
+
+
 class AnimatedLoadingWindow:
     """Pantalla modal que cubre Cambiador mientras termina el último clic."""
     def __init__(self, parent, message="Estoy trabajando. Espera un momento…"):
@@ -1634,11 +1661,11 @@ class App(PromptMixin, BaseTk):
         if not root_value:
             messagebox.showerror("Guardar diseño", "No hay una carpeta de Diseños configurada.", parent=self)
             return
-        name = simpledialog.askstring(
+        name = _CambiadorQueryString(
             "Guardar diseño",
             "Escribe un nombre para este diseño:",
             parent=self,
-        )
+        ).result
         if name is None:
             return
         name = re.sub(r'[<>:"/\\|?*]+', "_", name).strip(" ._")
