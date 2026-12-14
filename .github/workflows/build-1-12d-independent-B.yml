@@ -1,5 +1,5 @@
-name: Build Cambiador 1.12d independiente B
-run-name: Build 1.12d independiente B - ${{ github.sha }}
+name: Build Cambiador 1.12d independiente – rama C
+run-name: Build 1.12d independiente – rama C - ${{ github.sha }}
 
 on:
   push:
@@ -62,7 +62,7 @@ jobs:
       - name: Preparar ZIP de prueba
         shell: pwsh
         run: |
-          $folder = "Cambiador-1.12d-independiente-B"
+          $folder = "Cambiador-1.12d-independiente-C"
           New-Item -ItemType Directory -Force -Path $folder | Out-Null
           Copy-Item "dist/Cambiador/*" $folder -Recurse -Force
           Copy-Item "README.md" $folder -Force
