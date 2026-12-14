@@ -96,6 +96,17 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         self.assertNotIn("'filename': 'base_anatomica_original.jpg'", primary_branch)
         self.assertIn("continuation_reserved_attachments=1", method)
 
+    def test_vestidor_clothing_references_are_hanger_only_and_keep_chroma_suit(self):
+        self.assertIn(
+            "Estas fotografías se usan exclusivamente para mostrar las prendas colgadas en la percha.",
+            APP,
+        )
+        self.assertIn(
+            "La clienta debe conservar exclusivamente el mono chroma indicado en este paso",
+            APP,
+        )
+        self.assertNotIn("no sustituyas la ropa de la protagonista", APP)
+
     def test_vickia_composition_checks_attachment_limit_and_duplicate_names(self):
         start = APP.index("    def _copy_clothed_base_two_step(")
         end = APP.index("    def _copy_instructions_single(", start)
