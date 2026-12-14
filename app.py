@@ -1574,13 +1574,30 @@ class App(PromptMixin, BaseTk):
             "Ojos": repository / "maquillaje" / "ojos",
             "Labios": repository / "maquillaje" / "labios",
         }
-        accessory_folders = {label: repository / "accesorios" / key for key, label in ACCESSORY_OPTIONS}
+        accessory_folders = {
+            "Complementos de cabeza": "complementos_cabeza",
+            "Complementos de pelo": "complementos_pelo",
+            "Gafas": "gafas",
+            "Pendientes": "pendientes",
+            "Piercing": "piercing",
+            "Collares": "collares",
+            "Reloj": "reloj",
+            "Pulseras": "pulseras",
+            "Anillos": "anillos",
+            "Bolsos y riñoneras": "bolsos_rinoneras",
+            "Guantes": "guantes",
+            "Tobilleras": "tobilleras",
+            "Medias": "medias",
+            "Calcetines": "calcetines",
+        }
         if category in category_folders:
             initial_folder = repository / category_folders[category]
         elif category in makeup_folders:
             initial_folder = makeup_folders[category]
         elif category in accessory_folders:
-            initial_folder = accessory_folders[category]
+            initial_folder = repository / "accesorios" / accessory_folders[category]
+        elif category == "tatuajes":
+            initial_folder = repository / "tatuajes"
         else:
             initial_folder = repository
         if not initial_folder.is_dir():
