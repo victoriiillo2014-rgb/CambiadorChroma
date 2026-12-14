@@ -169,8 +169,8 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         self.assertIn("Si no hay foto POSE y la fotografía FONDO contiene una persona principal pertinente", PROMPTS)
         self.assertIn("FINAL BASE HAIR LOCK", PROMPTS)
         self.assertIn("BLOQUEO DEL CABELLO ORIGINAL DE BASE EN EL MONTAJE FINAL", PROMPTS)
-        self.assertIn("Do not redesign, rearrange, mirror, flip, reverse or move the hair", PROMPTS)
-        self.assertIn("No lo rediseñes, reorganices, espejes, voltees, inviertas ni desplaces", PROMPTS)
+        self.assertIn("Never invent, redesign, rearrange, mirror, flip, reverse or move any part of the hairstyle", PROMPTS)
+        self.assertIn("No inventes, rediseñes, reorganices, espejes, voltees, inviertas ni desplaces ninguna parte del cabello o del peinado", PROMPTS)
 
     def test_pose_photo_is_automatic_and_has_priority_in_mono_and_vickia(self):
         self.assertIn("return bool(slot and slot.image is not None)", PROMPTS)
