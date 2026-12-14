@@ -1474,8 +1474,8 @@ class App(PromptMixin, BaseTk):
         self.catalogador_button.configure(text="Catalogador OK")
         self.status.configure(text="Catalogador vinculado correctamente.")
 
-    def select_catalogador_reference(self):
-        """Devuelve (usar_banco, ruta); el selector base no llama a este método."""
+    def select_catalogador_reference(self, category=None):
+        """Abre la carpeta concreta del banco Catalogador cuando conocemos la categoría."""
         exe_value = self.cfg.get("catalogador_exe", "")
         if not self.cfg.get("catalogador_instalado") or not exe_value:
             return False, None
@@ -1495,10 +1495,32 @@ class App(PromptMixin, BaseTk):
         )
         if not use_bank:
             return False, None
+        category_folders = {
+            "peinado": "peinado", "unas_manos": "unas_manos", "unas_pies": "unas_pies",
+            "ropa": "ropa", "parte_arriba": "parte_arriba", "parte_abajo": "parte_abajo",
+            "fondo": "fondo", "pose": "pose", "calzado": "calzado",
+        }
+        makeup_folders = {
+            "Facial completo": repository / "maquillaje" / "facial_completo",
+            "Rostro": repository / "maquillaje" / "rostro",
+            "Ojos": repository / "maquillaje" / "ojos",
+            "Labios": repository / "maquillaje" / "labios",
+        }
+        accessory_folders = {label: repository / "accesorios" / key for key, label in ACCESSORY_OPTIONS}
+        if category in category_folders:
+            initial_folder = repository / category_folders[category]
+        elif category in makeup_folders:
+            initial_folder = makeup_folders[category]
+        elif category in accessory_folders:
+            initial_folder = accessory_folders[category]
+        else:
+            initial_folder = repository
+        if not initial_folder.is_dir():
+            initial_folder = repository
         selected = filedialog.askopenfilename(
             parent=self,
             title="Elegir imagen del Catalogador",
-            initialdir=str(repository),
+            initialdir=str(initial_folder),
             filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
         )
         return True, selected or None
@@ -2372,6 +2394,7 @@ class App(PromptMixin, BaseTk):
 
     def choose_image_path(self, catalogador=True, **kwargs):
         """Abre un selector: banco Catalogador si se solicita, o carpeta normal."""
+        catalogador_category = kwargs.pop("catalogador_category", None)
         self._catalogador_last_selection = False
 
         # Mantener un filtro de imágenes común en todos los selectores que pasan
@@ -2387,7 +2410,7 @@ class App(PromptMixin, BaseTk):
             kwargs["filetypes"] = normalized
 
         if catalogador:
-            use_bank, catalogador_path = self.select_catalogador_reference()
+            use_bank, catalogador_path = self.select_catalogador_reference(catalogador_category)
             if use_bank:
                 self._catalogador_last_selection = bool(catalogador_path)
                 return catalogador_path or ""
@@ -2604,6 +2627,7 @@ class App(PromptMixin, BaseTk):
         if path is None:
             path = self.choose_image_path(
                 title=f"Elegir referencia de maquillaje: {category}",
+                catalogador_category=category,
                 filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
                 parent=self)
         if not path:
@@ -2801,6 +2825,7 @@ class App(PromptMixin, BaseTk):
                 return
         path = self.choose_image_path(
             title=f"Elegir referencia: {kind}",
+            catalogador_category=kind,
             filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
         )
         if not path:
