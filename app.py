@@ -4494,9 +4494,17 @@ class App(PromptMixin, BaseTk):
                 "exclusivamente la persona de original.jpg. No intercambies sus caras, cuerpos, cabellos ni ropas. "
                 "La pose y colocación de la clienta se toman de las instrucciones específicas de este escenario; "
                 "la referencia del escenario no puede cambiar su identidad ni su anatomía. "
-                "Incluye en la parte superior el rótulo «Estoy a punto de conocer a VickIA» y en una franja inferior "
-                "el texto exacto «Mirad cómo VickIA me hizo posar… 😉», con corazones y estilo rosa/morado. "
-                "Mantén ambos textos despejados, grandes y legibles, sin tapar a las personas. "
+                + (
+                    "En la parte superior derecha, dentro de un rótulo luminoso, incluye exactamente: "
+                    "«Estoy a punto de conocer a VickIA» con un corazón. "
+                    "En la parte inferior, dentro de una banda decorativa rosa/morada con corazones, incluye "
+                    "exactamente: «Mirad lo que me hizo ponerme para empezar la transformación. 😉». "
+                    "No añadas ningún otro mensaje, título, etiqueta ni texto. "
+                    if scene == "Vestidor" else
+                    "Incluye en la parte superior el rótulo «Estoy a punto de conocer a VickIA» y en una franja inferior "
+                    "el texto exacto «Mirad cómo VickIA me hizo posar… 😉», con corazones y estilo rosa/morado. "
+                    "Mantén ambos textos despejados, grandes y legibles, sin tapar a las personas. "
+                )
                 + pose_instructions
                 + f"Sustituye toda la ropa de la clienta por {('un MAILLOT DEPORTIVO TÉCNICO DE COMPETICIÓN, de una sola pieza, con manga corta y corte tipo short; las perneras cortas que terminan en la parte superior del muslo y dejan las piernas al descubierto desde ese borde' if vestido_options['tipo'] == 'Corto' else 'un MONO DEPORTIVO TÉCNICO DE COMPETICIÓN LARGO, ajustado y de una sola pieza continua, con mangas hasta las muñecas y perneras hasta los tobillos; no es una camiseta y un pantalón separados')}, "
                 + f"en color {vestido_options['color'].lower()}, tejido técnico elástico, opaco, mate y de compresión. Debe quedar EXTREMADAMENTE CEÑIDO, como una segunda piel: pegado al torso, cintura, caderas, brazos y piernas, sin holguras, bolsas, pliegues ni volumen sobrante. "
