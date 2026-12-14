@@ -4645,12 +4645,22 @@ class App(PromptMixin, BaseTk):
                         )
 
                 composition_prompt = (
-                    'CONTINUACIÓN SOBRE LA IMAGEN GENERADA EN LA FASE ANTERIOR. '
-                    'Identifica a la persona que va con el mono chroma en esa imagen y continúa trabajando '
-                    'sobre esa misma persona. La imagen generada anteriormente mantiene la continuidad de VickIA, '
-                    'del vestuario y de los cambios ya realizados; no reconstruyas esa escena desde cero ni repitas '
-                    'la preparación chroma. VickIA sigue siendo la otra persona de la escena y debe conservar su '
-                    'papel y posición; no confundas ambas personas ni intercambies sus identidades.\n\n'
+                    'CONTINUACIÓN TÉCNICA DE LA PREPARACIÓN PREVIA — NO CONTINUAR SU ESCENA. '
+                    'Identifica a la protagonista que lleva el mono chroma en la imagen generada en la fase anterior. '
+                    'Esa imagen se utiliza únicamente como referencia temporal para continuar la transformación '
+                    'de ESA MISMA persona y conservar los cambios técnicos ya realizados. La composición del '
+                    'vestidor, la peluquería o la mesa de uñas era solo una simulación de preparación y debe '
+                    'DESAPARECER POR COMPLETO en esta imagen final. Elimina totalmente a VickIA: no debe aparecer '
+                    'como persona, asesora, peluquera, manicurista ni de ninguna otra forma. No conserves el '
+                    'vestidor, sus muebles, perchas, prendas colgadas ni ningún elemento del escenario de preparación. '
+                    'Reconstruye la composición final desde cero usando el FONDO seleccionado como escenario; '
+                    'si no se seleccionó FONDO, utiliza exclusivamente el escenario de la fotografía BASE original. '
+                    'La protagonista final es únicamente la persona de la BASE, con su identidad reconocible y '
+                    'los cambios seleccionados. Si se han adjuntado referencias de ropa (ropa.jpg, parte_arriba.jpg '
+                    'o parte_abajo.jpg), utiliza esas prendas para VESTIR a la protagonista en el resultado final, '
+                    'respetando fielmente sus diseños. La instrucción de mostrar esas prendas colgadas en una percha '
+                    'solo correspondía a la simulación previa y NO se aplica a esta composición final. '
+                    'No repitas la preparación chroma ni dejes el mono chroma como vestuario final.\n\n'
                     + composition_prompt
                 )
                 if (
