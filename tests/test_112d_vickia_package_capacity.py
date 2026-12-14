@@ -73,6 +73,32 @@ class VickiaPackageCapacityTests(unittest.TestCase):
             with self.subTest(variable=variable):
                 self.assertIn(f"('{variable}',", setting_block)
 
+    def test_original_base_remains_primary_in_every_vickia_composition_part(self):
+        start = APP.index("    def _copy_clothed_base_two_step(")
+        end = APP.index("    def _copy_instructions_single(", start)
+        method = APP[start:end]
+        self.assertIn(
+            "first_reserved_attachments=(\\n                    1 if use_original_base_as_primary",
+            method,
+        )
+        self.assertIn(
+            "if use_original_base_background and not use_original_base_as_primary:",
+            method,
+        )
+        loop_start = method.index(
+            "for index, (composition_prompt, order) in enumerate(composition_parts, start=1):"
+        )
+        loop_end = method.index("except Exception as e:", loop_start)
+        composition_loop = method[loop_start:loop_end]
+        self.assertIn("if use_original_base_as_primary:", composition_loop)
+        self.assertIn("TODAS las partes de composición", composition_loop)
+        primary_start = composition_loop.index("if use_original_base_as_primary:")
+        primary_end = composition_loop.index("else:", primary_start)
+        primary_branch = composition_loop[primary_start:primary_end]
+        self.assertIn("'filename': 'fondo_base_original.jpg'", primary_branch)
+        self.assertNotIn("'filename': 'base_anatomica_original.jpg'", primary_branch)
+        self.assertIn("continuation_reserved_attachments=1", method)
+
     def test_vickia_composition_checks_attachment_limit_and_duplicate_names(self):
         start = APP.index("    def _copy_clothed_base_two_step(")
         end = APP.index("    def _copy_instructions_single(", start)
