@@ -1006,6 +1006,43 @@ class PromptMixin:
         english = (prompt.startswith("ONE-PASS") or prompt.startswith("Edit the FIRST image")
                    or "MY OWN PHOTO" in prompt or "BASE IDENTITY" in prompt)
 
+        # Autoridad final de postura y fidelidad del cabello. Este bloque se añade
+        # únicamente a los prompts de composición (Mono y composición final VickIA);
+        # la preparación previa del vestidor se construye por separado.
+        if english:
+            prompt += (
+                "\\n\\nFINAL BODY-POSE AUTHORITY — STRICT FALLBACK ORDER: "
+                "1) If a dedicated POSE photo is uploaded, copy its complete body posture only. "
+                "2) If no POSE photo is uploaded and a FONDO photo contains a relevant main person, "
+                "use that person's body posture. 3) If neither source provides a usable person/pose, "
+                "preserve the original BASE body posture. Never let BASE override an available POSE "
+                "or usable FONDO posture. FONDO remains authoritative for the scene, environment, "
+                "objects, lighting, camera viewpoint, framing and composition; POSE never replaces "
+                "those scene properties. Do not mirror or reverse the posture.\\n\\n"
+                "FINAL BASE HAIR LOCK — unless a dedicated hairstyle reference or an explicit hair "
+                "change is selected, preserve the original BASE hair exactly: hairstyle, cut, color, "
+                "length, parting, hairline, volume, texture, direction, orientation, natural fall, "
+                "silhouette and every tied/loose section. Do not redesign, rearrange, mirror, flip, "
+                "reverse or move the hair. No other reference may influence it."
+            )
+        else:
+            prompt += (
+                "\\n\\nAUTORIDAD FINAL DE LA POSTURA CORPORAL — ORDEN ESTRICTO DE PRIORIDAD: "
+                "1) Si hay una fotografía específica en POSE, copia exclusivamente su postura corporal completa. "
+                "2) Si no hay foto POSE y la fotografía FONDO contiene una persona principal pertinente, "
+                "utiliza la postura corporal de esa persona. 3) Si ninguna de esas fuentes aporta una persona "
+                "o postura utilizable, conserva la postura corporal original de BASE. BASE nunca debe imponerse "
+                "sobre una postura disponible en POSE o FONDO. FONDO sigue siendo la autoridad del escenario, "
+                "entorno, objetos, iluminación, punto de vista de cámara, encuadre y composición; POSE nunca "
+                "sustituye esas propiedades de la escena. No espejes ni inviertas la postura.\\n\\n"
+                "BLOQUEO DEL CABELLO ORIGINAL DE BASE EN EL MONTAJE FINAL — salvo que se haya seleccionado "
+                "una referencia específica de PEINADO o un cambio capilar explícito, conserva exactamente "
+                "el cabello original de BASE: peinado, corte, color, longitud, raya, nacimiento, volumen, "
+                "textura, dirección, orientación, caída natural, silueta y cada sección suelta o recogida. "
+                "No lo rediseñes, reorganices, espejes, voltees, inviertas ni desplaces. Ninguna otra referencia "
+                "puede influir en el cabello."
+            )
+
         # El estilo breve también debe respetar la inversión CAMBIOS y los fallbacks
         # de fondo/pose; no depender de las reglas extensas del estilo detallado.
         if self.prompt_style_var.get().startswith("Breve"):
