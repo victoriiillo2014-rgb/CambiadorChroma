@@ -105,7 +105,7 @@ CHECK_DEFAULTS = {
 AUTO = "Automático"
 HEIGHT_OPTIONS = ["Sin editar", "Más alto/a", "Más bajo/a"]
 BUILD_OPTIONS = ["Sin editar", "Más delgado/a", "Más corpulento/a", "Más musculoso/a"]
-INTENSITY_OPTIONS = ["Sutil", "Moderada", "Marcada"]
+INTENSITY_OPTIONS = ["Ligera", "Normal", "Fuerte"]
 HAIR_COLORS = [AUTO, "Negro", "Castaño oscuro", "Castaño claro", "Rubio", "Rubio platino",
                "Pelirrojo", "Gris/plateado", "Fantasía", "Personalizado"]
 HAIR_FANTASY_COLORS = [
@@ -129,11 +129,80 @@ HAIRSTYLE_OPTIONS = [AUTO, "Suelto", "Coleta alta", "Coleta baja", "Moño alto",
                      "Semirrecogido", "Con ondas", "Liso", "Rizado"]
 HAIR_LENGTH_OPTIONS = [AUTO, "Muy corto", "Corto", "Media melena", "Por los hombros", "Largo", "Muy largo"]
 SKIN_OPTIONS = ["Automático", "Más claro", "Más oscuro", "Personalizado"]
-NAIL_LENGTH_OPTIONS = [AUTO, "Muy cortas", "Cortas", "Medias", "Largas", "Muy largas"]
+NAIL_LENGTH_OPTIONS = [AUTO, "Muy cortas", "Cortas", "Algo cortas", "Medias", "Algo largas", "Largas", "Muy largas"]
 NAIL_SHAPE_OPTIONS = [AUTO, "Cuadradas", "Cuadradas redondeadas", "Redondas", "Ovaladas", "Almendra",
                       "Estilete", "Bailarina (coffin)"]
 NAIL_FINISH_OPTIONS = [AUTO, "Brillo", "Mate", "Efecto gel", "Glitter", "Cromado / espejo", "Francesa",
                        "Perlado", "Degradado"]
+
+# Descripciones sencillas que se muestran al elegir cada modificador.
+INTENSITY_DESCRIPTIONS = {
+    "Ligera": "Cambios pequeños y discretos.",
+    "Normal": "Cambios claramente visibles, manteniendo un aspecto natural.",
+    "Fuerte": "Cambios muy evidentes y pronunciados.",
+}
+INTENSITY_DESCRIPTIONS_EN = {
+    "Ligera": "Small, subtle changes.",
+    "Normal": "Clearly visible changes while keeping a natural look.",
+    "Fuerte": "Very noticeable and pronounced changes.",
+}
+NAIL_LENGTH_DESCRIPTIONS = {
+    "Muy cortas": "Uñas casi al ras del dedo, con muy poco borde libre.",
+    "Cortas": "Un poco de borde visible, prácticas y discretas.",
+    "Algo cortas": "Cortas, pero con algo más de longitud.",
+    "Medias": "Longitud intermedia, visible sin destacar demasiado.",
+    "Algo largas": "Más largas que las medias, con una silueta elegante.",
+    "Largas": "Longitud claramente larga y fácil de apreciar.",
+    "Muy largas": "Longitud muy llamativa y pronunciada.",
+}
+NAIL_LENGTH_DESCRIPTIONS_EN = {
+    "Muy cortas": "Almost flush with the fingertip, with very little free edge.",
+    "Cortas": "A small visible free edge, practical and understated.",
+    "Algo cortas": "Short nails, but with a little more length.",
+    "Medias": "Medium length, visible without standing out too much.",
+    "Algo largas": "Longer than medium, with an elegant silhouette.",
+    "Largas": "Clearly long and easy to notice.",
+    "Muy largas": "Very long, bold and pronounced.",
+}
+NAIL_SHAPE_DESCRIPTIONS = {
+    "Cuadradas": "Punta recta y esquinas marcadas.",
+    "Cuadradas redondeadas": "Punta recta con esquinas suavemente redondeadas.",
+    "Redondas": "Borde redondeado que sigue la forma de la yema.",
+    "Ovaladas": "Forma alargada con punta ovalada.",
+    "Almendra": "Laterales afinados y punta suave, como una almendra.",
+    "Estilete": "Laterales muy afinados y punta marcada.",
+    "Bailarina (coffin)": "Laterales afinados y punta recta, como una bailarina.",
+}
+NAIL_SHAPE_DESCRIPTIONS_EN = {
+    "Cuadradas": "Straight tip with defined corners.",
+    "Cuadradas redondeadas": "Straight tip with softly rounded corners.",
+    "Redondas": "Rounded edge following the fingertip.",
+    "Ovaladas": "Elongated shape with an oval tip.",
+    "Almendra": "Tapered sides and a soft almond-like tip.",
+    "Estilete": "Strongly tapered sides and a pointed tip.",
+    "Bailarina (coffin)": "Tapered sides with a flat ballerina-style tip.",
+}
+NAIL_FINISH_DESCRIPTIONS = {
+    "Brillo": "Superficie brillante que refleja la luz.",
+    "Mate": "Superficie sin brillo, con aspecto suave.",
+    "Efecto gel": "Brillo intenso y aspecto pulido, como esmalte de gel.",
+    "Glitter": "Pequeñas partículas de purpurina visibles.",
+    "Cromado / espejo": "Acabado metálico muy reflectante, como un espejo.",
+    "Francesa": "Base natural con la punta de otro color, normalmente blanca.",
+    "Perlado": "Brillo suave con reflejos nacarados.",
+    "Degradado": "Transición gradual entre dos o más tonos.",
+}
+NAIL_FINISH_DESCRIPTIONS_EN = {
+    "Brillo": "Glossy surface that reflects light.",
+    "Mate": "Non-glossy surface with a soft appearance.",
+    "Efecto gel": "High-shine, polished gel-like finish.",
+    "Glitter": "Visible tiny glitter particles.",
+    "Cromado / espejo": "Highly reflective metallic, mirror-like finish.",
+    "Francesa": "Natural base with a contrasting, usually white, tip.",
+    "Perlado": "Soft shine with pearlescent reflections.",
+    "Degradado": "Gradual transition between two or more shades.",
+}
+
 # El tipo se pregunta al cargar la foto del hueco «Ropa», no en un selector permanente.
 CLOTHING_TYPES = ["Vestido", "Conjunto de dos prendas", "Traje de baño", "Conjunto deportivo", "Mono", "Body", "Otros"]
 UPPER_CLOTHING_TYPES = ["Camiseta", "Top", "Polo", "Blusa", "Camisa", "Body", "Chaleco", "Jersey",
