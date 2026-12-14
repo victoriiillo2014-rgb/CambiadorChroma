@@ -384,10 +384,10 @@ class PromptMixin:
     def nail_description(self):
         length = self.nail_length_var.get()
         if length in NAIL_LENGTH_MM:
+            mm = f"{NAIL_LENGTH_MM[length]:g}".replace(".", ",")
             length = (
                 f"{length} (nivel {NAIL_LENGTH_LEVELS[length]}, "
-                f"{str(NAIL_LENGTH_MM[length]).replace('.', ',')} mm de borde libre "
-                "medidos desde la punta del dedo)"
+                f"{mm} mm de borde libre medidos desde la punta del dedo)"
             )
         return self._join_bits([
             ("longitud de las uñas", length),
