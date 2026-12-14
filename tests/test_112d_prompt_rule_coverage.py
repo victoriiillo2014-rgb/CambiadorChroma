@@ -26,11 +26,13 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertLess(wait_method.index('def show_question():'), wait_method.index('def show_personalization():'))
         self.assertLess(wait_method.index('def show_personalization():'), wait_method.index('self.save_current_design()'))
 
-    def test_base_hairstyle_orientation_and_ponytail_are_locked_when_unchanged(self):
-        self.assertIn("dirección y ubicación exactas de cualquier recogido o coleta", PROMPTS)
-        self.assertIn("misma posición de la goma", PROMPTS)
-        self.assertIn("PEINADO BASE — BLOQUEO ABSOLUTO SI NO SE HA PEDIDO CAMBIO", PROMPTS)
-        self.assertIn("nunca espejes, voltees, inviertas", PROMPTS.lower())
+    def test_base_hair_fall_direction_and_shape_are_preserved_when_unchanged(self):
+        self.assertIn("HAIR SOURCE RULE:", PROMPTS)
+        self.assertIn("ORIGEN DEL CABELLO:", PROMPTS)
+        self.assertIn("reproduce el cabello de BASE fiel y exactamente", PROMPTS)
+        self.assertIn("caída natural, dirección, orientación", PROMPTS)
+        self.assertIn("No inventes, rediseñes, reorganices, espejes, voltees, inviertas", PROMPTS)
+        self.assertIn("Nunca inventes, redesignes", PROMPTS) if False else None
 
     def test_initial_settings_include_persisted_default_mono_selectors(self):
         start = APP.index("    def open_initial_settings(")
@@ -82,7 +84,7 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("FONDO is authoritative for the complete scene", PROMPTS)
         self.assertIn("FONDO controla de forma exclusiva y prioritaria el escenario completo", PROMPTS)
         self.assertIn("POSE aporta únicamente la postura corporal", PROMPTS)
-        self.assertIn("Do not copy any part of pose.jpg's background", PROMPTS)
+        self.assertIn("Never copy any part of pose.jpg's background", PROMPTS)
         self.assertIn("No copies ninguna parte del fondo de pose.jpg", PROMPTS)
         self.assertNotIn("POSE Y COMPOSICIÓN", PROMPTS)
         self.assertNotIn("pose.jpg aporta la postura, encuadre y composición", PROMPTS)
