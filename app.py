@@ -742,6 +742,9 @@ class App(PromptMixin, BaseTk):
         self.height_var = body_sv("altura", BODY_ADJUSTMENT_DEFAULTS["altura"])
         self.build_var = body_sv("complexion", BODY_ADJUSTMENT_DEFAULTS["complexion"])
         self.intensity_var = sv("intensidad", BODY_ADJUSTMENT_DEFAULTS["intensidad"])
+        legacy_intensity = {"Sutil": "Ligera", "Moderada": "Normal", "Marcada": "Fuerte"}
+        if self.intensity_var.get() in legacy_intensity:
+            self.intensity_var.set(legacy_intensity[self.intensity_var.get()])
         combo_row(body_f, 0, "Pecho:", self.chest_var, CHEST_OPTIONS)
         combo_row(body_f, 1, "Figura:", self.figure_var, FIGURE_OPTIONS)
         combo_row(body_f, 2, "Altura:", self.height_var, HEIGHT_OPTIONS)
