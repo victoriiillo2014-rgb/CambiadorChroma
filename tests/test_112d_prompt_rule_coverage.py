@@ -3,9 +3,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
+APP = (ROOT / "app.py").read_text(encoding="utf-8")
 
 
 class PromptModeRuleCoverageTests(unittest.TestCase):
+    def test_vestidor_final_discards_vickia_scene_and_uses_selected_clothing(self):
+        start = APP.index("CONTINUACIÓN TÉCNICA DE LA PREPARACIÓN PREVIA")
+        end = APP.index("+ composition_prompt", start)
+        final_handoff = APP[start:end]
+        self.assertIn("DESAPARECER POR COMPLETO", final_handoff)
+        self.assertIn("Elimina totalmente a VickIA", final_handoff)
+        self.assertIn("FONDO seleccionado como escenario", final_handoff)
+        self.assertIn("escenario de la fotografía BASE original", final_handoff)
+        self.assertIn("utiliza esas prendas para VESTIR a la protagonista", final_handoff)
+        self.assertIn("NO se aplica a esta composición final", final_handoff)
+
     def test_brief_prompt_gets_inverse_changes_rule(self):
         start = PROMPTS.index("def build_prompt(self):")
         end = PROMPTS.index("def build_prompts_two_phase(", start)
