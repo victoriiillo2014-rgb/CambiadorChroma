@@ -746,7 +746,12 @@ class App(PromptMixin, BaseTk):
         combo_row(body_f, 1, "Figura:", self.figure_var, FIGURE_OPTIONS)
         combo_row(body_f, 2, "Altura:", self.height_var, HEIGHT_OPTIONS)
         combo_row(body_f, 3, "Complexión:", self.build_var, BUILD_OPTIONS)
-        combo_row(body_f, 4, "Intensidad:", self.intensity_var, INTENSITY_OPTIONS)
+        ttk.Label(body_f, text="Intensidad de las correcciones:").grid(row=4, column=0, sticky="w", padx=(0, 6), pady=2)
+        intensity_combo = ttk.Combobox(body_f, textvariable=self.intensity_var, values=INTENSITY_OPTIONS, state="readonly", width=17)
+        intensity_combo.grid(row=4, column=1, sticky="ew", pady=2)
+        self.intensity_description_label = ttk.Label(body_f, text="", wraplength=250, justify="left")
+        self.intensity_description_label.grid(row=5, column=0, columnspan=2, sticky="w", pady=(0, 3))
+        intensity_combo.bind("<<ComboboxSelected>>", self.update_modifier_descriptions)
 
         # ---- Fila 2 · columna 2: pelo
         hair_f = ttk.LabelFrame(left, text="Pelo", padding=6)
@@ -849,9 +854,17 @@ class App(PromptMixin, BaseTk):
         self.nail_finish_var = sv("unas_acabado", AUTO)
         ttk.Label(nails_f, text="Solo aplicable a manos").grid(
             row=0, column=0, columnspan=2, sticky="w", pady=(0, 3))
-        combo_row(nails_f, 1, "Longitud:", self.nail_length_var, NAIL_LENGTH_OPTIONS)
-        combo_row(nails_f, 2, "Forma:", self.nail_shape_var, NAIL_SHAPE_OPTIONS)
-        combo_row(nails_f, 3, "Acabado:", self.nail_finish_var, NAIL_FINISH_OPTIONS)
+        nail_length_combo = combo_row(nails_f, 1, "Longitud:", self.nail_length_var, NAIL_LENGTH_OPTIONS)
+        self.nail_length_description_label = ttk.Label(nails_f, text="", wraplength=260, justify="left")
+        self.nail_length_description_label.grid(row=2, column=0, columnspan=2, sticky="w", pady=(0, 2))
+        nail_shape_combo = combo_row(nails_f, 3, "Forma:", self.nail_shape_var, NAIL_SHAPE_OPTIONS)
+        self.nail_shape_description_label = ttk.Label(nails_f, text="", wraplength=260, justify="left")
+        self.nail_shape_description_label.grid(row=4, column=0, columnspan=2, sticky="w", pady=(0, 2))
+        nail_finish_combo = combo_row(nails_f, 5, "Acabado:", self.nail_finish_var, NAIL_FINISH_OPTIONS)
+        self.nail_finish_description_label = ttk.Label(nails_f, text="", wraplength=260, justify="left")
+        self.nail_finish_description_label.grid(row=6, column=0, columnspan=2, sticky="w", pady=(0, 2))
+        for combo in (nail_length_combo, nail_shape_combo, nail_finish_combo):
+            combo.bind("<<ComboboxSelected>>", self.update_modifier_descriptions)
 
         # ---- Fila 2 · columna 4: accesorios (sustituye el panel de personalización de ropa)
         # Se mantienen las variables internas de ropa para no romper el prompt ni
@@ -3553,6 +3566,18 @@ class App(PromptMixin, BaseTk):
         """Guarda la preferencia sin borrar el resto de ajustes."""
         self.cfg.setdefault("ajustes", {})["piernas_al_descubierto"] = bool(self.bare_legs_var.get())
         save_config(self.cfg)
+
+    def update_modifier_descriptions(self, _event=None):
+        """Actualiza las explicaciones visibles de los modificadores seleccionados."""
+        pairs = (
+            (getattr(self, "intensity_description_label", None), self.intensity_var.get(), INTENSITY_DESCRIPTIONS),
+            (getattr(self, "nail_length_description_label", None), self.nail_length_var.get(), NAIL_LENGTH_DESCRIPTIONS),
+            (getattr(self, "nail_shape_description_label", None), self.nail_shape_var.get(), NAIL_SHAPE_DESCRIPTIONS),
+            (getattr(self, "nail_finish_description_label", None), self.nail_finish_var.get(), NAIL_FINISH_DESCRIPTIONS),
+        )
+        for label, value, descriptions in pairs:
+            if label is not None:
+                label.configure(text=descriptions.get(value, ""))
 
     def on_skin_tone_selected(self, _event=None):
         """Al elegir «Personalizado», abre directamente la foto de referencia."""
