@@ -160,12 +160,12 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         self.assertIn("frame.configure(padx=18, pady=18)", method)
         self.assertIn("frame.configure(padx=16, pady=16)", method)
         self.assertNotIn("frame.configure(padding=", method)
-        self.assertIn("if seconds <= 0:\\n                show_question()", method)
+        self.assertIn("if seconds <= 0:\n                show_question()", method)
 
     def test_pose_photo_is_automatic_and_has_priority_in_mono_and_vickia(self):
         self.assertIn("return bool(slot and slot.image is not None)", PROMPTS)
         self.assertIn(
-            'if self._pose_reference_active():\\n            priority_filenames.append(FILE_NAMES.get("pose"))',
+            'if self._pose_reference_active():\n            priority_filenames.append(FILE_NAMES.get("pose"))',
             PROMPTS,
         )
         self.assertIn("POSE REFERENCE LOCK", PROMPTS)
