@@ -154,16 +154,16 @@ SKIN_TONE_DESCRIPTIONS_EN = {
     "Chocolate": "Deep, dark brown tone.",
     "Ébano": "Very dark, deep and even tone.",
 }
-NAIL_LENGTH_OPTIONS = [AUTO, "Muy cortas", "Cortas", "Algo cortas", "Medias", "Algo largas", "Largas", "Muy largas"]
-# Medida operativa del borde libre: milímetros que sobresalen de la punta del dedo.
-# No existe una nomenclatura universal de salón; esta escala gradual mantiene saltos visibles.
+NAIL_LENGTH_OPTIONS = [AUTO, "Muy cortas", "Cortas", "Medias", "Largas", "Muy largas", "Extremas"]
+# Escala visual más marcada: milímetros de borde libre que sobresalen de la punta del dedo.
+# Rangos orientativos de proyecto para que cada nivel tenga una diferencia claramente visible.
 NAIL_LENGTH_LEVELS = {
-    "Muy cortas": 0, "Cortas": 1, "Algo cortas": 2, "Medias": 3,
-    "Algo largas": 4, "Largas": 5, "Muy largas": 6,
+    "Muy cortas": 0, "Cortas": 1, "Medias": 2, "Largas": 3,
+    "Muy largas": 4, "Extremas": 5,
 }
 NAIL_LENGTH_MM = {
-    "Muy cortas": 0.5, "Cortas": 2.0, "Algo cortas": 3.5, "Medias": 5.0,
-    "Algo largas": 7.0, "Largas": 9.0, "Muy largas": 12.0,
+    "Muy cortas": (0, 1), "Cortas": (2, 5), "Medias": (6, 10),
+    "Largas": (11, 16), "Muy largas": (17, 22), "Extremas": (23, 30),
 }
 NAIL_SHAPE_OPTIONS = [AUTO, "Cuadradas", "Cuadradas redondeadas", "Redondas", "Ovaladas", "Almendra",
                       "Estilete", "Bailarina (coffin)"]
@@ -182,22 +182,20 @@ INTENSITY_DESCRIPTIONS_EN = {
     "Fuerte": "Very noticeable and pronounced changes.",
 }
 NAIL_LENGTH_DESCRIPTIONS = {
-    "Muy cortas": "Nivel 0 · 0,5 mm de borde libre desde la punta del dedo. Casi al ras, con apenas una línea visible.",
-    "Cortas": "Nivel 1 · 2 mm de borde libre desde la punta del dedo. Cortas, prácticas y discretas.",
-    "Algo cortas": "Nivel 2 · 3,5 mm de borde libre desde la punta del dedo. Un poco más visibles que las cortas.",
-    "Medias": "Nivel 3 · 5 mm de borde libre desde la punta del dedo. Longitud intermedia y claramente apreciable.",
-    "Algo largas": "Nivel 4 · 7 mm de borde libre desde la punta del dedo. Más largas, con una silueta elegante.",
-    "Largas": "Nivel 5 · 9 mm de borde libre desde la punta del dedo. Longitud larga, muy visible.",
-    "Muy largas": "Nivel 6 · 12 mm de borde libre desde la punta del dedo. Longitud muy pronunciada y llamativa.",
+    "Muy cortas": "Nivel 0 · 0–1 mm de borde libre desde la punta del dedo. Casi al ras.",
+    "Cortas": "Nivel 1 · 2–5 mm de borde libre desde la punta del dedo. Longitud corta, claramente visible.",
+    "Medias": "Nivel 2 · 6–10 mm de borde libre desde la punta del dedo. Longitud media, marcada y evidente.",
+    "Largas": "Nivel 3 · 11–16 mm de borde libre desde la punta del dedo. Largas y muy llamativas.",
+    "Muy largas": "Nivel 4 · 17–22 mm de borde libre desde la punta del dedo. Extra largas, muy exageradas.",
+    "Extremas": "Nivel 5 · 23–30 mm de borde libre desde la punta del dedo. Extremadamente largas, dramáticas y muy prominentes.",
 }
 NAIL_LENGTH_DESCRIPTIONS_EN = {
-    "Muy cortas": "Almost flush with the fingertip, with very little free edge.",
-    "Cortas": "A small visible free edge, practical and understated.",
-    "Algo cortas": "Short nails, but with a little more length.",
-    "Medias": "Medium length, visible without standing out too much.",
-    "Algo largas": "Longer than medium, with an elegant silhouette.",
-    "Largas": "Clearly long and easy to notice.",
-    "Muy largas": "Very long, bold and pronounced.",
+    "Muy cortas": "Almost flush with the fingertip, 0–1 mm free edge.",
+    "Cortas": "Short nails, 2–5 mm free edge.",
+    "Medias": "Medium nails, 6–10 mm free edge, clearly visible.",
+    "Largas": "Long nails, 11–16 mm free edge, very noticeable.",
+    "Muy largas": "Extra-long nails, 17–22 mm free edge, dramatically elongated.",
+    "Extremas": "Extreme nails, 23–30 mm free edge, very dramatic and prominent.",
 }
 NAIL_SHAPE_DESCRIPTIONS = {
     "Cuadradas": "Punta recta y esquinas marcadas.",
@@ -266,9 +264,8 @@ HAIRSTYLE_EN = {"Suelto": "worn down", "Coleta alta": "high ponytail", "Coleta b
                 "Con ondas": "waves", "Liso": "straight", "Rizado": "curly"}
 HAIR_LENGTH_EN = {"Muy corto": "very short", "Corto": "short", "Media melena": "medium length",
                   "Por los hombros": "shoulder-length", "Largo": "long", "Muy largo": "very long"}
-NAIL_LENGTH_EN = {"Muy cortas": "very short", "Cortas": "short", "Algo cortas": "slightly short",
-                  "Medias": "medium", "Algo largas": "slightly long", "Largas": "long",
-                  "Muy largas": "very long"}
+NAIL_LENGTH_EN = {"Muy cortas": "very short", "Cortas": "short", "Medias": "medium",
+                  "Largas": "long", "Muy largas": "extra long", "Extremas": "extreme"}
 NAIL_SHAPE_EN = {"Cuadradas": "square", "Cuadradas redondeadas": "squoval", "Redondas": "round", "Ovaladas": "oval",
                  "Almendra": "almond", "Estilete": "stiletto", "Bailarina (coffin)": "coffin"}
 NAIL_FINISH_EN = {"Brillo": "glossy", "Mate": "matte", "Efecto gel": "gel", "Glitter": "glitter",
