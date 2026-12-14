@@ -1,0 +1,28 @@
+name: Comprobar Cambiador 1.12e – rama E
+on:
+  push:
+    branches:
+      - 1.12e-independiente-distribucion-E
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar código de la rama E
+        uses: actions/checkout@v4
+        with:
+          ref: 1.12e-independiente-distribucion-E
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+      - name: Ejecutar pruebas heredadas de D adaptadas a E
+        run: python -m unittest tests.test_112d_attachment_planner tests.test_112d_vickia_package_capacity tests.test_112d_prompt_rule_coverage tests.test_112d_independent_config tests.test_112d_split_pose_scope tests.test_112d_split_manual_modifiers tests.test_directory_configuration -v
+      - name: Comprobar sintaxis Python
+        run: python -m compileall -q app.py cambiador tests
