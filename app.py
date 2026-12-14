@@ -73,7 +73,7 @@ def _busy_indicator(method):
     return wrapped
 
 class _CambiadorQueryString(simpledialog._QueryString):
-    """El mismo diálogo askstring de Tk, con colores claros coherentes con Cambiador."""
+    """El mismo diálogo askstring de Tk, con la paleta azul de Cambiador."""
     def body(self, master):
         self.configure(background="#101b36")
         master.configure(background="#101b36")
@@ -83,8 +83,8 @@ class _CambiadorQueryString(simpledialog._QueryString):
                 widget.configure(background="#101b36", foreground="#ffffff")
             elif isinstance(widget, tk.Entry):
                 widget.configure(
-                    background="#ffffff", foreground="#ffffff",
-                    insertbackground="#ffffff", relief="solid",
+                    background="#ffffff", foreground="#101b36",
+                    insertbackground="#101b36", relief="solid",
                 )
         return result
 
@@ -96,8 +96,8 @@ class _CambiadorQueryString(simpledialog._QueryString):
             for widget in container.winfo_children():
                 if isinstance(widget, tk.Button):
                     widget.configure(
-                        background="#9fc5ff", foreground="#ffffff",
-                        activebackground="#c4dcff", activeforeground="#ffffff",
+                        background="#9fc5ff", foreground="#101b36",
+                        activebackground="#c4dcff", activeforeground="#101b36",
                         relief="flat", borderwidth=0, padx=12, pady=5,
                     )
 
@@ -127,8 +127,8 @@ def _show_cambiador_info(parent, title, message):
         win.destroy()
     tk.Button(
         buttons, text="Aceptar", command=close,
-        background="#9fc5ff", foreground="#ffffff",
-        activebackground="#c4dcff", activeforeground="#ffffff",
+        background="#9fc5ff", foreground="#101b36",
+        activebackground="#c4dcff", activeforeground="#101b36",
         relief="flat", borderwidth=0, padx=16, pady=5,
     ).pack(side="right")
     win.bind("<Return>", lambda _event: close())
