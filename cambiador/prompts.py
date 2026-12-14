@@ -384,14 +384,10 @@ class PromptMixin:
     def nail_description(self):
         length = self.nail_length_var.get()
         if length in NAIL_LENGTH_MM:
-            lower, upper = NAIL_LENGTH_MM[length]
-            mm = (
-                f"más de {lower - 1} mm" if upper is None
-                else f"{lower}–{upper} mm"
-            )
+            mm = NAIL_LENGTH_MM[length]
             length = (
                 f"{length} (nivel {NAIL_LENGTH_LEVELS[length]}, "
-                f"{mm} de borde libre medidos desde la punta del dedo)"
+                f"exactamente {mm} mm de borde libre medidos desde la punta del dedo)"
             )
         return self._join_bits([
             ("longitud de las uñas", length),
@@ -404,14 +400,10 @@ class PromptMixin:
         if length not in NAIL_LENGTH_MM:
             return ""
         value = self._en(NAIL_LENGTH_EN, length)
-        lower, upper = NAIL_LENGTH_MM[length]
-        mm = (
-            f"more than {lower - 1} mm" if upper is None
-            else f"{lower}–{upper} mm"
-        )
+        mm = NAIL_LENGTH_MM[length]
         return (
             f"length: {value}, level {NAIL_LENGTH_LEVELS[length]}, "
-            f"{mm} of free edge extending beyond the fingertip"
+            f"exactly {mm} mm of free edge extending beyond the fingertip"
         )
 
     def nail_skin_source_lines(self, english=False):
