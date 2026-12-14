@@ -525,7 +525,7 @@ class App(PromptMixin, BaseTk):
         top = ttk.Frame(self, padding=10)
         top.grid(row=0, column=0, sticky="ew")
         top.columnconfigure(0, weight=1)
-        title = ttk.Label(top, text="Cambiador", font=("Segoe UI", 16, "bold"))
+        title = ttk.Label(top, text="CAMBIADOR, by VickIA", font=("Segoe UI", 16, "bold"))
         title.grid(row=0, column=0, sticky="w", pady=(0, 8))
         bar = ttk.Frame(top)
         bar.grid(row=1, column=0, sticky="ew")
@@ -1826,17 +1826,35 @@ class App(PromptMixin, BaseTk):
         self._final_photo_wait_active = True
 
         win = tk.Toplevel(self)
-        win.title("Guardar diseño generado")
+        # Ventana de espera rediseñada: compacta, fija y centrada en Cambiador.
+        win.title("Cambiador · Espera de generación")
         win.geometry("390x155")
         win.resizable(False, False)
         win.transient(self)
-        frame = ttk.Frame(win, padding=18)
+        win.configure(background="#101b36")
+        frame = tk.Frame(win, bg="#101b36", padx=20, pady=13)
         frame.pack(fill="both", expand=True)
-        label = ttk.Label(
-            frame, text="", wraplength=340, justify="center",
-            font=("Segoe UI", 10),
+        heading = tk.Label(
+            frame, text="VICKIA", bg="#101b36", fg="#9fc5ff",
+            font=("Segoe UI", 9, "bold"),
         )
-        label.pack(fill="both", expand=True)
+        heading.pack(pady=(0, 5))
+        label = tk.Label(
+            frame, text="Esperando a que termines de generar la imagen…",
+            bg="#101b36", fg="#ffffff", wraplength=340,
+            justify="center", font=("Segoe UI", 10, "bold"),
+        )
+        label.pack(fill="x", pady=(0, 7))
+        timer_label = tk.Label(
+            frame, text="60 s", bg="#101b36", fg="#ffffff",
+            font=("Segoe UI", 23, "bold"),
+        )
+        timer_label.pack()
+        progress = ttk.Progressbar(
+            frame, orient="horizontal", mode="determinate",
+            maximum=60, value=60, length=310,
+        )
+        progress.pack(fill="x", pady=(5, 0))
         state = {"seconds": 60}
 
         def close_phase_window():
@@ -2053,7 +2071,8 @@ class App(PromptMixin, BaseTk):
             if not win.winfo_exists():
                 return
             seconds = state["seconds"]
-            label.configure(text=f"Esperando a que termines de generar la imagen…\n\n{seconds} segundos")
+            timer_label.configure(text=f"{seconds:02d} s")
+            progress.configure(value=seconds)
             if seconds <= 0:
                 show_question()
                 return
@@ -3128,7 +3147,7 @@ class App(PromptMixin, BaseTk):
         """Ventana unificada de modificadores y carpetas de trabajo."""
         win = tk.Toplevel(self)
         win.title("Ajustes")
-        win.geometry("1040x640")
+        win.geometry("1040x720")
         win.resizable(False, False)
         win.transient(self)
 
@@ -3157,6 +3176,31 @@ class App(PromptMixin, BaseTk):
                 row=i // 2, column=i % 2, sticky="w", padx=5, pady=3
             )
         original_values = {key: bool(var.get()) for key, var in variables.items()}
+
+        mono_type_var = tk.StringVar(value=self.cfg.get("vestido_tipo_mono", "Largo"))
+        mono_color_var = tk.StringVar(value=self.cfg.get("vestido_color_chroma", "Verde chroma"))
+        original_mono_values = {
+            "vestido_tipo_mono": mono_type_var.get(),
+            "vestido_color_chroma": mono_color_var.get(),
+        }
+        mono_defaults_frame = ttk.LabelFrame(frame, text="Mono chroma predeterminado", padding=10)
+        mono_defaults_frame.pack(fill="x", pady=(0, 12))
+        mono_defaults_frame.columnconfigure(1, weight=1)
+        ttk.Label(mono_defaults_frame, text="Tipo de mono:").grid(
+            row=0, column=0, sticky="w", padx=5, pady=3
+        )
+        ttk.Combobox(
+            mono_defaults_frame, textvariable=mono_type_var,
+            values=("Corto", "Largo"), state="readonly", width=22,
+        ).grid(row=0, column=1, sticky="w", padx=5, pady=3)
+        ttk.Label(mono_defaults_frame, text="Color del mono:").grid(
+            row=1, column=0, sticky="w", padx=5, pady=3
+        )
+        ttk.Combobox(
+            mono_defaults_frame, textvariable=mono_color_var,
+            values=("Verde chroma", "Blanco neutro", "Azul croma", "Rosa / magenta"),
+            state="readonly", width=22,
+        ).grid(row=1, column=1, sticky="w", padx=5, pady=3)
 
         folders_frame = ttk.LabelFrame(frame, text="Carpetas", padding=10)
         folders_frame.pack(fill="x")
@@ -3219,6 +3263,8 @@ class App(PromptMixin, BaseTk):
             candidate["ajustes_iniciales"] = {
                 key: bool(var.get()) for key, var in variables.items()
             }
+            candidate["vestido_tipo_mono"] = mono_type_var.get()
+            candidate["vestido_color_chroma"] = mono_color_var.get()
             if not save_config(candidate):
                 messagebox.showerror(
                     "No se pudieron guardar los ajustes",
@@ -3227,7 +3273,13 @@ class App(PromptMixin, BaseTk):
                 )
                 return False
             self.cfg["ajustes_iniciales"] = dict(candidate["ajustes_iniciales"])
+            self.cfg["vestido_tipo_mono"] = candidate["vestido_tipo_mono"]
+            self.cfg["vestido_color_chroma"] = candidate["vestido_color_chroma"]
             original_values.update(candidate["ajustes_iniciales"])
+            original_mono_values.update({
+                "vestido_tipo_mono": candidate["vestido_tipo_mono"],
+                "vestido_color_chroma": candidate["vestido_color_chroma"],
+            })
             self.status.configure(text="Ajustes guardados.")
             if close_window:
                 win.destroy()
@@ -3235,7 +3287,11 @@ class App(PromptMixin, BaseTk):
 
         def close_settings():
             current_values = {key: bool(var.get()) for key, var in variables.items()}
-            if current_values != original_values:
+            current_mono_values = {
+                "vestido_tipo_mono": mono_type_var.get(),
+                "vestido_color_chroma": mono_color_var.get(),
+            }
+            if current_values != original_values or current_mono_values != original_mono_values:
                 choice = messagebox.askyesnocancel(
                     "Cambios sin guardar",
                     "Hay cambios sin guardar. ¿Quieres guardar los cambios antes de cerrar?",
