@@ -908,14 +908,12 @@ class App(PromptMixin, BaseTk):
         self.skin_custom_var = sv("tono_piel_personalizado", "")
         self.skin_reference_image = None
         skin_tone_combo = combo_row(skin_f, 0, "Tono:", self.skin_tone_var, SKIN_OPTIONS)
-        skin_tone_combo.bind("<<ComboboxSelected>>", self.on_skin_tone_selected)
-        skin_ref_frame = ttk.Frame(skin_f)
-        skin_ref_frame.grid(row=1, column=0, columnspan=2, sticky="w", pady=2)
-        self.skin_ref_frame = skin_ref_frame
-        ttk.Button(skin_ref_frame, text="Foto de referencia…", command=self.choose_skin_reference).pack(side="left")
-        self.skin_ref_label = ttk.Label(skin_ref_frame, text="Sin foto", width=14)
-        self.skin_ref_label.pack(side="left", padx=6)
-        ttk.Button(skin_ref_frame, text="Quitar", command=self.clear_skin_reference).pack(side="left")
+        skin_tone_combo.bind("<<ComboboxSelected>>", self.update_modifier_descriptions)
+        self.skin_tone_description_label = ttk.Label(skin_f, text="", wraplength=260, justify="left")
+        self.skin_tone_description_label.grid(row=1, column=0, columnspan=2, sticky="w", pady=(0, 2))
+        # Marco antiguo conservado oculto para que los diseños heredados puedan cargarse sin romperse.
+        self.skin_ref_frame = ttk.Frame(skin_f)
+        self.skin_ref_label = ttk.Label(self.skin_ref_frame, text="Sin foto", width=14)
 
         nails_f = ttk.LabelFrame(mid, text="Uñas", padding=6)
         self.nails_frame = nails_f
@@ -977,7 +975,7 @@ class App(PromptMixin, BaseTk):
         self.clothing_var.trace_add("write", lambda *_: self.update_bare_legs_option())
         self.update_bare_legs_option()
 
-        # Los selectores de color solo aparecen cuando se elige «Personalizado» (o «Otra foto» en piel).
+        # Los selectores de color solo aparecen cuando se elige «Personalizado» para el pelo.
         self.hair_color_var.trace_add("write", lambda *_: self.update_color_controls())
         self.hair_custom_var.trace_add("write", lambda *_: self.update_color_controls())
         self.hair_fantasy_var.trace_add("write", lambda *_: self.update_color_controls())
@@ -3685,6 +3683,7 @@ class App(PromptMixin, BaseTk):
     def update_modifier_descriptions(self, _event=None):
         """Actualiza las explicaciones visibles de los modificadores seleccionados."""
         pairs = (
+            (getattr(self, "skin_tone_description_label", None), self.skin_tone_var.get(), SKIN_TONE_DESCRIPTIONS, SKIN_TONE_DESCRIPTIONS_EN),
             (getattr(self, "intensity_description_label", None), self.intensity_var.get(), INTENSITY_DESCRIPTIONS, INTENSITY_DESCRIPTIONS_EN),
             (getattr(self, "nail_length_description_label", None), self.nail_length_var.get(), NAIL_LENGTH_DESCRIPTIONS, NAIL_LENGTH_DESCRIPTIONS_EN),
             (getattr(self, "nail_shape_description_label", None), self.nail_shape_var.get(), NAIL_SHAPE_DESCRIPTIONS, NAIL_SHAPE_DESCRIPTIONS_EN),
@@ -3697,12 +3696,9 @@ class App(PromptMixin, BaseTk):
                 label.configure(text=f"{es}\\n{en}" if es and en else es or en)
 
     def on_skin_tone_selected(self, _event=None):
-        """Al elegir «Personalizado», abre directamente la foto de referencia."""
-        if self.skin_tone_var.get() != "Personalizado":
-            return
+        """Compatibilidad con llamadas antiguas; los tonos ya no usan foto personalizada."""
+        self.update_modifier_descriptions()
         self.update_color_controls()
-        if self.skin_reference_image is None:
-            self.after_idle(self.choose_skin_reference)
 
     def _make_color_picker(self, parent, row, variable, button_text, title):
         """Fila con botón, muestra de color y código hexadecimal (oculta hasta que haga falta)."""
