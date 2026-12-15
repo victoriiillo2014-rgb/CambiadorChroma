@@ -34,7 +34,7 @@ jobs:
           tests.test_112d_independent_config
           tests.test_112d_split_pose_scope
           tests.test_112d_split_manual_modifiers
-          tests.test_directory_configuration -v
+          tests.test_directory_configuration tests.test_116h_scope -v
       - name: Comprobar sintaxis Python
         run: python -m compileall -q app.py cambiador tests
       - name: Generar icono
