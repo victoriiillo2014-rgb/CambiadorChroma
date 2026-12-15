@@ -2172,43 +2172,6 @@ class PromptMixin:
         base_filename = "original.jpg" if self.base_is_normal else "mono.jpg"
         order = []
         lines = [
-                self.image_tool_line(),
-                f"FOTO BASE: {base_filename} es la fotografía original elegida por el usuario. Puede ser cualquier tipo de fotografía (cuerpo entero, medio cuerpo, manos, pies o una escena donde solo algunas uñas sean visibles). Edita directamente esa misma imagen y devuelve la fotografía modificada.",
-                "MODO SOLO UÑAS — EDICIÓN SELECTIVA: modifica exclusivamente las uñas de manos y/o pies que estén realmente visibles de forma natural en la BASE. No presupongas que la BASE es un primer plano de una mano.",
-                "CONSERVACIÓN ABSOLUTA: conserva identidad, rostro, anatomía, manos, dedos, pies, dedos de los pies, piel, pose, ropa, accesorios, fondo, encuadre, perspectiva e iluminación. No inventes, añadas, reconstruyas, muevas ni hagas aparecer manos, pies o dedos ocultos. No cambies pose, ropa ni recorte para mostrar uñas que no se ven.",
-                "FIDELIDAD E INTEGRACIÓN: cada diseño debe seguir la curvatura y superficie de cada uña individual. Conserva todos los colores, dibujos, líneas, patrones, decoración, distribución, acabado, textura y pequeños detalles de la referencia correspondiente. No simplifiques, omitas, inventes, reorganices, espejes ni reinterpretes ningún elemento. Los bordes deben ser naturales, sin efecto pegatina ni contornos recortados; adapta brillos, reflejos y sombras suaves a la luz real de la escena.",
-            ]
-            lines.extend(self.nail_skin_source_lines(english=False))
-            if self.slots["unas_manos"].image is not None:
-                order.append({"filename": FILE_NAMES["unas_manos"], "label": NAMES["unas_manos"], "image": self.slots["unas_manos"].image})
-                lines.append(f"REFERENCIA EXCLUSIVA DE UÑAS DE MANOS: {FILE_NAMES['unas_manos']} es la autoridad visual para las uñas de las manos. Reproduce fielmente cada diseño visible, sin copiar la mano, dedos ni piel de la referencia.")
-            else:
-                lines.append("SIN REFERENCIA DE UÑAS DE MANOS: utiliza las uñas de la BASE como fuente. Si no hay selectores activos, consérvalas exactamente; si los hay, modifica solo los atributos seleccionados y conserva todos los demás detalles originales.")
-            if self.slots["unas_pies"].image is not None:
-                order.append({"filename": FILE_NAMES["unas_pies"], "label": NAMES["unas_pies"], "image": self.slots["unas_pies"].image})
-                lines.append(f"REFERENCIA EXCLUSIVA DE UÑAS DE PIES: {FILE_NAMES['unas_pies']} es la autoridad visual para las uñas de los pies. Reproduce fielmente cada diseño visible, sin copiar los pies, dedos ni piel de la referencia. El color elegido en esta referencia debe coincidir en todas las uñas visibles de ambos pies; revisa el pie izquierdo y el derecho por separado y corrige cualquier diferencia de tono, intensidad, brillo o cobertura.")
-            else:
-                lines.append("SIN REFERENCIA DE UÑAS DE PIES: conserva exactamente las uñas de los pies de la BASE, incluido su color; no inventes un diseño ni apliques los modificadores de manos.")
-            nail_desc = self.nail_description()
-            if nail_desc:
-                lines.append(f"AJUSTES DE UÑAS DE LA APLICACIÓN ({nail_desc}): combina todos los selectores activos y modifica únicamente los atributos indicados. Si hay referencia de manos, conserva de ella todos los demás detalles; si no la hay, conserva esos detalles de BASE. Se aplican exclusivamente a las uñas de las manos y nunca deben alterar ni sustituir el diseño ni el color elegido para las uñas de los pies.")
-            if self.image_style_enabled():
-                # Las instrucciones de estilo se generan en castellano junto al resto del prompt.
-                lines.append(self.image_style_line_es())
-            else:
-                lines.append(
-                    "REALISMO FOTOGRÁFICO: conserva la textura real de la piel, poros visibles cuando la resolución lo permita, "
-                    "variaciones naturales de tono, vello fino e imperfecciones leves. Evita filtros de belleza, piel plástica "
-                    "y suavizado uniforme. Integra esmalte y decoración con reflejos, brillo, desgaste sutil y sombras "
-                    "coherentes con la iluminación ambiental original. Mantén bordes orgánicos y detalles nítidos; "
-                    "no añadas desenfoque de movimiento artificial ni grano excesivo."
-                )
-            lines.extend(self.fidelity_lines_es())
-            extra = self.extra.get("1.0", "end").strip()
-            if extra:
-                lines.append(f"INSTRUCCIONES ADICIONALES DEL USUARIO (también deben cumplirse): {extra}")
-            return "\n".join(lines), order
-        lines = [
             self.image_tool_line(),
             f"PRUEBA VIRTUAL DE VESTUARIO PERSONAL: en la imagen BASE ({base_filename}) aparezco yo. Estoy utilizando Cambiador para probarme virtualmente las prendas seleccionadas y comprobar cómo me quedan, como en un probador o catálogo de moda. Edita mi propia fotografía; no generes otra persona.",
             "Conserva mi identidad reconocible, mi rostro y mis características físicas. No generes otra persona ni sustituyas mi apariencia por la de alguien que aparezca en las referencias.",
