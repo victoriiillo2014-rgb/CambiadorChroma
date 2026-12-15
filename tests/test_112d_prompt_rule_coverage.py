@@ -115,10 +115,10 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("prompt, order = self.build_prompt_detailed()", builder)
         detailed = PROMPTS[PROMPTS.index("def build_prompt_detailed(self):"):]
         nails = PROMPTS[PROMPTS.index("def build_prompt_nails(self):"):]
-        self.assertIn("image_style_line_es()", detailed)
-        self.assertIn("image_style_line_es()", nails)
-        self.assertNotIn("lines.append(self.image_style_line_en())", detailed)
-        self.assertNotIn("lines.append(self.image_style_line_en())", nails)
+        self.assertIn("lines.append(self.image_style_line_en())", detailed)
+        self.assertIn("lines.append(self.image_style_line_en())", nails)
+        self.assertNotIn("lines.append(self.image_style_line_es())", detailed)
+        self.assertNotIn("lines.append(self.image_style_line_es())", nails)
 
     def test_generation_packages_keep_the_two_rule_documents_separate(self):
         self.assertIn("def write_general_visual_rules_files(self, target_dir):", PROMPTS)
