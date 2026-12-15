@@ -1,0 +1,45 @@
+name: Validar rama independiente G
+run-name: Validación de rama G - ${{ inputs.ref || '1.12g-independiente-distribucion-G' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Rama que se va a validar
+        required: true
+        default: 1.12g-independiente-distribucion-G
+        type: string
+  workflow_call:
+    inputs:
+      ref:
+        description: Rama que se va a validar
+        required: false
+        default: 1.12g-independiente-distribucion-G
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  test-attachment-planner:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar la rama seleccionada
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || '1.12g-independiente-distribucion-G' }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Ejecutar pruebas específicas de división
+        run: |
+          python -m unittest \
+            tests.test_112d_attachment_planner \
+            tests.test_112d_vickia_package_capacity \
+            tests.test_112d_prompt_rule_coverage \
+            tests.test_112d_independent_config \
+            tests.test_112d_split_pose_scope \
+            tests.test_112d_split_manual_modifiers
+      - name: Comprobar sintaxis Python de los módulos modificados
+        run: |
+          python -m py_compile app.py cambiador/prompts.py cambiador/referencias.py
