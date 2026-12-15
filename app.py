@@ -5020,7 +5020,7 @@ class App(PromptMixin, BaseTk):
         except Exception as e:
             getattr(self, "_close_generation_wait", lambda: None)()
             details = traceback.format_exc()
-            log_path = Path.home() / "Cambiador_error_generacion_1_12c2.txt"
+            log_path = Path.home() / "Cambiador_error_generacion_1_16_independiente.txt"
             try:
                 log_path.write_text(details, encoding="utf-8")
             except Exception:
