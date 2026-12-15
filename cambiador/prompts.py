@@ -2500,7 +2500,8 @@ class PromptMixin:
             "Repite esta comprobación antes de generar y durante la revisión final. La característica modificada nunca debe recuperarse de BASE, ni siquiera parcialmente."
         )
         if self.image_style_enabled():
-            lines.append(self.image_style_line_es())
+            # Excepción acordada: las instrucciones propias de cada estilo visual permanecen en inglés.
+            lines.append(self.image_style_line_en())
         else:
             lines.append(
                 "REALISMO FOTOGRÁFICO GENERAL — OBLIGATORIO EN TODA LA COMPOSICIÓN: el resultado debe parecer una "
