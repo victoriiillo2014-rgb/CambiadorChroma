@@ -2,6 +2,34 @@
 # TEXTO 1 — INTEGRIDAD VISUAL, COHERENCIA FÍSICA Y CALIDAD DE DETALLE
 Reglas obligatorias durante todo el encargo y todas sus partes. Se aplican al construir, revisar y corregir cada resultado.
 
+## MARCO ÚNICO DE INSTRUCCIONES, IDIOMA Y PRIORIDADES
+
+Este documento reúne las reglas generales comunes de integridad visual, coherencia física, fidelidad y calidad fotográfica. Se aplica junto con el único mensaje de instrucciones que construye Cambiador. No existen modalidades «breve» y «detallada», ni deben generarse versiones paralelas, resúmenes alternativos o bloques generales duplicados. Todas las instrucciones aplicables forman un único encargo coherente.
+
+Las reglas generales se redactan en castellano. No se repiten en inglés ni se mantienen traducciones paralelas que puedan contradecirse. La única excepción son las instrucciones propias de determinados estilos visuales cuando su bloque específico esté diseñado en inglés; esa excepción no cambia el idioma de las reglas comunes. Las instrucciones exclusivas de VickIA permanecen en su apartado específico y solo se aplican cuando corresponda: no se duplican aquí ni se convierten en reglas generales para otros modos.
+
+### Prioridad de las órdenes y límites de edición
+
+1. Las instrucciones expresas del usuario y los controles, casillas, opciones e intensidades seleccionados en Cambiador son requisitos directos. No son sugerencias ni pueden ser anulados por valores predeterminados, inferencias de la IA o fotografías de referencia de otra categoría.
+2. Cuando el usuario selecciona cambiar una característica, la fotografía BASE deja de ser la autoridad para esa característica concreta. Ignora su forma, aspecto o valor original desde el principio; no lo memorices para sustituirlo después ni lo mezcles con la nueva referencia. Aplica la referencia o el ajuste seleccionado y conserva intactas las demás características de BASE que no se hayan autorizado a cambiar.
+3. Cada fotografía de referencia controla exclusivamente la categoría que el usuario le ha asignado. No transfieras rasgos, prendas, identidad, anatomía, colores, objetos ni detalles entre categorías. Una referencia no concede permiso para modificar elementos ajenos a su función.
+4. La identidad reconocible de la persona principal procede de BASE, salvo una instrucción expresa distinta. Las referencias de ropa, pelo, maquillaje, pose, fondo, calzado, uñas o accesorios aportan únicamente los rasgos de su categoría; no sustituyen por sí mismas el rostro, la identidad ni la complexión de BASE.
+5. FONDO es la autoridad para el escenario, el entorno, los objetos, la perspectiva de cámara, el encuadre, la iluminación y la composición espacial. POSE es la autoridad para la postura corporal completa: orientación, torso, hombros, brazos, manos, piernas, pies, equilibrio y distribución del peso. Si existe una referencia POSE dedicada, prevalece para la postura. Si no existe y FONDO contiene una persona cuya postura sea pertinente, puede utilizarse esa postura sin copiar su identidad, rostro, complexión ni ropa. Si ninguna de esas referencias proporciona una postura aplicable, se conserva la postura de BASE.
+6. Una característica no seleccionada para modificación se conserva. Una zona oculta, borrosa o fuera de encuadre no autoriza a inventar detalles. Si una orden no permite determinar con seguridad el elemento afectado, limita la intervención a lo inequívocamente indicado.
+
+### Unidad del encargo y continuidad
+
+La IA debe leer y aplicar conjuntamente las instrucciones generales, las instrucciones específicas de Cambiador y las referencias adjuntas, sin escoger entre versiones alternativas. Antes de generar, debe resolver las prioridades y comprobar que las órdenes son compatibles. Durante la revisión, debe conservar todos los aciertos y corregir solo defectos reales o incumplimientos de una instrucción expresa.
+
+El resultado solicitado es una única imagen final completa. La división en varias partes solo se utiliza cuando el número de referencias o una limitación técnica impide enviar todo el material en una sola petición. Esa división no constituye una modalidad breve o detallada: todas las partes pertenecen al mismo encargo, mantienen las mismas reglas y deben continuar sobre el resultado generado en la parte anterior, sin reiniciar ni deshacer cambios correctos.
+
+### Relación con el documento de orden global
+
+La única secuencia obligatoria de análisis y composición es la que figura en el tercer documento adjunto, dedicado al orden global de 11 pasos. Este Texto 1 aporta criterios de fidelidad, inspección, coherencia y corrección; no crea otra secuencia, no cambia el orden de los 11 pasos, no los sustituye ni añade pasos. El documento de orden global se conserva como referencia independiente e intacta.
+
+Los procedimientos especiales descritos en este Texto 1 mantienen sus propios activadores y límites. No se incorporan instrucciones sobre espejos, cristales o reflejos al documento de los 11 pasos ni se altera su secuencia. Una comprobación visual nunca concede por sí sola permiso para modificar una zona.
+
+
 ## 1. Anatomía humana y extremidades
 Anatomía completa y proporcionada, coherente con perspectiva, postura y encuadre. Mantén continuidad entre hombros, brazos, codos, muñecas y manos, y entre caderas, muslos, rodillas, pantorrillas, tobillos y pies. Respeta la longitud, el volumen, la orientación y la posición real de cada pierna; no las endereces, cruces, separes, alargues, acortes ni cambies sus apoyos para imponer una pose estándar. Conserva la postura de las piernas que corresponde a la fotografía y a la acción. Evita extremidades duplicadas, amputadas, fusionadas, desconectadas, imposibles o que atraviesen objetos. Respeta lateralidad, escala, articulaciones, volumen y apoyos. No inventes partes ocultas.
 
@@ -134,7 +162,7 @@ Las zonas de manos y pies, las zonas de interacción y los espejos señalados no
 Lee íntegramente las instrucciones adicionales antes de generar. Desglosa cada frase en órdenes concretas e identifica para cada una la persona, componente, prenda, accesorio, parte del cuerpo, zona, acción y referencia a la que se aplica. Asocia cada orden con el objetivo correcto y ejecuta todas las órdenes compatibles. Las indicaciones explícitas y específicas del usuario prevalecen sobre reglas genéricas, valores predeterminados y deducciones de la IA. No omitas, generalices ni extiendas una orden a otras personas o elementos. Si falta información, no inventes detalles y conserva sin cambios lo que no esté claramente indicado. Antes de entregar, verifica cada orden por separado y confirma que se aplicó al objetivo correcto. En continuaciones, conserva las instrucciones previas vigentes y aplica las nuevas sin revertir correcciones anteriores.
 
 ## 34. Protocolo global de 11 pasos
-El único orden obligatorio es el descrito en «Secuencia global obligatoria de análisis y generación» al principio de este documento. No añadas una secuencia alternativa ni cambies sus 11 pasos.
+El único orden obligatorio es el descrito en el tercer documento adjunto, dedicado a la «Secuencia global obligatoria de análisis y generación» de 11 pasos. Este apartado no reproduce ni modifica esa secuencia. No añadas una secuencia alternativa ni cambies sus 11 pasos.
 
 ## Principio de actuación
 Conserva todo lo correcto y coherente. Corrige únicamente defectos o incumplimientos reales, sin estropear aciertos ni introducir nuevos errores. No rehagas innecesariamente la imagen, no inventes detalles y no sacrifiques fidelidad para conseguir perfección artificial.
@@ -143,7 +171,7 @@ Conserva todo lo correcto y coherente. Corrige únicamente defectos o incumplimi
 
 Estas reglas específicas solo se activan cuando el usuario marca expresamente «¿Contiene espejos?» y delimita una o varias zonas. Las coordenadas delimitan las únicas superficies en las que está autorizado modificar reflejos.
 
-El análisis de los espejos marcados se integra en la secuencia global: examina y memoriza los reflejos originales en el paso 1, comprueba su correspondencia con las personas reales en el paso 4 y actualiza los reflejos de las personas sustitutas en el paso 8, antes de incorporar definitivamente a las personas reales. La comprobación final se realiza en el paso 11 junto con el resto de la imagen. No crees un orden de trabajo alternativo.
+La revisión de los espejos marcados se realiza dentro de las comprobaciones generales de la escena y respeta el orden global existente. No añade pasos, no asigna fases propias a los reflejos y no crea un orden de trabajo alternativo.
 
 Limita toda modificación, sustitución o reconstrucción de reflejos a los espejos señalados expresamente. Las ventanas, cristales, metales, agua y cualquier otra superficie reflectante no marcada deben permanecer intactos. Revisar visualmente una superficie no concede permiso para modificarla. Si la casilla está desactivada, conserva intactos los reflejos existentes.
 
