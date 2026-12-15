@@ -174,11 +174,10 @@ class PromptMixin:
             )
         if style == "Pixel Art":
             return (
-                "PIXEL ART VISUAL STYLE ONLY: render the same image as high-quality retro 16-bit/32-bit game pixel art. "
-                "Change ONLY the visual style; preserve all content and identity, anatomy, proportions, hands, feet, pose, "
-                "laterality, clothes, hair, colors, accessories, glasses, makeup, nails, objects, background, framing, "
-                "camera angle and references. Build the entire scene from crisp visible pixels with dithering, defined "
-                "pixelated edges and a vibrant harmonious palette. No modern smoothing or blur filters."
+                "PIXEL ART VISUAL STYLE ONLY — unmistakable, strongly pixelated retro videogame rendering. Rebuild the ENTIRE image from a deliberately low-resolution grid of large, clearly visible square pixels, as if created for a classic 8-bit/16-bit game sprite and background. "
+                "Use chunky pixel clusters, hard stepped silhouettes, obvious block-by-block edges, limited carefully chosen game-palette colors, deliberate color banding and visible dithering. Pixel blocks must remain clearly discernible across the face, hair, skin, clothing, accessories and every part of the background; simplify shading into discrete pixel clusters rather than smooth gradients. "
+                "The result must look like genuine hand-crafted pixel art, NOT anime, NOT a smooth digital illustration, NOT vector art and NOT a photograph with a pixel filter. Avoid anti-aliasing, subpixel detail, smooth contours, soft gradients, blur, painterly strokes and glossy 3D rendering. "
+                "Change ONLY the visual style; preserve all content and identity, anatomy, proportions, hands, feet, pose, laterality, clothes, hair, colors, accessories, glasses, makeup, nails, objects, background, framing, camera angle and references."
             )
         if style == "LEGO":
             return (
@@ -2144,7 +2143,7 @@ class PromptMixin:
 
         if self.image_style_enabled():
             # Las instrucciones de estilos visuales se conservan deliberadamente en inglés.
-            lines.append(self.image_style_line_es());
+            lines.append(self.image_style_line_en());
         else:
             lines.append(
                 "REALISMO FOTOGRÁFICO: conserva la textura real de la piel, los poros visibles cuando la resolución lo permita, las variaciones naturales de tono, el vello fino y las pequeñas imperfecciones. Integra el esmalte y la decoración sobre la curvatura real de cada uña, con bordes naturales, reflejos, brillos y sombras coherentes con la iluminación de la escena. Evita el efecto pegatina, los bordes recortados, la piel plástica, los filtros de belleza y el suavizado artificial. Mantén los detalles nítidos."
@@ -2513,7 +2512,7 @@ class PromptMixin:
         )
         if self.image_style_enabled():
             # Las instrucciones de estilo se generan en castellano junto al resto del prompt.
-            lines.append(self.image_style_line_es())
+            lines.append(self.image_style_line_en())
         else:
             lines.append(
                 "REALISMO FOTOGRÁFICO GENERAL — OBLIGATORIO EN TODA LA COMPOSICIÓN: el resultado debe parecer una "
