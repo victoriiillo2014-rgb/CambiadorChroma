@@ -41,6 +41,7 @@ jobs:
           --add-data "icono.ico;."
           --add-data "assets;assets"
           --add-data "cambiador/texto_1_integridad_visual.txt;cambiador"
+          --add-data "cambiador/complemento_integridad_visual.txt;cambiador"
           --collect-all google.genai
           --collect-all tkinterdnd2
           app.py
@@ -50,6 +51,8 @@ jobs:
           $folder = "Cambiador-1.16_independiente-G"
           New-Item -ItemType Directory -Force -Path $folder | Out-Null
           Copy-Item "dist/Cambiador/*" $folder -Recurse -Force
+          Copy-Item "cambiador/texto_1_integridad_visual.txt" "$folder/Texto_1_Reglas_generales.txt" -Force
+          Copy-Item "cambiador/complemento_integridad_visual.txt" "$folder/Complemento_Integridad_Visual.txt" -Force
           Copy-Item "README.md" $folder -Force
           Compress-Archive -Path "$folder/*" -DestinationPath "$folder.zip" -Force
       - name: Publicar ZIP como artefacto de prueba
