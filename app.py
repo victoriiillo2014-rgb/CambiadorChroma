@@ -1090,8 +1090,11 @@ class App(PromptMixin, BaseTk):
         ).grid(row=3, column=0, sticky="w", pady=(3, 0))
         ttk.Label(fmt_row, text="Mensaje:").pack(side="left", padx=(12, 0))
         self.prompt_style_var = sv("estilo_mensaje", PROMPT_STYLES[0])
-        ttk.Combobox(fmt_row, textvariable=self.prompt_style_var, values=PROMPT_STYLES,
-                     state="readonly", width=20).pack(side="left", padx=6)
+        self.prompt_style_combo = ttk.Combobox(
+            fmt_row, textvariable=self.prompt_style_var, values=PROMPT_STYLES,
+            state="readonly", width=20,
+        )
+        self.prompt_style_combo.pack(side="left", padx=6)
 
         # Barra de estado y fecha de la última actualización modular.
         sb = ttk.Frame(self, relief="sunken")
