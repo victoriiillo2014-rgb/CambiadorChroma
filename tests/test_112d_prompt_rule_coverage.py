@@ -1,6 +1,8 @@
 import unittest
 from pathlib import Path
 
+from cambiador.prompts import PromptMixin
+
 ROOT = Path(__file__).resolve().parents[1]
 PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
 APP = (ROOT / "app.py").read_text(encoding="utf-8")
@@ -126,6 +128,35 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("self.write_general_visual_rules_files(package_dir)", APP)
         self.assertIn("files.extend((str(rules_path), str(complement_path)))", APP)
         self.assertIn('str(package_dir / "Complemento_Integridad_Visual.txt")', APP)
+
+
+    def test_full_prompt_uses_one_global_exclusion_source(self):
+        full_rules = PromptMixin.fidelity_lines_es()
+        detailed_rules = PromptMixin.fidelity_lines_es(include_global_overrides=False)
+        redundant_prefixes = (
+            "CONSERVACIÓN DE LA POSE BASE —",
+            "FIDELIDAD ABSOLUTA DEL FONDO:",
+            "FIDELIDAD ABSOLUTA DE LA REFERENCIA FOTOGRÁFICA POSE:",
+            "FIDELIDAD DE CATEGORÍAS:",
+            "VERIFICACIÓN INDIVIDUAL DE CADA MODIFICADOR —",
+        )
+        for prefix in redundant_prefixes:
+            with self.subTest(prefix=prefix):
+                self.assertTrue(any(line.startswith(prefix) for line in full_rules))
+                self.assertFalse(any(line.startswith(prefix) for line in detailed_rules))
+        self.assertTrue(any(line.startswith("ORIGEN DEL CABELLO:") for line in detailed_rules))
+        self.assertTrue(any(line.startswith("LATERALIDAD DE LA POSE:") for line in detailed_rules))
+        start = PROMPTS.index("def build_prompt_detailed(self):")
+        detailed_source = PROMPTS[start:]
+        self.assertIn("lines.extend(self.fidelity_lines_es(include_global_overrides=False))", detailed_source)
+        self.assertNotIn("secondary_inspiration_line_es()", detailed_source)
+        self.assertNotIn("secondary_inspiration_line_en()", PROMPTS)
+
+    def test_nail_only_mode_keeps_its_complete_integrity_rules(self):
+        start = PROMPTS.index("def build_prompt_nails(self):")
+        end = PROMPTS.index("def build_prompt_detailed(self):", start)
+        nail_source = PROMPTS[start:end]
+        self.assertIn("lines.extend(self.fidelity_lines_es())", nail_source)
 
 
 if __name__ == "__main__":

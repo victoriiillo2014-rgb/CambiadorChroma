@@ -357,8 +357,8 @@ class PromptMixin:
         ]
 
     @staticmethod
-    def fidelity_lines_es():
-        return [
+    def fidelity_lines_es(include_global_overrides=True):
+        lines = [
             "BLOQUEO ABSOLUTO DE IDENTIDAD, PIEL Y JERARQUÍA FACIAL: la fotografía BASE es la única fuente de identidad, estructura facial exacta, ojos, nariz, labios, mandíbula, expresión y gafas. BASE también determina el tono y subtono natural de la piel y todas sus características particulares: pecas, lunares, manchas, cicatrices, marcas, arrugas, líneas de expresión, poros, textura, pequeñas irregularidades y asimetrías. Conserva esos detalles tal como aparecen; no los borres, suavices, aclares, oscurezcas ni inventes otros. Nunca copies, mezcles, transformes ni tomes rasgos o identidad de referencias de maquillaje, mascarillas, complementos de cabeza, PEINADO o POSE. Las mascarillas cosméticas, arcillas, cremas y el maquillaje son capas superficiales aplicadas directamente sobre el rostro BASE; deben adaptarse a su anatomía existente sin sustituirla ni remodelarla. Conserva las gafas de la BASE integradas naturalmente sobre/alrededor de la capa cosmética. La orientación de la cabeza puede seguir la referencia de POSE, pero la identidad, el rostro y la piel siempre serán los de BASE.",
             "ANATOMÍA DE MANOS Y PIES: cuando sean visibles, cada mano y cada pie deben tener exactamente cinco dedos, colocados de forma natural, claramente separados y con proporciones y articulaciones correctas. No añadas, omitas, fusiones, dupliques ni deformes dedos.",
             "ORIGEN DEL CABELLO: si no se proporciona una referencia específica de pelo y no se ha seleccionado ningún cambio capilar, reproduce fiel y exactamente el cabello de la fotografía BASE, tal como aparece en ella. Conserva todas sus características visibles sin reinterpretarlas: peinado, corte, color, longitud, forma, volumen, textura, raya, caída natural, dirección, orientación, silueta, ubicación y distribución de todos los mechones y secciones, tanto si el pelo está suelto como parcialmente recogido o totalmente recogido. Respeta cómo descansa y enmarca la cabeza, el rostro, el cuello y los hombros, incluidas sus irregularidades naturales y la forma exacta en que cae. No inventes, rediseñes, reorganices, espejes, voltees, inviertas ni desplaces ninguna parte del cabello o del peinado. No tomes el pelo de ninguna otra fotografía de referencia. Si existe una referencia específica de PEINADO, esa fotografía aporta EXCLUSIVAMENTE el cabello: extrae solo corte, forma, longitud, volumen, raya, flequillo, dirección, textura y recogido visibles. IGNORA TODO LO DEMÁS de esa fotografía: cara, identidad, edad, expresión, maquillaje, tono y textura de piel, anatomía, cuerpo, ropa, pose, accesorios y fondo. No copies ni mezcles ningún rasgo de la persona que lleva el peinado. Adapta únicamente el cabello a la cabeza BASE y comprueba que la cara y la identidad BASE permanecen intactas.",
@@ -374,34 +374,21 @@ class PromptMixin:
             "MAQUILLAJE / MASCARILLA COSMÉTICA FACIAL COMPLETA — COBERTURA TOTAL Y UNIFORME: cuando exista una referencia de maquillaje, capa cosmética, crema, arcilla, gel o mascarilla facial completa, aplica el material cosmético seleccionado de forma completa, uniforme y homogénea por TODA la superficie visible del rostro: frente, zona de los ojos, nariz, ambas mejillas, labios, barbilla y mandíbula. No dejes media cara sin tratar, zonas a parches, marcas discontinuas ni una aplicación incompleta. Una mano, brocha o gesto de aplicación de la referencia de pose nunca debe hacer que el resultado conserve el cosmético a medio aplicar. Conserva la identidad, anatomía facial y gafas de la persona BASE; solo el material cosmético superficial procede de la referencia de maquillaje.",
             "REFERENCIA DE PEINADO — EXTRACCIÓN EXCLUSIVA Y FIDELIDAD ESTRICTA: cuando se proporcione peinado.jpg, examina esa fotografía únicamente para extraer el cabello: corte, forma, longitud, volumen, raya, flequillo, dirección, textura, ondas, rizos, capas y recogido que sean realmente visibles. IGNORA TODO EL RESTO DE LA FOTOGRAFÍA. Está prohibido copiar, mezclar, imitar o transferir la cara, identidad, edad aparente, expresión, maquillaje, tono o textura de piel, anatomía, cuerpo, ropa, pose, accesorios o fondo de la persona que lleva el peinado. La cara, identidad, tono de piel, imperfecciones y anatomía siguen siendo exclusivamente los de BASE. Adapta el cabello de referencia a la cabeza BASE sin cambiar sus rasgos. Repite esta separación al analizar y al generar, y comprueba al final que solo se ha transferido el cabello.",
         ]
+        if not include_global_overrides:
+            redundant_prefixes = (
+                "CONSERVACIÓN DE LA POSE BASE —",
+                "FIDELIDAD ABSOLUTA DEL FONDO:",
+                "FIDELIDAD ABSOLUTA DE LA REFERENCIA FOTOGRÁFICA POSE:",
+                "FIDELIDAD DE CATEGORÍAS:",
+                "VERIFICACIÓN INDIVIDUAL DE CADA MODIFICADOR —",
+            )
+            lines = [line for line in lines if not line.startswith(redundant_prefixes)]
+        return lines
 
     @staticmethod
     def _join_bits(pairs):
         """Une «etiqueta: valor» para los selectores que no están en Automático."""
         return "; ".join(f"{label}: {value.lower()}" for label, value in pairs if value and value != AUTO)
-
-    @staticmethod
-    def secondary_inspiration_line_en():
-        """Impide transferencias entre categorías: cada selector tiene una fuente exclusiva."""
-        return (
-            "STRICT CATEGORY ISOLATION: never use another category's reference as a substitute, "
-            "fallback or inspiration for a selector with no dedicated reference. For each category, "
-            "use only its own dedicated reference when supplied; otherwise preserve that category "
-            "exactly as it appears in BASE, except for an explicit setting assigned to that category. "
-            "The only no-reference pose exception is to follow the principal person in BACKGROUND."
-        )
-
-    @staticmethod
-    def secondary_inspiration_line_es():
-        """Impide transferencias entre categorías: cada selector tiene una fuente exclusiva."""
-        return (
-            "AISLAMIENTO ESTRICTO DE CATEGORÍAS: nunca utilices la referencia de otra categoría como "
-            "sustitución, recurso alternativo o inspiración para un selector sin referencia propia. "
-            "Cada categoría utiliza exclusivamente su referencia dedicada si existe; si no existe, "
-            "conserva exactamente esa categoría de la foto BASE, salvo un ajuste explícito asignado "
-            "a esa misma categoría. La única excepción sin referencia es POSE: seguir a la persona "
-            "principal del FONDO."
-        )
 
     @staticmethod
     def image_tool_line():
@@ -2592,7 +2579,7 @@ class PromptMixin:
                 "entre cuerpos y apoyos compartidos. Ninguna persona debe quedar con un acabado más artificial "
                 "o menos detallado que las demás."
             )
-        lines.extend(self.fidelity_lines_es())
+        lines.extend(self.fidelity_lines_es(include_global_overrides=False))
         if self.slots["ropa"].image is not None or self.slots["parte_arriba"].image is not None or self.slots["parte_abajo"].image is not None:
             lines.append("FIDELIDAD DE PRENDAS: respeta los colores, cortes, materiales y detalles visibles de las referencias de ropa seleccionadas.")
         if self.slots["peinado"].image is not None:
@@ -2602,8 +2589,6 @@ class PromptMixin:
         if self.bare_legs_requested():
             garment_result = ("maillot deportivo" if self.clothing_var.get() == "Body" else "bikini o bañador")
             lines.append(f"RESULTADO FINAL: conserva una presentación natural y equilibrada. Respeta el diseño, la construcción y la cobertura visibles del {garment_result}, junto con los elementos definidos por sus referencias independientes.")
-        if order:
-            lines.append(self.secondary_inspiration_line_es())
         if any("tatuaje" in str(item.get("label", "")).lower() for item in order):
             lines.append(
                 "TATUAJES — APLICACIÓN LOCALIZADA: inserta cada diseño únicamente sobre la piel visible de la persona de la fotografía BASE y en el lugar elegido. Adapta su integración de forma natural a la parte del cuerpo, su anatomía, superficie, curvatura, perspectiva e iluminación. El tatuaje debe poder apreciarse completo y con claridad, respetando fielmente el diseño, sus detalles, proporciones y orientación: no lo deformes, estires, comprimas, recortes ni lo hagas tan pequeño o tenue que resulte inapreciable. Integra la tinta de forma realista en la textura de la piel, nunca como una pegatina. La referencia aporta exclusivamente el diseño del tatuaje. No modifiques la persona, pose, ropa, cuerpo, encuadre ni ningún otro elemento para mostrarlo; tampoco lo desplaces, dupliques ni alteres arbitrariamente. Si la zona elegida no está visible de forma natural, no la descubras ni reconstruyas."
