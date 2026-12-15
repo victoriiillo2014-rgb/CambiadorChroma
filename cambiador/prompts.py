@@ -601,6 +601,10 @@ class PromptMixin:
         # Las casillas de conservación pertenecen a la generación normal;
         # el modo exclusivo Solo uñas mantiene su flujo específico.
         exclusive_nails = mode == "solo uñas"
+        # En Solo uñas hay un único prompt común; el selector no debe ofrecer dos rutas.
+        prompt_style_combo = getattr(self, "prompt_style_combo", None)
+        if prompt_style_combo is not None:
+            prompt_style_combo.configure(state="disabled" if exclusive_nails else "readonly")
         for key, check, variable in (
             ("unas_manos", getattr(self, "keep_hand_nails_check", None),
              getattr(self, "keep_hand_nails_var", None)),
