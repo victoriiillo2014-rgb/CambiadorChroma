@@ -59,7 +59,7 @@ class VisualStylePromptTests(unittest.TestCase):
         with patch.dict(os.environ, {"CAMBIADOR_INDEPENDIENTE_LIMPIO": "1"}):
             with patch("cambiador.configuracion.windows_pictures_directory", return_value=expected):
                 directories = default_directories()
-        self.assertTrue(directories["prompts"].endswith("Modelos"))
+        self.assertTrue(directories["modelos_prompts"].endswith("Modelos_Prompts"))
         self.assertEqual(Path(directories["imagenes"]), expected)
 
     def test_funko_personalizes_box_labels_and_defaults_series_in_spanish_prompt(self):
