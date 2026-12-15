@@ -49,20 +49,25 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         start = APP.index("CONTINUACIÓN TÉCNICA DE LA PREPARACIÓN PREVIA")
         end = APP.index("+ composition_prompt", start)
         final_handoff = APP[start:end]
-        self.assertIn("DESAPARECER POR COMPLETO", final_handoff)
+        self.assertIn("DESAPARECER", final_handoff)
+        self.assertIn("POR COMPLETO", final_handoff)
         self.assertIn("Elimina totalmente a VickIA", final_handoff)
         self.assertIn("FONDO seleccionado como escenario", final_handoff)
         self.assertIn("escenario de la fotografía BASE original", final_handoff)
         self.assertIn("utiliza esas prendas para VESTIR a la protagonista", final_handoff)
         self.assertIn("NO se aplica a esta composición final", final_handoff)
 
-    def test_brief_prompt_gets_inverse_changes_rule(self):
+    def test_prompt_builder_uses_one_unified_detailed_source(self):
         start = PROMPTS.index("def build_prompt(self):")
         end = PROMPTS.index("def build_prompts_two_phase(", start)
         common_builder = PROMPTS[start:end]
-        self.assertIn('if self.prompt_style_var.get().startswith("Breve"):', common_builder)
-        self.assertIn("CHANGE EXCLUSION RULE", common_builder)
-        self.assertIn("REGLA DE EXCLUSIÓN CAMBIOS", common_builder)
+        self.assertIn('self.prompt_style_var.set("Único")', common_builder)
+        self.assertIn("prompt, order = self.build_prompt_detailed()", common_builder)
+        self.assertNotIn('startswith("Breve")', common_builder)
+        self.assertNotIn("CHANGE EXCLUSION RULE", common_builder)
+        self.assertNotIn("REGLA DE EXCLUSIÓN CAMBIOS", common_builder)
+        detailed_start = PROMPTS.index("def build_prompt_detailed(self):")
+        self.assertIn("REGLA CAMBIOS INVERSA — PRIORIDAD OBLIGATORIA PARA TODOS LOS CONTROLES", PROMPTS[detailed_start:])
 
     def test_detailed_prompt_contains_inverse_rule_for_every_control(self):
         start = PROMPTS.index("def build_prompt_detailed(self):")
@@ -88,14 +93,14 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertNotIn("POSE Y COMPOSICIÓN", PROMPTS)
         self.assertNotIn("pose.jpg aporta la postura, encuadre y composición", PROMPTS)
 
-    def test_brief_prompt_gets_background_and_pose_fallbacks(self):
+    def test_unified_prompt_contains_background_and_pose_fallbacks(self):
         start = PROMPTS.index("def build_prompt(self):")
         end = PROMPTS.index("def build_prompts_two_phase(", start)
         common_builder = PROMPTS[start:end]
-        self.assertIn("BACKGROUND FALLBACK", common_builder)
-        self.assertIn("POSE FALLBACK", common_builder)
-        self.assertIn("FONDO: utiliza FONDO si existe", common_builder)
-        self.assertIn("persona principal de FONDO", common_builder)
+        self.assertIn("AUTORIDAD FINAL DE LA POSTURA CORPORAL — ORDEN ESTRICTO DE PRIORIDAD", common_builder)
+        self.assertIn("Si no hay foto POSE y la fotografía FONDO contiene una persona principal pertinente", common_builder)
+        self.assertIn("FONDO sigue siendo la autoridad del escenario", common_builder)
+        self.assertIn("POSE nunca sustituye esas propiedades de la escena", common_builder)
 
 
 if __name__ == "__main__":
