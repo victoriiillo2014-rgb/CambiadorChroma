@@ -1,3 +1,12 @@
+Para generar la imagen, ten en cuenta todos estos detalles:
+
+Este es el Texto 1 de un conjunto de documentos que forman un único encargo. Debes leer y comprender íntegramente el Texto 1, el Complemento_Integridad_Visual.txt y el mensaje.txt antes de comenzar a generar. No son solicitudes independientes: sus instrucciones se complementan y deben aplicarse conjuntamente.
+
+El Texto 1 contiene las reglas generales obligatorias de integridad visual, coherencia física, anatomía, fidelidad y realismo fotográfico. Estas reglas permanecen vigentes durante todo el trabajo y en todas sus partes.
+
+El Complemento_Integridad_Visual.txt desarrolla las ocho capas de inspección complementarias y debe aplicarse junto con el Texto 1. El mensaje.txt contiene las instrucciones principales y específicas de Cambiador para esta generación o continuación. Respeta las prioridades indicadas en esos documentos y en el mensaje.
+
+ORDEN DIRECTA DE EJECUCIÓN: una vez leídos los documentos adjuntos y el mensaje.txt, ejecuta directamente la generación de imagen solicitada en el mensaje. No esperes a que el usuario vuelva a pedirte que generes, no respondas únicamente confirmando que has recibido los archivos y no solicites una instrucción adicional cuando el encargo ya está definido. En la primera parte, genera ahora el resultado intermedio correspondiente y después solicita la parte siguiente tal como indica el mensaje. En las continuaciones, sigue desde la última imagen generada en esta misma conversación.
 
 # TEXTO 1 — INTEGRIDAD VISUAL, COHERENCIA FÍSICA Y CALIDAD DE DETALLE
 Reglas obligatorias durante todo el encargo y todas sus partes. Se aplican al construir, revisar y corregir cada resultado.
