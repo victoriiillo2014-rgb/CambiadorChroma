@@ -28,7 +28,7 @@ class HScopeTests(unittest.TestCase):
     def test_style_instructions_are_emitted_in_english(self):
         for start_name, end_name in (
             ("def build_prompt_nails(self):", "def build_prompt_detailed(self):"),
-            ("def build_prompt_detailed(self):", "# ------------------------------------------------------------------\\n    # MODO GRATUITO"),
+            ("def build_prompt_detailed(self):", "    # MODO GRATUITO"),
         ):
             start = PROMPTS.index(start_name)
             end = PROMPTS.index(end_name, start)
