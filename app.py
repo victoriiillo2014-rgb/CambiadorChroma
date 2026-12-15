@@ -5108,8 +5108,9 @@ class App(PromptMixin, BaseTk):
             intro = (
                 "Primero copia «Preparación chroma» y envíala en una conversación nueva de la IA. "
                 "Cuando recibas la imagen con el mono chroma, sin cambiar de conversación, copia «Composición». "
-                "La IA debe utilizar la imagen que acaba de generar como BASE del bloque de composición: "
-                "no adjuntes otra vez la foto original ni vuelvas a seleccionar referencias. "
+                "La IA debe utilizar la imagen que acaba de generar como BASE de identidad y continuidad del bloque de composición. "
+                "La fotografía BASE original se adjunta automáticamente en cada bloque como referencia complementaria del fondo; "
+                "no la utilices para sustituir la identidad de la persona del mono ni vuelvas a seleccionar manualmente las referencias. "
                 "Si hay continuaciones adicionales por el número de referencias, envíalas en orden y en esa misma conversación."
             )
         self._show_multi_phase_window(
