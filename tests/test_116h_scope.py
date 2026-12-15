@@ -26,8 +26,15 @@ class HScopeTests(unittest.TestCase):
         self.assertIn('columnspan=2, sticky="ew"', APP)
 
     def test_style_instructions_are_emitted_in_english(self):
-        self.assertIn("lines.append(self.image_style_line_en())", PROMPTS)
-        self.assertNotIn("lines.append(self.image_style_line_es())", PROMPTS)
+        for start_name, end_name in (
+            ("def build_prompt_nails(self):", "def build_prompt_detailed(self):"),
+            ("def build_prompt_detailed(self):", "# ------------------------------------------------------------------\\n    # MODO GRATUITO"),
+        ):
+            start = PROMPTS.index(start_name)
+            end = PROMPTS.index(end_name, start)
+            builder = PROMPTS[start:end]
+            self.assertIn("lines.append(self.image_style_line_en())", builder)
+            self.assertNotIn("lines.append(self.image_style_line_es())", builder)
 
     def test_pixel_art_is_unmistakably_pixelated_and_distinct_from_anime(self):
         start = PROMPTS.index("if style == \"Pixel Art\":")
