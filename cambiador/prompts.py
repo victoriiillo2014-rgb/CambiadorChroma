@@ -17,7 +17,7 @@ class PromptMixin:
         path = Path(__file__).with_name("texto_1_integridad_visual.txt")
         if not path.is_file():
             raise FileNotFoundError(f"No se encuentra el documento de reglas generales: {path}")
-        content = path.read_text(encoding="utf-8").strip()
+        content = path.read_text(encoding="utf-8")
         required_markers = (
             "# TEXTO 1 — INTEGRIDAD VISUAL, COHERENCIA FÍSICA Y CALIDAD DE DETALLE",
             "## 34. Protocolo global de 11 pasos",
