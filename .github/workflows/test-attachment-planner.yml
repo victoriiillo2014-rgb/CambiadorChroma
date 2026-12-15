@@ -4,7 +4,7 @@ run-name: Validación de paquetitos - ${{ github.sha }}
 on:
   push:
     branches:
-      - 1.12d-independiente-distribucion-B
+      - 1.12g-independiente-distribucion-G
     paths:
       - "app.py"
       - "cambiador/prompts.py"
@@ -22,7 +22,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 1.12d-independiente-distribucion-B
+          ref: 1.12g-independiente-distribucion-G
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
