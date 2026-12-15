@@ -174,7 +174,8 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertNotIn("AISLAMIENTO ESTRICTO DE REFERENCIAS", tool_instruction)
         self.assertNotIn("No dividas el trabajo", tool_instruction)
         self.assertNotIn("no solicites una segunda generación", tool_instruction.lower())
-        self.assertIn("PARTE 1", phase_instruction.upper())
+        self.assertIn("FLUJO OBLIGATORIO DE DOS PARTES", phase_instruction.upper())
+        self.assertIn("Pégame ahora la parte 2", phase_instruction)
 
     def test_scene_pose_and_chroma_authority_are_not_repeated_in_inverse_rule(self):
         start = PROMPTS.index("REGLA CAMBIOS INVERSA")
