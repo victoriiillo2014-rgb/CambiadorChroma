@@ -27,8 +27,8 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertLess(wait_method.index('def show_personalization():'), wait_method.index('self.save_current_design()'))
 
     def test_base_hair_fall_direction_and_shape_are_preserved_when_unchanged(self):
-        self.assertIn("HAIR SOURCE RULE:", PROMPTS)
         self.assertIn("ORIGEN DEL CABELLO:", PROMPTS)
+        self.assertNotIn("HAIR SOURCE RULE:", PROMPTS)
         self.assertIn("reproduce fiel y exactamente el cabello de la fotografía BASE", PROMPTS)
         self.assertIn("caída natural, dirección, orientación", PROMPTS)
         self.assertIn("No inventes, rediseñes, reorganices, espejes, voltees, inviertas", PROMPTS)
@@ -60,7 +60,7 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
 
     def test_prompt_builder_uses_one_unified_detailed_source(self):
         start = PROMPTS.index("def build_prompt(self):")
-        end = PROMPTS.index("def build_prompts_two_phase(", start)
+        end = PROMPTS.index("def build_prompts_multi_phase(", start)
         common_builder = PROMPTS[start:end]
         self.assertIn('self.prompt_style_var.set("Único")', common_builder)
         self.assertIn("prompt, order = self.build_prompt_detailed()", common_builder)
@@ -80,29 +80,56 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
 
     def test_multi_phase_builder_uses_dynamic_handoff_instruction(self):
         self.assertIn(
-            "multi_phase_flow_instruction(part_number, len(chunks)",
+            "multi_phase_flow_instruction(part_number, len(chunks))",
             PROMPTS,
         )
 
     def test_background_reference_always_overrides_pose_background_and_scene_composition(self):
-        self.assertIn("it controls BODY POSTURE ONLY", PROMPTS)
-        self.assertIn("FONDO is authoritative for the complete scene", PROMPTS)
         self.assertIn("FONDO controla de forma exclusiva y prioritaria el escenario completo", PROMPTS)
         self.assertIn("POSE aporta únicamente la postura corporal", PROMPTS)
-        self.assertIn("Never copy any part of pose.jpg's background", PROMPTS)
         self.assertIn("No copies ninguna parte del fondo de pose.jpg", PROMPTS)
+        self.assertNotIn("FONDO is authoritative for the complete scene", PROMPTS)
+        self.assertNotIn("Never copy any part of pose.jpg's background", PROMPTS)
+        self.assertNotIn("it controls BODY POSTURE ONLY", PROMPTS)
         self.assertNotIn("POSE Y COMPOSICIÓN", PROMPTS)
         self.assertNotIn("pose.jpg aporta la postura, encuadre y composición", PROMPTS)
 
     def test_unified_prompt_contains_background_and_pose_fallbacks(self):
         start = PROMPTS.index("def build_prompt(self):")
-        end = PROMPTS.index("def build_prompts_two_phase(", start)
+        end = PROMPTS.index("def build_prompts_multi_phase(", start)
         common_builder = PROMPTS[start:end]
         self.assertIn("AUTORIDAD FINAL DE LA POSTURA CORPORAL — ORDEN ESTRICTO DE PRIORIDAD", common_builder)
         self.assertIn("Si no hay foto POSE y la fotografía FONDO contiene una persona principal pertinente", common_builder)
         self.assertIn("FONDO sigue siendo la autoridad del escenario", common_builder)
         self.assertIn("POSE nunca", common_builder)
         self.assertIn("sustituye esas propiedades de la escena", common_builder)
+
+
+    def test_generation_packages_keep_the_two_rule_documents_separate(self):
+        self.assertIn("def write_general_visual_rules_files(self, target_dir):", PROMPTS)
+        self.assertIn('"Texto_1_Reglas_generales.txt"', PROMPTS)
+        self.assertIn('"Complemento_Integridad_Visual.txt"', PROMPTS)
+        self.assertIn("self.write_general_visual_rules_files(phase_dir)", APP)
+        self.assertIn("self.write_general_visual_rules_files(preparation_dir)", APP)
+        self.assertIn("self.write_general_visual_rules_files(package_dir)", APP)
+        self.assertIn("files.extend((str(rules_path), str(complement_path)))", APP)
+        self.assertIn('str(package_dir / "Complemento_Integridad_Visual.txt")', APP)
+
+    def test_prompt_generation_has_no_parallel_english_rule_builder(self):
+        for obsolete in (
+            "def image_style_line_en(",
+            "def anime_style_line_en(",
+            "def fidelity_lines_en(",
+            "def secondary_inspiration_line_en(",
+            "def _accessory_prompt_en(",
+            "def closing_lines_en(",
+            "def adjustment_lines_en(",
+            "if english:",
+            "elif english:",
+            'language="en"',
+        ):
+            with self.subTest(obsolete=obsolete):
+                self.assertNotIn(obsolete, PROMPTS)
 
 
 if __name__ == "__main__":

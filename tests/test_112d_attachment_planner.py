@@ -15,7 +15,7 @@ class AttachmentPlannerTests(unittest.TestCase):
         ]
 
     def test_generic_send_capacities_count_base_and_both_text_files(self):
-        self.assertEqual(attachment_reference_capacities(), (7, 8))
+        self.assertEqual(attachment_reference_capacities(), (6, 7))
 
     def test_vickia_capacities_count_repeated_anatomy_and_optional_background(self):
         self.assertEqual(
@@ -39,8 +39,8 @@ class AttachmentPlannerTests(unittest.TestCase):
 
     def test_planner_creates_as_many_parts_as_needed_without_losing_photos(self):
         chunks, first_capacity, continuation_capacity = plan_reference_chunks(self.refs(25))
-        self.assertEqual((first_capacity, continuation_capacity), (7, 8))
-        self.assertEqual([len(chunk) for chunk in chunks], [7, 8, 8, 2])
+        self.assertEqual((first_capacity, continuation_capacity), (6, 7))
+        self.assertEqual([len(chunk) for chunk in chunks], [6, 7, 7, 5])
         flattened = [item["filename"] for chunk in chunks for item in chunk]
         self.assertCountEqual(flattened, [item["filename"] for item in self.refs(25)])
         self.assertEqual(len(flattened), len(set(flattened)))
@@ -102,11 +102,6 @@ class MultiPhaseFlowInstructionTests(unittest.TestCase):
         self.assertIn("PARTE FINAL 4 DE 4", instruction)
         self.assertIn("COMPOSICIÓN DEFINITIVA", instruction)
         self.assertIn("No solicites ni esperes otra parte", instruction)
-
-    def test_english_flow_uses_matching_part_numbers(self):
-        instruction = multi_phase_flow_instruction(2, 3, language="en")
-        self.assertIn("INTERMEDIATE PHASE 2 OF 3", instruction)
-        self.assertIn("Paste Part 3 now", instruction)
 
     def test_invalid_phase_numbers_are_rejected(self):
         with self.assertRaises(ValueError):

@@ -28,6 +28,8 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         self.assertIn('{key: False for key in CHECK_DEFAULTS}', CONFIGURATION)
 
     def test_composition_capacity_always_reserves_original_base_for_each_vickia_block(self):
+        self.assertIn("first_fixed_attachments=3", APP)
+        self.assertIn("continuation_fixed_attachments=3", APP)
         self.assertIn("first_reserved_attachments=1", APP)
         self.assertIn("continuation_reserved_attachments=1", APP)
 
@@ -148,7 +150,8 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         start = APP.index("    def _copy_clothed_base_two_step(")
         end = APP.index("    def _copy_instructions_single(", start)
         method = APP[start:end]
-        self.assertIn("if len(order) > 8 or len(order) + 2 > 10:", method)
+        self.assertIn("if len(order) > 6 or len(order) + 4 > 10:", method)
+        self.assertIn("if len(order) > 7 or len(order) + 3 > 10:", method)
         self.assertIn("if len(filenames) != len(set(filenames)):", method)
 
 
@@ -161,15 +164,13 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         self.assertNotIn("frame.configure(padding=", method)
         self.assertIn("if seconds <= 0:\n                show_question()", method)
 
-    def test_final_pose_fallback_and_base_hair_lock_are_bilingual(self):
-        self.assertIn("FINAL BODY-POSE AUTHORITY — STRICT FALLBACK ORDER", PROMPTS)
+    def test_final_pose_fallback_and_base_hair_lock_have_one_spanish_source(self):
         self.assertIn("AUTORIDAD FINAL DE LA POSTURA CORPORAL — ORDEN ESTRICTO DE PRIORIDAD", PROMPTS)
-        self.assertIn("If no POSE photo is uploaded and a FONDO photo contains a relevant main person", PROMPTS)
         self.assertIn("Si no hay foto POSE y la fotografía FONDO contiene una persona principal pertinente", PROMPTS)
-        self.assertIn("FINAL BASE HAIR LOCK", PROMPTS)
         self.assertIn("BLOQUEO DEL CABELLO ORIGINAL DE BASE EN EL MONTAJE FINAL", PROMPTS)
-        self.assertIn("Never invent, redesign, rearrange, mirror, flip, reverse or move any part of the hairstyle", PROMPTS)
         self.assertIn("No inventes, rediseñes, reorganices, espejes, voltees, inviertas ni desplaces ninguna parte del cabello o del peinado", PROMPTS)
+        self.assertNotIn("FINAL BODY-POSE AUTHORITY", PROMPTS)
+        self.assertNotIn("FINAL BASE HAIR LOCK", PROMPTS)
 
     def test_pose_photo_is_automatic_and_has_priority_in_mono_and_vickia(self):
         self.assertIn("return bool(slot and slot.image is not None)", PROMPTS)
@@ -177,7 +178,7 @@ class VickiaPackageCapacityTests(unittest.TestCase):
             'if self._pose_reference_active():\n            priority_filenames.append(FILE_NAMES.get("pose"))',
             PROMPTS,
         )
-        self.assertIn("POSE REFERENCE LOCK", PROMPTS)
+        self.assertIn("FIDELIDAD ABSOLUTA DE LA POSE", PROMPTS)
         self.assertIn("POSE es la autoridad para la postura corporal completa", (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8"))
         start = APP.index("    def _copy_clothed_base_two_step(")
         end = APP.index("    def _copy_instructions_single(", start)

@@ -4083,7 +4083,7 @@ class App(PromptMixin, BaseTk):
         accepted = messagebox.askokcancel(
             "Generación en varias partes",
             f"Hay {total_photo_count} fotografías contando la foto BASE. Cambiador lo dividirá en {part_count} partes.\n\n"
-            "Cada envío se calcula con un máximo de 10 adjuntos, contando Texto 1, mensaje.txt, la BASE cuando corresponda "
+            "Cada envío se calcula con un máximo de 10 adjuntos, contando Texto 1, el Complemento, mensaje.txt, la BASE cuando corresponda "
             "y todas las fotografías adicionales que esa fase necesite. "
             f"La parte 1 admite hasta {first_capacity} referencias; las continuaciones, hasta {continuation_capacity}. "
             "Copia cada parte en orden y continúa siempre en la misma conversación de la IA; cada parte posterior "
@@ -4167,7 +4167,7 @@ class App(PromptMixin, BaseTk):
                     raise RuntimeError(
                         f"La parte {index + 1} supera su capacidad calculada de {reference_limit} referencias."
                     )
-                attached_files = len(order) + (3 if index == 0 else 2)
+                attached_files = len(order) + (4 if index == 0 else 3)
                 if attached_files > 10:
                     raise RuntimeError(
                         f"La parte {index + 1} necesitaría {attached_files} archivos; el máximo permitido es 10."
@@ -4180,9 +4180,7 @@ class App(PromptMixin, BaseTk):
                 phase_dir = package_dir / f"Parte_{part_number}"
                 phase_dir.mkdir(parents=True, exist_ok=False)
                 phase_dirs.append(phase_dir)
-                (phase_dir / "Texto_1_Reglas_generales.txt").write_text(
-                    self.general_visual_rules_text(), encoding="utf-8"
-                )
+                self.write_general_visual_rules_files(phase_dir)
                 if part_number == 1:
                     base_filename = (
                         "original.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas"
@@ -4220,9 +4218,12 @@ class App(PromptMixin, BaseTk):
             if os.name == "nt":
                 files = []
                 rules_path = phase_dir / "Texto_1_Reglas_generales.txt"
+                complement_path = phase_dir / "Complemento_Integridad_Visual.txt"
                 if not rules_path.is_file():
                     raise OSError("Falta Texto_1_Reglas_generales.txt en esta parte.")
-                files.append(str(rules_path))
+                if not complement_path.is_file():
+                    raise OSError("Falta Complemento_Integridad_Visual.txt en esta parte.")
+                files.extend((str(rules_path), str(complement_path)))
                 if step_number == 1:
                     base_path = next(
                         (phase_dir / name for name in ("original.jpg", "mono.jpg")
@@ -4511,8 +4512,8 @@ class App(PromptMixin, BaseTk):
             composition_parts = self.build_prompts_multi_phase(
                 full_order,
                 max_attachments=10,
-                first_fixed_attachments=2,
-                continuation_fixed_attachments=2,
+                first_fixed_attachments=3,
+                continuation_fixed_attachments=3,
                 # Se reserva exactamente un adjunto por bloque para volver a incluir la BASE original.
                 first_reserved_attachments=1,
                 continuation_reserved_attachments=1,
@@ -4827,16 +4828,13 @@ class App(PromptMixin, BaseTk):
             preparation_prompt = self.add_general_visual_rules_instruction(preparation_prompt)
             package_dir = create_model_package(self.cfg)
             self._pending_package_cleanup = package_dir
-            rules_text = self.general_visual_rules_text()
             phase_dirs = []
             parts = []
 
             preparation_dir = package_dir / "Paso_previo_chroma"
             preparation_dir.mkdir(parents=True, exist_ok=False)
             phase_dirs.append(preparation_dir)
-            (preparation_dir / "Texto_1_Reglas_generales.txt").write_text(
-                rules_text, encoding="utf-8"
-            )
+            self.write_general_visual_rules_files(preparation_dir)
             self.slots["base"].image.convert("RGB").save(
                 preparation_dir / "original.jpg",
                 "JPEG", quality=100, subsampling=0, optimize=True,
@@ -4872,7 +4870,7 @@ class App(PromptMixin, BaseTk):
                     ).replace(
                         "original.jpg", "imagen 1 (resultado generado en el paso previo: BASE con mono chroma)"
                     )
-                    if len(order) > 8 or len(order) + 2 > 10:
+                    if len(order) > 6 or len(order) + 4 > 10:
                         raise RuntimeError(
                             f"La composición {index} supera el máximo de 10 adjuntos "
                             "o el límite de 8 referencias."
@@ -5037,7 +5035,7 @@ class App(PromptMixin, BaseTk):
                     composition_prompt = identity_instruction + base_reference_instruction + composition_prompt
                 else:
                     composition_prompt = base_reference_instruction + composition_prompt
-                if len(order) > 8 or len(order) + 2 > 10:
+                if len(order) > 7 or len(order) + 3 > 10:
                     raise RuntimeError(
                         f'La composición {index} supera el máximo de 10 adjuntos al incluir la BASE anatómica.'
                     )
@@ -5047,9 +5045,7 @@ class App(PromptMixin, BaseTk):
                 phase_dir = package_dir / f"Composicion_{index}"
                 phase_dir.mkdir(parents=True, exist_ok=False)
                 phase_dirs.append(phase_dir)
-                (phase_dir / "Texto_1_Reglas_generales.txt").write_text(
-                    rules_text, encoding="utf-8"
-                )
+                self.write_general_visual_rules_files(phase_dir)
                 for item in order:
                     item["image"].convert("RGB").save(
                         phase_dir / item["filename"],
@@ -5162,21 +5158,20 @@ class App(PromptMixin, BaseTk):
         }
         save_config(self.cfg)
         prompt, order = self.build_prompt()
-        if len(order) + 3 > 10:
-            raise RuntimeError("El paquete único supera el máximo de 10 archivos contando Texto 1, mensaje.txt y la foto BASE.")
+        if len(order) + 4 > 10:
+            raise RuntimeError("El paquete único supera el máximo de 10 archivos contando Texto 1, Complemento, mensaje.txt y la foto BASE.")
         base_filename = "original.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas" else ("original.jpg" if self.base_is_normal else "mono.jpg")
         listing = "\n".join(
             ["  1. Texto_1_Reglas_generales.txt — reglas generales obligatorias",
-             f"  2. {base_filename} — foto BASE original"]
-            + [f'  {i}. {item["filename"]} — {item["label"]}' for i, item in enumerate(order, 3)]
-            + [f"  {len(order) + 3}. mensaje.txt — Texto 2, prompt principal"]
+             "  2. Complemento_Integridad_Visual.txt — ocho capas de inspección",
+             f"  3. {base_filename} — foto BASE original"]
+            + [f'  {i}. {item["filename"]} — {item["label"]}' for i, item in enumerate(order, 4)]
+            + [f"  {len(order) + 4}. mensaje.txt — Texto 2, prompt principal"]
         )
         try:
             package_dir = create_model_package(self.cfg)
             self._pending_package_cleanup = package_dir
-            (package_dir / "Texto_1_Reglas_generales.txt").write_text(
-                self.general_visual_rules_text(), encoding="utf-8"
-            )
+            self.write_general_visual_rules_files(package_dir)
             self.slots["base"].image.convert("RGB").save(
                 package_dir / base_filename, "JPEG", quality=100, subsampling=0, optimize=True
             )
@@ -5196,7 +5191,10 @@ class App(PromptMixin, BaseTk):
             return
         try:
             if os.name == "nt":
-                files = [str(package_dir / "Texto_1_Reglas_generales.txt")]
+                files = [
+                    str(package_dir / "Texto_1_Reglas_generales.txt"),
+                    str(package_dir / "Complemento_Integridad_Visual.txt"),
+                ]
                 base_path = package_dir / base_filename
                 files.append(str(base_path))
                 scene_path = package_dir / "Escenario_preparacion.jpg"
@@ -5227,8 +5225,8 @@ class App(PromptMixin, BaseTk):
         _show_cambiador_info(
             self,
             "Paquete preparado",
-            "Se ha generado y copiado el paquete con Texto 1, las fotografías y mensaje.txt (Texto 2).\n\n"
-            "IMPORTANTE: comprueba que Texto_1_Reglas_generales.txt y las fotografías aparecen como archivos adjuntos en el chat de la IA. Después pega el prompt (Texto 2). Pegar solo el texto NO envía las fotografías ni el Texto 1.\n\n"
+            "Se ha generado y copiado el paquete con Texto 1, el Complemento, las fotografías y mensaje.txt (Texto 2).\n\n"
+            "IMPORTANTE: comprueba que Texto_1_Reglas_generales.txt, Complemento_Integridad_Visual.txt y las fotografías aparecen como archivos adjuntos en el chat de la IA. Después pega el prompt (Texto 2). Pegar solo el texto NO envía los documentos ni las fotografías.\n\n"
             f"Carpeta: {package_dir}\n\n"
             f"Contenido: {listing}",
         )
