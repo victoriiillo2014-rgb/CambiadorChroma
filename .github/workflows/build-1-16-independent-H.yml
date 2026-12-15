@@ -1,0 +1,73 @@
+name: Build Cambiador 1.16 independiente – Rama H
+on:
+  push:
+    branches:
+      - 1.16h-independiente-correcciones-tres
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar código de la rama H
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install pyinstaller
+      - name: Ejecutar pruebas de regresión aplicables
+        run: >
+          python -m unittest
+          tests.test_107c_visual_styles
+          tests.test_112d_attachment_planner
+          tests.test_112d_vickia_package_capacity
+          tests.test_112d_prompt_rule_coverage
+          tests.test_112d_independent_config
+          tests.test_112d_split_pose_scope
+          tests.test_112d_split_manual_modifiers
+          tests.test_directory_configuration -v
+      - name: Comprobar sintaxis Python
+        run: python -m compileall -q app.py cambiador tests
+      - name: Generar icono
+        run: python generar_icono.py
+      - name: Generar pantalla de precarga
+        run: python generar_precarga.py
+      - name: Construir aplicación independiente
+        run: >
+          python -m PyInstaller --noconfirm --clean --windowed
+          --name Cambiador
+          --icon=icono.ico
+          --version-file version_info.txt
+          --add-data "icono.ico;."
+          --add-data "assets;assets"
+          --add-data "cambiador/texto_1_integridad_visual.txt;cambiador"
+          --add-data "cambiador/complemento_integridad_visual.txt;cambiador"
+          --collect-all google.genai
+          --collect-all tkinterdnd2
+          app.py
+      - name: Preparar ZIP de prueba
+        shell: pwsh
+        run: |
+          $folder = "Cambiador-1.16_independiente-H"
+          New-Item -ItemType Directory -Force -Path $folder | Out-Null
+          Copy-Item "dist/Cambiador/*" $folder -Recurse -Force
+          Copy-Item "cambiador/texto_1_integridad_visual.txt" "$folder/Texto_1_Reglas_generales.txt" -Force
+          Copy-Item "cambiador/complemento_integridad_visual.txt" "$folder/Complemento_Integridad_Visual.txt" -Force
+          Copy-Item "README.md" $folder -Force
+          Compress-Archive -Path "$folder/*" -DestinationPath "$folder.zip" -Force
+      - name: Publicar ZIP como artefacto de prueba
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cambiador-1.16_independiente-H
+          path: Cambiador-1.16_independiente-H.zip
+          if-no-files-found: error
+          retention-days: 14
