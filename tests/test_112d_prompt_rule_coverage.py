@@ -2,6 +2,7 @@ import unittest
 from pathlib import Path
 
 from cambiador.prompts import PromptMixin
+from cambiador.referencias import multi_phase_flow_instruction
 
 ROOT = Path(__file__).resolve().parents[1]
 PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
@@ -152,11 +153,40 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertNotIn("secondary_inspiration_line_es()", detailed_source)
         self.assertNotIn("secondary_inspiration_line_en()", PROMPTS)
 
-    def test_nail_only_mode_keeps_its_complete_integrity_rules(self):
+    def test_nail_only_mode_uses_its_dedicated_prompt_without_a_duplicate_block(self):
         start = PROMPTS.index("def build_prompt_nails(self):")
         end = PROMPTS.index("def build_prompt_detailed(self):", start)
         nail_source = PROMPTS[start:end]
-        self.assertIn("lines.extend(self.fidelity_lines_es())", nail_source)
+        self.assertIn("MODO SOLO UÑAS", nail_source)
+        self.assertIn("FUENTES INDEPENDIENTES", nail_source)
+        self.assertIn("COMPROBACIÓN FINAL OBLIGATORIA DE ANATOMÍA Y UÑAS", nail_source)
+        detailed_source = PROMPTS[end:]
+        self.assertIn('if self.base_is_normal and self.base_description.lower() == "solo uñas":\n            return self.build_prompt_nails()', detailed_source)
+        self.assertEqual(detailed_source.count('if self.base_is_normal and self.base_description.lower() == "solo uñas":'), 1)
+
+
+    def test_generic_image_instruction_does_not_conflict_with_dynamic_phases(self):
+        tool_instruction = PromptMixin.image_tool_line()
+        phase_instruction = multi_phase_flow_instruction(1, 2)
+        self.assertIn("UNA SOLA IMAGEN PARA ESTA FASE", tool_instruction)
+        self.assertIn("referencias adjuntas que correspondan a esta fase", tool_instruction)
+        self.assertNotIn("todas las referencias disponibles", tool_instruction.lower())
+        self.assertNotIn("AISLAMIENTO ESTRICTO DE REFERENCIAS", tool_instruction)
+        self.assertNotIn("No dividas el trabajo", tool_instruction)
+        self.assertNotIn("no solicites una segunda generación", tool_instruction.lower())
+        self.assertIn("PARTE 1", phase_instruction.upper())
+
+    def test_scene_pose_and_chroma_authority_are_not_repeated_in_inverse_rule(self):
+        start = PROMPTS.index("REGLA CAMBIOS INVERSA")
+        end = PROMPTS.index("Repite esta comprobación", start)
+        inverse_rule = PROMPTS[start:end]
+        self.assertIn("EXCLÚYELA DE LA FOTO BASE", inverse_rule)
+        self.assertIn("Una referencia solo aporta la característica de su propia categoría", inverse_rule)
+        self.assertNotIn('"FONDO:', inverse_rule)
+        self.assertNotIn('"POSE:', inverse_rule)
+        self.assertNotIn('"MODO MONO:', inverse_rule)
+        self.assertIn("AUTORIDAD FINAL DE LA POSTURA CORPORAL", PROMPTS)
+        self.assertIn("ELIMINACIÓN DEL CHROMA", PROMPTS)
 
 
 if __name__ == "__main__":

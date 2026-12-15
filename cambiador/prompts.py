@@ -392,14 +392,12 @@ class PromptMixin:
 
     @staticmethod
     def image_tool_line():
-        """Ordena editar las imágenes adjuntas, no redactar otro prompt."""
-        return ("ORDEN DIRECTA: REALIZA AHORA LA EDICIÓN DE TODAS LAS FOTOGRAFÍAS ADJUNTAS EN UNA SOLA GENERACIÓN Y DEVUELVE UNA ÚNICA IMAGEN FINAL. "
-                "La fotografía BASE y TODAS las referencias disponibles deben analizarse y aplicarse conjuntamente en esta misma petición. ENTREGA: devuelve exactamente UNA imagen final independiente, con una única escena continua a pantalla completa. No entregues collage, tríptico, díptico, hoja de contactos, montaje, paneles múltiples, imágenes insertadas ni varias versiones juntas; no muestres resultados intermedios ni composiciones de las distintas partes. "
-                "AISLAMIENTO ESTRICTO DE REFERENCIAS: cada fotografía se utiliza exclusivamente para la categoría de su propio selector. Si una categoría no tiene referencia propia ni un modificador explícito, conserva esa característica de BASE; nunca uses otra referencia como sustitución, alternativa o inspiración. ÚNICA EXCEPCIÓN: FONDO aporta también la postura de la persona principal seleccionada únicamente cuando no existe una referencia POSE independiente. Si hay referencia POSE, esta determina la postura y FONDO aporta solo la escena y las personas que deban conservarse. "
-                "No dividas el trabajo en parte 1 y parte 2, no generes resultados intermedios y no solicites una segunda generación. "
-                "No me redactes otro prompt ni me expliques cómo hacerlo. Usa la herramienta de edición/generación de imágenes disponible en esta conversación. "
-                "La primera fotografía adjunta es la BASE y los demás archivos son referencias por categoría. Si no puedes ver las fotografías "
-                "adjuntas, dilo claramente y pide que se adjunten; nunca finjas haberlas recibido ni sustituyas la edición por una propuesta de redactar un prompt.")
+        """Ordena editar la petición actual sin imponer reglas que contradigan el flujo por fases."""
+        return ("ORDEN DIRECTA: realiza ahora la edición correspondiente a ESTA PETICIÓN y devuelve UNA SOLA IMAGEN PARA ESTA FASE. "
+                "Analiza la fotografía BASE y únicamente las referencias adjuntas que correspondan a esta fase, respetando el orden, la numeración y la autoridad dinámica descritos en el prompt. "
+                "ENTREGA: devuelve exactamente UNA imagen independiente para la fase actual, con una única escena continua a pantalla completa. No entregues collage, tríptico, díptico, hoja de contactos, montaje, paneles múltiples, imágenes insertadas ni varias versiones juntas. No combines fases diferentes en una misma imagen. "
+                "No redactes otro prompt ni expliques cómo hacerlo. Usa la herramienta de edición/generación de imágenes disponible en esta conversación. "
+                "La primera fotografía adjunta es la BASE de esta fase y los demás archivos de imagen son referencias por categoría. Si no puedes ver las fotografías adjuntas, dilo claramente y pide que se adjunten; nunca finjas haberlas recibido ni sustituyas la edición por una propuesta de redactar un prompt.")
 
     @staticmethod
     def makeup_reference_instruction_en(category):
@@ -2173,8 +2171,7 @@ class PromptMixin:
         base_width, base_height = base.size
         base_filename = "original.jpg" if self.base_is_normal else "mono.jpg"
         order = []
-        if self.base_is_normal and self.base_description.lower() == "solo uñas":
-            lines = [
+        lines = [
                 self.image_tool_line(),
                 f"FOTO BASE: {base_filename} es la fotografía original elegida por el usuario. Puede ser cualquier tipo de fotografía (cuerpo entero, medio cuerpo, manos, pies o una escena donde solo algunas uñas sean visibles). Edita directamente esa misma imagen y devuelve la fotografía modificada.",
                 "MODO SOLO UÑAS — EDICIÓN SELECTIVA: modifica exclusivamente las uñas de manos y/o pies que estén realmente visibles de forma natural en la BASE. No presupongas que la BASE es un primer plano de una mano.",
@@ -2549,9 +2546,6 @@ class PromptMixin:
             "SI NO SE HA SELECCIONADO NINGÚN CAMBIO para esa característica, consérvala fielmente tal como aparece en la BASE, salvo que exista una referencia específica de esa misma categoría y sus reglas permitan utilizar ese atributo; en ese caso, utiliza la referencia solo para los atributos que le corresponden. Nunca inventes cambios. En los desplegables corporales, «Sin editar» significa copiar ese rasgo directamente de BASE. Si varios selectores de una misma categoría están activos, combínalos: cada uno modifica solo su atributo y los demás atributos proceden de la referencia de esa categoría o, si no existe, de BASE. "
             "Aplica esta inversión individualmente a pelo (peinado y color), pecho, figura, altura, complexión, tono de piel, uñas de manos y pies (tamaño, forma, longitud, color y acabado), ropa, calzado, maquillaje, expresión, accesorios, tatuajes y cualquier otro atributo personalizable. "
             "Una referencia solo aporta la característica de su propia categoría; ignora en ella la identidad, rostro, piel, cuerpo, pose, ropa y fondo que no correspondan a esa categoría. No uses otra referencia como sustituta. "
-            "FONDO: si hay una fotografía FONDO seleccionada, utiliza su escenario y no recuperes el fondo de BASE. Si no hay fotografía FONDO ni descripción de fondo seleccionada, conserva el escenario de BASE; EXCEPCIÓN: en el segundo paso VickIA, si se adjunta fondo_base_original.jpg, utiliza ese archivo como única fuente del escenario y conserva la imagen intermedia como única BASE humana. Si hay una descripción escrita de fondo, aplícala como cambio y no uses el fondo original como modelo del escenario. "
-            "POSE: una fotografía POSE específica tiene prioridad. Si no existe, utiliza primero la postura de la persona principal de FONDO, respetando orientación, torso, brazos, manos, piernas, pies y distribución del peso. Si no hay FONDO o no contiene una persona principal, conserva la pose de BASE. "
-            "MODO MONO: el mono chroma es la cobertura técnica de BASE. Sustitúyelo solo en las categorías de ropa que tengan una prenda final seleccionada; en las demás conserva la cobertura chroma. "
             "Repite esta comprobación antes de generar y durante la revisión final. La característica modificada nunca debe recuperarse de BASE, ni siquiera parcialmente."
         )
         if self.image_style_enabled():
