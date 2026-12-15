@@ -2141,7 +2141,8 @@ class PromptMixin:
             if nail_desc:
                 lines.append(f"AJUSTES DE UÑAS DE LA APLICACIÓN ({nail_desc}): combina todos los selectores activos y modifica únicamente los atributos indicados. Si hay referencia de manos, conserva de ella todos los demás detalles; si no la hay, conserva esos detalles de BASE. Se aplican exclusivamente a las uñas de las manos y nunca deben alterar ni sustituir el diseño ni el color elegido para las uñas de los pies.")
             if self.image_style_enabled():
-                lines.append(self.image_style_line_es())
+                # Excepción acordada: las instrucciones propias de cada estilo visual permanecen en inglés.
+                lines.append(self.image_style_line_en())
             else:
                 lines.append(
                     "REALISMO FOTOGRÁFICO: conserva la textura real de la piel, poros visibles cuando la resolución lo permita, "
