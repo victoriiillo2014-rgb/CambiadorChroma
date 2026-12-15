@@ -23,62 +23,279 @@ La IA debe leer y aplicar conjuntamente las instrucciones generales, las instruc
 
 El resultado solicitado es una única imagen final completa. La división en varias partes solo se utiliza cuando el número de referencias o una limitación técnica impide enviar todo el material en una sola petición. Esa división no constituye una modalidad breve o detallada: todas las partes pertenecen al mismo encargo, mantienen las mismas reglas y deben continuar sobre el resultado generado en la parte anterior, sin reiniciar ni deshacer cambios correctos.
 
-### Relación con el documento de orden global
+### Relación con el orden de generación vigente en la rama G
 
-La única secuencia obligatoria de análisis y composición es la que figura en el tercer documento adjunto, dedicado al orden global de 11 pasos. Este Texto 1 aporta criterios de fidelidad, inspección, coherencia y corrección; no crea otra secuencia, no cambia el orden de los 11 pasos, no los sustituye ni añade pasos. El documento de orden global se conserva como referencia independiente e intacta.
+La única autoridad para el orden de análisis, construcción y generación es la secuencia que Cambiador produce dinámicamente en la rama G a partir de su lógica actual y de los controles, referencias y opciones seleccionados. Este documento no contiene una secuencia alternativa, no enumera pasos de generación ni puede reordenar, sustituir o ampliar el orden que emite G. Si una regla general o heredada de este texto parece entrar en conflicto con el orden, la jerarquía o el alcance definidos por las instrucciones generadas por G, prevalecen siempre las instrucciones nuevas de G.
 
-Los procedimientos especiales descritos en este Texto 1 mantienen sus propios activadores y límites. No se incorporan instrucciones sobre espejos, cristales o reflejos al documento de los 11 pasos ni se altera su secuencia. Una comprobación visual nunca concede por sí sola permiso para modificar una zona.
+Este Texto 1 aporta criterios complementarios de fidelidad, anatomía, inspección, coherencia y corrección. Los procedimientos especiales mantienen sus activadores y límites originales. Una comprobación visual nunca concede por sí sola permiso para modificar una zona.
 
+ Anatomía humana y extremidades
 
-## 1. Anatomía humana y extremidades
+### Instrucciones vigentes de la rama G
+
 Anatomía completa y proporcionada, coherente con perspectiva, postura y encuadre. Mantén continuidad entre hombros, brazos, codos, muñecas y manos, y entre caderas, muslos, rodillas, pantorrillas, tobillos y pies. Respeta la longitud, el volumen, la orientación y la posición real de cada pierna; no las endereces, cruces, separes, alargues, acortes ni cambies sus apoyos para imponer una pose estándar. Conserva la postura de las piernas que corresponde a la fotografía y a la acción. Evita extremidades duplicadas, amputadas, fusionadas, desconectadas, imposibles o que atraviesen objetos. Respeta lateralidad, escala, articulaciones, volumen y apoyos. No inventes partes ocultas.
 
-## 2. Manos, dedos, agarres e interacciones
+### Desarrollo complementario del texto anterior
+
+Las manos deben presentar dedos anatómicamente diferenciados, con cinco dedos correctamente proporcionados, pulgares reconocibles, articulaciones, nudillos, uñas y pliegues naturales. Los dedos deben tener longitudes, grosores, curvaturas y posiciones compatibles con una mano humana real. Prestar especial atención a los dedos anular y meñique, a las articulaciones y a las manos superpuestas, evitando dedos fusionados, duplicados, deformados, rígidos o con articulaciones imposibles.
+
+Las palmas deben conservar volumen y pliegues naturales. Los pies deben mostrar dedos diferenciados, proporciones correctas y apoyos creíbles, evitando que los dedos se fusionen con tiras, correas o elementos del calzado. Las uñas deben tener forma, orientación y límites reconocibles.
+
+Los brazos, muñecas, codos, hombros, piernas y demás articulaciones deben mantener proporciones y posiciones anatómicamente posibles. La tensión muscular, la distribución del peso y la postura deben corresponder con la acción realizada.
+
+No se debe exigir que todos los pliegues o detalles sean siempre visibles: una mano de perfil, relajada, parcialmente oculta, desenfocada o suavizada por un filtro puede presentar menos definición sin que exista un defecto anatómico.
+
+## 2. Manos, agarres e interacciones físicas
+
+### Instrucciones vigentes de la rama G
+
 Dedos diferenciados, pulgares, nudillos, articulaciones, uñas, pliegues y proporciones naturales. Número y disposición coherentes con la perspectiva. Cada uña debe corresponder al dedo correcto, estar integrada con su cutícula y su lámina ungueal y conservar el color, diseño, forma, longitud y acabado que correspondan a la persona y sus referencias. Los agarres deben ser físicamente posibles: dedos rodeando o apoyándose donde corresponde, pulgar natural, contacto y presión creíbles. Evita dedos flotantes, fusionados o atravesando objetos. Manos libres relajadas y funcionales. Comprueba pies y dedos visibles, especialmente cuando estén descalzos. No repitas mecánicamente una misma pose de mano, curvatura, separación o disposición de dedos en todas las personas o imágenes: adapta cada mano a la acción, anatomía, orientación, perspectiva y apoyo concretos. La variedad debe surgir de la situación real, no de deformar los dedos ni de introducir gestos arbitrarios.
 
+### Desarrollo complementario del texto anterior
+
+Cuando una persona sujete un objeto, los dedos deben rodearlo y apoyarse sobre él de forma natural. El pulgar y los demás dedos deben ejercer una presión físicamente creíble, adaptada a la forma y al peso del objeto. Deben existir puntos de contacto coherentes, sin dedos flotantes, objetos atravesando las manos, uñas fusionadas con superficies ni agarres imposibles.
+
+Los móviles, herramientas, prendas, calzado y demás objetos deben quedar correctamente sujetos o apoyados. Por ejemplo, al sostener una chancla, el pulgar puede apoyarse sobre un borde mientras los otros cuatro dedos la sostienen por debajo; al sujetar un teléfono, cada dedo debe ocupar una posición compatible con el agarre y con la disposición de sus cámaras y botones.
+
+Las manos que descansan sobre bolsillos, muebles, piernas o superficies deben mostrar una postura relajada y una tensión natural. Incluso cuando los dedos estén ocultos, los pulgares, muñecas y brazos deben conservar una anatomía coherente.
+
+Las interacciones entre personas, herramientas, objetos, piel, uñas, pelo y superficies deben respetar el contacto, la presión y la separación física. Ningún elemento debe atravesar o fundirse inexplicablemente con otro.
+
 ## 3. Rostros, miradas, expresiones y posturas
+
+### Instrucciones vigentes de la rama G
+
 Identidades y rasgos estables. Miradas dirigidas al objetivo correspondiente y expresiones compatibles con la acción. Cuello, hombros, espalda y extremidades ergonómicos. Peso apoyado de forma creíble; evita equilibrio imposible, articulaciones forzadas y gestos contradictorios. La pose debe parecer espontánea y propia de esa persona y situación, no una postura rígida, simétrica o repetida por defecto.
 
+### Desarrollo complementario del texto anterior
+
+Los ojos, las expresiones, la orientación de la cabeza y la dirección de la mirada deben corresponder con la actividad. Una persona que utiliza un teléfono debe mirar de forma compatible con la pantalla; una profesional que realiza una manicura debe prestar atención a la uña que está trabajando.
+
+Las posturas deben resultar naturales y ergonómicas. Los brazos, hombros y muñecas deben mostrar una tensión compatible con el trabajo o la acción. El peso corporal debe distribuirse correctamente y los apoyos sobre sillas, camas, mesas, cojines y otros muebles deben transmitir contacto y presión reales.
+
+Las acciones deben tener un propósito visible y coherente. Evitar manos, herramientas o extremidades colocadas sin una función física comprensible.
+
 ## 4. Herramientas, mecanismos y objetos
+
+### Instrucciones vigentes de la rama G
+
 Conserva forma, piezas, función y construcción. Peines, cepillos, tijeras, pinzas, alicates, limas, brochas, secadores y tornos deben tener mangos, cabezales, dientes, púas, hojas, puntas y uniones completos. Mecanismos con bisagras, articulaciones, tornillos, resortes, soportes, patas, rejillas, ventilaciones, cables y mandos conectados lógicamente. Objetos apoyados, sostenidos y orientados según su función.
 
-## 5. Dispositivos móviles y tecnología
+### Desarrollo complementario del texto anterior
+
+Todos los objetos deben conservar su geometría, proporciones, piezas, uniones y lógica funcional. Los mecanismos deben parecer construidos de verdad, no ser simples formas decorativas.
+
+Las tijeras, pinzas, limas, cepillos, peines y herramientas de peluquería o manicura deben mantener sus componentes reconocibles y completos. Los peines deben tener dientes separados; los cepillos, cerdas; y las herramientas deben conservar mangos, articulaciones y extremos funcionales.
+
+Las lámparas articuladas deben mostrar muelles, tornillos, tuercas, bisagras, ranuras, ventilación y soportes correctamente conectados cuando formen parte de su diseño. Los dispositivos eléctricos deben tener entradas de cable, cabezales y conexiones coherentes.
+
+Los cables deben mantener un recorrido continuo, con extremos y conexiones lógicos. No deben aparecer flotando, desaparecer sin explicación ni terminar en puntos imposibles.
+
+Botellas, tapones, recipientes y objetos pequeños deben conservar formas consistentes. Los elementos repetidos deben mantener regularidad de tamaño, separación y geometría, evitando duplicaciones, fusiones o deformaciones.
+
+Los textos, etiquetas e inscripciones deben ser coherentes y legibles cuando corresponda. Los libros y revistas deben conservar páginas, fotografías y estructuras gráficas reconocibles, evitando manchas o pseudoescrituras. Los vehículos y demás objetos del fondo también deben conservar sus formas y componentes reconocibles, aunque estén desenfocados.
+
+## 5. Dispositivos móviles y componentes tecnológicos
+
+### Instrucciones vigentes de la rama G
+
 Teléfonos y cámaras con pantalla, marco, esquinas, botones, lentes, módulos, flash, funda y puertos coherentes. Lentes separados y correctamente ubicados. Agarre acorde al tamaño y orientación. Cuando el teléfono se haya proporcionado como referencia o aparezca en cualquiera de las fotografías de referencia, reproduce fielmente el modelo y todos los detalles que realmente se vean, especialmente la disposición del módulo de cámaras. No inventes componentes que no puedan distinguirse; conserva lo visible y mantén la coherencia del dispositivo. No deformes ni dupliques componentes.
 
+### Desarrollo complementario del texto anterior
+
+Los teléfonos deben mantener proporciones, bordes, cámaras, lentes, flashes y sensores correctamente definidos. Los módulos de cámaras deben conservar tamaños, separación, alineación y simetría coherentes con su diseño.
+
+Las fundas deben presentar aberturas y bordes correctamente construidos. Los dedos no deben atravesar el dispositivo ni tapar de forma físicamente imposible sus componentes.
+
+Cuando aparezcan teléfonos en espejos o reflejos, el dispositivo reflejado debe corresponder con el que está tomando la fotografía, respetando su posición y orientación.
+
 ## 6. Ropa, confección, costuras y cierres
+
+### Instrucciones vigentes de la rama G
+
 Respeta paneles, cuello, solapas, mangas, cintura, bajos, puños, bolsillos, cinturones, trabillas, forros y capas. Mantén la relación real entre cada prenda y el cuerpo: no cambies el corte, largo, ajuste, posición, superposición ni caída para acomodar una pose inventada. Los pliegues y tensiones deben responder a la postura y al movimiento sin borrar, fusionar ni rediseñar la prenda. Cremalleras, dientes, tiradores, botones, ojales, broches, hebillas, remaches, cordones, lazos, nudos, cintas, elásticos y costuras completos, alineados y conectados. No dividas una prenda única ni fusiones prendas independientes.
 
+### Desarrollo complementario del texto anterior
+
+Las prendas deben conservar una construcción textil realista. Las cremalleras deben tener dientes regulares, recorridos continuos y tiradores definidos. Los botones, broches, ojales, hebillas, cinturones y cierres deben estar correctamente colocados y conectados con la prenda.
+
+Las costuras deben ser continuas y seguir líneas reales de patronaje. Los bolsillos deben mantener una geometría y simetría coherentes cuando el diseño lo requiera. Los pespuntes del cuello, hombros, mangas, pecho, cintura y demás zonas deben respetar la construcción de la prenda.
+
+Las trabillas, correas, tirantes, lazos, cordones, nudos y cintas deben tener grosor, recorrido y puntos de unión físicamente posibles. Los paneles elásticos y las zonas fruncidas deben mostrar una construcción natural.
+
+En prendas complejas, como cazadoras biker, monos vaqueros o chaquetas con múltiples cierres, todos los elementos deben encajar mecánicamente: hebillas con sus cinturones, ojales alineados, broches simétricos y cremalleras con dientes y tiradores completos. Una cremallera que atraviese una cintura elástica debe integrarse de forma compatible con la confección.
+
+Evitar costuras interrumpidas sin explicación, cierres flotantes, botones deformados, cremalleras sin dientes, tiradores inexistentes y elementos que se fundan con la tela.
+
 ## 7. Tejidos, estampados y materiales
+
+### Instrucciones vigentes de la rama G
+
 Diferencia algodón, punto, lana, denim, cuero, polipiel, vinilo, satén, pelo sintético, metal, plástico y mimbre. Trama, grano, fibras, pliegues y tensión compatibles con cada material. Estampados, cuadros, rayas, rejillas y lentejuelas siguen la superficie y la perspectiva. Brillos siguiendo volúmenes y pliegues.
 
+### Desarrollo complementario del texto anterior
+
+Cada material debe conservar sus propiedades visuales y físicas. El denim debe mostrar su granulado diagonal característico, costuras, trabillas, botones y arrugas naturales. Los tejidos elásticos deben deformarse según la tensión y el movimiento del cuerpo.
+
+En leggings deportivos sin costuras, las zonas de punto acanalado deben seguir la anatomía, la tensión y las arrugas de caderas y rodillas. Los estampados elásticos, como el tie-dye, deben estirarse y deformarse con el tejido de manera continua, sin cortes, discontinuidades ni patrones que parezcan pegados artificialmente sobre el cuerpo.
+
+Los estampados gráficos deben conservar sus formas reconocibles, incluyendo caras, ojos, sonrisas y otros detalles. Los motivos repetidos, rejillas, lentejuelas y decoraciones deben mantener una geometría regular y adaptarse a los pliegues de la tela.
+
+Los tejidos brillantes, como el vinilo o el charol sintético, deben presentar reflejos que sigan sus pliegues y curvaturas. Los materiales mates deben conservar su acabado sin recibir reflejos impropios de superficies brillantes. Un estampado de tinta o vinilo mate puede reflejar la luz de forma distinta al tejido que lo rodea, sin que eso constituya un defecto.
+
+Los materiales deben permanecer diferenciados: cuero, algodón, denim, piel, pelo sintético, metal, madera, plástico y otros. Evitar que el pelo se disuelva en una prenda, que la piel se funda con un accesorio o que las texturas se conviertan en manchas.
+
 ## 8. Calzado y accesorios
+
+### Instrucciones vigentes de la rama G
+
 Calzado ajustado al pie y al suelo: suela, tacón, puntera, talón, costuras, cordones, ojales y lengüeta coherentes. Cordones con recorrido plausible. Los accesorios personales incluyen joyas, pendientes, collares, pulseras, relojes, anillos, piercings, cadenas, perlas, gafas, bolsos, cinturones, tatuajes y otros complementos. Conserva su forma, escala, continuidad y posición; no flotan ni atraviesan la piel. En composiciones con varias personas, cada accesorio y tatuaje pertenece únicamente a la persona que lo lleva: no lo transfieras, mezcles, dupliques ni intercambies entre figuras.
 
+### Desarrollo complementario del texto anterior
+
+El calzado debe conservar su forma, suela, paneles, costuras, perforaciones y cierres. Los cordones deben presentar cruces, trenzados, lazadas y recorridos físicamente posibles, incluso cuando la resolución limite su definición.
+
+Las suelas deben tener curvatura, grosor y rebordes coherentes. Las tiras de sandalias deben mantener su separación respecto a los dedos y el pie debe apoyarse naturalmente sobre el calzado.
+
+El pelo sintético debe mostrar fibras finas e individuales cuando la distancia y la resolución lo permitan, con contornos reconocibles frente a la piel y el fondo.
+
+Los anillos deben tener geometría reconocible y colocación correcta alrededor de los dedos. Las cadenas y pulseras deben conservar eslabones distinguibles cuando la calidad de imagen lo permita. Las pulseras de perlas deben mostrar cuentas individuales, regulares y diferenciadas.
+
+Los tatuajes deben mantener líneas y diseños coherentes sobre la piel, evitando que se conviertan en manchas o trazos difusos.
+
 ## 9. Pelo y piel
+
+### Instrucciones vigentes de la rama G
+
 Cabello con mechones, dirección, volumen, longitud, textura, separación y nacimiento coherentes. Evita masas fundidas y bordes derretidos. Piel con textura natural, poros, pliegues, pequeñas marcas, vello fino y sombras sutiles cuando la resolución lo permita. Evita suavizado plástico y nitidez artificial excesiva.
 
+### Desarrollo complementario del texto anterior
+
+El pelo debe conservar mechones, fibras, cabellos sueltos, contornos y sombras naturales. Cuando cae sobre una prenda o sobre la piel, debe proyectar sombras y reflejos compatibles con la superficie y la iluminación.
+
+La piel debe presentar textura, poros, pliegues, pequeñas variaciones tonales y reflejos naturales. Evitar el aspecto plástico, las superficies excesivamente lisas y el suavizado artificial que elimina toda estructura.
+
+No obstante, se debe respetar el retoque fotográfico normal cuando sea plausible. Una piel suavizada por filtros de móvil o edición de moda no debe considerarse automáticamente un error.
+
 ## 10. Mobiliario, arquitectura y estructuras
+
+### Instrucciones vigentes de la rama G
+
 Sillas, sillones, camas, mesas, lavacabezas, reposapiés, estanterías, barandillas, puertas, ventanas y zócalos con geometría, perspectiva y continuidad. Patas, soportes, respaldos, brazos, cojines, uniones, molduras, tiradores y pomos conectados. Nada flota ni se atraviesa.
 
+### Desarrollo complementario del texto anterior
+
+Los muebles deben conservar geometría, perspectiva, estabilidad y función. Las mesas deben tener patas y soportes que realmente sostengan sus superficies. Las sillas, sillones, camas, respaldos, cojines, lavacabezas y demás mobiliario deben presentar estructuras y puntos de unión coherentes.
+
+Las superficies textiles deben mostrar pliegues, costuras y sombras naturales. Los lavacabezas deben mantener una relación física correcta entre cuenco, pedestal, respaldo y asiento.
+
+Las barandillas, barrotes, pilares, molduras, rodapiés, marcos de puertas y otros elementos arquitectónicos deben conservar continuidad, simetría y grosores regulares cuando corresponda. Los pomos, tiradores, cerraduras y herrajes deben estar correctamente alineados y sujetos.
+
+Los elementos cortados por los bordes de la imagen deben tener una continuidad espacial creíble. No deben aparecer extremidades o partes de muebles sin contexto físico.
+
+El fondo debe recibir el mismo rigor de coherencia que el sujeto principal. No se deben rellenar huecos con objetos inventados o estructuras sin sentido.
+
 ## 11. Espejos, reflejos y superficies reflectantes
+
+### Instrucciones vigentes de la rama G
+
 Realiza una comprobación deliberada y minuciosa, como una persona que intenta encontrar fallos. Contrasta uno por uno todos los elementos visibles en la escena directa y en cada reflejo: personas, identidad, postura, orientación, manos, brazos, guantes, teléfonos, ropa, joyas, relojes, pulseras y cualquier accesorio. Comprueba correspondencia de posiciones, proporciones, lateralidad, perspectiva, encuadre, oclusiones y puntos de contacto. Revisa también los elementos que puedan aparecer parcialmente, quedar tapados o reflejarse en más de una superficie. Cada detalle debe tener una explicación física coherente. No des por válida la escena con una revisión superficial ni reserves esta comprobación para el final. No muestres elementos ausentes ni conserves figuras eliminadas. Cristales y metal reflejan según su material.
 
+### Desarrollo complementario del texto anterior
+
+Los espejos deben respetar la posición, orientación, perspectiva y geometría de la escena. El reflejo de una persona debe corresponder con su postura, gestos, manos, dedos, ropa y accesorios reales.
+
+Los teléfonos y cámaras reflejados deben ser compatibles con el dispositivo que toma la fotografía. Los marcos de los espejos deben conservar una perspectiva coherente y los elementos reflejados, como paredes, puertas y suelos, deben mantener su continuidad geométrica.
+
+El vidrio, el metal, los escaparates y demás superficies reflectantes deben comportarse de acuerdo con su material, sin reflejos imposibles ni duplicaciones inexplicables.
+
 ## 12. Iluminación, sombras y contacto
+
+### Instrucciones vigentes de la rama G
+
 Fuentes de luz coherentes en dirección, intensidad, temperatura y dureza. Sombras proyectadas y de contacto que anclen cuerpos y objetos. Reflejos y brillos según forma y material. Evita sombras contradictorias, halos sin causa y objetos sin sombra cuando deberían tenerla.
 
+### Desarrollo complementario del texto anterior
+
+La iluminación debe formar un conjunto coherente que explique los reflejos y sombras de personas, prendas, objetos, paredes, muebles y suelo.
+
+Las sombras deben respetar la dirección, intensidad y distancia de las fuentes de luz. Los objetos apoyados sobre superficies deben proyectar sombras de contacto naturales. Las zonas donde el cuerpo toca una silla, una cama, un cojín o una prenda deben transmitir presión y contacto físico.
+
+Los reflejos deben adaptarse al material: una superficie brillante debe reflejar la luz siguiendo sus curvaturas y pliegues; una superficie mate debe conservar un comportamiento más difuso.
+
+El pelo que cae sobre una prenda debe proyectar sombras compatibles con su posición. Los objetos pequeños deben mantener sombras y puntos de contacto proporcionados a su tamaño y distancia.
+
 ## 13. Agua, superficies y efectos ópticos
+
+### Instrucciones vigentes de la rama G
+
 Agua, recipientes y superficies transparentes respetan nivel, refracción, transparencia, reflejos y distorsión. Objetos sumergidos con efectos coherentes. Profundidad de campo, desenfoque, bokeh y reflejos acordes con distancia y condiciones fotográficas.
 
+### Desarrollo complementario del texto anterior
+
+El agua debe conservar ondas, reflejos, transparencia y distorsiones naturales. Las estructuras sumergidas deben mantener continuidad y refracción coherentes. La línea de contacto entre agua y piel debe mostrar una transición físicamente creíble.
+
+Las superficies transparentes y reflectantes deben respetar la perspectiva y sus propiedades ópticas. El desenfoque de fondo debe poder explicarse por la profundidad de campo, manteniendo una estructura subyacente coherente.
+
+Las plantas, fotografías y objetos del fondo pueden aparecer desenfocados de manera natural cuando el enfoque está en el sujeto principal. No se debe intentar convertir todos los elementos en objetos perfectamente nítidos.
+
 ## 14. Coherencia general de la escena
+
+### Instrucciones vigentes de la rama G
+
 Comprueba escala, perspectiva, orientación, oclusiones, distancias, continuidad espacial y acciones entre personas, objetos y entorno. Cada persona interactúa con el objeto correcto y cada herramienta se dirige a su zona de uso. No intercambies elementos ni alteres ubicaciones o acciones sin indicación.
 
+### Desarrollo complementario del texto anterior
+
+Todos los elementos deben pertenecer al mismo espacio físico y compartir una perspectiva compatible. Las personas, muebles, paredes, puertas, ventanas, suelos y objetos deben mantener relaciones espaciales creíbles.
+
+En varias fotografías de una misma escena, los elementos fijos deben conservar su posición y apariencia salvo que exista una razón visible para que cambien. Muebles, cortinas, ventanas, iluminación, decoración y arrugas de la cama no deben variar arbitrariamente.
+
+Las escenas deben mantener la composición, las personas y los elementos originales que ya estén correctamente representados. Corregir una incoherencia no debe provocar cambios innecesarios en el resto de la fotografía.
+
 ## 15. Calidad de imagen y ampliación
+
+### Instrucciones vigentes de la rama G
+
 Conserva el máximo detalle real que permitan resolución y herramienta. Texturas, bordes, líneas finas y componentes deben resistir ampliación. Evita desenfoque añadido, pixelación, artefactos, bordes derretidos, doble contorno, sobreenfoque y suavizado excesivo. No sustituyas la imagen final por miniatura o vista previa.
 
-## 16. Respeto por características fotográficas reales
+### Desarrollo complementario del texto anterior
+
+La imagen generada debe conservar detalle y definición al ampliarse. Las texturas, costuras, cierres, dedos, uñas, herramientas y pequeños componentes deben mantener una estructura reconocible y coherente cuando la resolución permita apreciarlos.
+
+Evitar que los detalles se conviertan en manchas, que los bordes se derritan, que las superficies se sobresuavicen o que aparezcan texturas artificiales. No se debe confundir nitidez con realismo: un detalle muy definido pero físicamente absurdo es peor que uno menos nítido pero correcto.
+
+El nivel de detalle debe ser compatible con la resolución, el enfoque, la distancia y la calidad de la fotografía original. No exigir una precisión imposible a elementos que, por su tamaño o distancia, no pueden mostrarla.
+
+## 16. Respeto por las características fotográficas reales
+
+### Instrucciones vigentes de la rama G
+
 Distingue errores de generación de rasgos normales: profundidad de campo, bokeh, movimiento, ruido de poca luz, compresión, suavizado de cámara móvil, retoque de piel, reflejos, sombras suaves, grano, enfoque imperfecto y detalles ocultos. Una mano relajada puede quedar recortada; una joya desenfocada; una impresión textil mate sin brillo; un cordón cosido internamente sin ojales. Consérvalos si son plausibles.
 
+### Desarrollo complementario del texto anterior
+
+No interpretar automáticamente cualquier característica extraña, poco definida o irregular como un defecto de IA. Antes de corregir, determinar si existe una incoherencia física real o si se trata de una característica perfectamente posible en una fotografía.
+
+Deben respetarse, cuando sean plausibles:
+
+- Los estampados de tinta o vinilo mate que reflejan la luz de forma distinta al tejido.
+- Las manos relajadas de perfil o parcialmente cortadas por el encuadre.
+- La pérdida de definición de nudillos y pliegues por enfoque o suavizado de cámara.
+- Las cadenas, pulseras y pequeños detalles que pierden nitidez por compresión.
+- Los cordones que pueden estar cosidos internamente a una cinturilla sin ojales exteriores visibles.
+- El desenfoque óptico natural de plantas, fotografías y objetos del fondo.
+- El suavizado de piel producido por filtros o retoque fotográfico.
+- El ruido de imagen propio de habitaciones con poca luz.
+- Los reflejos y acabados propios de materiales mates, brillantes, satinados o texturizados.
+- Las limitaciones de detalle causadas por la resolución, la distancia y el enfoque.
+
+La finalidad no es obtener una imagen artificialmente perfecta, sino una fotografía creíble. No se deben eliminar efectos ópticos, materiales, retoques o particularidades normales para imponer una perfección que no existe en la fotografía real.
+
 ## 17. Referencias positivas de calidad fotográfica
+
+### Instrucciones vigentes de la rama G
+
 Ejemplos de calidad, no elementos para copiar literalmente:
 A. Cuatro manos superpuestas cubriendo los ojos: cuatro manos diferenciadas, dedos individualizados, nudillos, uñas, pliegues, poros, vello fino y piel natural; fibras de punto y lana, anillos y relieve del fondo coherentes.
 B. Puesto de manicura: torno eléctrico con cable espiral continuo, patas del soporte metálico bajo la toalla, cerdas de cepillos, lámpara UV, soporte de fresas y lámpara dorada articulada con resortes, tornillos y ventilación; agarres y posturas naturales de técnica y clienta, con sombras realistas.
@@ -89,6 +306,26 @@ F. Zapatillas de pelo blanco sobre mimbre: mano que sujeta con pulgar por encima
 G. Mono vaquero: cuatro bolsillos simétricos, cuello y costuras de sastrería en hombros, cremallera central integrada en la cintura elástica, pulgares y manos naturales dentro de los bolsillos, cordones trenzados de las zapatillas, grano diagonal del denim y pliegues reales.
 H. Leggings tie-dye amarillo/naranja y top blanco: punto acanalado que sigue caderas y rodillas, tensión y arrugas naturales, estampado que se adapta al estiramiento, costuras verticales tipo corsé y fruncidos; textura de piel, luz interior, zócalo, marco de puerta, suelo de madera, sombras y ruido fotográfico coherentes.
 I. Selfie en espejo con chándal rojo brillante: agarre específico y anatómico del iPhone, mano libre relajada con nudillos y pliegues, perspectiva inclinada del espejo y reflejo del teléfono coherentes, brillos de vinilo/polipiel siguiendo los pliegues, cintura y puños elásticos, ruido de poca luz, sombras suaves, colcha texturizada, collage de fotos en pared y planta.
+
+### Desarrollo complementario del texto anterior
+
+Tomar como referencias conceptuales de calidad, sin reproducir literalmente sus escenas, las siguientes características observadas en fotografías reales:
+
+- **Manos superpuestas:** cuatro manos con dedos correctamente diferenciados, nudillos, uñas, pliegues, poros y vello fino; prendas de lana con fibras visibles y fondo arquitectónico coherente.
+- **Puesto de manicura:** torno eléctrico con cable espiral continuo, herramientas funcionales, lámpara articulada con muelles y tornillos, agarre profesional natural y mano de la clienta correctamente apoyada.
+- **Manicura con pinzas:** contacto preciso entre dedos, pinzas y uñas; posturas ergonómicas; miradas dirigidas a la tarea; lámparas, soportes y cables mecánicamente coherentes.
+- **Personas utilizando móviles:** agarres naturales, pulgares y dedos en posiciones funcionales, expresiones espontáneas, mobiliario con costuras y apoyos reales, iluminación interior coherente.
+- **Cazadora biker naranja:** cinturón inferior con hebilla y ojales alineados, broches simétricos, cremalleras con dientes y tiradores definidos, vaqueros con costuras dobles y pelo proyectando sombras reales sobre la prenda.
+- **Chanclas de pelo blanco:** mano sujetando con pulgar por arriba y cuatro dedos por debajo, fibras sintéticas individuales, suela moldeada, pie apoyado naturalmente y mimbre con tejido geométrico y sombras de contacto.
+- **Mono vaquero:** cuatro bolsillos simétricos, pespuntes de patronaje, cremallera central bien construida, manos dentro de bolsillos con pulgares naturales, zapatillas con cordones trenzados y denim con granulado diagonal.
+- **Leggings deportivos y top blanco:** punto acanalado adaptado a la anatomía, estampado elástico que sigue las deformaciones del tejido, costuras verticales tipo corsé, piel natural y fondo doméstico con rodapié, puerta, madera y sombras coherentes.
+- **Chándal rojo brillante y espejo:** agarre natural del teléfono, mano libre relajada, espejo con perspectiva correcta, reflejos del material siguiendo los pliegues, gomas elásticas bien fruncidas, ruido de poca luz y habitación con decoración coherente.
+
+## Principio final
+
+La imagen debe ser físicamente creíble en su conjunto. Cada persona, objeto, prenda, material, mecanismo, superficie, reflejo y elemento del fondo debe conservar su lógica propia y relacionarse correctamente con los demás.
+
+**Conservar lo correcto, corregir lo incoherente, no inventar detalles innecesarios y respetar las imperfecciones fotográficas legítimas. La prioridad es el realismo físico y visual, no la perfección artificial.**
 
 ## 18. Tabla de efectos fotográficos legítimos y criterio de corrección
 Pueden ser legítimos: bokeh en plantas o fotografías del fondo, profundidad de campo limitada, ruido de baja iluminación, compresión, suavizado de cámara móvil, retoque de piel, reflejos intensos en vinilo, sombras suaves, joyería desenfocada, manos relajadas parcialmente recortadas, estampados mate, cordones o elásticos integrados en costuras internas y detalles fuera de la resolución. No inventes defectos. Corrige anomalías claras: anatomía imposible, piezas desconectadas, mecanismos incompletos, contactos imposibles, reflejos incompatibles, geometría rota y duplicaciones involuntarias.
@@ -155,14 +392,16 @@ Este procedimiento solo se activa cuando el usuario marca la casilla «Interacci
 
 Identifica por separado a todas las personas implicadas y asigna cada brazo, mano, pierna, pie y dedo a su propietario anatómico. Determina qué elemento pasa delante y cuál detrás, dónde se produce cada contacto, cómo continúa cada extremidad desde su hombro o cadera y qué partes quedan parcial o totalmente ocultas. Mantén la pose, la acción, la anatomía, la identidad y la distribución espacial. No intercambies, dupliques, fusiones, amputes ni desconectes extremidades. No inventes partes ocultas ni alteres elementos ajenos a la interacción, salvo los ajustes mínimos imprescindibles para mantener la continuidad física.
 
-## 32. Coordinación de las zonas marcadas con la secuencia global
-Las zonas de manos y pies, las zonas de interacción y los espejos señalados no crean rutinas separadas ni alteran el orden del protocolo global. Incorpora cada zona marcada en los pasos que le corresponden: espejos en los pasos 1, 4 y 8; interacciones entre extremidades en los pasos 2, 5 y 9; integración y comprobación conjunta en los pasos 10 y 11. Las zonas de manos y pies se revisan dentro del análisis anatómico y de la comprobación final. Una función no puede invalidar ni deshacer los resultados correctos de otra.
+## 32. Coordinación de las zonas marcadas con la generación vigente de G
+
+Las zonas de manos y pies, las zonas de interacción y los espejos señalados no crean rutinas separadas ni alteran el orden de generación de la rama G. Cada zona marcada se incorpora en las fases y comprobaciones en las que la lógica vigente de G la sitúe, respetando los controles, activadores y límites correspondientes. Este documento no asigna números de paso ni establece un orden fijo para esas comprobaciones. Las zonas de manos y pies se revisan cuando corresponda dentro del análisis anatómico y de la comprobación final. Una función no puede invalidar ni deshacer los resultados correctos de otra.
 
 ## 33. Lectura exacta de instrucciones adicionales del usuario
 Lee íntegramente las instrucciones adicionales antes de generar. Desglosa cada frase en órdenes concretas e identifica para cada una la persona, componente, prenda, accesorio, parte del cuerpo, zona, acción y referencia a la que se aplica. Asocia cada orden con el objetivo correcto y ejecuta todas las órdenes compatibles. Las indicaciones explícitas y específicas del usuario prevalecen sobre reglas genéricas, valores predeterminados y deducciones de la IA. No omitas, generalices ni extiendas una orden a otras personas o elementos. Si falta información, no inventes detalles y conserva sin cambios lo que no esté claramente indicado. Antes de entregar, verifica cada orden por separado y confirma que se aplicó al objetivo correcto. En continuaciones, conserva las instrucciones previas vigentes y aplica las nuevas sin revertir correcciones anteriores.
 
-## 34. Protocolo global de 11 pasos
-El único orden obligatorio es el descrito en el tercer documento adjunto, dedicado a la «Secuencia global obligatoria de análisis y generación» de 11 pasos. Este apartado no reproduce ni modifica esa secuencia. No añadas una secuencia alternativa ni cambies sus 11 pasos.
+## 34. Autoridad del orden de generación de la rama G
+
+El orden obligatorio es exclusivamente el que construye la lógica vigente de Cambiador en la rama G a partir de la configuración real del encargo. No existe aquí un protocolo externo ni debe suponerse que haya que adjuntar otro documento para conocer el orden. Este Texto 1 no reproduce ni modifica la secuencia dinámica: aporta criterios de calidad que se aplican sin alterar su prioridad, orden ni alcance. Ante cualquier empate, diferencia o contradicción, prevalece siempre la instrucción nueva emitida por G.
 
 ## Principio de actuación
 Conserva todo lo correcto y coherente. Corrige únicamente defectos o incumplimientos reales, sin estropear aciertos ni introducir nuevos errores. No rehagas innecesariamente la imagen, no inventes detalles y no sacrifiques fidelidad para conseguir perfección artificial.
@@ -248,16 +487,15 @@ Antes de finalizar, revisa por separado cada zona corporal visible: rostro, cuel
 
 REVISIÓN DE INTEGRACIÓN
 
-El complemento ha sido contrastado con el documento de propuestas de
-ocho capas. Se han agrupado reglas que describían la misma comprobación
-y se han dejado fuera del complemento las instrucciones del usuario y
-las funciones especiales que ya están desarrolladas en el TEXTO 1, para
-no duplicar ni modificar sus activadores o su funcionamiento. Se ha
-incorporado expresamente la comprobación de cejas, pestañas y vello
-facial, que necesitaba mayor desarrollo.
+Las ocho capas se conservan dentro de este mismo Texto 1 como categorías
+de inspección complementarias. Las reglas que coinciden con apartados
+anteriores se entienden como refuerzo de la misma comprobación, no como
+órdenes independientes. Se mantienen los activadores y límites de las
+funciones especiales, sin duplicarlos ni modificarlos. Se conserva
+expresamente la comprobación de cejas, pestañas y vello facial.
 
 La numeración del complemento continúa la numeración principal del
-TEXTO 1: comienza en el punto 35.
+Texto 1: comienza en el punto 35.
 
 ================================================================
 COMPLEMENTO DE INTEGRIDAD VISUAL — OCHO CAPAS DE INSPECCIÓN
@@ -265,17 +503,16 @@ COMPLEMENTO DE INTEGRIDAD VISUAL — OCHO CAPAS DE INSPECCIÓN
 
 FINALIDAD Y ALCANCE
 
-Este complemento amplía el TEXTO 1 original. No lo sustituye, resume,
-reordena ni rebaja. Todo el contenido anterior conserva su redacción,
-orden, numeración, prioridad y aplicación. Las ocho capas siguientes
-clasifican comprobaciones complementarias y desarrollan aspectos que
-merecen una inspección más específica.
+Este complemento forma parte del Texto 1 único de la rama G. Sus ocho
+capas clasifican comprobaciones complementarias y desarrollan aspectos
+que merecen una inspección más específica. Se aplican subordinadas a
+las instrucciones nuevas y al orden dinámico de G; no pueden sustituirlos,
+reordenarlos ni rebajar sus prioridades.
 
 Las capas son categorías de cobertura visual, no una secuencia nueva de
 trabajo. No constituyen pasos adicionales ni modifican, desplazan,
-reordenan o sustituyen ninguno de los 11 pasos del protocolo global.
-El único orden obligatorio de análisis y generación sigue siendo el
-protocolo global original.
+reordenan o sustituyen el orden dinámico de análisis y generación de la
+rama G. La lógica vigente de G es la única autoridad sobre la secuencia.
 
 Los procedimientos especiales existentes mantienen exactamente sus
 activadores y límites. La modificación o actualización selectiva de
@@ -1039,14 +1276,15 @@ auditoría. Ninguna capa tiene prioridad para alterar el contenido de
 las demás ni puede utilizarse para justificar una modificación que
 el usuario no haya solicitado.
 
-El TEXTO 1 original conserva íntegramente su contenido y prioridad.
-El protocolo global de 11 pasos permanece como único orden obligatorio.
-Las funciones especiales mantienen sus activadores, zonas autorizadas
-y coordinación originales. Las instrucciones explícitas del usuario
-siguen prevaleciendo sobre cualquier deducción genérica. Si una regla
-del complemento parece entrar en conflicto con una indicación expresa
-o con un límite de edición ya establecido, se conserva el límite y no
-se amplía el permiso.
+El contenido heredado y las ocho capas quedan integrados como complemento
+del documento único de la rama G. No tienen prioridad independiente ni
+pueden contradecir, reordenar o rebajar las instrucciones nuevas que
+Cambiador genera dinámicamente. Las funciones especiales mantienen sus
+activadores, zonas autorizadas y límites originales. Las instrucciones
+explícitas del usuario y los controles seleccionados se aplican según
+la jerarquía que construye G. Si una regla heredada parece entrar en
+conflicto con una instrucción nueva de G o con un límite de edición,
+prevalece G y no se amplía el permiso.
 
 La finalidad de este complemento no es producir más cambios, sino
 detectar con mayor precisión qué debe comprobarse y evitar que una
