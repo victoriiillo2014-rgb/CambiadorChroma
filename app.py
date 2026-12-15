@@ -847,8 +847,9 @@ class App(PromptMixin, BaseTk):
         ttk.Label(body_f, text="Intensidad de las correcciones:").grid(row=4, column=0, sticky="w", padx=(0, 6), pady=2)
         intensity_combo = ttk.Combobox(body_f, textvariable=self.intensity_var, values=INTENSITY_OPTIONS, state="readonly", width=17)
         intensity_combo.grid(row=4, column=1, sticky="ew", pady=2)
-        self.intensity_description_label = ttk.Label(body_f, text="", wraplength=250, justify="left")
-        self.intensity_description_label.grid(row=5, column=0, columnspan=2, sticky="w", pady=(0, 3))
+        body_f.columnconfigure((0, 1), weight=1)
+        self.intensity_description_label = ttk.Label(body_f, text="", wraplength=250, justify="center", anchor="center")
+        self.intensity_description_label.grid(row=5, column=0, columnspan=2, sticky="ew", pady=(0, 3))
         intensity_combo.bind("<<ComboboxSelected>>", self.update_modifier_descriptions)
 
         # ---- Fila 2 · columna 2: pelo
@@ -937,8 +938,9 @@ class App(PromptMixin, BaseTk):
         self.skin_reference_image = None
         skin_tone_combo = combo_row(skin_f, 0, "Tono:", self.skin_tone_var, SKIN_OPTIONS)
         skin_tone_combo.bind("<<ComboboxSelected>>", self.update_modifier_descriptions)
-        self.skin_tone_description_label = ttk.Label(skin_f, text="", wraplength=260, justify="left")
-        self.skin_tone_description_label.grid(row=1, column=0, columnspan=2, sticky="w", pady=(0, 2))
+        skin_f.columnconfigure((0, 1), weight=1)
+        self.skin_tone_description_label = ttk.Label(skin_f, text="", wraplength=260, justify="center", anchor="center")
+        self.skin_tone_description_label.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(0, 2))
         # Marco antiguo conservado oculto para que los diseños heredados puedan cargarse sin romperse.
         self.skin_ref_frame = ttk.Frame(skin_f)
         self.skin_ref_frame.grid(row=2, column=0, columnspan=2, sticky="w")
@@ -3730,17 +3732,10 @@ class App(PromptMixin, BaseTk):
             (getattr(self, "nail_shape_description_label", None), self.nail_shape_var.get(), NAIL_SHAPE_DESCRIPTIONS, NAIL_SHAPE_DESCRIPTIONS_EN),
             (getattr(self, "nail_finish_description_label", None), self.nail_finish_var.get(), NAIL_FINISH_DESCRIPTIONS, NAIL_FINISH_DESCRIPTIONS_EN),
         )
-        for label, value, descriptions, descriptions_en in pairs:
+        for label, value, descriptions, _descriptions_en in pairs:
             if label is not None:
-                es = descriptions.get(value, "")
-                en = descriptions_en.get(value, "")
-                nail_labels = (
-                    getattr(self, "nail_length_description_label", None),
-                    getattr(self, "nail_shape_description_label", None),
-                    getattr(self, "nail_finish_description_label", None),
-                )
-                # La interfaz está en castellano: las descripciones de uñas no muestran inglés.
-                label.configure(text=es if label in nail_labels else (f"{es}\\n{en}" if es and en else es or en))
+                # Todas las descripciones de modificadores se muestran solo en español.
+                label.configure(text=descriptions.get(value, ""), justify="center", anchor="center")
 
     def on_skin_tone_selected(self, _event=None):
         """Compatibilidad con llamadas antiguas; los tonos ya no usan foto personalizada."""
