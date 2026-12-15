@@ -735,7 +735,7 @@ class PromptMixin:
         lower_garment = getattr(self, "lower_clothing_var", None)
         lower_garment = lower_garment.get() if lower_garment is not None else ""
         if v.get("reducir_falda_shorts") and v["reducir_falda_shorts"].get() and lower_garment in ("Falda", "Shorts", "Pantalón corto"):
-            out.append("- REDUCCIÓN DE FALDA / SHORTS: acorta y reduce ligeramente la longitud de la falda o los shorts seleccionados, manteniendo el diseño, tejido, cintura, ajuste y proporciones naturales. No lo apliques a pantalones largos ni a otras prendas")
+            out.append("- REDUCCIÓN DE FALDA / SHORTS: acorta ligeramente únicamente el bajo de la falda o los shorts seleccionados, manteniendo el diseño, tejido, cintura, ajuste y proporciones naturales. Si la prenda es una falda, debe seguir siendo una única pieza continua: nunca añadas costura central, división de entrepierna, panel abierto, shorts ni pantalones, aunque la pose tenga las piernas flexionadas, separadas o elevadas. No lo apliques a pantalones largos ni a otras prendas.")
         crop_var = getattr(self, "crop_mode_var", None)
         if crop_var is not None and crop_var.get() and getattr(self, "upper_clothing_var", None) is not None and self.upper_clothing_var.get() in ("Camiseta", "Top", "Sudadera"):
             out.append("- MODO CROP: convierte únicamente el bajo de la camiseta, top o sudadera seleccionada en una versión corta que termine por encima de la cintura, con un borde de prenda creíble. Acorta solo el bajo: conserva exactamente el escote, hombros, mangas, tirantes, anchura y posición de los tirantes y toda la cobertura superior de la referencia. NUNCA elimines mangas o tirantes ni conviertas la prenda en palabra de honor, bandeau o top sin mangas para imitar la pose. Si el ombligo de BASE está visible, conserva exactamente su aspecto y ubicación; si tiene piercing, intégralo en el mismo lugar. No inventes un piercing si no existe en BASE o no se ha solicitado.")
@@ -1455,7 +1455,7 @@ class PromptMixin:
             self.background_text.set(saved_text["background_text"])
             self.pose_text.set(saved_text["pose_text"])
 
-        brief = self.prompt_style_var.get().startswith("Breve")
+        brief = False
         if brief:
             prompt1_lines = [
                 line for line in prompt1.splitlines()
@@ -1852,7 +1852,7 @@ class PromptMixin:
         try:
             for part_number, chunk in enumerate(chunks, start=1):
                 prompt, order, keep_names = build_part(chunk, part_number)
-                brief = self.prompt_style_var.get().startswith("Breve")
+                brief = False
                 if brief:
                     lines = [
                         line for line in prompt.splitlines()
