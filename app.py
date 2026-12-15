@@ -10,7 +10,7 @@ Ejecutar: python app.py
 import json
 import os
 # Esta distribución independiente usa su propia configuración y comienza limpia una sola vez.
-os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.12f independiente – rama F")
+os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.16_independiente")
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 os.environ["CAMBIADOR_START_HIDDEN"] = "1"
 import re
@@ -1097,6 +1097,8 @@ class App(PromptMixin, BaseTk):
         sb = ttk.Frame(self, relief="sunken")
         sb.grid(row=2, column=0, sticky="ew")
         sb.columnconfigure(0, weight=1)
+        sb.columnconfigure(1, weight=0)
+        sb.columnconfigure(2, weight=1)
         status_text = "Consejo: pulsa «Ver» o haz clic en una miniatura para ampliarla. Doble clic en un accesorio para verlo. Ctrl+V pega una imagen en el hueco activo."
         if DND_FILES is not None:
             status_text += " También puedes arrastrar imágenes desde una carpeta a cada hueco."
@@ -1105,6 +1107,14 @@ class App(PromptMixin, BaseTk):
             padding=(10, 3), anchor="w",
         )
         self.status.grid(row=0, column=0, sticky="ew")
+
+        self.realism_hint_label = ttk.Label(
+            sb,
+            text="Cuantas más fotos reales utilices, más real será el resultado.",
+            padding=(8, 3),
+            anchor="center",
+        )
+        self.realism_hint_label.grid(row=0, column=1, sticky="ew")
 
         installed_version = APP_VERSION
         last_update_text = f"Versión: {installed_version} · Última actualización: sin registrar"
@@ -1126,7 +1136,7 @@ class App(PromptMixin, BaseTk):
         self.last_update_label = ttk.Label(
             sb, text=last_update_text, padding=(10, 3), anchor="e",
         )
-        self.last_update_label.grid(row=0, column=1, sticky="e")
+        self.last_update_label.grid(row=0, column=2, sticky="e")
 
         self.bind("<Control-v>", self._on_paste)
         self.bind("<Control-V>", self._on_paste)
@@ -4820,6 +4830,7 @@ class App(PromptMixin, BaseTk):
             )
 
         try:
+            preparation_prompt = self.add_general_visual_rules_instruction(preparation_prompt)
             package_dir = create_model_package(self.cfg)
             self._pending_package_cleanup = package_dir
             rules_text = self.general_visual_rules_text()
