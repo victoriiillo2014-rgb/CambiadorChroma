@@ -4868,22 +4868,6 @@ class App(PromptMixin, BaseTk):
                     ).replace(
                         "original.jpg", "imagen 1 (resultado generado en el paso previo: BASE con mono chroma)"
                     )
-                    if use_original_base_background and not use_original_base_as_primary:
-                        original_background_image = self.slots['base'].image
-                        background_reference_number = len(order) + 2
-                        order.append({
-                            'filename': 'fondo_base_original.jpg',
-                            'label': 'BASE original — fuente exclusiva del escenario, no de la persona',
-                            'image': original_background_image,
-                        })
-                        original_base_instruction = (
-                            f'FONDO DE BASE ORIGINAL — IMAGEN {background_reference_number} '
-                            '(fondo_base_original.jpg): utiliza esta copia EXCLUSIVAMENTE para recuperar '
-                            'el escenario, su distribución, objetos, perspectiva, encuadre e iluminación. '
-                            'No extraigas de esta copia identidad, anatomía, ropa ni pose. La consulta '
-                            'anatómica se realiza únicamente mediante base_anatomica_original.jpg.\n\n'
-                        )
-                        composition_prompt = original_base_instruction + composition_prompt
                     if len(order) > 8 or len(order) + 2 > 10:
                         raise RuntimeError(
                             f"La composición {index} supera el máximo de 10 adjuntos "
@@ -4894,6 +4878,26 @@ class App(PromptMixin, BaseTk):
                         raise RuntimeError(
                             f"La composición {index} contiene una referencia duplicada."
                         )
+
+                if use_original_base_background and not use_original_base_as_primary:
+                    # Sin FONDO seleccionado: adjuntar la BASE original como fuente exclusiva
+                    # del escenario en TODAS las partes, también cuando existe una POSE aparte.
+                    background_reference_number = len(order) + 2
+                    order.append({
+                        'filename': 'fondo_base_original.jpg',
+                        'label': 'BASE original — fuente exclusiva del escenario, no de la persona ni de la pose',
+                        'image': self.slots['base'].image,
+                    })
+                    composition_prompt = (
+                        f'FONDO DE BASE ORIGINAL — IMAGEN {background_reference_number} '
+                        '(fondo_base_original.jpg): al no existir una referencia FONDO seleccionada, '
+                        'utiliza esta fotografía como fuente OBLIGATORIA y EXCLUSIVA del escenario, '
+                        'distribución, objetos, perspectiva, encuadre e iluminación de la escena final. '
+                        'Reproduce el fondo original de BASE; no inventes ni conserves el vestidor de preparación. '
+                        'No extraigas de esta copia identidad, anatomía, ropa ni postura corporal. '
+                        'La postura se rige por POSE si existe; en caso contrario, por la regla de postura '
+                        'integrada en FONDO/BASE. La identidad y anatomía se rigen por sus instrucciones específicas.\\n\\n'
+                    ) + composition_prompt
 
                 composition_prompt = (
                     'CONTINUACIÓN TÉCNICA DE LA PREPARACIÓN PREVIA — NO CONTINUAR SU ESCENA. '
