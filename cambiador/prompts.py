@@ -2085,8 +2085,70 @@ class PromptMixin:
             out.append(f"Apply all selected body adjustments with {level} intensity, without distorting the anatomy.")
         return out
 
+    def build_prompt_nails(self):
+        """Construye el único prompt en castellano para el modo Solo uñas."""
+        base = self.slots["base"].image
+        base_filename = "original.jpg"
+        order = []
+        lines = [
+            "ORDEN DIRECTA: edita ahora la fotografía BASE y las referencias adjuntas en una sola generación. Devuelve exactamente una única imagen final, con una sola escena continua. No hagas collage, paneles, versiones alternativas ni resultados intermedios. No redactes otro prompt ni expliques cómo hacerlo: realiza la edición con la herramienta de imágenes disponible.",
+            f"FOTOGRAFÍA BASE: {base_filename} es la imagen original que debes editar directamente. Puede ser cualquier tipo de fotografía: cuerpo entero, medio cuerpo, primer plano, manos, pies o una escena en la que solo algunas uñas sean visibles. No presupongas que es un primer plano de manos.",
+            "MODO SOLO UÑAS — ALCANCE EXCLUSIVO: modifica únicamente las uñas de las manos y/o de los pies que estén visibles de forma natural en la fotografía BASE. No cambies ninguna otra característica ni parte de la imagen.",
+            "CONSERVACIÓN ABSOLUTA DE LA BASE: conserva exactamente la identidad, rostro, cuerpo, anatomía, manos, dedos, pies, dedos de los pies, piel, pose, ropa, accesorios, objetos, fondo, encuadre, perspectiva, punto de vista e iluminación. No inventes, añadas, reconstruyas, muevas ni hagas aparecer manos, pies o dedos ocultos. No cambies la pose, la ropa ni el recorte para mostrar uñas que no se ven. No alteres las uñas que no sean objeto de un cambio seleccionado.",
+            "FUENTES INDEPENDIENTES: las uñas de las manos y las uñas de los pies son dos categorías separadas. Cada una utiliza exclusivamente su propia referencia si está adjunta. Nunca transfieras el diseño, color, forma, acabado ni ningún detalle de una categoría a la otra. Las referencias aportan únicamente el diseño de uñas correspondiente; nunca copies de ellas manos, pies, dedos, piel, anatomía, identidad ni pose.",
+        ];
+        lines.extend(self.nail_skin_source_lines(english=False));
+
+        if self.slots["unas_manos"].image is not None:
+            filename = FILE_NAMES["unas_manos"];
+            order.append({"filename": filename, "label": NAMES["unas_manos"], "image": self.slots["unas_manos"].image});
+            lines.append(
+                f"REFERENCIA EXCLUSIVA DE UÑAS DE MANOS — {filename}: esta imagen es la autoridad visual únicamente para las uñas de las manos. Reproduce cada uña visible de forma individual y fiel: color, tono, saturación, dibujo, patrón, líneas, decoración, distribución, colocación, acabado, textura y todos los pequeños detalles. No simplifiques, omitas, inventes, reorganices, espejes ni reinterpretes ningún elemento. No copies la mano, los dedos ni la piel de la fotografía de referencia."
+            );
+        else:
+            lines.append(
+                "SIN REFERENCIA DE UÑAS DE MANOS: utiliza las uñas de las manos de la BASE como fuente. Si no hay ajustes de manos seleccionados, consérvalas exactamente. Si hay ajustes seleccionados, modifica únicamente los atributos indicados y conserva todos los demás detalles originales."
+            );
+
+        if self.slots["unas_pies"].image is not None:
+            filename = FILE_NAMES["unas_pies"];
+            order.append({"filename": filename, "label": NAMES["unas_pies"], "image": self.slots["unas_pies"].image});
+            lines.append(
+                f"REFERENCIA EXCLUSIVA DE UÑAS DE PIES — {filename}: esta imagen es la autoridad visual únicamente para las uñas de los pies. Reproduce fielmente cada uña visible, con su color, tono, saturación, dibujo, patrón, líneas, decoración, distribución, colocación, acabado, textura y pequeños detalles. El color elegido debe coincidir en todas las uñas visibles de ambos pies, con el mismo tono, intensidad, brillo y acabado. Examina el pie izquierdo y el derecho por separado y corrige cualquier uña más pálida, apagada o diferente. No copies los pies, dedos ni piel de la referencia."
+            );
+        else:
+            lines.append(
+                "SIN REFERENCIA DE UÑAS DE PIES: conserva exactamente las uñas de los pies de la BASE, incluido su color y todos sus detalles. No inventes un diseño nuevo ni apliques a los pies los ajustes destinados exclusivamente a las uñas de las manos."
+            );
+
+        nail_desc = self.nail_description();
+        if nail_desc:
+            lines.append(
+                f"AJUSTES SELECCIONADOS PARA LAS UÑAS DE LAS MANOS ({nail_desc}): aplica todos los valores indicados con precisión y modifica exclusivamente esos atributos de las uñas de las manos. Si existe referencia de manos, úsala como fuente para todos los demás detalles no modificados; si no existe, conserva esos detalles de la BASE. Estos ajustes nunca deben modificar las uñas de los pies ni sustituir su referencia o su color."
+            );
+
+        if self.image_style_enabled():
+            # Las instrucciones de estilos visuales se conservan deliberadamente en inglés.
+            lines.append(self.image_style_line_en());
+        else:
+            lines.append(
+                "REALISMO FOTOGRÁFICO: conserva la textura real de la piel, los poros visibles cuando la resolución lo permita, las variaciones naturales de tono, el vello fino y las pequeñas imperfecciones. Integra el esmalte y la decoración sobre la curvatura real de cada uña, con bordes naturales, reflejos, brillos y sombras coherentes con la iluminación de la escena. Evita el efecto pegatina, los bordes recortados, la piel plástica, los filtros de belleza y el suavizado artificial. Mantén los detalles nítidos."
+            );
+
+        extra = self.extra.get("1.0", "end").strip();
+        if extra:
+            lines.append(f"INSTRUCCIONES ADICIONALES DEL USUARIO: {extra}");
+
+        lines.append(
+            "COMPROBACIÓN FINAL OBLIGATORIA DE ANATOMÍA Y UÑAS: revisa por separado la mano izquierda, la mano derecha, el pie izquierdo y el pie derecho. Cuando estén visibles, comprueba los diez dedos de las manos y los diez dedos de los pies, con anatomía natural y sin omitir, duplicar, fusionar ni deformar ningún dedo. No inventes ni hagas visibles partes ocultas por la pose, el encuadre o el calzado. Examina individualmente cada uña que se vea de forma natural. La longitud, forma y acabado seleccionados se aplican exclusivamente a las uñas de las manos. Si existe referencia de uñas de pies, comprueba una por una que el color y el acabado coincidan en ambos pies. Corrige cualquier diferencia real antes de entregar la imagen y conserva todo lo que ya esté correcto.",
+            "ENTREGA: devuelve únicamente la fotografía editada final, en una sola imagen. Si no puedes acceder a alguna fotografía adjunta, indícalo claramente y solicita que se adjunte; nunca finjas haberla recibido."
+        );
+        return "\n\n".join(lines), order;
+
     def build_prompt_brief(self):
         """Mensaje corto con la estructura del que funcionó: misma información, menos reglas."""
+        if self.base_is_normal and self.base_description.lower() == "solo uñas":
+            return self.build_prompt_nails()
         base = self.slots["base"].image
         base_w, base_h = base.size
         hand = self.base_is_normal and self.base_description.lower() == "solo uñas"
@@ -2493,6 +2555,8 @@ class PromptMixin:
     # MENSAJE DETALLADO (en español)
     def build_prompt_detailed(self):
         """Genera un prompt completo en español y devuelve las referencias en orden de subida."""
+        if self.base_is_normal and self.base_description.lower() == "solo uñas":
+            return self.build_prompt_nails()
         adj = self.adjustment_lines()
         base = self.slots["base"].image
         base_width, base_height = base.size
