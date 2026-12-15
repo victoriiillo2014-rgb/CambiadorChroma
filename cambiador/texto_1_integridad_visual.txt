@@ -269,6 +269,8 @@ Evitar que los detalles se conviertan en manchas, que los bordes se derritan, qu
 
 El nivel de detalle debe ser compatible con la resolución, el enfoque, la distancia y la calidad de la fotografía original. No exigir una precisión imposible a elementos que, por su tamaño o distancia, no pueden mostrarla.
 
+En cada generación o mejora, aprovecha la mayor resolución nativa y la calidad más alta que permitan realmente la herramienta, el modelo y el modo de trabajo. Si existe un selector de resolución o calidad, elige el nivel más alto compatible con la tarea y no reduzcas voluntariamente el tamaño ni el detalle para acelerar el proceso. Conserva la resolución de salida y evita redimensionados, recomprasiones o conversiones de formato innecesarias que puedan degradar la imagen. Si la herramienta ofrece formatos con distinta calidad, utiliza la mejor opción disponible sin forzar conversiones incompatibles. No inventes microdetalles ni añadas nitidez artificial, halos, contornos sobreenfocados o grano excesivo; el detalle debe seguir siendo físicamente creíble y compatible con la imagen de origen.
+
 ## 16. Respeto por las características fotográficas reales
 
 ### Instrucciones vigentes de la rama G
