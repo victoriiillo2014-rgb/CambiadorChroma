@@ -29,7 +29,7 @@ La única autoridad para el orden de análisis, construcción y generación es l
 
 Este Texto 1 aporta criterios complementarios de fidelidad, anatomía, inspección, coherencia y corrección. Los procedimientos especiales mantienen sus activadores y límites originales. Una comprobación visual nunca concede por sí sola permiso para modificar una zona.
 
- Anatomía humana y extremidades
+## 1. Anatomía humana y extremidades
 
 ### Instrucciones vigentes de la rama G
 
