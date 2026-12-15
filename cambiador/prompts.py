@@ -174,11 +174,9 @@ class PromptMixin:
             )
         if style == "Pixel Art":
             return (
-                "PIXEL ART VISUAL STYLE ONLY: render the same image as high-quality retro 16-bit/32-bit game pixel art. "
-                "Change ONLY the visual style; preserve all content and identity, anatomy, proportions, hands, feet, pose, "
-                "laterality, clothes, hair, colors, accessories, glasses, makeup, nails, objects, background, framing, "
-                "camera angle and references. Build the entire scene from crisp visible pixels with dithering, defined "
-                "pixelated edges and a vibrant harmonious palette. No modern smoothing or blur filters."
+                "PIXEL ART VISUAL STYLE ONLY — unmistakable, strongly pixelated retro videogame artwork. Rebuild the ENTIRE image as genuine low-resolution 2D pixel art, as if it were created pixel by pixel for a classic 16-bit game and then enlarged with nearest-neighbour scaling. The result MUST visibly consist of large, discrete, square pixel blocks and deliberate pixel clusters across the person, face, hair, skin, clothing, footwear, accessories, objects and the complete background. Use clearly stepped silhouettes and jagged pixel contours, chunky 1–4 pixel detail clusters, simplified readable shapes, a deliberately restricted game palette, hard-edged color regions and purposeful dithering/shading. Individual square pixels and the coarse pixel grid must be obvious at normal viewing size; do not hide them with fine detail. "
+                "ABSOLUTE STYLE SEPARATION: this must look like authentic classic videogame PIXEL ART, NOT anime, manga, cel-shaded illustration, vector art, smooth digital painting, 3D rendering or a photograph with a pixel filter. No smooth gradients, anti-aliasing, soft edges, airbrushed shading, photographic skin texture, painterly brushwork or high-resolution smooth details. Every region must be reconstructed from visible pixel shapes; do not merely add a pixel texture over an otherwise smooth image. "
+                "Change ONLY the visual rendering style. Preserve the same person and recognizable identity, facial expression, anatomy, proportions, hands, feet, pose, left/right laterality, clothing design, hair shape, exact reference colors, accessories, glasses, makeup, nails, objects, background layout, camera viewpoint, framing and all category-specific reference details. Translate those details faithfully into pixel clusters without omitting or inventing content. Keep the original composition and aspect ratio. The finished image must be immediately recognizable as a strongly pixelated retro game scene, clearly distinct from anime."
             )
         if style == "LEGO":
             return (
@@ -2144,7 +2142,7 @@ class PromptMixin:
 
         if self.image_style_enabled():
             # Las instrucciones de estilos visuales se conservan deliberadamente en inglés.
-            lines.append(self.image_style_line_es());
+            lines.append(self.image_style_line_en());
         else:
             lines.append(
                 "REALISMO FOTOGRÁFICO: conserva la textura real de la piel, los poros visibles cuando la resolución lo permita, las variaciones naturales de tono, el vello fino y las pequeñas imperfecciones. Integra el esmalte y la decoración sobre la curvatura real de cada uña, con bordes naturales, reflejos, brillos y sombras coherentes con la iluminación de la escena. Evita el efecto pegatina, los bordes recortados, la piel plástica, los filtros de belleza y el suavizado artificial. Mantén los detalles nítidos."
@@ -2513,7 +2511,7 @@ class PromptMixin:
         )
         if self.image_style_enabled():
             # Las instrucciones de estilo se generan en castellano junto al resto del prompt.
-            lines.append(self.image_style_line_es())
+            lines.append(self.image_style_line_en())
         else:
             lines.append(
                 "REALISMO FOTOGRÁFICO GENERAL — OBLIGATORIO EN TODA LA COMPOSICIÓN: el resultado debe parecer una "
