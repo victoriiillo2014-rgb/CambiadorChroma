@@ -2,6 +2,11 @@ name: Validar rama independiente G
 run-name: Validación de rama G - ${{ inputs.ref || '1.12g-independiente-distribucion-G' }}
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/validate-independent-G.yml"
   workflow_dispatch:
     inputs:
       ref:
