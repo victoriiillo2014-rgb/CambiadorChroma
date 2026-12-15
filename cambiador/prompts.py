@@ -2510,8 +2510,8 @@ class PromptMixin:
             "Repite esta comprobación antes de generar y durante la revisión final. La característica modificada nunca debe recuperarse de BASE, ni siquiera parcialmente."
         )
         if self.image_style_enabled():
-            # Las instrucciones de estilo se generan en castellano junto al resto del prompt.
-            lines.append(self.image_style_line_en())
+            # El constructor detallado conserva el idioma español de sus instrucciones.
+            lines.append(self.image_style_line_es())
         else:
             lines.append(
                 "REALISMO FOTOGRÁFICO GENERAL — OBLIGATORIO EN TODA LA COMPOSICIÓN: el resultado debe parecer una "
