@@ -27,10 +27,9 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         )
         self.assertIn('{key: False for key in CHECK_DEFAULTS}', CONFIGURATION)
 
-    def test_composition_capacity_depends_on_original_background_attachment(self):
-        self.assertIn("first_reserved_attachments=(", APP)
-        self.assertIn("1 if use_original_base_as_primary", APP)
-        self.assertIn("else 1 + (1 if use_original_base_background else 0)", APP)
+    def test_composition_capacity_always_reserves_original_base_for_each_vickia_block(self):
+        self.assertIn("first_reserved_attachments=1", APP)
+        self.assertIn("continuation_reserved_attachments=1", APP)
 
     def test_prompt_splitter_accepts_bounded_first_part_capacity(self):
         self.assertIn(
@@ -72,36 +71,35 @@ class VickiaPackageCapacityTests(unittest.TestCase):
             with self.subTest(variable=variable):
                 self.assertIn(f"('{variable}',", setting_block)
 
-    def test_original_base_remains_primary_in_every_vickia_composition_part(self):
+    def test_vickia_identity_comes_from_generated_person_and_original_base_is_repeated(self):
         start = APP.index("    def _copy_clothed_base_two_step(")
         end = APP.index("    def _copy_instructions_single(", start)
         method = APP[start:end]
-        self.assertIn("first_reserved_attachments=(", method)
-        self.assertIn("1 if use_original_base_as_primary", method)
-        self.assertIn(
-            "if use_original_base_background and not use_original_base_as_primary:",
-            method,
-        )
+        self.assertIn("use_original_base_as_primary = False", method)
+        self.assertIn("first_reserved_attachments=1", method)
+        self.assertIn("continuation_reserved_attachments=1", method)
         loop_start = method.index(
             "for index, (composition_prompt, order) in enumerate(composition_parts, start=1):"
         )
         loop_end = method.index("except Exception as e:", loop_start)
         composition_loop = method[loop_start:loop_end]
-        self.assertIn("if use_original_base_as_primary:", composition_loop)
-        self.assertIn("TODAS las partes de composición", composition_loop)
-        primary_start = composition_loop.index("if use_original_base_as_primary:")
-        primary_end = composition_loop.index("else:", primary_start)
-        primary_branch = composition_loop[primary_start:primary_end]
-        self.assertIn("'filename': 'fondo_base_original.jpg'", primary_branch)
-        self.assertNotIn("'filename': 'base_anatomica_original.jpg'", primary_branch)
-        self.assertIn("continuation_reserved_attachments=1", method)
+        self.assertIn("'filename': 'base_original_fondo.jpg'", composition_loop)
+        self.assertIn("De la imagen recién generada, coge la persona que lleva el mono ajustado.", composition_loop)
+        self.assertIn("Esa persona es la misma que aparece en la fotografía BASE original.", composition_loop)
+        self.assertIn("no sustituye a esa persona como referencia de identidad", composition_loop)
+        self.assertIn("if index == 1 else", composition_loop)
+        self.assertIn("De la imagen generada en la parte anterior", composition_loop)
+        self.assertIn("if is_vestido:", composition_loop)
+        self.assertIn("if use_original_base_background:", composition_loop)
 
-    def test_original_base_primary_respects_selected_body_exclusions(self):
-        self.assertIn("Los rasgos físicos y anatómicos se rigen ", APP)
-        self.assertIn(
-            "exclusivamente por las listas de conservación y exclusión siguientes.",
-            APP,
-        )
+    def test_original_base_is_background_reference_not_vickia_identity(self):
+        start = APP.index("    def _copy_clothed_base_two_step(")
+        end = APP.index("    def _copy_instructions_single(", start)
+        method = APP[start:end]
+        self.assertIn("BASE original — referencia del fondo; no sustituye la identidad de la persona del mono", method)
+        self.assertIn("no hay una referencia FONDO seleccionada. Consulta esta fotografía para recuperar", method)
+        self.assertIn("esa fuente conserva la autoridad sobre el escenario", method)
+        self.assertIn("La protagonista final es la misma persona identificada en la imagen recién generada", method)
 
     def test_vestidor_clothing_references_are_presented_by_vickia_on_hanger(self):
         self.assertIn(
