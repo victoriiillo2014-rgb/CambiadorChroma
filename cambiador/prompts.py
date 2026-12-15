@@ -1017,6 +1017,8 @@ class PromptMixin:
     def build_prompt(self):
         """Devuelve el mensaje con reglas comunes y mapa verificable de referencias."""
         self._save_tattoo_location()
+        if self.base_is_normal and self.base_description.lower() == "solo uñas":
+            return self.build_prompt_nails()
         if self.prompt_style_var.get().startswith("Breve"):
             prompt, order = self.build_prompt_brief()
         else:
@@ -2144,7 +2146,9 @@ class PromptMixin:
             lines.append(f"INSTRUCCIONES ADICIONALES DEL USUARIO: {extra}");
 
         lines.append(
-            "COMPROBACIÓN FINAL OBLIGATORIA DE ANATOMÍA Y UÑAS: revisa por separado la mano izquierda, la mano derecha, el pie izquierdo y el pie derecho. Cuando estén visibles, comprueba los diez dedos de las manos y los diez dedos de los pies, con anatomía natural y sin omitir, duplicar, fusionar ni deformar ningún dedo. No inventes ni hagas visibles partes ocultas por la pose, el encuadre o el calzado. Examina individualmente cada uña que se vea de forma natural. La longitud, forma y acabado seleccionados se aplican exclusivamente a las uñas de las manos. Si existe referencia de uñas de pies, comprueba una por una que el color y el acabado coincidan en ambos pies. Corrige cualquier diferencia real antes de entregar la imagen y conserva todo lo que ya esté correcto.",
+            "COMPROBACIÓN FINAL OBLIGATORIA DE ANATOMÍA Y UÑAS: revisa por separado la mano izquierda, la mano derecha, el pie izquierdo y el pie derecho. Cuando estén visibles, comprueba los diez dedos de las manos y los diez dedos de los pies, con anatomía natural y sin omitir, duplicar, fusionar ni deformar ningún dedo. No inventes ni hagas visibles partes ocultas por la pose, el encuadre o el calzado. Examina individualmente cada uña que se vea de forma natural. La longitud, forma y acabado seleccionados se aplican exclusivamente a las uñas de las manos. Si existe referencia de uñas de pies, comprueba una por una que el color y el acabado coincidan en ambos pies. Corrige cualquier diferencia real antes de entregar la imagen y conserva todo lo que ya esté correcto."
+        );
+        lines.append(
             "ENTREGA: devuelve únicamente la fotografía editada final, en una sola imagen. Si no puedes acceder a alguna fotografía adjunta, indícalo claramente y solicita que se adjunte; nunca finjas haberla recibido."
         );
         return "\n\n".join(lines), order;
