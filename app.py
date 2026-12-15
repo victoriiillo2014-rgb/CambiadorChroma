@@ -4512,7 +4512,9 @@ class App(PromptMixin, BaseTk):
                     1 if use_original_base_as_primary
                     else 1 + (1 if use_original_base_background else 0)
                 ),
-                continuation_reserved_attachments=1,
+                continuation_reserved_attachments=(
+                    2 if use_original_base_background and not use_original_base_as_primary else 1
+                ),
             )
         except Exception as e:
             getattr(self, "_close_generation_wait", lambda: None)()
