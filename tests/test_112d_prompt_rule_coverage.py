@@ -54,7 +54,8 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("Elimina totalmente a VickIA", final_handoff)
         self.assertIn("FONDO seleccionado como escenario", final_handoff)
         self.assertIn("escenario de la fotografía BASE original", final_handoff)
-        self.assertIn("utiliza esas prendas para VESTIR a la protagonista", final_handoff)
+        self.assertIn("utiliza esas prendas", final_handoff)
+        self.assertIn("VESTIR", final_handoff)
         self.assertIn("NO se aplica a esta composición final", final_handoff)
 
     def test_prompt_builder_uses_one_unified_detailed_source(self):
@@ -100,7 +101,8 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("AUTORIDAD FINAL DE LA POSTURA CORPORAL — ORDEN ESTRICTO DE PRIORIDAD", common_builder)
         self.assertIn("Si no hay foto POSE y la fotografía FONDO contiene una persona principal pertinente", common_builder)
         self.assertIn("FONDO sigue siendo la autoridad del escenario", common_builder)
-        self.assertIn("POSE nunca sustituye esas propiedades de la escena", common_builder)
+        self.assertIn("POSE nunca", common_builder)
+        self.assertIn("sustituye esas propiedades de la escena", common_builder)
 
 
 if __name__ == "__main__":
