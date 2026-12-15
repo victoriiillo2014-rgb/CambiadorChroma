@@ -13,42 +13,62 @@ from PIL import Image, ImageOps
 
 class PromptMixin:
     def general_visual_rules_text(self):
-        """Carga íntegramente el Texto 1 original del usuario, sin reescribirlo."""
-        path = Path(__file__).with_name("texto_1_integridad_visual.txt")
-        if not path.is_file():
-            raise FileNotFoundError(f"No se encuentra el documento de reglas generales: {path}")
-        content = path.read_text(encoding="utf-8")
-        required_markers = (
+        """Carga y valida los dos documentos de integridad visual de la rama G."""
+        main_path = Path(__file__).with_name("texto_1_integridad_visual.txt")
+        complement_path = Path(__file__).with_name("complemento_integridad_visual.txt")
+        if not main_path.is_file():
+            raise FileNotFoundError(f"No se encuentra el Texto 1 principal: {main_path}")
+        if not complement_path.is_file():
+            raise FileNotFoundError(f"No se encuentra el complemento de integridad visual: {complement_path}")
+
+        main_content = main_path.read_text(encoding="utf-8")
+        complement_content = complement_path.read_text(encoding="utf-8")
+        required_main_markers = (
             "# TEXTO 1 — INTEGRIDAD VISUAL, COHERENCIA FÍSICA Y CALIDAD DE DETALLE",
-            "## 34. Protocolo global de 11 pasos",
+            "## 34. Autoridad del orden de generación de la rama G",
+            "## 1. Anatomía humana y extremidades",
+            "## 11. Espejos, reflejos y superficies reflectantes",
+        )
+        required_complement_markers = (
             "COMPLEMENTO DE INTEGRIDAD VISUAL — OCHO CAPAS DE INSPECCIÓN",
             "CAPA 8. AUDITORÍA FINAL Y DETECCIÓN DE ANOMALÍAS",
             "104. AUDITORÍA DEL OBSERVADOR ESCÉPTICO Y CONTENCIÓN DE LA EDICIÓN",
         )
-        missing = [marker for marker in required_markers if marker not in content]
-        if missing:
+        missing_main = [marker for marker in required_main_markers if marker not in main_content]
+        missing_complement = [
+            marker for marker in required_complement_markers
+            if marker not in complement_content
+        ]
+        if missing_main or missing_complement:
+            details = []
+            if missing_main:
+                details.append("Texto 1: " + "; ".join(missing_main))
+            if missing_complement:
+                details.append("Complemento: " + "; ".join(missing_complement))
             raise ValueError(
-                "El Texto 1 está incompleto o no corresponde al documento original del usuario. "
-                "Faltan estos apartados: " + "; ".join(missing)
+                "Los documentos de integridad visual están incompletos o no corresponden "
+                "a la rama G. Faltan estos apartados: " + " | ".join(details)
             )
-        return content
+        return main_content + "\n\n" + complement_content
 
     def add_general_visual_rules_instruction(self, prompt):
-        """Exige leer el Texto 1 adjunto; el documento completo viaja como archivo separado."""
+        """Exige leer íntegramente los dos documentos que acompañan al paquete."""
         self.general_visual_rules_text()
-        marker = "LECTURA OBLIGATORIA DEL DOCUMENTO ADJUNTO — TEXTO 1"
+        marker = "LECTURA OBLIGATORIA DE LOS DOS DOCUMENTOS — TEXTO 1 Y COMPLEMENTO"
         if marker in prompt:
             return prompt
         instruction = (
-            marker + ": antes de generar, abre y lee íntegramente "
-            "Texto_1_Reglas_generales.txt. Es una parte obligatoria del encargo, no una "
-            "referencia opcional. Aplica sus reglas generales, los 34 apartados, el realismo "
-            "biológico, las ocho capas de inspección y la auditoría durante la construcción, "
-            "revisión y corrección de cada resultado. Respeta exactamente los activadores, "
-            "casillas, recuadros y límites de autorización descritos en el documento: una "
-            "comprobación no concede permiso para modificar una zona y ningún procedimiento "
-            "especial se activa si no se ha seleccionado expresamente. Conserva todo lo que "
-            "ya sea correcto y corrige únicamente defectos reales confirmados."
+            marker + ": antes de generar, abre y lee íntegramente los dos documentos adjuntos: "
+            "Texto_1_Reglas_generales.txt y Complemento_Integridad_Visual.txt. "
+            "El Texto 1 principal contiene las reglas generales y la autoridad del orden dinámico "
+            "de generación de la rama G. El Complemento desarrolla las ocho capas de inspección "
+            "y las comprobaciones ampliadas; debe aplicarse junto al Texto 1, siempre subordinado "
+            "a las instrucciones nuevas y al orden de G. Ambos documentos son obligatorios y "
+            "complementarios. Si existe cualquier diferencia o contradicción, prevalecen siempre "
+            "la lógica y las instrucciones dinámicas de G. Respeta los activadores, casillas, "
+            "recuadros y límites de autorización: una comprobación no concede permiso para "
+            "modificar una zona y ningún procedimiento especial se activa si no corresponde. "
+            "Conserva todo lo que ya sea correcto y corrige únicamente defectos reales confirmados."
         )
         return instruction + "\n\n" + prompt
 
