@@ -13,14 +13,44 @@ from PIL import Image, ImageOps
 
 class PromptMixin:
     def general_visual_rules_text(self):
-        """Carga el Texto 1 común, completo y sin depender de la carpeta de trabajo."""
+        """Carga íntegramente el Texto 1 original del usuario, sin reescribirlo."""
         path = Path(__file__).with_name("texto_1_integridad_visual.txt")
         if not path.is_file():
             raise FileNotFoundError(f"No se encuentra el documento de reglas generales: {path}")
         content = path.read_text(encoding="utf-8").strip()
-        if not content.startswith("Para generar la imagen, ten en cuenta todos estos detalles:"):
-            raise ValueError("El Texto 1 no comienza con la frase obligatoria.")
+        required_markers = (
+            "# TEXTO 1 — INTEGRIDAD VISUAL, COHERENCIA FÍSICA Y CALIDAD DE DETALLE",
+            "## 34. Protocolo global de 11 pasos",
+            "COMPLEMENTO DE INTEGRIDAD VISUAL — OCHO CAPAS DE INSPECCIÓN",
+            "CAPA 8. AUDITORÍA FINAL Y DETECCIÓN DE ANOMALÍAS",
+            "104. AUDITORÍA DEL OBSERVADOR ESCÉPTICO Y CONTENCIÓN DE LA EDICIÓN",
+        )
+        missing = [marker for marker in required_markers if marker not in content]
+        if missing:
+            raise ValueError(
+                "El Texto 1 está incompleto o no corresponde al documento original del usuario. "
+                "Faltan estos apartados: " + "; ".join(missing)
+            )
         return content
+
+    def add_general_visual_rules_instruction(self, prompt):
+        """Exige leer el Texto 1 adjunto; el documento completo viaja como archivo separado."""
+        self.general_visual_rules_text()
+        marker = "LECTURA OBLIGATORIA DEL DOCUMENTO ADJUNTO — TEXTO 1"
+        if marker in prompt:
+            return prompt
+        instruction = (
+            marker + ": antes de generar, abre y lee íntegramente "
+            "Texto_1_Reglas_generales.txt. Es una parte obligatoria del encargo, no una "
+            "referencia opcional. Aplica sus reglas generales, los 34 apartados, el realismo "
+            "biológico, las ocho capas de inspección y la auditoría durante la construcción, "
+            "revisión y corrección de cada resultado. Respeta exactamente los activadores, "
+            "casillas, recuadros y límites de autorización descritos en el documento: una "
+            "comprobación no concede permiso para modificar una zona y ningún procedimiento "
+            "especial se activa si no se ha seleccionado expresamente. Conserva todo lo que "
+            "ya sea correcto y corrige únicamente defectos reales confirmados."
+        )
+        return instruction + "\n\n" + prompt
 
     def image_style_enabled(self):
         style_var = getattr(self, "image_style_var", None)
@@ -1014,7 +1044,8 @@ class PromptMixin:
         """Devuelve el mensaje con reglas comunes y mapa verificable de referencias."""
         self._save_tattoo_location()
         if self.base_is_normal and self.base_description.lower() == "solo uñas":
-            return self.build_prompt_nails()
+            prompt, order = self.build_prompt_nails()
+            return self.add_general_visual_rules_instruction(prompt), order
         # Existe un único generador y una única fuente de instrucciones en castellano.
         # Se conserva la variable solo para compatibilidad con configuraciones antiguas.
         if getattr(self, "prompt_style_var", None) is not None:
@@ -1250,6 +1281,7 @@ class PromptMixin:
         )
         prompt += "\n\n" + image_index_manifest(base_filename, order, language="en" if english else "es")
         prompt += "\n\n" + self.final_generation_review_line(english)
+        prompt = self.add_general_visual_rules_instruction(prompt)
         return prompt, order
     def build_prompts_two_phase(self, full_order=None):
         """Divide las referencias en dos partes consecutivas, respetando el orden real del prompt."""
