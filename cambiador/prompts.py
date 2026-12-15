@@ -2141,7 +2141,7 @@ class PromptMixin:
             );
 
         if self.image_style_enabled():
-            # Las instrucciones de estilos visuales se conservan deliberadamente en inglés.
+            # Las explicaciones de los estilos visuales se muestran exclusivamente en inglés.
             lines.append(self.image_style_line_en());
         else:
             lines.append(
@@ -2510,8 +2510,8 @@ class PromptMixin:
             "Repite esta comprobación antes de generar y durante la revisión final. La característica modificada nunca debe recuperarse de BASE, ni siquiera parcialmente."
         )
         if self.image_style_enabled():
-            # El constructor detallado conserva el idioma español de sus instrucciones.
-            lines.append(self.image_style_line_es())
+            # Las explicaciones de los estilos visuales se muestran exclusivamente en inglés.
+            lines.append(self.image_style_line_en())
         else:
             lines.append(
                 "REALISMO FOTOGRÁFICO GENERAL — OBLIGATORIO EN TODA LA COMPOSICIÓN: el resultado debe parecer una "
