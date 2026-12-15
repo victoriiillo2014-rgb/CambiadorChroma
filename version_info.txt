@@ -23,7 +23,7 @@ VSVersionInfo(
           StringStruct('OriginalFilename', 'Cambiador.exe'),
           StringStruct('InternalName', 'Cambiador'),
           StringStruct('LegalCopyright', 'Creado por Victor Ortiz con ayuda de varias IAs'),
-          StringStruct('Comments', 'Victor Ortiz'),
+          StringStruct('Comments', 'Con ayuda de varias IAs'),
           StringStruct('Authors', 'Victor Ortiz')
         ]
       )
