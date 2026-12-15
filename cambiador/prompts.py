@@ -1278,14 +1278,9 @@ class PromptMixin:
                 "\n\nRESOLUCIÓN DE SALIDA — PRIORIDAD ALTA: genera la imagen final con la MÁXIMA RESOLUCIÓN NATIVA DISPONIBLE en la plataforma, no una miniatura ni una vista previa reducida. Conserva los detalles finos y la textura natural; evita suavizado y pérdida de nitidez."
             )
         if self.tattoos:
-            if english:
-                prompt += (
-                    "\n\nTATTOOS — VISIBILITY AND SCALE: for each tattoo, preserve the requested design and body location, but adapt and, when necessary, increase its size on the skin so it remains clearly visible in the final image. A thigh tattoo must occupy a sufficiently large, legible area of the thigh; do not reduce it to a tiny mark by copying the reference scale. Respect anatomy, curvature, perspective, lighting and skin texture; do not exaggerate it or move it to another area."
-                )
-            else:
-                prompt += (
-                    "\n\nTATUAJES — VISIBILIDAD Y ESCALA: para cada tatuaje, conserva el diseño y la ubicación corporal solicitada, pero adapta y, cuando sea necesario, aumenta su tamaño sobre la piel para que se aprecie claramente en la imagen final. Un tatuaje en el muslo debe ocupar un área suficiente y legible del muslo, no quedar como una marca diminuta por copiar la escala de la referencia. Respeta anatomía, curvatura, perspectiva, iluminación y textura de la piel; no lo exageres ni lo muevas a otra zona."
-                )
+            prompt += (
+                "\n\nTATUAJES — APLICACIÓN LOCALIZADA: utiliza cada fotografía de tatuaje exclusivamente como referencia de su diseño e insértalo directamente sobre la piel visible de la persona de BASE, solo en el lugar elegido por el usuario. Conserva el diseño, sus detalles, proporciones y orientación. Adapta su integración a la textura de la piel, curvatura corporal, perspectiva e iluminación para que la tinta parezca real. No agrandes arbitrariamente el diseño ni lo desplaces para hacerlo más visible. No cambies pose, ropa, cuerpo, encuadre ni ningún otro elemento de BASE para mostrarlo. Si la zona elegida no está visible de forma natural, no la descubras ni reconstruyas y no apliques el tatuaje."
+            )
 
         from .referencias import image_index_manifest
         base_filename = (
