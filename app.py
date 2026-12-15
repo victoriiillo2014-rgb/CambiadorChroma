@@ -1088,13 +1088,10 @@ class App(PromptMixin, BaseTk):
             text="El formato seleccionado es solo una preferencia orientativa. No garantiza que la IA entregue la imagen en ese formato.",
             wraplength=900, justify="left",
         ).grid(row=3, column=0, sticky="w", pady=(3, 0))
-        ttk.Label(fmt_row, text="Mensaje:").pack(side="left", padx=(12, 0))
-        self.prompt_style_var = sv("estilo_mensaje", PROMPT_STYLES[0])
-        self.prompt_style_combo = ttk.Combobox(
-            fmt_row, textvariable=self.prompt_style_var, values=PROMPT_STYLES,
-            state="readonly", width=20,
-        )
-        self.prompt_style_combo.pack(side="left", padx=6)
+        # Una sola modalidad de instrucciones. Se conserva la variable para
+        # poder leer configuraciones antiguas sin recuperar el selector eliminado.
+        self.prompt_style_var = sv("estilo_mensaje", "Único")
+        self.prompt_style_var.set("Único")
 
         # Barra de estado y fecha de la última actualización modular.
         sb = ttk.Frame(self, relief="sunken")
@@ -3556,7 +3553,7 @@ class App(PromptMixin, BaseTk):
 
         # Formato y estilo del mensaje.
         self.output_format_var.set(OUTPUT_FORMATS[0])
-        self.prompt_style_var.set(PROMPT_STYLES[0])
+        self.prompt_style_var.set("Único")
 
         # Restablecer los ajustes de trabajo guardados y restaurar explícitamente
         # los 12 modificadores permanentes, tal como estaban marcados.
