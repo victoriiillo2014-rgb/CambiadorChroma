@@ -164,13 +164,15 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         self.assertNotIn("frame.configure(padding=", method)
         self.assertIn("if seconds <= 0:\n                show_question()", method)
 
-    def test_final_pose_fallback_and_base_hair_lock_have_one_spanish_source(self):
-        self.assertIn("AUTORIDAD FINAL DE LA POSTURA CORPORAL — ORDEN ESTRICTO DE PRIORIDAD", PROMPTS)
-        self.assertIn("Si no hay foto POSE y la fotografía FONDO contiene una persona principal pertinente", PROMPTS)
-        self.assertIn("BLOQUEO DEL CABELLO ORIGINAL DE BASE EN EL MONTAJE FINAL", PROMPTS)
-        self.assertIn("No inventes, rediseñes, reorganices, espejes, voltees, inviertas ni desplaces ninguna parte del cabello o del peinado", PROMPTS)
-        self.assertNotIn("FINAL BODY-POSE AUTHORITY", PROMPTS)
-        self.assertNotIn("FINAL BASE HAIR LOCK", PROMPTS)
+    def test_final_pose_and_hair_rules_are_spanish_in_the_active_builder(self):
+        start = PROMPTS.index("def build_prompt(self):")
+        end = PROMPTS.index("def build_prompts_two_phase(", start)
+        active_builder = PROMPTS[start:end]
+        self.assertIn("english = False", active_builder)
+        self.assertIn("AUTORIDAD FINAL DE LA POSTURA CORPORAL — ORDEN ESTRICTO DE PRIORIDAD", active_builder)
+        self.assertIn("BLOQUEO DEL CABELLO ORIGINAL DE BASE EN EL MONTAJE FINAL", active_builder)
+        detailed = PROMPTS[PROMPTS.index("def build_prompt_detailed(self):"):]
+        self.assertNotIn("lines.append(self.image_style_line_en())", detailed)
 
     def test_pose_photo_is_automatic_and_has_priority_in_mono_and_vickia(self):
         self.assertIn("return bool(slot and slot.image is not None)", PROMPTS)

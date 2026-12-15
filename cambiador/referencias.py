@@ -2,12 +2,42 @@
 from pathlib import Path
 
 
-def multi_phase_flow_instruction(part_number, total_parts):
+def multi_phase_flow_instruction(part_number, total_parts, language="es"):
     """Define el relevo entre fases y reserva la composición definitiva para la última."""
     part_number = int(part_number)
     total_parts = int(total_parts)
     if total_parts < 2 or not 1 <= part_number <= total_parts:
         raise ValueError("La fase debe estar dentro de una secuencia de dos o más partes.")
+
+    if language == "en":
+        if part_number == total_parts:
+            return (
+                f"FINAL PART {part_number} OF {total_parts} — DEFINITIVE COMPOSITION: "
+                "complete the final composition by integrating all successful previous changes "
+                "with the changes in this last part. Visually review the whole result, correct only "
+                "genuine inconsistencies, preserve everything already correct, and deliver the "
+                "definitive image. Do not request or wait for another part."
+            )
+        next_part = part_number + 1
+        if part_number == 1 and total_parts == 2:
+            return (
+                "MANDATORY TWO-PART HANDOFF: after generating this intermediate image, visually "
+                "check what is correct and must be preserved, then stop and ask exactly: "
+                "“Paste Part 2 now; then we will finish the composition.” Do not declare the task "
+                "finished before receiving Part 2."
+            )
+        if part_number == 1:
+            return (
+                f"INTERMEDIATE PHASE 1 OF {total_parts}: after generating this image, visually "
+                "check what is correct and must be preserved, then stop and ask exactly: "
+                "“Paste Part 2 now.” This is not the definitive composition. Continue in order "
+                "through every remaining part; do not finish early."
+            )
+        return (
+            f"INTERMEDIATE PHASE {part_number} OF {total_parts}: visually check this result, "
+            "preserve all correct elements, then stop and ask exactly: "
+            f"“Paste Part {next_part} now.” This is not the definitive composition; do not finish early."
+        )
 
     if part_number == total_parts:
         return (
@@ -39,8 +69,30 @@ def multi_phase_flow_instruction(part_number, total_parts):
     )
 
 
-def image_index_manifest(base_filename, references):
+def image_index_manifest(base_filename, references, language="es"):
     """Build a human-readable image-index map matching the ordered files in the package."""
+    if language == "en":
+        lines = [
+            "IMAGE INDEX / ATTACHMENT MAP — use this exact filename-to-image mapping.",
+            f"IMAGE 1 = BASE ({base_filename}) in the first step; in a continuation step, image 1 means the previous generated result.",
+            "The reference files below follow the exact attachment order used by Cambiador. Match BOTH the image number and filename; never guess or swap indexes.",
+        ]
+        for number, item in enumerate(references, start=2):
+            filename = str(item.get("filename", "unnamed reference"))
+            label = str(item.get("label") or item.get("category") or "reference")
+            lines.append(f"IMAGE {number} = {filename} — {label}. This image controls only that assigned category.")
+        lines.append("If the receiving platform displays a different visual numbering, use the exact filename and category description as the authoritative mapping; never transfer content between references.")
+    else:
+        lines = [
+            "MAPA DE ÍNDICES / ORDEN DE ADJUNTOS — utiliza esta correspondencia exacta entre archivo e imagen.",
+            f"IMAGEN 1 = BASE ({base_filename}) en el primer paso; en una continuación, imagen 1 significa el resultado generado anteriormente.",
+            "Los archivos de referencia siguientes siguen exactamente el orden de adjuntos que prepara Cambiador. Comprueba tanto el número de imagen como el nombre de archivo; nunca adivines ni intercambies índices.",
+        ]
+        for number, item in enumerate(references, start=2):
+            filename = str(item.get("filename", "referencia sin nombre"))
+            label = str(item.get("label") or item.get("category") or "referencia")
+            lines.append(f"IMAGEN {number} = {filename} — {label}. Esta imagen controla únicamente esa categoría asignada.")
+        lines.append("Si la plataforma receptora muestra una numeración visual diferente, utiliza el nombre exacto del archivo y la descripción de categoría como correspondencia autoritativa; nunca transfieras contenido entre referencias.")
     return "\n".join(lines)
 
 
