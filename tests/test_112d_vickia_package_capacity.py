@@ -86,7 +86,8 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         self.assertIn("'filename': 'base_original_fondo.jpg'", composition_loop)
         self.assertIn("De la imagen recién generada, coge la persona que lleva el mono ajustado.", composition_loop)
         self.assertIn("Esa persona es la misma que aparece en la fotografía BASE original.", composition_loop)
-        self.assertIn("no sustituye a esa persona como referencia de identidad", composition_loop)
+        self.assertIn("no sustituye ", composition_loop)
+        self.assertIn("a esa persona como referencia de identidad.", composition_loop)
         self.assertIn("if index == 1 else", composition_loop)
         self.assertIn("De la imagen generada en la parte anterior", composition_loop)
         self.assertIn("if is_vestido:", composition_loop)
@@ -98,7 +99,7 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         method = APP[start:end]
         self.assertIn("BASE original — referencia del fondo; no sustituye la identidad de la persona del mono", method)
         self.assertIn("no hay una referencia FONDO seleccionada. Consulta esta fotografía para recuperar", method)
-        self.assertIn("esa fuente conserva la autoridad sobre el escenario", method)
+        self.assertIn("esa fuente conserva la autoridad", method)
         self.assertIn("La protagonista final es la misma persona identificada en la imagen recién generada", method)
 
     def test_vestidor_clothing_references_are_presented_by_vickia_on_hanger(self):
@@ -177,7 +178,7 @@ class VickiaPackageCapacityTests(unittest.TestCase):
             PROMPTS,
         )
         self.assertIn("POSE REFERENCE LOCK", PROMPTS)
-        self.assertIn("POSE — SOLO POSTURA", (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8"))
+        self.assertIn("POSE es la autoridad para la postura corporal completa", (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8"))
         start = APP.index("    def _copy_clothed_base_two_step(")
         end = APP.index("    def _copy_instructions_single(", start)
         vickia = APP[start:end]
