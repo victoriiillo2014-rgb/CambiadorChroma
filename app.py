@@ -4505,23 +4505,17 @@ class App(PromptMixin, BaseTk):
                 and self.slots["fondo"].image is None
                 and not self.background_text.get().strip()
             )
-            use_original_base_as_primary = (
-                use_original_base_background
-                and self.slots["pose"].image is None
-                and not self.pose_text.get().strip()
-            )
+            # En Vickie, la identidad procede de la persona con el mono de la imagen recién generada.
+            # La BASE original se adjunta aparte para consultar su fondo, nunca como identidad principal.
+            use_original_base_as_primary = False
             composition_parts = self.build_prompts_multi_phase(
                 full_order,
                 max_attachments=10,
                 first_fixed_attachments=2,
                 continuation_fixed_attachments=2,
-                first_reserved_attachments=(
-                    1 if use_original_base_as_primary
-                    else 1 + (1 if use_original_base_background else 0)
-                ),
-                continuation_reserved_attachments=(
-                    2 if use_original_base_background and not use_original_base_as_primary else 1
-                ),
+                # Se reserva exactamente un adjunto por bloque para volver a incluir la BASE original.
+                first_reserved_attachments=1,
+                continuation_reserved_attachments=1,
             )
         except Exception as e:
             getattr(self, "_close_generation_wait", lambda: None)()
@@ -4889,47 +4883,80 @@ class App(PromptMixin, BaseTk):
                             f"La composición {index} contiene una referencia duplicada."
                         )
 
-                if use_original_base_background and not use_original_base_as_primary:
-                    # Sin FONDO seleccionado: adjuntar la BASE original como fuente exclusiva
-                    # del escenario en TODAS las partes, también cuando existe una POSE aparte.
-                    background_reference_number = len(order) + 2
+                if is_vestido:
+                    # La BASE original se vuelve a adjuntar en cada bloque de composición.
+                    # Su fondo solo se utiliza cuando no hay una referencia FONDO seleccionada.
+                    original_base_number = len(order) + 2
                     order.append({
-                        'filename': 'fondo_base_original.jpg',
-                        'label': 'BASE original — fuente exclusiva del escenario, no de la persona ni de la pose',
+                        'filename': 'base_original_fondo.jpg',
+                        'label': 'BASE original — referencia del fondo; no sustituye la identidad de la persona del mono',
                         'image': self.slots['base'].image,
                     })
-                    composition_prompt = (
-                        f'FONDO DE BASE ORIGINAL — IMAGEN {background_reference_number} '
-                        '(fondo_base_original.jpg): al no existir una referencia FONDO seleccionada, '
-                        'utiliza esta fotografía como fuente OBLIGATORIA y EXCLUSIVA del escenario, '
-                        'distribución, objetos, perspectiva, encuadre e iluminación de la escena final. '
-                        'Reproduce el fondo original de BASE; no inventes ni conserves el vestidor de preparación. '
-                        'No extraigas de esta copia identidad, anatomía, ropa ni postura corporal. '
-                        'La postura se rige por POSE si existe; en caso contrario, por la regla de postura '
-                        'integrada en FONDO/BASE. La identidad y anatomía se rigen por sus instrucciones específicas.\\n\\n'
-                    ) + composition_prompt
+                    if use_original_base_background:
+                        original_base_instruction = (
+                            f'BASE ORIGINAL — IMAGEN {original_base_number} (base_original_fondo.jpg): '
+                            'no hay una referencia FONDO seleccionada. Consulta esta fotografía para recuperar '
+                            'su escenario, fondo, objetos, distribución, perspectiva, encuadre e iluminación. '
+                            'No la utilices para sustituir la identidad de la persona identificada en la imagen '
+                            'recién generada. La postura y las demás categorías se rigen por las referencias y '
+                            'reglas específicas del flujo normal de Cambiador.\n\n'
+                        )
+                    else:
+                        original_base_instruction = (
+                            f'BASE ORIGINAL — IMAGEN {original_base_number} (base_original_fondo.jpg): '
+                            'esta fotografía se adjunta como referencia complementaria. Si existe una referencia '
+                            'FONDO seleccionada o una instrucción textual de fondo, esa fuente conserva la autoridad '
+                            'sobre el escenario y prevalece sobre esta BASE original. No utilices esta copia para '
+                            'sustituir la identidad de la persona identificada en la imagen recién generada. '
+                            'Consúltala únicamente para los elementos visuales de la BASE original que correspondan '
+                            'según las reglas normales de Cambiador, sin contradecir ninguna referencia específica.\n\n'
+                        )
+                else:
+                    original_base_instruction = ""
 
-                composition_prompt = (
-                    'CONTINUACIÓN TÉCNICA DE LA PREPARACIÓN PREVIA — NO CONTINUAR SU ESCENA. '
-                    'Identifica a la protagonista que lleva el mono chroma en la imagen generada en la fase anterior. '
-                    'Esa imagen se utiliza únicamente como referencia temporal para continuar la transformación '
-                    'de ESA MISMA persona y conservar los cambios técnicos ya realizados. La composición del '
-                    'vestidor, la peluquería o la mesa de uñas era solo una simulación de preparación y debe '
-                    'DESAPARECER POR COMPLETO en esta imagen final. Elimina totalmente a VickIA: no debe aparecer '
-                    'como persona, asesora, peluquera, manicurista ni de ninguna otra forma. No conserves el '
-                    'vestidor, sus muebles, perchas, prendas colgadas ni ningún elemento del escenario de preparación. '
-                    'Reconstruye la composición final desde cero usando el FONDO seleccionado como escenario; '
-                    'si no se seleccionó FONDO, utiliza exclusivamente el escenario de la fotografía BASE original. '
-                    'La protagonista final es únicamente la persona de la BASE, con su identidad reconocible y '
-                    'los cambios seleccionados. Si se han adjuntado referencias de ropa (ropa.jpg, parte_arriba.jpg '
-                    'o parte_abajo.jpg), utiliza esas prendas para VESTIR a la protagonista en el resultado final, '
-                    'respetando fielmente sus diseños. La instrucción de mostrar esas prendas colgadas en una percha '
-                    'solo correspondía a la simulación previa y NO se aplica a esta composición final. '
-                    'No repitas la preparación chroma ni dejes el mono chroma como vestuario final.\n\n'
-                    + composition_prompt
-                )
+                if is_vestido:
+                    composition_prompt = (
+                        'CONTINUACIÓN TÉCNICA DE LA PREPARACIÓN PREVIA — NO CONTINUAR SU ESCENA. '
+                        'La imagen generada con VickIA es únicamente una preparación visual para obtener a la '
+                        'misma persona de la fotografía BASE original llevando el mono. La composición del '
+                        'vestidor, la peluquería o la mesa de uñas era solo una simulación y debe DESAPARECER '
+                        'POR COMPLETO en la composición definitiva. Elimina totalmente a VickIA: no debe aparecer '
+                        'como persona, asesora, peluquera, manicurista ni de ninguna otra forma. No conserves el '
+                        'vestidor, sus muebles, perchas, prendas colgadas ni ningún elemento del escenario de preparación. '
+                        'Reconstruye la composición final desde cero usando el FONDO seleccionado como escenario; '
+                        'si no se seleccionó FONDO, utiliza exclusivamente el escenario de la fotografía BASE original adjunta. '
+                        'La protagonista final es la misma persona identificada en la imagen recién generada, '
+                        'no VickIA ni la modelo de la fotografía de escenario. Si se han adjuntado referencias de '
+                        'ropa (ropa.jpg, parte_arriba.jpg o parte_abajo.jpg), utiliza esas prendas para VESTIR '
+                        'a la protagonista en el resultado final, respetando fielmente sus diseños. La instrucción '
+                        'de mostrar esas prendas colgadas en una percha solo correspondía a la simulación previa '
+                        'y NO se aplica a esta composición final. No repitas la preparación ni dejes el mono como '
+                        'vestuario final.\n\n'
+                        + composition_prompt
+                    )
+                else:
+                    composition_prompt = (
+                        'CONTINUACIÓN TÉCNICA DE LA PREPARACIÓN PREVIA — NO CONTINUAR SU ESCENA. '
+                        'Identifica a la protagonista que lleva el mono chroma en la imagen generada en la fase anterior. '
+                        'Esa imagen se utiliza únicamente como referencia temporal para continuar la transformación '
+                        'de ESA MISMA persona y conservar los cambios técnicos ya realizados. La composición del '
+                        'vestidor, la peluquería o la mesa de uñas era solo una simulación de preparación y debe '
+                        'DESAPARECER POR COMPLETO en esta imagen final. Elimina totalmente a VickIA: no debe aparecer '
+                        'como persona, asesora, peluquera, manicurista ni de ninguna otra forma. No conserves el '
+                        'vestidor, sus muebles, perchas, prendas colgadas ni ningún elemento del escenario de preparación. '
+                        'Reconstruye la composición final desde cero usando el FONDO seleccionado como escenario; '
+                        'si no se seleccionó FONDO, utiliza exclusivamente el escenario de la fotografía BASE original. '
+                        'La protagonista final es únicamente la persona de la BASE, con su identidad reconocible y '
+                        'los cambios seleccionados. Si se han adjuntado referencias de ropa (ropa.jpg, parte_arriba.jpg '
+                        'o parte_abajo.jpg), utiliza esas prendas para VESTIR a la protagonista en el resultado final, '
+                        'respetando fielmente sus diseños. La instrucción de mostrar esas prendas colgadas en una percha '
+                        'solo correspondía a la simulación previa y NO se aplica a esta composición final. '
+                        'No repitas la preparación chroma ni dejes el mono chroma como vestuario final.\n\n'
+                        + composition_prompt
+                    )
                 if (
-                    self.slots["fondo"].image is None
+                    not is_vestido
+                    and self.slots["fondo"].image is None
                     and self.slots["pose"].image is None
                     and not self.background_text.get().strip()
                     and not self.pose_text.get().strip()
@@ -4947,7 +4974,9 @@ class App(PromptMixin, BaseTk):
                         + composition_prompt
                     )
                 # La BASE original se repite en cada parte para que no se pierda su función.
-                if use_original_base_as_primary:
+                if is_vestido:
+                    base_reference_instruction = original_base_instruction
+                elif use_original_base_as_primary:
                     primary_reference_number = len(order) + 2
                     order.append({
                         'filename': 'fondo_base_original.jpg',
@@ -4993,7 +5022,21 @@ class App(PromptMixin, BaseTk):
                         'cada control: solo cambia lo seleccionado y conserva lo demás. La BASE original NO sustituye '
                         'a la persona ni a la imagen generada anteriormente; es únicamente una fuente anatómica selectiva.\n\n'
                     )
-                composition_prompt = base_reference_instruction + composition_prompt
+                if is_vestido:
+                    identity_instruction = (
+                        'De la imagen recién generada, coge la persona que lleva el mono ajustado. '
+                        'Esa persona es la misma que aparece en la fotografía BASE original. Utilízala '
+                        'como referencia de identidad para la transformación definitiva. La BASE original '
+                        'se adjunta de nuevo para consultar su fondo cuando corresponda, pero no sustituye '
+                        'a esa persona como referencia de identidad.\n\n'
+                        if index == 1 else
+                        'De la imagen generada en la parte anterior, conserva a la misma persona y su identidad '
+                        'ya establecida. La fotografía BASE original vuelve a adjuntarse para consultar su fondo '
+                        'cuando corresponda, pero no sustituye a la persona que ya se está transformando.\n\n'
+                    )
+                    composition_prompt = identity_instruction + base_reference_instruction + composition_prompt
+                else:
+                    composition_prompt = base_reference_instruction + composition_prompt
                 if len(order) > 8 or len(order) + 2 > 10:
                     raise RuntimeError(
                         f'La composición {index} supera el máximo de 10 adjuntos al incluir la BASE anatómica.'
