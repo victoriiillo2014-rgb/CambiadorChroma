@@ -69,3 +69,60 @@ def test_bridge_does_not_mutate_the_snapshot_or_legacy_app():
     assert snapshot.modifiers == {"sin_vello_facial": True}
     assert app.lines == ["- AFEITADO FACIAL COMPLETO: eliminar vello facial."]
     assert result.included_fragment_ids == ("cuerpo.afeitado_facial",)
+
+
+
+class BooleanVariable:
+    def __init__(self, value):
+        self.value = value
+
+    def get(self):
+        return self.value
+
+
+class AuditableLegacyApp(LegacyAdjustmentApp):
+    def __init__(self, lines):
+        super().__init__(lines)
+        self.check_vars = {"sin_vello_facial": BooleanVariable(True)}
+        self.slots = {}
+        self.makeup_references = []
+        self.accessories = []
+        self.tattoos = []
+        self.extra = None
+        self.base_is_normal = False
+        self.base_description = ""
+
+
+def test_reviewer_compares_third_document_to_live_legacy_adjustments():
+    from cambiador.revisor_generador2 import RevisorGenerador2
+
+    app = AuditableLegacyApp([
+        "- AFEITADO FACIAL COMPLETO: eliminar vello facial.",
+    ])
+
+    report = RevisorGenerador2().review_adjustments_against_app(
+        (), app
+    )
+
+    assert not report.passed
+    assert report.findings[0].code == "MISSING_REQUIRED_FRAGMENT"
+    assert report.findings[0].fragment_id == "cuerpo.afeitado_facial"
+
+
+def test_reviewer_flags_fragments_not_present_in_the_master():
+    from cambiador.revisor_generador2 import MasterLogicSnapshot, RevisorGenerador2
+
+    master = MasterLogicSnapshot(
+        required_fragment_ids=frozenset({"cuerpo.pecho"}),
+        expected_order=("cuerpo.pecho",),
+        source_fingerprint="sha256:fixture",
+    )
+
+    report = RevisorGenerador2().review(("cuerpo.pecho", "inventado"), master)
+
+    assert not report.passed
+    assert any(
+        issue.code == "UNEXPECTED_FRAGMENT_INCLUDED"
+        and issue.fragment_id == "inventado"
+        for issue in report.findings
+    )
