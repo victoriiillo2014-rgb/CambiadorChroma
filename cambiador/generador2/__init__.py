@@ -13,8 +13,8 @@ from .selection_registry import CATEGORY_SELECTOR_KEYS, selected_categories
 
 __all__ = [
     "CATEGORY_SELECTOR_KEYS",
-    "GenerationResult",
     "Generador2Modular",
+    "GenerationResult",
     "InstructionCatalog",
     "InstructionFragment",
     "SelectionSnapshot",
