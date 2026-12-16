@@ -53,6 +53,7 @@ def capture_selection_snapshot(app: Any) -> SelectionSnapshot:
         "funko_edicion": getattr(app, "funko_edition", "Normal"),
         "funko_nombre": getattr(app, "funko_name", ""),
         "funko_tipo": getattr(app, "funko_type", ""),
+        "funko_chase": bool(getattr(app, "funko_chase", False)),
         "funko_serie": getattr(app, "funko_series", ""),
         "funko_numero": getattr(app, "funko_number", ""),
         "funko_unidades": getattr(app, "funko_units", 1000),
@@ -119,9 +120,13 @@ def capture_selection_snapshot(app: Any) -> SelectionSnapshot:
         modifiers[f"accesorio:{index}:tipo"] = kind
         modifiers[f"accesorio:{index}:etiqueta"] = str(item.get("label", ""))
         modifiers[f"accesorio:{index}:ubicacion"] = str(item.get("location", ""))
-    for index, item in enumerate(getattr(app, "tattoos", []) or []):
-        references[f"tatuaje:{index}"] = True
-        modifiers[f"tatuaje:{index}:etiqueta"] = str(item.get("label", ""))
+    tattoos = getattr(app, "tattoos", []) or []
+    references["tatuajes"] = bool(tattoos) or references.get("tatuajes", False)
+    for index, item in enumerate(tattoos):
+        references[f"tatuaje:{index}"] = bool(item.get("image"))
+        modifiers[f"tatuaje:{index}:archivo"] = str(item.get("filename", ""))
+        modifiers[f"tatuaje:{index}:zona"] = str(item.get("zone", ""))
+        modifiers[f"tatuaje:{index}:detalle"] = str(item.get("detail", ""))
         modifiers[f"tatuaje:{index}:ubicacion"] = str(item.get("location", ""))
     references["referencia_tono_piel"] = bool(
         getattr(app, "skin_reference_image", None)
