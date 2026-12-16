@@ -75,6 +75,18 @@ class VisualStylePromptTests(unittest.TestCase):
         for phrase in ("logotipos", "títulos", "marcas de agua", "barras de carga", "Grand Theft Auto"):
             self.assertIn(phrase, text)
 
+    def test_packaged_rule_copy_removes_old_funko_english_exception_without_touching_masters(self):
+        import tempfile
+
+        prompt = _Prompt("Funko")
+        with tempfile.TemporaryDirectory() as directory:
+            main_copy, complement_copy = prompt.write_general_visual_rules_files(directory)
+            copied_text = main_copy.read_text(encoding="utf-8")
+            self.assertNotIn("pueden redactarse en inglés", copied_text)
+            self.assertIn("Funko también debe redactarse exclusivamente en castellano", copied_text)
+        original = Path("cambiador/texto_1_integridad_visual.txt").read_text(encoding="utf-8")
+        self.assertIn("pueden redactarse en inglés", original)
+
     def test_funko_personalizes_box_labels_without_forcing_a_new_composition(self):
         text = _Prompt("Funko").image_style_prompt_line()
         for phrase in ("VIC", "COLECCIONISTA", "Cambiador de Vic",
