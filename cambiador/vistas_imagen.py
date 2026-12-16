@@ -111,7 +111,7 @@ class HairCropDialog:
         self.selection = None  # Coordenadas en píxeles de la imagen original.
         self.rect = None
         self.photo = None
-        self.mode = tk.StringVar(value="select")
+        self.mode = tk.StringVar(master=parent, value="select")
         self.win = tk.Toplevel(parent)
         self.win.title(f"Seleccionar zona de {slot_label}")
         self.win.geometry("1000x760")
@@ -120,8 +120,7 @@ class HairCropDialog:
         self.win.grab_set()
         ttk.Label(
             self.win,
-            text="Usa «Seleccionar zona» para marcar el recorte o «Mover foto» para desplazarla. "
-                 "La rueda del ratón acerca o aleja sin perder el encuadre.",
+            text="En «Seleccionar zona», arrastra con el botón izquierdo para marcar el recorte; en «Mover foto», usa ese mismo botón para desplazar la imagen. La rueda del ratón acerca o aleja sin perder el encuadre.",
             wraplength=950, justify="center",
         ).pack(pady=(10, 5))
         tools = ttk.Frame(self.win)
@@ -293,8 +292,7 @@ class PersonSelectionDialog:
         self.win.grab_set()
         ttk.Label(
             self.win,
-            text="Usa «Seleccionar persona» para marcarla o «Mover foto» para desplazarla. "
-                 "La fotografía completa del fondo se conservará; la rueda del ratón controla el zoom.",
+            text="En «Seleccionar persona», arrastra con el botón izquierdo para marcarla; en «Mover foto», usa ese mismo botón para desplazar la imagen. La fotografía completa del fondo se conservará; la rueda del ratón controla el zoom.",
             wraplength=950, justify="center",
         ).pack(pady=(10, 5))
         tools = ttk.Frame(self.win)
