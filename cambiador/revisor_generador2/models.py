@@ -1,7 +1,7 @@
 """Contratos del revisor. La lógica maestra se recibe en modo solo lectura."""
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
 
 
 class MasterLogicSnapshot(BaseModel):
