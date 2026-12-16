@@ -12,15 +12,15 @@ from .snapshot import capture_selection_snapshot
 from .selection_registry import CATEGORY_SELECTOR_KEYS, selected_categories
 
 __all__ = [
-    "Generador2Modular",
+    "CATEGORY_SELECTOR_KEYS",
     "GenerationResult",
+    "Generador2Modular",
     "InstructionCatalog",
     "InstructionFragment",
     "SelectionSnapshot",
-    "CATEGORY_SELECTOR_KEYS",
     "capture_selection_snapshot",
-    "selected_categories",
     "collect_plugin_fragments",
     "create_plugin_manager",
     "load_catalog",
+    "selected_categories",
 ]
