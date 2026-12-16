@@ -63,7 +63,7 @@ def build_legacy_adjustment_catalog(
 
     fragments: list[InstructionFragment] = []
     seen: set[str] = set()
-    for line in legacy_builder():
+    for priority, line in enumerate(legacy_builder()):
         if not isinstance(line, str) or not line.strip():
             raise LegacyAdjustmentMismatch(
                 "adjustment_lines() devolvió una instrucción vacía o no textual."
@@ -81,6 +81,7 @@ def build_legacy_adjustment_catalog(
             category=fragment_id.split(".", 1)[0],
             template=line,
             selector_keys=(selector_key,),
+            priority=priority,
         )
         if not is_fragment_selected(fragment, snapshot):
             raise LegacyAdjustmentMismatch(
