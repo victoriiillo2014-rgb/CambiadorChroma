@@ -149,6 +149,8 @@ class Cambiador116CScopeTests(unittest.TestCase):
         review = NailReviewPrompt().final_generation_review_line()
         self.assertIn("TAMAÑO DE UÑAS — COMPROBACIÓN OBLIGATORIA", review)
         self.assertIn("exactamente 32 mm", review)
+        self.assertIn("self.nail_size_review_line()", PROMPTS)
+        self.assertIn("nail_size_review = self.nail_size_review_line()", PROMPTS)
         self.assertIn("uña que quede más corta o más larga", review)
         self.assertNotIn("ENGLISH", review)
 
