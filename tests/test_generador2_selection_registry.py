@@ -26,3 +26,19 @@ def test_scene_and_pose_are_independent_categories():
 
 def test_no_selection_means_no_categories():
     assert selected_categories(SelectionSnapshot()) == ()
+
+
+def test_clothing_classification_defaults_do_not_activate_clothing_without_change():
+    snapshot = SelectionSnapshot(
+        selectors={
+            "tipo_prenda": "Otros",
+            "tipo_prenda_arriba": "Camiseta",
+            "tipo_prenda_abajo": "Shorts",
+        }
+    )
+    assert selected_categories(snapshot) == ()
+
+
+def test_base_people_import_is_its_own_category():
+    snapshot = SelectionSnapshot(modifiers={"importar_personas_base": True})
+    assert selected_categories(snapshot) == ("personas_base",)
