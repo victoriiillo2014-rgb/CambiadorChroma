@@ -130,7 +130,7 @@ class PromptMixin:
                 "texture of every fabric, material, shoe, accessory and surface. Keep hands, fingers, "
                 "feet and nails anatomically integrated and naturally photographed. Avoid plastic "
                 "skin, uniform smoothing, artificial symmetry, excessive sharpening, synthetic shine, "
-                "cut-out edges and sticker-like compositing. Do not add film grain, blur or lens "
+                "cut-out edges and sticker-like compositing. Allow only subtle natural camera-sensor grain when appropriate to the exposure and ISO; do not add decorative film grain, blur or artificial lens "
                 "effects unless they are present or clearly supported by the source photograph."
             )
 
