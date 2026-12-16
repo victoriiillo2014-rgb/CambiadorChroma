@@ -205,6 +205,17 @@ class Generador2:
                 else "un color fantasía adecuado, elegido libremente y sin tono preseleccionado"
             )
         hair_detail = "REFERENCIA PEINADO — SOLO CABELLO, NADA MÁS: examina esta fotografía exclusivamente para fijarte en el peinado. No analices ni utilices el resto de la imagen. Extrae únicamente el cabello realmente visible: corte, forma, longitud, volumen, raya y su dirección, flequillo, mechones delanteros, asimetría, capas, textura, ondas, rizos, recogido y caída. Conserva exactamente el lado de la raya y la dirección en que cae el pelo; no espejes, inviertas, cambies de lado, centres la raya ni lo rediseñes. Está PROHIBIDO copiar o imitar la cara, identidad, edad aparente, expresión, maquillaje, tono o textura de piel, pecas, lunares, cicatrices, anatomía, cuerpo, ropa, pose, accesorios o fondo de la persona que lleva ese peinado. La persona final debe seguir siendo inequívocamente BASE: su cara, identidad, piel e imperfecciones no cambian por esta referencia. Adapta solo el cabello a la cabeza BASE. Repite esta instrucción durante el análisis y la generación y verifica al final que únicamente se ha transferido el peinado. No inventes detalles que no sean visibles. El color del cabello es independiente de su estructura: cambiar el color jamás debe cambiar corte, forma, longitud, volumen, capas, raya, dirección ni distribución del peinado."
+        hair_detail += (
+            " TRAYECTORIA ESPACIAL DEL PEINADO: si la referencia muestra una coleta, trenza, moño u otro "
+            "recogido, conserva exactamente el punto donde nace o se sujeta en el cuero cabelludo, el punto "
+            "por el que sale de la cabeza, la dirección inicial, el recorrido completo, el lado anatómico, "
+            "la altura, inclinación, curvatura, volumen, longitud, los cruces y el punto final. Reproduce si "
+            "pasa por delante o por detrás de cada hombro y su relación con cuello, espalda y ropa. Izquierda "
+            "y derecha corresponden a la persona que lleva el peinado, no al observador. No espejes, inviertas, "
+            "gires, recentres, cambies de hombro ni redirijas el recogido. Adapta únicamente su unión a la "
+            "cabeza BASE. Antes de entregar, compara raíz, recorrido, lado, hombros y extremo final con la "
+            "referencia y corrige cualquier desviación."
+        )
         if hair_color == "Fantasía sin tono seleccionado":
             hair_detail += " Se ha seleccionado Fantasía, pero no un tono concreto. No inventes ni elijas un color: conserva el color de pelo de la BASE."
         elif hair_color != "Automático":
