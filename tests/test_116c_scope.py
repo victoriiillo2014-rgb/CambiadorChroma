@@ -98,7 +98,7 @@ class Cambiador116CScopeTests(unittest.TestCase):
     def test_selected_nail_size_is_rechecked_exactly_in_final_prompt_review(self):
         class Value:
             def get(self):
-                return NAIL_LENGTH_OPTIONS[9]
+                return NAIL_LENGTH_OPTIONS[-1]
 
         class NailReviewPrompt(PromptMixin):
             def __init__(self):
