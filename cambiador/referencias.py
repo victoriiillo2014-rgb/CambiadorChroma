@@ -127,7 +127,7 @@ def image_index_manifest(base_filename, references, language="es"):
         for number, item in enumerate(references, start=2):
             filename = str(item.get("filename", "unnamed reference"))
             label = str(item.get("label") or item.get("category") or "reference")
-            role = _reference_role_en(label)
+            role = _reference_role_en(label) if language == "en" else ""
             lines.append(
                 f"IMAGE {number} = {filename} — {label}. EXCLUSIVE ROLE: {role}. "
                 "Do not copy the reference person's identity, face, skin, anatomy, pose, clothing, accessories or background unless that exact item is the assigned role."
