@@ -17,15 +17,15 @@ _CATEGORY_MARKERS: dict[str, tuple[str, ...]] = {
     "unas": ("UÑAS DE MANOS:", "UÑAS DE PIES:"),
     "ropa": (
         "ROPA GENERAL:", "PARTE DE ARRIBA:", "PARTE DE ABAJO:",
-        "MODO CROP:", "REDUCCIÓN DE FALDA / SHORTS:",
+        "- MODO CROP:", "- REDUCCIÓN DE FALDA / SHORTS:",
         "FIDELIDAD EXACTA DE PRENDAS:",
     ),
     "calzado": ("CALZADO:",),
     "maquillaje": ("MAQUILLAJE —", "MAQUILLAJE NATURAL FEMENINO:"),
     "expresion": (
-        "IMPORTAR SONRISA:", "IMPORTAR MIRADA:", "IMPORTAR EXPRESIÓN DE CEJAS:",
-        "IMPORTAR APERTURA DE OJOS:", "IMPORTAR EXPRESIÓN DE MEJILLAS:",
-        "REFUERZO DE POSE — INCLINACIÓN Y ACTITUD:",
+        "- IMPORTAR SONRISA:", "- IMPORTAR MIRADA:", "- IMPORTAR EXPRESIÓN DE CEJAS:",
+        "- IMPORTAR APERTURA DE OJOS:", "- IMPORTAR EXPRESIÓN DE MEJILLAS:",
+        "- REFUERZO DE POSE — INCLINACIÓN Y ACTITUD:",
     ),
     "escena": ("FONDO:", "FONDO MOMENTS:"),
     "pose": ("POSE CORPORAL:", "POSE MOMENTS —"),
@@ -45,9 +45,12 @@ def capture_master_logic(legacy_prompt: str) -> MasterLogicSnapshot:
         raise TypeError("El prompt histórico debe ser texto.")
     lines = legacy_prompt.splitlines()
     found: list[str] = []
-    for category, markers in _CATEGORY_MARKERS.items():
-        if any(line.lstrip().startswith(markers) for line in lines):
-            found.append(f"category.{category}")
+    for line in lines:
+        normalized = line.lstrip()
+        for category, markers in _CATEGORY_MARKERS.items():
+            fragment_id = f"category.{category}"
+            if fragment_id not in found and normalized.startswith(markers):
+                found.append(fragment_id)
     # El orden del mapa es el orden maestro de categorías; la huella permite
     # identificar exactamente la versión del prompt observada sin almacenarla.
     return MasterLogicSnapshot(
