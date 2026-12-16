@@ -134,59 +134,42 @@ SKIN_OPTIONS = [
 ]
 SKIN_TONE_DESCRIPTIONS = {
     "Blanco nórdico": (
-        "Piel extremadamente pálida, de luminosidad máxima y pigmentación natural "
-        "muy escasa, con ese aspecto blanco y ligeramente translúcido característico "
-        "de una persona que apenas recibe sol: casi blanca, lechosa y muy nórdica. "
-        "Debe verse claramente más blanca, pálida y menos beige que Porcelana; no es "
-        "simplemente una piel clara. Evita el bronceado y cualquier dominante dorada, "
-        "melocotón, oliva o marrón. Mantén la textura, los poros, las pecas, las marcas "
-        "y las variaciones reales de la piel; la translucidez describe el aspecto del "
-        "tono, no una piel transparente ni artificial."
+        "Piel extremadamente clara y muy pálida, propia de quien apenas coge sol, "
+        "con matices fríos o neutros suaves y volumen natural bajo la luz sin parecer "
+        "quemada ni artificial."
     ),
     "Porcelana": (
-        "Piel muy clara, luminosa y delicada, de aspecto porcelana o marfil claro. "
-        "Tiene algo más de profundidad y pigmentación visible que Blanco nórdico: "
-        "no es blanco lechoso ni casi blanco. Mantén un matiz natural neutro o "
-        "ligeramente rosado, sin bronceado ni dominante dorada intensa."
+        "Piel muy clara y luminosa, ligeramente menos extrema que el blanco nórdico, "
+        "con subtono suave (neutro o rosado claro) y textura cutánea visible."
     ),
     "Beige": (
-        "Piel clara de color beige reconocible, con más pigmentación y profundidad "
-        "que Porcelana. Su base es crema-beige natural, con un matiz cálido suave; "
-        "no debe parecer blanca porcelana ni adquirir todavía el dorado tostado de Miel."
+        "Piel clara a media-clara de equilibrio neutro o cálido suave, natural y "
+        "luminosa, sin aspecto bronceado ni apagado."
     ),
     "Miel": (
-        "Piel de claridad media-clara con matiz dorado miel claramente visible. "
-        "Debe parecer ligeramente tostada por un tono dorado natural, más cálido y "
-        "oscuro que Beige, pero bastante más clara y menos marrón que Caramelo. "
-        "No la conviertas en naranja ni en bronceado excesivo."
+        "Piel dorada o cálida clara-media, con un matiz ambarino o ligeramente "
+        "soleado, manteniendo poros y variaciones tonales reales."
     ),
     "Caramelo": (
-        "Piel de tono medio, marrón dorado cálido y parecido al caramelo. Presenta "
-        "una profundidad claramente mayor que Miel y un matiz dorado-marrón visible. "
-        "No es beige ni solo piel bronceada; tampoco debe llegar a la profundidad "
-        "del marrón medio de Mulato."
+        "Piel cálida media con tonos tostados o acaramelados moderados, rica en "
+        "matices naturales y sombras suaves según la luz."
     ),
     "Mulato": (
-        "Piel de tono marrón medio, con pigmentación claramente visible y matiz "
-        "natural cálido o neutro. Es más profunda y menos dorada que Caramelo, "
-        "pero más clara que Canela. Evita aclararla hasta un tono miel o oscurecerla "
-        "hasta marrón intenso."
+        "Piel media a morena cálida con matices oliva o cobrizos equilibrados y "
+        "profundidad tonal natural."
     ),
     "Canela": (
-        "Piel morena de tono marrón medio-oscuro, con matiz cálido canela, cobrizo "
-        "suave o rojizo-marrón natural. Debe ser claramente más oscura que Mulato "
-        "y menos profunda que Chocolate. No la conviertas en un simple bronceado."
+        "Piel morena cálida con subtonos especiados o cobrizos suaves, conservando "
+        "textura real, brillos localizados y sombras coherentes."
     ),
     "Chocolate": (
-        "Piel marrón oscura y profunda, de pigmentación intensa, con matiz marrón "
-        "natural cálido o neutro. Debe ser visiblemente más oscura que Canela, "
-        "pero conservar detalle y variación tonal; no la aclares a marrón medio."
+        "Piel oscura rica y profunda con subtonos cálidos o neutros, evitando tanto "
+        "el aplastamiento de sombras como los brillos plásticos."
     ),
     "Ébano": (
-        "Piel de las más oscuras, con profundidad muy intensa y pigmentación muy "
-        "alta, de aspecto marrón muy oscuro casi negro. Debe ser claramente más "
-        "oscura que Chocolate. Conserva matices y variaciones reales; no la conviertas "
-        "en negro plano, gris ni una superficie uniforme sin textura."
+        "Piel muy oscura y profunda con matices intensos y naturales, cuidando el "
+        "rango dinámico, los reflejos propios de la piel y el detalle en zonas "
+        "iluminadas y en sombra."
     ),
 }
 NAIL_LENGTH_OPTIONS = [AUTO, "Muy cortas", "Cortas", "Medias", "Largas", "Muy largas", "Extremas"]
