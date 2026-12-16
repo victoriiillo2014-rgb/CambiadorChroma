@@ -218,16 +218,16 @@ INTENSITY_DESCRIPTIONS = {
     "Fuerte": "Cambios muy evidentes y pronunciados.",
 }
 NAIL_LENGTH_DESCRIPTIONS = {
-    "Tamaño 1 — 5 mm — XS (Corta / Natural)": "Tamaño 1 · 5 mm de borde libre: longitud corta y natural, apenas sobresale de la yema.",
-    "Tamaño 2 — 8 mm — S (Corta de salón)": "Tamaño 2 · 8 mm de borde libre: longitud corta de salón, claramente visible pero discreta.",
-    "Tamaño 3 — 11 mm — M (Media)": "Tamaño 3 · 11 mm de borde libre: longitud media, con una extensión equilibrada.",
-    "Tamaño 4 — 14 mm — M / L (Media-larga)": "Tamaño 4 · 14 mm de borde libre: longitud media-larga, con extensión evidente.",
-    "Tamaño 5 — 17 mm — L (Larga)": "Tamaño 5 · 17 mm de borde libre: longitud larga, sobresale claramente del dedo.",
-    "Tamaño 6 — 20 mm — L / XL (Muy larga)": "Tamaño 6 · 20 mm de borde libre: longitud muy larga, estilizada y prominente.",
-    "Tamaño 7 — 23 mm — XL (Extra larga)": "Tamaño 7 · 23 mm de borde libre: longitud extra larga, muy visible.",
-    "Tamaño 8 — 26 mm — XXL (Extrema)": "Tamaño 8 · 26 mm de borde libre: longitud extrema, muy pronunciada.",
-    "Tamaño 9 — 29 mm — XXL (Casi 3 cm de borde libre)": "Tamaño 9 · 29 mm de borde libre: casi 3 cm fuera de la punta del dedo.",
-    "Tamaño 10 — 32 mm — XXXL (Más de 3 cm fuera del dedo)": "Tamaño 10 · 32 mm de borde libre: más de 3 cm fuera del dedo, la longitud máxima de la escala.",
+    "Tamaño 1 — 5 mm — XS (Corta / Natural)": "5 mm de borde libre: longitud corta y natural, apenas sobresale de la yema.",
+    "Tamaño 2 — 8 mm — S (Corta de salón)": "8 mm de borde libre: longitud corta de salón, claramente visible pero discreta.",
+    "Tamaño 3 — 11 mm — M (Media)": "11 mm de borde libre: longitud media, con una extensión equilibrada.",
+    "Tamaño 4 — 14 mm — M / L (Media-larga)": "14 mm de borde libre: longitud media-larga, con extensión evidente.",
+    "Tamaño 5 — 17 mm — L (Larga)": "17 mm de borde libre: longitud larga, sobresale claramente del dedo.",
+    "Tamaño 6 — 20 mm — L / XL (Muy larga)": "20 mm de borde libre: longitud muy larga, estilizada y prominente.",
+    "Tamaño 7 — 23 mm — XL (Extra larga)": "23 mm de borde libre: longitud extra larga, muy visible.",
+    "Tamaño 8 — 26 mm — XXL (Extrema)": "26 mm de borde libre: longitud extrema, muy pronunciada.",
+    "Tamaño 9 — 29 mm — XXL (Casi 3 cm de borde libre)": "29 mm de borde libre: casi 3 cm fuera de la punta del dedo.",
+    "Tamaño 10 — 32 mm — XXXL (Más de 3 cm fuera del dedo)": "32 mm de borde libre: más de 3 cm fuera del dedo, la longitud máxima de la escala.",
 }
 NAIL_SHAPE_DESCRIPTIONS = {
     "Cuadradas": "Punta recta y esquinas marcadas.",
