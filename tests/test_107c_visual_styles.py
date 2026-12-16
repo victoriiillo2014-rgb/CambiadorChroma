@@ -60,6 +60,11 @@ class VisualStylePromptTests(unittest.TestCase):
             with self.subTest(style=style):
                 self.assertIn(phrase, _Prompt(style).image_style_prompt_line())
 
+    def test_prompt_language_switches_only_for_funko(self):
+        self.assertEqual(_Prompt("Fotorealista").prompt_language(), "es")
+        self.assertEqual(_Prompt("Anime").prompt_language(), "es")
+        self.assertEqual(_Prompt("Funko").prompt_language(), "en")
+
     def test_funko_instructions_and_package_labels_are_english(self):
         prompt = _Prompt("Funko")
         text = prompt.image_style_prompt_line()
