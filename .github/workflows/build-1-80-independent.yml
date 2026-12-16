@@ -1,0 +1,97 @@
+name: Cambiador 1.80 independiente — build de prueba
+
+on:
+  push:
+    branches: [1.80-independiente]
+    paths:
+      - "app.py"
+      - "cambiador/**"
+      - "tests/**"
+      - "requirements.txt"
+      - "requirements-dev.txt"
+      - "generar_icono.py"
+      - "version_info.txt"
+      - ".github/workflows/build-1-80-independent.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -r requirements-dev.txt
+
+      - name: Comprobar sintaxis
+        run: python -m compileall -q app.py cambiador
+
+      - name: Probar Generador 2.0 y revisor
+        run: python -m pytest -q tests/test_generador2_modular.py tests/test_generador2_snapshot.py tests/test_generador2_selection_registry.py tests/test_generador2_legacy_adjustments.py
+
+      - name: Ejecutar regresiones de Cambiador
+        run: python -m unittest discover -s tests -v
+
+      - name: Verificar imports principales
+        run: python -c "import cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts; import app"
+
+      - name: Generar icono
+        run: python generar_icono.py
+
+      - name: Crear ejecutable
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onedir --windowed
+          --name Cambiador --icon=icono.ico --version-file version_info.txt
+          --add-data "icono.ico;."
+          --add-data "cambiador;cambiador"
+          --collect-all google.genai app.py
+
+      - name: Preparar ZIP independiente de prueba
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.80 independiente" | Out-Null
+          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.80 independiente/" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.80 independiente/Modelos" | Out-Null
+          @"
+          CAMBIADOR 1.80 — INDEPENDIENTE (PRUEBA)
+
+          Ejecuta Cambiador.exe.
+          Esta es una build de pruebas que incorpora los módulos Generador 2.0 y Revisor.
+          Comprueba su comportamiento antes de usarla como instalación habitual.
+          Conserva intactos tus archivos y carpetas de la instalación anterior.
+          "@ | Set-Content -Path "paquete/Cambiador 1.80 independiente/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete/Cambiador 1.80 independiente/*" -DestinationPath "Cambiador-1.80-independiente-prueba.zip" -Force
+
+      - name: Publicar ZIP como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cambiador-1.80-independiente-prueba
+          path: Cambiador-1.80-independiente-prueba.zip
+          if-no-files-found: error
+
+      - name: Publicar versión preliminar
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.80-independiente-prueba
+          name: Cambiador 1.80 independiente — prueba
+          prerelease: true
+          draft: false
+          make_latest: false
+          overwrite_files: true
+          body: |
+            Build independiente de pruebas de Cambiador 1.80.
+            Incluye el paquete modular Generador 2.0 y su revisor.
+            No sustituye ninguna versión estable.
+          files: Cambiador-1.80-independiente-prueba.zip
