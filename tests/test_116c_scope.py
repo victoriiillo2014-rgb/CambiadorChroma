@@ -81,7 +81,7 @@ class Cambiador116CScopeTests(unittest.TestCase):
                 }
 
         rules = AdjustmentPrompt().adjustment_lines()
-        joined = "\\n".join(rules)
+        joined = "\n".join(rules)
         self.assertIn("AF" + "EITADO FACIAL COMPLETO", joined)
         self.assertIn("elimina también la sombra gris, azulada u oscura de la barba", joined)
         self.assertIn("aspecto delicadamente suavizado y feminizado", joined)
