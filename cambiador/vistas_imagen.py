@@ -103,7 +103,9 @@ class ZoomImageView(tk.Canvas):
 
 class HairCropDialog:
     """Permite seleccionar una zona o desplazar la foto con zoom anclado al cursor."""
-    def __init__(self, parent, image, slot_label="referencia"):
+    def __init__(self, parent, image, slot_label="referencia", on_close=None):
+        self.parent = parent
+        self.on_close = on_close
         self.image = image.copy()
         self.result = None
         self.scale = min(850 / image.width, 570 / image.height, 1.0)
@@ -158,8 +160,19 @@ class HairCropDialog:
         self.canvas.bind("<Button-4>", self._wheel_zoom_linux)
         self.canvas.bind("<Button-5>", self._wheel_zoom_linux)
         self.draw()
+        self.win.protocol("WM_DELETE_WINDOW", self._on_window_close)
         self.win.bind("<Escape>", lambda _e: self.win.destroy())
         parent.wait_window(self.win)
+
+    def _on_window_close(self):
+        """La X cancela este recorte y permite elegir otra fotografía."""
+        self.result = None
+        self.win.destroy()
+        if self.on_close is not None:
+            try:
+                self.parent.after_idle(self.on_close)
+            except tk.TclError:
+                pass
 
     def draw(self):
         width = max(1, int(self.image.width * self.scale))
@@ -275,7 +288,9 @@ class HairCropDialog:
 
 class PersonSelectionDialog:
     """Permite seleccionar a la persona o desplazar la foto con zoom anclado al cursor."""
-    def __init__(self, parent, image):
+    def __init__(self, parent, image, on_close=None):
+        self.parent = parent
+        self.on_close = on_close
         self.image = image.copy()
         self.result = None
         self.scale = min(850 / image.width, 570 / image.height, 1.0)
@@ -330,8 +345,19 @@ class PersonSelectionDialog:
         self.canvas.bind("<Button-4>", self._wheel_zoom_linux)
         self.canvas.bind("<Button-5>", self._wheel_zoom_linux)
         self.draw()
+        self.win.protocol("WM_DELETE_WINDOW", self._on_window_close)
         self.win.bind("<Escape>", lambda _e: self.win.destroy())
         parent.wait_window(self.win)
+
+    def _on_window_close(self):
+        """La X permite escoger otra fotografía de fondo."""
+        self.result = None
+        self.win.destroy()
+        if self.on_close is not None:
+            try:
+                self.parent.after_idle(self.on_close)
+            except tk.TclError:
+                pass
 
     def draw(self):
         width = max(1, int(self.image.width * self.scale))
@@ -676,7 +702,7 @@ class ImageSlot(ttk.LabelFrame):
             app.background_person_count = 1
             app.background_person_selection = None
             return True
-        selection = PersonSelectionDialog(app, image).result
+        selection = PersonSelectionDialog(app, image, on_close=self._open_file_dialog).result
         if selection is None:
             return False
         app.background_person_count = count
@@ -723,7 +749,7 @@ class ImageSlot(ttk.LabelFrame):
             # En Fondo con varias personas se conserva la fotografía completa:
             # el rectángulo identifica a la persona principal, no recorta la escena.
             if self is self._controller().slots.get("base") or (not skip_crop and not multi_person_background):
-                crop = HairCropDialog(self.winfo_toplevel(), img, self.base_title).result
+                crop = HairCropDialog(self.winfo_toplevel(), img, self.base_title, on_close=self._open_file_dialog).result
                 if crop is None:
                     if is_background:
                         app.background_person_count, app.background_person_selection = previous_background_state
@@ -787,7 +813,7 @@ class ImageSlot(ttk.LabelFrame):
                     getattr(app, "background_person_count", 1) > 1
                 )
             if self is not self._controller().slots.get("base") and not multi_person_background:
-                crop = HairCropDialog(self.winfo_toplevel(), img, self.base_title).result
+                crop = HairCropDialog(self.winfo_toplevel(), img, self.base_title, on_close=self._open_file_dialog).result
                 if crop is None:
                     if is_background:
                         app.background_person_count, app.background_person_selection = previous_background_state
