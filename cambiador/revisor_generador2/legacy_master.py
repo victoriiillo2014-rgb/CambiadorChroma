@@ -30,6 +30,14 @@ _CATEGORY_MARKERS: dict[str, tuple[str, ...]] = {
     "pose": ("POSE CORPORAL:", "POSE MOMENTS —"),
     "accesorios": ("VISIBILIDAD NATURAL DE ACCESORIOS:",),
     "tatuajes": ("TATUAJE:", "TATUAJES — APLICACIÓN LOCALIZADA:"),
+    "estilo": (
+        "ESTILO DE ILUSTRACIÓN ANIME:",
+        "ESTILO DE ANIMACIÓN 3D DE LARGOMETRAJE:",
+        "ESTILO PIXEL ART:",
+        "ESTILO DE MINIFIGURA LEGO:",
+        "ESTILO DE ILUSTRACIÓN PROMOCIONAL INSPIRADA EN GTA:",
+        "FUNKO POP! STYLE ONLY:",
+    ),
     "instrucciones_usuario": ("INSTRUCCIONES ADICIONALES DEL USUARIO",),
 }
 
