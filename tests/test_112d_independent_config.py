@@ -11,7 +11,7 @@ from cambiador.constantes import CONFIG_FILE
 
 class IndependentConfiguration112dTests(unittest.TestCase):
     def test_new_version_uses_its_own_configuration_file(self):
-        self.assertEqual(CONFIG_FILE.name, "Cambiador_1.16b_independiente_configuracion.json")
+        self.assertEqual(CONFIG_FILE.name, "Cambiador_1.16c_independiente_configuracion.json")
 
     def test_default_work_folder_is_unified_and_fixed_next_to_executable(self):
         with tempfile.TemporaryDirectory() as temporary:
