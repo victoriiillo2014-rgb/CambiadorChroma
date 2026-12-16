@@ -87,6 +87,16 @@ class CropAndStyleScopeTests(unittest.TestCase):
         self.assertIn("complete body posture only", manifest)
         self.assertIn("IMAGE 5 = calzado.jpg", manifest)
         self.assertIn("footwear only", manifest)
+        garment_map = image_index_manifest(
+            "mono.jpg",
+            [
+                {"filename": "parte_arriba.jpg", "label": "6. Parte de arriba"},
+                {"filename": "parte_abajo.jpg", "label": "7. Parte de abajo"},
+            ],
+            language="en",
+        )
+        self.assertIn("upper-garment design only", garment_map)
+        self.assertIn("lower-garment design only", garment_map)
 
     def test_reference_numbers_are_reassigned_when_optional_photos_are_absent(self):
         manifest = image_index_manifest(
