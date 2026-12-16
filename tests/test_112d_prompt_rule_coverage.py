@@ -37,6 +37,29 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("caída natural, dirección, orientación", PROMPTS)
         self.assertIn("No inventes, rediseñes, reorganices, espejes, voltees, inviertas", PROMPTS)
 
+    def test_hair_reference_keeps_exact_spatial_trajectory_of_tied_styles(self):
+        rules = "\\n".join(PromptMixin.fidelity_lines_es())
+        for phrase in (
+            "TRAYECTORIA ESPACIAL DEL PEINADO",
+            "punto exacto donde nace o se sujeta",
+            "recorrido completo",
+            "por delante o por detrás de cada hombro",
+            "Izquierda y derecha corresponden siempre a la persona",
+            "compara de nuevo la raíz, el recorrido",
+        ):
+            self.assertIn(phrase, rules)
+
+    def test_pose_reference_is_checked_by_individual_anatomical_anchors(self):
+        rules = "\\n".join(PromptMixin.fidelity_lines_es())
+        for phrase in (
+            "VERIFICACIÓN DE POSE POR PUNTOS ANATÓMICOS",
+            "línea de hombros",
+            "orientación de la pelvis",
+            "orientación de las palmas y los dedos",
+            "no deduzcas la pose a partir de ropa, peinado, accesorios o fondo",
+        ):
+            self.assertIn(phrase, rules)
+
     def test_initial_settings_include_persisted_default_mono_selectors(self):
         start = APP.index("    def open_initial_settings(")
         end = APP.index("\n    def clear_all(", start)
