@@ -18,7 +18,7 @@ _CATEGORY_MARKERS: dict[str, tuple[str, ...]] = {
         "FIDELIDAD EXACTA DE PRENDAS:",
     ),
     "calzado": ("CALZADO:",),
-    "maquillaje": ("MAQUILLAJE —", "MAQUILLAJE NATURAL FEMENINO:"),
+    "maquillaje": ("MAQUILLAJE —", "- MAQUILLAJE NATURAL FEMENINO:"),
     "expresion": (
         "- IMPORTAR SONRISA:", "- IMPORTAR MIRADA:", "- IMPORTAR EXPRESIÓN DE CEJAS:",
         "- IMPORTAR APERTURA DE OJOS:", "- IMPORTAR EXPRESIÓN DE MEJILLAS:",
@@ -56,8 +56,8 @@ def capture_master_logic(legacy_prompt: str) -> MasterLogicSnapshot:
             fragment_id = f"category.{category}"
             if fragment_id not in found and normalized.startswith(markers):
                 found.append(fragment_id)
-    # El orden del mapa es el orden maestro de categorías; la huella permite
-    # identificar exactamente la versión del prompt observada sin almacenarla.
+    # El orden de aparición conserva la secuencia del constructor histórico;
+    # la huella identifica el prompt observado sin almacenar su contenido.
     return MasterLogicSnapshot(
         required_fragment_ids=frozenset(found),
         expected_order=tuple(found),
