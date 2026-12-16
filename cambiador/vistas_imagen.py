@@ -283,7 +283,7 @@ class PersonSelectionDialog:
         self.selection = None  # Coordenadas normalizadas respecto a la imagen original.
         self.rect = None
         self.photo = None
-        self.mode = tk.StringVar(value="select")
+        self.mode = tk.StringVar(master=parent, value="select")
         self.win = tk.Toplevel(parent)
         self.win.title("Seleccionar persona principal del Fondo")
         self.win.geometry("1000x760")
