@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest>=8.2,<9
+hypothesis>=6.103,<7
+ruff>=0.5,<1
+mypy>=1.10,<2
