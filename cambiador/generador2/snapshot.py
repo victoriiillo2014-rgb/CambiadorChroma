@@ -64,23 +64,9 @@ def capture_selection_snapshot(app: Any) -> SelectionSnapshot:
         "conservar_color_pelo_base": bool(
             _value(app, "hair_ref_preserve_color_var", False)
         ),
-        "persona_fondo_cantidad": int(getattr(app, "background_person_count", 0) or 0),
-        "persona_fondo_x1": None,
-        "persona_fondo_y1": None,
-        "persona_fondo_x2": None,
-        "persona_fondo_y2": None,
         "base_normal": bool(getattr(app, "base_is_normal", False)),
         "descripcion_base": str(getattr(app, "base_description", "") or ""),
     }
-    selected_person = getattr(app, "background_person_selection", None)
-    if selected_person and len(selected_person) == 4:
-        selectors.update({
-            "persona_fondo_x1": float(selected_person[0]),
-            "persona_fondo_y1": float(selected_person[1]),
-            "persona_fondo_x2": float(selected_person[2]),
-            "persona_fondo_y2": float(selected_person[3]),
-        })
-
     check_vars = getattr(app, "check_vars", {}) or {}
     modifiers = {
         str(key): bool(_value({"value": variable}, "value", False))
@@ -111,26 +97,29 @@ def capture_selection_snapshot(app: Any) -> SelectionSnapshot:
     }
     references["base"] = _has_image(slots.get("base"))
     makeup_references = getattr(app, "makeup_references", []) or []
-    references["maquillaje"] = bool(makeup_references) or references.get("maquillaje", False)
+    references["maquillaje"] = any(item.get("image") is not None for item in makeup_references)
     for index, item in enumerate(makeup_references):
         category = str(item.get("category", ""))
         references[f"maquillaje:{index}:{category}"] = True
         modifiers[f"maquillaje:{index}:categoria"] = category
+        modifiers[f"maquillaje:{index}:archivo"] = str(item.get("filename", ""))
     accessories = getattr(app, "accessories", []) or []
-    references["accesorios"] = bool(accessories)
+    references["accesorios"] = any(item.get("image") is not None for item in accessories)
     for index, item in enumerate(accessories):
         kind = str(item.get("kind", ""))
         references[f"accesorio:{index}:{kind}"] = True
         modifiers[f"accesorio:{index}:tipo"] = kind
         modifiers[f"accesorio:{index}:etiqueta"] = str(item.get("label", ""))
         modifiers[f"accesorio:{index}:ubicacion"] = str(item.get("location", ""))
+        modifiers[f"accesorio:{index}:archivo"] = str(item.get("filename", ""))
     tattoos = getattr(app, "tattoos", []) or []
-    references["tatuajes"] = bool(tattoos) or references.get("tatuajes", False)
+    references["tatuajes"] = any(item.get("image") is not None for item in tattoos)
     for index, item in enumerate(tattoos):
         references[f"tatuaje:{index}"] = bool(item.get("image"))
         modifiers[f"tatuaje:{index}:archivo"] = str(item.get("filename", ""))
         modifiers[f"tatuaje:{index}:zona"] = str(item.get("zone", ""))
         modifiers[f"tatuaje:{index}:detalle"] = str(item.get("detail", ""))
+        modifiers[f"tatuaje:{index}:origen"] = str(item.get("source", ""))
         modifiers[f"tatuaje:{index}:ubicacion"] = str(item.get("location", ""))
     references["referencia_tono_piel"] = bool(
         getattr(app, "skin_reference_image", None)
