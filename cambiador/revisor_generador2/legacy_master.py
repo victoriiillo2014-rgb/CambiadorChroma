@@ -1,7 +1,6 @@
 """Adaptador de solo lectura entre el constructor histórico y el Revisor 2.0."""
 from __future__ import annotations
 
-import hashlib
 
 from .models import MasterLogicSnapshot
 
@@ -56,7 +55,7 @@ def capture_master_logic(legacy_prompt: str) -> MasterLogicSnapshot:
     return MasterLogicSnapshot(
         required_fragment_ids=frozenset(found),
         expected_order=tuple(found),
-        source_fingerprint="sha256:" + hashlib.sha256(
+        source_fingerprint="sha256:" + __import__("hashlib").sha256(
             legacy_prompt.encode("utf-8")
         ).hexdigest(),
     )
