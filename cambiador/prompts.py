@@ -1730,7 +1730,7 @@ class PromptMixin:
             pose_reference_label = (
                 NAMES["pose"]
                 if self._pose_reference_active()
-                else "pose.jpg — reference exclusively for the selected facial expression features"
+                else "pose.jpg — referencia exclusivamente para los rasgos de expresión facial seleccionados"
             )
             slot_ref["pose"] = add_ref(
                 FILE_NAMES["pose"], pose_reference_label, self.slots["pose"].image
