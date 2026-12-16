@@ -133,26 +133,57 @@ SKIN_OPTIONS = [
     "Mulato", "Canela", "Chocolate", "Ébano",
 ]
 SKIN_TONE_DESCRIPTIONS = {
-    "Blanco nórdico": "Muy pálido, casi blanco.",
-    "Porcelana": "Blanco claro y suave.",
-    "Beige": "Piel clarita, ligeramente cálida.",
-    "Miel": "Dorado suave, como piel tostada ligeramente.",
-    "Caramelo": "Marrón dorado, cálido.",
-    "Mulato": "Marrón medio, con matices cálidos.",
-    "Canela": "Moreno intenso, tono marrón cálido.",
-    "Chocolate": "Marrón oscuro y profundo.",
-    "Ébano": "Muy oscuro, profundo y uniforme.",
-}
-SKIN_TONE_DESCRIPTIONS_EN = {
-    "Blanco nórdico": "Very pale, almost white.",
-    "Porcelana": "Soft, light porcelain tone.",
-    "Beige": "Light skin with a slightly warm undertone.",
-    "Miel": "Soft golden tone, like lightly tanned skin.",
-    "Caramelo": "Warm golden-brown tone.",
-    "Mulato": "Medium brown tone with warm undertones.",
-    "Canela": "Deep tan, warm brown tone.",
-    "Chocolate": "Deep, dark brown tone.",
-    "Ébano": "Very dark, deep and even tone.",
+    "Blanco nórdico": (
+        "Piel extremadamente clara, de luminosidad muy alta y pigmentación muy baja: "
+        "blanco lechoso, marfil casi blanco y aspecto muy pálido. Debe ser claramente "
+        "más blanca y menos beige que Porcelana. Evita cualquier dominante dorada, "
+        "melocotón, oliva o marrón; no la conviertas en una piel simplemente clara."
+    ),
+    "Porcelana": (
+        "Piel muy clara, luminosa y delicada, de aspecto porcelana o marfil claro. "
+        "Tiene algo más de profundidad y pigmentación visible que Blanco nórdico: "
+        "no es blanco lechoso ni casi blanco. Mantén un matiz natural neutro o "
+        "ligeramente rosado, sin bronceado ni dominante dorada intensa."
+    ),
+    "Beige": (
+        "Piel clara de color beige reconocible, con más pigmentación y profundidad "
+        "que Porcelana. Su base es crema-beige natural, con un matiz cálido suave; "
+        "no debe parecer blanca porcelana ni adquirir todavía el dorado tostado de Miel."
+    ),
+    "Miel": (
+        "Piel de claridad media-clara con matiz dorado miel claramente visible. "
+        "Debe parecer ligeramente tostada por un tono dorado natural, más cálido y "
+        "oscuro que Beige, pero bastante más clara y menos marrón que Caramelo. "
+        "No la conviertas en naranja ni en bronceado excesivo."
+    ),
+    "Caramelo": (
+        "Piel de tono medio, marrón dorado cálido y parecido al caramelo. Presenta "
+        "una profundidad claramente mayor que Miel y un matiz dorado-marrón visible. "
+        "No es beige ni solo piel bronceada; tampoco debe llegar a la profundidad "
+        "del marrón medio de Mulato."
+    ),
+    "Mulato": (
+        "Piel de tono marrón medio, con pigmentación claramente visible y matiz "
+        "natural cálido o neutro. Es más profunda y menos dorada que Caramelo, "
+        "pero más clara que Canela. Evita aclararla hasta un tono miel o oscurecerla "
+        "hasta marrón intenso."
+    ),
+    "Canela": (
+        "Piel morena de tono marrón medio-oscuro, con matiz cálido canela, cobrizo "
+        "suave o rojizo-marrón natural. Debe ser claramente más oscura que Mulato "
+        "y menos profunda que Chocolate. No la conviertas en un simple bronceado."
+    ),
+    "Chocolate": (
+        "Piel marrón oscura y profunda, de pigmentación intensa, con matiz marrón "
+        "natural cálido o neutro. Debe ser visiblemente más oscura que Canela, "
+        "pero conservar detalle y variación tonal; no la aclares a marrón medio."
+    ),
+    "Ébano": (
+        "Piel de las más oscuras, con profundidad muy intensa y pigmentación muy "
+        "alta, de aspecto marrón muy oscuro casi negro. Debe ser claramente más "
+        "oscura que Chocolate. Conserva matices y variaciones reales; no la conviertas "
+        "en negro plano, gris ni una superficie uniforme sin textura."
+    ),
 }
 NAIL_LENGTH_OPTIONS = [AUTO, "Muy cortas", "Cortas", "Medias", "Largas", "Muy largas", "Extremas"]
 # Escala visual más marcada: milímetros de borde libre que sobresalen de la punta del dedo.
