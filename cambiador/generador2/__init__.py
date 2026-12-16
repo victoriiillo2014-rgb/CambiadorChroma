@@ -8,6 +8,7 @@ from .catalog import InstructionCatalog
 from .catalog_io import load_catalog
 from .models import GenerationResult, InstructionFragment, SelectionSnapshot
 from .plugins import create_plugin_manager, collect_plugin_fragments
+from .snapshot import capture_selection_snapshot
 
 __all__ = [
     "Generador2Modular",
@@ -15,6 +16,7 @@ __all__ = [
     "InstructionCatalog",
     "InstructionFragment",
     "SelectionSnapshot",
+    "capture_selection_snapshot",
     "collect_plugin_fragments",
     "create_plugin_manager",
     "load_catalog",
