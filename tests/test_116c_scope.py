@@ -158,6 +158,57 @@ class Cambiador116CScopeTests(unittest.TestCase):
         self.assertIn("no deben parecer pegadas", review.lower())
         self.assertNotIn("ENGLISH", review)
 
+    def test_only_funko_uses_english_in_any_prompt_language_route(self):
+        class Value:
+            def __init__(self, value):
+                self.value = value
+
+            def get(self):
+                return self.value
+
+        class StylePrompt(PromptMixin):
+            def __init__(self, style):
+                self.image_style_var = Value(style)
+
+        non_funko_styles = (
+            "Fotorealista", "Anime", "Pixar", "Pixel Art", "LEGO", "GTA",
+        )
+        for style in non_funko_styles:
+            with self.subTest(style=style):
+                prompt = StylePrompt(style)
+                self.assertEqual(prompt.prompt_language(), "es")
+                self.assertEqual(prompt.image_style_line_en(), "")
+                style_text = prompt.image_style_prompt_line()
+                self.assertIn("REGLA GLOBAL DEL ESTILO VISUAL", style_text)
+                self.assertNotIn("GLOBAL VISUAL-STYLE CONTRACT", style_text)
+                self.assertNotIn("FUNKO POP VINYL FIGURE STYLE ONLY", style_text)
+                manifest = image_index_manifest(
+                    "mono.jpg", [{"filename": "pose.jpg", "label": "Pose"}],
+                    language=prompt.prompt_language(),
+                )
+                phase = multi_phase_flow_instruction(
+                    1, 2, language=prompt.prompt_language(),
+                )
+                self.assertIn("MAPA DE IMÁGENES NUMERADAS", manifest)
+                self.assertNotIn("NUMBERED IMAGE ROLE MAP", manifest)
+                self.assertIn("FLUJO OBLIGATORIO DE DOS PARTES", phase)
+                self.assertNotIn("MANDATORY TWO-PART HANDOFF", phase)
+
+        funko = StylePrompt("Funko")
+        self.assertEqual(funko.prompt_language(), "en")
+        self.assertIn("FUNKO POP VINYL FIGURE STYLE ONLY", funko.image_style_prompt_line())
+        self.assertIn("NUMBERED IMAGE ROLE MAP", image_index_manifest(
+            "mono.jpg", [], language=funko.prompt_language(),
+        ))
+        self.assertIn("MANDATORY TWO-PART HANDOFF", multi_phase_flow_instruction(
+            1, 2, language=funko.prompt_language(),
+        ))
+
+        # Todos los puntos de ensamblado reales comparten el mismo selector de idioma.
+        self.assertEqual(PROMPTS.count("language=self.prompt_language()"), 2)
+        self.assertEqual(PROMPTS.count("language = self.prompt_language()"), 1)
+        self.assertNotIn('language=("en" if self.selected_image_style()', PROMPTS)
+
     def test_non_funko_prompt_has_no_english_pose_reference_fallback(self):
         self.assertNotIn(
             "reference exclusively for the selected facial expression features",
