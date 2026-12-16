@@ -14,11 +14,40 @@ class RevisorGenerador2:
         master = capture_master_logic_from_app(app)
         return self.review(included_fragment_ids, master)
 
+    def review_adjustments_against_app(
+        self, included_fragment_ids: tuple[str, ...], app: object
+    ) -> ReviewReport:
+        """Audita los cambios específicos contra adjustment_lines() en solo lectura."""
+        from hashlib import sha256
+
+        from cambiador.generador2.legacy_adjustments import build_legacy_adjustment_catalog
+        from cambiador.generador2.snapshot import capture_selection_snapshot
+
+        snapshot = capture_selection_snapshot(app)
+        catalog, _snapshot = build_legacy_adjustment_catalog(app, snapshot)
+        fragments = catalog.all()
+        expected_order = tuple(fragment.id for fragment in fragments)
+        source_text = "\n".join(fragment.template for fragment in fragments)
+        master = MasterLogicSnapshot(
+            required_fragment_ids=frozenset(expected_order),
+            expected_order=expected_order,
+            source_fingerprint="sha256:" + sha256(source_text.encode("utf-8")).hexdigest(),
+        )
+        return self.review(included_fragment_ids, master)
     def review(
         self, included_fragment_ids: tuple[str, ...], master: MasterLogicSnapshot
     ) -> ReviewReport:
         included = set(included_fragment_ids)
         findings: list[ReviewFinding] = []
+
+        allowed = set(master.required_fragment_ids) | set(master.forbidden_fragment_ids)
+        for fragment_id in sorted(included - allowed):
+            findings.append(ReviewFinding(
+                code="UNEXPECTED_FRAGMENT_INCLUDED",
+                severity="error",
+                fragment_id=fragment_id,
+                message="El tercer TXT contiene un fragmento que la lógica maestra no reconoce.",
+            ))
 
         for fragment_id in sorted(master.required_fragment_ids - included):
             findings.append(ReviewFinding(
