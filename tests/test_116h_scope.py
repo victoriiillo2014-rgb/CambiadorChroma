@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 APP = (ROOT / "app.py").read_text(encoding="utf-8")
 PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
-TEXT1 = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
+TEXT1 = (ROOT / "Internal" / "Reglas_Visuales" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
 
 
 class HScopeTests(unittest.TestCase):
@@ -14,6 +14,17 @@ class HScopeTests(unittest.TestCase):
         self.assertIn("ORDEN DIRECTA DE EJECUCIÓN", TEXT1)
         self.assertIn("No esperes a que el usuario vuelva a pedirte que generes", TEXT1)
         self.assertIn("no respondas únicamente confirmando que has recibido los archivos", TEXT1)
+
+    def test_part_one_blocks_unsolicited_creative_changes_and_scopes_references(self):
+        self.assertIn("CERO LIBERTAD CREATIVA NO SOLICITADA", TEXT1)
+        self.assertIn("La fotografía BASE", TEXT1)
+        self.assertIn("Una referencia de POSE aporta exclusivamente", TEXT1)
+        self.assertIn("No copies elementos incidentales", TEXT1)
+        self.assertIn("tono y subtono de BASE", TEXT1)
+
+    def test_rule_documents_live_in_external_installation_directory(self):
+        self.assertIn('return app_root / "Internal" / "Reglas_Visuales"', PROMPTS)
+        self.assertIn("self.general_visual_rules_directory()", PROMPTS)
 
     def test_modifier_descriptions_are_only_spanish_and_centered(self):
         start = APP.index("    def update_modifier_descriptions(")
