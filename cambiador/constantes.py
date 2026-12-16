@@ -217,10 +217,6 @@ INTENSITY_DESCRIPTIONS = {
     "Normal": "Cambios claramente visibles, manteniendo un aspecto natural.",
     "Fuerte": "Cambios muy evidentes y pronunciados.",
 }
-INTENSITY_DESCRIPTIONS_EN = {
-    "Ligera": "Small, subtle changes.",
-    "Normal": "Clearly visible changes while keeping a natural look.",
-    "Fuerte": "Very noticeable and pronounced changes.",
 }
 NAIL_LENGTH_DESCRIPTIONS = {
     "Tamaño 1 — 5 mm — XS (Corta / Natural)": "Tamaño 1 · 5 mm de borde libre: longitud corta y natural, apenas sobresale de la yema.",
@@ -234,13 +230,6 @@ NAIL_LENGTH_DESCRIPTIONS = {
     "Tamaño 9 — 29 mm — XXL (Casi 3 cm de borde libre)": "Tamaño 9 · 29 mm de borde libre: casi 3 cm fuera de la punta del dedo.",
     "Tamaño 10 — 32 mm — XXXL (Más de 3 cm fuera del dedo)": "Tamaño 10 · 32 mm de borde libre: más de 3 cm fuera del dedo, la longitud máxima de la escala.",
 }
-NAIL_LENGTH_DESCRIPTIONS_EN = {
-    "Muy cortas": "Very short nails, exactly 1 mm free edge.",
-    "Cortas": "Short nails, exactly 5 mm free edge.",
-    "Medias": "Medium nails, exactly 10 mm free edge.",
-    "Largas": "Long nails, exactly 16 mm free edge.",
-    "Muy largas": "Extra-long nails, exactly 22 mm free edge.",
-    "Extremas": "Extreme nails, exactly 26 mm free edge, very dramatic and prominent.",
 }
 NAIL_SHAPE_DESCRIPTIONS = {
     "Cuadradas": "Punta recta y esquinas marcadas.",
@@ -251,14 +240,6 @@ NAIL_SHAPE_DESCRIPTIONS = {
     "Estilete": "Laterales muy afinados y punta marcada.",
     "Bailarina (coffin)": "Laterales afinados y punta recta, como una bailarina.",
 }
-NAIL_SHAPE_DESCRIPTIONS_EN = {
-    "Cuadradas": "Straight tip with defined corners.",
-    "Cuadradas redondeadas": "Straight tip with softly rounded corners.",
-    "Redondas": "Rounded edge following the fingertip.",
-    "Ovaladas": "Elongated shape with an oval tip.",
-    "Almendra": "Tapered sides and a soft almond-like tip.",
-    "Estilete": "Strongly tapered sides and a pointed tip.",
-    "Bailarina (coffin)": "Tapered sides with a flat ballerina-style tip.",
 }
 NAIL_FINISH_DESCRIPTIONS = {
     "Brillo": "Superficie brillante que refleja la luz.",
@@ -270,15 +251,6 @@ NAIL_FINISH_DESCRIPTIONS = {
     "Perlado": "Brillo suave con reflejos nacarados.",
     "Degradado": "Transición gradual entre dos o más tonos.",
 }
-NAIL_FINISH_DESCRIPTIONS_EN = {
-    "Brillo": "Glossy surface that reflects light.",
-    "Mate": "Non-glossy surface with a soft appearance.",
-    "Efecto gel": "High-shine, polished gel-like finish.",
-    "Glitter": "Visible tiny glitter particles.",
-    "Cromado / espejo": "Highly reflective metallic, mirror-like finish.",
-    "Francesa": "Natural base with a contrasting, usually white, tip.",
-    "Perlado": "Soft shine with pearlescent reflections.",
-    "Degradado": "Gradual transition between two or more shades.",
 }
 
 # El tipo se pregunta al cargar la foto del hueco «Ropa», no en un selector permanente.
@@ -290,41 +262,8 @@ GARMENT_LENGTH_OPTIONS = [AUTO, "Corto", "Por encima de la rodilla", "Midi", "La
 SLEEVE_OPTIONS = [AUTO, "Sin mangas", "Tirantes", "Mangas cortas", "Tres cuartos", "Mangas largas"]
 OUTPUT_FORMATS = ["WEBP", "PNG", "JPG"]
 
-# Traducciones para el mensaje breve (en inglés, como la versión que mejor funcionó).
-CLOTHING_EN = {"Otros": "an appropriate outfit", "Vestido": "a dress", "Conjunto de dos prendas": "a coordinated two-piece outfit",
-               "Traje de baño": "a swimsuit (bikini or one-piece, exactly as shown)", "Conjunto deportivo": "a coordinated sportswear set",
-               "Mono": "a one-piece jumpsuit", "Body": "a one-piece athletic bodysuit when appropriate to the visible garment"}
-GARMENT_LENGTH_EN = {"Corto": "short", "Por encima de la rodilla": "above the knee", "Midi": "midi", "Largo": "long"}
-SLEEVE_EN = {"Sin mangas": "sleeveless", "Tirantes": "thin straps", "Mangas cortas": "short sleeves",
-             "Tres cuartos": "three-quarter sleeves", "Mangas largas": "long sleeves"}
-HAIR_COLOR_EN = {"Negro": "black", "Castaño oscuro": "dark brown", "Castaño claro": "light brown",
-                 "Rubio": "blonde", "Rubio platino": "platinum blonde", "Pelirrojo": "red",
-                 "Gris/plateado": "gray / silver", "Fantasía": "a fantasy color"}
-BANGS_EN = {"Sin flequillo": "no bangs", "Flequillo recto": "straight bangs", "Flequillo cortina": "curtain bangs",
-            "Flequillo lateral": "side-swept bangs", "Flequillo corto": "short bangs",
-            "Flequillo desfilado": "layered bangs"}
-HAIRSTYLE_EN = {"Suelto": "worn down", "Coleta alta": "high ponytail", "Coleta baja": "low ponytail",
-                "Moño alto": "high bun", "Moño bajo": "low bun", "Trenza": "braid", "Semirrecogido": "half-up",
-                "Con ondas": "waves", "Liso": "straight", "Rizado": "curly"}
-HAIR_LENGTH_EN = {"Muy corto": "very short", "Corto": "short", "Media melena": "medium length",
-                  "Por los hombros": "shoulder-length", "Largo": "long", "Muy largo": "very long"}
-NAIL_LENGTH_EN = {
-    "Tamaño 1 — 5 mm — XS (Corta / Natural)": "size 1, XS, short and natural",
-    "Tamaño 2 — 8 mm — S (Corta de salón)": "size 2, S, salon-short",
-    "Tamaño 3 — 11 mm — M (Media)": "size 3, M, medium",
-    "Tamaño 4 — 14 mm — M / L (Media-larga)": "size 4, M/L, medium-long",
-    "Tamaño 5 — 17 mm — L (Larga)": "size 5, L, long",
-    "Tamaño 6 — 20 mm — L / XL (Muy larga)": "size 6, L/XL, very long",
-    "Tamaño 7 — 23 mm — XL (Extra larga)": "size 7, XL, extra-long",
-    "Tamaño 8 — 26 mm — XXL (Extrema)": "size 8, XXL, extreme",
-    "Tamaño 9 — 29 mm — XXL (Casi 3 cm de borde libre)": "size 9, XXL, nearly 3 cm",
-    "Tamaño 10 — 32 mm — XXXL (Más de 3 cm fuera del dedo)": "size 10, XXXL, over 3 cm",
+# Las etiquetas internas se mantienen estables para compatibilidad con diseños guardados.
 }
-NAIL_SHAPE_EN = {"Cuadradas": "square", "Cuadradas redondeadas": "squoval", "Redondas": "round", "Ovaladas": "oval",
-                 "Almendra": "almond", "Estilete": "stiletto", "Bailarina (coffin)": "coffin"}
-NAIL_FINISH_EN = {"Brillo": "glossy", "Mate": "matte", "Efecto gel": "gel", "Glitter": "glitter",
-                  "Cromado / espejo": "chrome / mirror", "Francesa": "French", "Perlado": "pearlescent",
-                  "Degradado": "ombré"}
 FORMATS = {
     "JPEG": (".jpg", "JPEG"),
     "PNG": (".png", "PNG"),
