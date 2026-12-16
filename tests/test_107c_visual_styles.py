@@ -89,7 +89,7 @@ class VisualStylePromptTests(unittest.TestCase):
 
     def test_funko_personalizes_box_labels_without_forcing_a_new_composition(self):
         text = _Prompt("Funko").image_style_prompt_line()
-        for phrase in ("VIC", "COLECCIONISTA", "Cambiador de Vic",
+        for phrase in ("VIC", "COLLECTOR", "Cambiador de Vic",
                        "FIGURE COLLECTION", "VINYL FIGURE / FIGURINE EN VINYLE / FIGURA DE VINILO",
                        "AGE 14+", "17"):
             self.assertIn(phrase, text)
