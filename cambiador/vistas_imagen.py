@@ -102,30 +102,41 @@ class ZoomImageView(tk.Canvas):
 
 
 class HairCropDialog:
-    """Permite seleccionar y ampliar la zona de cabello antes de usar la referencia."""
+    """Permite seleccionar una zona o desplazar la foto con zoom anclado al cursor."""
     def __init__(self, parent, image, slot_label="referencia"):
         self.image = image.copy()
         self.result = None
         self.scale = min(850 / image.width, 570 / image.height, 1.0)
         self.start = None
+        self.selection = None  # Coordenadas en píxeles de la imagen original.
         self.rect = None
         self.photo = None
+        self.mode = tk.StringVar(value="select")
         self.win = tk.Toplevel(parent)
         self.win.title(f"Seleccionar zona de {slot_label}")
         self.win.geometry("1000x760")
         self.win.minsize(600, 450)
         self.win.transient(parent)
         self.win.grab_set()
-        ttk.Label(self.win, text="Amplía con +/− y arrastra para marcar la zona exacta que quieres que la IA observe.").pack(pady=(10, 5))
+        ttk.Label(
+            self.win,
+            text="Usa «Seleccionar zona» para marcar el recorte o «Mover foto» para desplazarla. "
+                 "La rueda del ratón acerca o aleja sin perder el encuadre.",
+            wraplength=950, justify="center",
+        ).pack(pady=(10, 5))
         tools = ttk.Frame(self.win)
         tools.pack(fill="x", padx=10)
-        ttk.Button(tools, text="−", width=4, command=lambda: self.zoom(0.8)).pack(side="left")
-        ttk.Button(tools, text="+", width=4, command=lambda: self.zoom(1.25)).pack(side="left", padx=4)
+        ttk.Label(tools, text="Modo:").pack(side="left", padx=(0, 5))
+        ttk.Radiobutton(
+            tools, text="Seleccionar zona", variable=self.mode, value="select"
+        ).pack(side="left")
+        ttk.Radiobutton(
+            tools, text="Mover foto", variable=self.mode, value="pan"
+        ).pack(side="left", padx=(5, 12))
+        ttk.Button(tools, text="−", width=4, command=lambda: self.zoom(1 / 1.2)).pack(side="left")
+        ttk.Button(tools, text="+", width=4, command=lambda: self.zoom(1.2)).pack(side="left", padx=4)
         ttk.Button(tools, text="Ajustar", command=self.fit).pack(side="left", padx=4)
-        # Acción principal también arriba, siempre a la vista incluso en pantallas bajas.
         ttk.Button(tools, text="ACEPTAR SELECCIÓN", command=self.accept).pack(side="right", padx=6)
-        # Los botones se fijan abajo antes de crear el área expansible,
-        # para que nunca queden fuera de la ventana.
         buttons = ttk.Frame(self.win)
         buttons.pack(side="bottom", fill="x", pady=(4, 12))
         ttk.Button(buttons, text="Cancelar", command=self.win.destroy).pack(side="left", padx=5)
@@ -139,71 +150,141 @@ class HairCropDialog:
         xs.grid(row=1, column=0, sticky="ew")
         ys.grid(row=0, column=1, sticky="ns")
         self.canvas.configure(xscrollcommand=xs.set, yscrollcommand=ys.set)
-        area.rowconfigure(0, weight=1); area.columnconfigure(0, weight=1)
+        area.rowconfigure(0, weight=1)
+        area.columnconfigure(0, weight=1)
         self.canvas.bind("<ButtonPress-1>", self.begin)
         self.canvas.bind("<B1-Motion>", self.drag)
         self.canvas.bind("<ButtonRelease-1>", self.finish)
+        self.canvas.bind("<MouseWheel>", self._wheel_zoom)
+        self.canvas.bind("<Button-4>", self._wheel_zoom_linux)
+        self.canvas.bind("<Button-5>", self._wheel_zoom_linux)
         self.draw()
         self.win.bind("<Escape>", lambda _e: self.win.destroy())
         parent.wait_window(self.win)
 
     def draw(self):
-        w = max(1, int(self.image.width * self.scale))
-        h = max(1, int(self.image.height * self.scale))
-        self.photo = ImageTk.PhotoImage(self.image.resize((w, h), Image.LANCZOS))
+        width = max(1, int(self.image.width * self.scale))
+        height = max(1, int(self.image.height * self.scale))
+        self.photo = ImageTk.PhotoImage(self.image.resize((width, height), Image.LANCZOS))
         self.canvas.delete("all")
         self.canvas.create_image(0, 0, anchor="nw", image=self.photo, tags="photo")
-        self.canvas.configure(scrollregion=(0, 0, w, h))
         self.rect = None
+        if self.selection is not None:
+            x1, y1, x2, y2 = self.selection
+            self.rect = self.canvas.create_rectangle(
+                x1 * self.scale, y1 * self.scale,
+                x2 * self.scale, y2 * self.scale,
+                outline="#00ff66", width=3, tags="selection",
+            )
+        self.canvas.configure(scrollregion=(0, 0, width, height))
 
     def fit(self):
         self.scale = min(850 / self.image.width, 570 / self.image.height, 1.0)
         self.draw()
+        self.canvas.xview_moveto(0)
+        self.canvas.yview_moveto(0)
+
+    def _zoom_at(self, factor, event=None):
+        if event is None:
+            anchor_x = self.canvas.winfo_width() / 2
+            anchor_y = self.canvas.winfo_height() / 2
+        else:
+            anchor_x, anchor_y = event.x, event.y
+        image_x = self.canvas.canvasx(anchor_x) / self.scale
+        image_y = self.canvas.canvasy(anchor_y) / self.scale
+        new_scale = max(0.1, min(5.0, self.scale * factor))
+        if new_scale == self.scale:
+            return
+        self.scale = new_scale
+        self.draw()
+        width = max(1, int(self.image.width * self.scale))
+        height = max(1, int(self.image.height * self.scale))
+        self.canvas.xview_moveto(max(0.0, (image_x * self.scale - anchor_x) / width))
+        self.canvas.yview_moveto(max(0.0, (image_y * self.scale - anchor_y) / height))
 
     def zoom(self, factor):
-        self.scale = max(0.1, min(5.0, self.scale * factor))
-        self.draw()
+        self._zoom_at(factor)
+
+    def _wheel_zoom(self, event):
+        self._zoom_at(1.2 if event.delta > 0 else 1 / 1.2, event)
+        return "break"
+
+    def _wheel_zoom_linux(self, event):
+        self._zoom_at(1.2 if event.num == 4 else 1 / 1.2, event)
+        return "break"
 
     def begin(self, event):
-        x, y = self.canvas.canvasx(event.x), self.canvas.canvasy(event.y)
+        if self.mode.get() == "pan":
+            self.canvas.scan_mark(event.x, event.y)
+            self.start = None
+            return
+        x = self.canvas.canvasx(event.x) / self.scale
+        y = self.canvas.canvasy(event.y) / self.scale
         self.start = (x, y)
-        if self.rect:
-            self.canvas.delete(self.rect)
-        self.rect = self.canvas.create_rectangle(x, y, x, y, outline="#00ff66", width=3)
+        self.selection = (x, y, x, y)
+        self._draw_selection()
 
     def drag(self, event):
-        if self.start and self.rect:
-            x, y = self.canvas.canvasx(event.x), self.canvas.canvasy(event.y)
-            self.canvas.coords(self.rect, self.start[0], self.start[1], x, y)
+        if self.mode.get() == "pan":
+            self.canvas.scan_dragto(event.x, event.y, gain=1)
+            return
+        if self.start is not None:
+            x = self.canvas.canvasx(event.x) / self.scale
+            y = self.canvas.canvasy(event.y) / self.scale
+            self.selection = (self.start[0], self.start[1], x, y)
+            self._draw_selection()
+
+    def _draw_selection(self):
+        if self.rect:
+            self.canvas.delete(self.rect)
+        if self.selection is None:
+            self.rect = None
+            return
+        x1, y1, x2, y2 = self.selection
+        self.rect = self.canvas.create_rectangle(
+            x1 * self.scale, y1 * self.scale,
+            x2 * self.scale, y2 * self.scale,
+            outline="#00ff66", width=3, tags="selection",
+        )
 
     def finish(self, _event):
-        pass
+        self.start = None
 
     def accept(self):
-        if not self.rect:
-            messagebox.showinfo("Selecciona el cabello", "Arrastra sobre la imagen para marcar la zona que quieres recortar.", parent=self.win)
+        if self.selection is None:
+            messagebox.showinfo(
+                "Selecciona la zona",
+                "Activa «Seleccionar zona» y arrastra sobre la imagen para marcar el recorte.",
+                parent=self.win,
+            )
             return
-        x1, y1, x2, y2 = self.canvas.coords(self.rect)
-        left, right = sorted((int(x1 / self.scale), int(x2 / self.scale)))
-        top, bottom = sorted((int(y1 / self.scale), int(y2 / self.scale)))
+        x1, y1, x2, y2 = self.selection
+        left, right = sorted((int(x1), int(x2)))
+        top, bottom = sorted((int(y1), int(y2)))
         left, top = max(0, left), max(0, top)
         right, bottom = min(self.image.width, right), min(self.image.height, bottom)
         if right - left < 10 or bottom - top < 10:
-            messagebox.showinfo("Recorte demasiado pequeño", "Selecciona una zona un poco más grande.", parent=self.win)
+            messagebox.showinfo(
+                "Recorte demasiado pequeño",
+                "Selecciona una zona un poco más grande.",
+                parent=self.win,
+            )
             return
         self.result = self.image.crop((left, top, right, bottom))
         self.win.destroy()
 
 
 class PersonSelectionDialog:
-    """Permite señalar a la persona principal sin recortar ni alterar la foto completa de Fondo."""
+    """Permite seleccionar a la persona o desplazar la foto con zoom anclado al cursor."""
     def __init__(self, parent, image):
         self.image = image.copy()
         self.result = None
         self.scale = min(850 / image.width, 570 / image.height, 1.0)
         self.start = None
+        self.selection = None  # Coordenadas normalizadas respecto a la imagen original.
         self.rect = None
         self.photo = None
+        self.mode = tk.StringVar(value="select")
         self.win = tk.Toplevel(parent)
         self.win.title("Seleccionar persona principal del Fondo")
         self.win.geometry("1000x760")
@@ -212,14 +293,21 @@ class PersonSelectionDialog:
         self.win.grab_set()
         ttk.Label(
             self.win,
-            text="Arrastra un rectángulo alrededor de la persona que será la principal. "
-                 "La fotografía completa del fondo se conservará; esta selección solo la identifica.",
-            wraplength=900, justify="center",
+            text="Usa «Seleccionar persona» para marcarla o «Mover foto» para desplazarla. "
+                 "La fotografía completa del fondo se conservará; la rueda del ratón controla el zoom.",
+            wraplength=950, justify="center",
         ).pack(pady=(10, 5))
         tools = ttk.Frame(self.win)
         tools.pack(fill="x", padx=10)
-        ttk.Button(tools, text="−", width=4, command=lambda: self.zoom(0.8)).pack(side="left")
-        ttk.Button(tools, text="+", width=4, command=lambda: self.zoom(1.25)).pack(side="left", padx=4)
+        ttk.Label(tools, text="Modo:").pack(side="left", padx=(0, 5))
+        ttk.Radiobutton(
+            tools, text="Seleccionar persona", variable=self.mode, value="select"
+        ).pack(side="left")
+        ttk.Radiobutton(
+            tools, text="Mover foto", variable=self.mode, value="pan"
+        ).pack(side="left", padx=(5, 12))
+        ttk.Button(tools, text="−", width=4, command=lambda: self.zoom(1 / 1.2)).pack(side="left")
+        ttk.Button(tools, text="+", width=4, command=lambda: self.zoom(1.2)).pack(side="left", padx=4)
         ttk.Button(tools, text="Ajustar", command=self.fit).pack(side="left", padx=4)
         ttk.Button(tools, text="CONFIRMAR PERSONA PRINCIPAL", command=self.accept).pack(side="right", padx=6)
         buttons = ttk.Frame(self.win)
@@ -239,6 +327,10 @@ class PersonSelectionDialog:
         area.columnconfigure(0, weight=1)
         self.canvas.bind("<ButtonPress-1>", self.begin)
         self.canvas.bind("<B1-Motion>", self.drag)
+        self.canvas.bind("<ButtonRelease-1>", self.finish)
+        self.canvas.bind("<MouseWheel>", self._wheel_zoom)
+        self.canvas.bind("<Button-4>", self._wheel_zoom_linux)
+        self.canvas.bind("<Button-5>", self._wheel_zoom_linux)
         self.draw()
         self.win.bind("<Escape>", lambda _e: self.win.destroy())
         parent.wait_window(self.win)
@@ -249,56 +341,113 @@ class PersonSelectionDialog:
         self.photo = ImageTk.PhotoImage(self.image.resize((width, height), Image.LANCZOS))
         self.canvas.delete("all")
         self.canvas.create_image(0, 0, anchor="nw", image=self.photo, tags="photo")
-        self.canvas.configure(scrollregion=(0, 0, width, height))
         self.rect = None
-        self.start = None
+        if self.selection is not None:
+            x1, y1, x2, y2 = self.selection
+            self.rect = self.canvas.create_rectangle(
+                x1 * self.image.width * self.scale,
+                y1 * self.image.height * self.scale,
+                x2 * self.image.width * self.scale,
+                y2 * self.image.height * self.scale,
+                outline="#00ff66", width=3, tags="selection",
+            )
+        self.canvas.configure(scrollregion=(0, 0, width, height))
 
     def fit(self):
         self.scale = min(850 / self.image.width, 570 / self.image.height, 1.0)
         self.draw()
+        self.canvas.xview_moveto(0)
+        self.canvas.yview_moveto(0)
+
+    def _zoom_at(self, factor, event=None):
+        if event is None:
+            anchor_x = self.canvas.winfo_width() / 2
+            anchor_y = self.canvas.winfo_height() / 2
+        else:
+            anchor_x, anchor_y = event.x, event.y
+        image_x = self.canvas.canvasx(anchor_x) / self.scale
+        image_y = self.canvas.canvasy(anchor_y) / self.scale
+        new_scale = max(0.1, min(5.0, self.scale * factor))
+        if new_scale == self.scale:
+            return
+        self.scale = new_scale
+        self.draw()
+        width = max(1, int(self.image.width * self.scale))
+        height = max(1, int(self.image.height * self.scale))
+        self.canvas.xview_moveto(max(0.0, (image_x * self.scale - anchor_x) / width))
+        self.canvas.yview_moveto(max(0.0, (image_y * self.scale - anchor_y) / height))
 
     def zoom(self, factor):
-        self.scale = max(0.1, min(5.0, self.scale * factor))
-        self.draw()
+        self._zoom_at(factor)
+
+    def _wheel_zoom(self, event):
+        self._zoom_at(1.2 if event.delta > 0 else 1 / 1.2, event)
+        return "break"
+
+    def _wheel_zoom_linux(self, event):
+        self._zoom_at(1.2 if event.num == 4 else 1 / 1.2, event)
+        return "break"
 
     def begin(self, event):
-        x, y = self.canvas.canvasx(event.x), self.canvas.canvasy(event.y)
+        if self.mode.get() == "pan":
+            self.canvas.scan_mark(event.x, event.y)
+            self.start = None
+            return
+        x = self.canvas.canvasx(event.x) / (self.image.width * self.scale)
+        y = self.canvas.canvasy(event.y) / (self.image.height * self.scale)
         self.start = (x, y)
-        if self.rect:
-            self.canvas.delete(self.rect)
-        self.rect = self.canvas.create_rectangle(x, y, x, y, outline="#00ff66", width=3)
+        self.selection = (x, y, x, y)
+        self._draw_selection()
 
     def drag(self, event):
-        if self.start and self.rect:
-            x, y = self.canvas.canvasx(event.x), self.canvas.canvasy(event.y)
-            self.canvas.coords(self.rect, self.start[0], self.start[1], x, y)
+        if self.mode.get() == "pan":
+            self.canvas.scan_dragto(event.x, event.y, gain=1)
+            return
+        if self.start is not None:
+            x = self.canvas.canvasx(event.x) / (self.image.width * self.scale)
+            y = self.canvas.canvasy(event.y) / (self.image.height * self.scale)
+            self.selection = (self.start[0], self.start[1], x, y)
+            self._draw_selection()
+
+    def _draw_selection(self):
+        if self.rect:
+            self.canvas.delete(self.rect)
+        if self.selection is None:
+            self.rect = None
+            return
+        x1, y1, x2, y2 = self.selection
+        self.rect = self.canvas.create_rectangle(
+            x1 * self.image.width * self.scale,
+            y1 * self.image.height * self.scale,
+            x2 * self.image.width * self.scale,
+            y2 * self.image.height * self.scale,
+            outline="#00ff66", width=3, tags="selection",
+        )
+
+    def finish(self, _event):
+        self.start = None
 
     def accept(self):
-        if not self.rect:
+        if self.selection is None:
             messagebox.showinfo(
                 "Selecciona la persona",
-                "Arrastra sobre la imagen un rectángulo que encierre a la persona principal.",
+                "Activa «Seleccionar persona» y arrastra un rectángulo alrededor de la persona principal.",
                 parent=self.win,
             )
             return
-        x1, y1, x2, y2 = self.canvas.coords(self.rect)
-        left, right = sorted((x1 / self.scale, x2 / self.scale))
-        top, bottom = sorted((y1 / self.scale, y2 / self.scale))
-        left, right = max(0.0, left), min(float(self.image.width), right)
-        top, bottom = max(0.0, top), min(float(self.image.height), bottom)
-        if right - left < 10 or bottom - top < 10:
+        x1, y1, x2, y2 = self.selection
+        left, right = sorted((x1, x2))
+        top, bottom = sorted((y1, y2))
+        left, right = max(0.0, left), min(1.0, right)
+        top, bottom = max(0.0, top), min(1.0, bottom)
+        if (right - left) * self.image.width < 10 or (bottom - top) * self.image.height < 10:
             messagebox.showinfo(
                 "Selección demasiado pequeña",
                 "Marca una zona más amplia que incluya a la persona principal.",
                 parent=self.win,
             )
             return
-        self.result = (
-            left / self.image.width,
-            top / self.image.height,
-            right / self.image.width,
-            bottom / self.image.height,
-        )
+        self.result = (left, top, right, bottom)
         self.win.destroy()
 
 
