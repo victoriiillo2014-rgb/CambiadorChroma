@@ -456,22 +456,27 @@ class PromptMixin:
             "ORIGEN DEL TONO DE PIEL — FOTO BASE: conserva exactamente el tono de piel original de la persona BASE en las manos y los pies visibles. No lo aclares, oscurezcas, neutralices ni reinterpretes. Mantén su textura y variaciones tonales naturales."
         ]
 
-    def final_generation_review_line(self):
-        """Revisión obligatoria en castellano del resultado generado antes de entregar cada parte."""
+    def nail_size_review_line(self):
+        """Repite en castellano la comprobación exacta de milímetros elegidos para las uñas de las manos."""
         nail_variable = getattr(self, "nail_length_var", None)
         nail_option = nail_variable.get() if nail_variable is not None else AUTO
         nail_mm = NAIL_LENGTH_MM.get(nail_option)
-        nail_size_check = (
-            f" TAMAÑO DE UÑAS — COMPROBACIÓN OBLIGATORIA: la opción seleccionada es {nail_option}; "
+        if nail_mm is None:
+            return ""
+        return (
+            f"TAMAÑO DE UÑAS — COMPROBACIÓN OBLIGATORIA: la opción seleccionada es {nail_option}; "
             f"el borde libre debe medir exactamente {nail_mm} mm desde la punta de cada dedo. "
             "Comprueba la longitud visible de las uñas de las manos una por una y corrige cualquier "
             "uña que quede más corta o más larga. No sustituyas la medida por una longitud estética aproximada."
-            if nail_mm is not None else ""
         )
+
+    def final_generation_review_line(self):
+        """Revisión obligatoria en castellano del resultado generado antes de entregar cada parte."""
+        nail_size_check = self.nail_size_review_line()
         return (
             "REVISIÓN FINAL OBLIGATORIA DESPUÉS DE ESTA GENERACIÓN: examina la imagen real frente a CAMBIOS, la autoridad "
             "de la BASE original, cada modificador seleccionado y las instrucciones de esta fase. "
-            + nail_size_check
+            + (" " + nail_size_check if nail_size_check else "")
             + " Compara cada control con su valor exacto, incluidos intensidad corporal, tono de piel, cabello, "
             "longitud/forma/acabado de uñas, prendas, calzado, maquillaje, complementos y posiciones, tatuajes, "
             "expresión y casillas activadas. Verifica por separado que cada cambio se haya aplicado en la zona correcta, "
@@ -1638,6 +1643,10 @@ class PromptMixin:
             lines.append(
                 f"AJUSTES SELECCIONADOS PARA LAS UÑAS DE LAS MANOS ({nail_desc}): aplica todos los valores indicados con precisión y modifica exclusivamente esos atributos de las uñas de las manos. Si existe referencia de manos, úsala como fuente para todos los demás detalles no modificados; si no existe, conserva esos detalles de la BASE. Estos ajustes nunca deben modificar las uñas de los pies ni sustituir su referencia o su color."
             );
+
+        nail_size_review = self.nail_size_review_line()
+        if nail_size_review:
+            lines.append(nail_size_review)
 
         lines.append(self.image_style_prompt_line())
 
