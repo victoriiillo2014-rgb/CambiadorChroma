@@ -192,7 +192,7 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("COMPROBACIÓN FINAL OBLIGATORIA DE ANATOMÍA Y UÑAS", nail_source)
         detailed_source = PROMPTS[end:]
         self.assertIn('if self.base_is_normal and self.base_description.lower() == "solo uñas":\n            return self.build_prompt_nails()', detailed_source)
-        detailed_builder_end = PROMPTS.index("def build_prompts_two_phase(", end)
+        detailed_builder_end = PROMPTS.index(GENERATOR2)
         detailed_builder = PROMPTS[end:detailed_builder_end]
         self.assertEqual(detailed_builder.count('if self.base_is_normal and self.base_description.lower() == "solo uñas":'), 1)
 
