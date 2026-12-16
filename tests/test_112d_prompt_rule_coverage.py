@@ -6,6 +6,8 @@ from cambiador.referencias import multi_phase_flow_instruction
 
 ROOT = Path(__file__).resolve().parents[1]
 PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
+GENERATOR2 = (ROOT / "cambiador" / "generador_2.py").read_text(encoding="utf-8")
+PROMPTS += "\n" + GENERATOR2
 APP = (ROOT / "app.py").read_text(encoding="utf-8")
 
 
