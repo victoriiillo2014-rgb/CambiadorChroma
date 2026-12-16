@@ -122,7 +122,7 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("lines.append(self.image_style_prompt_line())", detailed)
         self.assertIn("lines.append(self.image_style_prompt_line())", nails)
         self.assertIn('if self.selected_image_style() == "Funko":', PROMPTS)
-        self.assertIn("return self.image_style_line_en()", PROMPTS)
+        self.assertIn("return self.image_style_line_es()", PROMPTS)
         self.assertNotIn("lines.append(self.image_style_line_en())", detailed)
         self.assertNotIn("lines.append(self.image_style_line_en())", nails)
 
