@@ -2246,7 +2246,7 @@ class PromptMixin:
             "ENTREGA: devuelve únicamente la fotografía editada final, en una sola imagen. Si no puedes acceder a alguna fotografía adjunta, indícalo claramente y solicita que se adjunte; nunca finjas haberla recibido."
         );
         from .referencias import image_index_manifest
-        lines.append(image_index_manifest(base_filename, order, language="en"))
+        lines.append(image_index_manifest(base_filename, order, language=("en" if self.selected_image_style() == "Funko" else "es"))
         return "\n\n".join(lines), order;
 
     def build_prompt_detailed(self):
@@ -2603,7 +2603,7 @@ class PromptMixin:
             "Una referencia solo aporta la característica de su propia categoría; ignora en ella la identidad, rostro, piel, cuerpo, pose, ropa y fondo que no correspondan a esa categoría. No uses otra referencia como sustituta. "
             "Repite esta comprobación antes de generar y durante la revisión final. La característica modificada nunca debe recuperarse de BASE, ni siquiera parcialmente."
         )
-        lines.append(self.image_style_line_en())
+        lines.append(self.image_style_prompt_line())
         lines.extend(self.fidelity_lines_es(include_global_overrides=False))
         if self.slots["ropa"].image is not None or self.slots["parte_arriba"].image is not None or self.slots["parte_abajo"].image is not None:
             lines.append("FIDELIDAD DE PRENDAS: respeta los colores, cortes, materiales y detalles visibles de las referencias de ropa seleccionadas.")
