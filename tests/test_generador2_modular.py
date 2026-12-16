@@ -141,3 +141,14 @@ def test_legacy_master_adapter_can_read_the_live_app_builder():
     assert master.required_fragment_ids == frozenset({
         "category.cabello", "category.ropa",
     })
+
+
+def test_reviewer_reports_when_modular_result_differs_from_live_master():
+    class LegacyApp:
+        def build_prompt_detailed(self):
+            return ("PEINADO: cambio solicitado.", [])
+
+    report = RevisorGenerador2().review_against_app((), LegacyApp())
+    assert not report.passed
+    assert report.findings[0].code == "MISSING_REQUIRED_FRAGMENT"
+    assert report.findings[0].fragment_id == "category.cabello"
