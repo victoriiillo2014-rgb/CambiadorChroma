@@ -1,8 +1,4 @@
-"""Captura de solo lectura del estado real de la interfaz de Cambiador.
-
-Este adaptador no genera instrucciones ni modifica controles: congela las
-selecciones actuales para que Generador 2.0 pueda evaluarlas de forma pura.
-"""
+"""Captura de solo lectura del estado real de la interfaz de Cambiador."""
 from __future__ import annotations
 
 from typing import Any
@@ -54,9 +50,36 @@ def capture_selection_snapshot(app: Any) -> SelectionSnapshot:
         "evitar_escote": bool(_value(app, "avoid_cleavage_var", False)),
         "modo_crop": bool(_value(app, "crop_mode_var", False)),
         "estilo_imagen": _value(app, "image_style_var", "Fotorealista"),
+        "funko_edicion": getattr(app, "funko_edition", "Normal"),
+        "funko_nombre": getattr(app, "funko_name", ""),
+        "funko_tipo": getattr(app, "funko_type", ""),
+        "funko_serie": getattr(app, "funko_series", ""),
+        "funko_numero": getattr(app, "funko_number", ""),
+        "funko_unidades": getattr(app, "funko_units", 1000),
+        "funko_respetar_pose_fondo": bool(
+            getattr(app, "funko_moments_respect_background_pose", True)
+        ),
+        "conservar_color_pelo_base": bool(
+            _value(app, "hair_ref_preserve_color_var", False)
+        ),
+        "formato_salida": _value(app, "output_format_var", ""),
+        "persona_fondo_cantidad": int(getattr(app, "background_person_count", 0) or 0),
+        "persona_fondo_x1": None,
+        "persona_fondo_y1": None,
+        "persona_fondo_x2": None,
+        "persona_fondo_y2": None,
         "base_normal": bool(getattr(app, "base_is_normal", False)),
         "descripcion_base": str(getattr(app, "base_description", "") or ""),
     }
+    selected_person = getattr(app, "background_person_selection", None)
+    if selected_person and len(selected_person) == 4:
+        selectors.update({
+            "persona_fondo_x1": float(selected_person[0]),
+            "persona_fondo_y1": float(selected_person[1]),
+            "persona_fondo_x2": float(selected_person[2]),
+            "persona_fondo_y2": float(selected_person[3]),
+        })
+
     check_vars = getattr(app, "check_vars", {}) or {}
     modifiers = {
         str(key): bool(_value({"value": variable}, "value", False))
@@ -75,24 +98,35 @@ def capture_selection_snapshot(app: Any) -> SelectionSnapshot:
             getattr(app, "extra", None).get("1.0", "end").strip()
             if getattr(app, "extra", None) is not None else ""
         ),
+        "ubicacion_tatuaje": str(_value(app, "tattoo_location_var", "") or ""),
+        "detalle_tatuaje": str(_value(app, "tattoo_detail_var", "") or ""),
     })
+
+    slots = getattr(app, "slots", {}) or {}
     references = {
         str(key): _has_image(slot)
-        for key, slot in (getattr(app, "slots", {}) or {}).items()
+        for key, slot in slots.items()
         if key != "base"
     }
-    references["base"] = _has_image(
-        (getattr(app, "slots", {}) or {}).get("base")
-    )
+    references["base"] = _has_image(slots.get("base"))
     for index, item in enumerate(getattr(app, "makeup_references", []) or []):
-        references[f"maquillaje:{index}:{item.get('category', '')}"] = True
+        category = str(item.get("category", ""))
+        references[f"maquillaje:{index}:{category}"] = True
+        modifiers[f"maquillaje:{index}:categoria"] = category
     for index, item in enumerate(getattr(app, "accessories", []) or []):
-        references[f"accesorio:{index}:{item.get('kind', '')}"] = True
+        kind = str(item.get("kind", ""))
+        references[f"accesorio:{index}:{kind}"] = True
+        modifiers[f"accesorio:{index}:tipo"] = kind
+        modifiers[f"accesorio:{index}:etiqueta"] = str(item.get("label", ""))
+        modifiers[f"accesorio:{index}:ubicacion"] = str(item.get("location", ""))
     for index, item in enumerate(getattr(app, "tattoos", []) or []):
         references[f"tatuaje:{index}"] = True
+        modifiers[f"tatuaje:{index}:etiqueta"] = str(item.get("label", ""))
+        modifiers[f"tatuaje:{index}:ubicacion"] = str(item.get("location", ""))
     references["referencia_tono_piel"] = bool(
         getattr(app, "skin_reference_image", None)
     )
+
     mode = (
         "solo_unas"
         if selectors["base_normal"]
