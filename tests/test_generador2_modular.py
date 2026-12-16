@@ -71,3 +71,20 @@ def test_review_does_not_change_master_order():
     report = RevisorGenerador2().review(("clothes", "hair"), master)
     assert not report.passed
     assert report.findings[0].code == "FRAGMENT_ORDER_MISMATCH"
+
+
+def test_default_ui_values_do_not_activate_specific_fragments():
+    catalog = InstructionCatalog([
+        fragment("hair", "cabello", "hair", "Cambiar cabello."),
+        fragment("skin", "piel", "skin", "Cambiar tono de piel."),
+        fragment("clothes", "ropa", "clothes", "Cambiar ropa."),
+    ])
+    result = Generador2Modular(catalog).build(
+        SelectionSnapshot(selectors={
+            "hair": "Automático",
+            "skin": "Sin editar",
+            "clothes": "Otros",
+        })
+    )
+    assert result.text == ""
+    assert result.included_fragment_ids == ()
