@@ -132,7 +132,7 @@ SKIN_OPTIONS = [
     "Automático", "Blanco nórdico", "Porcelana", "Beige", "Miel", "Caramelo",
     "Mulato", "Canela", "Chocolate", "Ébano",
 ]
-SKIN_TONE_DESCRIPTIONS = {
+SKIN_TONE_PROMPT_DESCRIPTIONS = {
     "Blanco nórdico": (
         "Piel extremadamente clara y muy pálida, propia de quien apenas coge sol, "
         "con matices fríos o neutros suaves y volumen natural bajo la luz sin parecer "
@@ -172,6 +172,18 @@ SKIN_TONE_DESCRIPTIONS = {
         "iluminadas y en sombra."
     ),
 }
+SKIN_TONE_DESCRIPTIONS = {
+    "Blanco nórdico": "Muy pálido, casi blanco.",
+    "Porcelana": "Blanco claro y suave.",
+    "Beige": "Piel clarita, ligeramente cálida.",
+    "Miel": "Dorado suave, como piel tostada ligeramente.",
+    "Caramelo": "Marrón dorado, cálido.",
+    "Mulato": "Marrón medio, con matices cálidos.",
+    "Canela": "Moreno intenso, tono marrón cálido.",
+    "Chocolate": "Marrón oscuro y profundo.",
+    "Ébano": "Muy oscuro, profundo y uniforme.",
+}
+
 NAIL_LENGTH_OPTIONS = [
     AUTO,
     "Tamaño 1 — 5 mm — XS (Corta / Natural)",
