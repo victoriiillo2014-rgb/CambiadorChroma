@@ -69,29 +69,81 @@ def multi_phase_flow_instruction(part_number, total_parts, language="es"):
     )
 
 
+def _reference_role_en(label):
+    """Describe the exclusive role of one reference category for the numbered image map."""
+    value = str(label or "").casefold()
+    if "fondo" in value or "background" in value:
+        return (
+            "the complete scene and background only: environment, architecture, furniture, "
+            "objects, layout, perspective, camera viewpoint, framing, aspect ratio and lighting"
+        )
+    if "pose" in value or "postura" in value:
+        return (
+            "the complete body posture only: torso and head direction, shoulders, hips, arms, "
+            "hands, fingers, legs, feet, limb orientation, contact points and weight distribution"
+        )
+    if "peinado" in value or "hairstyle" in value or "hair" in value:
+        return "hairstyle only: cut, shape, length, parting, fringe, volume, texture and direction"
+    if "uñas de manos" in value or "nails of hands" in value:
+        return "fingernail design only: visible nail colors, patterns, decorations, shape and finish"
+    if "uñas de pies" in value or "toenails" in value:
+        return "toenail design only: visible toenail colors, patterns, decorations, shape and finish"
+    if "calzado" in value or "footwear" in value or "shoe" in value:
+        return "footwear only: shoe design, silhouette, construction, colors, materials and details"
+    if "parte de arriba" in value or "upper garment" in value or "top garment" in value:
+        return "upper-garment design only: neckline, shoulders, sleeves, straps, cut, coverage and details"
+    if "parte de abajo" in value or "lower garment" in value:
+        return "lower-garment design only: skirt, shorts or trousers construction, cut, length and details"
+    if "ropa general" in value or "vestuario general" in value or "clothing" in value or "outfit" in value:
+        return "clothing design only: garments, cuts, materials, colors, patterns and construction"
+    if "maquillaje" in value or "makeup" in value or "cosmetic" in value:
+        return "the selected makeup or cosmetic category only; not the reference person's face or identity"
+    if "tatuaje" in value or "tattoo" in value:
+        return "tattoo artwork only: the design, linework, colors and details to be applied at the user-selected location"
+    if "tono de piel" in value or "skin tone" in value:
+        return "skin tone only, without transferring identity, facial features or anatomy"
+    if "expresión" in value or "expression" in value or "mirada" in value or "smile" in value:
+        return "only the specific facial expression or feature named by this reference"
+    if any(word in value for word in (
+        "accesorio", "complemento", "gafas", "pendiente", "collar", "pulsera",
+        "reloj", "anillo", "bolso", "riñonera", "guante", "piercing",
+        "accessory", "glasses", "earring", "necklace", "bracelet", "watch",
+        "ring", "bag", "glove",
+    )):
+        return "only the specific accessory or accessory category named by this reference"
+    return "only the feature or category explicitly named in this reference label"
+
+
 def image_index_manifest(base_filename, references, language="es"):
-    """Build a human-readable image-index map matching the ordered files in the package."""
+    """Build the exact per-package image numbering and exclusive role map."""
     if language == "en":
         lines = [
-            "IMAGE INDEX / ATTACHMENT MAP — use this exact filename-to-image mapping.",
-            f"IMAGE 1 = BASE ({base_filename}) in the first step; in a continuation step, image 1 means the previous generated result.",
-            "The reference files below follow the exact attachment order used by Cambiador. Match BOTH the image number and filename; never guess or swap indexes.",
+            "NUMBERED IMAGE ROLE MAP — THIS IS THE SINGLE AUTHORITATIVE IMAGE-TO-ROLE INDEX.",
+            f"IMAGE 1 = BASE ({base_filename}) in the first phase. It is the identity and anatomy source, except for any feature explicitly assigned to a dedicated reference or selected change. In a continuation phase, IMAGE 1 is the previous generated result and is a continuity canvas only; the original category references below retain their authority.",
+            "The following numbers are assigned dynamically from the exact attachment order prepared for THIS package. Use the number and filename together. Each reference has one exclusive role; ignore every incidental or unrelated feature visible in that photograph.",
         ]
         for number, item in enumerate(references, start=2):
             filename = str(item.get("filename", "unnamed reference"))
             label = str(item.get("label") or item.get("category") or "reference")
-            lines.append(f"IMAGE {number} = {filename} — {label}. This image controls only that assigned category.")
-        lines.append("If the receiving platform displays a different visual numbering, use the exact filename and category description as the authoritative mapping; never transfer content between references.")
+            role = _reference_role_en(label)
+            lines.append(
+                f"IMAGE {number} = {filename} — {label}. EXCLUSIVE ROLE: {role}. "
+                "Do not copy the reference person's identity, face, skin, anatomy, pose, clothing, accessories or background unless that exact item is the assigned role."
+            )
+        lines.append(
+            "Never swap image numbers, infer a role from visual prominence, or transfer details between references. "
+            "If a category has no attached reference, follow the corresponding Cambiador control and its existing fallback; do not invent a substitute."
+        )
     else:
         lines = [
             "MAPA DE ÍNDICES / ORDEN DE ADJUNTOS — utiliza esta correspondencia exacta entre archivo e imagen.",
-            f"IMAGEN 1 = BASE ({base_filename}) en el primer paso; en una continuación, imagen 1 significa el resultado generado anteriormente.",
+            f"IMAGEN 1 = BASE ({base_filename}) en la primera fase; en una continuación, imagen 1 significa el resultado generado anteriormente.",
             "Los archivos de referencia siguientes siguen exactamente el orden de adjuntos que prepara Cambiador. Comprueba tanto el número de imagen como el nombre de archivo; nunca adivines ni intercambies índices.",
         ]
         for number, item in enumerate(references, start=2):
             filename = str(item.get("filename", "referencia sin nombre"))
             label = str(item.get("label") or item.get("category") or "referencia")
-            lines.append(f"IMAGEN {number} = {filename} — {label}. Esta imagen controla únicamente esa categoría asignada.")
+            lines.append(f"IMAGEN {number} = {filename} — {label}. Esta imagen controla únicamente esa categoría.")
         lines.append("Si la plataforma receptora muestra una numeración visual diferente, utiliza el nombre exacto del archivo y la descripción de categoría como correspondencia autoritativa; nunca transfieras contenido entre referencias.")
     return "\n".join(lines)
 
