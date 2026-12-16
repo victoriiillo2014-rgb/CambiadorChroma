@@ -30,6 +30,6 @@ def _active(value: object) -> bool:
         return bool(value.strip()) and value.strip().casefold() not in {
             "automático", "automatico", "sin editar", "ninguno", "ninguna", "no", "off", "false",
             "otros", "seleccionar", "seleccionar tono", "seleccionar zona", "seleccionar lugar",
-            "foto base", "sin foto",
+            "foto base", "sin foto", "fotorealista",
         }
     return False
