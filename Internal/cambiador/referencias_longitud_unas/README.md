@@ -1,19 +1,19 @@
 # Referencias visuales de longitud de uñas
 
-Sube aquí una fotografía por cada tamaño, usando estos nombres exactos:
+Sube aquí una fotografía WEBP por cada tamaño, usando estos nombres exactos:
 
-- tamano_01.jpg
-- tamano_02.jpg
-- tamano_03.jpg
-- tamano_04.jpg
-- tamano_05.jpg
-- tamano_06.jpg
-- tamano_07.jpg
-- tamano_08.jpg
-- tamano_09.jpg
-- tamano_10.jpg
+- tamano_01.webp
+- tamano_02.webp
+- tamano_03.webp
+- tamano_04.webp
+- tamano_05.webp
+- tamano_06.webp
+- tamano_07.webp
+- tamano_08.webp
+- tamano_09.webp
+- tamano_10.webp
 
-También se aceptarán formatos PNG o WEBP si se adapta el nombre manteniendo el número de tamaño.
+**Formato solicitado: WEBP.** No es necesario convertirlas a JPEG ni cambiarles el formato.
 
 ## Uso obligatorio de estas referencias
 
