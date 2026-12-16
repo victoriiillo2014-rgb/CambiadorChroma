@@ -147,7 +147,7 @@ class Cambiador116CScopeTests(unittest.TestCase):
                 self.nail_length_var = Value()
 
         review = NailReviewPrompt().final_generation_review_line()
-        self.assertIn("TAMAÑO DE UÑAS — COMPROBACIÓN OBLIGATORIA", review)
+        self.assertIn("TAMAÑO DE UÑAS — MEDIDA Y REFERENCIA VISUAL OBLIGATORIAS", review)
         self.assertIn("exactamente 32 mm", review)
         self.assertIn("self.nail_size_review_line()", PROMPTS)
         self.assertIn("nail_size_review = self.nail_size_review_line()", PROMPTS)
@@ -206,7 +206,7 @@ class Cambiador116CScopeTests(unittest.TestCase):
         self.assertIn("La adaptación física no autoriza a rediseñar la prenda", TEXT1)
         self.assertIn("FIDELIDAD EXACTA DE PRENDAS", PROMPTS)
         self.assertIn("no la acortes ni alargues", PROMPTS)
-        self.assertIn("adapta su curvatura y anchura a la anatomía real", PROMPTS)
+        self.assertIn("Adapta la anchura, curvatura, grosor y dirección de cada uña", PROMPTS)
 
     def test_crop_and_person_dialog_x_open_the_next_photo_selector(self):
         self.assertIn('self.win.protocol("WM_DELETE_WINDOW", self._on_window_close)', VIEWS)
