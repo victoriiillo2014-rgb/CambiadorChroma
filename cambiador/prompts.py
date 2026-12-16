@@ -111,7 +111,7 @@ class PromptMixin:
         return style_var.get() if style_var is not None else "Fotorealista"
 
     def image_style_line_en(self):
-        """Return the one authoritative English visual-style block for the selected style."""
+        """Genera instrucciones en inglés exclusivamente para el estilo Funko."""
         style = self.selected_image_style()
         scope = (
             "GLOBAL VISUAL-STYLE CONTRACT — HIGHEST STYLE PRIORITY: the selected style changes "
@@ -131,35 +131,8 @@ class PromptMixin:
             "or background. Do not mix this style with any other style. Return one single image.\n\n"
         )
 
-        if style == "Fotorealista":
-            return scope + (
-                "PHOTOREALISTIC CAMERA-IMAGE STYLE ONLY: produce a believable real photograph, "
-                "not CGI, a 3D render, an illustration or a beauty-filtered image. Preserve the "
-                "actual scene lighting, exposure, white balance, lens perspective, depth of field, "
-                "natural sharpness, shadows and reflections defined by the source photographs. "
-                "Render skin with plausible pores, fine texture, subtle tonal variation and only "
-                "the small irregularities supported by the references and image resolution. Render "
-                "hair as natural strands and coherent locks, and preserve the distinct physical "
-                "texture of every fabric, material, shoe, accessory and surface. Keep hands, fingers, "
-                "feet and nails anatomically integrated and naturally photographed. Avoid plastic "
-                "skin, uniform smoothing, artificial symmetry, excessive sharpening, synthetic shine, "
-                "cut-out edges and sticker-like compositing. Allow only subtle natural camera-sensor grain when appropriate to the exposure and ISO; do not add decorative film grain, blur or artificial lens "
-                "effects unless they are present or clearly supported by the source photograph."
-            )
-
-        if style == "Anime":
-            return scope + (
-                "ANIME ILLUSTRATION STYLE ONLY: translate the same complete image into a coherent "
-                "anime illustration using deliberate anime linework, controlled cel shading, clean "
-                "illustrated color areas and carefully rendered material details. Preserve the exact "
-                "identity cues, facial expression, anatomy, body proportions, hand and foot positions, "
-                "pose, clothing designs, hairstyle, colors, accessories, makeup, nails, objects and "
-                "all scene details assigned by the references. Stylize their rendering; do not redesign "
-                "their underlying content. Do not beautify the face, enlarge or reshape eyes, change "
-                "body proportions, simplify clothing details or introduce anime props, effects, symbols "
-                "or decorative elements that are not requested."
-            )
-
+        if style != "Funko":
+            return ""
         if style == "Funko":
             name = (
                 getattr(self, "funko_name", "")
@@ -278,72 +251,6 @@ class PromptMixin:
                 "fixed box size, camera angle, background, crop or canvas ratio. One complete image only."
             )
 
-        if style == "Pixar":
-            return scope + (
-                "STYLIZED HIGH-QUALITY 3D ANIMATION STYLE ONLY: render the same complete scene as a "
-                "polished feature-animation 3D image, with softly modeled volumes, tactile materials, "
-                "carefully shaped hair strands, expressive but identity-faithful eyes and coherent "
-                "cinematic light. Keep the exact person, recognizable facial structure, expression, "
-                "anatomy, body proportions, hands, feet, pose, left/right orientation, clothing, hair, "
-                "colors, accessories, glasses, makeup, nails, objects and background. Preserve all "
-                "reference-defined details instead of simplifying them. FOOTWEAR FIDELITY: retain every "
-                "visible shoe feature from its assigned reference, including silhouette, color blocking, "
-                "laces, eyelets, seams, stitching, panels, closures, sole shape, textures, marks and small "
-                "decorations. Do not omit, blur, simplify or invent shoe details. The output is one "
-                "continuous full-frame scene, never a collage, triptych, diptych, contact sheet, montage, "
-                "inset or multi-panel image."
-            )
-
-        if style == "Pixel Art":
-            return scope + (
-                "PIXEL ART STYLE ONLY: reconstruct the complete image as genuine low-resolution 2D "
-                "retro videogame pixel art, as if each shape were deliberately built pixel by pixel "
-                "for a classic 16-bit game and enlarged with nearest-neighbour scaling. The result is genuine low-resolution 2D pixel art made from large, discrete, square pixel blocks. Use clearly "
-                "visible square pixel blocks, deliberate pixel clusters, stepped silhouettes, jagged "
-                "pixel contours, a restricted game palette, hard-edged color regions and purposeful "
-                "dithering. The coarse pixel grid must remain obvious at normal viewing size. Do not "
-                "apply a superficial pixel filter over smooth high-resolution artwork. This must read "
-                "as authentic pixel art, NOT anime, manga, cel shading, vector art, smooth digital "
-                "painting, 3D rendering or a photograph with a filter. Translate the same identity, "
-                "expression, anatomy, pose, clothing, hair, colors, accessories, objects, background "
-                "layout, camera viewpoint, crop and every reference-defined detail into pixel clusters. "
-                "Do not omit, invent, move or redesign any content."
-            )
-
-        if style == "LEGO":
-            return scope + (
-                "LEGO MINIFIGURE STYLE ONLY: translate the person into a recognizable articulated "
-                "LEGO minifigure, using the characteristic cylindrical head, molded plastic hair where "
-                "appropriate, printed facial features, trapezoid torso, articulated arms, clip hands and "
-                "rectangular articulated legs. Adapt the person's selected clothing, footwear, hair and "
-                "accessories faithfully to LEGO geometry and printed/molded detail. Preserve the actual "
-                "pose, limb positions, left/right orientation, subject location, scale, background scene, "
-                "objects, camera viewpoint, crop, framing, lighting and aspect ratio from the authoritative "
-                "references. Do not force the figure to stand, do not add a baseplate, do not replace the "
-                "background with plastic bricks, and do not create a macro studio scene unless those "
-                "elements are present in the references or explicitly requested. Do not add LEGO props, "
-                "logos or text that are not part of the selected content."
-            )
-
-        if style == "GTA":
-            return scope + (
-                "GTA-INSPIRED PROMOTIONAL ILLUSTRATION STYLE ONLY: render the same scene with confident "
-                "semi-realistic illustrated forms, clean defined contours, controlled cel-shaded color "
-                "blocks, strong but coherent contrast, deliberate highlights and a vibrant palette. "
-                "Preserve the exact identity cues, facial structure, anatomy, proportions, hands, feet, "
-                "pose, left/right orientation, clothing, hairstyle, colors, accessories, glasses, makeup, "
-                "nails, objects, background, camera viewpoint, crop, framing and every category-specific "
-                "reference detail. Change only the illustration treatment. Do not add game characters, "
-                "weapons, vehicles, scenery, logos, titles, watermarks, interface elements, loading bars "
-                "or any text such as LOADING or Grand Theft Auto. The finished illustration must contain "
-                "no added logo or lettering."
-            )
-
-        return scope + (
-            "VISUAL STYLE: apply only the style explicitly selected in Cambiador. Do not infer or mix "
-            "another style and do not alter any source-defined content."
-        )
-
     def image_style_prompt_line(self):
         """Bloque de estilo en castellano; Funko conserva su bloque inglés autorizado."""
         if self.selected_image_style() == "Funko":
@@ -455,24 +362,6 @@ class PromptMixin:
             "deduzcas ni mezcles otro estilo y no alteres ningún contenido definido por las fuentes."
         )
 
-    @staticmethod
-    def fidelity_lines_en():
-        return [
-            "BASE IDENTITY, SKIN AND FACE LOCK — ABSOLUTE: the BASE photo is the sole source of the person's identity, exact facial structure, eyes, nose, lips, jawline, expression and glasses. BASE also defines the natural skin tone and undertone and every individual skin characteristic: freckles, moles, spots, scars, marks, wrinkles, expression lines, pores, texture, small irregularities and asymmetries. Preserve them as photographed; do not erase, smooth, lighten, darken or invent them. Never copy, blend, morph or borrow identity or facial features from makeup, face-mask, head-accessory, HAIRSTYLE or POSE references. Cosmetic masks, clay, cream and makeup are surface layers applied directly onto the BASE face; they must follow its existing anatomy without replacing or reshaping it. Preserve BASE glasses naturally over/around the cosmetic layer. Head direction may follow the POSE reference, but identity, face and skin always remain the BASE person's.",
-            "HAND AND FOOT ANATOMY: whenever visible, each hand and each foot must have exactly five naturally placed, clearly separated fingers or toes, with correct proportions and joints. Do not add, omit, merge, duplicate or deform digits.",
-            "HAIR SOURCE RULE: if no dedicated hairstyle reference is uploaded and no hair change is selected, reproduce the hair in BASE faithfully and exactly as photographed. Preserve every visible characteristic without reinterpretation: hairstyle, cut, color, length, shape, volume, texture, parting, natural fall, direction, orientation, silhouette, placement and arrangement of all strands and sections, whether the hair is loose, partially tied or fully tied. Preserve how the hair rests on and frames the head, face, neck and shoulders, including its natural irregularities and the exact way it falls. Never invent, redesign, rearrange, mirror, flip, reverse or move any part of the hairstyle. Never take hair from another reference photo. If a dedicated HAIRSTYLE photo is uploaded, it contributes HAIR ONLY: extract only the visible cut, shape, length, volume, parting, fringe, direction, texture and updo. IGNORE EVERYTHING ELSE in that photo: face, identity, age, expression, makeup, skin tone and texture, anatomy, body, clothing, pose, accessories and background. Never copy or blend any feature of the person wearing the hairstyle. Adapt only the hair to the BASE head and verify that BASE face and identity remain unchanged.",
-            "POSE LATERALITY: never mirror or flip a pose reference. Preserve the person's anatomical left/right sides and the exact assignment and position of raised, extended, bent, forward or flexed limbs. If only one limb is requested to change, modify only that limb and preserve the rest of the pose.",
-            "BASE POSE PRESERVATION — DEFAULT ONLY: preserve the exact BASE posture only when no dedicated POSE reference is supplied and the selected FONDO contains no relevant principal person. If POSE is supplied, POSE alone controls the complete body posture. If POSE is absent but FONDO contains the selected principal person, use that person's posture for BASE without copying identity, face, anatomy, clothing or skin. Never borrow posture from hair, clothing, nails, footwear or any other category reference. Preserve limb placement, contact points and weight distribution faithfully; do not invent gestures or reposition limbs for aesthetics. BASE remains the sole identity and anatomy source.",
-            "BACKGROUND REFERENCE LOCK: when a FONDO reference is supplied, reproduce that exact scene and background as faithfully as possible. Preserve its environment, objects, object positions, architecture, colors, perspective, camera viewpoint, lighting, framing and visible details. Do not replace, reinterpret, redesign, simplify, invent or substitute a different background.",
-            "POSE REFERENCE LOCK: when a POSE reference is supplied, it controls BODY POSTURE ONLY: torso, shoulders, hips, arms, hands, legs, feet, head direction and weight distribution. It never controls the background, environment, camera viewpoint, scene framing, crop, scale or camera distance when a FONDO reference is present. In that case FONDO is authoritative for the complete scene, environment, camera, framing and composition; adapt the POSE body posture naturally into that selected scene. Never copy any part of pose.jpg's background. Do not mirror the body posture. Follow any explicit exception already defined for Funko Pop! Moments.",
-            "REFERENCE CATEGORY LOCK: every reference image controls only its assigned category and must be reproduced faithfully in that category. Never transfer details between categories, omit key details, invent replacements or override a dedicated reference with secondary inspiration.",
-            "INDIVIDUAL MODIFIER VERIFICATION — REQUIRED: inspect every selected control separately and compare the generated result with its exact selected value, not merely with the category name. Check body adjustments (chest, figure, height, build and intensity), skin tone, hair color/style/fringe/length, every nail attribute (length, shape and finish for the correct hands/feet), garment type/length/sleeves, footwear, makeup, accessories and their selected positions, tattoos, expression controls, and every active checkbox. Confirm that each requested value is visibly applied only to its own feature, that the selected feature was excluded from BASE as a source, and that all unselected features remain faithful to BASE. If one selected modifier is missing, weak, mixed with the original or applied to the wrong area, correct only that defect and recheck it before delivering the image.",
-            "HEAD / HAIR / MAKEUP FUSION: when a head accessory, hairstyle and facial makeup/mask are all selected, combine them as three separate, non-conflicting layers on the BASE person. The BASE face remains untouched as the identity anchor; makeup is a surface overlay; hair follows only its hair reference; the head accessory is extracted only from its own reference. Resolve overlaps naturally without merging the accessory with a face mask or borrowing another person's face.",
-            "UPPER GARMENT — CROP MUST NOT REDESIGN THE NECKLINE OR SHOULDERS: when an upper-garment reference is supplied, preserve its exact original neckline, shoulder cut, sleeve construction, straps and coverage. If CROP MODE is enabled, shorten ONLY the bottom hem so it ends above the waist. Never remove sleeves or straps, expose shoulders that were covered, or convert the garment into a strapless top, bandeau or tank top to imitate the pose reference. The garment reference controls garment design; the pose reference controls pose only.",
-            "LOWER GARMENT — SKIRT IS ONE CONTINUOUS GARMENT: when the lower-garment reference is a skirt, preserve it as the same continuous, single-piece skirt. Never add a center seam, crotch division, split panel, shorts or trousers, even if the pose reference shows bent, spread or raised legs. Any requested skirt length reduction may affect ONLY the bottom hem; preserve the skirt construction, waist, fabric and continuous silhouette. The pose must adapt without redesigning the skirt.",
-            "FULL-FACE MAKEUP / COSMETIC MASK — COMPLETE EVEN COVERAGE: when a full-face makeup, cosmetic layer, cream, clay, gel or facial-mask reference is supplied, apply the selected cosmetic material completely, uniformly and evenly across the ENTIRE visible face area: forehead, eye area, nose, both cheeks, lips, chin and jawline. Do not leave half the face untreated, patchy, streaked or incomplete. A hand, brush or application gesture in the pose reference must never cause the final cosmetic layer to remain partially applied. Preserve the BASE person's identity, facial anatomy and glasses; only the cosmetic surface layer comes from the makeup reference.",
-            "HAIRSTYLE REFERENCE — STRICT STRUCTURE FIDELITY: when peinado.jpg or another dedicated hairstyle reference is supplied, preserve its exact hairstyle structure, parting location and direction, silhouette, volume distribution, styling, length and visible details. Adapt it naturally only to the BASE head angle, perspective and gravity, without redesigning it. Never copy, blend or borrow the hairstyle, parting, fringe or hair volume from the pose reference. The dedicated hairstyle reference controls the hair; the pose reference controls pose only.",
-        ]
 
     @staticmethod
     def fidelity_lines_es(include_global_overrides=True):
@@ -517,18 +406,6 @@ class PromptMixin:
                 "No redactes otro prompt ni expliques cómo hacerlo. Usa la herramienta de edición/generación de imágenes disponible en esta conversación. "
                 "La primera fotografía adjunta es la BASE de esta fase y los demás archivos de imagen son referencias por categoría. Si no puedes ver las fotografías adjuntas, dilo claramente y pide que se adjunten; nunca finjas haberlas recibido ni sustituyas la edición por una propuesta de redactar un prompt.")
 
-    @staticmethod
-    def makeup_reference_instruction_en(category):
-        instructions = {
-            "Facial completo": "Reproduce the complete visible makeup as one coherent design: complexion/base, concealer, contour, bronzer, highlighter, blush, eyeshadow colors and combinations, gradients, eyeliner, mascara, cosmetic lashes, brows, lips, artistic makeup, drawings, face paint, decorative gems, stickers, pearls, glitter and crystals. Match the actual colors, shapes, strokes, textures, finishes, intensity and placement. This full-face reference is exclusive and must not be combined with partial makeup references. If it shows a cosmetic face mask, clay, cream or gel, apply ONLY that visible cosmetic material as a surface overlay directly onto the BASE person's exact face; it is not an identity or face-shape reference. Do not copy the reference person's eyes, nose, lips, jaw, skin identity or glasses.",
-            "Rostro": "Use this image ONLY for skin/complexion cosmetics: foundation, coverage, concealer, contour, bronzer, highlighter, blush, their colors, placement, blending, intensity, texture and finish. Do not take eye makeup, eyebrow styling or lip makeup from this image.",
-            "Ojos": "Use this image ONLY for eye-area cosmetics: eyeshadow colors, combinations and gradients, eyeliner and strokes, mascara, cosmetic lash appearance, cosmetic brow definition, textures and finishes. Do not change eye anatomy, eye shape, size, spacing, position, eyelids or natural iris color.",
-            "Labios": "Use this image ONLY for lip cosmetics: lipstick color, lip liner, gloss, matte/satin/shiny finish, texture, intensity and color placement. Do not change the BASE person's lip shape, size, contour or volume.",
-        }
-        return instructions.get(
-            category,
-            "Use this image only for the cosmetic element named by its selected category. Identify its visible colors, shape, finish, intensity and placement, and apply them only to that corresponding facial area. Do not alter unrelated areas.",
-        )
 
     @staticmethod
     def makeup_reference_instruction_es(category):
@@ -566,49 +443,21 @@ class PromptMixin:
             ("acabado de las uñas", self.nail_finish_var.get()),
         ])
 
-    def nail_length_prompt_en(self):
-        length = self.nail_length_var.get()
-        if length not in NAIL_LENGTH_MM:
-            return ""
-        value = self._en(NAIL_LENGTH_EN, length)
-        mm = NAIL_LENGTH_MM[length]
-        return (
-            f"length: {value}, level {NAIL_LENGTH_LEVELS[length]}, "
-            f"exactly {mm} mm of free edge extending beyond the fingertip"
-        )
 
-    def nail_skin_source_lines(self, english=False):
-        """Instrucciones para importar el tono desde la fuente elegida en Modo Solo uñas."""
+    def nail_skin_source_lines(self):
+        """Instrucciones en castellano para importar el tono desde la fuente elegida en Modo Solo uñas."""
         variable = getattr(self, "nail_skin_source_var", None)
         source = variable.get() if variable is not None else "Foto base"
         if source == "Fotos modelo":
-            if english:
-                return [
-                    "SKIN TONE SOURCE — MODEL PHOTOS: take the skin tone only from the attached model/nail-reference photographs, and only when their skin is clearly visible. Transfer only the color tone to the naturally visible skin in the BASE image. Do not copy the models' identity, hands, anatomy, proportions, finger shapes, nail shapes, pose or skin texture. Preserve the BASE anatomy and its natural skin texture. Do not arbitrarily lighten, darken or neutralize the tone. If the model photos do not show enough skin to identify the tone reliably, keep the BASE skin tone instead of guessing."
-                ]
             return [
                 "ORIGEN DEL TONO DE PIEL — FOTOS MODELO: toma el tono de piel únicamente de las fotografías de modelo/referencias de uñas adjuntas, y solo cuando la piel sea claramente visible. Transfiere exclusivamente el tono cromático a la piel que se vea de forma natural en la foto BASE. No copies la identidad, las manos, la anatomía, las proporciones, la forma de los dedos, las uñas, la pose ni la textura de piel de las modelos. Conserva la anatomía y la textura natural de la BASE. No aclares, oscurezcas ni neutralices arbitrariamente el tono. Si las fotos modelo no muestran suficiente piel para identificarlo con fiabilidad, conserva el tono de la BASE en lugar de adivinarlo."
-            ]
-        if english:
-            return [
-                "SKIN TONE SOURCE — BASE PHOTO: preserve exactly the BASE person's original skin tone on all visible hands and feet. Do not lighten, darken, neutralize or reinterpret it. Keep natural texture and tonal variation."
             ]
         return [
             "ORIGEN DEL TONO DE PIEL — FOTO BASE: conserva exactamente el tono de piel original de la persona BASE en las manos y los pies visibles. No lo aclares, oscurezcas, neutralices ni reinterpretes. Mantén su textura y variaciones tonales naturales."
         ]
 
-    def final_generation_review_line(self, english=False):
-        """Revisión obligatoria del resultado generado antes de entregar cada parte."""
-        if english:
-            return (
-                "FINAL REVIEW AFTER THIS GENERATION — REQUIRED: inspect the actual image against the complete CAMBIOS matrix, "
-                "the original BASE authority rules, every selected modifier and this phase's instructions. Verify each selected "
-                "setting independently, confirm unselected BASE features remain unchanged, ensure no reference influenced anatomy "
-                "outside its category, and ensure no later-phase edit was applied early. Check anatomy, hands, fingers, nails, feet, "
-                "physical contacts, objects, materials, clothing construction, perspective, lighting, shadows, reflections and realism. "
-                "Before delivery, compare every selected control with its exact chosen value, including body intensity, skin, hair, nail length/shape/finish, clothing, footwear, makeup, accessories and positions, tattoos, expression controls and active checkboxes. "
-                "Correct any missing, weak, mixed or misplaced change individually, while preserving everything already correct and legitimate photographic imperfections. Return only the finished image for this phase."
-            )
+    def final_generation_review_line(self):
+        """Revisión obligatoria en castellano del resultado generado antes de entregar cada parte."""
         return (
             "REVISIÓN FINAL OBLIGATORIA DESPUÉS DE ESTA GENERACIÓN: examina la imagen real frente a CAMBIOS, la autoridad "
             "de la BASE original, cada modificador seleccionado y las instrucciones de esta fase. Compara cada control con su valor exacto, incluidos intensidad corporal, tono de piel, cabello, longitud/forma/acabado de uñas, prendas, calzado, maquillaje, complementos y posiciones, tatuajes, expresión y casillas activadas. Verifica por separado que cada cambio se haya aplicado en la zona correcta, que no se haya recuperado de BASE la característica modificada y que los rasgos BASE no seleccionados sigan intactos. Comprueba también que ninguna referencia haya influido en anatomía ajena a su categoría ni se haya adelantado ningún cambio posterior. Revisa anatomía, "
@@ -642,23 +491,6 @@ class PromptMixin:
             ) if self.check_vars[key].get()
         ]
 
-    @staticmethod
-    def expression_import_lines_en(number, filename, selected):
-        descriptions = {
-            "importar_sonrisa": "- SMILE EXPRESSION: take ONLY the muscular gesture and overall expression of smiling (how the smile is expressed and the degree of mouth opening). Do NOT copy or change the BASE person's lips, teeth, mouth shape, mouth size or identity.",
-            "importar_mirada": "- GAZE: transfer ONLY the direction and focus of the gaze and its expressive quality. Do NOT copy the reference person's eyes, eye shape, iris, color or identity; do not override the separate eye-openness setting.",
-            "importar_inclinacion_actitud": "- POSE REINFORCEMENT — INCLINATION AND ATTITUDE: use the POSE photograph to reinforce the complete posture, not only the head. Check and reproduce the head tilt, torso orientation, shoulder alignment, arms, hands, legs, feet, weight distribution and overall demeanor. This instruction reinforces the full-body pose already specified by POSE; it must not narrow, flatten or contradict it. Do not copy the reference person's identity, face, body shape or anatomy.",
-            "importar_cejas": "- EYEBROW EXPRESSION: transfer ONLY the expressive movement/position of the brows (raised, relaxed or slightly furrowed). Do NOT copy their shape, thickness, color, grooming or design.",
-            "importar_apertura_ojos": "- EYE OPENNESS: transfer ONLY the degree of eye opening (open, partly closed or closed), without copying eye shape, size, iris or identity. CRITICAL GLASSES RULE: if the BASE photo shows glasses, preserve those exact glasses. Never remove, replace, move or distort them; adapt the eye edit naturally behind the existing lenses.",
-            "importar_mejillas": "- CHEEK EXPRESSION: transfer ONLY the expressive cheek movement (for example, cheeks lifting with a smile or relaxing), not cheekbone shape, facial structure, volume or identity.",
-        }
-        if "importar_inclinacion_actitud" in selected:
-            lines = [f"POSE REINFORCEMENT ANALYSIS — BEFORE EDITING: inspect image {number} ({filename}) and assess the complete visible posture: head tilt, torso orientation, shoulders, arms, hands, legs, feet, weight distribution and overall attitude. Use this as reinforcement for the full-body POSE reference, without copying identity or anatomy. Assess any other selected facial gestures only if they are clearly visible; do not invent hidden details."]
-        else:
-            lines = [f"FACIAL EXPRESSION PHOTO ANALYSIS — BEFORE EDITING: inspect image {number} ({filename}) and locate the visible face. Assess the head angle, facial visibility, lighting and whether each enabled expression feature can actually be identified. Extract only the selected gesture details listed below from this photo; do not infer hidden or unclear features. The BASE photo is NEVER an expression source. If the relevant facial area is not clearly visible, preserve the BASE expression and do not invent details."]
-        lines.extend(descriptions[key] for key in selected)
-        lines.append("STRICT LIMIT: transfer only the selected expression gestures. Preserve the BASE person's identity, facial structure and all unselected facial features.")
-        return lines
 
     @staticmethod
     def expression_import_lines_es(number, filename, selected):
@@ -917,100 +749,6 @@ class PromptMixin:
         )
 
 
-    @staticmethod
-    def _accessory_prompt_en(item, number):
-        kind = item.get("kind", "")
-        filename = item["filename"]
-        location = item.get("location", "").strip()
-        if kind == "Gafas":
-            return (
-                f"- GLASSES — EXACT REPLACEMENT: use image {number} ({filename}) as the only and exact glasses reference. "
-                "If the BASE person already wears glasses, completely remove the original pair and replace it with this reference; "
-                "if the BASE person wears no glasses, add this pair. Do not keep the original glasses, combine them with the reference, "
-                "overlay a second pair, duplicate frames or leave remnants. The reference glasses must be the ONLY glasses in the final image. "
-                "This specific replacement instruction overrides any general instruction to preserve the BASE glasses. "
-                "Preserve the person's identity and fit the glasses naturally."
-            )
-        if kind == "Reloj":
-            wrist = ("the person's own left wrist (the model's left side, not the viewer's)"
-                     if location == "Izquierda" else
-                     "the person's own right wrist (the model's right side, not the viewer's)")
-            return (
-                f"- WATCH — SINGLE REPLACEMENT: use image {number} ({filename}) as the only watch reference. "
-                f"Place it only on {wrist}, regardless of which wrist has a watch in the BASE. "
-                "If the BASE already contains any watch, remove it completely and replace it with this reference watch at the selected wrist. "
-                "Do not retain the original watch, add another watch, duplicate it or overlay watches. "
-                "The final image must contain exactly this one reference watch and no other watch."
-            )
-        if kind == "Anillos":
-            hand = ("the person's own left hand only" if location == "Izquierda" else
-                    "the person's own right hand only")
-            return (
-                f"- RINGS: use image {number} ({filename}) as the exact reference for the ring(s). "
-                f"Place the referenced ring(s) only on {hand}; left and right refer to the model's own sides, not the viewer's. "
-                "Keep the ring design and number shown in the reference; do not duplicate them on the other hand or invent additional rings."
-            )
-        if kind == "Anillos":
-            hand = ("solo en la mano izquierda de la persona" if location == "Izquierda" else
-                    "solo en la mano derecha de la persona")
-            return (
-                f"ANILLOS: utiliza la imagen {number} ({filename}) como referencia exacta de los anillos. "
-                f"Coloca los anillos de referencia {hand}; izquierda y derecha se refieren a los lados de la propia persona, no a los del espectador. "
-                "Conserva el diseño y la cantidad de anillos que aparecen en la referencia; no los dupliques en la otra mano ni inventes anillos adicionales."
-            )
-        if kind == "Pulseras":
-            placement = {
-                "Izquierda": "the person's own left wrist only",
-                "Derecha": "the person's own right wrist only",
-                "Ambas": "both wrists (left and right)",
-            }.get(location, "the wrist position selected for this reference")
-            both = " Reproduce this same bracelet on both wrists." if location == "Ambas" else ""
-            return (
-                f"- BRACELET: use image {number} ({filename}) as the exact design reference for this independent bracelet. "
-                f"Place it on {placement}; left and right refer to the model's own sides, not the viewer's. "
-                f"Do not move it to another position, merge it with another reference or replace another bracelet.{both}"
-            )
-        if kind == "Tobilleras":
-            placement = {
-                "Izquierda": "the person's own left ankle only",
-                "Derecha": "the person's own right ankle only",
-                "Ambas": "both ankles (left and right)",
-            }.get(location, "the ankle position selected for this reference")
-            both = " Reproduce this same anklet on both ankles." if location == "Ambas" else ""
-            return (
-                f"- ANKLET: use image {number} ({filename}) as the exact design reference for this independent anklet. "
-                f"Place it on {placement}; left and right refer to the model's own sides, not the viewer's. "
-                f"Do not move it to another position, merge it with another reference or replace another anklet.{both}"
-            )
-        if kind == "Piercing":
-            return f"- PIERCING: place the piercing from image {number} ({filename}) only on {location}, respecting the selected side, anatomy and realistic scale."
-        if kind == "Complementos de cabeza":
-            label = str(item.get("label", "")).lower()
-            if "diadema" in label or "headband" in label:
-                return (
-                    f"- HEAD ACCESSORY — ISOLATED EXTRACTION: use image {number} ({filename}) and extract ONLY the selected headband "
-                    "(the white towel headband when that is the item selected). Completely ignore the reference person's face, skin, "
-                    "facial identity and the transparent gel face mask; the clear mask is NOT the head accessory and must not be applied. "
-                    "Do not copy the face or hair from the accessory photo. Place the headband naturally on the BASE person's head, "
-                    "preserving the BASE face, head shape, hairline and hairstyle."
-                )
-            return (
-                f"- HEAD ACCESSORY — ISOLATED EXTRACTION: use image {number} ({filename}) to extract ONLY the actual selected head accessory "
-                "(for example, the white towel headband when that is the intended item). Completely ignore the reference person's "
-                "face, skin, facial identity and any unrelated face mask or cosmetic layer. If a transparent gel face mask is visible, "
-                "it is NOT the head accessory: do not copy it, do not apply it and do not confuse it with the requested item. "
-                "Do not copy the person's hair or facial features. Place only the accessory naturally on the BASE person's head, "
-                "preserving the BASE face, head shape, hairline and hairstyle."
-            )
-        if kind == "Complementos de pelo":
-            return f"- HAIR ACCESSORY: reproduce image {number} ({filename}) faithfully in the corresponding hair area. Preserve the BASE hairstyle's cut, parting, length, direction and volume; add only the accessory itself."
-        if kind == "Bolsos y riñoneras":
-            return f"- BAG / WAIST BAG: reproduce image {number} ({filename}) faithfully. Keep the BASE person's original pose, arm and hand positions, body anatomy and clothing unchanged. Adapt only the strap placement and bag position as needed to fit the existing pose naturally; never change the pose to display the bag."
-        if kind in ("Calcetines", "Medias"):
-            return f"- {kind.upper()}: reproduce image {number} ({filename}) faithfully only where naturally visible. Omit the item if it would be hidden or unnecessary under high boots or a long garment; never alter shoes, clothing, pose or anatomy to reveal it."
-        if kind == "Guantes":
-            return f"- GLOVES: reproduce image {number} ({filename}) faithfully. Respect whether the reference shows one glove or a pair: do not invent a second glove when only one is shown, and do not omit either glove when a pair is shown. Fit them naturally to the BASE hands without changing hand anatomy or pose."
-        return f"- ACCESSORY ({kind}): reproduce the piece shown in image {number} ({filename}) faithfully and wear it correctly. Show it only if its location is naturally visible; if hidden by the pose, clothing or framing, omit it rather than changing the pose, clothing or anatomy."
 
     @staticmethod
     def _accessory_prompt_es(item, number):
@@ -1100,12 +838,6 @@ class PromptMixin:
         variable = getattr(self, name, None)
         return bool(variable.get()) if variable is not None else False
 
-    def output_framing_line_en(self, base_w, base_h):
-        if self.base_is_normal and self.base_description.lower() == "solo uñas":
-            return f"Keep the exact framing and aspect ratio of BASE ({base_w}×{base_h} pixels); edit only the naturally visible nails."
-        if self.slots["fondo"].image is not None:
-            return "Match the exact framing, camera distance and aspect ratio of fondo.jpg. Preserve its full scene composition; do not force the BASE crop or orientation. Use the highest native output resolution available without changing that framing."
-        return f"Keep the exact framing and aspect ratio of BASE ({base_w}×{base_h} pixels); use the highest native output resolution available without cropping or reducing detail."
 
     def output_framing_line_es(self, base_w, base_h):
         if self.base_is_normal and self.base_description.lower() == "solo uñas":
@@ -1114,7 +846,7 @@ class PromptMixin:
             return "Respeta exactamente el encuadre, la distancia de cámara y la proporción de fondo.jpg. Conserva toda su composición; no fuerces el recorte ni la orientación de BASE. Utiliza la máxima resolución nativa disponible sin cambiar ese encuadre."
         return f"Conserva exactamente el encuadre y la proporción de BASE ({base_w}×{base_h} píxeles); utiliza la máxima resolución nativa disponible sin recortar ni reducir detalles."
 
-    def scene_integration_prompt(self, english):
+    def scene_integration_prompt(self):
         """Genera un único bloque de escena, sin instrucciones incompatibles."""
         if self.slots["fondo"].image is None or (
             self.base_is_normal and self.base_description.lower() == "solo uñas"
@@ -1123,28 +855,6 @@ class PromptMixin:
         use_pose = self._pose_reference_active()
         keep_people = self._scene_option("scene_keep_people_var")
         keep_aesthetic = self._scene_option("scene_keep_aesthetic_var")
-        if english:
-            parts = [
-                "SCENE PHOTO ANALYSIS — BEFORE EDITING: inspect fondo.jpg first. Identify the main focal person who will be replaced by the BASE user, distinguish every other visible person as a secondary person, and note each person's exact location, scale, posture, outfit and relationship to nearby objects. Analyze the complete environment, camera viewpoint, perspective, framing and aspect ratio. The BASE photo is the exclusive source for the replacement person's identity and physical appearance. The two scene checkboxes below determine how secondary people and aesthetic details are handled; follow their actual states rather than making assumptions."
-            ]
-            if use_pose:
-                parts.append("POSE MODE: fondo.jpg controls only the environment, lighting, camera framing, perspective and aspect ratio. Use pose.jpg for the user's body posture and limb gestures, adapting them naturally to the furniture, supports, action and physical layout of fondo.jpg. Do not copy pose.jpg's separate background or force its camera crop over fondo.jpg.")
-            else:
-                parts.append("INTEGRATED SCENE POSE: no separate POSE photograph has been uploaded. Therefore use fondo.jpg only for the main person's exact body posture, contact points, orientation and position within the scene. The BASE person takes that exact integrated position and posture. Do not invent a different pose.")
-            if keep_people:
-                parts.append("SECONDARY PEOPLE — KEEP (checkbox enabled): preserve every person in fondo.jpg other than the main focal person being replaced by BASE. Keep each secondary person's exact position, scale, posture, outfit and recognizable appearance. Adapt only gestures, actions, hands or tools when needed to fit the generated scene; keep interactions physically believable. Never transfer a secondary person's identity or face to BASE.")
-            else:
-                parts.append("SECONDARY PEOPLE — REMOVE (checkbox disabled): replace the main focal person with BASE and remove every other person from fondo.jpg. Naturally reconstruct all environment hidden behind removed people. Remove only people originating in fondo.jpg; leave no traces of those removed people. Any secondary people explicitly imported from the BASE photo are governed by the separate BASE-people setting.")
-            if self._scene_option("base_import_people_var"):
-                parts.append("BASE PHOTO ADDITIONAL PEOPLE — IMPORT ENABLED: inspect mono.jpg/original.jpg separately from fondo.jpg. Bring every additional person actually visible in the BASE photo into the final scene as a distinct person, preserving their own appearance, position and relationship to the BASE subject as closely as the new scene permits. The main BASE person remains the identity being edited. Do not merge people, duplicate them or borrow faces from fondo.jpg. This BASE-photo import setting is independent of the checkbox controlling secondary people originally in fondo.jpg.")
-            else:
-                parts.append("BASE PHOTO ADDITIONAL PEOPLE — IMPORT DISABLED: do not bring any secondary people from mono.jpg/original.jpg into the final Fondo scene. Use BASE only for the main person's identity and selected physical features; the separate fondo.jpg secondary-people checkbox applies only to people originally in the scene photo.")
-            if keep_aesthetic:
-                parts.append("SCENE AESTHETIC DETAILS — KEEP (checkbox enabled): while examining the original main focal person and the area immediately around them in fondo.jpg, identify compatible visible styling details that the user wants transferred to BASE, such as distinctive accessories, decorative elements, surface styling or scene-specific layers. Transfer only those details, not the original person's identity, face, body, anatomy or overall appearance. The user's selected clothing and dedicated references remain the primary design; integrate compatible scene details naturally without duplicating or conflicting with them.")
-            else:
-                parts.append("SCENE AESTHETIC DETAILS — DO NOT TRANSFER (checkbox disabled): do not extract or transfer the original main person's clothing design, personal accessories, styling or appearance from fondo.jpg. Use the BASE identity and the user's selected references only. Preserve the background environment and its objects unchanged.")
-            parts.append("Integrate the BASE person with correct scale, physical contact, lighting, shadows, reflections and perspective")
-            return "\n\n" + " ".join(parts)
         parts = [
             "ANÁLISIS DE LA FOTOGRAFÍA DE FONDO — ANTES DE EDITAR: examina primero fondo.jpg. Identifica a la persona principal que será sustituida por la persona BASE y distingue de ella a todas las demás personas como personas secundarias. Observa la ubicación, escala, postura, vestuario y relación espacial de cada una con los objetos cercanos. Analiza también el entorno completo, el punto de vista de cámara, la perspectiva, el encuadre y la proporción. La foto BASE es la única fuente de identidad y aspecto físico de la persona que sustituye a la principal. Las dos casillas de integración de escena determinan cómo se tratarán las personas secundarias y los detalles estéticos; sigue exactamente su estado."
         ]
@@ -1181,142 +891,77 @@ class PromptMixin:
 
         # Las reglas comunes se redactan siempre en castellano. Las instrucciones
         # propias de los estilos visuales mantienen su idioma acordado.
-        english = False
 
         # Autoridad final de postura y fidelidad del cabello. Este bloque se añade
         # únicamente a los prompts de composición (Mono y composición final VickIA);
         # la preparación previa del vestidor se construye por separado.
-        if english:
-            prompt += (
-                "\\n\\nFINAL BODY-POSE AUTHORITY — STRICT FALLBACK ORDER: "
-                "1) If a dedicated POSE photo is uploaded, copy its complete body posture only. "
-                "2) If no POSE photo is uploaded and a FONDO photo contains a relevant main person, "
-                "use that person's body posture. 3) If neither source provides a usable person/pose, "
-                "preserve the original BASE body posture. Never let BASE override an available POSE "
-                "or usable FONDO posture. FONDO remains authoritative for the scene, environment, "
-                "objects, lighting, camera viewpoint, framing and composition; POSE never replaces "
-                "those scene properties. Do not mirror or reverse the posture.\\n\\n"
-                "FINAL BASE HAIR LOCK — unless a dedicated hairstyle reference or an explicit hair "
-                "change is selected, preserve the original BASE hair exactly: hairstyle, cut, color, "
-                "length, parting, hairline, volume, texture, direction, orientation, natural fall, "
-                "silhouette and every tied/loose section. Do not redesign, rearrange, mirror, flip, "
-                "reverse or move the hair. No other reference may influence it."
-            )
-        else:
-            prompt += (
-                "\\n\\nAUTORIDAD FINAL DE LA POSTURA CORPORAL — ORDEN ESTRICTO DE PRIORIDAD: "
-                "1) Si hay una fotografía específica en POSE, copia exclusivamente su postura corporal completa. "
-                "2) Si no hay foto POSE y la fotografía FONDO contiene una persona principal pertinente, "
-                "utiliza la postura corporal de esa persona. 3) Si ninguna de esas fuentes aporta una persona "
-                "o postura utilizable, conserva la postura corporal original de BASE. BASE nunca debe imponerse "
-                "sobre una postura disponible en POSE o FONDO. FONDO sigue siendo la autoridad del escenario, "
-                "entorno, objetos, iluminación, punto de vista de cámara, encuadre y composición; POSE nunca "
-                "sustituye esas propiedades de la escena. No espejes ni inviertas la postura.\\n\\n"
-                "BLOQUEO DEL CABELLO ORIGINAL DE BASE EN EL MONTAJE FINAL — salvo que se haya seleccionado "
-                "una referencia específica de PEINADO o un cambio capilar explícito, conserva exactamente "
-                "el cabello original de BASE: peinado, corte, color, longitud, raya, nacimiento, volumen, "
-                "textura, dirección, orientación, caída natural, silueta y cada sección suelta o recogida. "
-                "No lo rediseñes, reorganices, espejes, voltees, inviertas ni desplaces. Ninguna otra referencia "
-                "puede influir en el cabello."
-            )
+        prompt += (
+            "\\n\\nAUTORIDAD FINAL DE LA POSTURA CORPORAL — ORDEN ESTRICTO DE PRIORIDAD: "
+            "1) Si hay una fotografía específica en POSE, copia exclusivamente su postura corporal completa. "
+            "2) Si no hay foto POSE y la fotografía FONDO contiene una persona principal pertinente, "
+            "utiliza la postura corporal de esa persona. 3) Si ninguna de esas fuentes aporta una persona "
+            "o postura utilizable, conserva la postura corporal original de BASE. BASE nunca debe imponerse "
+            "sobre una postura disponible en POSE o FONDO. FONDO sigue siendo la autoridad del escenario, "
+            "entorno, objetos, iluminación, punto de vista de cámara, encuadre y composición; POSE nunca "
+            "sustituye esas propiedades de la escena. No espejes ni inviertas la postura.\\n\\n"
+            "BLOQUEO DEL CABELLO ORIGINAL DE BASE EN EL MONTAJE FINAL — salvo que se haya seleccionado "
+            "una referencia específica de PEINADO o un cambio capilar explícito, conserva exactamente "
+            "el cabello original de BASE: peinado, corte, color, longitud, raya, nacimiento, volumen, "
+            "textura, dirección, orientación, caída natural, silueta y cada sección suelta o recogida. "
+            "No lo rediseñes, reorganices, espejes, voltees, inviertas ni desplaces. Ninguna otra referencia "
+            "puede influir en el cabello."
+        )
 
         # Análisis previo obligatorio: razonar sobre la configuración completa antes de ejecutar.
-        if english:
-            prompt += (
-                "\n\nPRE-GENERATION CONFIGURATION ANALYSIS — REQUIRED: before editing, inspect the complete set "
-                "of attached references, enabled options and user instructions. Identify which references are active, "
-                "the single exclusive purpose of each one, and which details each source is authoritative for. "
-                "Resolve overlaps and contradictions explicitly according to the application's stated priorities; "
-                "never let one reference overwrite details belonging to another category. Separate identity, facial "
-                "expression, head inclination, body posture, clothing, footwear, nails, background and composition. "
-                "Treat every unchecked option as a prohibition on changing that feature when the instructions say "
-                "it must be preserved. Apply the resulting plan consistently to the whole image and to every person; "
-                "do not merely repeat the settings as a checklist."
-            )
-        else:
-            prompt += (
-                "\n\nANÁLISIS PREVIO DE CONFIGURACIÓN — OBLIGATORIO: antes de editar, examina conjuntamente "
-                "todas las referencias adjuntas, las opciones activadas y las instrucciones del usuario. Identifica "
-                "qué referencias están activas, la función exclusiva de cada una y qué detalles son autoridad de "
-                "cada fuente. Resuelve expresamente los solapamientos y contradicciones según las prioridades "
-                "definidas por la aplicación; ninguna referencia debe sobrescribir detalles que pertenecen a otra "
-                "categoría. Separa identidad, expresión facial, inclinación de cabeza, postura corporal, ropa, "
-                "calzado, uñas, fondo y composición. Interpreta cada opción desmarcada como una prohibición de "
-                "modificar ese rasgo cuando las instrucciones indiquen que debe conservarse. Aplica el plan de "
-                "forma coherente a toda la imagen y a cada persona; no te limites a repetir las opciones como una lista."
-            )
+        prompt += (
+            "\n\nANÁLISIS PREVIO DE CONFIGURACIÓN — OBLIGATORIO: antes de editar, examina conjuntamente "
+            "todas las referencias adjuntas, las opciones activadas y las instrucciones del usuario. Identifica "
+            "qué referencias están activas, la función exclusiva de cada una y qué detalles son autoridad de "
+            "cada fuente. Resuelve expresamente los solapamientos y contradicciones según las prioridades "
+            "definidas por la aplicación; ninguna referencia debe sobrescribir detalles que pertenecen a otra "
+            "categoría. Separa identidad, expresión facial, inclinación de cabeza, postura corporal, ropa, "
+            "calzado, uñas, fondo y composición. Interpreta cada opción desmarcada como una prohibición de "
+            "modificar ese rasgo cuando las instrucciones indiquen que debe conservarse. Aplica el plan de "
+            "forma coherente a toda la imagen y a cada persona; no te limites a repetir las opciones como una lista."
+        )
         # En modo Vestido, cada atributo tiene una única fuente de autoridad.
         if str(self.clothing_var.get()).strip().lower() == "vestido":
-            if english:
-                prompt += (
-                    "\\n\\nDRESS MODE — EXCLUSIVE REFERENCE AUTHORITY MAP: "
-                    "BASE (image 1, the result of the previous Vestidor step) is the ONLY authority for identity, "
-                    "face, skin, hair, anatomy and body proportions. FONDO is the ONLY authority for the actual "
-                    "work scene, its furniture, objects, layout, perspective and lighting. If FONDO contains a "
-                    "person and a dedicated POSE photo exists, use that person only as a location and scale "
-                    "anchor and ignore their posture; POSE then controls the complete body posture. If NO POSE "
-                    "photo exists and FONDO contains a usable main person, that person's complete posture — "
-                    "torso, head, arms, both hands, legs, feet, orientation and contact points — is the mandatory "
-                    "source and must be reproduced by BASE. If FONDO contains no usable main person, preserve the "
-                    "original BASE posture. VESTIDO is the ONLY authority for the dress design and construction. "
-                    "ZAPATILLAS / footwear reference is the ONLY authority for shoes. Never let one source define "
-                    "another source's category. The previous generated image is a continuity canvas: preserve its "
-                    "successful edits, but do not treat it as a new authority or use it to reinterpret any original "
-                    "reference. In every continuation, preserve the already established scene and posture exactly; "
-                    "apply only the new category changes and keep all original category authorities in force."
-                )
-            else:
-                prompt += (
-                    "\\n\\nMODO VESTIDO — MAPA EXCLUSIVO DE AUTORIDAD DE REFERENCIAS: "
-                    "BASE (imagen 1, resultado del paso previo Vestidor) es la ÚNICA autoridad para identidad, "
-                    "rostro, piel, cabello, anatomía y proporciones corporales. FONDO es la ÚNICA autoridad para "
-                    "el escenario real del trabajo, muebles, objetos, distribución, perspectiva e iluminación. "
-                    "Si existe una fotografía POSE, utiliza la persona de FONDO únicamente como ancla "
-                    "de ubicación y escala, e ignora su postura; POSE determina entonces toda la postura corporal. "
-                    "Si NO existe fotografía POSE y FONDO contiene una persona principal utilizable, "
-                    "su postura completa —torso, cabeza, brazos, ambas manos, piernas, pies, orientación y puntos "
-                    "de apoyo— es la autoridad obligatoria y debe reproducirse en BASE. Si FONDO no contiene una "
-                    "persona principal utilizable, conserva la postura original de BASE. VESTIDO es la ÚNICA autoridad para "
-                    "el diseño y construcción del vestido. La referencia de ZAPATILLAS / calzado es la ÚNICA "
-                    "autoridad para los zapatos. Ninguna fuente puede definir la categoría de otra. La imagen "
-                    "generada anteriormente es un soporte de continuidad: conserva sus aciertos, pero no la "
-                    "conviertas en una nueva autoridad ni la uses para reinterpretar las referencias originales. "
-                    "En cada continuación, conserva exactamente el escenario y la postura ya establecidos; "
-                    "aplica solo los cambios de las nuevas categorías y mantén vigentes las autoridades originales."
-                )
+        prompt += (
+            "\\n\\nMODO VESTIDO — MAPA EXCLUSIVO DE AUTORIDAD DE REFERENCIAS: "
+            "BASE (imagen 1, resultado del paso previo Vestidor) es la ÚNICA autoridad para identidad, "
+            "rostro, piel, cabello, anatomía y proporciones corporales. FONDO es la ÚNICA autoridad para "
+            "el escenario real del trabajo, muebles, objetos, distribución, perspectiva e iluminación. "
+            "Si existe una fotografía POSE, utiliza la persona de FONDO únicamente como ancla "
+            "de ubicación y escala, e ignora su postura; POSE determina entonces toda la postura corporal. "
+            "Si NO existe fotografía POSE y FONDO contiene una persona principal utilizable, "
+            "su postura completa —torso, cabeza, brazos, ambas manos, piernas, pies, orientación y puntos "
+            "de apoyo— es la autoridad obligatoria y debe reproducirse en BASE. Si FONDO no contiene una "
+            "persona principal utilizable, conserva la postura original de BASE. VESTIDO es la ÚNICA autoridad para "
+            "el diseño y construcción del vestido. La referencia de ZAPATILLAS / calzado es la ÚNICA "
+            "autoridad para los zapatos. Ninguna fuente puede definir la categoría de otra. La imagen "
+            "generada anteriormente es un soporte de continuidad: conserva sus aciertos, pero no la "
+            "conviertas en una nueva autoridad ni la uses para reinterpretar las referencias originales. "
+            "En cada continuación, conserva exactamente el escenario y la postura ya establecidos; "
+            "aplica solo los cambios de las nuevas categorías y mantén vigentes las autoridades originales."
+        )
         has_head_accessory = any(item.get("kind") == "Complementos de cabeza" for item in self.accessories)
         has_hair_reference = self.slots["peinado"].image is not None
         has_facial_makeup = bool(self.makeup_references)
         if has_head_accessory and has_hair_reference and has_facial_makeup:
-            if english:
-                prompt += (
-                    "\n\nTHREE-WAY HEAD / HAIR / FULL-FACE MAKEUP FUSION — PRIORITY: "
-                    "Use the BASE photo as the one and only facial identity and facial-structure source. "
-                    "Apply the full-face makeup or face mask as a thin cosmetic/surface layer directly over "
-                    "the BASE face; do not replace, morph, reconstruct from, or blend in the makeup-reference face. "
-                    "Use the hairstyle reference only for hair design and direction. Extract ONLY the selected head "
-                    "accessory from its reference; ignore the reference person's face, skin and any unrelated facial "
-                    "mask (including transparent gel mask). Integrate accessory, hairstyle and makeup together with "
-                    "the BASE face in one coherent result: natural contact, edges, scale, perspective, lighting, "
-                    "shadows and color transitions; no cut-out seams, floating accessory, mask confusion, identity "
-                    "mixing or facial reshaping. Preserve the BASE person's glasses naturally over/around the applied "
-                    "cosmetic layer whenever present."
-                )
-            else:
-                prompt += (
-                    "\n\nFUSIÓN CONJUNTA DE COMPLEMENTO DE CABEZA + PEINADO + MAQUILLAJE FACIAL — PRIORIDAD: "
-                    "La foto BASE es la única fuente de identidad y estructura facial. Aplica el maquillaje o la "
-                    "mascarilla facial como una capa cosmética/superficial fina directamente sobre el rostro BASE; "
-                    "no sustituyas, transformes, reconstruyas ni mezcles el rostro de la referencia de maquillaje. "
-                    "Utiliza la referencia de peinado únicamente para el diseño y la dirección del cabello. Extrae "
-                    "ÚNICAMENTE el complemento de cabeza seleccionado de su referencia; ignora el rostro, la piel "
-                    "y cualquier mascarilla facial ajena al complemento (incluida la mascarilla de gel transparente). "
-                    "Integra complemento, peinado y maquillaje con el rostro BASE en un único resultado coherente: "
-                    "contacto natural, bordes, escala, perspectiva, iluminación, sombras y transiciones de color "
-                    "correctas; sin bordes de pegado, complemento flotante, confusión entre mascarillas, mezcla de "
-                    "identidades ni remodelado facial. Conserva las gafas de la BASE integradas de forma natural "
-                    "sobre/alrededor de la capa cosmética cuando existan."
-                )
+        prompt += (
+            "\n\nFUSIÓN CONJUNTA DE COMPLEMENTO DE CABEZA + PEINADO + MAQUILLAJE FACIAL — PRIORIDAD: "
+            "La foto BASE es la única fuente de identidad y estructura facial. Aplica el maquillaje o la "
+            "mascarilla facial como una capa cosmética/superficial fina directamente sobre el rostro BASE; "
+            "no sustituyas, transformes, reconstruyas ni mezcles el rostro de la referencia de maquillaje. "
+            "Utiliza la referencia de peinado únicamente para el diseño y la dirección del cabello. Extrae "
+            "ÚNICAMENTE el complemento de cabeza seleccionado de su referencia; ignora el rostro, la piel "
+            "y cualquier mascarilla facial ajena al complemento (incluida la mascarilla de gel transparente). "
+            "Integra complemento, peinado y maquillaje con el rostro BASE en un único resultado coherente: "
+            "contacto natural, bordes, escala, perspectiva, iluminación, sombras y transiciones de color "
+            "correctas; sin bordes de pegado, complemento flotante, confusión entre mascarillas, mezcla de "
+            "identidades ni remodelado facial. Conserva las gafas de la BASE integradas de forma natural "
+            "sobre/alrededor de la capa cosmética cuando existan."
+        )
 
         # Jerarquía única: FONDO define escena y encuadre; una fotografía POSE
         # cargada se activa automáticamente y controla la postura corporal.
@@ -1334,7 +979,7 @@ class PromptMixin:
                 line for line in prompt.splitlines()
                 if not any(marker in line for marker in conflict_markers)
             )
-            prompt += self.scene_integration_prompt(english)
+            prompt += self.scene_integration_prompt()
             selected_person = getattr(self, "background_person_selection", None)
             if selected_person:
                 x1, y1, x2, y2 = (float(value) for value in selected_person)
@@ -1343,33 +988,18 @@ class PromptMixin:
                     f"right={x2 * 100:.1f}%, bottom={y2 * 100:.1f}%"
                 )
                 person_count = int(getattr(self, "background_person_count", 0) or 0)
-                if english:
-                    prompt += (
-                        "\\n\\nUSER-SELECTED MAIN PERSON IN BACKGROUND — AUTHORITATIVE IDENTIFICATION: "
-                        f"The user confirmed that fondo.jpg contains {person_count} people and manually marked "
-                        f"the MAIN person inside this normalized rectangle (measured from the image's top-left corner): {region}. "
-                        "The marked rectangle is a locator only; fondo.jpg remains the complete, uncropped scene. "
-                        "Treat the person inside this marked area as the one and only main focal person to be replaced by BASE. "
-                        "Do not mistake another person elsewhere in the scene for the main subject. Apply the secondary-person "
-                        "keep/remove setting only to the other people outside this selected main-person region. Preserve the "
-                        "selected person's exact scene location, scale and relationship to nearby objects."
-                    )
-                else:
-                    prompt += (
-                        "\\n\\nIDENTIFICACIÓN AUTORITATIVA DE LA PERSONA PRINCIPAL DEL FONDO — SELECCIÓN DEL USUARIO: "
-                        f"El usuario ha confirmado que fondo.jpg contiene {person_count} personas y ha marcado manualmente "
-                        f"a la persona PRINCIPAL dentro de este rectángulo normalizado (medido desde la esquina superior izquierda): {region}. "
-                        "El rectángulo solo sirve para localizarla; fondo.jpg se conserva como escena completa, sin recortar. "
-                        "Considera a la persona situada dentro de esa zona como la única persona principal que debe sustituirse por BASE. "
-                        "No confundas a ninguna otra persona de la escena con el sujeto principal. Aplica la opción de conservar/eliminar "
-                        "personas secundarias únicamente a las demás personas que quedan fuera de la zona seleccionada. Conserva la "
-                        "ubicación exacta de la persona seleccionada, su escala y su relación espacial con los objetos cercanos."
-                    )
+                prompt += (
+                    "\\n\\nIDENTIFICACIÓN AUTORITATIVA DE LA PERSONA PRINCIPAL DEL FONDO — SELECCIÓN DEL USUARIO: "
+                    f"El usuario ha confirmado que fondo.jpg contiene {person_count} personas y ha marcado manualmente "
+                    f"a la persona PRINCIPAL dentro de este rectángulo normalizado (medido desde la esquina superior izquierda): {region}. "
+                    "El rectángulo solo sirve para localizarla; fondo.jpg se conserva como escena completa, sin recortar. "
+                    "Considera a la persona situada dentro de esa zona como la única persona principal que debe sustituirse por BASE. "
+                    "No confundas a ninguna otra persona de la escena con el sujeto principal. Aplica la opción de conservar/eliminar "
+                    "personas secundarias únicamente a las demás personas que quedan fuera de la zona seleccionada. Conserva la "
+                    "ubicación exacta de la persona seleccionada, su escala y su relación espacial con los objetos cercanos."
+                )
         elif pose_active:
-            if english:
-                prompt += "\n\nPOSE REFERENCE: transfer the body posture and limb gestures from pose.jpg while preserving the BASE person's identity and selected outfit."
-            else:
-                prompt += "\n\nREFERENCIA DE POSE: transfiere la postura corporal y los gestos de pose.jpg, conservando la identidad de la persona BASE y el conjunto seleccionado."
+            prompt += "\n\nREFERENCIA DE POSE: transfiere la postura corporal y los gestos de pose.jpg, conservando la identidad de la persona BASE y el conjunto seleccionado."
 
         # Reglas comunes de resolución: aplican al prompt breve y al detallado.
         background = self.slots.get("fondo").image if self.slots.get("fondo") else None
@@ -1380,25 +1010,8 @@ class PromptMixin:
             import math
             divisor = math.gcd(bw, bh)
             ratio = f"{bw // divisor}:{bh // divisor}"
-            if english:
-                prompt += (
-                    f"\n\nOUTPUT RESOLUTION AND ASPECT RATIO — HIGH PRIORITY: generate the final image at the platform's MAXIMUM AVAILABLE NATIVE RESOLUTION, using the greatest possible pixel dimensions; do not deliver a thumbnail, reduced preview or low-quality compressed version. The aspect ratio must match EXACTLY the {ratio_source} photograph ({bw}×{bh} pixels; ratio {ratio}, {bw / bh:.6f}:1). Keep that ratio without stretching, deforming, cropping or adding bars to force another aspect ratio. Preserve fine details and natural texture; do not smooth or reduce sharpness when enlarging."
-                )
-            else:
-                prompt += (
-                    f"\n\nRESOLUCIÓN Y PROPORCIÓN DE SALIDA — PRIORIDAD ALTA: genera la imagen final con la MÁXIMA RESOLUCIÓN NATIVA DISPONIBLE en la plataforma, con el mayor número de píxeles posible; no entregues una miniatura, vista previa reducida ni versión comprimida de baja calidad. La proporción debe coincidir EXACTAMENTE con la fotografía {ratio_source} ({bw}×{bh} píxeles; proporción {ratio}, {bw / bh:.6f}:1). Mantén esa proporción sin estirar, deformar, recortar ni añadir bandas para forzar otra relación de aspecto. Conserva los detalles finos y la textura natural; no suavices ni reduzcas la nitidez al ampliar."
-                )
-        elif english:
             prompt += (
-                "\n\nOUTPUT RESOLUTION — HIGH PRIORITY: generate the final image at the platform's MAXIMUM AVAILABLE NATIVE RESOLUTION, not as a thumbnail or reduced preview. Preserve fine details and natural texture; avoid smoothing and loss of sharpness."
-            )
-        else:
-            prompt += (
-                "\n\nRESOLUCIÓN DE SALIDA — PRIORIDAD ALTA: genera la imagen final con la MÁXIMA RESOLUCIÓN NATIVA DISPONIBLE en la plataforma, no una miniatura ni una vista previa reducida. Conserva los detalles finos y la textura natural; evita suavizado y pérdida de nitidez."
-            )
-        if self.tattoos:
-            prompt += (
-                "\n\nTATUAJES — APLICACIÓN LOCALIZADA: utiliza cada fotografía de tatuaje exclusivamente como referencia de su diseño e insértalo directamente sobre la piel visible de la persona de BASE, solo en el lugar elegido por el usuario. Adapta su integración de forma natural a la parte del cuerpo, su anatomía, superficie, curvatura, perspectiva e iluminación. El tatuaje debe poder apreciarse completo y con claridad, respetando fielmente el diseño, sus detalles, proporciones y orientación: no lo deformes, estires, comprimas, recortes ni lo hagas tan pequeño o tenue que resulte inapreciable. Integra la tinta de forma realista en la textura de la piel, nunca como una pegatina. La referencia aporta exclusivamente el diseño del tatuaje. No cambies la persona, pose, ropa, cuerpo, encuadre ni ningún otro elemento de BASE para mostrarlo; tampoco lo desplaces, dupliques ni alteres arbitrariamente. Si la zona elegida no está visible de forma natural, no la descubras ni reconstruyas y no apliques el tatuaje."
+                f"\n\nRESOLUCIÓN Y PROPORCIÓN DE SALIDA — PRIORIDAD ALTA: genera la imagen final con la MÁXIMA RESOLUCIÓN NATIVA DISPONIBLE en la plataforma, con el mayor número de píxeles posible; no entregues una miniatura, vista previa reducida ni versión comprimida de baja calidad. La proporción debe coincidir EXACTAMENTE con la fotografía {ratio_source} ({bw}×{bh} píxeles; proporción {ratio}, {bw / bh:.6f}:1). Mantén esa proporción sin estirar, deformar, recortar ni añadir bandas para forzar otra relación de aspecto. Conserva los detalles finos y la textura natural; no suavices ni reduzcas la nitidez al ampliar."
             )
 
         from .referencias import image_index_manifest
@@ -1407,7 +1020,7 @@ class PromptMixin:
             else ("original.jpg" if self.base_is_normal else "mono.jpg")
         )
         prompt += "\n\n" + image_index_manifest(base_filename, order, language=("en" if self.selected_image_style() == "Funko" else "es"))
-        prompt += "\n\n" + self.final_generation_review_line(english)
+        prompt += "\n\n" + self.final_generation_review_line()
         prompt = self.add_general_visual_rules_instruction(prompt)
         return prompt, order
     def build_prompts_two_phase(self, full_order=None):
@@ -1610,161 +1223,77 @@ class PromptMixin:
             self.background_text.set(saved_text["background_text"])
             self.pose_text.set(saved_text["pose_text"])
 
-        brief = False
-        if brief:
-            prompt1_lines = [
-                line for line in prompt1.splitlines()
-                if not line.startswith("ONE-PASS GENERATION — IMPORTANT:")
-                and not line.startswith("FINAL REVIEW AFTER THIS GENERATION — REQUIRED:")
-                and not line.startswith("SECONDARY INSPIRATION:")
-                and not line.startswith("INSPIRACIÓN SECUNDARIA:")
-                and not (
-                    "pose.jpg" in all_names and "pose.jpg" not in phase1_names
-                    and line.startswith("- NATURAL POSE:")
-                )
-            ]
-            prompt1_lines.append(
-                "STEP 1 — INTERMEDIATE RESULT: apply only the changes and reference photographs included "
-                "in this first part. Return exactly one complete, photorealistic image. This image will "
-                "become the only BASE for Part 2; do not attempt changes whose references are reserved "
-                "for the second part."
+        prompt1_lines = [
+            line for line in prompt1.splitlines()
+            if not line.startswith("ORDEN DIRECTA:")
+            and not line.startswith("GENERACIÓN ÚNICA:")
+            and not line.startswith("EJECUCIÓN Y ENTREGA:")
+            and not line.startswith("REVISIÓN FINAL OBLIGATORIA DESPUÉS DE ESTA GENERACIÓN:")
+            and not line.startswith("SECONDARY INSPIRATION:")
+            and not line.startswith("INSPIRACIÓN SECUNDARIA:")
+            and not (
+                "pose.jpg" in all_names and "pose.jpg" not in phase1_names
+                and line.startswith("POSE NATURAL:")
             )
-            prompt1_lines.append(self.final_generation_review_line(brief))
-            prompt2_lines = [
-                line for line in prompt2.splitlines()
-                if not line.startswith("ONE-PASS GENERATION — IMPORTANT:")
-                and not line.startswith("FINAL REVIEW AFTER THIS GENERATION — REQUIRED:")
-                and not line.startswith("SECONDARY INSPIRATION:")
-                and not line.startswith("INSPIRACIÓN SECUNDARIA:")
-                and not (
-                    "pose.jpg" not in phase2_names
-                    and line.startswith("- NATURAL POSE:")
-                )
-            ]
-            prompt2_lines = [
-                line.replace("mono.jpg", "image 1 (the image generated in Part 1)")
-                    .replace("original.jpg", "image 1 (the image generated in Part 1)")
-                for line in prompt2_lines
-                if not line.startswith("FOTO BASE:")
-            ]
-            prompt2_lines.insert(0,
-                "TEXT 3 — CONTINUATION OF THE SAME TASK. MANDATORY PREVIOUS-IMAGE REVIEW: inspect the image "
-                "generated in Part 1, identify what is correct and must be preserved, and correct only genuine "
-                "inconsistencies. STEP 2 — CONTINUE FROM PART 1. Use YOUR OWN MOST RECENTLY GENERATED FINAL IMAGE from Part 1 "
-                "in this same conversation as the ONLY BASE image. You have already generated that image; retrieve "
-                "and continue editing that result directly. The images attached with this Part 2 request are ONLY "
-                "the additional visual references prepared for the remaining instructions; they are NOT the BASE. "
-                "Apply those references only to their corresponding requested changes. Do not use or request the "
-                "original photograph, do not treat a reference image as the BASE, and do not recreate the person "
-                "from scratch. PRESERVE PART 1: keep the same identity, face, body proportions, clothing, hairstyle "
-                "and every successful change from Part 1. Apply only the additional changes represented by the "
-                "references attached in this second part. Explicit accessory replacement instructions in this part "
-                "take priority over preserving the corresponding original accessory. If you cannot access your own "
-                "final generated image from Part 1 in this conversation, say so explicitly instead of substituting "
-                "another attached image."
+        ]
+        prompt1_lines.append(
+            "PASO 1 — RESULTADO INTERMEDIO: aplica únicamente los cambios y las fotografías de referencia "
+            "incluidos en esta primera parte. Devuelve una sola imagen completa y fotorrealista. Esa imagen "
+            "será la única FOTO BASE de la parte 2; no intentes aplicar cambios cuyas referencias se han "
+            "reservado para la segunda parte."
+        )
+        prompt1_lines.append(self.final_generation_review_line())
+        prompt2_lines = [
+            line for line in prompt2.splitlines()
+            if not line.startswith("ORDEN DIRECTA:")
+            and not line.startswith("GENERACIÓN ÚNICA:")
+            and not line.startswith("EJECUCIÓN Y ENTREGA:")
+            and not line.startswith("REVISIÓN FINAL OBLIGATORIA DESPUÉS DE ESTA GENERACIÓN:")
+            and not line.startswith("SECONDARY INSPIRATION:")
+            and not line.startswith("INSPIRACIÓN SECUNDARIA:")
+            and not (
+                "pose.jpg" not in phase2_names
+                and line.startswith("POSE NATURAL:")
             )
-            prompt2_lines.append(
-                "EXECUTE PART 2 NOW: edit image 1 (the Part 1 result) using only the references attached "
-                "for this second part. Preserve all successful Part 1 changes and return exactly ONE standalone final image with one continuous full-frame scene. Do not make a collage, triptych, diptych, contact sheet, montage, multiple panels or several photos in one canvas. "
-                "If image 1 is missing, ask for it; never substitute the original photo."
-            )
-            prompt2_lines.append(self.final_generation_review_line(brief))
-        else:
-            prompt1_lines = [
-                line for line in prompt1.splitlines()
-                if not line.startswith("ORDEN DIRECTA:")
-                and not line.startswith("GENERACIÓN ÚNICA:")
-                and not line.startswith("EJECUCIÓN Y ENTREGA:")
-                and not line.startswith("REVISIÓN FINAL OBLIGATORIA DESPUÉS DE ESTA GENERACIÓN:")
-                and not line.startswith("SECONDARY INSPIRATION:")
-                and not line.startswith("INSPIRACIÓN SECUNDARIA:")
-                and not (
-                    "pose.jpg" in all_names and "pose.jpg" not in phase1_names
-                    and line.startswith("POSE NATURAL:")
-                )
-            ]
-            prompt1_lines.append(
-                "PASO 1 — RESULTADO INTERMEDIO: aplica únicamente los cambios y las fotografías de referencia "
-                "incluidos en esta primera parte. Devuelve una sola imagen completa y fotorrealista. Esa imagen "
-                "será la única FOTO BASE de la parte 2; no intentes aplicar cambios cuyas referencias se han "
-                "reservado para la segunda parte."
-            )
-            prompt1_lines.append(self.final_generation_review_line(brief))
-            prompt2_lines = [
-                line for line in prompt2.splitlines()
-                if not line.startswith("ORDEN DIRECTA:")
-                and not line.startswith("GENERACIÓN ÚNICA:")
-                and not line.startswith("EJECUCIÓN Y ENTREGA:")
-                and not line.startswith("REVISIÓN FINAL OBLIGATORIA DESPUÉS DE ESTA GENERACIÓN:")
-                and not line.startswith("SECONDARY INSPIRATION:")
-                and not line.startswith("INSPIRACIÓN SECUNDARIA:")
-                and not (
-                    "pose.jpg" not in phase2_names
-                    and line.startswith("POSE NATURAL:")
-                )
-                and not line.startswith("FOTO BASE:")
-            ]
-            prompt2_lines = [
-                line.replace("mono.jpg", "imagen 1 (resultado generado en la parte 1)")
-                    .replace("original.jpg", "imagen 1 (resultado generado en la parte 1)")
-                for line in prompt2_lines
-            ]
-            prompt2_lines.insert(0,
-                "TEXTO 3 — CONTINUACIÓN DEL MISMO ENCARGO. REVISIÓN PREVIA OBLIGATORIA DE LA IMAGEN ANTERIOR: "
-                "examina la imagen generada en la parte 1, identifica qué está correcto y debe conservarse y corrige "
-                "solo incoherencias reales. PASO 2 — CONTINUAR SOBRE LA IMAGEN GENERADA EN LA PARTE 1. Utiliza TU PROPIA ÚLTIMA IMAGEN "
-                "FINAL GENERADA EN LA PARTE 1 de esta misma conversación como ÚNICA FOTO BASE. Tú mismo acabas "
-                "de generar esa imagen; recupérala del historial de esta conversación y continúa editándola "
-                "directamente. Las imágenes adjuntas en esta solicitud de Parte 2 son ÚNICAMENTE las referencias "
-                "visuales adicionales preparadas para las instrucciones restantes; NO son la FOTO BASE. Utiliza "
-                "cada referencia solo para el cambio que le corresponde. No utilices ni solicites la fotografía "
-                "original, no confundas ninguna referencia con la FOTO BASE y no reconstruyas a la persona desde "
-                "cero. CONSERVA LA PARTE 1: mantén la misma identidad, rostro, proporciones corporales, ropa, "
-                "peinado y todos los cambios correctos de la primera parte. Aplica únicamente las modificaciones "
-                "adicionales de esta segunda parte. Si no puedes acceder a tu propia imagen final generada en la "
-                "Parte 1 dentro de esta conversación, dilo expresamente; no la sustituyas por otra imagen adjunta. "
-                "Las instrucciones específicas de sustitución de accesorios de esta parte tienen prioridad "
-                "sobre la conservación del accesorio original correspondiente."
-            )
-            prompt2_lines.append(
-                "EJECUTA LA PARTE 2 AHORA: edita la imagen 1 (resultado de la parte 1) utilizando únicamente "
-                "las referencias adjuntas de esta segunda parte. Conserva todos los cambios correctos de la parte 1 "
-                "y devuelve únicamente UNA imagen final independiente, con una sola escena continua a pantalla completa; no hagas collage, tríptico, díptico, hoja de contactos, montaje ni paneles con varias fotos. Si falta la imagen 1, solicítala; nunca la sustituyas por "
-                "la fotografía original."
-            )
-            prompt2_lines.append(self.final_generation_review_line(brief))
+            and not line.startswith("FOTO BASE:")
+        ]
+        prompt2_lines = [
+            line.replace("mono.jpg", "imagen 1 (resultado generado en la parte 1)")
+                .replace("original.jpg", "imagen 1 (resultado generado en la parte 1)")
+            for line in prompt2_lines
+        ]
+        prompt2_lines.insert(0,
+            "TEXTO 3 — CONTINUACIÓN DEL MISMO ENCARGO. REVISIÓN PREVIA OBLIGATORIA DE LA IMAGEN ANTERIOR: "
+            "examina la imagen generada en la parte 1, identifica qué está correcto y debe conservarse y corrige "
+            "solo incoherencias reales. PASO 2 — CONTINUAR SOBRE LA IMAGEN GENERADA EN LA PARTE 1. Utiliza TU PROPIA ÚLTIMA IMAGEN "
+            "FINAL GENERADA EN LA PARTE 1 de esta misma conversación como ÚNICA FOTO BASE. Tú mismo acabas "
+            "de generar esa imagen; recupérala del historial de esta conversación y continúa editándola "
+            "directamente. Las imágenes adjuntas en esta solicitud de Parte 2 son ÚNICAMENTE las referencias "
+            "visuales adicionales preparadas para las instrucciones restantes; NO son la FOTO BASE. Utiliza "
+            "cada referencia solo para el cambio que le corresponde. No utilices ni solicites la fotografía "
+            "original, no confundas ninguna referencia con la FOTO BASE y no reconstruyas a la persona desde "
+            "cero. CONSERVA LA PARTE 1: mantén la misma identidad, rostro, proporciones corporales, ropa, "
+            "peinado y todos los cambios correctos de la primera parte. Aplica únicamente las modificaciones "
+            "adicionales de esta segunda parte. Si no puedes acceder a tu propia imagen final generada en la "
+            "Parte 1 dentro de esta conversación, dilo expresamente; no la sustituyas por otra imagen adjunta. "
+            "Las instrucciones específicas de sustitución de accesorios de esta parte tienen prioridad "
+            "sobre la conservación del accesorio original correspondiente."
+        )
+        prompt2_lines.append(
+            "EJECUTA LA PARTE 2 AHORA: edita la imagen 1 (resultado de la parte 1) utilizando únicamente "
+            "las referencias adjuntas de esta segunda parte. Conserva todos los cambios correctos de la parte 1 "
+            "y devuelve únicamente UNA imagen final independiente, con una sola escena continua a pantalla completa; no hagas collage, tríptico, díptico, hoja de contactos, montaje ni paneles con varias fotos. Si falta la imagen 1, solicítala; nunca la sustituyas por "
+            "la fotografía original."
+        )
+        prompt2_lines.append(self.final_generation_review_line())
 
         return "\n".join(prompt1_lines), order1, "\n".join(prompt2_lines), order2
     @staticmethod
     def multi_phase_continuity_lines(part_number, has_background, has_pose,
-                                     background_in_part, pose_in_part, english=False):
+                                     background_in_part, pose_in_part):
         """Bloquea escena y postura entre partes sin volver a adjuntar sus referencias."""
         if part_number <= 1:
             return []
-        if english:
-            background_rule = (
-                ("FONDO is attached in this part: follow that exact scene reference and preserve its complete spatial layout; "
-                 + ("POSE is attached in this part, so never borrow anyone's posture from FONDO; POSE alone controls posture. "
-                    if pose_in_part or has_pose else
-                    "No POSE reference exists anywhere in this task: if FONDO contains people, use the selected main person's posture for BASE, without copying identity or anatomy; if FONDO contains no people, preserve BASE posture. "
-                    "FONDO never supplies identity or anatomy. "))
-                if background_in_part else
-                ("FONDO was already established in an earlier part: preserve that complete scene exactly as it appears in the previous generated image, including every object, layout, perspective, camera framing and lighting. Do not redesign, replace, simplify, move or reframe anything. "
-                 if has_background else
-                 "No FONDO reference is attached in this task: preserve the complete scene and framing from the previous generated image exactly. Do not invent, replace or reframe the background. ")
-            )
-            pose_rule = (
-                "POSE is attached in this part: follow it exactly for torso, head, shoulders, both arms, hands, fingers, legs, knees, feet, laterality and weight distribution; never borrow any person's identity or anatomy. "
-                if pose_in_part else
-                ("POSE was already established in an earlier part: preserve the complete body posture from the previous generated image exactly, including torso, head, shoulders, both arms, hands, fingers, legs, knees, feet, laterality, contact points and weight distribution. Do not derive a new pose from FONDO. "
-                 if has_pose else
-                 "No POSE reference is attached in this task: preserve the complete body posture from the previous generated image exactly. Do not invent movements or derive a new pose from FONDO. ")
-            )
-            return [
-                "MULTI-PART SCENE AND BODY-POSE CONTINUITY — ABSOLUTE: the image generated in the immediately preceding part is the only BASE. "
-                + background_rule + pose_rule
-                + "Change only the categories and details explicitly assigned to this current part. Preserve every previously correct feature and composition detail."
-            ]
         background_rule = (
             ("FONDO está adjunto en esta parte: sigue exactamente esa referencia de escena y conserva toda su distribución espacial. "
              + ("POSE está adjunta en esta parte, así que nunca tomes de FONDO la postura de ninguna persona; POSE controla exclusivamente la postura corporal. "
@@ -1790,12 +1319,8 @@ class PromptMixin:
         ]
 
     @staticmethod
-    def multi_phase_body_hair_review_line(english=False):
+    def multi_phase_body_hair_review_line():
         """Revisa el vello corporal en cada continuación sin alterar otros rasgos."""
-        if english:
-            return (
-                "REPEATED BODY-HAIR FINAL CHECK — REQUIRED: inspect every visible skin area from head to feet and remove any remaining body hair, fine hair, stubble, dark follicle dots or hair shadow, including underarms, shoulders, chest, abdomen, back, arms, forearms, wrists, hands, fingers, thighs, knees, calves, ankles, insteps and toes. Preserve natural skin texture, pores, marks, identity, anatomy and proportions. Do not remove scalp hair, eyebrows, eyelashes or facial hair unless facial shaving was separately selected. Do not change any other correct feature."
-            )
         return (
             "REVISIÓN REPETIDA DEL VELLO CORPORAL — OBLIGATORIA: examina todas las zonas de piel visibles, de la cabeza a los pies, y elimina cualquier resto de vello corporal, pelo fino, barba de crecimiento, puntos oscuros de folículos o sombra de vello, incluidas axilas, hombros, pecho, abdomen, espalda, brazos, antebrazos, muñecas, manos, dedos, muslos, rodillas, pantorrillas, tobillos, empeines y dedos de los pies. Conserva la textura natural, poros, marcas, identidad, anatomía y proporciones. No elimines el cabello de la cabeza, cejas, pestañas ni vello facial salvo que también se haya seleccionado Afeitado. No alteres ningún otro rasgo que ya sea correcto."
         )
@@ -2007,104 +1532,59 @@ class PromptMixin:
         try:
             for part_number, chunk in enumerate(chunks, start=1):
                 prompt, order, keep_names = build_part(chunk, part_number)
-                brief = False
-                if brief:
-                    lines = [
-                        line for line in prompt.splitlines()
-                        if not line.startswith("ONE-PASS GENERATION — IMPORTANT:")
-                        and not line.startswith("FINAL REVIEW AFTER THIS GENERATION — REQUIRED:")
-                        and not line.startswith("SECONDARY INSPIRATION:")
-                        and not line.startswith("INSPIRACIÓN SECUNDARIA:")
-                    ]
-                    if "pose.jpg" not in keep_names and part_number > 1:
-                        lines = [line for line in lines if not line.startswith("- POSE") and not line.startswith("- NATURAL POSE")]
-                    if part_number == 1:
-                        lines.append(
-                            "STEP 1 — INTERMEDIATE RESULT: apply only the changes and reference photographs included "
-                            "in this part. Return one complete photorealistic image. This image becomes the BASE "
-                            "for Part 2; do not apply changes whose references are reserved for later parts."
-                        )
-                    else:
-                        lines = [
-                            line.replace("mono.jpg", f"image 1 (the result generated in Part {part_number - 1})")
-                                .replace("original.jpg", f"image 1 (the result generated in Part {part_number - 1})")
-                            for line in lines if not line.startswith("FOTO BASE:")
-                        ]
-                        lines.insert(0,
-                            f"TEXT {part_number + 1} — CONTINUATION OF THE SAME TASK. MANDATORY PREVIOUS-IMAGE REVIEW — before applying any new change, inspect the image generated in Part {part_number - 1}. Identify what is already correct, what must be preserved and whether any genuine inconsistency needs correction. Do not alter correct elements. "
-                            f"PART {part_number} — CONTINUE FROM PART {part_number - 1}. Use your own most recently "
-                            f"generated final image from Part {part_number - 1} in this same conversation as the ONLY BASE. "
-                            "The attached files in this request are only the additional references for this part, not the BASE. "
-                            "Preserve the same identity, face, body proportions and all successful previous changes. "
-                            "Apply only the instructions and references included in this part. Do not recreate the person "
-                            "from scratch or substitute an attached reference for the previous result."
-                        )
-                        lines.append(
-                            f"EXECUTE PART {part_number}: edit the previous part's generated image using only the references "
-                            "attached for this part. Preserve all prior successful changes and return one image. "
-                            "If the previous result is unavailable in this conversation, ask for it; never use the original photo instead."
-                        )
+                lines = [
+                    line for line in prompt.splitlines()
+                    if not line.startswith("ORDEN DIRECTA:")
+                    and not line.startswith("GENERACIÓN ÚNICA:")
+                    and not line.startswith("EJECUCIÓN Y ENTREGA:")
+                    and not line.startswith("REVISIÓN FINAL OBLIGATORIA DESPUÉS DE ESTA GENERACIÓN:")
+                    and not line.startswith("SECONDARY INSPIRATION:")
+                    and not line.startswith("INSPIRACIÓN SECUNDARIA:")
+                ]
+                if "pose.jpg" not in keep_names and part_number > 1:
+                    lines = [line for line in lines if not line.startswith("POSE NATURAL:") and not line.startswith("POSE CORPORAL")]
+                if part_number == 1:
+                    lines.append(
+                        "PASO 1 — RESULTADO INTERMEDIO: aplica únicamente los cambios y las fotografías de referencia "
+                        "incluidos en esta primera parte. Devuelve una sola imagen completa. Esa imagen será la única "
+                        "FOTO BASE de la parte 2; no intentes aplicar cambios cuyas referencias se han reservado "
+                        "para partes posteriores. "
+                        "No des la generación por finalizada hasta recibir la siguiente parte. En la siguiente "
+                        "fase continúa editando ESTA imagen intermedia; no vuelvas a la fotografía original."
+                    )
                 else:
                     lines = [
-                        line for line in prompt.splitlines()
-                        if not line.startswith("ORDEN DIRECTA:")
-                        and not line.startswith("GENERACIÓN ÚNICA:")
-                        and not line.startswith("EJECUCIÓN Y ENTREGA:")
-                        and not line.startswith("REVISIÓN FINAL OBLIGATORIA DESPUÉS DE ESTA GENERACIÓN:")
-                        and not line.startswith("SECONDARY INSPIRATION:")
-                        and not line.startswith("INSPIRACIÓN SECUNDARIA:")
+                        line.replace("mono.jpg", f"imagen 1 (resultado generado en la parte {part_number - 1})")
+                            .replace("original.jpg", f"imagen 1 (resultado generado en la parte {part_number - 1})")
+                        for line in lines if not line.startswith("FOTO BASE:")
                     ]
-                    if "pose.jpg" not in keep_names and part_number > 1:
-                        lines = [line for line in lines if not line.startswith("POSE NATURAL:") and not line.startswith("POSE CORPORAL")]
-                    if part_number == 1:
-                        lines.append(
-                            "PASO 1 — RESULTADO INTERMEDIO: aplica únicamente los cambios y las fotografías de referencia "
-                            "incluidos en esta primera parte. Devuelve una sola imagen completa. Esa imagen será la única "
-                            "FOTO BASE de la parte 2; no intentes aplicar cambios cuyas referencias se han reservado "
-                            "para partes posteriores. "
-                            "No des la generación por finalizada hasta recibir la siguiente parte. En la siguiente "
-                            "fase continúa editando ESTA imagen intermedia; no vuelvas a la fotografía original."
-                        )
-                    else:
-                        lines = [
-                            line.replace("mono.jpg", f"imagen 1 (resultado generado en la parte {part_number - 1})")
-                                .replace("original.jpg", f"imagen 1 (resultado generado en la parte {part_number - 1})")
-                            for line in lines if not line.startswith("FOTO BASE:")
-                        ]
-                        lines.insert(0,
-                            f"TEXTO {part_number + 1} — CONTINUACIÓN DEL MISMO ENCARGO. REVISIÓN PREVIA OBLIGATORIA DE LA IMAGEN ANTERIOR: antes de aplicar cualquier cambio, examina la imagen generada en la parte {part_number - 1}. Comprueba qué se ha realizado correctamente, qué debe conservarse y si hay incoherencias reales que deban corregirse. No alteres lo que ya esté correcto. "
-                            f"PARTE {part_number} — CONTINUAR SOBRE EL RESULTADO DE LA PARTE {part_number - 1}. "
-                            f"Utiliza TU PROPIA ÚLTIMA IMAGEN FINAL GENERADA EN LA PARTE {part_number - 1} de esta misma "
-                            "conversación como ÚNICA FOTO BASE. Las imágenes adjuntas en esta solicitud son solo las "
-                            "referencias adicionales de esta parte, no la FOTO BASE. Conserva la misma identidad, rostro, "
-                            "proporciones y todos los cambios correctos de las partes anteriores. Aplica únicamente las "
-                            "instrucciones y referencias de esta parte; no reconstruyas a la persona desde cero ni sustituyas "
-                            "el resultado anterior por una referencia adjunta."
-                        )
-                        lines.append(
-                            f"EJECUTA LA PARTE {part_number}: edita la imagen generada en la parte anterior utilizando "
-                            "únicamente las referencias adjuntas de esta parte. Conserva todos los cambios previos y "
-                            "devuelve únicamente UNA imagen final independiente, con una sola escena continua a pantalla completa; no hagas collage, tríptico, díptico, hoja de contactos, montaje ni paneles con varias fotos. Si falta el resultado anterior en esta conversación, solicítalo; "
-                            "nunca lo sustituyas por la fotografía original."
-                        )
+                    lines.insert(0,
+                        f"TEXTO {part_number + 1} — CONTINUACIÓN DEL MISMO ENCARGO. REVISIÓN PREVIA OBLIGATORIA DE LA IMAGEN ANTERIOR: antes de aplicar cualquier cambio, examina la imagen generada en la parte {part_number - 1}. Comprueba qué se ha realizado correctamente, qué debe conservarse y si hay incoherencias reales que deban corregirse. No alteres lo que ya esté correcto. "
+                        f"PARTE {part_number} — CONTINUAR SOBRE EL RESULTADO DE LA PARTE {part_number - 1}. "
+                        f"Utiliza TU PROPIA ÚLTIMA IMAGEN FINAL GENERADA EN LA PARTE {part_number - 1} de esta misma "
+                        "conversación como ÚNICA FOTO BASE. Las imágenes adjuntas en esta solicitud son solo las "
+                        "referencias adicionales de esta parte, no la FOTO BASE. Conserva la misma identidad, rostro, "
+                        "proporciones y todos los cambios correctos de las partes anteriores. Aplica únicamente las "
+                        "instrucciones y referencias de esta parte; no reconstruyas a la persona desde cero ni sustituyas "
+                        "el resultado anterior por una referencia adjunta."
+                    )
+                    lines.append(
+                        f"EJECUTA LA PARTE {part_number}: edita la imagen generada en la parte anterior utilizando "
+                        "únicamente las referencias adjuntas de esta parte. Conserva todos los cambios previos y "
+                        "devuelve únicamente UNA imagen final independiente, con una sola escena continua a pantalla completa; no hagas collage, tríptico, díptico, hoja de contactos, montaje ni paneles con varias fotos. Si falta el resultado anterior en esta conversación, solicítalo; "
+                        "nunca lo sustituyas por la fotografía original."
+                    )
                 if 1 < part_number < len(chunks):
-                    if brief:
-                        lines.append(
-                            f"INTERMEDIATE RESULT FOR THE NEXT PART: this image will become the only BASE "
-                            f"for Part {part_number + 1}. Apply only this part's instructions; do not apply "
-                            "changes whose references are reserved for later parts."
-                        )
-                    else:
-                        lines.append(
-                            f"RESULTADO INTERMEDIO PARA LA SIGUIENTE PARTE: esta imagen será la única FOTO BASE "
-                            f"de la parte {part_number + 1}. Aplica únicamente las instrucciones de esta parte; "
-                            "no adelantes cambios cuyas referencias se han reservado para partes posteriores."
-                        )
+                lines.append(
+                    f"RESULTADO INTERMEDIO PARA LA SIGUIENTE PARTE: esta imagen será la única FOTO BASE "
+                    f"de la parte {part_number + 1}. Aplica únicamente las instrucciones de esta parte; "
+                    "no adelantes cambios cuyas referencias se han reservado para partes posteriores."
+                )
                 language = "en" if self.selected_image_style() == "Funko" else "es"
                 lines.append(
-                    multi_phase_flow_instruction(part_number, len(chunks), language=language)
+                multi_phase_flow_instruction(part_number, len(chunks), language=language)
                 )
-                lines.append(self.final_generation_review_line(brief))
+                lines.append(self.final_generation_review_line())
                 parts.append(("\n".join(lines), order))
         finally:
             for key, image in saved_slot_images.items():
@@ -2124,80 +1604,8 @@ class PromptMixin:
 
     # ------------------------------------------------------------------
     # MENSAJE BREVE (en inglés): mismas instrucciones, mucho menos texto
-    def _en(self, table, value):
-        return table.get(value, "") if value and value != AUTO else ""
 
-    def closing_lines_en(self, base_w, base_h):
-        return [
-            ("ONE-PASS GENERATION — IMPORTANT: use the BASE photo and ALL attached category references together in this single editing request. Apply all selected changes at once and return exactly ONE final image. Do not split the task into Part 1/Part 2, do not create an intermediate image and do not ask for a second turn." if self.image_style_enabled() else "ONE-PASS GENERATION — IMPORTANT: use the BASE photo and ALL attached category references together in this single editing request. Apply all selected changes at once and return exactly ONE final photograph. Do not split the task into Part 1/Part 2, do not create an intermediate image and do not ask for a second turn."),
-            (self.image_style_line_en() if self.image_style_enabled() else "Output a single highly photorealistic, natural-looking edited photograph, not an illustration or beauty-filtered image."),
-            ("" if self.image_style_enabled() else "Preserve realistic skin texture, natural facial asymmetry, believable anatomy, material behavior, reflections, shadows and camera perspective. Avoid plastic-looking skin, excessive retouching, artificial proportions, oversharpening and CGI appearance."),
-            self.output_framing_line_en(base_w, base_h),
-            "EXECUTE THE EDIT NOW: use the image generation/editing tool on the attached files and return the actual finished image. Do not offer to write or optimize another prompt. If the attachments are missing or inaccessible, explicitly ask the user to attach the listed image files; do not pretend to have them.",
-        ]
 
-    def adjustment_lines_en(self):
-        out = []
-        sizes = {
-            "Reducidos": "a modest bust volume, below average for this person's own build and chest frame",
-            "En la media": "an average, natural bust volume proportionate to this person's own build and chest frame",
-            "Por encima de la media": "a fuller bust volume, above average for this person's own build and chest frame",
-            # Backward compatibility with previously saved designs.
-            "Pequeño": "a modest bust volume, below average for this person's own build and chest frame",
-            "Mediano": "an average, natural bust volume proportionate to this person's own build and chest frame",
-            "Grande": "a fuller bust volume, above average for this person's own build and chest frame",
-        }
-        chest = self.chest_var.get()
-        if chest in sizes:
-            out.append(f"- BUST: adjust bust volume only to {sizes[chest]}. Do not assign or infer a bra cup size; keep anatomy realistic and naturally integrated under clothing.")
-        figs = {"Cintura más marcada": "a more defined, narrower waist", "Caderas más anchas": "wider, fuller hips",
-                "Reloj de arena": "an hourglass figure (defined waist with fuller hips)"}
-        if self.figure_var.get() in figs:
-            out.append(f"- FIGURE: give the person {figs[self.figure_var.get()]}, realistic and proportionate.")
-        height = self.height_var.get()
-        if height == "Más alto/a":
-            out.append("- HEIGHT: make the person look slightly taller by subtly adjusting overall proportions; do not distort head, hands or limbs.")
-        elif height == "Más bajo/a":
-            out.append("- HEIGHT: make the person look slightly shorter by subtly adjusting overall proportions; do not distort head, hands or limbs.")
-        builds = {"Más delgado/a": "a slimmer, more streamlined build", "Más corpulento/a": "a sturdier, fuller build",
-                  "Más musculoso/a": "a more muscular, defined build, without exaggeration"}
-        if self.build_var.get() in builds:
-            out.append(f"- BUILD: give the person {builds[self.build_var.get()]}.")
-        has_body_adjustments = (
-            chest in sizes
-            or self.figure_var.get() in figs
-            or height in ("Más alto/a", "Más bajo/a")
-            or self.build_var.get() in builds
-            or (self.check_vars.get("reducir_falda_shorts") is not None and self.check_vars["reducir_falda_shorts"].get() and getattr(self, "lower_clothing_var", None) is not None and self.lower_clothing_var.get() in ("Falda", "Shorts", "Pantalón corto"))
-        )
-        v = self.check_vars
-        if v["sin_vello_facial"].get():
-            out.append("- COMPLETE FACIAL SHAVE: completely remove facial hair from the beard area, moustache, goatee, chin, cheeks, jawline and sideburns. Do not merely remove visible hair: also eliminate grey, bluish or dark beard shadow, follicle dots and any texture or tone suggesting freshly shaved stubble. Leave only these facial-hair growth areas clean, smooth and even, with a natural skin tone and a delicately softened/feminized appearance, without changing the person’s identity, facial shape or structure. Do not smooth or retouch the rest of the face.")
-        if v["sin_bulto"].get():
-            out.append("- SILHOUETTE: make the groin area under the clothing look smooth and flat, with no visible bulge.")
-        if v["sin_vello"].get():
-            out.append("- COMPLETE VISIBLE BODY-HAIR REMOVAL: inspect the entire BASE person from head to toe and completely remove body hair from EVERY area of skin exposed in the final image, without omissions: underarms, shoulders, chest, abdomen, back, upper arms, forearms, wrists, hands, fingers, thighs, knees, calves, ankles, insteps and toes, plus every other exposed skin area. Check EVERY area individually before delivery: no residual hair, fine body hair, dark follicle dots or visible hair shadow may remain. Correct every missed patch. Preserve anatomy, proportions, natural skin tone and skin texture; do not erase pores or imperfections. Do not remove scalp hair, eyebrows or eyelashes, or facial hair unless Complete Facial Shave is also selected.")
-        if v["piel_suave"].get():
-            out.append("- SKIN: after body-hair removal (if selected), apply light, selective surface softening without erasing realistic texture or the skin’s natural structure. Preserve anatomical folds appropriate to the pose (especially at knees, elbows and joints), subtle veins, small irregularities and natural tonal variation. Do not turn the legs, arms or abdomen into uniformly smooth, artificial render-like surfaces.")
-        else:
-            out.append("- NATURAL SKIN TEXTURE: when skin softening is not selected, preserve the BASE skin's natural pores, minor imperfections, real tonal variation and natural sheen. Do not apply automatic beauty smoothing or plastic skin")
-        if v["maquillaje_natural"].get() and not getattr(self, "makeup_references", []):
-            out.append("- NATURAL FEMININE MAKEUP: apply subtle everyday feminine makeup with a light realistic complexion, a touch of soft blush, gently defined eyes and brows, and a natural lip tint. Keep it understated and preserve realistic skin texture.")
-        lower_garment = getattr(self, "lower_clothing_var", None)
-        lower_garment = lower_garment.get() if lower_garment is not None else ""
-        if v.get("reducir_falda_shorts") and v["reducir_falda_shorts"].get() and lower_garment in ("Falda", "Shorts", "Pantalón corto"):
-            out.append("- SKIRT / SHORTS REDUCTION: slightly shorten the selected skirt or shorts ONLY at the bottom hem while preserving the original design, fabric, waistband, fit and natural proportions. If the selected lower garment is a skirt, it MUST remain one continuous single-piece skirt: never add a center seam, crotch division, split panel, shorts or trousers, regardless of bent, spread or raised legs in the pose reference. Do not apply to long trousers or other garments.")
-        crop_var = getattr(self, "crop_mode_var", None)
-        if crop_var is not None and crop_var.get() and getattr(self, "upper_clothing_var", None) is not None and self.upper_clothing_var.get() in ("Camiseta", "Top", "Sudadera"):
-            out.append("- CROP MODE: turn the selected T-shirt, top or sweatshirt into a cropped version by shortening ONLY its bottom hem so it ends above the waist, with a believable garment edge. Preserve the exact original neckline, shoulder cut, sleeves, straps and coverage from the upper-garment reference. NEVER remove sleeves or straps or convert it into a strapless top, bandeau or tank top to imitate the pose. If the BASE navel is visible, preserve its exact appearance and location; if the BASE has a navel piercing, integrate it naturally in the same location. Do not invent a piercing if it is absent from the BASE or not requested.")
-        if has_body_adjustments:
-            level = {
-                "Ligera": "light, small and discreet",
-                "Normal": "clearly visible while remaining natural",
-                "Fuerte": "strong and very noticeable",
-            }.get(self.intensity_var.get(), "moderate")
-            out.append(f"Apply all selected body adjustments with {level} intensity, without distorting the anatomy.")
-        return out
 
     def build_prompt_nails(self):
         """Construye el único prompt en castellano para el modo Solo uñas."""
@@ -2211,7 +1619,7 @@ class PromptMixin:
             "CONSERVACIÓN ABSOLUTA DE LA BASE: conserva exactamente la identidad, rostro, cuerpo, anatomía, manos, dedos, pies, dedos de los pies, piel, pose, ropa, accesorios, objetos, fondo, encuadre, perspectiva, punto de vista e iluminación. No inventes, añadas, reconstruyas, muevas ni hagas aparecer manos, pies o dedos ocultos. No cambies la pose, la ropa ni el recorte para mostrar uñas que no se ven. No alteres las uñas que no sean objeto de un cambio seleccionado.",
             "FUENTES INDEPENDIENTES: las uñas de las manos y las uñas de los pies son dos categorías separadas. Cada una utiliza exclusivamente su propia referencia si está adjunta. Nunca transfieras el diseño, color, forma, acabado ni ningún detalle de una categoría a la otra. Las referencias aportan únicamente el diseño de uñas correspondiente; nunca copies de ellas manos, pies, dedos, piel, anatomía, identidad ni pose.",
         ];
-        lines.extend(self.nail_skin_source_lines(english=False));
+        lines.extend(self.nail_skin_source_lines());
 
         if self.slots["unas_manos"].image is not None:
             filename = FILE_NAMES["unas_manos"];
