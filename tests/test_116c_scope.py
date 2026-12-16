@@ -151,7 +151,7 @@ class Cambiador116CScopeTests(unittest.TestCase):
         self.assertIn("exactamente 32 mm", review)
         self.assertIn("self.nail_size_review_line()", PROMPTS)
         self.assertIn("nail_size_review = self.nail_size_review_line()", PROMPTS)
-        self.assertIn("uña que quede más corta o más larga", review)
+        self.assertIn("corrige cualquier diferencia", review)
         self.assertIn("Tamaño 6 (20 mm)", review)
         self.assertIn("calibra proporcionalmente cada una de las diez opciones", review)
         self.assertIn("cutícula", review)
