@@ -140,7 +140,7 @@ class PromptMixin:
             "MODA": "FASHION", "MÚSICA": "MUSIC", "MUSICA": "MUSIC",
             "VIDEOJUEGOS": "VIDEO GAMES", "DEPORTES": "SPORTS",
             "CINE": "MOVIES", "SERIES": "TV SERIES", "ANIME": "ANIME",
-            "OTROS": "OTHER",
+            "OTROS": "OTHER", "COLECCIONISTA": "COLLECTOR", "COLECCION": "COLLECTION",
         }
         category = category_map.get(raw_category.upper(), raw_category.upper())
         series = getattr(self, "funko_series", "") or "Cambiador de Vic"
