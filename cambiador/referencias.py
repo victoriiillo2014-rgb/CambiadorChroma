@@ -116,6 +116,50 @@ def _reference_role_en(label):
     return "only the feature or category explicitly named in this reference label"
 
 
+def _reference_role_es(label):
+    """Describe en castellano la función exclusiva de cada categoría de referencia."""
+    value = str(label or "").casefold()
+    if "expresión" in value or "expresion" in value or "mirada" in value or "sonrisa" in value:
+        return "únicamente los rasgos de expresión facial seleccionados para esta referencia; nunca la postura corporal ni la identidad"
+    if "fondo" in value:
+        return (
+            "la escena y el fondo completos únicamente: entorno, arquitectura, mobiliario, "
+            "objetos, distribución, perspectiva, punto de vista de cámara, encuadre, proporción e iluminación"
+        )
+    if "pose" in value or "postura" in value:
+        return (
+            "la postura corporal completa únicamente: orientación del torso y la cabeza, hombros, "
+            "caderas, brazos, manos, dedos, piernas, pies, orientación de las extremidades, puntos "
+            "de apoyo y distribución del peso"
+        )
+    if "peinado" in value or "cabello" in value or "pelo" in value:
+        return "únicamente el peinado: corte, forma, longitud, raya, flequillo, volumen, textura y dirección"
+    if "uñas de manos" in value:
+        return "únicamente el diseño de las uñas de las manos: colores, dibujos, decoraciones, forma y acabado visibles"
+    if "uñas de pies" in value:
+        return "únicamente el diseño de las uñas de los pies: colores, dibujos, decoraciones, forma y acabado visibles"
+    if "calzado" in value or "zapato" in value:
+        return "únicamente el calzado: diseño, silueta, construcción, colores, materiales y detalles"
+    if "parte de arriba" in value or "prenda superior" in value:
+        return "únicamente el diseño de la prenda superior: escote, hombros, mangas, tirantes, corte, cobertura y detalles"
+    if "parte de abajo" in value or "prenda inferior" in value:
+        return "únicamente el diseño de la prenda inferior: construcción de falda, shorts o pantalón, corte, largo y detalles"
+    if "ropa general" in value or "vestuario general" in value or "ropa" in value:
+        return "únicamente el diseño de las prendas: tipo, corte, materiales, colores, estampados y construcción"
+    if "maquillaje" in value or "cosmético" in value or "cosmetico" in value:
+        return "únicamente la categoría de maquillaje o cosmética seleccionada; nunca el rostro ni la identidad de la persona de referencia"
+    if "tatuaje" in value:
+        return "únicamente el diseño del tatuaje: ilustración, trazos, colores y detalles que se aplicarán en la ubicación elegida"
+    if "tono de piel" in value:
+        return "únicamente el tono de piel, sin transferir identidad, rasgos faciales ni anatomía"
+    if any(word in value for word in (
+        "accesorio", "complemento", "gafas", "pendiente", "collar", "pulsera",
+        "reloj", "anillo", "bolso", "riñonera", "guante", "piercing",
+    )):
+        return "únicamente el accesorio o la categoría de accesorios indicada en esta referencia"
+    return "únicamente la característica o categoría indicada expresamente en la etiqueta de esta referencia"
+
+
 def image_index_manifest(base_filename, references, language="es"):
     """Build the exact per-package image numbering and exclusive role map."""
     if language == "en":
@@ -127,7 +171,7 @@ def image_index_manifest(base_filename, references, language="es"):
         for number, item in enumerate(references, start=2):
             filename = str(item.get("filename", "unnamed reference"))
             label = str(item.get("label") or item.get("category") or "reference")
-            role = _reference_role_en(label) if language == "en" else ""
+            role = _reference_role_en(label)
             lines.append(
                 f"IMAGE {number} = {filename} — {label}. EXCLUSIVE ROLE: {role}. "
                 "Do not copy the reference person's identity, face, skin, anatomy, pose, clothing, accessories or background unless that exact item is the assigned role."
@@ -138,17 +182,27 @@ def image_index_manifest(base_filename, references, language="es"):
         )
     else:
         lines = [
-            "MAPA DE ÍNDICES / ORDEN DE ADJUNTOS — utiliza esta correspondencia exacta entre archivo e imagen.",
-            f"IMAGEN 1 = BASE ({base_filename}) en la primera fase; en una continuación, imagen 1 significa el resultado generado anteriormente.",
-            "Los archivos de referencia siguientes siguen exactamente el orden de adjuntos que prepara Cambiador. Comprueba tanto el número de imagen como el nombre de archivo; nunca adivines ni intercambies índices.",
+            "MAPA DE IMÁGENES NUMERADAS — ESTA ES LA ÚNICA CORRESPONDENCIA AUTORITATIVA ENTRE CADA IMAGEN Y SU FUNCIÓN.",
+            f"IMAGEN 1 = BASE ({base_filename}) en la primera fase. Es la fuente de identidad y anatomía, salvo las características asignadas expresamente a una referencia específica o a un cambio seleccionado. En una fase de continuación, IMAGEN 1 es el resultado generado anteriormente y sirve únicamente como lienzo de continuidad; las referencias originales de cada categoría conservan su autoridad.",
+            "Los números siguientes se asignan dinámicamente según el orden exacto de adjuntos preparado para ESTE paquete. Utiliza conjuntamente el número y el nombre del archivo. Cada referencia tiene una función exclusiva; ignora cualquier característica incidental o ajena que aparezca en esa fotografía.",
         ]
         for number, item in enumerate(references, start=2):
             filename = str(item.get("filename", "referencia sin nombre"))
             label = str(item.get("label") or item.get("category") or "referencia")
-            lines.append(f"IMAGEN {number} = {filename} — {label}. Esta imagen controla únicamente esa categoría.")
-        lines.append("Si la plataforma receptora muestra una numeración visual diferente, utiliza el nombre exacto del archivo y la descripción de categoría como correspondencia autoritativa; nunca transfieras contenido entre referencias.")
-    return "\n".join(lines)
-
+            role = _reference_role_es(label)
+            lines.append(
+                f"IMAGEN {number} = {filename} — {label}. FUNCIÓN EXCLUSIVA: {role}. "
+                "No copies la identidad, el rostro, la piel, la anatomía, la postura, la ropa, "
+                "los accesorios ni el fondo de la persona de referencia, salvo que ese elemento "
+                "exacto sea la función asignada a esa fotografía."
+            )
+        lines.append(
+            "Nunca intercambies números de imagen, deduzcas la función por la prominencia visual "
+            "ni transfieras detalles entre referencias. Si una categoría no tiene una fotografía "
+            "adjunta, sigue el control correspondiente de Cambiador y su alternativa existente; "
+            "no inventes una referencia sustituta."
+        )
+    return "\\n".join(lines)
 
 def ordered_package_files(package_dir, base_filename, references, include_message=True):
     """Return existing files in the exact order described by the prompt: BASE, refs, message."""
