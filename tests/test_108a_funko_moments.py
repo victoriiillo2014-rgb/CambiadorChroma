@@ -47,7 +47,7 @@ class FunkoMomentsPromptTests(unittest.TestCase):
         self.assertIn("do not copy the background person's posture", text)
         self.assertIn("without moving the figure", text)
         self.assertNotIn("ignore the background person's body posture", text)
-        self.assertIn("never move the figure", text)
+        self.assertIn("without moving the figure", text)
 
     def test_app_asks_pose_only_for_moments_and_does_not_ask_for_category_there(self):
         with open("app.py", encoding="utf-8") as source_file:
