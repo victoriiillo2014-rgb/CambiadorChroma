@@ -76,7 +76,23 @@ class PromptMixin:
         written = []
         for filename, source_path in documents:
             destination = target_dir / filename
-            destination.write_text(source_path.read_text(encoding="utf-8"), encoding="utf-8")
+            content = source_path.read_text(encoding="utf-8")
+            if filename == "Texto_1_Reglas_generales.txt":
+                # Los maestros permanecen intactos; solo el ejemplar adjunto se armoniza
+                # con la norma vigente de generación exclusivamente en castellano.
+                content = content.replace(
+                    "La única excepción es Funko: sus explicaciones e instrucciones específicas "
+                    "pueden redactarse en inglés, incluido su bloque dentro del prompt final. "
+                    "Ningún otro estilo o función tiene esa excepción.",
+                    "Funko también debe redactarse exclusivamente en castellano, incluidas sus "
+                    "explicaciones, instrucciones específicas y su bloque dentro del mensaje final. "
+                    "No existe ninguna excepción lingüística para estilos ni funciones."
+                )
+                if "pueden redactarse en inglés" in content:
+                    raise ValueError(
+                        "El ejemplar de Texto 1 aún contiene una excepción de generación en inglés."
+                    )
+            destination.write_text(content, encoding="utf-8")
             written.append(destination)
         return tuple(written)
 
