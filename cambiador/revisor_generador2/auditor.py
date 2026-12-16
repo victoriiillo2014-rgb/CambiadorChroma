@@ -20,7 +20,9 @@ class RevisorGenerador2:
         """Audita los cambios específicos contra adjustment_lines() en solo lectura."""
         from hashlib import sha256
 
-        from cambiador.generador2.legacy_adjustments import build_legacy_adjustment_catalog
+        from cambiador.generador2.legacy_adjustments import (
+            build_legacy_adjustment_catalog,
+        )
         from cambiador.generador2.snapshot import capture_selection_snapshot
 
         snapshot = capture_selection_snapshot(app)
