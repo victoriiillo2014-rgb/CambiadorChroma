@@ -1099,7 +1099,7 @@ class App(PromptMixin, BaseTk):
         sb.columnconfigure(0, weight=1)
         sb.columnconfigure(1, weight=0)
         sb.columnconfigure(2, weight=1)
-        status_text = "Consejo: pulsa «Ver» o haz clic en una miniatura para ampliarla. Doble clic en un accesorio para verlo. Ctrl+V pega una imagen en el hueco activo."
+        status_text = ""
         if DND_FILES is not None:
             status_text += " También puedes arrastrar imágenes desde una carpeta a cada hueco."
         self.status = ttk.Label(
