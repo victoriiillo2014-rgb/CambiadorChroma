@@ -50,6 +50,7 @@ def capture_selection_snapshot(app: Any) -> SelectionSnapshot:
         "evitar_escote": bool(_value(app, "avoid_cleavage_var", False)),
         "modo_crop": bool(_value(app, "crop_mode_var", False)),
         "estilo_imagen": _value(app, "image_style_var", "Fotorealista"),
+        "estilo_mensaje": _value(app, "prompt_style_var", "Único"),
         "funko_edicion": getattr(app, "funko_edition", "Normal"),
         "funko_nombre": getattr(app, "funko_name", ""),
         "funko_tipo": getattr(app, "funko_type", ""),
@@ -63,7 +64,6 @@ def capture_selection_snapshot(app: Any) -> SelectionSnapshot:
         "conservar_color_pelo_base": bool(
             _value(app, "hair_ref_preserve_color_var", False)
         ),
-        "formato_salida": _value(app, "output_format_var", ""),
         "persona_fondo_cantidad": int(getattr(app, "background_person_count", 0) or 0),
         "persona_fondo_x1": None,
         "persona_fondo_y1": None,
@@ -110,11 +110,15 @@ def capture_selection_snapshot(app: Any) -> SelectionSnapshot:
         if key != "base"
     }
     references["base"] = _has_image(slots.get("base"))
-    for index, item in enumerate(getattr(app, "makeup_references", []) or []):
+    makeup_references = getattr(app, "makeup_references", []) or []
+    references["maquillaje"] = bool(makeup_references) or references.get("maquillaje", False)
+    for index, item in enumerate(makeup_references):
         category = str(item.get("category", ""))
         references[f"maquillaje:{index}:{category}"] = True
         modifiers[f"maquillaje:{index}:categoria"] = category
-    for index, item in enumerate(getattr(app, "accessories", []) or []):
+    accessories = getattr(app, "accessories", []) or []
+    references["accesorios"] = bool(accessories)
+    for index, item in enumerate(accessories):
         kind = str(item.get("kind", ""))
         references[f"accesorio:{index}:{kind}"] = True
         modifiers[f"accesorio:{index}:tipo"] = kind
