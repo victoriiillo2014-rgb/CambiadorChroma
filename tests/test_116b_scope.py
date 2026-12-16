@@ -35,7 +35,7 @@ class CropAndStyleScopeTests(unittest.TestCase):
             end = VIEWS.index(next_class, start)
             dialog = VIEWS[start:end]
             with self.subTest(dialog=class_name):
-                self.assertIn('self.mode = tk.StringVar(value="select")', dialog)
+                self.assertIn('self.mode = tk.StringVar(master=parent, value="select")', dialog)
                 self.assertIn('text="Mover foto"', dialog)
                 self.assertIn('text="Seleccionar zona"', dialog) if "HairCropDialog" in class_name else self.assertIn('text="Seleccionar persona"', dialog)
                 self.assertIn('self.canvas.bind("<MouseWheel>", self._wheel_zoom)', dialog)
