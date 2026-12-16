@@ -3,8 +3,6 @@
 Este módulo solo clasifica selecciones; no redacta instrucciones ni sustituye
 las condiciones específicas del constructor histórico.
 """
-from __future__ import annotations
-
 from .conditions import is_fragment_selected
 from .models import InstructionFragment, SelectionSnapshot
 
