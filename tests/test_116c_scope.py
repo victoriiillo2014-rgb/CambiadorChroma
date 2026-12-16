@@ -17,6 +17,8 @@ from cambiador.constantes import (
 ROOT = Path(__file__).resolve().parents[1]
 APP = (ROOT / "app.py").read_text(encoding="utf-8")
 PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
+GENERATOR2 = (ROOT / "cambiador" / "generador_2.py").read_text(encoding="utf-8")
+PROMPTS += "\n" + GENERATOR2
 TEXT1 = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
 VIEWS = (ROOT / "cambiador" / "vistas_imagen.py").read_text(encoding="utf-8")
 WORKFLOW = (ROOT / ".github" / "workflows" / "build-1-16b-independent.yml").read_text(encoding="utf-8")
