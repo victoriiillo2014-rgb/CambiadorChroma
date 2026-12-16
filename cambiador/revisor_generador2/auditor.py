@@ -5,6 +5,15 @@ from .models import MasterLogicSnapshot, ReviewFinding, ReviewReport
 
 
 class RevisorGenerador2:
+    def review_against_app(
+        self, included_fragment_ids: tuple[str, ...], app: object
+    ) -> ReviewReport:
+        """Contrasta el resultado con el constructor activo, sin cambiarlo."""
+        from .legacy_master import capture_master_logic_from_app
+
+        master = capture_master_logic_from_app(app)
+        return self.review(included_fragment_ids, master)
+
     def review(
         self, included_fragment_ids: tuple[str, ...], master: MasterLogicSnapshot
     ) -> ReviewReport:
