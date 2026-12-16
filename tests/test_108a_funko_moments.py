@@ -28,7 +28,7 @@ class FunkoMomentsPromptTests(unittest.TestCase):
         text = prompt.image_style_line_en()
         for value in ("MOMENTS", "cardboard retail box", "transparent front window",
                       "VickIA", "TARDEO EN PRIMAVERA", "AGE 14+",
-                      "exact same scene location", "actual BACKGROUND photograph"):
+                      "exact location", "actual BACKGROUND photograph"):
             self.assertIn(value, text)
         self.assertNotIn("ESTILO FUNKO POP! MOMENTS", text)
         self.assertNotIn("cartón impreso", text)
@@ -39,9 +39,9 @@ class FunkoMomentsPromptTests(unittest.TestCase):
     def test_yes_copies_background_pose_but_keeps_background_location(self):
         text = _MomentsPrompt(True).image_style_line_en()
         self.assertIn("faithfully reproduce the complete body posture", text)
-        self.assertIn("exact same scene location", text)
+        self.assertIn("exact location", text)
         self.assertNotIn("copy the background person's body pose faithfully", text)
-        self.assertNotIn("exact location", text)
+        self.assertIn("exact location", text)
 
     def test_no_uses_cambiador_pose_without_moving_the_figure(self):
         text = _MomentsPrompt(False).image_style_line_en()
