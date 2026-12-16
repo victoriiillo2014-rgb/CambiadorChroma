@@ -16,8 +16,8 @@ def fragment(identifier, category, selector, text, priority=100, required=()):
 
 def test_only_selected_categories_are_rendered():
     catalog = InstructionCatalog([
-        fragment("hair", "cabello", "hair", "Cambiar cabello."),
-        fragment("clothes", "ropa", "clothes", "Cambiar ropa."),
+        fragment("hair", "cabello", "hair", "Cambiar cabello.", priority=10),
+        fragment("clothes", "ropa", "clothes", "Cambiar ropa.", priority=20),
         fragment("nails", "unas", "nails", "Cambiar uñas."),
     ])
     result = Generador2Modular(catalog).build(
