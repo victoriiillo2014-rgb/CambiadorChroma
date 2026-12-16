@@ -331,6 +331,117 @@ class PromptMixin:
             "another style and do not alter any source-defined content."
         )
 
+    def image_style_prompt_line(self):
+        """Bloque de estilo en castellano; Funko conserva su bloque inglés autorizado."""
+        if self.selected_image_style() == "Funko":
+            return self.image_style_line_en()
+
+        style = self.selected_image_style()
+        scope = (
+            "REGLA GLOBAL DEL ESTILO VISUAL — PRIORIDAD MÁXIMA: el estilo seleccionado cambia únicamente "
+            "el medio de representación y el acabado visual característico. No autoriza decisiones "
+            "creativas sobre el contenido. No inventes, añadas, elimines, sustituyas, embellezcas, "
+            "simplifiques, reorganices ni reinterpretes personas, ropa, accesorios, objetos, decoraciones, "
+            "arquitectura o detalles del fondo. La imagen 1 / BASE sigue siendo la fuente de identidad. "
+            "Cada referencia numerada conserva exclusivamente la función de su categoría; no tomes "
+            "características incidentales de otra fotografía. Si existe FONDO, controla en exclusiva la "
+            "escena, el entorno, los objetos, el punto de vista de cámara, el encuadre, la perspectiva y "
+            "la proporción. POSE controla únicamente la postura corporal cuando se haya aportado; en su "
+            "ausencia, respeta la autoridad de postura ya definida por Cambiador. Conserva la orientación "
+            "izquierda/derecha, ubicación, escala, recorte y composición originales. No impongas otro "
+            "ángulo de cámara, recorte, orientación del lienzo, proporción, escenario, plataforma, "
+            "mobiliario, base o fondo. No mezcles estilos. Devuelve una sola imagen.\n\n"
+        )
+
+        if style == "Fotorealista":
+            return scope + (
+                "ESTILO DE FOTOGRAFÍA FOTORREALISTA: produce una fotografía creíble, no CGI, render 3D, "
+                "ilustración ni imagen con filtro de belleza. Respeta la iluminación, exposición, balance "
+                "de blancos, perspectiva de lente, profundidad de campo, nitidez natural, sombras y "
+                "reflejos definidos por las fotografías de origen. La piel debe conservar poros, textura "
+                "fina y variaciones tonales naturales. Representa el cabello mediante mechones y fibras "
+                "naturales, y conserva la textura física propia de cada tejido, material, calzado, accesorio "
+                "y superficie. Integra manos, dedos, pies y uñas con anatomía y aspecto fotográfico natural. "
+                "Evita piel plástica, suavizado uniforme, simetría artificial, exceso de enfoque, brillo "
+                "sintético, bordes recortados y composiciones que parezcan pegatinas. Solo admite un grano "
+                "de sensor muy sutil cuando sea coherente con la exposición y el ISO; no añadas grano "
+                "decorativo, desenfoque ni efectos de lente artificiales."
+            )
+        if style == "Anime":
+            return scope + (
+                "ESTILO DE ILUSTRACIÓN ANIME: transforma la representación de toda la misma imagen en una "
+                "ilustración anime coherente, con líneas propias del anime, sombreado cel controlado, "
+                "zonas de color ilustradas limpias y materiales cuidadosamente definidos. Conserva sin "
+                "cambios la identidad, rasgos faciales reconocibles, expresión, anatomía, proporciones, "
+                "posiciones de manos y pies, postura, ropa, diseño de prendas, peinado, colores, accesorios, "
+                "maquillaje, uñas y todos los detalles de la escena. Estiliza únicamente su representación; "
+                "no rediseñes el contenido. No embellezcas el rostro, agrandes ni remodeles los ojos, "
+                "cambies proporciones corporales, simplifiques prendas ni introduzcas elementos, efectos, "
+                "símbolos o decoraciones anime que no se hayan solicitado."
+            )
+        if style == "Pixar":
+            return scope + (
+                "ESTILO DE ANIMACIÓN 3D DE LARGOMETRAJE: representa la misma escena completa como una "
+                "imagen de animación 3D de alta calidad, con volúmenes modelados suavemente, materiales "
+                "táctiles, mechones de cabello bien definidos, ojos expresivos pero fieles a la identidad "
+                "y luz cinematográfica coherente. Conserva exactamente la persona, estructura facial "
+                "reconocible, expresión, anatomía, proporciones, manos, pies, postura, orientación "
+                "izquierda/derecha, ropa, cabello, colores, accesorios, gafas, maquillaje, uñas, objetos "
+                "y fondo. No simplifiques ningún detalle definido por las referencias. FIDELIDAD DEL "
+                "CALZADO: conserva cada característica visible del zapato en su referencia asignada: "
+                "silueta, bloques de color, cordones, ojales, costuras, paneles, cierres, forma de suela, "
+                "texturas, marcas y pequeños adornos. No omitas, difumines, simplifiques ni inventes "
+                "detalles del calzado. La salida debe ser una escena completa y continua, nunca collage, "
+                "tríptico, díptico, mosaico, montaje, recuadro ni imagen multipanel."
+            )
+        if style == "Pixel Art":
+            return scope + (
+                "ESTILO PIXEL ART: reconstruye la imagen completa como auténtico pixel art 2D de baja "
+                "resolución, de videojuego retro, como si cada forma se hubiera construido píxel a píxel "
+                "para un juego clásico de 16 bits y ampliado mediante vecino más cercano. Debe estar "
+                "formado por bloques cuadrados de píxeles grandes y diferenciados, agrupaciones de píxeles "
+                "deliberadas, siluetas escalonadas, contornos dentados, paleta limitada, áreas de color "
+                "de bordes duros y tramado intencionado. La cuadrícula gruesa debe apreciarse claramente "
+                "a tamaño normal. No apliques un filtro pixelado superficial sobre una ilustración suave "
+                "de alta resolución. Debe parecer pixel art auténtico, no anime, manga, cel shading, arte "
+                "vectorial, pintura digital suave, render 3D ni fotografía filtrada. Traduce a grupos de "
+                "píxeles la misma identidad, expresión, anatomía, postura, ropa, cabello, colores, "
+                "accesorios, objetos, distribución del fondo, punto de vista, recorte y todos los detalles "
+                "definidos por las referencias. No omitas, inventes, desplaces ni rediseñes contenido."
+            )
+        if style == "LEGO":
+            return scope + (
+                "ESTILO DE MINIFIGURA LEGO: transforma a la persona en una minifigura LEGO articulada y "
+                "reconocible, con cabeza cilíndrica característica, cabello de plástico moldeado cuando "
+                "corresponda, rasgos faciales impresos, torso trapezoidal, brazos articulados, manos tipo "
+                "pinza y piernas rectangulares articuladas. Adapta fielmente a la geometría LEGO la ropa, "
+                "el calzado, el cabello y los accesorios seleccionados, incluidos sus detalles impresos "
+                "o moldeados. Conserva la postura real, posición de extremidades, orientación "
+                "izquierda/derecha, ubicación y escala de la figura, escena de fondo, objetos, punto de "
+                "vista de cámara, recorte, encuadre, iluminación y proporción definidos por las referencias. "
+                "No obligues a la figura a estar de pie, no añadas una base de montaje, no sustituyas el "
+                "fondo por ladrillos de plástico ni crees un escenario de estudio macro salvo que esos "
+                "elementos aparezcan en las referencias o se hayan solicitado expresamente. No añadas "
+                "accesorios, logotipos ni textos LEGO que no formen parte del contenido seleccionado."
+            )
+        if style == "GTA":
+            return scope + (
+                "ESTILO DE ILUSTRACIÓN PROMOCIONAL INSPIRADA EN GTA: representa la misma escena mediante "
+                "formas ilustradas semirrealistas, contornos definidos y limpios, bloques de color con "
+                "cel shading controlado, contraste marcado pero coherente, luces deliberadas y paleta "
+                "vibrante. Conserva exactamente los rasgos de identidad, estructura facial, anatomía, "
+                "proporciones, manos, pies, postura, orientación izquierda/derecha, ropa, peinado, colores, "
+                "accesorios, gafas, maquillaje, uñas, objetos, fondo, punto de vista, recorte, encuadre y "
+                "cada detalle específico de las referencias. Cambia únicamente el tratamiento ilustrado. "
+                "No añadas personajes de videojuegos, armas, vehículos, escenarios, logotipos, títulos, "
+                "marcas de agua, elementos de interfaz, barras de carga ni textos como LOADING o Grand "
+                "Theft Auto. La ilustración final no debe contener logotipos ni letras añadidas."
+            )
+        return scope + (
+            "ESTILO VISUAL: aplica únicamente el estilo seleccionado expresamente en Cambiador. No "
+            "deduzcas ni mezcles otro estilo y no alteres ningún contenido definido por las fuentes."
+        )
+
     @staticmethod
     def fidelity_lines_en():
         return [
@@ -1280,7 +1391,7 @@ class PromptMixin:
             "original.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas"
             else ("original.jpg" if self.base_is_normal else "mono.jpg")
         )
-        prompt += "\n\n" + image_index_manifest(base_filename, order, language="en")
+        prompt += "\n\n" + image_index_manifest(base_filename, order, language=("en" if self.selected_image_style() == "Funko" else "es"))
         prompt += "\n\n" + self.final_generation_review_line(english)
         prompt = self.add_general_visual_rules_instruction(prompt)
         return prompt, order
@@ -2122,7 +2233,7 @@ class PromptMixin:
                 f"AJUSTES SELECCIONADOS PARA LAS UÑAS DE LAS MANOS ({nail_desc}): aplica todos los valores indicados con precisión y modifica exclusivamente esos atributos de las uñas de las manos. Si existe referencia de manos, úsala como fuente para todos los demás detalles no modificados; si no existe, conserva esos detalles de la BASE. Estos ajustes nunca deben modificar las uñas de los pies ni sustituir su referencia o su color."
             );
 
-        lines.append(self.image_style_line_en())
+        lines.append(self.image_style_prompt_line())
 
         extra = self.extra.get("1.0", "end").strip();
         if extra:
