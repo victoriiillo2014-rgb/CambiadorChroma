@@ -12,9 +12,12 @@ def is_fragment_selected(
     if not fragment.selector_keys:
         return False
     for key in fragment.selector_keys:
-        if key in snapshot.selectors and _active(snapshot.selectors[key]):
-            return True
-        if key in snapshot.modifiers and _active(snapshot.modifiers[key]):
+        # Un modificador derivado puede invalidar un control bruto por elegibilidad
+        # (por ejemplo, crop sin una referencia de prenda compatible).
+        if key in snapshot.modifiers:
+            if _active(snapshot.modifiers[key]):
+                return True
+        elif key in snapshot.selectors and _active(snapshot.selectors[key]):
             return True
         if snapshot.references.get(key):
             return True
