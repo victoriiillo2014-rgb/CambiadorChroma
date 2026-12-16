@@ -16,7 +16,7 @@ def is_fragment_selected(
             return True
         if key in snapshot.modifiers and _active(snapshot.modifiers[key]):
             return True
-        if key in snapshot.references and snapshot.references[key]:
+        if snapshot.references.get(key):
             return True
     return False
 
