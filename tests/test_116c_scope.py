@@ -2,6 +2,8 @@
 import unittest
 from pathlib import Path
 
+from cambiador.prompts import PromptMixin
+
 from cambiador.constantes import (
     NAIL_LENGTH_DESCRIPTIONS,
     NAIL_LENGTH_LEVELS,
@@ -42,6 +44,61 @@ class Cambiador116CScopeTests(unittest.TestCase):
             with self.subTest(option=option):
                 self.assertIn(f"{mm} mm", option)
                 self.assertIn(f"{mm} mm", NAIL_LENGTH_DESCRIPTIONS[option])
+
+    def test_nail_selector_label_and_descriptions_do_not_repeat_size(self):
+        self.assertIn('combo_row(nails_f, 1, "Tamaño:"', APP)
+        for option, description in NAIL_LENGTH_DESCRIPTIONS.items():
+            with self.subTest(option=option):
+                self.assertNotIn("Tamaño", description)
+
+    def test_selected_checkboxes_and_skin_tone_reach_spanish_prompt_rules(self):
+        class Value:
+            def __init__(self, value):
+                self.value = value
+
+            def get(self):
+                return self.value
+
+        class AdjustmentPrompt(PromptMixin):
+            def __init__(self):
+                self.chest_var = Value("Sin cambios")
+                self.figure_var = Value("Sin cambios")
+                self.height_var = Value("Sin cambios")
+                self.build_var = Value("Sin cambios")
+                self.skin_tone_var = Value("Ébano")
+                self.lower_clothing_var = Value("Falda")
+                self.upper_clothing_var = Value("Camiseta")
+                self.crop_mode_var = Value(False)
+                self.makeup_references = []
+                self.check_vars = {
+                    "sin_vello_facial": Value(True),
+                    "sin_bulto": Value(False),
+                    "sin_vello": Value(False),
+                    "piel_suave": Value(False),
+                    "maquillaje_natural": Value(True),
+                    "reducir_falda_shorts": Value(False),
+                }
+
+        rules = AdjustmentPrompt().adjustment_lines()
+        joined = "\\n".join(rules)
+        self.assertIn("AFЕITADO FACIAL COMPLETO".replace("Е", "E"), joined)
+        self.assertIn("elimina también la sombra gris, azulada u oscura", joined)
+        self.assertIn("MAQUILLAJE NATURAL FEMENINO", joined)
+        self.assertIn("APLICACIÓN OBLIGATORIA Y VISIBLE", joined)
+        self.assertIn("TONO DE PIEL", joined)
+        self.assertIn("rango dinámico", joined)
+        self.assertNotIn("COMPLETE FACIAL SHAVE", joined)
+        self.assertNotIn("NATURAL FEMININE MAKEUP", joined)
+
+    def test_non_funko_prompt_has_no_english_pose_reference_fallback(self):
+        self.assertNotIn(
+            "reference exclusively for the selected facial expression features",
+            PROMPTS,
+        )
+        self.assertIn(
+            "referencia exclusivamente para los rasgos de expresión facial seleccionados",
+            PROMPTS,
+        )
 
     def test_no_creative_freedom_principle_and_reference_exclusivity_are_authoritative(self):
         self.assertIn("Principio rector — IMPEDIR LIBERTADES CREATIVAS DE LA IA", TEXT1)
