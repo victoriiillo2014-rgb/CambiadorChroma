@@ -172,16 +172,27 @@ SKIN_TONE_DESCRIPTIONS = {
         "iluminadas y en sombra."
     ),
 }
-NAIL_LENGTH_OPTIONS = [AUTO, "Muy cortas", "Cortas", "Medias", "Largas", "Muy largas", "Extremas"]
-# Escala visual más marcada: milímetros de borde libre que sobresalen de la punta del dedo.
-# Rangos orientativos de proyecto para que cada nivel tenga una diferencia claramente visible.
+NAIL_LENGTH_OPTIONS = [
+    AUTO,
+    "Tamaño 1 — 5 mm — XS (Corta / Natural)",
+    "Tamaño 2 — 8 mm — S (Corta de salón)",
+    "Tamaño 3 — 11 mm — M (Media)",
+    "Tamaño 4 — 14 mm — M / L (Media-larga)",
+    "Tamaño 5 — 17 mm — L (Larga)",
+    "Tamaño 6 — 20 mm — L / XL (Muy larga)",
+    "Tamaño 7 — 23 mm — XL (Extra larga)",
+    "Tamaño 8 — 26 mm — XXL (Extrema)",
+    "Tamaño 9 — 29 mm — XXL (Casi 3 cm de borde libre)",
+    "Tamaño 10 — 32 mm — XXXL (Más de 3 cm fuera del dedo)",
+]
+# Los milímetros indican el borde libre que sobresale de la punta del dedo.
 NAIL_LENGTH_LEVELS = {
-    "Muy cortas": 0, "Cortas": 1, "Medias": 2, "Largas": 3,
-    "Muy largas": 4, "Extremas": 5,
+    option: level
+    for level, option in enumerate(NAIL_LENGTH_OPTIONS[1:], start=1)
 }
 NAIL_LENGTH_MM = {
-    "Muy cortas": 1, "Cortas": 5, "Medias": 10,
-    "Largas": 16, "Muy largas": 22, "Extremas": 26,
+    option: mm
+    for option, mm in zip(NAIL_LENGTH_OPTIONS[1:], (5, 8, 11, 14, 17, 20, 23, 26, 29, 32))
 }
 NAIL_SHAPE_OPTIONS = [AUTO, "Cuadradas", "Cuadradas redondeadas", "Redondas", "Ovaladas", "Almendra",
                       "Estilete", "Bailarina (coffin)"]
@@ -200,12 +211,16 @@ INTENSITY_DESCRIPTIONS_EN = {
     "Fuerte": "Very noticeable and pronounced changes.",
 }
 NAIL_LENGTH_DESCRIPTIONS = {
-    "Muy cortas": "Nivel 0 · 1 mm de borde libre desde la punta del dedo.",
-    "Cortas": "Nivel 1 · 5 mm de borde libre desde la punta del dedo.",
-    "Medias": "Nivel 2 · 10 mm de borde libre desde la punta del dedo.",
-    "Largas": "Nivel 3 · 16 mm de borde libre desde la punta del dedo.",
-    "Muy largas": "Nivel 4 · 22 mm de borde libre desde la punta del dedo. Extra largas y muy exageradas.",
-    "Extremas": "Nivel 5 · 26 mm de borde libre desde la punta del dedo. Extremadamente largas, dramáticas y muy prominentes.",
+    "Tamaño 1 — 5 mm — XS (Corta / Natural)": "Tamaño 1 · 5 mm de borde libre: longitud corta y natural, apenas sobresale de la yema.",
+    "Tamaño 2 — 8 mm — S (Corta de salón)": "Tamaño 2 · 8 mm de borde libre: longitud corta de salón, claramente visible pero discreta.",
+    "Tamaño 3 — 11 mm — M (Media)": "Tamaño 3 · 11 mm de borde libre: longitud media, con una extensión equilibrada.",
+    "Tamaño 4 — 14 mm — M / L (Media-larga)": "Tamaño 4 · 14 mm de borde libre: longitud media-larga, con extensión evidente.",
+    "Tamaño 5 — 17 mm — L (Larga)": "Tamaño 5 · 17 mm de borde libre: longitud larga, sobresale claramente del dedo.",
+    "Tamaño 6 — 20 mm — L / XL (Muy larga)": "Tamaño 6 · 20 mm de borde libre: longitud muy larga, estilizada y prominente.",
+    "Tamaño 7 — 23 mm — XL (Extra larga)": "Tamaño 7 · 23 mm de borde libre: longitud extra larga, muy visible.",
+    "Tamaño 8 — 26 mm — XXL (Extrema)": "Tamaño 8 · 26 mm de borde libre: longitud extrema, muy pronunciada.",
+    "Tamaño 9 — 29 mm — XXL (Casi 3 cm de borde libre)": "Tamaño 9 · 29 mm de borde libre: casi 3 cm fuera de la punta del dedo.",
+    "Tamaño 10 — 32 mm — XXXL (Más de 3 cm fuera del dedo)": "Tamaño 10 · 32 mm de borde libre: más de 3 cm fuera del dedo, la longitud máxima de la escala.",
 }
 NAIL_LENGTH_DESCRIPTIONS_EN = {
     "Muy cortas": "Very short nails, exactly 1 mm free edge.",
@@ -281,8 +296,18 @@ HAIRSTYLE_EN = {"Suelto": "worn down", "Coleta alta": "high ponytail", "Coleta b
                 "Con ondas": "waves", "Liso": "straight", "Rizado": "curly"}
 HAIR_LENGTH_EN = {"Muy corto": "very short", "Corto": "short", "Media melena": "medium length",
                   "Por los hombros": "shoulder-length", "Largo": "long", "Muy largo": "very long"}
-NAIL_LENGTH_EN = {"Muy cortas": "very short", "Cortas": "short", "Medias": "medium",
-                  "Largas": "long", "Muy largas": "extra long", "Extremas": "extreme"}
+NAIL_LENGTH_EN = {
+    "Tamaño 1 — 5 mm — XS (Corta / Natural)": "size 1, XS, short and natural",
+    "Tamaño 2 — 8 mm — S (Corta de salón)": "size 2, S, salon-short",
+    "Tamaño 3 — 11 mm — M (Media)": "size 3, M, medium",
+    "Tamaño 4 — 14 mm — M / L (Media-larga)": "size 4, M/L, medium-long",
+    "Tamaño 5 — 17 mm — L (Larga)": "size 5, L, long",
+    "Tamaño 6 — 20 mm — L / XL (Muy larga)": "size 6, L/XL, very long",
+    "Tamaño 7 — 23 mm — XL (Extra larga)": "size 7, XL, extra-long",
+    "Tamaño 8 — 26 mm — XXL (Extrema)": "size 8, XXL, extreme",
+    "Tamaño 9 — 29 mm — XXL (Casi 3 cm de borde libre)": "size 9, XXL, nearly 3 cm",
+    "Tamaño 10 — 32 mm — XXXL (Más de 3 cm fuera del dedo)": "size 10, XXXL, over 3 cm",
+}
 NAIL_SHAPE_EN = {"Cuadradas": "square", "Cuadradas redondeadas": "squoval", "Redondas": "round", "Ovaladas": "oval",
                  "Almendra": "almond", "Estilete": "stiletto", "Bailarina (coffin)": "coffin"}
 NAIL_FINISH_EN = {"Brillo": "glossy", "Mate": "matte", "Efecto gel": "gel", "Glitter": "glitter",
