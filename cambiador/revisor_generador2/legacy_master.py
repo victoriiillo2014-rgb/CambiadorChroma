@@ -1,6 +1,4 @@
 """Adaptador de solo lectura entre el constructor histórico y el Revisor 2.0."""
-from __future__ import annotations
-
 
 from .models import MasterLogicSnapshot
 
