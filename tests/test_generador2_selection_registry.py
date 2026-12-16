@@ -61,3 +61,17 @@ def test_hand_and_foot_nail_references_activate_nails_category():
 def test_hair_reference_activates_hair_category_without_other_changes():
     snapshot = SelectionSnapshot(references={"peinado": True})
     assert selected_categories(snapshot) == ("cabello",)
+
+
+from cambiador.constantes import CHECK_OPTIONS
+from cambiador.generador2.conditions import CATEGORY_SELECTOR_KEYS
+
+
+def test_every_real_checkbox_from_app_constants_has_a_category():
+    registered = {
+        selector
+        for selectors in CATEGORY_SELECTOR_KEYS.values()
+        for selector in selectors
+    }
+    missing = {key for key, _label in CHECK_OPTIONS} - registered
+    assert missing == set()
