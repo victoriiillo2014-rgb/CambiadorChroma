@@ -33,7 +33,8 @@ jobs:
           tests.test_112d_split_manual_modifiers
           tests.test_directory_configuration
           tests.test_116h_scope
-          tests.test_116b_scope -v
+          tests.test_116b_scope
+          tests.test_116c_scope -v
       - name: Comprobar sintaxis Python
         run: python -m compileall -q app.py cambiador tests
       - name: Generar icono
