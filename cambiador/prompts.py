@@ -873,7 +873,7 @@ class PromptMixin:
         if build in build_text:
             out.append(f"- COMPLEXIÓN: {build_text[build]}.")
         skin = self.skin_tone_var.get()
-        skin_description = SKIN_TONE_DESCRIPTIONS.get(skin)
+        skin_description = SKIN_TONE_PROMPT_DESCRIPTIONS.get(skin)
         if skin_description:
             out.append(
                 f"- TONO DE PIEL: ajusta toda la piel visible de la persona de la foto BASE "
