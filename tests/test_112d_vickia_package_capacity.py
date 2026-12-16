@@ -181,7 +181,7 @@ class VickiaPackageCapacityTests(unittest.TestCase):
             PROMPTS,
         )
         self.assertIn("FIDELIDAD ABSOLUTA DE LA POSE", PROMPTS)
-        self.assertIn("POSE es la autoridad para la postura corporal completa", (ROOT / "Internal" / "Reglas_Visuales" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8"))
+        self.assertIn("Una referencia de POSE aporta exclusivamente la postura corporal completa", (ROOT / "Internal" / "Reglas_Visuales" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8"))
         start = APP.index("    def _copy_clothed_base_two_step(")
         end = APP.index("    def _copy_instructions_single(", start)
         vickia = APP[start:end]
