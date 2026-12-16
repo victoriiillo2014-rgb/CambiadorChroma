@@ -15,7 +15,12 @@ def resolve_dependencies(
     graph.add_nodes_from(selected_by_id)
     for fragment in selected:
         for dependency in fragment.required_fragments:
-            catalog.get(dependency)  # falla pronto si la dependencia no existe
+            try:
+                catalog.get(dependency)
+            except KeyError as exc:
+                raise ValueError(
+                    f"{fragment.id} declara una dependencia desconocida: {dependency}."
+                ) from exc
             if dependency not in selected_by_id:
                 raise ValueError(
                     f"{fragment.id} requiere {dependency}, pero ese fragmento no está activado."
