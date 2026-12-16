@@ -65,7 +65,7 @@ class PromptMixin:
         return main_content + "\n\n" + complement_content
 
     def write_general_visual_rules_files(self, target_dir):
-        """Guarda los dos documentos originales por separado en un paquete de generación."""
+        """Guarda copias separadas en el paquete sin alterar los dos documentos maestros."""
         self.general_visual_rules_text()  # valida ambos antes de escribir ninguno
         source_dir = self._integrity_rules_directory()
         target_dir = Path(target_dir)
