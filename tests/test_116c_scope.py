@@ -53,7 +53,7 @@ class Cambiador116CScopeTests(unittest.TestCase):
         self.assertIn("EXCLUSIVIDAD ABSOLUTA DE CADA REFERENCIA", PROMPTS)
 
     def test_garment_fidelity_preserves_exact_wearing_and_adapts_only_physics(self):
-        self.assertIn("longitud de las mangas y si está remangada", TEXT1)
+        self.assertIn("longitud real de cada manga y si está remangada", TEXT1)
         self.assertIn("abierta o cerrada, abotonada o desabrochada", TEXT1)
         self.assertIn("La adaptación física no autoriza a rediseñar la prenda", TEXT1)
         self.assertIn("FIDELIDAD EXACTA DE PRENDAS", PROMPTS)
