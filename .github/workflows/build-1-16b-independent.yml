@@ -1,8 +1,8 @@
-name: Build Cambiador 1.16b independiente
+name: Build Cambiador 1.16c independiente
 on:
   push:
     branches:
-      - 1.16b-independiente
+      - 1.16c-independiente
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,7 +10,7 @@ jobs:
   build-windows:
     runs-on: windows-latest
     steps:
-      - name: Descargar código de la rama 1.16b
+      - name: Descargar código de la rama 1.16c
         uses: actions/checkout@v4
         with:
           ref: ${{ github.ref_name }}
@@ -45,8 +45,8 @@ jobs:
         run: python generar_precarga.py
       - name: Construir aplicación independiente
         run: >
-          python -m PyInstaller --noconfirm --clean --windowed
-          --name Cambiador
+          python -m PyInstaller --noconfirm --clean --onedir --windowed
+          --name Cambiador --contents-directory Internal
           --icon=icono.ico
           --version-file version_info.txt
           --add-data "icono.ico;."
@@ -59,17 +59,18 @@ jobs:
       - name: Preparar ZIP de prueba
         shell: pwsh
         run: |
-          $folder = "Cambiador-1.16b_independiente"
+          $folder = "Cambiador-1.16c_independiente"
           New-Item -ItemType Directory -Force -Path $folder | Out-Null
           Copy-Item "dist/Cambiador/*" $folder -Recurse -Force
-          Copy-Item "cambiador/texto_1_integridad_visual.txt" "$folder/Texto_1_Reglas_generales.txt" -Force
-          Copy-Item "cambiador/complemento_integridad_visual.txt" "$folder/Complemento_Integridad_Visual.txt" -Force
+          if (-not (Test-Path "$folder/Internal/cambiador/texto_1_integridad_visual.txt")) { throw "Falta Texto 1 dentro de Internal." }
+          if (-not (Test-Path "$folder/Internal/cambiador/complemento_integridad_visual.txt")) { throw "Falta el complemento dentro de Internal." }
+          if ((Test-Path "$folder/Texto_1_Reglas_generales.txt") -or (Test-Path "$folder/Complemento_Integridad_Visual.txt")) { throw "Los TXT internos no deben quedar visibles en la raíz del paquete." }
           Copy-Item "README.md" $folder -Force
           Compress-Archive -Path "$folder/*" -DestinationPath "$folder.zip" -Force
       - name: Publicar ZIP como artefacto de prueba
         uses: actions/upload-artifact@v4
         with:
-          name: Cambiador-1.16b_independiente
-          path: Cambiador-1.16b_independiente.zip
+          name: Cambiador-1.16c_independiente
+          path: Cambiador-1.16c_independiente.zip
           if-no-files-found: error
           retention-days: 14
