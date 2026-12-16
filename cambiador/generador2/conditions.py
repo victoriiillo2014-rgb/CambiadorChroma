@@ -47,13 +47,11 @@ CATEGORY_SELECTOR_KEYS: dict[str, tuple[str, ...]] = {
     ),
     "unas": (
         "unas_manos", "unas_pies", "unas_longitud", "unas_forma",
-        "unas_acabado", "conservar_unas_manos", "conservar_unas_pies",
+        "unas_acabado",
     ),
     "ropa": (
-        "ropa", "parte_arriba", "parte_abajo", "tipo_prenda",
-        "tipo_prenda_arriba", "tipo_prenda_abajo", "piernas_al_descubierto",
-        "largo_prenda", "mangas", "evitar_escote", "modo_crop",
-        "reducir_falda_shorts",
+        "ropa", "parte_arriba", "parte_abajo", "piernas_al_descubierto",
+        "largo_prenda", "mangas", "modo_crop", "reducir_falda_shorts",
     ),
     "calzado": ("calzado",),
     "maquillaje": ("maquillaje", "maquillaje_natural"),
