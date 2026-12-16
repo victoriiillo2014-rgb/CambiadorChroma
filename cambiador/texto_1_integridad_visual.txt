@@ -15,7 +15,7 @@ Reglas obligatorias durante todo el encargo y todas sus partes. Se aplican al co
 
 Este documento reúne las reglas generales comunes de integridad visual, coherencia física, fidelidad y calidad fotográfica. Se aplica junto con el único mensaje de instrucciones que construye Cambiador. No existen modalidades «breve» y «detallada», ni deben generarse versiones paralelas, resúmenes alternativos o bloques generales duplicados. Todas las instrucciones aplicables forman un único encargo coherente.
 
-Las reglas generales se redactan en castellano. No se repiten en inglés ni se mantienen traducciones paralelas que puedan contradecirse. La única excepción son las instrucciones propias de determinados estilos visuales cuando su bloque específico esté diseñado en inglés; esa excepción no cambia el idioma de las reglas comunes. Las instrucciones exclusivas de VickIA permanecen en su apartado específico y solo se aplican cuando corresponda: no se duplican aquí ni se convierten en reglas generales para otros modos.
+Todo el contenido de Cambiador se redacta exclusivamente en castellano: interfaz, explicaciones, descripciones, instrucciones internas, reglas, referencias y prompts finales. No se repiten instrucciones en inglés ni se mantienen traducciones paralelas. La única excepción es Funko: sus explicaciones e instrucciones específicas pueden redactarse en inglés, incluido su bloque dentro del prompt final. Ningún otro estilo o función tiene esa excepción. Las instrucciones exclusivas de VickIA permanecen en su apartado específico y solo se aplican cuando corresponda: no se duplican aquí ni se convierten en reglas generales para otros modos.
 
 ### Prioridad de las órdenes y límites de edición
 
