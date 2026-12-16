@@ -90,6 +90,23 @@ def capture_selection_snapshot(app: Any) -> SelectionSnapshot:
     })
 
     slots = getattr(app, "slots", {}) or {}
+    clothing_type = str(selectors["tipo_prenda"])
+    lower_type = str(selectors["tipo_prenda_abajo"])
+    upper_type = str(selectors["tipo_prenda_arriba"])
+    modifiers["piernas_al_descubierto"] = bool(
+        selectors["piernas_al_descubierto"]
+        and clothing_type in ("Body", "Traje de baño")
+        and _has_image(slots.get("ropa"))
+    )
+    modifiers["modo_crop"] = bool(
+        selectors["modo_crop"]
+        and upper_type in ("Camiseta", "Top", "Sudadera")
+        and _has_image(slots.get("parte_arriba"))
+    )
+    modifiers["reducir_falda_shorts"] = bool(
+        modifiers.get("reducir_falda_shorts", False)
+        and lower_type in ("Falda", "Shorts", "Pantalón corto")
+    )
     references = {
         str(key): _has_image(slot)
         for key, slot in slots.items()
@@ -98,6 +115,8 @@ def capture_selection_snapshot(app: Any) -> SelectionSnapshot:
     references["base"] = _has_image(slots.get("base"))
     makeup_references = getattr(app, "makeup_references", []) or []
     references["maquillaje"] = any(item.get("image") is not None for item in makeup_references)
+    if references["maquillaje"]:
+        modifiers["maquillaje_natural"] = False
     for index, item in enumerate(makeup_references):
         category = str(item.get("category", ""))
         references[f"maquillaje:{index}:{category}"] = True
