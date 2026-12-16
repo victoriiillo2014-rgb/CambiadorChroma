@@ -44,7 +44,7 @@ class FakeApp:
             "peinado": Slot("hair-image"),
             "fondo": Slot(),
         }
-        self.accessories = [{"kind": "Gafas", "label": "Montura negra"}]
+        self.accessories = [{"kind": "Gafas", "label": "Montura negra", "location": ""}]
         self.makeup_references = []
         self.tattoos = []
         self.background_text = Variable("")
@@ -63,6 +63,7 @@ def test_snapshot_captures_only_the_current_selection():
     assert snapshot.references["peinado"] is True
     assert snapshot.references["fondo"] is False
     assert snapshot.references["accesorio:0:Gafas"] is True
+    assert snapshot.references["accesorios"] is True
     assert snapshot.modifiers["accesorio:0:tipo"] == "Gafas"
     assert snapshot.modifiers["accesorio:0:etiqueta"] == "Montura negra"
     assert snapshot.mode == "standard"
@@ -73,3 +74,20 @@ def test_snapshot_detects_nails_only_mode():
     app.base_is_normal = True
     app.base_description = "Solo uñas"
     assert capture_selection_snapshot(app).mode == "solo_unas"
+
+
+def test_snapshot_captures_tattoo_reference_and_its_real_location_fields():
+    app = FakeApp()
+    app.tattoos = [{
+        "filename": "tatuaje_01.jpg",
+        "image": object(),
+        "zone": "Brazo",
+        "detail": "Antebrazo izquierdo",
+        "location": "Brazo — Antebrazo izquierdo",
+    }]
+    snapshot = capture_selection_snapshot(app)
+    assert snapshot.references["tatuajes"] is True
+    assert snapshot.references["tatuaje:0"] is True
+    assert snapshot.modifiers["tatuaje:0:archivo"] == "tatuaje_01.jpg"
+    assert snapshot.modifiers["tatuaje:0:zona"] == "Brazo"
+    assert snapshot.modifiers["tatuaje:0:detalle"] == "Antebrazo izquierdo"
