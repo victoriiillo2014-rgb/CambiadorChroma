@@ -138,7 +138,7 @@ def test_legacy_adjustment_bridge_rejects_selector_snapshot_disagreement():
     )
 
     app = FakeApp()
-    app.figure_var.set("Sin editar")
+    app.figure_var.value = "Sin editar"
     app.adjustment_lines = lambda: [
         "- FIGURA: conseguir una cintura más definida y estrecha, de forma realista y proporcionada."
     ]
