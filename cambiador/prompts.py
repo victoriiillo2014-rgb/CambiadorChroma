@@ -1678,7 +1678,7 @@ class PromptMixin:
             "ENTREGA: devuelve únicamente la fotografía editada final, en una sola imagen. Si no puedes acceder a alguna fotografía adjunta, indícalo claramente y solicita que se adjunte; nunca finjas haberla recibido."
         );
         from .referencias import image_index_manifest
-        lines.append(image_index_manifest(base_filename, order, language=("en" if self.selected_image_style() == "Funko" else "es")))
+        lines.append(image_index_manifest(base_filename, order, language=self.prompt_language()))
         return "\n\n".join(lines), order;
 
     def build_prompt_detailed(self):
