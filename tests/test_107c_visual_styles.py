@@ -27,40 +27,44 @@ class _Prompt(PromptMixin):
 
 
 class VisualStylePromptTests(unittest.TestCase):
-    def test_photorealistic_is_default_and_has_one_english_style_block(self):
+    def test_photorealistic_default_prompt_is_spanish(self):
         prompt = _Prompt("Fotorealista")
         self.assertFalse(prompt.image_style_enabled())
-        self.assertIn("PHOTOREALISTIC CAMERA-IMAGE STYLE ONLY", prompt.image_style_line_en())
-        self.assertNotIn("ESTILO VISUAL", prompt.image_style_line_en())
-        self.assertIn("natural camera-sensor grain", prompt.image_style_line_en())
-        self.assertIn("do not add decorative film grain", prompt.image_style_line_en())
+        text = prompt.image_style_prompt_line()
+        self.assertIn("ESTILO DE FOTOGRAFÍA FOTORREALISTA", text)
+        self.assertIn("grano de sensor", text)
+        self.assertNotIn("PHOTOREALISTIC CAMERA-IMAGE STYLE ONLY", text)
+        self.assertEqual(prompt.image_style_line_en(), "")
 
-    def test_anime_uses_english_visual_instructions(self):
+    def test_anime_uses_spanish_visual_instructions(self):
         prompt = _Prompt("Anime")
         self.assertTrue(prompt.image_style_enabled())
-        self.assertIn("ANIME ILLUSTRATION STYLE ONLY", prompt.image_style_line_en())
-        self.assertNotIn("ESTILO VISUAL", prompt.image_style_line_en())
+        text = prompt.image_style_prompt_line()
+        self.assertIn("ESTILO DE ILUSTRACIÓN ANIME", text)
+        self.assertNotIn("ANIME ILLUSTRATION STYLE ONLY", text)
+        self.assertEqual(prompt.image_style_line_en(), "")
 
-    def test_each_visual_style_has_one_english_instruction(self):
-        expected_en = {
-            "Funko": "FUNKO POP VINYL FIGURE STYLE ONLY",
-            "Pixar": "STYLIZED HIGH-QUALITY 3D ANIMATION STYLE ONLY",
-            "Pixel Art": "PIXEL ART STYLE ONLY",
-            "LEGO": "LEGO MINIFIGURE STYLE ONLY",
-            "GTA": "GTA-INSPIRED PROMOTIONAL ILLUSTRATION STYLE ONLY",
+    def test_only_funko_has_an_english_style_instruction(self):
+        expected_es = {
+            "Pixar": "ESTILO DE ANIMACIÓN 3D DE LARGOMETRAJE",
+            "Pixel Art": "ESTILO PIXEL ART",
+            "LEGO": "ESTILO DE MINIFIGURA LEGO",
+            "GTA": "ESTILO DE ILUSTRACIÓN PROMOCIONAL INSPIRADA EN GTA",
         }
-        for style, phrase in expected_en.items():
+        for style, phrase in expected_es.items():
             with self.subTest(style=style):
                 prompt = _Prompt(style)
                 self.assertTrue(prompt.image_style_enabled())
-                text = prompt.image_style_line_en()
+                text = prompt.image_style_prompt_line()
                 self.assertIn(phrase, text)
-                self.assertNotIn("ESTILO VISUAL", text)
+                self.assertEqual(prompt.image_style_line_en(), "")
+        funko = _Prompt("Funko").image_style_prompt_line()
+        self.assertIn("FUNKO POP VINYL FIGURE STYLE ONLY", funko)
 
-    def test_gta_prompt_forbids_added_text_and_logos_in_english(self):
+    def test_gta_prompt_forbids_added_text_and_logos_in_spanish(self):
         prompt = _Prompt("GTA")
-        text = prompt.image_style_line_en()
-        for phrase in ("logos", "titles", "watermarks", "loading bars", "Grand Theft Auto"):
+        text = prompt.image_style_prompt_line()
+        for phrase in ("logotipos", "títulos", "marcas de agua", "barras de carga", "Grand Theft Auto"):
             self.assertIn(phrase, text)
 
     def test_funko_personalizes_box_labels_without_forcing_a_new_composition(self):
@@ -84,12 +88,12 @@ class VisualStylePromptTests(unittest.TestCase):
         self.assertNotIn("on a wooden table", text)
 
     def test_lego_does_not_force_standing_pose_baseplate_or_brick_background(self):
-        text = _Prompt("LEGO").image_style_line_en()
-        self.assertIn("Preserve the actual pose", text)
-        self.assertIn("Do not force the figure to stand", text)
-        self.assertIn("do not add a baseplate", text)
-        self.assertNotIn("vertical 3:4", text)
-        self.assertNotIn("plastic-brick background", text)
+        text = _Prompt("LEGO").image_style_prompt_line()
+        self.assertIn("Conserva la postura real", text)
+        self.assertIn("No obligues a la figura a estar de pie", text)
+        self.assertIn("no añadas una base de montaje", text)
+        self.assertNotIn("proporción vertical 3:4", text)
+        self.assertEqual(_Prompt("LEGO").image_style_line_en(), "")
 
     def test_style_prompt_source_has_no_parallel_spanish_style_builders_or_aspect_overrides(self):
         source = Path("cambiador/prompts.py").read_text(encoding="utf-8")
