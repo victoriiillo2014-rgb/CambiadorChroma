@@ -217,7 +217,6 @@ INTENSITY_DESCRIPTIONS = {
     "Normal": "Cambios claramente visibles, manteniendo un aspecto natural.",
     "Fuerte": "Cambios muy evidentes y pronunciados.",
 }
-}
 NAIL_LENGTH_DESCRIPTIONS = {
     "Tamaño 1 — 5 mm — XS (Corta / Natural)": "Tamaño 1 · 5 mm de borde libre: longitud corta y natural, apenas sobresale de la yema.",
     "Tamaño 2 — 8 mm — S (Corta de salón)": "Tamaño 2 · 8 mm de borde libre: longitud corta de salón, claramente visible pero discreta.",
@@ -230,7 +229,6 @@ NAIL_LENGTH_DESCRIPTIONS = {
     "Tamaño 9 — 29 mm — XXL (Casi 3 cm de borde libre)": "Tamaño 9 · 29 mm de borde libre: casi 3 cm fuera de la punta del dedo.",
     "Tamaño 10 — 32 mm — XXXL (Más de 3 cm fuera del dedo)": "Tamaño 10 · 32 mm de borde libre: más de 3 cm fuera del dedo, la longitud máxima de la escala.",
 }
-}
 NAIL_SHAPE_DESCRIPTIONS = {
     "Cuadradas": "Punta recta y esquinas marcadas.",
     "Cuadradas redondeadas": "Punta recta con esquinas suavemente redondeadas.",
@@ -239,7 +237,6 @@ NAIL_SHAPE_DESCRIPTIONS = {
     "Almendra": "Laterales afinados y punta suave, como una almendra.",
     "Estilete": "Laterales muy afinados y punta marcada.",
     "Bailarina (coffin)": "Laterales afinados y punta recta, como una bailarina.",
-}
 }
 NAIL_FINISH_DESCRIPTIONS = {
     "Brillo": "Superficie brillante que refleja la luz.",
