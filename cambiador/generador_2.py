@@ -395,7 +395,7 @@ class Generador2:
             "las uñas visibles de ambos pies; comprueba y corrige cada pie por separado antes de entregar."
         )
         if self.selected_image_style() == "Funko":
-            lines.append("FINAL STYLE DELIVERY: return exactly one complete image in the selected Funko format. Keep the authoritative scene, pose, framing and aspect ratio unchanged; do not create alternate versions or a collage.")
+            lines.append("ENTREGA FINAL DEL ESTILO FUNKO: devuelve exactamente una imagen completa con el formato Funko seleccionado. Conserva sin cambios la escena, la postura, el encuadre y la proporción que tienen autoridad; no crees versiones alternativas ni collages.")
         else:
             lines.append("ENTREGA FINAL DEL ESTILO: devuelve exactamente una imagen completa con el estilo visual seleccionado. Conserva sin cambios la escena, postura, encuadre y proporción que tienen autoridad; no crees versiones alternativas ni collages.")
         return "\n".join(lines), order
