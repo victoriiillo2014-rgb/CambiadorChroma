@@ -960,7 +960,7 @@ class App(PromptMixin, BaseTk):
         self.nail_finish_var = sv("unas_acabado", AUTO)
         ttk.Label(nails_f, text="Solo aplicable a manos").grid(
             row=0, column=0, columnspan=2, sticky="w", pady=(0, 3))
-        nail_length_combo = combo_row(nails_f, 1, "Longitud:", self.nail_length_var, NAIL_LENGTH_OPTIONS)
+        nail_length_combo = combo_row(nails_f, 1, "Tamaño:", self.nail_length_var, NAIL_LENGTH_OPTIONS)
         self.nail_length_description_label = ttk.Label(nails_f, text="", wraplength=260, justify="center", anchor="center")
         self.nail_length_description_label.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(0, 2))
         nail_shape_combo = combo_row(nails_f, 3, "Forma:", self.nail_shape_var, NAIL_SHAPE_OPTIONS)
