@@ -33,7 +33,7 @@ class VisualStylePromptTests(unittest.TestCase):
         self.assertIn("PHOTOREALISTIC CAMERA-IMAGE STYLE ONLY", prompt.image_style_line_en())
         self.assertNotIn("ESTILO VISUAL", prompt.image_style_line_en())
         self.assertIn("natural camera-sensor grain", prompt.image_style_line_en())
-        self.assertIn("Do not add decorative film grain", prompt.image_style_line_en())
+        self.assertIn("do not add decorative film grain", prompt.image_style_line_en())
 
     def test_anime_uses_english_visual_instructions(self):
         prompt = _Prompt("Anime")
