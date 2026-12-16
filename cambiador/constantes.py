@@ -134,10 +134,14 @@ SKIN_OPTIONS = [
 ]
 SKIN_TONE_DESCRIPTIONS = {
     "Blanco nórdico": (
-        "Piel extremadamente clara, de luminosidad muy alta y pigmentación muy baja: "
-        "blanco lechoso, marfil casi blanco y aspecto muy pálido. Debe ser claramente "
-        "más blanca y menos beige que Porcelana. Evita cualquier dominante dorada, "
-        "melocotón, oliva o marrón; no la conviertas en una piel simplemente clara."
+        "Piel extremadamente pálida, de luminosidad máxima y pigmentación natural "
+        "muy escasa, con ese aspecto blanco y ligeramente translúcido característico "
+        "de una persona que apenas recibe sol: casi blanca, lechosa y muy nórdica. "
+        "Debe verse claramente más blanca, pálida y menos beige que Porcelana; no es "
+        "simplemente una piel clara. Evita el bronceado y cualquier dominante dorada, "
+        "melocotón, oliva o marrón. Mantén la textura, los poros, las pecas, las marcas "
+        "y las variaciones reales de la piel; la translucidez describe el aspecto del "
+        "tono, no una piel transparente ni artificial."
     ),
     "Porcelana": (
         "Piel muy clara, luminosa y delicada, de aspecto porcelana o marfil claro. "
