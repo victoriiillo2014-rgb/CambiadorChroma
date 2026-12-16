@@ -57,6 +57,8 @@ class Cambiador116CScopeTests(unittest.TestCase):
         self.assertIn("abierta o cerrada, abotonada o desabrochada", TEXT1)
         self.assertIn("La adaptación física no autoriza a rediseñar la prenda", TEXT1)
         self.assertIn("FIDELIDAD EXACTA DE PRENDAS", PROMPTS)
+        self.assertIn("no la acortes ni alargues", PROMPTS)
+        self.assertIn("adapta su curvatura y anchura a la anatomía real", PROMPTS)
 
     def test_crop_and_person_dialog_x_open_the_next_photo_selector(self):
         self.assertIn('self.win.protocol("WM_DELETE_WINDOW", self._on_window_close)', VIEWS)
