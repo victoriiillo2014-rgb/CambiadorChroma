@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 from cambiador.prompts import PromptMixin
+from cambiador.referencias import image_index_manifest, multi_phase_flow_instruction
 
 from cambiador.constantes import (
     NAIL_LENGTH_DESCRIPTIONS,
@@ -116,6 +117,29 @@ class Cambiador116CScopeTests(unittest.TestCase):
             "referencia exclusivamente para los rasgos de expresión facial seleccionados",
             PROMPTS,
         )
+
+    def test_spanish_reference_manifest_keeps_exclusive_role_detail(self):
+        manifest = image_index_manifest(
+            "mono.jpg",
+            [
+                {"filename": "fondo.jpg", "label": "Fondo"},
+                {"filename": "pose.jpg", "label": "Pose"},
+                {"filename": "unas_manos.jpg", "label": "Uñas de manos"},
+                {"filename": "maquillaje.jpg", "label": "Maquillaje"},
+            ],
+            language="es",
+        )
+        self.assertIn("FUNCIÓN EXCLUSIVA: la escena y el fondo completos únicamente", manifest)
+        self.assertIn("la postura corporal completa únicamente", manifest)
+        self.assertIn("el diseño de las uñas de las manos", manifest)
+        self.assertIn("la categoría de maquillaje o cosmética seleccionada", manifest)
+        self.assertNotIn("EXCLUSIVE ROLE", manifest)
+        self.assertNotIn("Do not copy", manifest)
+
+    def test_non_funko_multi_phase_instruction_is_spanish(self):
+        instruction = multi_phase_flow_instruction(1, 2, language="es")
+        self.assertIn("FLUJO OBLIGATORIO DE DOS PARTES", instruction)
+        self.assertNotIn("MANDATORY TWO-PART HANDOFF", instruction)
 
     def test_no_creative_freedom_principle_and_reference_exclusivity_are_authoritative(self):
         self.assertIn("Principio rector — IMPEDIR LIBERTADES CREATIVAS DE LA IA", TEXT1)
