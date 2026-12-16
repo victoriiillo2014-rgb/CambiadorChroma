@@ -78,19 +78,10 @@ class PromptMixin:
             destination = target_dir / filename
             content = source_path.read_text(encoding="utf-8")
             if filename == "Texto_1_Reglas_generales.txt":
-                # Los maestros permanecen intactos; solo el ejemplar adjunto se armoniza
-                # con la norma vigente de generación exclusivamente en castellano.
-                content = content.replace(
-                    "La única excepción es Funko: sus explicaciones e instrucciones específicas "
-                    "pueden redactarse en inglés, incluido su bloque dentro del prompt final. "
-                    "Ningún otro estilo o función tiene esa excepción.",
-                    "Funko también debe redactarse exclusivamente en castellano, incluidas sus "
-                    "explicaciones, instrucciones específicas y su bloque dentro del mensaje final. "
-                    "No existe ninguna excepción lingüística para estilos ni funciones."
-                )
-                if "pueden redactarse en inglés" in content:
+                # Se conserva la excepción lingüística original: únicamente Funko usa inglés.
+                if "La única excepción es Funko:" not in content:
                     raise ValueError(
-                        "El ejemplar de Texto 1 aún contiene una excepción de generación en inglés."
+                        "El Texto 1 no declara la excepción lingüística exclusiva de Funko."
                     )
             destination.write_text(content, encoding="utf-8")
             written.append(destination)
@@ -113,10 +104,11 @@ class PromptMixin:
             "la lógica y las instrucciones dinámicas de G. Respeta los activadores, casillas, "
             "recuadros y límites de autorización: una comprobación no concede permiso para "
             "modificar una zona y ningún procedimiento especial se activa si no corresponde. "
-            "TODAS las instrucciones destinadas al modelo de imágenes, incluidos los bloques de Funko, "
-            "deben estar redactadas exclusivamente en castellano. Esta instrucción dinámica anula "
-            "cualquier excepción lingüística antigua que aparezca en los documentos adjuntos: no se "
-            "generarán bloques paralelos ni instrucciones de generación en inglés. "
+            "Todas las instrucciones generales y de cualquier estilo distinto de Funko deben estar "
+            "redactadas exclusivamente en castellano. EXCEPCIÓN ÚNICA: el bloque específico de Funko, "
+            "incluidos Moments, sus acabados y todos los textos de su embalaje, debe estar redactado "
+            "exclusivamente en inglés. No dupliques instrucciones en ambos idiomas ni mezcles idiomas "
+            "dentro de un mismo bloque específico. "
             "Conserva todo lo que ya sea correcto y corrige únicamente defectos reales confirmados."
         )
         return instruction + "\n\n" + prompt
@@ -134,154 +126,137 @@ class PromptMixin:
         """Toda instrucción destinada al modelo de imágenes se redacta en castellano."""
         return "es"
 
-    def image_style_line_es(self):
-        """Construye en castellano todos los estilos, incluido Funko."""
-        style = self.selected_image_style()
-        scope = (
-            "REGLA GLOBAL DEL ESTILO VISUAL — PRIORIDAD MÁXIMA: el estilo seleccionado cambia únicamente "
-            "el medio de representación y el acabado visual característico. No autoriza decisiones "
-            "creativas sobre el contenido. No inventes, añadas, elimines, sustituyas, embellezcas, "
-            "simplifiques, reorganices ni reinterpretes personas, ropa, accesorios, objetos, decoraciones, "
-            "arquitectura o detalles del fondo. La imagen BASE sigue siendo la fuente de identidad. "
-            "Cada referencia conserva exclusivamente la función de su categoría; no tomes características "
-            "incidentales de otra fotografía ni permitas que una referencia sustituya a otra. Si existe "
-            "FONDO, controla en exclusiva la escena, el entorno, los objetos, el punto de vista de cámara, "
-            "el encuadre, la perspectiva y la proporción. POSE controla únicamente la postura corporal "
-            "cuando se haya aportado; en su ausencia, respeta la autoridad de postura ya definida por "
-            "Cambiador. Conserva la orientación izquierda/derecha, ubicación, escala, recorte y composición "
-            "originales. No impongas otro ángulo de cámara, recorte, orientación del lienzo, proporción, "
-            "escenario, plataforma, mobiliario, base o fondo. No mezcles estilos. Devuelve una sola imagen.\n\n"
-        )
-        if style != "Funko":
+    def image_style_line_en(self):
+        """Builds the Funko-only image instructions entirely in English."""
+        if self.selected_image_style() != "Funko":
             return ""
+
         name = (
             getattr(self, "funko_name", "")
-            or "un nombre de personaje inspirado únicamente en el vestuario y el aspecto solicitados"
+            or "a character name inspired only by the requested outfit and appearance"
         ).upper()
-        category = (getattr(self, "funko_type", "") or "MODA").upper()
+        raw_category = (getattr(self, "funko_type", "") or "FASHION").strip()
+        category_map = {
+            "MODA": "FASHION", "MÚSICA": "MUSIC", "MUSICA": "MUSIC",
+            "VIDEOJUEGOS": "VIDEO GAMES", "DEPORTES": "SPORTS",
+            "CINE": "MOVIES", "SERIES": "TV SERIES", "ANIME": "ANIME",
+            "OTROS": "OTHER",
+        }
+        category = category_map.get(raw_category.upper(), raw_category.upper())
         series = getattr(self, "funko_series", "") or "Cambiador de Vic"
-        number = getattr(self, "funko_number", "") or "elige un número de colección de dos cifras"
+        number = getattr(self, "funko_number", "") or "choose a two-digit collection number"
         edition = getattr(self, "funko_edition", "Normal")
         units = max(1, int(getattr(self, "funko_units", 1000) or 1000))
 
         if edition == "Funko Pop! Moments":
             respect_pose = bool(getattr(self, "funko_moments_respect_background_pose", True))
             pose_instruction = (
-                "AUTORIDAD DE LA POSE: reproduce la postura corporal completa de la persona principal "
-                "de FONDO, incluidos torso, hombros, brazos, manos, piernas, pies, dirección de la cabeza "
-                "y distribución del peso. No copies su identidad, rostro, anatomía, complexión ni ropa. "
+                "POSE AUTHORITY: faithfully reproduce the complete body posture of the main person in "
+                "BACKGROUND, including torso, shoulders, arms, hands, legs, feet, head direction and "
+                "weight distribution. Do not copy that person's identity, face, anatomy, body shape or clothing. "
                 if respect_pose else
-                "AUTORIDAD DE LA POSE: no copies la postura de la persona del fondo. Sigue la referencia "
-                "activa de POSE o la postura ya especificada por Cambiador; si ninguna define una, utiliza "
-                "solo una postura Funko neutra y estable, sin cambiar la ubicación de la figura en la escena. "
+                "POSE AUTHORITY: do not copy the background person's posture. Follow the active POSE "
+                "reference or the pose already specified by Cambiador. If neither defines a pose, use a "
+                "neutral, stable Funko pose without moving the figure from its exact scene location. "
             )
-            return scope + (
-                "ESTILO FUNKO POP! MOMENTS EXCLUSIVAMENTE: representa a la persona de BASE como una única "
-                "figura Funko Pop reconocible, con cabeza cuadrada de gran tamaño, ojos negros sencillos "
-                "tipo botón, proporciones estilizadas y compactas y acabado de vinilo moldeado y liso. "
-                "La figura debe estar dentro de una única caja comercial auténtica de cartón Funko Pop! "
-                "Moments, cerrada. Utiliza una sola ventana frontal transparente integrada en el cartón "
-                "impreso; no añadas una funda exterior de acrílico o cristal, una segunda carcasa de "
-                "plástico, una funda adicional ni envoltorio retráctil. La caja forma parte de este formato "
-                "Funko seleccionado y es el único elemento de embalaje propio del estilo. Utiliza la "
-                "fotografía real de FONDO como escenario del diorama en miniatura dentro de la caja: "
-                "conserva su entorno reconocible, arquitectura, mobiliario, objetos, distribución espacial, "
-                "perspectiva, iluminación y colores. No lo sustituyas por una habitación genérica, una "
-                "mesa de madera, un estudio desenfocado ni un escenario inventado. Si FONDO contiene una "
-                "persona principal, sustitúyela únicamente por la figura Funko y reconstruye solo las "
-                "zonas del fondo que esa persona ocultaba realmente. Mantén la figura en la ubicación "
-                "exacta de esa persona dentro de la escena, con su misma altura, escala y relación espacial "
-                "respecto a los objetos cercanos. No añadas otras personas. "
+            return (
+                "FUNKO POP! MOMENTS EXCLUSIVE STYLE: represent the person in BASE as one recognizable "
+                "Funko Pop figure, with an oversized square head, simple black button-like eyes, compact "
+                "stylized proportions and a smooth molded-vinyl finish. Place the figure inside one authentic, "
+                "closed Funko Pop! Moments cardboard retail box. Use a single transparent front window "
+                "integrated into the printed cardboard. Do not add an outer acrylic or glass case, a second "
+                "plastic shell, an extra sleeve or shrink-wrap. The box is part of the selected Funko format "
+                "and is its only packaging element. Use the actual BACKGROUND photograph as the miniature "
+                "diorama scene inside the box. Preserve its recognizable environment, architecture, furniture, "
+                "objects, spatial layout, perspective, lighting and colors. Do not replace it with a generic "
+                "room, wooden table, blurred studio or invented setting. If BACKGROUND contains a main person, "
+                "replace only that person with the Funko figure and reconstruct only the background areas that "
+                "the person actually obscured. Keep the figure in that person's exact location, with the same "
+                "height, scale and spatial relationship to nearby objects. Do not add other people. "
                 + pose_instruction +
-                "Conserva el punto de vista de cámara, recorte, encuadre, orientación y proporción "
-                "originales de FONDO; la caja y el diorama deben encajar en esa composición existente, "
-                "sin forzar un lienzo nuevo ni desplazar la escena. Utiliza la identidad de BASE y las "
-                "referencias activas de cada categoría para definir los rasgos del rostro de la figura, "
-                "cabello, ropa, calzado, uñas, accesorios y detalles seleccionados. El exterior de la caja "
-                "solo puede utilizar un diseño discreto basado en colores que ya estén presentes en FONDO "
-                "y en el aspecto seleccionado; no añadas adornos, objetos decorativos ni ilustraciones "
-                "ajenas a lo solicitado. Incluye únicamente los textos necesarios de la caja: en la zona "
-                "superior izquierda, debajo del logotipo POP!, la palabra MOMENTS; en el centro superior, "
-                "el nombre de la serie: " + series +
-                " (respeta exactamente su escritura, mayúsculas, espacios y puntuación); en la esquina "
-                "superior derecha, el número de colección: " + number +
-                "; en la zona frontal inferior principal, el nombre del personaje: " + name +
-                "; debajo, el texto VINYL FIGURE / FIGURINE EN VINYLE / FIGURA DE VINILO; y en la esquina "
-                "inferior derecha, AGE 14+ con una advertencia discreta. No inventes otra etiqueta de "
-                "categoría: la categoría es MOMENTS. No impongas un porcentaje fijo para el tamaño de la "
-                "caja, una mesa de madera, desenfoque de habitación, ángulo de cámara ni proporción. "
-                "Entrega una sola imagen completa."
+                "Preserve BACKGROUND's original camera viewpoint, crop, framing, orientation and aspect ratio. "
+                "The box and diorama must fit the existing composition without forcing a new canvas or moving "
+                "the scene. Use BASE for identity and each active category reference only for its assigned "
+                "details: face features, hair, clothing, footwear, nails, accessories and selected details. "
+                "The outside of the box may use only a restrained design based on colors already present in "
+                "BACKGROUND and the selected appearance. Do not add unrelated ornaments, decorative objects "
+                "or illustrations. Include only the required box text: MOMENTS below the POP! logo at the "
+                "upper left; the series name at the top center: " + series +
+                " (preserve its exact spelling, capitalization, spacing and punctuation); the collection "
+                "number at the upper right: " + number +
+                "; the character name on the main lower front panel: " + name +
+                "; VINYL FIGURE below it; and AGE 14+ with a discreet warning at the lower right. "
+                "Do not invent another category label: the category is MOMENTS. Do not impose a fixed box "
+                "percentage, wooden table, blurred room, camera angle or aspect ratio. Return exactly one "
+                "complete image."
             )
 
         edition_instruction = {
             "Normal": "",
             "Chase": (
-                ' Añade una pegatina circular amarilla y roja con el texto "LIMITED EDITION CHASE" '
-                "en la zona inferior derecha de la ventana frontal integrada, sin tapar la figura."
+                ' Add a circular yellow-and-red sticker reading "LIMITED EDITION CHASE" '
+                "at the lower-right area of the integrated front window, without covering the figure."
             ),
             "Glow in the Dark": (
-                ' Añade una pegatina verde y negra con el texto "GLOWS IN THE DARK!" en la zona inferior '
-                "derecha de la ventana. Aplica a la figura un acabado fosforescente discreto; no añadas "
-                "un resplandor externo a la escena."
+                ' Add a green-and-black sticker reading "GLOWS IN THE DARK!" at the lower right '
+                "of the window. Give the figure a subtle phosphorescent finish; do not add an external "
+                "glow to the scene."
             ),
             "Flocked": (
-                ' Añade una pegatina marrón y dorada con el texto "FLOCKED" en la zona inferior derecha '
-                "de la ventana. Aplica una textura fina de microfibra aterciopelada únicamente al cabello "
-                "o a las superficies textiles que corresponda; conserva la piel de vinilo lisa y mate."
+                ' Add a brown-and-gold sticker reading "FLOCKED" at the lower right of the window. '
+                "Apply a fine velvety microfiber texture only to the hair or relevant textile surfaces; "
+                "keep the vinyl skin smooth and matte."
             ),
             "Metallic": (
-                ' Añade una pegatina plateada y azul con el texto "METALLIC" en la zona inferior derecha '
-                "de la ventana. Aplica pintura metálica únicamente a la ropa, el cabello o los accesorios "
-                "seleccionados de la figura; conserva la piel con acabado de vinilo mate."
+                ' Add a silver-and-blue sticker reading "METALLIC" at the lower right of the window. '
+                "Apply metallic paint only to the selected clothing, hair or accessories; keep the "
+                "vinyl skin matte."
             ),
             "Diamond Collection": (
-                ' Añade una pegatina azul y blanca con el texto "DIAMOND COLLECTION" en la zona inferior '
-                "derecha de la ventana. Utiliza purpurina fina únicamente en la ropa, el calzado y los "
-                "accesorios de la figura."
+                ' Add a blue-and-white sticker reading "DIAMOND COLLECTION" at the lower right '
+                "of the window. Use fine glitter only on the figure's clothing, footwear and accessories."
             ),
             "Special Edition": (
-                ' Añade una pegatina roja y plateada con el texto "SPECIAL EDITION" en la zona inferior '
-                "derecha de la ventana."
+                ' Add a red-and-silver sticker reading "SPECIAL EDITION" at the lower right of the window.'
             ),
             "Limited Edition Numbered": (
-                f' Añade una pegatina metálica dorada y negra con el texto "LIMITED EDITION - {units} PCS" '
-                "en la zona inferior derecha de la ventana."
+                f' Add a black-and-gold metallic sticker reading "LIMITED EDITION - {units} PCS" '
+                "at the lower right of the window."
             ),
         }.get(edition, "")
 
-        return scope + (
-            "ESTILO DE FIGURA FUNKO POP DE VINILO EXCLUSIVAMENTE: representa a la persona de BASE y el "
-            "aspecto seleccionado como una única figura coleccionable Funko Pop, con cabeza cuadrada "
-            "sobredimensionada, ojos negros tipo botón, proporciones estilizadas y compactas y superficies "
-            "de vinilo moldeado. Coloca la figura dentro de una única caja Funko cerrada de cartón, con "
-            "una sola ventana frontal transparente integrada. No añadas una carcasa exterior de plástico, "
-            "caja acrílica, funda ni envoltorio retráctil. Mantén la caja alrededor del sujeto en su "
-            "ubicación y escala actuales dentro de la escena original. Conserva el fondo existente, el "
-            "punto de vista de cámara, el recorte, el encuadre, la orientación y la proporción; no "
-            "introduzcas una mesa de madera, un estudio, desenfoque ni un escenario sustituto. Utiliza "
-            "BASE para la identidad y cada referencia activa únicamente para los detalles de su categoría. "
-            "Reproduce fielmente en la figura el cabello, ropa, calzado, uñas, accesorios y colores "
-            "seleccionados. Incluye únicamente los textos necesarios de la caja: debajo del logotipo POP!, "
-            "la categoría " + category +
-            "; en el centro superior, el nombre de la serie: " + series +
-            " (respeta exactamente mayúsculas, escritura, espacios y puntuación); en la esquina superior "
-            "derecha, el número de colección: " + number +
-            "; encima de la banda del nombre, el texto FIGURE COLLECTION; en la zona frontal inferior "
-            "principal, el nombre del personaje: " + name +
-            "; debajo, VINYL FIGURE / FIGURINE EN VINYLE / FIGURA DE VINILO; y en la esquina inferior "
-            "derecha, AGE 14+ con una advertencia discreta. El nombre del personaje y la etiqueta de "
-            "categoría deben aparecer en mayúsculas. Utiliza el nombre de serie exactamente como se ha "
-            "proporcionado; la serie predeterminada es Cambiador de Vic. "
+        return (
+            "EXCLUSIVE FUNKO POP VINYL FIGURE STYLE: represent the person in BASE and the selected "
+            "appearance as one collectible Funko Pop figure, with an oversized square head, black button "
+            "eyes, compact stylized proportions and molded-vinyl surfaces. Place the figure inside one "
+            "closed cardboard Funko box with a single integrated transparent front window. Do not add an "
+            "outer plastic shell, acrylic case, sleeve or shrink-wrap. Keep the box around the subject at "
+            "its current location and scale within the original scene. Preserve the existing background, "
+            "camera viewpoint, crop, framing, orientation and aspect ratio. Do not introduce a wooden table, "
+            "studio, blur or replacement setting. Use BASE for identity and each active reference only for "
+            "the details belonging to its category. Faithfully reproduce the selected hair, clothing, "
+            "footwear, nails, accessories and colors on the figure. Include only the required box text: "
+            "the category " + category +
+            " below the POP! logo; the series name at the top center: " + series +
+            " (preserve its exact capitalization, spelling, spacing and punctuation); the collection "
+            "number at the upper right: " + number +
+            "; FIGURE COLLECTION above the name band; the character name on the main lower front panel: "
+            + name + "; VINYL FIGURE below it; and AGE 14+ with a discreet warning at the lower right. "
+            "The character name and category label must be uppercase. Use the series name exactly as "
+            "provided; the default series is Cambiador de Vic. "
             + edition_instruction +
-            " No añadas otras etiquetas, objetos, personas ni elementos decorativos. No impongas un "
-            "tamaño fijo de caja, ángulo de cámara, fondo, recorte ni proporción del lienzo. "
-            "Entrega una sola imagen completa."
+            " Do not add other labels, objects, people or decorative elements. Do not impose a fixed box "
+            "size, camera angle, background, crop or canvas aspect ratio. Return exactly one complete image."
         )
+
+    def image_style_line_es(self):
+        """Compatibility alias: Funko instructions are generated in English."""
+        return self.image_style_line_en()
 
     def image_style_prompt_line(self):
         """Bloque de estilo íntegramente en castellano para todos los estilos."""
         if self.selected_image_style() == "Funko":
-            return self.image_style_line_es()
+            return self.image_style_line_en()
 
         style = self.selected_image_style()
         scope = (
@@ -1980,7 +1955,11 @@ class PromptMixin:
 
         if moments_mode:
             lines.append(
-                "FONDO MOMENTS: utiliza fondo.jpg como escenario del diorama panorámico. Analiza el entorno y conserva su distribución, perspectiva, objetos y luz. Elimina por completo a cualquier persona que aparezca en esa fotografía y reconstruye naturalmente lo que había detrás. La figura Funko sustituye a la persona en la misma ubicación exacta de la escena. La decisión sobre copiar o no su postura se encuentra en la instrucción específica de Funko Pop! Moments."
+                "MOMENTS BACKGROUND: use fondo.jpg as the panoramic diorama setting. Analyze the environment "
+                "and preserve its layout, perspective, objects and lighting. Completely remove any person "
+                "appearing in that photograph and naturally reconstruct only the areas they obscured. The "
+                "Funko figure replaces that person in the exact same scene location. Whether to copy that "
+                "person's posture is governed by the specific Funko Pop! Moments instruction."
             )
         else:
             category_rule(
@@ -2015,7 +1994,12 @@ class PromptMixin:
                 )
 
         if moments_mode and not respect_background_pose and self.slots["pose"].image is None and not self.pose_text.get().strip():
-            lines.append("POSE MOMENTS — MODO NO: no copies la postura de la persona de fondo. Mantén la ubicación exacta de esa persona, pero aplica la pose forzada que el usuario haya definido en las instrucciones adicionales de Cambiador; si no hay una pose concreta indicada, utiliza una pose Funko natural y estable sin desplazar la figura.")
+            lines.append(
+                "MOMENTS POSE — NO MODE: do not copy the background person's posture. Keep the figure "
+                "in that person's exact location, but apply the pose explicitly defined by the user's "
+                "additional Cambiador instructions. If no specific pose is provided, use a natural, "
+                "stable Funko pose without moving the figure."
+            )
 
         if self.slots["pose"].image is None and not moments_mode:
             lines.append(
@@ -2087,7 +2071,11 @@ class PromptMixin:
             "las uñas visibles de ambos pies; comprueba y corrige cada pie por separado antes de entregar."
         )
         if self.selected_image_style() == "Funko":
-            lines.append("ENTREGA FINAL DEL ESTILO FUNKO: devuelve exactamente una imagen completa con el formato Funko seleccionado. Conserva sin cambios la escena, la postura, el encuadre y la proporción que tienen autoridad; no crees versiones alternativas ni collages.")
+            lines.append(
+                "FINAL FUNKO OUTPUT: return exactly one complete image in the selected Funko format. "
+                "Preserve the authoritative scene, pose, framing and aspect ratio unchanged; do not create "
+                "alternative versions or collages."
+            )
         else:
             lines.append("ENTREGA FINAL DEL ESTILO: devuelve exactamente una imagen completa con el estilo visual seleccionado. Conserva sin cambios la escena, postura, encuadre y proporción que tienen autoridad; no crees versiones alternativas ni collages.")
         return "\n".join(lines), order
