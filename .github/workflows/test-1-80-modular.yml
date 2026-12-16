@@ -9,6 +9,7 @@ on:
       - "tests/test_generador2_modular.py"
       - "tests/test_generador2_snapshot.py"
       - "tests/test_generador2_selection_registry.py"
+      - "tests/test_generador2_legacy_adjustments.py"
       - "requirements.txt"
       - "requirements-dev.txt"
       - ".github/workflows/test-1-80-modular.yml"
