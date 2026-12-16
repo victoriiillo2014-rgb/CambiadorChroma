@@ -11,11 +11,11 @@ from .plugins import create_plugin_manager, collect_plugin_fragments
 
 __all__ = [
     "Generador2Modular",
-    "InstructionCatalog",
     "GenerationResult",
+    "InstructionCatalog",
     "InstructionFragment",
     "SelectionSnapshot",
-    "load_catalog",
-    "create_plugin_manager",
     "collect_plugin_fragments",
+    "create_plugin_manager",
+    "load_catalog",
 ]
