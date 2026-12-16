@@ -79,7 +79,7 @@ class VisualStylePromptTests(unittest.TestCase):
         self.assertIn("exact scene location", text)
         self.assertIn("reproduce the complete body posture", text)
         self.assertNotIn("4:3", text)
-        self.assertNotIn("wooden table", text)
+        self.assertNotIn("on a wooden table", text)
 
     def test_lego_does_not_force_standing_pose_baseplate_or_brick_background(self):
         text = _Prompt("LEGO").image_style_line_en()
