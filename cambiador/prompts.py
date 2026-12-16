@@ -113,6 +113,8 @@ class PromptMixin:
     def image_style_line_en(self):
         """Genera instrucciones en inglés exclusivamente para el estilo Funko."""
         style = self.selected_image_style()
+        if style != "Funko":
+            return ""
         scope = (
             "GLOBAL VISUAL-STYLE CONTRACT — HIGHEST STYLE PRIORITY: the selected style changes "
             "the rendering medium and its characteristic visual surface only. It does not grant "
@@ -131,8 +133,6 @@ class PromptMixin:
             "or background. Do not mix this style with any other style. Return one single image.\n\n"
         )
 
-        if style != "Funko":
-            return ""
         if style == "Funko":
             name = (
                 getattr(self, "funko_name", "")
