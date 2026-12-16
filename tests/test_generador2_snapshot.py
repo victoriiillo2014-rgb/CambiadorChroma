@@ -100,3 +100,47 @@ def test_snapshot_captures_tattoo_reference_and_its_real_location_fields():
     assert snapshot.modifiers["tatuaje:0:zona"] == "Brazo"
     assert snapshot.modifiers["tatuaje:0:detalle"] == "Antebrazo izquierdo"
     assert snapshot.modifiers["tatuaje:0:origen"] == "tatuaje.jpg"
+
+
+
+def test_legacy_adjustment_bridge_preserves_exact_master_text_and_ids():
+    from cambiador.generador2.legacy_adjustments import build_legacy_adjustment_result
+
+    app = FakeApp()
+    app.adjustment_lines = lambda: [
+        "- FIGURA: conseguir una cintura más definida y estrecha, de forma realista y proporcionada."
+    ]
+    result = build_legacy_adjustment_result(app, capture_selection_snapshot(app))
+    assert result.included_fragment_ids == ("cuerpo.figura",)
+    assert result.text == app.adjustment_lines()[0]
+
+
+def test_reviewer_flags_missing_legacy_adjustment_without_mutating_app():
+    from cambiador.revisor_generador2.auditor import RevisorGenerador2
+
+    app = FakeApp()
+    app.adjustment_lines = lambda: [
+        "- FIGURA: conseguir una cintura más definida y estrecha, de forma realista y proporcionada."
+    ]
+    before = app.figure_var.get()
+    report = RevisorGenerador2().review_adjustments_against_app((), app)
+    assert report.passed is False
+    assert any(item.code == "MISSING_REQUIRED_FRAGMENT" for item in report.findings)
+    assert app.figure_var.get() == before
+
+
+def test_legacy_adjustment_bridge_rejects_selector_snapshot_disagreement():
+    import pytest
+
+    from cambiador.generador2.legacy_adjustments import (
+        LegacyAdjustmentMismatch,
+        build_legacy_adjustment_result,
+    )
+
+    app = FakeApp()
+    app.figure_var.set("Sin editar")
+    app.adjustment_lines = lambda: [
+        "- FIGURA: conseguir una cintura más definida y estrecha, de forma realista y proporcionada."
+    ]
+    with pytest.raises(LegacyAdjustmentMismatch):
+        build_legacy_adjustment_result(app, capture_selection_snapshot(app))
