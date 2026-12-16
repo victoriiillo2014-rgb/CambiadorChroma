@@ -2629,7 +2629,10 @@ class PromptMixin:
             "solo afectan a las uñas de las manos. Si hay referencia de uñas de pies, el color elegido debe ser idéntico en "
             "las uñas visibles de ambos pies; comprueba y corrige cada pie por separado antes de entregar."
         )
-        lines.append("FINAL STYLE DELIVERY: return exactly one complete image in the selected visual style. Keep the authoritative scene, pose, framing and aspect ratio unchanged; do not create alternate versions or a collage.")
+        if self.selected_image_style() == "Funko":
+            lines.append("FINAL STYLE DELIVERY: return exactly one complete image in the selected Funko format. Keep the authoritative scene, pose, framing and aspect ratio unchanged; do not create alternate versions or a collage.")
+        else:
+            lines.append("ENTREGA FINAL DEL ESTILO: devuelve exactamente una imagen completa con el estilo visual seleccionado. Conserva sin cambios la escena, postura, encuadre y proporción que tienen autoridad; no crees versiones alternativas ni collages.")
         return "\n".join(lines), order
 
     # ------------------------------------------------------------------
