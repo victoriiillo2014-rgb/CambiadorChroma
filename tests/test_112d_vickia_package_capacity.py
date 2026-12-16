@@ -13,7 +13,7 @@ PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
 class VickiaPackageCapacityTests(unittest.TestCase):
     def test_independent_distribution_starts_clean_once_and_reports_1_16(self):
         self.assertIn(
-            'os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.16b_independiente")',
+            'os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.16c_independiente")',
             APP,
         )
         self.assertIn(
@@ -172,7 +172,7 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         self.assertIn("AUTORIDAD FINAL DE LA POSTURA CORPORAL — ORDEN ESTRICTO DE PRIORIDAD", active_builder)
         self.assertIn("BLOQUEO DEL CABELLO ORIGINAL DE BASE EN EL MONTAJE FINAL", active_builder)
         detailed = PROMPTS[PROMPTS.index("def build_prompt_detailed(self):"):]
-        self.assertIn("lines.append(self.image_style_line_en())", detailed)
+        self.assertIn("lines.append(self.image_style_prompt_line())", detailed)
 
     def test_pose_photo_is_automatic_and_has_priority_in_mono_and_vickia(self):
         self.assertIn("return bool(slot and slot.image is not None)", PROMPTS)
