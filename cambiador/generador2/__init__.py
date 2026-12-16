@@ -8,8 +8,8 @@ from .catalog import InstructionCatalog
 from .catalog_io import load_catalog
 from .models import GenerationResult, InstructionFragment, SelectionSnapshot
 from .plugins import collect_plugin_fragments, create_plugin_manager
-from .snapshot import capture_selection_snapshot
 from .selection_registry import CATEGORY_SELECTOR_KEYS, selected_categories
+from .snapshot import capture_selection_snapshot
 
 __all__ = [
     "CATEGORY_SELECTOR_KEYS",
