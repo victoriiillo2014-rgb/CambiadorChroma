@@ -17,7 +17,7 @@ class HScopeTests(unittest.TestCase):
 
     def test_part_one_blocks_unsolicited_creative_changes_and_scopes_references(self):
         self.assertIn("CERO LIBERTAD CREATIVA NO SOLICITADA", TEXT1)
-        self.assertIn("La fotografía BASE", TEXT1)
+        self.assertIn("Fotografía BASE", TEXT1)
         self.assertIn("Una referencia de POSE aporta exclusivamente", TEXT1)
         self.assertIn("No copies elementos incidentales", TEXT1)
         self.assertIn("tono y subtono de BASE", TEXT1)
