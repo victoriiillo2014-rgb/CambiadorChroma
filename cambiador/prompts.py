@@ -979,8 +979,6 @@ class PromptMixin:
             return f"Keep the exact framing and aspect ratio of BASE ({base_w}×{base_h} pixels); edit only the naturally visible nails."
         if self.slots["fondo"].image is not None:
             return "Match the exact framing, camera distance and aspect ratio of fondo.jpg. Preserve its full scene composition; do not force the BASE crop or orientation. Use the highest native output resolution available without changing that framing."
-        if self._pose_reference_active():
-            return "Match the exact framing and aspect ratio of pose.jpg. Preserve its crop and composition rather than forcing the BASE framing, and use the highest native output resolution available."
         return f"Keep the exact framing and aspect ratio of BASE ({base_w}×{base_h} pixels); use the highest native output resolution available without cropping or reducing detail."
 
     def output_framing_line_es(self, base_w, base_h):
@@ -988,8 +986,6 @@ class PromptMixin:
             return f"Conserva exactamente el encuadre y la proporción de BASE ({base_w}×{base_h} píxeles); modifica solo las uñas visibles de forma natural."
         if self.slots["fondo"].image is not None:
             return "Respeta exactamente el encuadre, la distancia de cámara y la proporción de fondo.jpg. Conserva toda su composición; no fuerces el recorte ni la orientación de BASE. Utiliza la máxima resolución nativa disponible sin cambiar ese encuadre."
-        if self._pose_reference_active():
-            return "Respeta exactamente el encuadre y la proporción de pose.jpg. Conserva su recorte y composición, sin forzar el encuadre de BASE, y utiliza la máxima resolución nativa disponible."
         return f"Conserva exactamente el encuadre y la proporción de BASE ({base_w}×{base_h} píxeles); utiliza la máxima resolución nativa disponible sin recortar ni reducir detalles."
 
     def scene_integration_prompt(self, english):
