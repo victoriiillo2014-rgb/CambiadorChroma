@@ -93,11 +93,11 @@ def test_default_ui_values_do_not_activate_specific_fragments():
 def test_legacy_master_adapter_extracts_present_categories_without_mutating_prompt():
     from cambiador.revisor_generador2.legacy_master import capture_master_logic
 
-    prompt = "\n".join([
-        "PEINADO: utiliza peinado.jpg como referencia.",
-        "ROPA GENERAL: utiliza ropa.jpg.",
-        "TATUAJE: aplica el diseño en el antebrazo.",
-    ])
+    prompt = (
+        "PEINADO: utiliza peinado.jpg como referencia.\n"
+        "ROPA GENERAL: utiliza ropa.jpg.\n"
+        "TATUAJE: aplica el diseño en el antebrazo."
+    )
     master = capture_master_logic(prompt)
     assert master.required_fragment_ids == frozenset({
         "category.cabello", "category.ropa", "category.tatuajes",
@@ -106,21 +106,21 @@ def test_legacy_master_adapter_extracts_present_categories_without_mutating_prom
         "category.cabello", "category.ropa", "category.tatuajes",
     )
     assert master.source_fingerprint.startswith("sha256:")
-    assert prompt == "\n".join([
-        "PEINADO: utiliza peinado.jpg como referencia.",
-        "ROPA GENERAL: utiliza ropa.jpg.",
-        "TATUAJE: aplica el diseño en el antebrazo.",
-    ])
+    assert prompt == (
+        "PEINADO: utiliza peinado.jpg como referencia.\n"
+        "ROPA GENERAL: utiliza ropa.jpg.\n"
+        "TATUAJE: aplica el diseño en el antebrazo."
+    )
 
 
 def test_legacy_master_adapter_ignores_global_defaults_without_specific_change():
     from cambiador.revisor_generador2.legacy_master import capture_master_logic
 
-    prompt = "\n".join([
-        "CABELLO BASE — FIDELIDAD ABSOLUTA SI NO SE HA PEDIDO CAMBIO.",
-        "PRIORIDAD DEL CALZADO: conserva el calzado original.",
-        "REGLA CAMBIOS INVERSA — PRIORIDAD OBLIGATORIA.",
-    ])
+    prompt = (
+        "CABELLO BASE — FIDELIDAD ABSOLUTA SI NO SE HA PEDIDO CAMBIO.\n"
+        "PRIORIDAD DEL CALZADO: conserva el calzado original.\n"
+        "REGLA CAMBIOS INVERSA — PRIORIDAD OBLIGATORIA."
+    )
     master = capture_master_logic(prompt)
     assert master.required_fragment_ids == frozenset()
 
