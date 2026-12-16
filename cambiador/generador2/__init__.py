@@ -7,7 +7,7 @@ from .builder import Generador2Modular
 from .catalog import InstructionCatalog
 from .catalog_io import load_catalog
 from .models import GenerationResult, InstructionFragment, SelectionSnapshot
-from .plugins import create_plugin_manager, collect_plugin_fragments
+from .plugins import collect_plugin_fragments, create_plugin_manager
 from .snapshot import capture_selection_snapshot
 
 __all__ = [
