@@ -123,3 +123,21 @@ def test_legacy_master_adapter_ignores_global_defaults_without_specific_change()
     ])
     master = capture_master_logic(prompt)
     assert master.required_fragment_ids == frozenset()
+
+
+def test_legacy_master_adapter_can_read_the_live_app_builder():
+    from cambiador.revisor_generador2.legacy_master import capture_master_logic_from_app
+
+    class LegacyApp:
+        calls = 0
+
+        def build_prompt_detailed(self):
+            self.calls += 1
+            return ("PEINADO: cambio solicitado.\\nROPA GENERAL: referencia cargada.", [])
+
+    app = LegacyApp()
+    master = capture_master_logic_from_app(app)
+    assert app.calls == 1
+    assert master.required_fragment_ids == frozenset({
+        "category.cabello", "category.ropa",
+    })
