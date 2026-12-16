@@ -40,6 +40,9 @@ jobs:
       - name: Probar Generador 2.0 y revisor
         run: python -m pytest -q tests/test_generador2_modular.py tests/test_generador2_snapshot.py tests/test_generador2_selection_registry.py tests/test_generador2_legacy_adjustments.py
 
+      - name: Probar que todos los mensajes de generación salen en castellano
+        run: python -m pytest -q tests/test_107c_visual_styles.py tests/test_108a_funko_moments.py tests/test_112d_attachment_planner.py tests/test_112d_prompt_rule_coverage.py
+
       - name: Verificar imports principales
         run: python -c "import cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts; import app"
 
