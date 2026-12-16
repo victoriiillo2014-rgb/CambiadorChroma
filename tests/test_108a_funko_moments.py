@@ -1,5 +1,6 @@
 import unittest
 from cambiador.prompts import PromptMixin
+from cambiador.referencias import image_index_manifest, multi_phase_flow_instruction
 
 
 class _Value:
@@ -48,6 +49,23 @@ class FunkoMomentsPromptTests(unittest.TestCase):
         self.assertIn("without moving the figure", text)
         self.assertNotIn("ignore the background person's body posture", text)
         self.assertIn("without moving the figure", text)
+
+    def test_funko_reference_map_and_phase_handoff_are_english(self):
+        manifest = image_index_manifest(
+            "original.jpg",
+            [{"filename": "fondo.jpg", "label": "FONDO"},
+             {"filename": "pose.jpg", "label": "POSE CORPORAL"}],
+            language="en",
+        )
+        self.assertIn("NUMBERED IMAGE MAP", manifest)
+        self.assertIn("EXCLUSIVE ROLE", manifest)
+        self.assertIn("BACKGROUND", manifest)
+        self.assertIn("BODY POSE", manifest)
+        self.assertNotIn("FUNCIÓN EXCLUSIVA", manifest)
+        handoff = multi_phase_flow_instruction(1, 2, language="en")
+        self.assertIn("MANDATORY TWO-PART WORKFLOW", handoff)
+        self.assertIn("Send me part 2 now", handoff)
+        self.assertNotIn("FLUJO OBLIGATORIO", handoff)
 
     def test_app_asks_pose_only_for_moments_and_does_not_ask_for_category_there(self):
         with open("app.py", encoding="utf-8") as source_file:
