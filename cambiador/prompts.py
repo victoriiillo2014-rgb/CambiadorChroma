@@ -2098,14 +2098,7 @@ class PromptMixin:
                             f"de la parte {part_number + 1}. Aplica únicamente las instrucciones de esta parte; "
                             "no adelantes cambios cuyas referencias se han reservado para partes posteriores."
                         )
-                language = (
-                    "en" if (
-                        prompt.startswith("ONE-PASS")
-                        or prompt.startswith("Edit the FIRST image")
-                        or "MY OWN PHOTO" in prompt
-                        or "BASE IDENTITY" in prompt
-                    ) else "es"
-                )
+                language = "en" if self.selected_image_style() == "Funko" else "es"
                 lines.append(
                     multi_phase_flow_instruction(part_number, len(chunks), language=language)
                 )
