@@ -115,10 +115,12 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("prompt, order = self.build_prompt_detailed()", builder)
         detailed = PROMPTS[PROMPTS.index("def build_prompt_detailed(self):"):]
         nails = PROMPTS[PROMPTS.index("def build_prompt_nails(self):"):]
-        self.assertIn("lines.append(self.image_style_line_en())", detailed)
-        self.assertIn("lines.append(self.image_style_line_en())", nails)
-        self.assertNotIn("lines.append(self.image_style_line_es())", detailed)
-        self.assertNotIn("lines.append(self.image_style_line_es())", nails)
+        self.assertIn("lines.append(self.image_style_prompt_line())", detailed)
+        self.assertIn("lines.append(self.image_style_prompt_line())", nails)
+        self.assertIn('if self.selected_image_style() == "Funko":', PROMPTS)
+        self.assertIn("return self.image_style_line_en()", PROMPTS)
+        self.assertNotIn("lines.append(self.image_style_line_en())", detailed)
+        self.assertNotIn("lines.append(self.image_style_line_en())", nails)
 
     def test_generation_packages_keep_the_two_rule_documents_separate(self):
         self.assertIn("def write_general_visual_rules_files(self, target_dir):", PROMPTS)
@@ -138,7 +140,6 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
             "CONSERVACIÓN DE LA POSE BASE —",
             "FIDELIDAD ABSOLUTA DEL FONDO:",
             "FIDELIDAD ABSOLUTA DE LA REFERENCIA FOTOGRÁFICA POSE:",
-            "FIDELIDAD DE CATEGORÍAS:",
             "VERIFICACIÓN INDIVIDUAL DE CADA MODIFICADOR —",
         )
         for prefix in redundant_prefixes:
@@ -147,6 +148,8 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
                 self.assertFalse(any(line.startswith(prefix) for line in detailed_rules))
         self.assertTrue(any(line.startswith("ORIGEN DEL CABELLO:") for line in detailed_rules))
         self.assertTrue(any(line.startswith("LATERALIDAD DE LA POSE:") for line in detailed_rules))
+        self.assertTrue(any(line.startswith("EXCLUSIVIDAD ABSOLUTA DE CADA REFERENCIA:") for line in full_rules))
+        self.assertTrue(any(line.startswith("EXCLUSIVIDAD ABSOLUTA DE CADA REFERENCIA:") for line in detailed_rules))
         start = PROMPTS.index("def build_prompt_detailed(self):")
         detailed_source = PROMPTS[start:]
         self.assertIn("lines.extend(self.fidelity_lines_es(include_global_overrides=False))", detailed_source)
