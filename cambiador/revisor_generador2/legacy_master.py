@@ -1,6 +1,6 @@
 """Adaptador de solo lectura entre el constructor histórico y el Revisor 2.0."""
 
-from .models import MasterLogicSnapshot
+from .models import MasterLogicSnapshot  # noqa: I001
 
 
 _CATEGORY_MARKERS: dict[str, tuple[str, ...]] = {
