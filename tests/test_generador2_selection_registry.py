@@ -42,3 +42,22 @@ def test_clothing_classification_defaults_do_not_activate_clothing_without_chang
 def test_base_people_import_is_its_own_category():
     snapshot = SelectionSnapshot(modifiers={"importar_personas_base": True})
     assert selected_categories(snapshot) == ("personas_base",)
+
+
+def test_clothing_references_activate_only_clothing_category():
+    snapshot = SelectionSnapshot(
+        references={"parte_arriba": True, "parte_abajo": False, "ropa": False}
+    )
+    assert selected_categories(snapshot) == ("ropa",)
+
+
+def test_hand_and_foot_nail_references_activate_nails_category():
+    snapshot = SelectionSnapshot(
+        references={"unas_manos": False, "unas_pies": True}
+    )
+    assert selected_categories(snapshot) == ("unas",)
+
+
+def test_hair_reference_activates_hair_category_without_other_changes():
+    snapshot = SelectionSnapshot(references={"peinado": True})
+    assert selected_categories(snapshot) == ("cabello",)
