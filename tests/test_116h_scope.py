@@ -2,6 +2,8 @@
 import unittest
 from pathlib import Path
 
+from cambiador.prompts import PromptMixin
+
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = (ROOT / "app.py").read_text(encoding="utf-8")
@@ -25,16 +27,30 @@ class HScopeTests(unittest.TestCase):
         self.assertIn('justify="center", anchor="center"', APP)
         self.assertIn('columnspan=2, sticky="ew"', APP)
 
-    def test_style_instructions_are_emitted_in_english(self):
-        for start_name, end_name in (
-            ("def build_prompt_nails(self):", "def build_prompt_detailed(self):"),
-            ("def build_prompt_detailed(self):", "    # MODO GRATUITO"),
-        ):
-            start = PROMPTS.index(start_name)
-            end = PROMPTS.index(end_name, start)
-            builder = PROMPTS[start:end]
-            self.assertIn("lines.append(self.image_style_line_en())", builder)
-            self.assertNotIn("lines.append(self.image_style_line_es())", builder)
+    def test_only_funko_uses_english_active_style_instructions(self):
+        class Value:
+            def __init__(self, value):
+                self.value = value
+
+            def get(self):
+                return self.value
+
+        class StylePrompt(PromptMixin):
+            def __init__(self, style):
+                self.image_style_var = Value(style)
+
+        for style in ("Fotorealista", "Anime", "Pixar", "Pixel Art", "LEGO", "GTA"):
+            with self.subTest(style=style):
+                active = StylePrompt(style).image_style_prompt_line()
+                self.assertIn("CONTRATO GLOBAL DE ESTILO VISUAL", active)
+                self.assertNotIn("PHOTOREALISTIC CAMERA-IMAGE STYLE ONLY", active)
+                self.assertNotIn("ANIME ILLUSTRATION STYLE ONLY", active)
+                self.assertNotIn("PIXEL ART STYLE ONLY", active)
+                self.assertNotIn("LEGO MINIFIGURE STYLE ONLY", active)
+                self.assertNotIn("GTA-INSPIRED PROMOTIONAL ILLUSTRATION STYLE ONLY", active)
+
+        funko = StylePrompt("Funko").image_style_prompt_line()
+        self.assertIn("FUNKO POP VINYL FIGURE STYLE ONLY", funko)
 
     def test_pixel_art_is_unmistakably_pixelated_and_distinct_from_anime(self):
         start = PROMPTS.index("if style == \"Pixel Art\":")
