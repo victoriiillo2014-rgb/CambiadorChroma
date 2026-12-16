@@ -87,11 +87,11 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         )
 
     def test_background_reference_always_overrides_pose_background_and_scene_composition(self):
-        self.assertIn("it controls BODY POSTURE ONLY", PROMPTS)
-        self.assertIn("FONDO is authoritative for the complete scene", PROMPTS)
+        self.assertNotIn("it controls BODY POSTURE ONLY", PROMPTS)
+        self.assertNotIn("FONDO is authoritative for the complete scene", PROMPTS)
         self.assertIn("FONDO controla de forma exclusiva y prioritaria el escenario completo", PROMPTS)
         self.assertIn("POSE aporta únicamente la postura corporal", PROMPTS)
-        self.assertIn("Never copy any part of pose.jpg's background", PROMPTS)
+        self.assertNotIn("Never copy any part of pose.jpg's background", PROMPTS)
         self.assertIn("No copies ninguna parte del fondo de pose.jpg", PROMPTS)
         self.assertNotIn("POSE Y COMPOSICIÓN", PROMPTS)
         self.assertNotIn("pose.jpg aporta la postura, encuadre y composición", PROMPTS)
@@ -111,7 +111,9 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         start = PROMPTS.index("def build_prompt(self):")
         end = PROMPTS.index("def build_prompts_two_phase(", start)
         builder = PROMPTS[start:end]
-        self.assertIn("english = False", builder)
+        self.assertNotIn("english = False", builder)
+        self.assertNotIn("if english:", builder)
+        self.assertNotIn("elif english:", builder)
         self.assertIn("prompt, order = self.build_prompt_detailed()", builder)
         detailed = PROMPTS[PROMPTS.index("def build_prompt_detailed(self):"):]
         nails = PROMPTS[PROMPTS.index("def build_prompt_nails(self):"):]
