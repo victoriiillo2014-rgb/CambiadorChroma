@@ -98,241 +98,237 @@ class PromptMixin:
         return style_var.get() if style_var is not None else "Fotorealista"
 
     def image_style_line_en(self):
+        """Return the one authoritative English visual-style block for the selected style."""
         style = self.selected_image_style()
-        if style == "Anime":
-            return self.anime_style_line_en()
-        if style == "Funko":
-            name = (getattr(self, "funko_name", "") or "invent a creative name inspired by the outfit and attitude").upper()
-            category = (getattr(self, "funko_type", "") or "invent a fitting category such as FASHION, URBAN, GAMES or ICONS").upper()
-            # La serie conserva exactamente las mayúsculas/minúsculas escritas por el usuario.
-            series = getattr(self, "funko_series", "") or "Cambiador de Vic"
-            number = getattr(self, "funko_number", "") or "choose a random two-digit number"
-            edition = getattr(self, "funko_edition", "Normal")
-            units = max(1, int(getattr(self, "funko_units", 1000) or 1000))
-            if edition == "Funko Pop! Moments":
-                respect_pose = bool(getattr(self, "funko_moments_respect_background_pose", True))
-                pose_instruction = (
-                    "POSE: copy the background person's body pose faithfully (torso, shoulders, arms, hands, legs, feet, head and weight distribution). "
-                    "Do not copy that person's identity, face, body type or clothing. "
-                    if respect_pose else
-                    "POSE: ignore the background person's body posture completely and use the pose already forced/requested by Cambiador's existing instructions. "
-                    "Do not let the background person's gestures or limb positions influence the figure. "
-                )
-                return (
-                    "FUNKO POP! MOMENTS VISUAL STYLE ONLY. Transform the BASE person and complete look into one recognizable collectible vinyl Funko Pop figure: oversized square head, simple black button eyes, compact chibi proportions and smooth vinyl finish. "
-                    "The figure must exist exclusively inside one closed, extra-wide panoramic authentic Funko Pop! Moments retail box. BOX MANUFACTURE AND EXTERIOR ONLY: construct the package as a rigid printed-cardboard box, with believable folded cardboard structure, visible folds, clean corners, joined edges, seams, top/bottom construction and solid printed side panels. Integrate one broad transparent plastic viewing window into the front cardboard panel, as a fitted window belonging to the cardboard package; keep substantial printed cardboard visible around it and on the sides. The clear plastic is only this integrated viewing window: never add an outer transparent shell, acrylic/glass display case, plastic sleeve, shrink-wrap or a second layer of plastic around the whole box. The exterior cardboard colors, graphics and decorative artwork are freely designed to harmonize with the composition, atmosphere and color palette of fondo.jpg; invent an attractive, coherent retail package design for this particular scene rather than using a fixed palette. Never place the figure outside the box. "
-                    "Use the selected background photograph fondo.jpg as the actual miniature diorama environment and scenic insert inside the box, adapting its setting, architecture, furniture, objects, colors, perspective and lighting into a coherent detailed 3D miniature scene. "
-                    "BACKGROUND PERSON REPLACEMENT AND POSITION — ABSOLUTE: if fondo.jpg contains a real person, remove that person completely, reconstruct the hidden background naturally and seamlessly, and leave no trace, silhouette, clothing fragment, shadow or reflection of the original person. Do not add any extra people. The Funko figure replaces that person and MUST retain the person's exact location in the background composition: same left/right/center placement, height in frame, distance and scale relative to the scene, and same spatial relationship to nearby objects. This location rule applies whether the pose is respected or not. "
-                    + pose_instruction +
-                    "If pose is not respected, change only the body's pose; never move the figure from the original person's location in the scene. "
-                    "Keep the figure at the exact position occupied by the background person; it may sit slightly forward in depth within the diorama, but do not shift its left/right placement, height or scene coordinates. Build a richly detailed 3D miniature environment around and behind it, with the selected background interpreted as a printed scenic insert. Preserve the BASE person's recognizable hairstyle, accessories, glasses, clothing, footwear, nails and exact color details on the vinyl figure and on a small 2D printed character illustration on the side/lower front corner of the box. "
-                    "OFFICIAL-STYLE BOX TYPOGRAPHY — all text crisp, correctly spelled and legible: upper-left below POP!: MOMENTS; top-center series logo/title: "
-                    + series + " (preserve exact spelling, capitalization, spacing and punctuation, including uppercase I/A if present); top-right large circular collection number: "
-                    + (number if number else "choose a random two-digit number") +
-                    ". Main lower-front title/name: " + name.upper() +
-                    ". Below the name: VINYL FIGURE / FIGURINE EN VINYLE / FIGURA DE VINILO. Lower-right: AGE 14+, with a discreet warning below. Do not invent any other category label: the category is always MOMENTS. "
-                    "COMPOSITION: ignore the BASE image aspect ratio and use a wide horizontal 4:3 canvas. Close-up panoramic box on a wooden table; box fills 85–90% of the canvas width with even side margins. Keep a softly blurred room background close behind the box. One single finished image, no collage, no extra panels, no alternate versions."
-                )
-            edition_instruction = {
-                "Normal": "",
-                "Chase": ' Include a realistic circular "LIMITED EDITION CHASE" sticker adhered to the lower-right area of the clear plastic display window (just above the AGE 14+ circle, without covering the figure). Use the classic yellow and red Funko Chase sticker design with bold geometric sans-serif text ("LIMITED EDITION" curved along the top, large "CHASE" across the center).',
-                "Glow in the Dark": ' EDITION — GLOW IN THE DARK: Add a realistic glowing green and black circular "GLOWS IN THE DARK!" sticker adhered to the lower-right plastic window. Give the vinyl figure inside a subtle luminescent, slightly translucent phosphorescent finish with a soft greenish-blue aura around the skin and clothing, while keeping the room lighting warm and natural.',
-                "Flocked": ' EDITION — FLOCKED: Add a realistic brown and gold circular "FLOCKED" sticker adhered to the lower-right plastic window. Apply a soft, fuzzy, velvety flocked microfiber texture to the figure\'s hair and knitted clothing, contrasting with the smooth matte vinyl skin.',
-                "Metallic": ' EDITION — METALLIC: Add a realistic silver and blue circular "METALLIC" sticker adhered to the lower-right plastic window. Give the figure\'s clothing, hair, and accessories a shiny, reflective metallic chrome paint finish with crisp specular highlights, keeping the skin in smooth matte vinyl.',
-                "Diamond Collection": ' EDITION — DIAMOND COLLECTION: Add a realistic diamond-shaped blue and white "DIAMOND COLLECTION" sticker adhered to the lower-right plastic window. Coat the figure\'s clothing, shoes, and accessories in fine, sparkling holographic glitter texture that catches the light.',
-                "Special Edition": ' STICKER — SPECIAL EDITION: Include a realistic round red and silver "SPECIAL EDITION" sticker adhered to the lower-right area of the clear plastic display window, above the AGE 14+ circle.',
-                "Limited Edition Numbered": f' STICKER — LIMITED EDITION NUMBERED: Include a realistic metallic gold and black circular "LIMITED EDITION - {units} PCS" sticker adhered to the lower-right area of the clear plastic display window (without covering the figure). Use crisp geometric sans-serif typography with a subtle foil sheen on the sticker surface.',
-            }.get(edition, "")
-            return (
-                "FUNKO POP VISUAL STYLE ONLY: transform the BASE person and their complete look into a collectible vinyl "
-                "Funko Pop figure (oversized square head, round black button eyes, chibi proportions and vinyl finish), "
-                "placed EXCLUSIVELY inside its closed display box with a transparent plastic window. Never show any figure "
-                "outside the box. Preserve the BASE person's recognizable features and every look detail (hairstyle, hair "
-                "accessories, glasses, clothing, footwear, nails and colors) on both the figure inside and the 2D printed "
-                "illustration on the side and lower front corner of the box. FUNKO OFFICIAL TYPOGRAPHY: use only the "
-                "characteristic typography of original Funko Pop boxes for all text: clean, thick geometric sans-serif "
-                "with slightly rounded edges, uppercase or commercial title case, naturally integrated into printed "
-                "cardboard. AUTHENTIC BOX TEXT AND LABELS: render all lettering crisp and legible. Upper-left below POP! "
-                f"logo: {category}. Top-center series logo/title: {series}. SERIES TEXT FIDELITY: reproduce the series name exactly as supplied, preserving every uppercase/lowercase letter, spelling, spacing and punctuation; do not normalize or change its capitalization. Top-right large circular collection number: "
-                f"{number}. Above the name strip: FIGURE COLLECTION. Main title on lower front name strip, and category/type beneath the POP! logo: render both in ALL UPPERCASE letters, regardless of how the user typed them. Main title: {name}. "
-                "Below the name: VINYL FIGURE / FIGURINE EN VINYLE / FIGURA DE VINILO. Lower-right small circle: AGE 14+, "
-                f"with a discreet warning beneath. {edition_instruction} If the category is blank, invent a suitable category; if the series is "
-                "blank, use exactly Cambiador de Vic; if the number is blank, choose a random two-digit number; if the "
-                "name is blank, create a creative name inspired by the outfit and attitude. COMPOSITION: ignore the "
-                "elongated BASE aspect ratio and use vertical 3:4. Close-up box on a wooden table; box fills 85–90% of "
-                "canvas height, small even margins, no empty space above. Keep the chosen background close and cropped "
-                "behind the box."
-            )
-        if style == "Pixar":
-            return (
-                "HIGH-QUALITY 3D ANIMATION VISUAL STYLE ONLY (Pixar/DreamWorks-like): change ONLY visual rendering. "
-                "Do not add, remove, redesign, reinterpret or alter any content. Preserve identity, facial features, "
-                "anatomy, body proportions, hands, feet, pose, left/right laterality, clothing, hair, colors, accessories, "
-                "glasses, makeup, nails, objects, complete background, framing, camera angle and all references. Translate "
-                "the whole scene into stylized 3D models with soft volumes, tactile materials, strand-like hair, expressive "
-                "eyes with natural catchlights and warm cinematic enveloping light. OUTPUT COMPOSITION: return exactly ONE standalone final image, one continuous full-frame scene. Never create a collage, triptych, diptych, contact sheet, montage, multiple panels, inset images or several versions in one canvas. FOOTWEAR DETAIL FIDELITY: preserve and clearly render every visible shoe detail from the references, including exact silhouette, color blocking, laces, eyelets, seams, stitching, panels, closures, sole shape, textures, logos/marks and small decorations. Do not simplify, omit, blur or invent shoe details."
-            )
-        if style == "Pixel Art":
-            return (
-                "PIXEL ART VISUAL STYLE ONLY — unmistakable, strongly pixelated retro videogame artwork. Rebuild the ENTIRE image as genuine low-resolution 2D pixel art, as if it were created pixel by pixel for a classic 16-bit game and then enlarged with nearest-neighbour scaling. The result MUST visibly consist of large, discrete, square pixel blocks and deliberate pixel clusters across the person, face, hair, skin, clothing, footwear, accessories, objects and the complete background. Use clearly stepped silhouettes and jagged pixel contours, chunky 1–4 pixel detail clusters, simplified readable shapes, a deliberately restricted game palette, hard-edged color regions and purposeful dithering/shading. Individual square pixels and the coarse pixel grid must be obvious at normal viewing size; do not hide them with fine detail. "
-                "ABSOLUTE STYLE SEPARATION: this must look like authentic classic videogame PIXEL ART, NOT anime, manga, cel-shaded illustration, vector art, smooth digital painting, 3D rendering or a photograph with a pixel filter. No smooth gradients, anti-aliasing, soft edges, airbrushed shading, photographic skin texture, painterly brushwork or high-resolution smooth details. Every region must be reconstructed from visible pixel shapes; do not merely add a pixel texture over an otherwise smooth image. "
-                "Change ONLY the visual rendering style. Preserve the same person and recognizable identity, facial expression, anatomy, proportions, hands, feet, pose, left/right laterality, clothing design, hair shape, exact reference colors, accessories, glasses, makeup, nails, objects, background layout, camera viewpoint, framing and all category-specific reference details. Translate those details faithfully into pixel clusters without omitting or inventing content. Keep the original composition and aspect ratio. The finished image must be immediately recognizable as a strongly pixelated retro game scene, clearly distinct from anime."
-            )
-        if style == "LEGO":
-            return (
-                "LEGO MINIFIGURE VISUAL STYLE ONLY: transform the person and their complete look into a shiny articulated "
-                "plastic construction-brick minifigure with cylindrical head, stylized friendly face, trapezoid torso, "
-                "articulated arms, clip hands and rectangular articulated legs. Preserve recognizable identity and outfit "
-                "details adapted to molded hair and printed glasses, clothing design, footwear and colors. Use a vertical "
-                "3:4 composition; figure stands on a construction baseplate and fills 80–85% of canvas height, with small "
-                "even margins and no empty space above. Close macro background built from plastic bricks, close-cropped "
-                "and softly out of focus; studio lighting highlights realistic plastic reflections and seams."
-            )
-        if style == "GTA":
-            return (
-                "GTA VISUAL STYLE ONLY: render the same image with the characteristic artistic aesthetic of Grand Theft Auto promotional illustrations / Rockstar Games concept art. Change ONLY visual style. Preserve exactly the identity, facial features, anatomy, proportions, hands, feet, pose, left/right laterality, clothing, hairstyle, colors, accessories, glasses, makeup, nails, objects, complete background, framing, camera and references. Apply semi-realistic illustrated rendering, clean and defined black contours, painterly blocks of color (cel-shading), high contrast, pronounced highlights and a warm, vibrant, saturated palette. NO TEXT OR LOGOS: never add videogame logos, titles, watermarks, interface text, loading bars or words such as \"LOADING\" or \"Grand Theft Auto\". The illustration must be completely clean of added text and logos."
-            )
-        return ""
-
-    def image_style_line_es(self):
-        style = self.selected_image_style()
-        if style == "Anime":
-            return self.anime_style_line_es()
-        if style == "Funko":
-            name = getattr(self, "funko_name", "") or "inventa un nombre creativo basado en el conjunto y la actitud"
-            category = getattr(self, "funko_type", "") or "inventa una categoría adecuada como FASHION, URBAN, GAMES o ICONS"
-            series = getattr(self, "funko_series", "") or "Cambiador de Vic"
-            number = getattr(self, "funko_number", "") or "elige un número aleatorio de dos cifras"
-            edition = getattr(self, "funko_edition", "Normal")
-            units = max(1, int(getattr(self, "funko_units", 1000) or 1000))
-            if edition == "Funko Pop! Moments":
-                respect_pose = bool(getattr(self, "funko_moments_respect_background_pose", True))
-                pose_instruction = (
-                    "POSE DE LA FIGURA: copia fielmente la postura corporal de la persona de la fotografía de fondo (torso, hombros, brazos, manos, piernas, pies, cabeza y distribución del peso). No copies su identidad, rostro, complexión ni ropa. "
-                    if respect_pose else
-                    "POSE DE LA FIGURA: ignora por completo la postura corporal de la persona del fondo y aplica la pose que ya fuerza/solicita el sistema habitual de Cambiador. No dejes que sus gestos ni la posición de sus extremidades influyan en la figura. "
-                )
-                return (
-                    "FUNKO POP! MOMENTS VISUAL STYLE ONLY — ESTILO VISUAL FUNKO POP! MOMENTS ÚNICAMENTE. Transforma a la persona de la BASE y su look completo en una única figura coleccionable de vinilo Funko Pop reconocible: cabeza cuadrada sobredimensionada, ojos negros sencillos tipo botón, proporciones chibi compactas y acabado de vinilo suave. "
-                    "La figura debe estar EXCLUSIVAMENTE dentro de una caja auténtica Funko Pop! Moments, cerrada, extra ancha y panorámica. FABRICACIÓN Y EXTERIOR DE LA CAJA ÚNICAMENTE: construye el embalaje como una caja rígida de cartón impreso, con estructura creíble de cartón plegado, pliegues visibles, esquinas bien definidas, uniones, juntas, costuras y construcción superior/inferior propias de una caja fabricada, además de paneles laterales sólidos de cartón impreso. Integra una amplia ventana de plástico transparente en el panel frontal de cartón, como una ventana encajada que forma parte del propio embalaje; deja suficiente cartón impreso visible alrededor de ella y en los laterales. El plástico transparente debe limitarse a esa ventana integrada: nunca añadas una carcasa exterior transparente, urna de metacrilato/cristal, funda de plástico, envoltorio retráctil ni una segunda capa de plástico que rodee toda la caja. Diseña libremente los colores, gráficos e ilustraciones del cartón exterior para que armonicen con la composición, el ambiente y la paleta cromática de fondo.jpg; inventa un diseño comercial atractivo y coherente con esta escena concreta, sin utilizar una paleta fija. Nunca muestres la figura fuera de la caja. "
-                    "Utiliza la fotografía seleccionada en la ranura FONDO (fondo.jpg) como escenario real del diorama en miniatura dentro de la caja y como referencia del decorado impreso: adapta su entorno, arquitectura, muebles, objetos, colores, perspectiva e iluminación a una escena 3D miniaturizada, detallada y coherente. "
-                    "ELIMINACIÓN Y SUSTITUCIÓN DE LA PERSONA DEL FONDO — REGLA ABSOLUTA: si fondo.jpg contiene una persona real, elimínala por completo, reconstruye de forma natural y continua todo lo que quedaba oculto detrás y no dejes ningún rastro, silueta, fragmento de ropa, sombra ni reflejo de la persona original. No añadas personas adicionales. La figura Funko sustituye a esa persona y DEBE conservar exactamente su ubicación dentro de la composición del fondo: misma posición izquierda/derecha/centro, altura en el encuadre, distancia y escala relativas a la escena y misma relación espacial con los objetos cercanos. Esta regla de ubicación se aplica tanto si se respeta la pose como si no. La ubicación exacta de la persona original nunca cambia. "
-                    + pose_instruction +
-                    "Si no se respeta la pose, cambia únicamente la postura corporal; nunca desplaces la figura del lugar que ocupaba la persona original dentro de la escena. "
-                    "Mantén la figura en el lugar exacto que ocupaba la persona del fondo; puede quedar algo adelantada en profundidad dentro del diorama, pero no desplaces su posición izquierda/derecha, altura ni coordenadas dentro de la escena. Construye alrededor y detrás un entorno 3D en miniatura rico en detalles, usando el fondo elegido como decorado panorámico impreso. Conserva en la figura de vinilo los rasgos reconocibles de la BASE y todos los detalles de peinado, accesorios, gafas, ropa, calzado, uñas y colores exactos. Repite esos detalles en una pequeña ilustración 2D impresa del personaje en el lateral o esquina inferior frontal de la caja. "
-                    "ROTULACIÓN DE CAJA CON TIPOGRAFÍA OFICIAL FUNKO — todos los textos deben ser nítidos, estar bien escritos y ser legibles: arriba a la izquierda, debajo de POP!: MOMENTS; arriba en el centro, logotipo/título de serie: "
-                    + series + " (conserva exactamente escritura, mayúsculas/minúsculas, espacios y puntuación); arriba a la derecha, círculo grande con número de colección: "
-                    + (number if number else "elige un número aleatorio de dos cifras") +
-                    ". Título/nombre principal de la franja inferior frontal: "
-                    + name.upper() +
-                    ". Debajo del nombre: VINYL FIGURE / FIGURINE EN VINYLE / FIGURA DE VINILO. Abajo a la derecha: AGE 14+, con una advertencia discreta debajo. No inventes ninguna otra categoría: la categoría siempre es MOMENTS. "
-                    "COMPOSICIÓN: ignora la proporción de la BASE y utiliza un lienzo horizontal panorámico 4:3. Primer plano de la caja panorámica sobre una mesa de madera; la caja ocupa el 85–90% del ancho del lienzo con márgenes laterales uniformes. Mantén detrás de la caja una habitación cercana suavemente desenfocada. Una sola imagen final completa, sin collage, paneles adicionales ni versiones alternativas."
-                )
-            chase_instruction = (
-                ' Include a realistic circular "LIMITED EDITION CHASE" sticker adhered to the lower-right area '
-                'of the clear plastic display window (just above the AGE 14+ circle, without covering the figure). '
-                'Use the classic yellow and red Funko Chase sticker design with bold geometric sans-serif text '
-                '("LIMITED EDITION" curved along the top, large "CHASE" across the center).'
-                if getattr(self, "funko_chase", False) else ""
-            )
-            edition_instruction = {
-                "Normal": "",
-                "Chase": chase_instruction,
-                "Glow in the Dark": ' EDICIÓN GLOW IN THE DARK: añade una pegatina circular verde y negra "GLOWS IN THE DARK!" y un acabado fosforescente sutil en la figura.',
-                "Flocked": ' EDICIÓN FLOCKED: añade una pegatina marrón y dorada "FLOCKED" y textura aterciopelada en el pelo y tejidos apropiados; la piel conserva vinilo mate.',
-                "Metallic": ' EDICIÓN METALLIC: añade una pegatina plateada y azul "METALLIC" y acabado metálico reflectante en ropa, pelo y accesorios; piel de vinilo mate.',
-                "Diamond Collection": ' EDICIÓN DIAMOND COLLECTION: añade una pegatina azul/blanca con forma de diamante y brillo de purpurina holográfica fina en ropa, calzado y accesorios.',
-                "Special Edition": ' EDICIÓN SPECIAL EDITION: añade una pegatina circular roja y plateada "SPECIAL EDITION" en la ventana.',
-                "Limited Edition Numbered": f' EDICIÓN LIMITADA NUMERADA: añade una pegatina metálica dorada y negra "LIMITED EDITION - {units} PCS" en la ventana.',
-            }.get(edition, "")
-            return (
-                "ESTILO VISUAL FUNKO POP ÚNICAMENTE: transforma a la persona de la BASE y su conjunto en una figura "
-                "coleccionable de vinilo estilo Funko Pop (cabeza grande y cuadrada, ojos negros redondos tipo botón, "
-                "proporciones chibi y acabado de vinilo) situada EXCLUSIVAMENTE en el interior de su caja expositora "
-                "cerrada con ventana de plástico transparente. No muestres ninguna figura fuera de la caja. Conserva al "
-                "máximo los rasgos reconocibles de la persona de la BASE y todos los detalles de su look (peinado, "
-                "accesorios capilares, gafas, ropa, calzado, uñas y colores), tanto en la figura interior como en la "
-                "ilustración 2D impresa en el lateral y la esquina inferior frontal de la caja. TIPOGRAFÍA OFICIAL FUNKO: "
-                "utiliza exclusivamente la tipografía característica de las cajas Funko Pop originales en todos los "
-                "textos (sans-serif geométrica, gruesa, limpia y de bordes ligeramente redondeados, en mayúsculas o "
-                "estilo título comercial, integrada de forma natural sobre el cartón impreso). TEXTOS Y ROTULACIÓN DE "
-                "CAJA OFICIAL: completa toda la rotulación de una caja Funko Pop auténtica con letra nítida y legible: "
-                f"arriba izquierda bajo POP!: {category}; arriba centro, logotipo/título de serie: {series}; arriba "
-                f"derecha, círculo grande con número de colección: {number}; encima de la franja del nombre: "
-                "FIGURE COLLECTION; título principal de la franja inferior frontal: "
-                f"{name}; debajo del nombre: VINYL FIGURE / FIGURINE EN VINYLE / FIGURA DE VINILO; en el círculo "
-                f"pequeño inferior derecho: AGE 14+, con una advertencia discreta debajo. {edition_instruction} Si la categoría está vacía, "
-                "inventa una categoría adecuada; si la serie está vacía, utiliza exactamente Cambiador de Vic; si el "
-                "número está vacío, elige un número aleatorio de dos cifras; si el nombre está vacío, inventa uno "
-                "creativo basado en el conjunto y la actitud. COMPOSICIÓN: ignora la proporción alargada de la BASE y "
-                "utiliza formato vertical 3:4; primer plano de la caja sobre una mesa de madera; la caja ocupa el "
-                "85–90% de la altura del lienzo, con márgenes pequeños y uniformes y sin espacio vacío arriba. "
-                "Mantén el fondo elegido cercano y recortado detrás."
-            )
-        if style == "Pixar":
-            return (
-                "ESTILO VISUAL ANIMACIÓN 3D (PIXAR/DREAMWORKS) ÚNICAMENTE: representa la misma imagen con estética de "
-                "película de animación 3D cinematográfica de alta calidad. Cambia SOLO el estilo visual. No añadas, "
-                "elimines, rediseñes, reinterpretes ni alteres ningún contenido: conserva exactamente identidad, rasgos "
-                "faciales, anatomía, proporciones, manos, pies, pose, lateralidad, ropa, peinado, colores, accesorios, "
-                "gafas, maquillaje, uñas, objetos, fondo completo, encuadre, cámara y referencias. Traduce toda la escena "
-                "a modelos 3D estilizados con volúmenes suaves, materiales táctiles, cabello detallado, ojos expresivos "
-                "con reflejos naturales e iluminación cinematográfica cálida y envolvente. COMPOSICIÓN DE SALIDA: devuelve exactamente UNA sola imagen final independiente, con una única escena continua ocupando todo el lienzo. Nunca generes un collage, tríptico, díptico, hoja de contactos, montaje, varios paneles, imágenes insertadas ni varias versiones en un mismo lienzo. FIDELIDAD DE DETALLES DEL CALZADO: conserva y representa claramente todos los detalles visibles de las zapatillas de las referencias, incluida su silueta exacta, bloques de color, cordones, ojales, costuras, pespuntes, paneles, cierres, forma de la suela, texturas, logotipos/marcas y pequeños adornos. No simplifiques, omitas, difumines ni inventes detalles del calzado."
-            )
-        if style == "Pixel Art":
-            return (
-                "ESTILO VISUAL PIXEL ART ÚNICAMENTE: representa la misma imagen con estética retro de videojuego clásico "
-                "Pixel Art de alta calidad (16/32 bits). Cambia SOLO el estilo visual. Conserva exactamente persona e "
-                "identidad, rasgos, anatomía, proporciones, manos, pies, pose, lateralidad, ropa, peinado, colores, "
-                "accesorios, gafas, maquillaje, uñas, objetos, fondo completo, encuadre, cámara y referencias. Construye "
-                "toda la escena mediante píxeles nítidos y visibles, tramado (dithering), bordes pixelados definidos y "
-                "paleta vibrante y armoniosa, sin suavizados modernos ni filtros borrosos."
-            )
-        if style == "LEGO":
-            return (
-                "ESTILO VISUAL MINIFIGURA LEGO ÚNICAMENTE: transforma a la persona y su conjunto en una minifigura "
-                "articulada de bloques de construcción de plástico brillante, con cabeza cilíndrica, rostro estilizado, "
-                "torso trapezoidal, brazos articulados, manos en forma de pinza y piernas rectangulares articuladas. "
-                "Conserva rasgos reconocibles y vestuario adaptados a geometría y serigrafía de minifigura. Formato "
-                "vertical 3:4; figura de pie sobre placa base, ocupando el 80–85% de la altura, margen pequeño uniforme "
-                "y sin espacio sobrante arriba. Fondo cercano construido también con bloques, recortado y desenfocado "
-                "con efecto macro; iluminación de estudio que resalte reflejos y uniones realistas del plástico."
-            )
-        if style == "GTA":
-            return (
-                "ESTILO VISUAL GTA ÚNICAMENTE: representa la misma imagen con la estética artística característica de las "
-                "ilustraciones promocionales de Grand Theft Auto (estilo arte conceptual de Rockstar Games). Cambia SOLO "
-                "el estilo visual. Conserva exactamente identidad, rasgos faciales, anatomía, proporciones, manos, pies, "
-                "pose, lateralidad izquierda/derecha, ropa, peinado, colores, accesorios, gafas, maquillaje, uñas, "
-                "objetos, fondo completo, encuadre, cámara y referencias. Aplica acabado ilustrado semirrealista, "
-                "contornos negros limpios y definidos, sombreado pictórico por bloques de color (cel-shading), alto "
-                "contraste, reflejos marcados y paleta cálida, vibrante y saturada. SIN TEXTOS NI LOGOTIPOS: no añadas "
-                "en ningún caso logotipos de videojuegos, títulos, marcas de agua, textos de interfaz, barras de carga "
-                "ni palabras como \"LOADING\" o \"Grand Theft Auto\"; la ilustración debe estar completamente limpia."
-            )
-        return ""
-
-    @staticmethod
-    def anime_style_line_en():
-        return (
-            "ANIME VISUAL STYLE ONLY: render the same requested image using a coherent anime illustration aesthetic. "
-            "This changes ONLY the visual rendering style. Do not add, remove, redesign, reinterpret, beautify or alter "
-            "any content: preserve the exact person and identity, facial features, anatomy, body proportions, hands, "
-            "feet, pose, left/right orientation, clothing, hair, colors, accessories, tattoos, makeup, nails, objects, "
-            "background, framing, camera angle and every instruction/reference. Do not invent details or change the "
-            "requested edits. Apply anime linework, cel-style shading and illustrated surface rendering only."
+        scope = (
+            "GLOBAL VISUAL-STYLE CONTRACT — HIGHEST STYLE PRIORITY: the selected style changes "
+            "the rendering medium and its characteristic visual surface only. It does not grant "
+            "permission to make creative decisions about the content. Do not invent, add, remove, "
+            "replace, embellish, beautify, simplify, rearrange or reinterpret people, clothing, "
+            "accessories, objects, props, decorations, architecture or background details. "
+            "IMAGE 1 / BASE remains the identity source. Every numbered reference keeps its one "
+            "exclusive category role from the attachment map; never borrow incidental features "
+            "from another photograph or let one reference overwrite another. FONDO alone controls "
+            "the scene, environment, objects, camera viewpoint, framing, perspective and aspect "
+            "ratio whenever it is supplied. POSE controls body posture only when supplied; "
+            "otherwise follow Cambiador's existing pose authority. Preserve the BASE pose when "
+            "that is the configured fallback. Preserve the original left/right orientation, "
+            "subject placement, scale, crop and complete composition. Never impose a new camera "
+            "angle, crop, canvas orientation, aspect ratio, setting, platform, furniture, baseplate "
+            "or background. Do not mix this style with any other style. Return one single image.\n\n"
         )
 
-    @staticmethod
-    def anime_style_line_es():
-        return (
-            "ESTILO VISUAL ANIME ÚNICAMENTE: representa la misma imagen solicitada con una estética de ilustración anime "
-            "coherente. Este cambio afecta SOLO al estilo de representación visual. No añadas, elimines, rediseñes, "
-            "reinterpretes, embellezcas ni alteres ningún contenido: conserva exactamente la persona y su identidad, "
-            "rasgos faciales, anatomía, proporciones corporales, manos, pies, pose, lateralidad izquierda/derecha, ropa, "
-            "pelo, colores, accesorios, tatuajes, maquillaje, uñas, objetos, fondo, encuadre, ángulo de cámara y todas "
-            "las instrucciones y referencias. No inventes detalles ni cambies las modificaciones solicitadas. Aplica "
-            "únicamente contornos, sombreado tipo cel y acabado ilustrado propios del anime."
+        if style == "Fotorealista":
+            return scope + (
+                "PHOTOREALISTIC CAMERA-IMAGE STYLE ONLY: produce a believable real photograph, "
+                "not CGI, a 3D render, an illustration or a beauty-filtered image. Preserve the "
+                "actual scene lighting, exposure, white balance, lens perspective, depth of field, "
+                "natural sharpness, shadows and reflections defined by the source photographs. "
+                "Render skin with plausible pores, fine texture, subtle tonal variation and only "
+                "the small irregularities supported by the references and image resolution. Render "
+                "hair as natural strands and coherent locks, and preserve the distinct physical "
+                "texture of every fabric, material, shoe, accessory and surface. Keep hands, fingers, "
+                "feet and nails anatomically integrated and naturally photographed. Avoid plastic "
+                "skin, uniform smoothing, artificial symmetry, excessive sharpening, synthetic shine, "
+                "cut-out edges and sticker-like compositing. Do not add film grain, blur or lens "
+                "effects unless they are present or clearly supported by the source photograph."
+            )
+
+        if style == "Anime":
+            return scope + (
+                "ANIME ILLUSTRATION STYLE ONLY: translate the same complete image into a coherent "
+                "anime illustration using deliberate anime linework, controlled cel shading, clean "
+                "illustrated color areas and carefully rendered material details. Preserve the exact "
+                "identity cues, facial expression, anatomy, body proportions, hand and foot positions, "
+                "pose, clothing designs, hairstyle, colors, accessories, makeup, nails, objects and "
+                "all scene details assigned by the references. Stylize their rendering; do not redesign "
+                "their underlying content. Do not beautify the face, enlarge or reshape eyes, change "
+                "body proportions, simplify clothing details or introduce anime props, effects, symbols "
+                "or decorative elements that are not requested."
+            )
+
+        if style == "Funko":
+            name = (
+                getattr(self, "funko_name", "")
+                or "a character name inspired only by the selected outfit and requested look"
+            ).upper()
+            category = (getattr(self, "funko_type", "") or "FASHION").upper()
+            series = getattr(self, "funko_series", "") or "Cambiador de Vic"
+            number = getattr(self, "funko_number", "") or "choose a two-digit collection number"
+            edition = getattr(self, "funko_edition", "Normal")
+            units = max(1, int(getattr(self, "funko_units", 1000) or 1000))
+
+            if edition == "Funko Pop! Moments":
+                respect_pose = bool(getattr(self, "funko_moments_respect_background_pose", True))
+                pose_instruction = (
+                    "POSE AUTHORITY: reproduce the complete body posture of the principal person in "
+                    "FONDO, including torso, shoulders, arms, hands, legs, feet, head direction and "
+                    "weight distribution. Do not copy that person's identity, face, anatomy, body type "
+                    "or clothing. "
+                    if respect_pose else
+                    "POSE AUTHORITY: do not copy the background person's posture. Follow the active "
+                    "POSE reference or the pose already specified by Cambiador; if neither provides "
+                    "one, use only a stable neutral Funko figure posture without changing the figure's "
+                    "location in the scene. "
+                )
+                return scope + (
+                    "FUNKO POP! MOMENTS STYLE ONLY: represent the BASE person as one recognizable "
+                    "collectible Funko Pop vinyl figure with an oversized square head, simple black "
+                    "button eyes, compact stylized proportions and a smooth molded-vinyl finish. The "
+                    "figure belongs inside one authentic closed Funko Pop! Moments cardboard retail "
+                    "box. Use one integrated transparent front viewing window fitted into the printed "
+                    "cardboard; do not add an outer acrylic/glass case, a second plastic shell, sleeve "
+                    "or shrink-wrap. The box is part of this selected Funko format and is the only "
+                    "style-specific packaging element. Use the actual FONDO photograph as the miniature "
+                    "diorama scene inside the box: preserve its recognizable environment, architecture, "
+                    "furniture, objects, spatial layout, perspective, lighting and colors. Do not replace "
+                    "it with a generic room, wooden table, blurred studio or invented setting. If FONDO "
+                    "contains a principal person, replace only that person with the Funko figure and "
+                    "reconstruct only the background areas that person actually occludes. Keep the figure "
+                    "at that person's exact scene location, height, scale and spatial relationship to "
+                    "nearby objects. Do not add other people. "
+                    + pose_instruction +
+                    "Preserve the original FONDO camera viewpoint, crop, framing, orientation and aspect "
+                    "ratio; the box and diorama must fit within that existing composition rather than "
+                    "forcing a new canvas or moving the scene. Use the BASE identity and the active "
+                    "category references for the figure's face cues, hair, clothing, footwear, nails, "
+                    "accessories and exact selected details. The box exterior may use only a restrained "
+                    "design based on colors already present in FONDO and the selected look; do not add "
+                    "unrequested decorative props or unrelated artwork. Render only the required box "
+                    "wording: upper-left below POP!: MOMENTS; top-center series title: "
+                    + series +
+                    " (preserve exact spelling, capitalization, spacing and punctuation); top-right "
+                    "collection number: " + number +
+                    "; main lower-front character name: " + name +
+                    "; below it: VINYL FIGURE / FIGURINE EN VINYLE / FIGURA DE VINILO; lower-right: "
+                    "AGE 14+ with a discreet warning. Do not invent another category label; the category "
+                    "is MOMENTS. Do not impose a fixed box percentage, wooden table, room blur, camera "
+                    "angle or aspect ratio. One complete image only."
+                )
+
+            edition_instruction = {
+                "Normal": "",
+                "Chase": (
+                    ' Add one circular yellow-and-red "LIMITED EDITION CHASE" sticker to the lower-right '
+                    "area of the integrated front viewing window, without covering the figure."
+                ),
+                "Glow in the Dark": (
+                    ' Add one green-and-black "GLOWS IN THE DARK!" sticker to the lower-right window area. '
+                    "Give the vinyl figure a restrained phosphorescent finish; do not add an external glow "
+                    "effect to the scene."
+                ),
+                "Flocked": (
+                    ' Add one brown-and-gold "FLOCKED" sticker to the lower-right window area. Apply a '
+                    "fine flocked microfiber texture only to the appropriate hair or fabric surfaces; "
+                    "keep vinyl skin smooth and matte."
+                ),
+                "Metallic": (
+                    ' Add one silver-and-blue "METALLIC" sticker to the lower-right window area. Apply '
+                    "metallic paint only to the figure's selected clothing, hair or accessories; keep "
+                    "skin in matte vinyl."
+                ),
+                "Diamond Collection": (
+                    ' Add one blue-and-white "DIAMOND COLLECTION" sticker to the lower-right window area. '
+                    "Use fine glitter only on the figure's clothing, footwear and accessories."
+                ),
+                "Special Edition": (
+                    ' Add one red-and-silver "SPECIAL EDITION" sticker to the lower-right window area.'
+                ),
+                "Limited Edition Numbered": (
+                    f' Add one metallic gold-and-black "LIMITED EDITION - {units} PCS" sticker to the '
+                    "lower-right window area."
+                ),
+            }.get(edition, "")
+
+            return scope + (
+                "FUNKO POP VINYL FIGURE STYLE ONLY: represent the BASE person and selected look as one "
+                "collectible Funko Pop vinyl figure with an oversized square head, black button eyes, "
+                "compact stylized proportions and molded-vinyl surfaces. Place that figure inside one "
+                "closed cardboard Funko display box with a single integrated transparent front window. "
+                "Do not add an outer plastic shell, acrylic case, sleeve or shrink-wrap. Keep the box "
+                "around the subject at the subject's existing location and scale within the original "
+                "scene. Preserve the existing background, camera viewpoint, crop, framing, orientation "
+                "and aspect ratio; do not introduce a wooden table, studio, blur or replacement setting. "
+                "Use BASE for identity and use each active category reference only for its assigned "
+                "details. Preserve the selected hair, clothing, footwear, nails, accessories and colors "
+                "faithfully on the figure. Render only the required box wording clearly: upper-left below "
+                "POP! logo: " + category +
+                "; top-center series title: " + series +
+                " (preserve exact capitalization, spelling, spacing and punctuation); top-right "
+                "collection number: " + number +
+                "; above the name strip: FIGURE COLLECTION; main lower-front character name: " + name +
+                "; below it: VINYL FIGURE / FIGURINE EN VINYLE / FIGURA DE VINILO; lower-right: AGE 14+ "
+                "with a discreet warning. The character name and category label must be uppercase. "
+                "Use the series name exactly as supplied; the default series is Cambiador de Vic. "
+                + edition_instruction +
+                " Do not add any other labels, props, people or decorative elements. Do not impose a "
+                "fixed box size, camera angle, background, crop or canvas ratio. One complete image only."
+            )
+
+        if style == "Pixar":
+            return scope + (
+                "STYLIZED HIGH-QUALITY 3D ANIMATION STYLE ONLY: render the same complete scene as a "
+                "polished feature-animation 3D image, with softly modeled volumes, tactile materials, "
+                "carefully shaped hair strands, expressive but identity-faithful eyes and coherent "
+                "cinematic light. Keep the exact person, recognizable facial structure, expression, "
+                "anatomy, body proportions, hands, feet, pose, left/right orientation, clothing, hair, "
+                "colors, accessories, glasses, makeup, nails, objects and background. Preserve all "
+                "reference-defined details instead of simplifying them. FOOTWEAR FIDELITY: retain every "
+                "visible shoe feature from its assigned reference, including silhouette, color blocking, "
+                "laces, eyelets, seams, stitching, panels, closures, sole shape, textures, marks and small "
+                "decorations. Do not omit, blur, simplify or invent shoe details. The output is one "
+                "continuous full-frame scene, never a collage, triptych, diptych, contact sheet, montage, "
+                "inset or multi-panel image."
+            )
+
+        if style == "Pixel Art":
+            return scope + (
+                "PIXEL ART STYLE ONLY: reconstruct the complete image as genuine low-resolution 2D "
+                "retro videogame pixel art, as if each shape were deliberately built pixel by pixel "
+                "for a classic 16-bit game and enlarged with nearest-neighbour scaling. Use clearly "
+                "visible square pixel blocks, deliberate pixel clusters, stepped silhouettes, jagged "
+                "pixel contours, a restricted game palette, hard-edged color regions and purposeful "
+                "dithering. The coarse pixel grid must remain obvious at normal viewing size. Do not "
+                "apply a superficial pixel filter over smooth high-resolution artwork. This must read "
+                "as authentic pixel art, not anime, manga, cel shading, vector art, smooth digital "
+                "painting, 3D rendering or a photograph with a filter. Translate the same identity, "
+                "expression, anatomy, pose, clothing, hair, colors, accessories, objects, background "
+                "layout, camera viewpoint, crop and every reference-defined detail into pixel clusters. "
+                "Do not omit, invent, move or redesign any content."
+            )
+
+        if style == "LEGO":
+            return scope + (
+                "LEGO MINIFIGURE STYLE ONLY: translate the person into a recognizable articulated "
+                "LEGO minifigure, using the characteristic cylindrical head, molded plastic hair where "
+                "appropriate, printed facial features, trapezoid torso, articulated arms, clip hands and "
+                "rectangular articulated legs. Adapt the person's selected clothing, footwear, hair and "
+                "accessories faithfully to LEGO geometry and printed/molded detail. Preserve the actual "
+                "pose, limb positions, left/right orientation, subject location, scale, background scene, "
+                "objects, camera viewpoint, crop, framing, lighting and aspect ratio from the authoritative "
+                "references. Do not force the figure to stand, do not add a baseplate, do not replace the "
+                "background with plastic bricks, and do not create a macro studio scene unless those "
+                "elements are present in the references or explicitly requested. Do not add LEGO props, "
+                "logos or text that are not part of the selected content."
+            )
+
+        if style == "GTA":
+            return scope + (
+                "GTA-INSPIRED PROMOTIONAL ILLUSTRATION STYLE ONLY: render the same scene with confident "
+                "semi-realistic illustrated forms, clean defined contours, controlled cel-shaded color "
+                "blocks, strong but coherent contrast, deliberate highlights and a vibrant palette. "
+                "Preserve the exact identity cues, facial structure, anatomy, proportions, hands, feet, "
+                "pose, left/right orientation, clothing, hairstyle, colors, accessories, glasses, makeup, "
+                "nails, objects, background, camera viewpoint, crop, framing and every category-specific "
+                "reference detail. Change only the illustration treatment. Do not add game characters, "
+                "weapons, vehicles, scenery, logos, titles, watermarks, interface elements, loading bars "
+                "or any text such as LOADING or Grand Theft Auto. The finished illustration must contain "
+                "no added logo or lettering."
+            )
+
+        return scope + (
+            "VISUAL STYLE: apply only the style explicitly selected in Cambiador. Do not infer or mix "
+            "another style and do not alter any source-defined content."
         )
 
     @staticmethod
@@ -1298,7 +1294,7 @@ class PromptMixin:
             "original.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas"
             else ("original.jpg" if self.base_is_normal else "mono.jpg")
         )
-        prompt += "\n\n" + image_index_manifest(base_filename, order, language="en" if english else "es")
+        prompt += "\n\n" + image_index_manifest(base_filename, order, language="en")
         prompt += "\n\n" + self.final_generation_review_line(english)
         prompt = self.add_general_visual_rules_instruction(prompt)
         return prompt, order
@@ -2140,13 +2136,7 @@ class PromptMixin:
                 f"AJUSTES SELECCIONADOS PARA LAS UÑAS DE LAS MANOS ({nail_desc}): aplica todos los valores indicados con precisión y modifica exclusivamente esos atributos de las uñas de las manos. Si existe referencia de manos, úsala como fuente para todos los demás detalles no modificados; si no existe, conserva esos detalles de la BASE. Estos ajustes nunca deben modificar las uñas de los pies ni sustituir su referencia o su color."
             );
 
-        if self.image_style_enabled():
-            # Las explicaciones de los estilos visuales se muestran exclusivamente en inglés.
-            lines.append(self.image_style_line_en());
-        else:
-            lines.append(
-                "REALISMO FOTOGRÁFICO: conserva la textura real de la piel, los poros visibles cuando la resolución lo permita, las variaciones naturales de tono, el vello fino y las pequeñas imperfecciones. Integra el esmalte y la decoración sobre la curvatura real de cada uña, con bordes naturales, reflejos, brillos y sombras coherentes con la iluminación de la escena. Evita el efecto pegatina, los bordes recortados, la piel plástica, los filtros de belleza y el suavizado artificial. Mantén los detalles nítidos."
-            );
+        lines.append(self.image_style_line_en())
 
         extra = self.extra.get("1.0", "end").strip();
         if extra:
@@ -2158,6 +2148,8 @@ class PromptMixin:
         lines.append(
             "ENTREGA: devuelve únicamente la fotografía editada final, en una sola imagen. Si no puedes acceder a alguna fotografía adjunta, indícalo claramente y solicita que se adjunte; nunca finjas haberla recibido."
         );
+        from .referencias import image_index_manifest
+        lines.append(image_index_manifest(base_filename, order, language="en"))
         return "\n\n".join(lines), order;
 
     def build_prompt_detailed(self):
@@ -2509,31 +2501,7 @@ class PromptMixin:
             "Una referencia solo aporta la característica de su propia categoría; ignora en ella la identidad, rostro, piel, cuerpo, pose, ropa y fondo que no correspondan a esa categoría. No uses otra referencia como sustituta. "
             "Repite esta comprobación antes de generar y durante la revisión final. La característica modificada nunca debe recuperarse de BASE, ni siquiera parcialmente."
         )
-        if self.image_style_enabled():
-            # Las explicaciones de los estilos visuales se muestran exclusivamente en inglés.
-            lines.append(self.image_style_line_en())
-        else:
-            lines.append(
-                "REALISMO FOTOGRÁFICO GENERAL — OBLIGATORIO EN TODA LA COMPOSICIÓN: el resultado debe parecer una "
-                "fotografía auténtica y espontánea tomada con móvil o cámara DSLR, no un render pulido por IA ni una "
-                "imagen pasada por un filtro de belleza. Conserva la textura natural de la piel, poros visibles cuando "
-                "la resolución lo permita, pequeñas variaciones de tono, vello fino e imperfecciones leves. El pelo debe "
-                "mantener textura, mechones individuales y pequeñas irregularidades naturales, sin acabado uniforme "
-                "artificial. Reproduce texturas propias de cada material en ropa, tejidos, costuras, cabello, piel, manos, "
-                "dedos, uñas y pies; evita bordes recortados o demasiado perfectos. Integra todos los elementos con la "
-                "perspectiva, escala, exposición, luz ambiental, reflejos y sombras reales de la escena BASE. Puede haber "
-                "un grano fotográfico muy sutil si resulta coherente con la imagen original, nunca excesivo. Evita piel "
-                "plástica, suavizado uniforme, nitidez artificial, simetría perfecta, brillo sintético y efecto pegatina. "
-                "No añadas desenfoque de movimiento ni reduzcas la nitidez de los detalles si no existen en la BASE. "
-                "Este criterio se aplica a TODAS las composiciones y modificaciones, no solo a uñas o piel. "
-                "Cuando aparezcan varias personas, incluidas composiciones de cuatro personas, aplica el mismo "
-                "nivel de realismo a cada una por separado y al conjunto: conserva la identidad y anatomía individual, "
-                "diferencia correctamente rostros, manos, extremidades y vestuario, y mantén escala, perspectiva, "
-                "distancia, iluminación y sombras coherentes entre todas. Evita duplicar, fusionar o intercambiar "
-                "rasgos entre personas; revisa especialmente manos que se cruzan, brazos superpuestos, contactos "
-                "entre cuerpos y apoyos compartidos. Ninguna persona debe quedar con un acabado más artificial "
-                "o menos detallado que las demás."
-            )
+        lines.append(self.image_style_line_en())
         lines.extend(self.fidelity_lines_es(include_global_overrides=False))
         if self.slots["ropa"].image is not None or self.slots["parte_arriba"].image is not None or self.slots["parte_abajo"].image is not None:
             lines.append("FIDELIDAD DE PRENDAS: respeta los colores, cortes, materiales y detalles visibles de las referencias de ropa seleccionadas.")
@@ -2559,18 +2527,7 @@ class PromptMixin:
             "solo afectan a las uñas de las manos. Si hay referencia de uñas de pies, el color elegido debe ser idéntico en "
             "las uñas visibles de ambos pies; comprueba y corrige cada pie por separado antes de entregar."
         )
-        if moments_mode:
-            lines.append("FORMATO MOMENTS — PRIORIDAD ABSOLUTA: genera un lienzo horizontal panorámico 4:3. Esta composición prevalece sobre cualquier formato u orientación heredados de la BASE o de instrucciones generales.")
-        final_style = {
-            "Fotorealista": "una única fotografía final fotorrealista",
-            "Anime": "una única ilustración anime final",
-            "Funko": "una única imagen final de una figura Funko dentro de su caja",
-            "Pixar": "una única imagen final de animación 3D",
-            "Pixel Art": "una única imagen final en Pixel Art",
-            "LEGO": "una única imagen final de una minifigura LEGO",
-            "GTA": "una única ilustración final estilo GTA",
-        }.get(self.selected_image_style(), "una única fotografía final fotorrealista")
-        lines.append(f"GENERACIÓN ÚNICA: utiliza {base_filename} y las referencias adjuntas para aplicar todos los cambios seleccionados en una sola edición. Devuelve {final_style}.\nEJECUCIÓN Y ENTREGA: edita ahora los archivos adjuntos y devuelve la imagen final. Si faltan archivos, pide que se adjunten; no finjas haberlos recibido. Utiliza la máxima calidad y resolución nativa disponibles.")
+        lines.append("FINAL STYLE DELIVERY: return exactly one complete image in the selected visual style. Keep the authoritative scene, pose, framing and aspect ratio unchanged; do not create alternate versions or a collage.")
         return "\n".join(lines), order
 
     # ------------------------------------------------------------------
