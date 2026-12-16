@@ -556,7 +556,9 @@ class PromptMixin:
             mm = NAIL_LENGTH_MM[length]
             length = (
                 f"{length} (nivel {NAIL_LENGTH_LEVELS[length]}, "
-                f"exactamente {mm} mm de borde libre medidos desde la punta del dedo)"
+                f"exactamente {mm} mm de borde libre medidos desde la punta del dedo; medida obligatoria, "
+                "no la acortes ni alargues por criterio estético y adapta su curvatura y anchura a la anatomía real "
+                "de cada dedo de BASE)"
             )
         return self._join_bits([
             ("longitud de las uñas", length),
