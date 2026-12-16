@@ -110,6 +110,10 @@ class PromptMixin:
         style_var = getattr(self, "image_style_var", None)
         return style_var.get() if style_var is not None else "Fotorealista"
 
+    def prompt_language(self):
+        """El único estilo autorizado a generar instrucciones en inglés es Funko."""
+        return "en" if self.selected_image_style() == "Funko" else "es"
+
     def image_style_line_en(self):
         """Genera instrucciones en inglés exclusivamente para el estilo Funko."""
         style = self.selected_image_style()
@@ -1062,7 +1066,7 @@ class PromptMixin:
             "original.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas"
             else ("original.jpg" if self.base_is_normal else "mono.jpg")
         )
-        prompt += "\n\n" + image_index_manifest(base_filename, order, language=("en" if self.selected_image_style() == "Funko" else "es"))
+        prompt += "\n\n" + image_index_manifest(base_filename, order, language=self.prompt_language())
         prompt += "\n\n" + self.final_generation_review_line()
         prompt = self.add_general_visual_rules_instruction(prompt)
         return prompt, order
@@ -1588,7 +1592,7 @@ class PromptMixin:
                         f"de la parte {part_number + 1}. Aplica únicamente las instrucciones de esta parte; "
                         "no adelantes cambios cuyas referencias se han reservado para partes posteriores."
                     )
-                language = "en" if self.selected_image_style() == "Funko" else "es"
+                language = self.prompt_language()
                 lines.append(
                     multi_phase_flow_instruction(part_number, len(chunks), language=language)
                 )
@@ -1611,7 +1615,7 @@ class PromptMixin:
         return parts
 
     # ------------------------------------------------------------------
-    # MENSAJE BREVE (en inglés): mismas instrucciones, mucho menos texto
+    # SECCIÓN DE CONSTRUCCIÓN DE PROMPTS AUXILIARES
 
 
 
