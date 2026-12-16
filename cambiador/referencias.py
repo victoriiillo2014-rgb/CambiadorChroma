@@ -72,6 +72,8 @@ def multi_phase_flow_instruction(part_number, total_parts, language="es"):
 def _reference_role_en(label):
     """Describe the exclusive role of one reference category for the numbered image map."""
     value = str(label or "").casefold()
+    if "expresión" in value or "expresion" in value or "expression" in value or "mirada" in value or "smile" in value:
+        return "only the selected facial expression features named by this reference; not body posture or identity"
     if "fondo" in value or "background" in value:
         return (
             "the complete scene and background only: environment, architecture, furniture, "
