@@ -65,6 +65,7 @@ def test_review_reports_missing_master_instruction_without_mutating_master():
 
 def test_review_does_not_change_master_order():
     master = MasterLogicSnapshot(
+        required_fragment_ids=frozenset({"hair", "clothes"}),
         expected_order=("hair", "clothes"),
         source_fingerprint="master-sha256:fixture",
     )
