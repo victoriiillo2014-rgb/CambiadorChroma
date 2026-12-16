@@ -1,0 +1,59 @@
+"""Adaptador de solo lectura entre el constructor histórico y el Revisor 2.0."""
+from __future__ import annotations
+
+import hashlib
+
+from .models import MasterLogicSnapshot
+
+
+_CATEGORY_MARKERS: dict[str, tuple[str, ...]] = {
+    "cuerpo": (
+        "- PECHO:", "- FIGURA:", "- ALTURA:", "- COMPLEXIÓN:",
+        "- TONO DE PIEL:", "- AFEITADO FACIAL COMPLETO:",
+        "- SILUETA:", "- ELIMINACIÓN INTEGRAL DEL VELLO CORPORAL VISIBLE:",
+        "- PIEL: después de eliminar el vello corporal",
+    ),
+    "cabello": ("PEINADO:", "FIDELIDAD DEL CABELLO:", "AJUSTES DE CABELLO:"),
+    "unas": ("UÑAS DE MANOS:", "UÑAS DE PIES:"),
+    "ropa": (
+        "ROPA GENERAL:", "PARTE DE ARRIBA:", "PARTE DE ABAJO:",
+        "MODO CROP:", "REDUCCIÓN DE FALDA / SHORTS:",
+        "FIDELIDAD EXACTA DE PRENDAS:",
+    ),
+    "calzado": ("CALZADO:",),
+    "maquillaje": ("MAQUILLAJE —", "MAQUILLAJE NATURAL FEMENINO:"),
+    "expresion": (
+        "IMPORTAR SONRISA:", "IMPORTAR MIRADA:", "IMPORTAR EXPRESIÓN DE CEJAS:",
+        "IMPORTAR APERTURA DE OJOS:", "IMPORTAR EXPRESIÓN DE MEJILLAS:",
+        "REFUERZO DE POSE — INCLINACIÓN Y ACTITUD:",
+    ),
+    "escena": ("FONDO:", "FONDO MOMENTS:"),
+    "pose": ("POSE CORPORAL:", "POSE MOMENTS —"),
+    "accesorios": ("VISIBILIDAD NATURAL DE ACCESORIOS:",),
+    "tatuajes": ("TATUAJE:", "TATUAJES — APLICACIÓN LOCALIZADA:"),
+    "instrucciones_usuario": ("INSTRUCCIONES ADICIONALES DEL USUARIO",),
+}
+
+
+def capture_master_logic(legacy_prompt: str) -> MasterLogicSnapshot:
+    """Deriva las categorías presentes en el prompt histórico sin modificarlo.
+
+    Los identificadores son categorías estables (category.<nombre>), no
+    fragmentos inventados. El texto original solo se consulta para auditar.
+    """
+    if not isinstance(legacy_prompt, str):
+        raise TypeError("El prompt histórico debe ser texto.")
+    lines = legacy_prompt.splitlines()
+    found: list[str] = []
+    for category, markers in _CATEGORY_MARKERS.items():
+        if any(line.lstrip().startswith(markers) for line in lines):
+            found.append(f"category.{category}")
+    # El orden del mapa es el orden maestro de categorías; la huella permite
+    # identificar exactamente la versión del prompt observada sin almacenarla.
+    return MasterLogicSnapshot(
+        required_fragment_ids=frozenset(found),
+        expected_order=tuple(found),
+        source_fingerprint="sha256:" + hashlib.sha256(
+            legacy_prompt.encode("utf-8")
+        ).hexdigest(),
+    )
