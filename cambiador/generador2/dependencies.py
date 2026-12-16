@@ -19,7 +19,7 @@ def resolve_dependencies(
                 catalog.get(dependency)
             except KeyError as exc:
                 raise ValueError(
-                    f"{fragment.id} declara una dependencia desconocida: {dependency}."
+                    f"{fragment.id} requiere una dependencia registrada: {dependency}; la dependencia es desconocida."
                 ) from exc
             if dependency not in selected_by_id:
                 raise ValueError(
