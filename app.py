@@ -178,7 +178,10 @@ class AnimatedLoadingWindow:
         self.win.geometry(f"{width}x{height}+{x}+{y}")
         self.frames = []
         self._after_id = None
-        gif_path = Path(__file__).resolve().parent / "assets" / "vickia_cambiador_loading.gif"
+        resource_root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+        gif_path = resource_root / "assets" / "vickia_cambiador_loading.gif"
+        if not gif_path.is_file():
+            gif_path = Path(__file__).resolve().parent / "assets" / "vickia_cambiador_loading.gif"
         try:
             if gif_path.is_file():
                 with Image.open(gif_path) as source:
@@ -420,7 +423,10 @@ class StartupLoadingWindow:
         y = (self.win.winfo_screenheight() - height) // 2
         self.win.geometry(f"{width}x{height}+{x}+{y}")
 
+        resource_root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
         gif_candidates = [
+            resource_root / "precarga.gif",
+            resource_root / "assets" / "precarga.gif",
             Path(__file__).resolve().parent / "precarga.gif",
             Path(__file__).resolve().parent / "assets" / "precarga.gif",
         ]
