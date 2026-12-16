@@ -90,9 +90,9 @@ def _reference_role_en(label):
         return "toenail design only: visible toenail colors, patterns, decorations, shape and finish"
     if "calzado" in value or "footwear" in value or "shoe" in value:
         return "footwear only: shoe design, silhouette, construction, colors, materials and details"
-    if "parte de arriba" in value or "upper garment" in value or "top garment" in value:
+    if "parte de arriba" in value or "prenda de arriba" in value or "prenda superior" in value or "upper garment" in value or "top garment" in value:
         return "upper-garment design only: neckline, shoulders, sleeves, straps, cut, coverage and details"
-    if "parte de abajo" in value or "lower garment" in value:
+    if "parte de abajo" in value or "prenda de abajo" in value or "prenda inferior" in value or "lower garment" in value:
         return "lower-garment design only: skirt, shorts or trousers construction, cut, length and details"
     if "ropa general" in value or "vestuario general" in value or "clothing" in value or "outfit" in value:
         return "clothing design only: garments, cuts, materials, colors, patterns and construction"
