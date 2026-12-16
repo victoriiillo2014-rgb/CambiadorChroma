@@ -8,6 +8,7 @@ on:
       - "cambiador/revisor_generador2/**"
       - "tests/test_generador2_modular.py"
       - "tests/test_generador2_snapshot.py"
+      - "tests/test_generador2_selection_registry.py"
       - "requirements.txt"
       - "requirements-dev.txt"
       - ".github/workflows/test-1-80-modular.yml"
@@ -30,6 +31,6 @@ jobs:
       - name: Comprobar sintaxis
         run: python -m compileall -q cambiador/generador2 cambiador/revisor_generador2
       - name: Ejecutar pruebas del motor modular
-        run: python -m pytest -q tests/test_generador2_modular.py tests/test_generador2_snapshot.py
+        run: python -m pytest -q tests/test_generador2_modular.py tests/test_generador2_snapshot.py tests/test_generador2_selection_registry.py
       - name: Comprobar estilo
         run: python -m ruff check cambiador/generador2 cambiador/revisor_generador2 tests/test_generador2_modular.py tests/test_generador2_snapshot.py
