@@ -2231,8 +2231,13 @@ class PromptMixin:
             and self.slots["pose"].image is not None
             and "pose" not in slot_ref
         ):
+            pose_reference_label = (
+                NAMES["pose"]
+                if self._pose_reference_active()
+                else "pose.jpg — reference exclusively for the selected facial expression features"
+            )
             slot_ref["pose"] = add_ref(
-                FILE_NAMES["pose"], NAMES["pose"], self.slots["pose"].image
+                FILE_NAMES["pose"], pose_reference_label, self.slots["pose"].image
             )
         expression_instructions_added = [False]
 
