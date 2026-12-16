@@ -152,6 +152,10 @@ class Cambiador116CScopeTests(unittest.TestCase):
         self.assertIn("self.nail_size_review_line()", PROMPTS)
         self.assertIn("nail_size_review = self.nail_size_review_line()", PROMPTS)
         self.assertIn("uña que quede más corta o más larga", review)
+        self.assertIn("Tamaño 6 (20 mm)", review)
+        self.assertIn("calibra proporcionalmente cada una de las diez opciones", review)
+        self.assertIn("cutícula", review)
+        self.assertIn("no deben parecer pegadas", review.lower())
         self.assertNotIn("ENGLISH", review)
 
     def test_non_funko_prompt_has_no_english_pose_reference_fallback(self):
