@@ -1,6 +1,7 @@
 from .constantes import *
 
 from pathlib import Path
+import sys
 from .referencias import (
     attachment_reference_capacities,
     multi_phase_flow_instruction,
@@ -12,10 +13,22 @@ from PIL import Image, ImageOps
 """Generación de instrucciones y descripciones para la edición de imágenes."""
 
 class PromptMixin:
+    @staticmethod
+    def _integrity_rules_directory():
+        """Localiza los TXT internos tanto en desarrollo como en el portable Windows."""
+        bundle_root = Path(getattr(
+            sys, "_MEIPASS", Path(__file__).resolve().parent.parent
+        ))
+        bundled_directory = bundle_root / "cambiador"
+        if bundled_directory.is_dir():
+            return bundled_directory
+        return Path(__file__).resolve().parent
+
     def general_visual_rules_text(self):
         """Carga y valida los dos documentos de integridad visual de la rama G."""
-        main_path = Path(__file__).with_name("texto_1_integridad_visual.txt")
-        complement_path = Path(__file__).with_name("complemento_integridad_visual.txt")
+        rules_directory = self._integrity_rules_directory()
+        main_path = rules_directory / "texto_1_integridad_visual.txt"
+        complement_path = rules_directory / "complemento_integridad_visual.txt"
         if not main_path.is_file():
             raise FileNotFoundError(f"No se encuentra el Texto 1 principal: {main_path}")
         if not complement_path.is_file():
@@ -54,7 +67,7 @@ class PromptMixin:
     def write_general_visual_rules_files(self, target_dir):
         """Guarda los dos documentos originales por separado en un paquete de generación."""
         self.general_visual_rules_text()  # valida ambos antes de escribir ninguno
-        source_dir = Path(__file__).parent
+        source_dir = self._integrity_rules_directory()
         target_dir = Path(target_dir)
         documents = (
             ("Texto_1_Reglas_generales.txt", source_dir / "texto_1_integridad_visual.txt"),
