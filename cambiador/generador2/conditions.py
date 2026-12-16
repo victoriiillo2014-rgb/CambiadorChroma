@@ -28,6 +28,8 @@ def _active(value: object) -> bool:
         return value != 0
     if isinstance(value, str):
         return bool(value.strip()) and value.strip().casefold() not in {
-            "automático", "automatico", "ninguno", "ninguna", "no", "off", "false"
+            "automático", "automatico", "sin editar", "ninguno", "ninguna", "no", "off", "false",
+            "otros", "seleccionar", "seleccionar tono", "seleccionar zona", "seleccionar lugar",
+            "foto base", "sin foto",
         }
     return False
