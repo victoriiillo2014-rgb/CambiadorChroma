@@ -434,8 +434,12 @@ class PromptMixin:
             length = (
                 f"{length} (nivel {NAIL_LENGTH_LEVELS[length]}, "
                 f"exactamente {mm} mm de borde libre medidos desde la punta del dedo; medida obligatoria, "
-                "no la acortes ni alargues por criterio estético y adapta su curvatura y anchura a la anatomía real "
-                "de cada dedo de BASE)"
+                "no la acortes ni alargues por criterio estético. La longitud debe resultar claramente visible "
+                "en la fotografía y corresponder a la medida elegida, no a una aproximación visual. "
+                "Utiliza como referencia de escala la fotografía de uñas negras largas y puntiagudas: "
+                "esa longitud corresponde al Tamaño 6 de 20 mm. Ajusta proporcionalmente los demás tamaños "
+                "respecto a esa referencia, manteniendo siempre los milímetros exactos seleccionados. "
+                "Adapta la anchura, curvatura, grosor y dirección de cada uña a la anatomía real de su dedo de BASE)"
             )
         return self._join_bits([
             ("longitud de las uñas", length),
@@ -464,10 +468,19 @@ class PromptMixin:
         if nail_mm is None:
             return ""
         return (
-            f"TAMAÑO DE UÑAS — COMPROBACIÓN OBLIGATORIA: la opción seleccionada es {nail_option}; "
-            f"el borde libre debe medir exactamente {nail_mm} mm desde la punta de cada dedo. "
-            "Comprueba la longitud visible de las uñas de las manos una por una y corrige cualquier "
-            "uña que quede más corta o más larga. No sustituyas la medida por una longitud estética aproximada."
+            f"TAMAÑO DE UÑAS — MEDIDA Y REFERENCIA VISUAL OBLIGATORIAS: la opción seleccionada es {nail_option}; "
+            f"cada uña de las manos debe tener exactamente {nail_mm} mm de borde libre desde la punta de su dedo. "
+            "La fotografía de referencia de uñas negras, largas y puntiagudas representa el Tamaño 6 (20 mm) "
+            "y sirve como patrón visual de escala para TODA la escala: calibra proporcionalmente cada una de las "
+            "diez opciones respecto a ese patrón, sin cambiar los milímetros seleccionados. "
+            "La longitud elegida debe verse claramente en la imagen final; no la reduzcas, escondas, difumines "
+            "ni conviertas en una longitud aproximada. Comprueba individualmente cada uña visible de ambas manos "
+            "y corrige cualquier diferencia. La forma se rige por el selector de forma elegido: la referencia "
+            "muestra una forma estilete muy afinada y puntiaguda, que solo debes reproducir cuando esa sea la "
+            "forma seleccionada. Mantén uñas físicamente creíbles y unidas a cada dedo: nacimiento bajo la "
+            "cutícula, laterales continuos, curvatura natural, grosor coherente, borde libre sólido, reflejos "
+            "y sombras reales, perspectiva y tamaño consistentes con cada dedo. No deben parecer pegadas, "
+            "flotantes, planas, pintadas sobre la piel ni deformar los dedos."
         )
 
     def final_generation_review_line(self):
