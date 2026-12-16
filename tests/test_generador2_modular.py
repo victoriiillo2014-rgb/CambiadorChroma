@@ -2,7 +2,10 @@
 import pytest
 
 from cambiador.generador2 import (
-    Generador2Modular, InstructionCatalog, InstructionFragment, SelectionSnapshot
+    Generador2Modular,
+    InstructionCatalog,
+    InstructionFragment,
+    SelectionSnapshot,
 )
 from cambiador.revisor_generador2 import MasterLogicSnapshot, RevisorGenerador2
 
