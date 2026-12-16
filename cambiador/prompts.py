@@ -975,11 +975,6 @@ class PromptMixin:
         return bool(variable.get()) if variable is not None else False
 
     def output_framing_line_en(self, base_w, base_h):
-        style = self.selected_image_style()
-        if style == "Funko" and getattr(self, "funko_edition", "Normal") == "Funko Pop! Moments":
-            return "Use the special wide horizontal 4:3 composition defined for Funko Pop! Moments; this overrides the normal scene and BASE framing."
-        if style in ("Funko", "LEGO"):
-            return "Use the special vertical 3:4 composition defined for the selected Funko/LEGO style; the style-specific framing takes priority."
         if self.base_is_normal and self.base_description.lower() == "solo uñas":
             return f"Keep the exact framing and aspect ratio of BASE ({base_w}×{base_h} pixels); edit only the naturally visible nails."
         if self.slots["fondo"].image is not None:
@@ -989,11 +984,6 @@ class PromptMixin:
         return f"Keep the exact framing and aspect ratio of BASE ({base_w}×{base_h} pixels); use the highest native output resolution available without cropping or reducing detail."
 
     def output_framing_line_es(self, base_w, base_h):
-        style = self.selected_image_style()
-        if style == "Funko" and getattr(self, "funko_edition", "Normal") == "Funko Pop! Moments":
-            return "Utiliza la composición horizontal panorámica 4:3 específica de Funko Pop! Moments; tiene prioridad sobre el encuadre normal de escena y BASE."
-        if style in ("Funko", "LEGO"):
-            return "Utiliza la composición vertical 3:4 específica del estilo Funko/LEGO seleccionado; el encuadre propio del estilo tiene prioridad."
         if self.base_is_normal and self.base_description.lower() == "solo uñas":
             return f"Conserva exactamente el encuadre y la proporción de BASE ({base_w}×{base_h} píxeles); modifica solo las uñas visibles de forma natural."
         if self.slots["fondo"].image is not None:
