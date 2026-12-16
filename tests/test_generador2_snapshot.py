@@ -24,27 +24,37 @@ class Slot:
 
 
 class FakeApp:
-    chest_var = Variable("Sin editar")
-    figure_var = Variable("Cintura más marcada")
-    height_var = Variable("Sin editar")
-    build_var = Variable("Sin editar")
-    intensity_var = Variable("Normal")
-    hair_color_var = Variable("Rubio")
-    nail_length_var = Variable("Tamaño 3 — 11 mm — M (Media)")
-    image_style_var = Variable("Fotorealista")
-    base_is_normal = False
-    base_description = ""
-    check_vars = {"sin_vello": Variable(True), "piel_suave": Variable(False)}
-    slots = {"base": Slot("base-image"), "peinado": Slot("hair-image"), "fondo": Slot()}
-    accessories = [{"kind": "Gafas", "label": "Montura negra"}]
-    makeup_references = []
-    tattoos = []
-    background_text = Variable("")
-    pose_text = Variable("")
+    def __init__(self):
+        self.chest_var = Variable("Sin editar")
+        self.figure_var = Variable("Cintura más marcada")
+        self.height_var = Variable("Sin editar")
+        self.build_var = Variable("Sin editar")
+        self.intensity_var = Variable("Normal")
+        self.hair_color_var = Variable("Rubio")
+        self.nail_length_var = Variable("Tamaño 3 — 11 mm — M (Media)")
+        self.image_style_var = Variable("Fotorealista")
+        self.base_is_normal = False
+        self.base_description = ""
+        self.check_vars = {
+            "sin_vello": Variable(True),
+            "piel_suave": Variable(False),
+        }
+        self.slots = {
+            "base": Slot("base-image"),
+            "peinado": Slot("hair-image"),
+            "fondo": Slot(),
+        }
+        self.accessories = [{"kind": "Gafas", "label": "Montura negra"}]
+        self.makeup_references = []
+        self.tattoos = []
+        self.background_text = Variable("")
+        self.pose_text = Variable("")
+        self.extra = TextBox("")
 
 
 def test_snapshot_captures_only_the_current_selection():
-    snapshot = capture_selection_snapshot(FakeApp())
+    app = FakeApp()
+    snapshot = capture_selection_snapshot(app)
     assert snapshot.selectors["figura"] == "Cintura más marcada"
     assert snapshot.selectors["color_pelo"] == "Rubio"
     assert snapshot.selectors["unas_longitud"].startswith("Tamaño 3")
@@ -59,8 +69,7 @@ def test_snapshot_captures_only_the_current_selection():
 
 
 def test_snapshot_detects_nails_only_mode():
-    class NailsApp(FakeApp):
-        base_is_normal = True
-        base_description = "Solo uñas"
-
-    assert capture_selection_snapshot(NailsApp()).mode == "solo_unas"
+    app = FakeApp()
+    app.base_is_normal = True
+    app.base_description = "Solo uñas"
+    assert capture_selection_snapshot(app).mode == "solo_unas"
