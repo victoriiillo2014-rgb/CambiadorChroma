@@ -1514,7 +1514,7 @@ class App(PromptMixin, BaseTk):
             return
         try:
             image = image.convert("RGB")
-            crop = HairCropDialog(self, image, "tatuaje").result
+            crop = HairCropDialog(self, image, "tatuaje", on_close=self.add_tattoos).result
             if crop is None:
                 return
             self.tattoo_counter += 1
@@ -2557,7 +2557,7 @@ class App(PromptMixin, BaseTk):
             img = ImageOps.exif_transpose(Image.open(path))
             img.load()
             img = img.convert("RGB")
-            crop = img if getattr(self, "_catalogador_last_selection", False) else HairCropDialog(self, img, "tatuaje").result
+            crop = img if getattr(self, "_catalogador_last_selection", False) else HairCropDialog(self, img, "tatuaje", on_close=self.add_tattoos).result
             if crop is None:
                 return
             img = crop
@@ -2762,7 +2762,7 @@ class App(PromptMixin, BaseTk):
             image = ImageOps.exif_transpose(Image.open(path))
             image.load()
             image = image.convert("RGB")
-            crop = image if getattr(self, "_catalogador_last_selection", False) else HairCropDialog(self, image, f"maquillaje · {category}").result
+            crop = image if getattr(self, "_catalogador_last_selection", False) else HairCropDialog(self, image, f"maquillaje · {category}", on_close=self.add_makeup_reference).result
             if crop is not None:
                 self._store_makeup_reference(category, crop, path)
         except Exception as exc:
@@ -2788,7 +2788,7 @@ class App(PromptMixin, BaseTk):
                 messagebox.showinfo("Portapapeles vacío",
                     "Copia primero una imagen o un archivo de imagen y vuelve a pulsar «Pegar».", parent=self)
                 return
-            crop = HairCropDialog(self, image, f"maquillaje · {category}").result
+            crop = HairCropDialog(self, image, f"maquillaje · {category}", on_close=self.add_makeup_reference).result
             if crop is not None:
                 self._store_makeup_reference(category, crop, path)
         except Exception as exc:
@@ -2960,7 +2960,7 @@ class App(PromptMixin, BaseTk):
             img = ImageOps.exif_transpose(Image.open(path))
             img.load()
             img = img.convert("RGB")
-            crop = img if getattr(self, "_catalogador_last_selection", False) else HairCropDialog(self, img, f"accesorio: {kind}").result
+            crop = img if getattr(self, "_catalogador_last_selection", False) else HairCropDialog(self, img, f"accesorio: {kind}", on_close=self.add_accessory).result
             if crop is None:
                 return
             img = crop
@@ -3010,7 +3010,7 @@ class App(PromptMixin, BaseTk):
                 return
             pasted.load()
             image = ImageOps.exif_transpose(pasted).convert("RGB")
-            crop = HairCropDialog(self, image, f"accesorio: {kind}").result
+            crop = HairCropDialog(self, image, f"accesorio: {kind}", on_close=self.add_accessory).result
             if crop is None:
                 return
             self._store_accessory_image(kind, location, crop)
