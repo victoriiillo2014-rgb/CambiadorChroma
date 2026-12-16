@@ -47,7 +47,7 @@ CATEGORY_SELECTOR_KEYS: dict[str, tuple[str, ...]] = {
     ),
     "unas": (
         "unas_manos", "unas_pies", "unas_longitud", "unas_forma",
-        "unas_acabado",
+        "unas_acabado", "origen_tono_piel_unas", "unas_manos", "unas_pies",
     ),
     "ropa": (
         "ropa", "parte_arriba", "parte_abajo", "piernas_al_descubierto",
@@ -61,7 +61,7 @@ CATEGORY_SELECTOR_KEYS: dict[str, tuple[str, ...]] = {
         "importar_apertura_ojos", "importar_mejillas",
     ),
     "escena": ("fondo", "texto_fondo"),
-    "pose": ("pose", "texto_pose"),
+    "pose": ("pose", "texto_pose", "usar_pose_escena"),
     "accesorios": ("accesorios",),
     "tatuajes": ("tatuajes",),
     "personas_base": ("importar_personas_base",),
