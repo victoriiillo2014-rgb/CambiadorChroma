@@ -93,7 +93,7 @@ def test_default_ui_values_do_not_activate_specific_fragments():
 def test_legacy_master_adapter_extracts_present_categories_without_mutating_prompt():
     from cambiador.revisor_generador2.legacy_master import capture_master_logic
 
-    prompt = "\\n".join([
+    prompt = "\n".join([
         "PEINADO: utiliza peinado.jpg como referencia.",
         "ROPA GENERAL: utiliza ropa.jpg.",
         "TATUAJE: aplica el diseño en el antebrazo.",
@@ -106,7 +106,7 @@ def test_legacy_master_adapter_extracts_present_categories_without_mutating_prom
         "category.cabello", "category.ropa", "category.tatuajes",
     )
     assert master.source_fingerprint.startswith("sha256:")
-    assert prompt == "\\n".join([
+    assert prompt == "\n".join([
         "PEINADO: utiliza peinado.jpg como referencia.",
         "ROPA GENERAL: utiliza ropa.jpg.",
         "TATUAJE: aplica el diseño en el antebrazo.",
@@ -116,7 +116,7 @@ def test_legacy_master_adapter_extracts_present_categories_without_mutating_prom
 def test_legacy_master_adapter_ignores_global_defaults_without_specific_change():
     from cambiador.revisor_generador2.legacy_master import capture_master_logic
 
-    prompt = "\\n".join([
+    prompt = "\n".join([
         "CABELLO BASE — FIDELIDAD ABSOLUTA SI NO SE HA PEDIDO CAMBIO.",
         "PRIORIDAD DEL CALZADO: conserva el calzado original.",
         "REGLA CAMBIOS INVERSA — PRIORIDAD OBLIGATORIA.",
@@ -133,7 +133,7 @@ def test_legacy_master_adapter_can_read_the_live_app_builder():
 
         def build_prompt_detailed(self):
             self.calls += 1
-            return ("PEINADO: cambio solicitado.\\nROPA GENERAL: referencia cargada.", [])
+            return ("PEINADO: cambio solicitado.\nROPA GENERAL: referencia cargada.", [])
 
     app = LegacyApp()
     master = capture_master_logic_from_app(app)
