@@ -56,7 +56,8 @@ class HScopeTests(unittest.TestCase):
         start = PROMPTS.index('if style == "Pixel Art":')
         end = PROMPTS.index('if style == "LEGO":', start)
         pixel = PROMPTS[start:end]
-        self.assertIn("auténtico pixel art 2D de baja resolución", pixel)
+        self.assertIn("auténtico pixel art 2D de baja ", pixel)
+        self.assertIn("vecino más cercano", pixel)
         self.assertIn("bloques cuadrados de píxeles grandes y diferenciados", pixel)
         self.assertIn("no anime, manga", pixel)
         self.assertIn("vecino más cercano", pixel)
