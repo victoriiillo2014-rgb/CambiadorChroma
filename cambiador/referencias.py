@@ -202,7 +202,7 @@ def image_index_manifest(base_filename, references, language="es"):
             "adjunta, sigue el control correspondiente de Cambiador y su alternativa existente; "
             "no inventes una referencia sustituta."
         )
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 def ordered_package_files(package_dir, base_filename, references, include_message=True):
     """Return existing files in the exact order described by the prompt: BASE, refs, message."""
