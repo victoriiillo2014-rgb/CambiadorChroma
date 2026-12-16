@@ -737,7 +737,7 @@ class PromptMixin:
         has_body_adjustments = bool(out)
         v = self.check_vars
         if v["sin_vello_facial"].get():
-            out.append("- AFEITADO FACIAL COMPLETO: elimina por completo el vello facial de la zona de la barba, bigote, perilla, mentón, mejillas, línea de la mandíbula y patillas. No te limites a eliminar el pelo visible: elimina también la sombra gris, azulada u oscura de la barba, los puntos de los folículos y cualquier textura o tonalidad que sugiera una barba incipiente recién afeitada. Deja únicamente estas zonas de crecimiento de vello facial limpias, suaves y uniformes, con un tono de piel natural y un aspecto delicadamente suavizado/feminizado, sin cambiar la identidad, la forma ni la estructura del rostro. No suavices ni retoques el resto de la cara.")
+            out.append("- AFEITADO FACIAL COMPLETO: elimina por completo el vello facial de la zona de la barba, bigote, perilla, mentón, mejillas, línea de la mandíbula y patillas. No te limites a eliminar el pelo visible: elimina también la sombra gris, azulada u oscura de la barba, los puntos de los folículos y cualquier textura o tonalidad que sugiera una barba incipiente recién afeitada. Deja únicamente estas zonas de crecimiento de vello facial limpias, suaves y uniformes, con un tono de piel natural y un aspecto delicadamente suavizado y feminizado, sin cambiar la identidad, la forma ni la estructura del rostro. No suavices ni retoques el resto de la cara.")
         if v["sin_bulto"].get():
             out.append("- SILUETA: dejar lisa y plana la zona de la entrepierna bajo la ropa, sin bulto visible.")
         if v["sin_vello"].get():
@@ -747,7 +747,7 @@ class PromptMixin:
         else:
             out.append("- TEXTURA NATURAL DE PIEL: si no se ha seleccionado suavizar piel, conserva la textura natural de la BASE: poros, pequeñas imperfecciones, variaciones reales y brillo natural. No apliques filtro de belleza, suavizado automático ni efecto de piel plástica")
         if v["maquillaje_natural"].get() and not getattr(self, "makeup_references", []):
-            out.append("- MAQUILLAJE NATURAL FEMENINO: aplica un maquillaje femenino sutil de diario, con una base o tez ligera y realista, un toque de colorete suave, ojos y cejas suavemente definidos y labios con un tono natural. Mantenlo discreto y conserva la textura realista de la piel.")
+            out.append("- MAQUILLAJE NATURAL FEMENINO: aplica un maquillaje femenino sutil de diario, con un acabado de tez ligero y realista, un toque de colorete suave, ojos y cejas suavemente definidos y labios con un tono natural. Mantenlo discreto y conserva la textura realista de la piel.")
         lower_garment = getattr(self, "lower_clothing_var", None)
         lower_garment = lower_garment.get() if lower_garment is not None else ""
         if v.get("reducir_falda_shorts") and v["reducir_falda_shorts"].get() and lower_garment in ("Falda", "Shorts", "Pantalón corto"):
