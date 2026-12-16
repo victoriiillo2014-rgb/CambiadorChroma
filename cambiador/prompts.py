@@ -458,12 +458,29 @@ class PromptMixin:
 
     def final_generation_review_line(self):
         """Revisión obligatoria en castellano del resultado generado antes de entregar cada parte."""
+        nail_variable = getattr(self, "nail_length_var", None)
+        nail_option = nail_variable.get() if nail_variable is not None else AUTO
+        nail_mm = NAIL_LENGTH_MM.get(nail_option)
+        nail_size_check = (
+            f" TAMAÑO DE UÑAS — COMPROBACIÓN OBLIGATORIA: la opción seleccionada es {nail_option}; "
+            f"el borde libre debe medir exactamente {nail_mm} mm desde la punta de cada dedo. "
+            "Comprueba la longitud visible de las uñas de las manos una por una y corrige cualquier "
+            "uña que quede más corta o más larga. No sustituyas la medida por una longitud estética aproximada."
+            if nail_mm is not None else ""
+        )
         return (
             "REVISIÓN FINAL OBLIGATORIA DESPUÉS DE ESTA GENERACIÓN: examina la imagen real frente a CAMBIOS, la autoridad "
-            "de la BASE original, cada modificador seleccionado y las instrucciones de esta fase. Compara cada control con su valor exacto, incluidos intensidad corporal, tono de piel, cabello, longitud/forma/acabado de uñas, prendas, calzado, maquillaje, complementos y posiciones, tatuajes, expresión y casillas activadas. Verifica por separado que cada cambio se haya aplicado en la zona correcta, que no se haya recuperado de BASE la característica modificada y que los rasgos BASE no seleccionados sigan intactos. Comprueba también que ninguna referencia haya influido en anatomía ajena a su categoría ni se haya adelantado ningún cambio posterior. Revisa anatomía, "
-            "manos, dedos, uñas, pies, contactos físicos, objetos, materiales, confección, perspectiva, iluminación, sombras, "
-            "reflejos y realismo fotográfico. Corrige cada incumplimiento real antes de entregar esta fase, conservando lo "
-            "que ya esté correcto y las imperfecciones fotográficas legítimas. Devuelve únicamente la imagen terminada de esta fase."
+            "de la BASE original, cada modificador seleccionado y las instrucciones de esta fase. "
+            + nail_size_check
+            + " Compara cada control con su valor exacto, incluidos intensidad corporal, tono de piel, cabello, "
+            "longitud/forma/acabado de uñas, prendas, calzado, maquillaje, complementos y posiciones, tatuajes, "
+            "expresión y casillas activadas. Verifica por separado que cada cambio se haya aplicado en la zona correcta, "
+            "que no se haya recuperado de BASE la característica modificada y que los rasgos BASE no seleccionados sigan "
+            "intactos. Comprueba también que ninguna referencia haya influido en anatomía ajena a su categoría ni se haya "
+            "adelantado ningún cambio posterior. Revisa anatomía, manos, dedos, uñas, pies, contactos físicos, objetos, "
+            "materiales, confección, perspectiva, iluminación, sombras, reflejos y realismo fotográfico. Corrige cada "
+            "incumplimiento real antes de entregar esta fase, conservando lo que ya esté correcto y las imperfecciones "
+            "fotográficas legítimas. Devuelve únicamente la imagen terminada de esta fase."
         )
 
     def clothing_description(self):
