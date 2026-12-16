@@ -36,7 +36,7 @@ _CATEGORY_MARKERS: dict[str, tuple[str, ...]] = {
         "ESTILO PIXEL ART:",
         "ESTILO DE MINIFIGURA LEGO:",
         "ESTILO DE ILUSTRACIÓN PROMOCIONAL INSPIRADA EN GTA:",
-        "FUNKO POP! STYLE ONLY:",
+        "FUNKO POP! MOMENTS STYLE ONLY:",
     ),
     "instrucciones_usuario": ("INSTRUCCIONES ADICIONALES DEL USUARIO",),
 }
