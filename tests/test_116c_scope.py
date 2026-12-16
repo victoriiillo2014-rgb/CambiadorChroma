@@ -85,6 +85,8 @@ class Cambiador116CScopeTests(unittest.TestCase):
         self.assertIn("AF" + "EITADO FACIAL COMPLETO", joined)
         self.assertIn("elimina también la sombra gris, azulada u oscura de la barba", joined)
         self.assertIn("aspecto delicadamente suavizado y feminizado", joined)
+        self.assertIn("INSPECCIÓN FINAL OBLIGATORIA", joined)
+        self.assertIn("No debe quedar ningún pelo residual", joined)
         self.assertIn("MAQUILLAJE NATURAL FEMENINO", joined)
         self.assertIn("maquillaje femenino sutil de diario", joined)
         self.assertIn("conserva la textura realista de la piel", joined)
