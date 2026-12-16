@@ -38,9 +38,8 @@ def _active(value: object) -> bool:
 CATEGORY_SELECTOR_KEYS: dict[str, tuple[str, ...]] = {
     "cuerpo": (
         "pecho", "figura", "altura", "complexion", "tono_piel",
-        "tono_piel_personalizado",
-        "sin_bulto", "sin_vello", "sin_vello_facial", "piel_suave",
-        "referencia_tono_piel",
+        "tono_piel_personalizado", "sin_bulto", "sin_vello",
+        "sin_vello_facial", "piel_suave", "referencia_tono_piel",
     ),
     "cabello": (
         "color_pelo", "color_pelo_personalizado", "color_pelo_fantasia",
@@ -48,11 +47,11 @@ CATEGORY_SELECTOR_KEYS: dict[str, tuple[str, ...]] = {
     ),
     "unas": (
         "unas_manos", "unas_pies", "unas_longitud", "unas_forma",
-        "unas_acabado", "origen_tono_piel_unas", "conservar_unas_manos",
-        "conservar_unas_pies",
+        "unas_acabado", "conservar_unas_manos", "conservar_unas_pies",
     ),
     "ropa": (
-        "ropa", "parte_arriba", "parte_abajo", "piernas_al_descubierto",
+        "ropa", "parte_arriba", "parte_abajo", "tipo_prenda",
+        "tipo_prenda_arriba", "tipo_prenda_abajo", "piernas_al_descubierto",
         "largo_prenda", "mangas", "evitar_escote", "modo_crop",
         "reducir_falda_shorts",
     ),
@@ -63,14 +62,11 @@ CATEGORY_SELECTOR_KEYS: dict[str, tuple[str, ...]] = {
         "importar_inclinacion_actitud", "importar_cejas",
         "importar_apertura_ojos", "importar_mejillas",
     ),
-    "escena": (
-        "fondo", "texto_fondo", "persona_fondo_cantidad",
-        "persona_fondo_x1", "persona_fondo_y1",
-        "persona_fondo_x2", "persona_fondo_y2",
-    ),
+    "escena": ("fondo", "texto_fondo"),
     "pose": ("pose", "texto_pose"),
     "accesorios": ("accesorios",),
     "tatuajes": ("tatuajes",),
+    "personas_base": ("importar_personas_base",),
     "estilo": ("estilo_imagen",),
     "instrucciones_usuario": ("instrucciones_usuario",),
 }
