@@ -251,7 +251,6 @@ NAIL_FINISH_DESCRIPTIONS = {
     "Perlado": "Brillo suave con reflejos nacarados.",
     "Degradado": "Transición gradual entre dos o más tonos.",
 }
-}
 
 # El tipo se pregunta al cargar la foto del hueco «Ropa», no en un selector permanente.
 CLOTHING_TYPES = ["Vestido", "Conjunto de dos prendas", "Traje de baño", "Conjunto deportivo", "Mono", "Body", "Otros"]
@@ -263,7 +262,6 @@ SLEEVE_OPTIONS = [AUTO, "Sin mangas", "Tirantes", "Mangas cortas", "Tres cuartos
 OUTPUT_FORMATS = ["WEBP", "PNG", "JPG"]
 
 # Las etiquetas internas se mantienen estables para compatibilidad con diseños guardados.
-}
 FORMATS = {
     "JPEG": (".jpg", "JPEG"),
     "PNG": (".png", "PNG"),
