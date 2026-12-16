@@ -27,14 +27,20 @@ class _Prompt(PromptMixin):
 
 
 class VisualStylePromptTests(unittest.TestCase):
+    def test_every_generation_style_uses_spanish(self):
+        for style in ("Fotorealista", "Anime", "Pixar", "Funko", "Pixel Art", "LEGO", "GTA"):
+            with self.subTest(style=style):
+                prompt = _Prompt(style)
+                self.assertEqual(prompt.prompt_language(), "es")
+                self.assertNotIn("GLOBAL VISUAL-STYLE CONTRACT", prompt.image_style_prompt_line())
+                self.assertNotIn("STYLE ONLY:", prompt.image_style_prompt_line())
+
     def test_photorealistic_default_prompt_is_spanish(self):
         prompt = _Prompt("Fotorealista")
         self.assertFalse(prompt.image_style_enabled())
         text = prompt.image_style_prompt_line()
         self.assertIn("ESTILO DE FOTOGRAFÍA FOTORREALISTA", text)
         self.assertIn("grano de sensor", text)
-        self.assertNotIn("PHOTOREALISTIC CAMERA-IMAGE STYLE ONLY", text)
-        self.assertEqual(prompt.image_style_line_en(), "")
 
     def test_anime_uses_spanish_visual_instructions(self):
         prompt = _Prompt("Anime")
@@ -42,9 +48,8 @@ class VisualStylePromptTests(unittest.TestCase):
         text = prompt.image_style_prompt_line()
         self.assertIn("ESTILO DE ILUSTRACIÓN ANIME", text)
         self.assertNotIn("ANIME ILLUSTRATION STYLE ONLY", text)
-        self.assertEqual(prompt.image_style_line_en(), "")
 
-    def test_only_funko_has_an_english_style_instruction(self):
+    def test_all_non_funko_styles_use_their_spanish_blocks(self):
         expected_es = {
             "Pixar": "ESTILO DE ANIMACIÓN 3D DE LARGOMETRAJE",
             "Pixel Art": "ESTILO PIXEL ART",
@@ -53,37 +58,38 @@ class VisualStylePromptTests(unittest.TestCase):
         }
         for style, phrase in expected_es.items():
             with self.subTest(style=style):
-                prompt = _Prompt(style)
-                self.assertTrue(prompt.image_style_enabled())
-                text = prompt.image_style_prompt_line()
-                self.assertIn(phrase, text)
-                self.assertEqual(prompt.image_style_line_en(), "")
-        funko = _Prompt("Funko").image_style_prompt_line()
-        self.assertIn("FUNKO POP VINYL FIGURE STYLE ONLY", funko)
+                self.assertIn(phrase, _Prompt(style).image_style_prompt_line())
+
+    def test_funko_instructions_are_spanish_but_package_labels_keep_their_literal_text(self):
+        prompt = _Prompt("Funko")
+        text = prompt.image_style_prompt_line()
+        self.assertIn("ESTILO DE FIGURA FUNKO POP DE VINILO EXCLUSIVAMENTE", text)
+        self.assertIn("Cambiador de Vic", text)
+        self.assertIn("VINYL FIGURE / FIGURINE EN VINYLE / FIGURA DE VINILO", text)
+        self.assertIn("AGE 14+", text)
+        self.assertNotIn("FUNKO POP VINYL FIGURE STYLE ONLY", text)
+        self.assertNotIn("Use BASE for identity", text)
 
     def test_gta_prompt_forbids_added_text_and_logos_in_spanish(self):
-        prompt = _Prompt("GTA")
-        text = prompt.image_style_prompt_line()
+        text = _Prompt("GTA").image_style_prompt_line()
         for phrase in ("logotipos", "títulos", "marcas de agua", "barras de carga", "Grand Theft Auto"):
             self.assertIn(phrase, text)
 
     def test_funko_personalizes_box_labels_without_forcing_a_new_composition(self):
-        prompt = _Prompt("Funko")
-        text = prompt.image_style_line_en()
-        for phrase in (
-            "VIC", "COLECCIONISTA", "Cambiador de Vic", "FIGURE COLLECTION",
-            "VINYL FIGURE / FIGURINE EN VINYLE / FIGURA DE VINILO", "AGE 14+", "17",
-        ):
+        text = _Prompt("Funko").image_style_prompt_line()
+        for phrase in ("VIC", "COLECCIONISTA", "Cambiador de Vic",
+                       "FIGURE COLLECTION", "VINYL FIGURE / FIGURINE EN VINYLE / FIGURA DE VINILO",
+                       "AGE 14+", "17"):
             self.assertIn(phrase, text)
         self.assertNotIn("vertical 3:4", text)
         self.assertNotIn("85–90%", text)
         self.assertNotIn("on a wooden table", text)
 
     def test_funko_moments_preserves_background_and_selected_pose_authority(self):
-        text = _Prompt("Funko", edition="Funko Pop! Moments").image_style_line_en()
-        self.assertIn("actual FONDO photograph", text)
-        self.assertIn("exact scene location", text)
-        self.assertIn("reproduce the complete body posture", text)
+        text = _Prompt("Funko", edition="Funko Pop! Moments").image_style_prompt_line()
+        self.assertIn("fotografía real de FONDO", text)
+        self.assertIn("ubicación exacta", text)
+        self.assertIn("reproduce la postura corporal completa", text)
         self.assertNotIn("4:3", text)
         self.assertNotIn("on a wooden table", text)
 
@@ -93,12 +99,11 @@ class VisualStylePromptTests(unittest.TestCase):
         self.assertIn("No obligues a la figura a estar de pie", text)
         self.assertIn("no añadas una base de montaje", text)
         self.assertNotIn("proporción vertical 3:4", text)
-        self.assertEqual(_Prompt("LEGO").image_style_line_en(), "")
 
-    def test_style_prompt_source_has_no_parallel_spanish_style_builders_or_aspect_overrides(self):
+    def test_style_prompt_source_has_one_funko_builder_and_no_english_builder(self):
         source = Path("cambiador/prompts.py").read_text(encoding="utf-8")
-        self.assertNotIn("def image_style_line_es(", source)
-        self.assertNotIn("def anime_style_line_es(", source)
+        self.assertEqual(source.count("def image_style_line_es("), 1)
+        self.assertNotIn("def image_style_line_en(", source)
         self.assertNotIn("3:4 específica", source)
         self.assertNotIn("4:3 específica", source)
 
