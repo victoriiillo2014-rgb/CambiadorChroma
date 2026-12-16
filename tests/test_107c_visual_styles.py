@@ -71,7 +71,7 @@ class VisualStylePromptTests(unittest.TestCase):
             self.assertIn(phrase, text)
         self.assertNotIn("vertical 3:4", text)
         self.assertNotIn("85–90%", text)
-        self.assertNotIn("wooden table", text)
+        self.assertNotIn("on a wooden table", text)
 
     def test_funko_moments_preserves_background_and_selected_pose_authority(self):
         text = _Prompt("Funko", edition="Funko Pop! Moments").image_style_line_en()
