@@ -75,3 +75,19 @@ def test_every_real_checkbox_from_app_constants_has_a_category():
     }
     missing = {key for key, _label in CHECK_OPTIONS} - registered
     assert missing == set()
+
+
+def test_ineligible_raw_clothing_toggle_does_not_activate_category():
+    snapshot = SelectionSnapshot(
+        selectors={"modo_crop": True, "piernas_al_descubierto": True},
+        modifiers={"modo_crop": False, "piernas_al_descubierto": False},
+    )
+    assert selected_categories(snapshot) == ()
+
+
+def test_effective_clothing_modifier_still_activates_category():
+    snapshot = SelectionSnapshot(
+        selectors={"modo_crop": False},
+        modifiers={"modo_crop": True},
+    )
+    assert selected_categories(snapshot) == ("ropa",)
