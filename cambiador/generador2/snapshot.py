@@ -11,7 +11,10 @@ from .models import SelectionSnapshot
 
 
 def _value(owner: Any, attribute: str, default: Any = None) -> Any:
-    variable = getattr(owner, attribute, None)
+    if isinstance(owner, dict):
+        variable = owner.get(attribute, default)
+    else:
+        variable = getattr(owner, attribute, None)
     if variable is None:
         return default
     getter = getattr(variable, "get", None)
