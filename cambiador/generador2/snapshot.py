@@ -54,10 +54,6 @@ def capture_selection_snapshot(app: Any) -> SelectionSnapshot:
         "base_normal": bool(getattr(app, "base_is_normal", False)),
         "descripcion_base": str(getattr(app, "base_description", "") or ""),
     }
-    modifiers = {
-        key: bool(_value(app, "check_vars", {}).get(key, False))
-        for key in ()
-    }
     check_vars = getattr(app, "check_vars", {}) or {}
     modifiers = {
         str(key): bool(_value({"value": variable}, "value", False))
