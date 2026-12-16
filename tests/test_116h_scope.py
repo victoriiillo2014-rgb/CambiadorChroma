@@ -53,13 +53,13 @@ class HScopeTests(unittest.TestCase):
         self.assertIn("FUNKO POP VINYL FIGURE STYLE ONLY", funko)
 
     def test_pixel_art_is_unmistakably_pixelated_and_distinct_from_anime(self):
-        start = PROMPTS.index("if style == \"Pixel Art\":")
+        start = PROMPTS.index('if style == "Pixel Art":')
         end = PROMPTS.index('if style == "LEGO":', start)
         pixel = PROMPTS[start:end]
-        self.assertIn("genuine low-resolution 2D pixel art", pixel)
-        self.assertIn("large, discrete, square pixel blocks", pixel)
-        self.assertIn("NOT anime", pixel)
-        self.assertIn("nearest-neighbour scaling", pixel)
+        self.assertIn("auténtico pixel art 2D de baja resolución", pixel)
+        self.assertIn("bloques cuadrados de píxeles grandes y diferenciados", pixel)
+        self.assertIn("no anime, manga", pixel)
+        self.assertIn("vecino más cercano", pixel)
 
 
 if __name__ == "__main__":
