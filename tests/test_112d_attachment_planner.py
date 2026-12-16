@@ -2,6 +2,7 @@ import unittest
 
 from cambiador.referencias import (
     attachment_reference_capacities,
+    image_index_manifest,
     multi_phase_flow_instruction,
     plan_reference_chunks,
 )
@@ -102,6 +103,22 @@ class MultiPhaseFlowInstructionTests(unittest.TestCase):
         self.assertIn("PARTE FINAL 4 DE 4", instruction)
         self.assertIn("COMPOSICIÓN DEFINITIVA", instruction)
         self.assertIn("No solicites ni esperes otra parte", instruction)
+
+    def test_legacy_english_language_flag_still_returns_spanish_instructions(self):
+        instruction = multi_phase_flow_instruction(1, 2, language="en")
+        self.assertIn("FLUJO OBLIGATORIO DE DOS PARTES", instruction)
+        self.assertNotIn("MANDATORY TWO-PART HANDOFF", instruction)
+
+    def test_image_manifest_is_always_spanish_even_if_old_call_passes_english(self):
+        manifest = image_index_manifest(
+            "mono.jpg",
+            [{"filename": "peinado.jpg", "label": "PEINADO"}],
+            language="en",
+        )
+        self.assertIn("MAPA DE IMÁGENES NUMERADAS", manifest)
+        self.assertIn("únicamente el peinado", manifest)
+        self.assertNotIn("NUMBERED IMAGE ROLE MAP", manifest)
+        self.assertNotIn("hairstyle only", manifest)
 
     def test_invalid_phase_numbers_are_rejected(self):
         with self.assertRaises(ValueError):
