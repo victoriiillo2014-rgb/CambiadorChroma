@@ -9,6 +9,7 @@ from .catalog_io import load_catalog
 from .models import GenerationResult, InstructionFragment, SelectionSnapshot
 from .plugins import collect_plugin_fragments, create_plugin_manager
 from .snapshot import capture_selection_snapshot
+from .selection_registry import CATEGORY_SELECTOR_KEYS, selected_categories
 
 __all__ = [
     "Generador2Modular",
@@ -16,7 +17,9 @@ __all__ = [
     "InstructionCatalog",
     "InstructionFragment",
     "SelectionSnapshot",
+    "CATEGORY_SELECTOR_KEYS",
     "capture_selection_snapshot",
+    "selected_categories",
     "collect_plugin_fragments",
     "create_plugin_manager",
     "load_catalog",
