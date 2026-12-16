@@ -16,13 +16,14 @@ class _Image:
 
 
 class _FramingPrompt(PromptMixin):
-    def __init__(self, style, has_background=True):
+    def __init__(self, style, has_background=True, has_pose=False):
         self.image_style_var = type("Value", (), {"get": lambda _self: style})()
         self.base_is_normal = False
         self.base_description = ""
         self.slots = {"fondo": _Image(object() if has_background else None)}
+        self.has_pose = has_pose
     def _pose_reference_active(self):
-        return False
+        return self.has_pose
 
 
 class CropAndStyleScopeTests(unittest.TestCase):
@@ -133,6 +134,14 @@ class CropAndStyleScopeTests(unittest.TestCase):
                 self.assertIn("proporción de fondo.jpg", line)
                 self.assertNotIn("3:4", line)
                 self.assertNotIn("4:3", line)
+
+    def test_pose_reference_never_overrides_base_framing_when_fondo_is_absent(self):
+        for style in ("Fotorealista", "Anime", "Funko", "Pixar", "Pixel Art", "LEGO", "GTA"):
+            with self.subTest(style=style):
+                prompt = _FramingPrompt(style, has_background=False, has_pose=True)
+                line = prompt.output_framing_line_es(1200, 800)
+                self.assertIn("proporción de BASE", line)
+                self.assertNotIn("pose.jpg", line)
 
     def test_without_fondo_every_style_keeps_base_framing(self):
         for style in ("Funko", "LEGO", "Funko Pop! Moments"):
