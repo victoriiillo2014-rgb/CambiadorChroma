@@ -1,8 +1,5 @@
 name: Build Cambiador 1.16c independiente
 on:
-  push:
-    branches:
-      - 1.16c-independiente
   workflow_dispatch:
 permissions:
   contents: read
