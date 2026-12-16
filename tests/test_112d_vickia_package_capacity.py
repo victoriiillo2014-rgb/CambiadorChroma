@@ -11,16 +11,16 @@ PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
 
 
 class VickiaPackageCapacityTests(unittest.TestCase):
-    def test_independent_distribution_starts_clean_once_and_reports_1_16(self):
+    def test_independent_distribution_starts_clean_once_and_reports_1_17(self):
         self.assertIn(
-            'os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.16_independiente")',
+            'os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.17_independiente")',
             APP,
         )
         self.assertIn(
             'os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"',
             APP,
         )
-        self.assertIn('APP_VERSION = "1.16_independiente"', VERSION)
+        self.assertIn('APP_VERSION = "1.17_independiente"', VERSION)
         self.assertIn(
             'clean_independent = os.environ.get("CAMBIADOR_INDEPENDIENTE_LIMPIO") == "1"',
             CONFIGURATION,
@@ -181,7 +181,7 @@ class VickiaPackageCapacityTests(unittest.TestCase):
             PROMPTS,
         )
         self.assertIn("FIDELIDAD ABSOLUTA DE LA POSE", PROMPTS)
-        self.assertIn("POSE es la autoridad para la postura corporal completa", (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8"))
+        self.assertIn("POSE es la autoridad para la postura corporal completa", (ROOT / "Internal" / "Reglas_Visuales" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8"))
         start = APP.index("    def _copy_clothed_base_two_step(")
         end = APP.index("    def _copy_instructions_single(", start)
         vickia = APP[start:end]
