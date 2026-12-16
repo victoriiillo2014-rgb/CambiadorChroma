@@ -168,7 +168,8 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         start = PROMPTS.index("def build_prompt(self):")
         end = PROMPTS.index("def build_prompts_two_phase(", start)
         active_builder = PROMPTS[start:end]
-        self.assertIn("english = False", active_builder)
+        self.assertNotIn("english = False", active_builder)
+        self.assertNotIn("if english:", active_builder)
         self.assertIn("AUTORIDAD FINAL DE LA POSTURA CORPORAL — ORDEN ESTRICTO DE PRIORIDAD", active_builder)
         self.assertIn("BLOQUEO DEL CABELLO ORIGINAL DE BASE EN EL MONTAJE FINAL", active_builder)
         detailed = PROMPTS[PROMPTS.index("def build_prompt_detailed(self):"):]
