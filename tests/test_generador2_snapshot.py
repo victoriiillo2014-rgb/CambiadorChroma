@@ -53,6 +53,8 @@ def test_snapshot_captures_only_the_current_selection():
     assert snapshot.references["peinado"] is True
     assert snapshot.references["fondo"] is False
     assert snapshot.references["accesorio:0:Gafas"] is True
+    assert snapshot.modifiers["accesorio:0:tipo"] == "Gafas"
+    assert snapshot.modifiers["accesorio:0:etiqueta"] == "Montura negra"
     assert snapshot.mode == "standard"
 
 
