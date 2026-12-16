@@ -90,6 +90,21 @@ class Cambiador116CScopeTests(unittest.TestCase):
         self.assertNotIn("COMPLETE FACIAL SHAVE", joined)
         self.assertNotIn("NATURAL FEMININE MAKEUP", joined)
 
+    def test_selected_nail_size_is_rechecked_exactly_in_final_prompt_review(self):
+        class Value:
+            def get(self):
+                return NAIL_LENGTH_OPTIONS[9]
+
+        class NailReviewPrompt(PromptMixin):
+            def __init__(self):
+                self.nail_length_var = Value()
+
+        review = NailReviewPrompt().final_generation_review_line()
+        self.assertIn("TAMAÑO DE UÑAS — COMPROBACIÓN OBLIGATORIA", review)
+        self.assertIn("exactamente 32 mm", review)
+        self.assertIn("uña que quede más corta o más larga", review)
+        self.assertNotIn("ENGLISH", review)
+
     def test_non_funko_prompt_has_no_english_pose_reference_fallback(self):
         self.assertNotIn(
             "reference exclusively for the selected facial expression features",
