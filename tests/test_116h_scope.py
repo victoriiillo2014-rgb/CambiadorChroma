@@ -42,7 +42,7 @@ class HScopeTests(unittest.TestCase):
         for style in ("Fotorealista", "Anime", "Pixar", "Pixel Art", "LEGO", "GTA"):
             with self.subTest(style=style):
                 active = StylePrompt(style).image_style_prompt_line()
-                self.assertIn("CONTRATO GLOBAL DE ESTILO VISUAL", active)
+                self.assertIn("REGLA GLOBAL DEL ESTILO VISUAL", active)
                 self.assertNotIn("PHOTOREALISTIC CAMERA-IMAGE STYLE ONLY", active)
                 self.assertNotIn("ANIME ILLUSTRATION STYLE ONLY", active)
                 self.assertNotIn("PIXEL ART STYLE ONLY", active)
