@@ -123,7 +123,7 @@ class Cambiador116CScopeTests(unittest.TestCase):
         selected = ExpressionPrompt().selected_expression_imports()
         self.assertEqual(selected, list(keys))
         lines = PromptMixin.expression_import_lines_es(2, "pose.jpg", selected)
-        joined = "\\n".join(lines)
+        joined = "\n".join(lines)
         for marker in (
             "IMPORTAR SONRISA",
             "IMPORTAR MIRADA",
