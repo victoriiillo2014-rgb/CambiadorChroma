@@ -38,6 +38,7 @@ def _active(value: object) -> bool:
 CATEGORY_SELECTOR_KEYS: dict[str, tuple[str, ...]] = {
     "cuerpo": (
         "pecho", "figura", "altura", "complexion", "tono_piel",
+        "tono_piel_personalizado",
         "sin_bulto", "sin_vello", "sin_vello_facial", "piel_suave",
         "referencia_tono_piel",
     ),
@@ -51,8 +52,7 @@ CATEGORY_SELECTOR_KEYS: dict[str, tuple[str, ...]] = {
         "conservar_unas_pies",
     ),
     "ropa": (
-        "ropa", "parte_arriba", "parte_abajo", "tipo_prenda",
-        "tipo_prenda_arriba", "tipo_prenda_abajo", "piernas_al_descubierto",
+        "ropa", "parte_arriba", "parte_abajo", "piernas_al_descubierto",
         "largo_prenda", "mangas", "evitar_escote", "modo_crop",
         "reducir_falda_shorts",
     ),
@@ -64,12 +64,11 @@ CATEGORY_SELECTOR_KEYS: dict[str, tuple[str, ...]] = {
         "importar_apertura_ojos", "importar_mejillas",
     ),
     "escena": (
-        "fondo", "texto_fondo", "conservar_personas_fondo",
-        "conservar_estetica_fondo", "persona_fondo_cantidad",
+        "fondo", "texto_fondo", "persona_fondo_cantidad",
         "persona_fondo_x1", "persona_fondo_y1",
         "persona_fondo_x2", "persona_fondo_y2",
     ),
-    "pose": ("pose", "texto_pose", "usar_pose_escena"),
+    "pose": ("pose", "texto_pose"),
     "accesorios": ("accesorios",),
     "tatuajes": ("tatuajes",),
     "estilo": ("estilo_imagen",),
