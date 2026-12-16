@@ -9,6 +9,36 @@ def multi_phase_flow_instruction(part_number, total_parts, language="es"):
     if total_parts < 2 or not 1 <= part_number <= total_parts:
         raise ValueError("La fase debe estar dentro de una secuencia de dos o más partes.")
 
+    if str(language).lower().startswith("en"):
+        if part_number == total_parts:
+            return (
+                f"FINAL PART {part_number} OF {total_parts} — FINAL COMPOSITION: complete the final "
+                "composition by integrating all correct changes from previous parts with the changes "
+                "in this last part. Visually review the complete result, correct only genuine "
+                "inconsistencies, preserve everything that is already correct and deliver the final "
+                "image. Do not request or wait for another part."
+            )
+        next_part = part_number + 1
+        if part_number == 1 and total_parts == 2:
+            return (
+                "MANDATORY TWO-PART WORKFLOW: after generating this intermediate image, visually "
+                "review what is correct and must be preserved; then stop and ask exactly: "
+                "\"Send me part 2 now and we will finish the composition.\" Do not treat this "
+                "generation as final before receiving part 2."
+            )
+        if part_number == 1:
+            return (
+                f"INTERMEDIATE PART 1 OF {total_parts}: after generating this image, visually review "
+                "what is correct and must be preserved; then stop and ask exactly: "
+                "\"Send me part 2 now.\" This is NOT the final composition. Continue in order "
+                "with all remaining parts; do not finish early."
+            )
+        return (
+            f"INTERMEDIATE PART {part_number} OF {total_parts}: visually review this result and "
+            "preserve all its correct elements; then stop and ask exactly: "
+            f"\"Send me part {next_part} now.\" This is NOT the final composition; do not finish early."
+        )
+
     if part_number == total_parts:
         return (
             f"PARTE FINAL {part_number} DE {total_parts} — COMPOSICIÓN DEFINITIVA: completa la "
@@ -83,8 +113,93 @@ def _reference_role_es(label):
     return "únicamente la característica o categoría indicada expresamente en la etiqueta de esta referencia"
 
 
+def _reference_label_en(label):
+    """Translate the fixed reference-category labels used by the Funko prompt."""
+    value = str(label or "")
+    translations = {
+        "FONDO": "BACKGROUND",
+        "POSE CORPORAL": "BODY POSE",
+        "PEINADO": "HAIRSTYLE",
+        "CALZADO": "FOOTWEAR",
+        "UÑAS DE MANOS": "FINGERNAILS",
+        "UÑAS DE PIES": "TOENAILS",
+        "ROPA GENERAL": "GENERAL CLOTHING",
+        "PARTE DE ARRIBA": "TOP",
+        "PARTE DE ABAJO": "BOTTOMS",
+        "MAQUILLAJE": "MAKEUP",
+        "TATUAJE": "TATTOO",
+        "ACCESORIOS": "ACCESSORIES",
+        "TONO DE PIEL": "SKIN TONE",
+        "EXPRESIÓN FACIAL": "FACIAL EXPRESSION",
+        "EXPRESION FACIAL": "FACIAL EXPRESSION",
+        "MIRADA": "GAZE",
+        "SONRISA": "SMILE",
+    }
+    upper = value.upper()
+    for source, target in translations.items():
+        if source in upper:
+            return target
+    return value
+
+
+def _reference_role_en(label):
+    """Describe the exclusive role of each reference in English."""
+    value = str(label or "").casefold()
+    if any(word in value for word in ("expresión", "expresion", "mirada", "sonrisa")):
+        return "only the selected facial-expression features for this reference; never body posture or identity"
+    if "fondo" in value or "background" in value:
+        return "the complete scene and background only: environment, architecture, furniture, objects, layout, perspective, camera viewpoint, framing, aspect ratio and lighting"
+    if "pose" in value or "postura" in value:
+        return "the complete body posture only: torso and head orientation, shoulders, hips, arms, hands, fingers, legs, feet, limb orientation, support points and weight distribution"
+    if any(word in value for word in ("peinado", "cabello", "pelo", "hairstyle")):
+        return "the hairstyle only: cut, shape, length, parting, fringe, volume, texture and direction"
+    if "uñas de manos" in value or "fingernail" in value:
+        return "the fingernail design only: visible colors, patterns, decorations, shape and finish"
+    if "uñas de pies" in value or "toenail" in value:
+        return "the toenail design only: visible colors, patterns, decorations, shape and finish"
+    if "calzado" in value or "zapato" in value or "footwear" in value:
+        return "footwear only: design, silhouette, construction, colors, materials and details"
+    if "parte de arriba" in value or "prenda superior" in value or "top" in value:
+        return "the top garment design only: neckline, shoulders, sleeves, straps, cut, coverage and details"
+    if "parte de abajo" in value or "prenda inferior" in value or "bottom" in value:
+        return "the bottom garment design only: skirt, shorts or trousers construction, cut, length and details"
+    if "ropa general" in value or "vestuario general" in value or "ropa" in value or "clothing" in value:
+        return "the garment design only: type, cut, materials, colors, patterns and construction"
+    if "maquillaje" in value or "cosmético" in value or "cosmetico" in value or "makeup" in value:
+        return "the selected makeup or cosmetic category only; never the reference person's face or identity"
+    if "tatuaje" in value or "tattoo" in value:
+        return "the tattoo design only: artwork, lines, colors and details to be applied at the selected location"
+    if "tono de piel" in value or "skin tone" in value:
+        return "skin tone only, without transferring identity, facial features or anatomy"
+    if any(word in value for word in ("accesorio", "complemento", "gafas", "pendiente", "collar", "pulsera", "reloj", "anillo", "bolso", "riñonera", "guante", "piercing", "accessor")):
+        return "the accessory or accessory category specified by this reference only"
+    return "only the feature or category explicitly identified by this reference label"
+
+
 def image_index_manifest(base_filename, references, language="es"):
-    """Construye en castellano el mapa numerado y exclusivo de las fotografías adjuntas."""
+    """Build the numbered, exclusive image map in the selected prompt language."""
+    if str(language).lower().startswith("en"):
+        lines = [
+            "NUMBERED IMAGE MAP — THIS IS THE ONLY AUTHORITATIVE MATCH BETWEEN EACH IMAGE AND ITS ROLE.",
+            f"IMAGE 1 = BASE ({base_filename}) in the first phase. It is the source of identity and anatomy, except for features explicitly assigned to a dedicated reference or selected change. In a continuation phase, IMAGE 1 is the previously generated result and serves only as the continuity canvas; the original category references retain their authority.",
+            "The following numbers are assigned dynamically in the exact attachment order prepared for THIS package. Use both the number and filename. Every reference has one exclusive role; ignore incidental or unrelated features in that photograph.",
+        ]
+        for number, item in enumerate(references, start=2):
+            filename = str(item.get("filename", "unnamed reference"))
+            label = _reference_label_en(item.get("label") or item.get("category") or "reference")
+            role = _reference_role_en(label + " " + str(item.get("label") or ""))
+            lines.append(
+                f"IMAGE {number} = {filename} — {label}. EXCLUSIVE ROLE: {role}. "
+                "Do not copy the reference person's identity, face, skin, anatomy, posture, clothing, "
+                "accessories or background unless that exact element is the assigned role of this photograph."
+            )
+        lines.append(
+            "Never swap image numbers, infer a role from visual prominence or transfer details between "
+            "references. If a category has no attached photograph, follow the corresponding Cambiador "
+            "control and its existing fallback; do not invent a substitute reference."
+        )
+        return "\\n".join(lines)
+
     lines = [
         "MAPA DE IMÁGENES NUMERADAS — ESTA ES LA ÚNICA CORRESPONDENCIA AUTORITATIVA ENTRE CADA IMAGEN Y SU FUNCIÓN.",
         f"IMAGEN 1 = BASE ({base_filename}) en la primera fase. Es la fuente de identidad y anatomía, salvo las características asignadas expresamente a una referencia específica o a un cambio seleccionado. En una fase de continuación, IMAGEN 1 es el resultado generado anteriormente y sirve únicamente como lienzo de continuidad; las referencias originales de cada categoría conservan su autoridad.",
