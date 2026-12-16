@@ -73,11 +73,11 @@ class Cambiador116CScopeTests(unittest.TestCase):
                 self.makeup_references = []
                 self.check_vars = {
                     "sin_vello_facial": Value(True),
-                    "sin_bulto": Value(False),
-                    "sin_vello": Value(False),
-                    "piel_suave": Value(False),
+                    "sin_bulto": Value(True),
+                    "sin_vello": Value(True),
+                    "piel_suave": Value(True),
                     "maquillaje_natural": Value(True),
-                    "reducir_falda_shorts": Value(False),
+                    "reducir_falda_shorts": Value(True),
                 }
 
         rules = AdjustmentPrompt().adjustment_lines()
@@ -90,10 +90,52 @@ class Cambiador116CScopeTests(unittest.TestCase):
         self.assertIn("MAQUILLAJE NATURAL FEMENINO", joined)
         self.assertIn("maquillaje femenino sutil de diario", joined)
         self.assertIn("conserva la textura realista de la piel", joined)
+        self.assertIn("SILUETA:", joined)
+        self.assertIn("ELIMINACIÓN INTEGRAL DEL VELLO CORPORAL VISIBLE", joined)
+        self.assertIn("PIEL:", joined)
+        self.assertIn("REDUCCIÓN DE FALDA / SHORTS", joined)
         self.assertIn("TONO DE PIEL", joined)
         self.assertIn("rango dinámico", joined)
         self.assertNotIn("COMPLETE FACIAL SHAVE", joined)
         self.assertNotIn("NATURAL FEMININE MAKEUP", joined)
+
+    def test_all_facial_expression_checkboxes_generate_spanish_instructions(self):
+        class Value:
+            def __init__(self, value):
+                self.value = value
+
+            def get(self):
+                return self.value
+
+        keys = (
+            "importar_sonrisa",
+            "importar_mirada",
+            "importar_inclinacion_actitud",
+            "importar_cejas",
+            "importar_apertura_ojos",
+            "importar_mejillas",
+        )
+
+        class ExpressionPrompt(PromptMixin):
+            def __init__(self):
+                self.check_vars = {key: Value(True) for key in keys}
+
+        selected = ExpressionPrompt().selected_expression_imports()
+        self.assertEqual(selected, list(keys))
+        lines = PromptMixin.expression_import_lines_es(2, "pose.jpg", selected)
+        joined = "\\n".join(lines)
+        for marker in (
+            "IMPORTAR SONRISA",
+            "IMPORTAR MIRADA",
+            "INCLINACIÓN Y ACTITUD",
+            "EXPRESIÓN DE CEJAS",
+            "APERTURA DE OJOS",
+            "EXPRESIÓN DE MEJILLAS",
+        ):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, joined)
+        self.assertNotIn("ONLY", joined)
+        self.assertNotIn("TRANSFER", joined)
 
     def test_selected_nail_size_is_rechecked_exactly_in_final_prompt_review(self):
         class Value:
