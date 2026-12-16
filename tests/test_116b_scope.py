@@ -98,6 +98,20 @@ class CropAndStyleScopeTests(unittest.TestCase):
         self.assertIn("upper-garment design only", garment_map)
         self.assertIn("lower-garment design only", garment_map)
 
+    def test_pose_photo_used_only_for_expression_is_not_mapped_as_body_pose(self):
+        manifest = image_index_manifest(
+            "mono.jpg",
+            [
+                {
+                    "filename": "pose.jpg",
+                    "label": "pose.jpg — reference exclusively for the selected facial expression features",
+                }
+            ],
+            language="en",
+        )
+        self.assertIn("only the selected facial expression features", manifest)
+        self.assertNotIn("complete body posture only", manifest)
+
     def test_reference_numbers_are_reassigned_when_optional_photos_are_absent(self):
         manifest = image_index_manifest(
             "original.jpg",
