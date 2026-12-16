@@ -60,3 +60,15 @@ def capture_master_logic(legacy_prompt: str) -> MasterLogicSnapshot:
             legacy_prompt.encode("utf-8")
         ).hexdigest(),
     )
+
+
+def capture_master_logic_from_app(app: object) -> MasterLogicSnapshot:
+    """Consulta el constructor histórico activo de la app en modo solo lectura."""
+    build = getattr(app, "build_prompt_detailed", None)
+    if not callable(build):
+        raise TypeError("La aplicación no expone build_prompt_detailed().")
+    result = build()
+    if not isinstance(result, tuple) or len(result) != 2:
+        raise TypeError("El constructor histórico no devolvió (prompt, referencias).")
+    prompt, _references = result
+    return capture_master_logic(prompt)
