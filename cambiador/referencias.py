@@ -198,7 +198,7 @@ def image_index_manifest(base_filename, references, language="es"):
             "references. If a category has no attached photograph, follow the corresponding Cambiador "
             "control and its existing fallback; do not invent a substitute reference."
         )
-        return "\\n".join(lines)
+        return "\n".join(lines)
 
     lines = [
         "MAPA DE IMÁGENES NUMERADAS — ESTA ES LA ÚNICA CORRESPONDENCIA AUTORITATIVA ENTRE CADA IMAGEN Y SU FUNCIÓN.",
