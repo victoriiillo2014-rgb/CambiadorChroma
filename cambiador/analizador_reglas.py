@@ -35,7 +35,7 @@ _DIRECTIVE = re.compile(
     r"elimin\w*|retir\w*)\b",
     re.IGNORECASE,
 )
-_SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÜÑ¿¡])")
+_SENTENCE = re.compile(r"(?<=[.!?;])\s+(?=[A-ZÁÉÍÓÚÜÑ¿¡])")
 
 
 def _norm(value: str) -> str:
@@ -56,10 +56,9 @@ def _polarity(verb: str, explicit_no: bool) -> str:
 
 def _scope(sentence: str) -> str:
     lowered = _norm(sentence)
-    anchors = (
-        "base", "referencia", "fondo", "pose", "cabello",
-        "ropa", "prenda", "calzado", "unas", "uñas",
-    )
+    # Solo se usan como ámbito las fuentes de referencia, no las categorías.
+    # Así "pose del fondo" y "pose.jpg" no se confunden.
+    anchors = ("base", "referencia", "fondo", "pose.jpg", "mono.jpg")
     found = [anchor for anchor in anchors if re.search(rf"\b{re.escape(anchor)}\b", lowered)]
     return "|".join(found) if found else "general"
 
