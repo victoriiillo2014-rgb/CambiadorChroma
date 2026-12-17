@@ -1,18 +1,19 @@
-"""Adaptación mínima del prompt maestro de Cambiador para Gemini.
+"""Adaptación del prompt maestro de Cambiador para Gemini.
 
-El contenido visual y las prioridades proceden exclusivamente del prompt maestro
-generado por Cambiador. Este módulo solo identifica los adjuntos de este envío.
+La fuente de instrucciones sigue siendo exclusivamente el texto generado por AI.
+El análisis semántico solo elimina repeticiones claras; no inventa ni añade reglas.
 """
 from pathlib import Path
 
 from .referencias import image_attachment_label
+from .deduplicador_semantico import deduplicate_semantic_sentences
 
 
 _IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 
 
 def build_gemini_prompt(master_prompt, files):
-    """Entrega a Gemini el prompt maestro íntegro y el mapa real de adjuntos."""
+    """Prepara el texto para Gemini y conserva el mapa real de fotografías."""
     prompt = str(master_prompt or "")
     if not prompt.strip():
         raise ValueError("El prompt maestro de Cambiador está vacío.")
@@ -37,23 +38,22 @@ def build_gemini_prompt(master_prompt, files):
         image_map.append(image_attachment_label(path.name, number))
         number += 1
 
-    # No se añaden reglas visuales paralelas: AI/Cambiador sigue siendo la
-    # única fuente de identidad, cabello, pose, fondo, cambios y prioridades.
+    # Se analiza el contenido original de AI. No se crean reglas ni se cambia
+    # la jerarquía: únicamente se retiran repeticiones semánticas muy claras.
+    adapted_prompt = deduplicate_semantic_sentences(prompt)
+
     header = (
         "INSTRUCCIONES PARA GEMINI\n"
-        "A continuación se proporciona el prompt maestro completo generado por "
-        "Cambiador. Es la única fuente de instrucciones visuales y de prioridades. "
-        "Ejecútalo íntegramente, en el orden indicado, sin resumirlo, traducirlo, "
-        "reinterpretarlo, completar sus instrucciones por iniciativa propia ni "
-        "sustituir unas reglas por otras. El mapa identifica los archivos adjuntos "
-        "de este envío; úsalo únicamente para reconocer cada fotografía y su número. "
-        "No deduzcas funciones adicionales a las que indique el prompt maestro."
+        "El texto siguiente procede de Cambiador. Conserva su orden, sus prioridades "
+        "y la función exclusiva de cada fotografía. No añadas instrucciones ni "
+        "interpretes las referencias fuera de lo indicado. El mapa identifica los "
+        "archivos adjuntos y su numeración."
     )
     return (
         header
         + "\n\n"
         + "\n".join(image_map)
-        + "\n\n===== PROMPT MAESTRO ÍNTEGRO DE CAMBIADOR — FUENTE ÚNICA =====\n"
-        + prompt
-        + "\n===== FIN DEL PROMPT MAESTRO ====="
+        + "\n\n===== INSTRUCCIONES DE CAMBIADOR ADAPTADAS PARA GEMINI =====\n"
+        + adapted_prompt
+        + "\n===== FIN DE LAS INSTRUCCIONES ====="
     )
