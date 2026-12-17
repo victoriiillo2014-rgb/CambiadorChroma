@@ -107,7 +107,8 @@ def deduplicate_semantic_sentences(text: str, threshold: float = 0.965) -> str:
 
     candidates = [
         index for index, (_line, _piece, sentence, removed) in enumerate(records)
-        if not removed and len(_normalise(sentence).split()) >= 6
+        if not removed
+        and 6 <= len(_normalise(sentence).split()) <= 350
     ]
     removed_indices = {
         index for index, (_line, _piece, _sentence, removed) in enumerate(records)
