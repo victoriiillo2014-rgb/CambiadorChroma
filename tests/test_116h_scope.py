@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from cambiador.prompts import PromptMixin
+from cambiador.referencias import image_index_manifest
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -92,6 +93,19 @@ class HScopeTests(unittest.TestCase):
             ):
                 with self.subTest(filename=filename, term=term):
                     self.assertNotIn(term, content)
+
+    def test_manifest_translates_english_reference_category_labels(self):
+        manifest = image_index_manifest(
+            "mono.jpg",
+            [
+                {"filename": "accesorio_01.jpg", "label": "Piercing"},
+                {"filename": "ropa_01.jpg", "label": "Shorts"},
+            ],
+        )
+        self.assertIn("Perforación corporal", manifest)
+        self.assertIn("Pantalón corto", manifest)
+        self.assertNotIn("Piercing", manifest)
+        self.assertNotIn("Shorts", manifest)
 
     def test_pixel_art_is_unmistakably_pixelated_and_distinct_from_anime(self):
         start = PROMPTS.index('if style == "Pixel Art":')
