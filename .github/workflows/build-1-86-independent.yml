@@ -6,6 +6,7 @@ on:
     paths:
       - "app.py"
       - "app_independiente.py"
+      - "parcheador_1_86.py"
       - "cambiador/**"
       - "tests/**"
       - "requirements.txt"
@@ -36,7 +37,7 @@ jobs:
           python -m pip install -r requirements-dev.txt
 
       - name: Comprobar sintaxis
-        run: python -m compileall -q app.py app_independiente.py cambiador
+        run: python -m compileall -q app.py app_independiente.py parcheador_1_86.py cambiador
 
       - name: Probar flujo Mono, adjuntos, continuidad y textos en castellano
         run: >-
@@ -66,6 +67,19 @@ jobs:
           --copy-metadata keyring
           app_independiente.py
 
+      - name: Preparar paquete interno del parche
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Compress-Archive -Path "dist/Cambiador/*" -DestinationPath "Cambiador-1.86-parche.zip" -Force
+
+      - name: Compilar parcheador EXE autónomo
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onefile --windowed
+          --name Parche-Cambiador-1.86
+          --add-data "Cambiador-1.86-parche.zip;payload"
+          parcheador_1_86.py
+
       - name: Preparar ZIP independiente de prueba
         shell: pwsh
         run: |
@@ -88,4 +102,11 @@ jobs:
         with:
           name: Cambiador-1.86-independiente-prueba
           path: Cambiador-1.86-independiente-prueba.zip
+          if-no-files-found: error
+
+      - name: Publicar parche EXE como artefacto de prueba
+        uses: actions/upload-artifact@v4
+        with:
+          name: Parche-Cambiador-1.86
+          path: dist/Parche-Cambiador-1.86.exe
           if-no-files-found: error
