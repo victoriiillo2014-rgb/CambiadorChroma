@@ -21,6 +21,11 @@ class Google181BInterfaceTests(unittest.TestCase):
         self.assertNotIn("choose_normal_photo_mode", method)
         self.assertNotIn("askyesnocancel", method)
 
+    def test_undo_cannot_restore_normal_photo_mode(self):
+        self.assertIn('google_mono_only = os.environ.get("CAMBIADOR_GOOGLE_SOLO_MONO") == "1"', APP)
+        self.assertIn('self.base_is_normal = bool(state["base_is_normal"]) and not google_mono_only', APP)
+        self.assertIn('self.base_description = "" if google_mono_only else state["base_description"]', APP)
+
     def test_google_results_folder_is_in_the_directories_section(self):
         start = APP.index('folders_frame = ttk.LabelFrame(frame, text="Carpetas"')
         end = APP.index('google_frame = ttk.LabelFrame(frame, text="Generación directa con Google"', start)
