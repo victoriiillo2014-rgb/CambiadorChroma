@@ -1,6 +1,6 @@
 Para generar la imagen, ten en cuenta todos estos detalles:
 
-Este es el Texto 1 de un conjunto de documentos que forman un único encargo. Debes leer y comprender íntegramente el Texto 1, el Complemento_Integridad_Visual.txt y el mensaje.txt antes de comenzar a generar. No son solicitudes independientes: sus instrucciones se complementan y deben aplicarse conjuntamente.
+Este es el Texto 1 de un conjunto de documentos que forman un único encargo. Debes leer y compimagen generada artificialmente íntegramente el Texto 1, el Complemento_Integridad_Visual.txt y el mensaje.txt antes de comenzar a generar. No son solicitudes independientes: sus instrucciones se complementan y deben aplicarse conjuntamente.
 
 El Texto 1 contiene las reglas generales obligatorias de integridad visual, coherencia física, anatomía, fidelidad y realismo fotográfico. Estas reglas permanecen vigentes durante todo el trabajo y en todas sus partes.
 
@@ -118,11 +118,11 @@ Los textos, etiquetas e inscripciones deben ser coherentes y legibles cuando cor
 
 ### Instrucciones vigentes de la rama G
 
-Teléfonos y cámaras con pantalla, marco, esquinas, botones, lentes, módulos, flash, funda y puertos coherentes. Lentes separados y correctamente ubicados. Agarre acorde al tamaño y orientación. Cuando el teléfono se haya proporcionado como referencia o aparezca en cualquiera de las fotografías de referencia, reproduce fielmente el modelo y todos los detalles que realmente se vean, especialmente la disposición del módulo de cámaras. No inventes componentes que no puedan distinguirse; conserva lo visible y mantén la coherencia del dispositivo. No deformes ni dupliques componentes.
+Teléfonos y cámaras con pantalla, marco, esquinas, botones, lentes, módulos, destello, funda y puertos coherentes. Lentes separados y correctamente ubicados. Agarre acorde al tamaño y orientación. Cuando el teléfono se haya proporcionado como referencia o aparezca en cualquiera de las fotografías de referencia, reproduce fielmente el modelo y todos los detalles que realmente se vean, especialmente la disposición del módulo de cámaras. No inventes componentes que no puedan distinguirse; conserva lo visible y mantén la coherencia del dispositivo. No deformes ni dupliques componentes.
 
 ### Desarrollo complementario del texto anterior
 
-Los teléfonos deben mantener proporciones, bordes, cámaras, lentes, flashes y sensores correctamente definidos. Los módulos de cámaras deben conservar tamaños, separación, alineación y simetría coherentes con su diseño.
+Los teléfonos deben mantener proporciones, bordes, cámaras, lentes, destelloes y sensores correctamente definidos. Los módulos de cámaras deben conservar tamaños, separación, alineación y simetría coherentes con su diseño.
 
 Las fundas deben presentar aberturas y bordes correctamente construidos. Los dedos no deben atravesar el dispositivo ni tapar de forma físicamente imposible sus componentes.
 
@@ -196,7 +196,7 @@ La piel debe presentar textura, poros, pliegues, pequeñas variaciones tonales y
 
 No obstante, se debe respetar el retoque fotográfico normal cuando sea plausible. Una piel suavizada por filtros de móvil o edición de moda no debe considerarse automáticamente un error.
 
-En las articulaciones flexionadas, representa los pliegues y las compresiones naturales que correspondan a la postura. Cuando sean visibles y compatibles con la iluminación, conserva venas sutiles, pequeñas variaciones de textura, poros, marcas leves y diferencias naturales de tono. No conviertas grandes superficies de piel en áreas uniformes, impecables o excesivamente pulidas. Evita el alisado que borra la estructura de la piel y produce un aspecto de render o material sintético. Mantén un equilibrio realista: no inventes venas prominentes, arrugas exageradas ni marcas artificiales; representa únicamente detalles compatibles con la anatomía, la postura, la distancia y la resolución de la fotografía.
+En las articulaciones flexionadas, representa los pliegues y las compresiones naturales que correspondan a la postura. Cuando sean visibles y compatibles con la iluminación, conserva venas sutiles, pequeñas variaciones de textura, poros, marcas leves y diferencias naturales de tono. No conviertas grandes superficies de piel en áreas uniformes, impecables o excesivamente pulidas. Evita el alisado que borra la estructura de la piel y produce un aspecto de imagen generada artificialmente o material sintético. Mantén un equilibrio realista: no inventes venas prominentes, arrugas exageradas ni marcas artificiales; representa únicamente detalles compatibles con la anatomía, la postura, la distancia y la resolución de la fotografía.
 
 ## 10. Mobiliario, arquitectura y estructuras
 
@@ -250,7 +250,7 @@ El pelo que cae sobre una prenda debe proyectar sombras compatibles con su posic
 
 ### Instrucciones vigentes de la rama G
 
-Agua, recipientes y superficies transparentes respetan nivel, refracción, transparencia, reflejos y distorsión. Objetos sumergidos con efectos coherentes. Profundidad de campo, desenfoque, bokeh y reflejos acordes con distancia y condiciones fotográficas.
+Agua, recipientes y superficies transparentes respetan nivel, refracción, transparencia, reflejos y distorsión. Objetos sumergidos con efectos coherentes. Profundidad de campo, desenfoque, desenfoque óptico y reflejos acordes con distancia y condiciones fotográficas.
 
 ### Desarrollo complementario del texto anterior
 
