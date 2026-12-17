@@ -88,7 +88,7 @@ class PromptMixin:
         if marker in prompt:
             return prompt
         instruction = (
-            marker + ": antes de generar, abre y lee íntegramente los dos documentos adjuntos: "
+            marker + ": antes de generar, aplica íntegramente los dos documentos maestros incluidos a continuación en este mismo mensaje: "
             "Texto_1_Reglas_generales.txt y Complemento_Integridad_Visual.txt. "
             "El Texto 1 principal contiene las reglas generales y la autoridad del orden dinámico "
             "de generación de la rama G. El Complemento desarrolla las ocho capas de inspección "
