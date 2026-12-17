@@ -83,12 +83,17 @@ def install_patch(app_dir: Path) -> Path:
                 destination = app_dir / source.name
                 if destination.exists():
                     copy_path(destination, backup / source.name)
+                replaced.append(source.name)
                 if destination.is_dir():
                     shutil.rmtree(destination)
                 elif destination.exists():
                     destination.unlink()
                 copy_path(source, destination)
-                replaced.append(source.name)
+
+            if not (app_dir / APP_EXE).is_file():
+                raise RuntimeError("La instalación terminó sin Cambiador.exe.")
+            if not (app_dir / "_internal").is_dir():
+                raise RuntimeError("La instalación terminó sin la carpeta interna.")
         except Exception:
             for name in reversed(replaced):
                 destination = app_dir / name
@@ -96,14 +101,11 @@ def install_patch(app_dir: Path) -> Path:
                     shutil.rmtree(destination, ignore_errors=True)
                 elif destination.exists():
                     destination.unlink()
-            for saved in backup.iterdir():
-                copy_path(saved, app_dir / saved.name)
+                saved = backup / name
+                if saved.exists():
+                    copy_path(saved, destination)
             raise
 
-        if not (app_dir / APP_EXE).is_file():
-            raise RuntimeError("La instalación terminó sin Cambiador.exe. Se ha conservado la copia de respaldo.")
-        if not (app_dir / "_internal").is_dir():
-            raise RuntimeError("La instalación terminó sin la carpeta interna. Se ha conservado la copia de respaldo.")
         return backup
 
 
