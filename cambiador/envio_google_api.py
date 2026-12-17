@@ -43,8 +43,11 @@ def save_generated_image_webp(image, target):
 
 
 def has_attached_message_file(files):
-    """Indica si el texto principal ya viaja dentro de mensaje.txt."""
-    return any(Path(filename).name.casefold() == "mensaje.txt" for filename in files)
+    """Indica si el prompt principal ya viaja como archivo de texto adjunto."""
+    return any(
+        Path(filename).name.casefold() in ("mensaje.txt", "mensaje_gemini.txt")
+        for filename in files
+    )
 
 
 def send_package(chat, files, prompt, output_dir, phase_label=""):
