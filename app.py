@@ -2370,8 +2370,8 @@ class App(PromptMixin, BaseTk):
             for key, value in state.get("variables", {}).get("checks", {}).items():
                 if key in self.check_vars:
                     self.check_vars[key].set(bool(value))
-            self.base_is_normal = bool(state.get("base_is_normal", False))
-            self.base_description = state.get("base_description", "")
+            self.base_is_normal = False
+            self.base_description = ""
             self.background_person_count = (int(state["background_person_count"]) if state.get("background_person_count") is not None else None)
             saved_person_selection = state.get("background_person_selection")
             self.background_person_selection = (
@@ -3330,7 +3330,7 @@ class App(PromptMixin, BaseTk):
         """Ventana unificada de modificadores y carpetas de trabajo."""
         win = tk.Toplevel(self)
         win.title("Ajustes")
-        win.geometry("1040x820")
+        win.geometry("1040x740")
         win.resizable(False, False)
         win.transient(self)
 
@@ -3428,9 +3428,38 @@ class App(PromptMixin, BaseTk):
                     command=lambda: self.cleanup_prompts(win),
                 ).grid(row=row, column=3, sticky="e", padx=(3, 4), pady=3)
 
+        # En Google, la carpeta de resultados se muestra junto a las demás
+        # rutas para que quede visible y sea fácil de localizar en Ajustes.
+        google_output_var = tk.StringVar(
+            value=str(self.cfg.get("google_resultados_dir", "") or "")
+        )
+        ttk.Label(folders_frame, text="Resultados Google:").grid(
+            row=3, column=0, sticky="nw", padx=(4, 10), pady=5
+        )
+        google_output_entry = ttk.Entry(folders_frame, textvariable=google_output_var)
+        google_output_entry.grid(row=3, column=1, sticky="ew", padx=4, pady=5)
+
+        def choose_google_output_folder():
+            selected = filedialog.askdirectory(
+                parent=win,
+                title="Elige dónde guardar los resultados de Google",
+                initialdir=(
+                    google_output_var.get()
+                    or self.cfg.get("directorios", {}).get("imagenes")
+                    or str(Path.home())
+                ),
+                mustexist=True,
+            )
+            if selected:
+                google_output_var.set(selected)
+
+        ttk.Button(
+            folders_frame, text="Elegir",
+            command=choose_google_output_folder,
+        ).grid(row=3, column=2, sticky="e", padx=(8, 3), pady=3)
         ttk.Label(
             frame,
-            text="Modelos y Prompts es una carpeta fija gestionada automáticamente. Imágenes y Diseños mantienen sus opciones actuales.",
+            text="Modelos y Prompts es una carpeta fija. Imágenes, Diseños y Resultados Google mantienen sus opciones.",
             wraplength=930,
         ).pack(anchor="w", pady=(10, 4))
 
@@ -3492,44 +3521,7 @@ class App(PromptMixin, BaseTk):
             wraplength=850,
         ).grid(row=2, column=0, columnspan=4, sticky="w", padx=3, pady=(4, 0))
 
-        ttk.Label(google_frame, text="Carpeta de resultados:").grid(
-            row=3, column=0, sticky="w", padx=(3, 10), pady=(10, 4)
-        )
-        google_output_var = tk.StringVar(
-            value=str(self.cfg.get("google_resultados_dir", "") or "")
-        )
-        google_output_entry = ttk.Entry(
-            google_frame, textvariable=google_output_var
-        )
         original_google_output = google_output_var.get().strip()
-        google_output_entry.grid(
-            row=3, column=1, columnspan=2, sticky="ew", padx=3, pady=(10, 4)
-        )
-
-        def choose_google_output_folder():
-            selected = filedialog.askdirectory(
-                parent=win,
-                title="Elige dónde guardar los resultados de Google",
-                initialdir=(
-                    google_output_var.get()
-                    or self.cfg.get("directorios", {}).get("imagenes")
-                    or str(Path.home())
-                ),
-                mustexist=True,
-            )
-            if selected:
-                google_output_var.set(selected)
-
-        ttk.Button(
-            google_frame,
-            text="Elegir carpeta…",
-            command=choose_google_output_folder,
-        ).grid(row=3, column=3, sticky="e", padx=(8, 3), pady=(10, 4))
-        ttk.Label(
-            google_frame,
-            text="Si lo dejas vacío, se utilizará Imágenes/Cambiador/Resultados Google.",
-            wraplength=850,
-        ).grid(row=4, column=0, columnspan=4, sticky="w", padx=3, pady=(2, 0))
 
         buttons = ttk.Frame(frame)
         buttons.pack(anchor="e", pady=(10, 0))
