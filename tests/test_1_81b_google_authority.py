@@ -79,6 +79,19 @@ class GoogleAuthorityTests(unittest.TestCase):
         self.assertNotIn("for continuation_chunk in chunks[1:]", prompts)
         self.assertIn("priority_filenames.append(FILE_NAMES.get(\"pose\"))", prompts)
 
+    def test_google_confirmation_shows_only_the_actual_composition_priority_block(self):
+        app = (ROOT / "app.py").read_text(encoding="utf-8")
+        start = app.index("def _confirm_google_attachments(")
+        end = app.index("def _run_google_generation(", start)
+        verification = app[start:end]
+        self.assertIn("BLOQUE MAESTRO DE PRIORIDADES DE CAMBIADOR", verification)
+        self.assertIn("ORIGEN Y PRIORIDAD DE CADA ELEMENTO", verification)
+        self.assertIn('priority_text = prompt[start_at:block_end', verification)
+        self.assertIn("POSE", verification)
+        self.assertNotIn("Google recibirá las imágenes indicadas", verification)
+        self.assertNotIn("Imágenes que recibirá Google", verification)
+        self.assertNotIn("archivo sin nombre", verification)
+
     def test_google_verifies_saved_package_before_sending(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
         verify = app.index("Segunda barrera: comprobar el paquete físico completo")
