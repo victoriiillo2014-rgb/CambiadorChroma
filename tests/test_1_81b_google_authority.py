@@ -91,6 +91,19 @@ class GoogleAuthorityTests(unittest.TestCase):
         self.assertNotIn("Imágenes que recibirá Google", verification)
         self.assertNotIn("archivo sin nombre", verification)
 
+    def test_google_confirmation_shows_only_active_modifiers_and_checkboxes(self):
+        app = (ROOT / "app.py").read_text(encoding="utf-8")
+        start = app.index("def _confirm_google_attachments(")
+        end = app.index("def _run_google_generation(", start)
+        verification = app[start:end]
+        self.assertIn("MODIFICADORES Y CASILLAS ACTIVADOS", verification)
+        self.assertIn("CAMBIOS QUE QUIERO PROBAR SOBRE MI PROPIO CUERPO:", verification)
+        self.assertIn("REGLA CAMBIOS INVERSA", verification)
+        self.assertIn('"TEXTURA NATURAL DE PIEL:" not in line', verification)
+        self.assertIn('"(casilla activada)" in clean_line', verification)
+        self.assertIn('"ACTIVADO:" in clean_line', verification)
+        self.assertIn('clean_line.startswith("- IMPORTAR ")', verification)
+
     def test_google_verifies_saved_package_before_sending(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
         verify = app.index("Segunda barrera: comprobar el paquete físico completo")
