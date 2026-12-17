@@ -1653,7 +1653,7 @@ class App(PromptMixin, BaseTk):
             if not initial_folder.is_dir():
                 messagebox.showerror(
                     "Subcategoría no encontrada",
-                    f"No existe la carpeta de Catalogador para esta prenda:\\n{initial_folder}",
+                    f"No existe la carpeta de Catalogador para esta prenda:\n{initial_folder}",
                     parent=self,
                 )
                 return True, None
@@ -2092,7 +2092,7 @@ class App(PromptMixin, BaseTk):
                 messagebox.showerror(
                     "No se pudo guardar el diseño",
                     "No se ha podido crear el archivo del diseño. El paquete de fotografías "
-                    "se conservará para que no pierdas el trabajo.\\n\\n"
+                    "se conservará para que no pierdas el trabajo.\n\n"
                     f"Detalle: {exc}",
                     parent=win,
                 )
@@ -2207,7 +2207,7 @@ class App(PromptMixin, BaseTk):
                     except Exception as exc:
                         messagebox.showerror(
                             "No se pudo cambiar el nombre",
-                            f"El diseño sigue guardado con su nombre automático.\\n\\n{exc}",
+                            f"El diseño sigue guardado con su nombre automático.\n\n{exc}",
                             parent=win,
                         )
                         return
@@ -2219,7 +2219,7 @@ class App(PromptMixin, BaseTk):
                     except Exception as exc:
                         messagebox.showerror(
                             "No se pudo adjuntar la fotografía",
-                            f"El diseño se ha conservado, pero no se pudo adjuntar la foto.\\n\\n{exc}",
+                            f"El diseño se ha conservado, pero no se pudo adjuntar la foto.\n\n{exc}",
                             parent=win,
                         )
                         return
@@ -5248,12 +5248,12 @@ class App(PromptMixin, BaseTk):
             # Conservar el paquete parcial para no perder los archivos que sí se guardaron.
             package_note = ""
             if "package_dir" in locals() and package_dir.exists():
-                package_note = f"\\n\\nSe conserva el paquete parcial en:\\n{package_dir}"
-            log_note = f"\\n\\nRegistro técnico completo:\\n{log_path}" if log_path else ""
+                package_note = f"\n\nSe conserva el paquete parcial en:\n{package_dir}"
+            log_note = f"\n\nRegistro técnico completo:\n{log_path}" if log_path else ""
             messagebox.showerror(
                 "No se pudo crear el paquete de dos pasos",
                 "No se han podido guardar la preparación y la composición completa. "
-                "El error se ha registrado para localizar la operación que falla.\\n\\n"
+                "El error se ha registrado para localizar la operación que falla.\n\n"
                 f"Detalle: {e}" + package_note + log_note,
                 parent=self,
             )
@@ -5469,7 +5469,7 @@ class App(PromptMixin, BaseTk):
                     parent=self,
                 )
                 return False
-            block_end = prompt.find("\\n", end_at)
+            block_end = prompt.find("\n", end_at)
             priority_text = prompt[start_at:block_end if block_end >= 0 else len(prompt)].strip()
             lines.append(f"PARTE {index} DE {len(parts)} — ORIGEN Y PRIORIDAD DE CADA ELEMENTO")
             lines.append("")
@@ -5542,7 +5542,7 @@ class App(PromptMixin, BaseTk):
         listing.configure(yscrollcommand=scrollbar.set)
         listing.grid(row=0, column=0, sticky="nsew")
         scrollbar.grid(row=0, column=1, sticky="ns")
-        listing.insert("1.0", "\\n".join(lines))
+        listing.insert("1.0", "\n".join(lines))
         listing.configure(state="disabled")
         buttons = ttk.Frame(outer)
         buttons.pack(fill="x", pady=(12, 0))
