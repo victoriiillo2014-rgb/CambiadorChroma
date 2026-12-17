@@ -129,3 +129,13 @@ def test_coverage_verifier_accepts_equivalent_preserved_instruction(monkeypatch)
     valid, missing = verify_instruction_coverage(original, adapted)
     assert valid
     assert not missing
+
+
+
+def test_rule_analyzer_distinguishes_background_pose_from_pose_reference():
+    from cambiador.analizador_reglas import analyze_rule_priorities
+
+    result = analyze_rule_priorities(
+        "No uses la pose del fondo; usa la pose de pose.jpg."
+    )
+    assert not result.contradictions
