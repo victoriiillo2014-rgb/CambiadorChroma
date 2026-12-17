@@ -3147,8 +3147,10 @@ class App(PromptMixin, BaseTk):
         self._show_tattoo()
         self.skin_reference_image = state["skin_reference_image"]
         self.skin_ref_label.configure(text="Referencia cargada" if self.skin_reference_image else "Sin foto")
-        self.base_is_normal = state["base_is_normal"]
-        self.base_description = state["base_description"]
+        # Los estados deshechos nunca pueden reactivar modos de foto normal en Google.
+        google_mono_only = os.environ.get("CAMBIADOR_GOOGLE_SOLO_MONO") == "1"
+        self.base_is_normal = bool(state["base_is_normal"]) and not google_mono_only
+        self.base_description = "" if google_mono_only else state["base_description"]
         self.update_photo_mode_ui()
         self.update_scene_controls()
         self.update_color_controls()
