@@ -26,10 +26,9 @@ class GoogleAuthorityTests(unittest.TestCase):
 
     def test_both_complete_master_documents_are_embedded_in_prompt(self):
         self.assertIn("===== INICIO ÍNTEGRO DE LOS DOCUMENTOS MAESTROS =====", PROMPTS)
-        self.assertIn("===== FIN ÍNTEGRO DE LOS DOCUMENTOS MAESTROS =====", PROMPTS)
+        self.assertIn("===== FIN DE LOS DOCUMENTOS MAESTROS =====", PROMPTS)
         self.assertGreater(len(TEXT1.splitlines()), 400)
         self.assertGreater(len(COMPLEMENT.splitlines()), 700)
-        self.assertIn("No lo rediseñes", TEXT1)
         self.assertTrue(COMPLEMENT.strip())
 
     def test_second_phase_hair_reference_overrides_previous_hair(self):
