@@ -1226,6 +1226,16 @@ class PromptMixin:
                 .replace("original.jpg", "imagen 1 (resultado generado en la parte 1)")
             for line in prompt2_lines
         ]
+        part2_has_hair_reference = "peinado.jpg" in phase2_names
+        hair_continuation_rule = (
+            "La referencia PEINADO de esta segunda parte es la autoridad para sustituir únicamente el cabello "
+            "de la imagen de la parte 1: reproduce su corte, forma, longitud, volumen, raya, flequillo, dirección, "
+            "textura y recogido visibles. No conserves el peinado anterior cuando contradiga esa referencia. "
+            "Mantén intactos la identidad, el rostro, la piel y la anatomía de la parte 1."
+            if part2_has_hair_reference else
+            "Conserva exactamente el peinado correcto de la parte 1, porque esta segunda parte no contiene "
+            "una referencia PEINADO ni cambios capilares nuevos."
+        )
         prompt2_lines.insert(0,
             "TEXTO 3 — CONTINUACIÓN DEL MISMO ENCARGO. REVISIÓN PREVIA OBLIGATORIA DE LA IMAGEN ANTERIOR: "
             "examina la imagen generada en la parte 1, identifica qué está correcto y debe conservarse y corrige "
@@ -1236,9 +1246,9 @@ class PromptMixin:
             "visuales adicionales preparadas para las instrucciones restantes; NO son la FOTO BASE. Utiliza "
             "cada referencia solo para el cambio que le corresponde. No utilices ni solicites la fotografía "
             "original, no confundas ninguna referencia con la FOTO BASE y no reconstruyas a la persona desde "
-            "cero. CONSERVA LA PARTE 1: mantén la misma identidad, rostro, proporciones corporales, ropa, "
-            "peinado y todos los cambios correctos de la primera parte. Aplica únicamente las modificaciones "
-            "adicionales de esta segunda parte. Si no puedes acceder a tu propia imagen final generada en la "
+            "cero. CONSERVA LA PARTE 1: mantén la misma identidad, rostro, proporciones corporales y ropa, así "
+            "como todos los cambios correctos de la primera parte. " + hair_continuation_rule + " "
+            "Aplica únicamente las modificaciones adicionales de esta segunda parte. Si no puedes acceder a tu propia imagen final generada en la "
             "Parte 1 dentro de esta conversación, dilo expresamente; no la sustituyas por otra imagen adjunta. "
             "Las instrucciones específicas de sustitución de accesorios de esta parte tienen prioridad "
             "sobre la conservación del accesorio original correspondiente."
