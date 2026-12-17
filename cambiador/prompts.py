@@ -865,14 +865,17 @@ class PromptMixin:
                 "\\n\\nPRIORIDAD ABSOLUTA DE LA REFERENCIA PEINADO — APLICACIÓN OBLIGATORIA: "
                 "localiza peinado.jpg por su nombre y por su entrada en el MAPA DE IMÁGENES; no deduzcas "
                 "su función por el número aislado ni por la apariencia de la persona fotografiada. "
-                "Esta referencia es la autoridad del cabello y sustituye el peinado de BASE. "
-                "No conserves el peinado original por inercia: extrae de peinado.jpg el corte, forma, "
+                "Esta referencia es la autoridad exclusiva sobre la forma y la textura del cabello y sustituye "
+                "el peinado de BASE y cualquier cabello visible en FONDO. Extrae de peinado.jpg el corte, forma, "
                 "longitud, volumen, raya, flequillo, dirección, textura, ondas, rizos y recogido visibles, "
-                "y aplícalos ahora a la cabeza e identidad de BASE. La fotografía aporta solo cabello; "
-                "no transfieras rostro, identidad, piel, cuerpo, ropa, pose, accesorios ni fondo. "
+                "aunque contradigan el cabello de BASE o FONDO, y aplícalos a la cabeza de la identidad de BASE. "
+                "BASE conserva la identidad, el rostro, la expresión y la estructura facial. FONDO aporta "
+                "exclusivamente escenario, encuadre, perspectiva e iluminación; nunca aporta identidad, rostro "
+                "ni características del cabello. La fotografía peinado.jpg aporta solo cabello: no transfieras "
+                "rostro, identidad, piel, cuerpo, ropa, pose, accesorios ni fondo. "
                 + hair_color_rule
-                + " Antes de entregar, compara BASE y peinado.jpg y verifica que el peinado solicitado "
-                "sí ha sustituido al original, sin alterar la identidad de BASE."
+                + " Antes de entregar, verifica que la forma y textura de peinado.jpg sustituyen realmente "
+                "al cabello original, sin alterar la identidad, el rostro ni la expresión de BASE."
             )
 
         # Análisis previo obligatorio: razonar sobre la configuración completa antes de ejecutar.
