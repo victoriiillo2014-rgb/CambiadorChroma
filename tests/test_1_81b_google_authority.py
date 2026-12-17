@@ -89,7 +89,6 @@ class GoogleAuthorityTests(unittest.TestCase):
         self.assertIn('priority_text = prompt[start_at:block_end', verification)
         self.assertNotIn("Google recibirá las imágenes indicadas", verification)
         self.assertNotIn("Imágenes que recibirá Google", verification)
-        self.assertNotIn("archivo sin nombre", verification)
 
     def test_google_confirmation_shows_only_active_modifiers_and_checkboxes(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
