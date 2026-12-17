@@ -4232,6 +4232,21 @@ class App(PromptMixin, BaseTk):
         target.mkdir(parents=True, exist_ok=True)
         return target
 
+    def _prepare_gemini_package(self, files, master_prompt, package_dir):
+        """Crea una copia adaptada para Gemini sin alterar mensaje.txt ni el prompt maestro."""
+        from cambiador.adaptador_gemini import build_gemini_prompt
+
+        package_dir = Path(package_dir)
+        message_path = package_dir / "mensaje_gemini.txt"
+        gemini_prompt = build_gemini_prompt(master_prompt, files)
+        message_path.write_text(gemini_prompt, encoding="utf-8")
+        gemini_files = [
+            str(filename) for filename in files
+            if Path(filename).name.casefold() not in ("mensaje.txt", "mensaje_gemini.txt")
+        ]
+        gemini_files.append(str(message_path))
+        return gemini_files, gemini_prompt
+
     def _send_certified_package(self, files, prompt, output_dir, phase_label, step_number=None):
         """Envía un paquete a Gemini en segundo plano y conserva la sesión entre partes."""
         if not get_api_key():
@@ -4336,8 +4351,12 @@ class App(PromptMixin, BaseTk):
                 message_path.write_text(prompt, encoding="utf-8")
 
             if self.cfg.get("modo_envio", "tradicional") == "certificado":
+                gemini_files, gemini_prompt = self._prepare_gemini_package(
+                    files, prompt, phase_dir
+                )
                 self._send_certified_package(
-                    files, prompt, self._google_results_directory(phase_dir.parent),
+                    gemini_files, gemini_prompt,
+                    self._google_results_directory(phase_dir.parent),
                     f"parte_{step_number}", step_number,
                 )
                 return
@@ -5319,7 +5338,13 @@ class App(PromptMixin, BaseTk):
                     self.last_package_file.write_text(self.last_package_dir, encoding="utf-8")
                 except Exception:
                     pass
-                self._send_certified_package(files, prompt, self._google_results_directory(package_dir), "unico")
+                gemini_files, gemini_prompt = self._prepare_gemini_package(
+                    files, prompt, package_dir
+                )
+                self._send_certified_package(
+                    gemini_files, gemini_prompt,
+                    self._google_results_directory(package_dir), "unico"
+                )
                 return
             if os.name == "nt":
                 file_data, text_data = build_clipboard_payload(files, prompt)
