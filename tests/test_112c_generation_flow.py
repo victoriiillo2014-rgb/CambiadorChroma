@@ -11,9 +11,9 @@ class GenerationFlow185Tests(unittest.TestCase):
     def method(name, next_name):
         start = APP.index(f"    def {name}(")
         if next_name == "_next":
-            end = APP.index("\\n    def ", start + 10)
+            end = APP.index("\n    def ", start + 10)
         elif next_name == "_report_startup_error":
-            end = APP.index("\\n\\n\\ndef _report_startup_error", start)
+            end = APP.index("\n\n\ndef _report_startup_error", start)
         else:
             end = APP.index(f"    def {next_name}(", start)
         return APP[start:end]
