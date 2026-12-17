@@ -8,3 +8,4 @@ pluggy>=1.5,<2
 networkx>=3.3,<4
 PyYAML>=6.0.1,<7
 jsonschema>=4.22,<5
+keyring>=25.0.0
