@@ -75,6 +75,10 @@ class HScopeTests(unittest.TestCase):
         self.assertIn('clothing_type_prompt = {"Body": "Maillot"}', PROMPTS)
         self.assertIn('upper_type_prompt = {"Top": "Prenda superior", "Body": "Maillot"}', PROMPTS)
         self.assertIn('lower_type_prompt = {"Shorts": "Pantalón corto", "Leggings": "Mallas"}', PROMPTS)
+        self.assertIn("PERFORACIÓN CORPORAL: utiliza la imagen", PROMPTS)
+        self.assertNotIn("PIERCING: utiliza la imagen", PROMPTS)
+        self.assertNotIn("No redactes otro prompt", PROMPTS)
+        self.assertNotIn("descritos en el prompt", PROMPTS)
 
     def test_both_master_rules_load_and_are_copied_without_english_terms(self):
         writer = PromptMixin()
