@@ -45,10 +45,10 @@ def build_gemini_prompt(master_prompt, files):
         "El mapa siguiente corresponde al orden real de las fotografías adjuntas en ESTE envío. Cada etiqueta identifica la fotografía que aparece inmediatamente después. Respeta conjuntamente número, nombre de archivo y función; no intercambies referencias.",
     ]
     return (
-        "\\n\\n".join(priorities)
-        + "\\n\\n"
-        + "\\n".join(image_map)
-        + "\\n\\n===== INICIO DEL PROMPT MAESTRO ÍNTEGRO DE CAMBIADOR — NO OMITIR NI RESUMIR =====\\n"
+        "\n\n".join(priorities)
+        + "\n\n"
+        + "\n".join(image_map)
+        + "\n\n===== INICIO DEL PROMPT MAESTRO ÍNTEGRO DE CAMBIADOR — NO OMITIR NI RESUMIR =====\n"
         + prompt
-        + "\\n===== FIN DEL PROMPT MAESTRO ÍNTEGRO ====="
+        + "\n===== FIN DEL PROMPT MAESTRO ÍNTEGRO ====="
     )
