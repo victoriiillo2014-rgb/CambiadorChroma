@@ -249,10 +249,12 @@ class Cambiador186ScopeTests(unittest.TestCase):
                 target.write_bytes(value)
                 files.append(str(target))
 
-            with mock.patch("cambiador.envio_google_api.get_api_key", return_value="clave"), \\
-                 mock.patch.dict(sys.modules, {"google": SimpleNamespace(genai=fake_genai),
-                                                "google.genai": fake_genai,
-                                                "google.genai.types": fake_types}):
+            with (
+                mock.patch("cambiador.envio_google_api.get_api_key", return_value="clave"),
+                mock.patch.dict(sys.modules, {"google": SimpleNamespace(genai=fake_genai),
+                                               "google.genai": fake_genai,
+                                               "google.genai.types": fake_types}),
+            ):
                 with self.assertRaisesRegex(RuntimeError, "no devolvió ninguna imagen"):
                     send_package(FakeChat(), files, "PROMPT NO DEBE SUSTITUIR mensaje.txt", root / "salida")
 
