@@ -8,7 +8,7 @@ from pathlib import Path
 
 from cambiador.prompts import PromptMixin
 from cambiador.referencias import image_index_manifest, image_attachment_label, attachment_sequence_manifest
-from cambiador.envio_google_api import save_generated_image_webp, has_attached_message_file
+from cambiador.envio_google_api import save_generated_image_webp, has_attached_message_file, send_package
 import cambiador.configuracion as config_module
 from PIL import Image
 
@@ -223,6 +223,59 @@ class Cambiador186ScopeTests(unittest.TestCase):
         image_position = api_source.index("types.Part.from_bytes(data=data, mime_type=mime)", label_position)
         self.assertLess(label_position, image_position)
         self.assertIn("for path, data, mime in image_files:", api_source)
+
+    def test_gemini_receives_full_traditional_texts_and_labels_each_image(self):
+        from types import SimpleNamespace
+        import sys
+
+        class FakePart:
+            @staticmethod
+            def from_text(text):
+                return ("text", text)
+
+            @staticmethod
+            def from_bytes(data, mime_type):
+                return ("image", data, mime_type)
+
+        captured = {}
+
+        class FakeChat:
+            def send_message(self, parts):
+                captured["parts"] = parts
+                return SimpleNamespace(candidates=[])
+
+        fake_types = SimpleNamespace(Part=FakePart)
+        fake_genai = SimpleNamespace(types=fake_types)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            text_values = [
+                ("Texto_1_Reglas_generales.txt", "TEXTO 1 COMPLETO " * 20),
+                ("Complemento_Integridad_Visual.txt", "COMPLEMENTO COMPLETO " * 20),
+                ("mensaje.txt", "MENSAJE COMPLETO CON TODAS LAS INSTRUCCIONES " * 20),
+            ]
+            files = []
+            for filename, value in text_values:
+                target = root / filename
+                target.write_text(value, encoding="utf-8")
+                files.append(str(target))
+            for filename, value in (("mono.jpg", b"BASE"), ("peinado.jpg", b"PEINADO")):
+                target = root / filename
+                target.write_bytes(value)
+                files.append(str(target))
+
+            with mock.patch("cambiador.envio_google_api.get_api_key", return_value="clave"), \\
+                 mock.patch.dict(sys.modules, {"google": SimpleNamespace(genai=fake_genai),
+                                                "google.genai": fake_genai,
+                                                "google.genai.types": fake_types}):
+                with self.assertRaisesRegex(RuntimeError, "no devolvió ninguna imagen"):
+                    send_package(FakeChat(), files, "PROMPT NO DEBE SUSTITUIR mensaje.txt", root / "salida")
+
+        parts = captured["parts"]
+        self.assertEqual([part[1] for part in parts[:3]], [value for _name, value in text_values])
+        self.assertEqual(parts[3][0:2], ("text", "BASE"))
+        self.assertEqual(parts[4][0], "image")
+        self.assertEqual(parts[5][0:2], ("text", "REFERENCIA DE PEINADO"))
+        self.assertEqual(parts[6][0], "image")
 
     def test_traditional_manifest_matches_the_actual_image_attachment_order(self):
         files = [
