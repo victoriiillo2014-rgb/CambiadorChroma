@@ -44,6 +44,7 @@ jobs:
           python -m PyInstaller --noconfirm --clean --onedir --windowed
           --name Cambiador --icon=icono.ico --version-file version_info.txt
           --add-data "icono.ico;."
+          --add-data "assets;assets"
           --add-data "cambiador;cambiador"
           --collect-all google.genai
           --collect-all keyring
