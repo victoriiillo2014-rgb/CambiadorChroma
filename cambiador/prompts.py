@@ -130,123 +130,40 @@ class PromptMixin:
         """Genera en castellano las instrucciones específicas del estilo Funko."""
         if self.selected_image_style() != "Funko":
             return ""
-
-        name = (
-            getattr(self, "funko_name", "")
-            or "a character name inspired only by the requested outfit and appearance"
-        ).upper()
-        raw_category = (getattr(self, "funko_type", "") or "FASHION").strip()
-        category_map = {
-            "MODA": "FASHION", "MÚSICA": "MUSIC", "MUSICA": "MUSIC",
-            "VIDEOJUEGOS": "VIDEO GAMES", "DEPORTES": "SPORTS",
-            "CINE": "MOVIES", "SERIES": "TV SERIES", "ANIME": "ANIME",
-            "OTROS": "OTHER", "COLECCIONISTA": "COLLECTOR", "COLECCION": "COLLECTION",
-        }
-        category = category_map.get(raw_category.upper(), raw_category.upper())
+        name = (getattr(self, "funko_name", "") or "NOMBRE DEL PERSONAJE").upper()
+        category = (getattr(self, "funko_type", "") or "MODA").upper()
+        category_map = {"FASHION": "MODA", "MUSIC": "MÚSICA", "VIDEO GAMES": "VIDEOJUEGOS", "SPORTS": "DEPORTES", "MOVIES": "CINE", "TV SERIES": "SERIES", "OTHER": "OTROS", "COLLECTOR": "COLECCIONISTA", "COLLECTION": "COLECCIÓN"}
+        category = category_map.get(category, category)
         series = getattr(self, "funko_series", "") or "Cambiador de Vic"
-        number = getattr(self, "funko_number", "") or "choose a two-digit collection number"
+        number = getattr(self, "funko_number", "") or "número de colección"
         edition = getattr(self, "funko_edition", "Normal")
         units = max(1, int(getattr(self, "funko_units", 1000) or 1000))
-
         if edition == "Funko Pop! Moments":
             respect_pose = bool(getattr(self, "funko_moments_respect_background_pose", True))
-            pose_instruction = (
-                "POSE AUTHORITY: faithfully reproduce the complete body posture of the main person in "
-                "BACKGROUND, including torso, shoulders, arms, hands, legs, feet, head direction and "
-                "weight distribution. Do not copy that person's identity, face, anatomy, body shape or clothing. "
+            pose = (
+                "Reproduce la postura corporal completa de la persona principal de FONDO, incluidos torso, hombros, brazos, manos, piernas, pies, dirección de la cabeza y distribución del peso. No copies su identidad, rostro, anatomía, complexión ni ropa. "
                 if respect_pose else
-                "POSE AUTHORITY: do not copy the background person's posture. Follow the active POSE "
-                "reference or the pose already specified by Cambiador. If neither defines a pose, use a "
-                "neutral, stable Funko pose without moving the figure from its exact scene location. "
+                "No copies la postura de la persona del fondo. Sigue la referencia activa de POSE o la postura indicada en las instrucciones de Cambiador. Si ninguna define una postura, utiliza una postura Funko natural y estable sin mover la figura de su ubicación exacta. "
             )
             return (
-                "FUNKO POP! MOMENTS EXCLUSIVE STYLE: represent the person in BASE as one recognizable "
-                "Funko Pop figure, with an oversized square head, simple black button-like eyes, compact "
-                "stylized proportions and a smooth molded-vinyl finish. Place the figure inside one authentic, "
-                "closed Funko Pop! Moments cardboard retail box. Use a single transparent front window "
-                "integrated into the printed cardboard. Do not add an outer acrylic or glass case, a second "
-                "plastic shell, an extra sleeve or shrink-wrap. The box is part of the selected Funko format "
-                "and is its only packaging element. Use the actual BACKGROUND photograph as the miniature "
-                "diorama scene inside the box. Preserve its recognizable environment, architecture, furniture, "
-                "objects, spatial layout, perspective, lighting and colors. Do not replace it with a generic "
-                "room, wooden table, blurred studio or invented setting. If BACKGROUND contains a main person, "
-                "replace only that person with the Funko figure and reconstruct only the background areas that "
-                "the person actually obscured. Keep the figure in that person's exact location, with the same "
-                "height, scale and spatial relationship to nearby objects. Do not add other people. "
-                + pose_instruction +
-                "Preserve BACKGROUND's original camera viewpoint, crop, framing, orientation and aspect ratio. "
-                "The box and diorama must fit the existing composition without forcing a new canvas or moving "
-                "the scene. Use BASE for identity and each active category reference only for its assigned "
-                "details: face features, hair, clothing, footwear, nails, accessories and selected details. "
-                "The outside of the box may use only a restrained design based on colors already present in "
-                "BACKGROUND and the selected appearance. Do not add unrelated ornaments, decorative objects "
-                "or illustrations. Include only the required box text: MOMENTS below the POP! logo at the "
-                "upper left; the series name at the top center: " + series +
-                " (preserve its exact spelling, capitalization, spacing and punctuation); the collection "
-                "number at the upper right: " + number +
-                "; the character name on the main lower front panel: " + name +
-                "; VINYL FIGURE below it; and AGE 14+ with a discreet warning at the lower right. "
-                "Do not invent another category label: the category is MOMENTS. Do not impose a fixed box "
-                "percentage, wooden table, blurred room, camera angle or aspect ratio. Return exactly one "
-                "complete image."
+                "ESTILO FUNKO POP! MOMENTS: representa a la persona de BASE como una única figura Funko Pop reconocible, con cabeza cuadrada de gran tamaño, ojos negros sencillos tipo botón, proporciones estilizadas y acabado de vinilo moldeado y liso. Colócala dentro de una única caja comercial auténtica de cartón Funko Pop! Moments, cerrada, con una sola ventana frontal transparente integrada en el cartón. No añadas vitrina exterior, carcasa adicional, funda ni envoltorio. Utiliza la fotografía FONDO real como escenario de diorama dentro de la caja y conserva su entorno, arquitectura, mobiliario, objetos, distribución espacial, perspectiva, iluminación y colores. No lo sustituyas por una habitación genérica, mesa de madera, estudio desenfocado ni escenario inventado. Si FONDO contiene una persona principal, sustitúyela únicamente por la figura Funko y reconstruye solo las zonas que ocultaba. Mantén la figura en su ubicación exacta, con la misma altura, escala y relación espacial respecto a los objetos cercanos. No añadas otras personas. "
+                + pose +
+                "Conserva el punto de vista de cámara, recorte, encuadre, orientación y proporción originales de FONDO. La caja y el diorama deben adaptarse a la composición existente sin desplazar la escena. Utiliza BASE para la identidad y cada referencia activa únicamente para los detalles de su categoría: rostro, cabello, ropa, calzado, uñas y accesorios. El exterior de la caja solo puede utilizar un diseño discreto basado en colores ya presentes en FONDO y en la apariencia seleccionada. No añadas adornos ajenos. Incluye únicamente estos textos impresos: MOMENTS debajo del logotipo POP! en la esquina superior izquierda; la serie en el centro superior: " + series + " (conserva exactamente su escritura, mayúsculas, espacios y puntuación); el número en la esquina superior derecha: " + number + "; el nombre del personaje en el panel frontal inferior: " + name + "; VINYL FIGURE debajo; y AGE 14+ con una advertencia discreta en la esquina inferior derecha. La categoría es MOMENTS. No impongas un tamaño fijo de caja, mesa, habitación, ángulo de cámara ni proporción. Devuelve exactamente una imagen completa."
             )
-
-        edition_instruction = {
+        edition_text = {
             "Normal": "",
-            "Chase": (
-                ' Add a circular yellow-and-red sticker reading "LIMITED EDITION CHASE" '
-                "at the lower-right area of the integrated front window, without covering the figure."
-            ),
-            "Glow in the Dark": (
-                ' Add a green-and-black sticker reading "GLOWS IN THE DARK!" at the lower right '
-                "of the window. Give the figure a subtle phosphorescent finish; do not add an external "
-                "glow to the scene."
-            ),
-            "Flocked": (
-                ' Add a brown-and-gold sticker reading "FLOCKED" at the lower right of the window. '
-                "Apply a fine velvety microfiber texture only to the hair or relevant textile surfaces; "
-                "keep the vinyl skin smooth and matte."
-            ),
-            "Metallic": (
-                ' Add a silver-and-blue sticker reading "METALLIC" at the lower right of the window. '
-                "Apply metallic paint only to the selected clothing, hair or accessories; keep the "
-                "vinyl skin matte."
-            ),
-            "Diamond Collection": (
-                ' Add a blue-and-white sticker reading "DIAMOND COLLECTION" at the lower right '
-                "of the window. Use fine glitter only on the figure's clothing, footwear and accessories."
-            ),
-            "Special Edition": (
-                ' Add a red-and-silver sticker reading "SPECIAL EDITION" at the lower right of the window.'
-            ),
-            "Limited Edition Numbered": (
-                f' Add a black-and-gold metallic sticker reading "LIMITED EDITION - {units} PCS" '
-                "at the lower right of the window."
-            ),
+            "Chase": ' Añade una pegatina circular amarilla y roja con el texto "LIMITED EDITION CHASE" en la zona inferior derecha de la ventana, sin tapar la figura.',
+            "Glow in the Dark": ' Añade una pegatina verde y negra con el texto "GLOWS IN THE DARK!" en la zona inferior derecha. Da a la figura un acabado fosforescente sutil, sin añadir resplandor externo a la escena.',
+            "Flocked": ' Añade una pegatina marrón y dorada con el texto "FLOCKED" en la zona inferior derecha. Aplica una textura aterciopelada fina solo al cabello o tejidos pertinentes; mantén mate y lisa la piel de vinilo.',
+            "Metallic": ' Añade una pegatina plateada y azul con el texto "METALLIC" en la zona inferior derecha. Aplica pintura metálica solo a la ropa, cabello o accesorios seleccionados; mantén mate la piel de vinilo.',
+            "Diamond Collection": ' Añade una pegatina azul y blanca con el texto "DIAMOND COLLECTION" en la zona inferior derecha. Utiliza purpurina fina solo en ropa, calzado y accesorios.',
+            "Special Edition": ' Añade una pegatina roja y plateada con el texto "SPECIAL EDITION" en la zona inferior derecha.',
+            "Limited Edition Numbered": f' Añade una pegatina metálica negra y dorada con el texto "LIMITED EDITION - {units} PCS" en la zona inferior derecha.'
         }.get(edition, "")
-
         return (
-            "EXCLUSIVE FUNKO POP VINYL FIGURE STYLE: represent the person in BASE and the selected "
-            "appearance as one collectible Funko Pop figure, with an oversized square head, black button "
-            "eyes, compact stylized proportions and molded-vinyl surfaces. Place the figure inside one "
-            "closed cardboard Funko box with a single integrated transparent front window. Do not add an "
-            "outer plastic shell, acrylic case, sleeve or shrink-wrap. Keep the box around the subject at "
-            "its current location and scale within the original scene. Preserve the existing background, "
-            "camera viewpoint, crop, framing, orientation and aspect ratio. Do not introduce a wooden table, "
-            "studio, blur or replacement setting. Use BASE for identity and each active reference only for "
-            "the details belonging to its category. Faithfully reproduce the selected hair, clothing, "
-            "footwear, nails, accessories and colors on the figure. Include only the required box text: "
-            "the category " + category +
-            " below the POP! logo; the series name at the top center: " + series +
-            " (preserve its exact capitalization, spelling, spacing and punctuation); the collection "
-            "number at the upper right: " + number +
-            "; FIGURE COLLECTION above the name band; the character name on the main lower front panel: "
-            + name + "; VINYL FIGURE below it; and AGE 14+ with a discreet warning at the lower right. "
-            "The character name and category label must be uppercase. Use the series name exactly as "
-            "provided; the default series is Cambiador de Vic. "
-            + edition_instruction +
-            " Do not add other labels, objects, people or decorative elements. Do not impose a fixed box "
-            "size, camera angle, background, crop or canvas aspect ratio. Return exactly one complete image."
+            "ESTILO EXCLUSIVO DE FIGURA DE VINILO FUNKO POP: representa a la persona de BASE como una única figura coleccionable Funko Pop, con cabeza cuadrada de gran tamaño, ojos negros tipo botón, proporciones estilizadas y superficies de vinilo moldeado. Colócala dentro de una única caja Funko de cartón cerrada, con una sola ventana frontal transparente integrada. No añadas carcasa exterior, vitrina acrílica, funda ni envoltorio. Mantén la caja alrededor del sujeto en su ubicación y escala actuales. Conserva el fondo, punto de vista, recorte, encuadre, orientación y proporción existentes. No introduzcas mesa, estudio, desenfoque ni escenario sustituto. Utiliza BASE para la identidad y cada referencia activa solo para los detalles de su categoría. Reproduce fielmente cabello, ropa, calzado, uñas, accesorios y colores seleccionados. Incluye únicamente estos textos impresos: la categoría " + category + " debajo del logotipo POP!; la serie en el centro superior: " + series + " (conserva exactamente mayúsculas, escritura, espacios y puntuación); el número en la esquina superior derecha: " + number + "; FIGURE COLLECTION encima de la franja del nombre; el nombre del personaje en el panel frontal inferior: " + name + "; VINYL FIGURE debajo; y AGE 14+ con una advertencia discreta en la esquina inferior derecha. El nombre del personaje y la categoría deben escribirse en mayúsculas. Utiliza la serie exactamente como se ha indicado; el valor predeterminado es Cambiador de Vic. "
+            + edition_text +
+            " No añadas otras etiquetas, objetos, personas ni elementos decorativos. No impongas un tamaño fijo de caja, ángulo, fondo, recorte ni proporción del lienzo. Devuelve exactamente una imagen completa."
         )
 
     def image_style_line_es(self):
