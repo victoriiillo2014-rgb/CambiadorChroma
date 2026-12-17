@@ -66,10 +66,4 @@ def rewrite_for_gemini(master_prompt):
                 "No se enviará un encargo incompleto a Gemini."
             )
 
-    # Rechazo básico de respuestas manifiestamente incompletas.
-    if len(rewritten) < max(500, int(len(source) * 0.35)):
-        raise RuntimeError(
-            "La reformulación de Google AI es demasiado corta respecto al encargo original. "
-            "Se detiene el envío para evitar perder instrucciones."
-        )
     return rewritten
