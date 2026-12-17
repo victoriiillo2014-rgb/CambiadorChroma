@@ -42,14 +42,14 @@ class FunkoMomentsPromptTests(unittest.TestCase):
         self.assertIn("Reproduce la postura corporal completa", text)
         self.assertIn("ubicación exacta", text)
         self.assertNotIn("copy the background person's body pose faithfully", text)
-        self.assertIn("exact location", text)
+        self.assertIn("ubicación exacta", text)
 
     def test_no_uses_cambiador_pose_without_moving_the_figure(self):
         text = _MomentsPrompt(False).image_style_line_en()
         self.assertIn("No copies la postura de la persona del fondo", text)
         self.assertIn("sin mover la figura", text)
         self.assertNotIn("ignore the background person's body posture", text)
-        self.assertIn("without moving the figure", text)
+        self.assertIn("sin mover la figura", text)
 
     def test_funko_reference_map_and_phase_handoff_are_spanish(self):
         manifest = image_index_manifest(
