@@ -16,8 +16,8 @@ _MODEL = None
 _MODEL_LOCK = threading.Lock()
 
 _NEGATIONS = {
-    "no", "nunca", "jamas", "sin", "evita", "evitar", "prohibido",
-    "impide", "impedir", "ni",
+    "no", "nunca", "jamás", "jamas", "sin", "evita", "evitar", "prohibido",
+    "impide", "impedir", "ni", "tampoco", "ningún", "ninguna", "ninguno",
 }
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÜÑ¿¡])")
 _WORDS = re.compile(r"\b[\wÁÉÍÓÚÜÑáéíóúüñ]+\b", re.UNICODE)
@@ -59,7 +59,7 @@ def _tokens(value: str) -> set[str]:
 def _same_safety_markers(left: str, right: str) -> bool:
     left_tokens = _tokens(left)
     right_tokens = _tokens(right)
-    if bool(left_tokens & _NEGATIONS) != bool(right_tokens & _NEGATIONS):
+    if left_tokens & _NEGATIONS != right_tokens & _NEGATIONS:
         return False
     if _NUMBERS.findall(left) != _NUMBERS.findall(right):
         return False
