@@ -16,11 +16,12 @@ def test_generate_image_sends_prompt_and_references_in_order(monkeypatch):
             return SimpleNamespace(candidates=[candidate], text="")
 
     fake_client = SimpleNamespace(models=FakeModels())
-    monkeypatch.setattr(
-        google_generator.genai,
-        "Client",
-        lambda **kwargs: captured.setdefault("client_args", kwargs) or fake_client,
-    )
+
+    def make_client(**kwargs):
+        captured["client_args"] = kwargs
+        return fake_client
+
+    monkeypatch.setattr(google_generator.genai, "Client", make_client)
     fake_types = SimpleNamespace(
         Part=SimpleNamespace(
             from_bytes=lambda **kwargs: SimpleNamespace(**kwargs)
