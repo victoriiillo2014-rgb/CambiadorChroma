@@ -126,7 +126,7 @@ class PromptMixin:
         """Todas las instrucciones de generación se redactan exclusivamente en castellano."""
         return "es"
 
-    def image_style_line_en(self):
+    def image_style_line_funko_es(self):
         """Genera en castellano las instrucciones específicas del estilo Funko."""
         if self.selected_image_style() != "Funko":
             return ""
@@ -148,32 +148,32 @@ class PromptMixin:
             return (
                 "ESTILO FUNKO POP! MOMENTS: representa a la persona de BASE como una única figura Funko Pop reconocible, con cabeza cuadrada de gran tamaño, ojos negros sencillos tipo botón, proporciones estilizadas y acabado de vinilo moldeado y liso. Colócala dentro de una única caja comercial auténtica de cartón Funko Pop! Moments, cerrada, con una sola ventana frontal transparente integrada en el cartón. No añadas vitrina exterior, carcasa adicional, funda ni envoltorio. Utiliza la fotografía FONDO real como escenario de diorama dentro de la caja y conserva su entorno, arquitectura, mobiliario, objetos, distribución espacial, perspectiva, iluminación y colores. No lo sustituyas por una habitación genérica, mesa de madera, estudio desenfocado ni escenario inventado. Si FONDO contiene una persona principal, sustitúyela únicamente por la figura Funko y reconstruye solo las zonas que ocultaba. Mantén la figura en su ubicación exacta, con la misma altura, escala y relación espacial respecto a los objetos cercanos. No añadas otras personas. "
                 + pose +
-                "Conserva el punto de vista de cámara, recorte, encuadre, orientación y proporción originales de FONDO. La caja y el diorama deben adaptarse a la composición existente sin desplazar la escena. Utiliza BASE para la identidad y cada referencia activa únicamente para los detalles de su categoría: rostro, cabello, ropa, calzado, uñas y accesorios. El exterior de la caja solo puede utilizar un diseño discreto basado en colores ya presentes en FONDO y en la apariencia seleccionada. No añadas adornos ajenos. Incluye únicamente estos textos impresos: MOMENTS debajo del logotipo POP! en la esquina superior izquierda; la serie en el centro superior: " + series + " (conserva exactamente su escritura, mayúsculas, espacios y puntuación); el número en la esquina superior derecha: " + number + "; el nombre del personaje en el panel frontal inferior: " + name + "; VINYL FIGURE debajo; y AGE 14+ con una advertencia discreta en la esquina inferior derecha. La categoría es MOMENTS. No impongas un tamaño fijo de caja, mesa, habitación, ángulo de cámara ni proporción. Devuelve exactamente una imagen completa."
+                "Conserva el punto de vista de cámara, recorte, encuadre, orientación y proporción originales de FONDO. La caja y el diorama deben adaptarse a la composición existente sin desplazar la escena. Utiliza BASE para la identidad y cada referencia activa únicamente para los detalles de su categoría: rostro, cabello, ropa, calzado, uñas y accesorios. El exterior de la caja solo puede utilizar un diseño discreto basado en colores ya presentes en FONDO y en la apariencia seleccionada. No añadas adornos ajenos. Incluye únicamente estos textos impresos: MOMENTS debajo del logotipo POP! en la esquina superior izquierda; la serie en el centro superior: " + series + " (conserva exactamente su escritura, mayúsculas, espacios y puntuación); el número en la esquina superior derecha: " + number + "; el nombre del personaje en el panel frontal inferior: " + name + "; FIGURA DE VINILO debajo; y MAYORES DE 14 con una advertencia discreta en la esquina inferior derecha. La categoría es MOMENTS. No impongas un tamaño fijo de caja, mesa, habitación, ángulo de cámara ni proporción. Devuelve exactamente una imagen completa."
             )
         edition_text = {
             "Normal": "",
-            "Chase": ' Añade una pegatina circular amarilla y roja con el texto "LIMITED EDITION CHASE" en la zona inferior derecha de la ventana, sin tapar la figura.',
-            "Glow in the Dark": ' Añade una pegatina verde y negra con el texto "GLOWS IN THE DARK!" en la zona inferior derecha. Da a la figura un acabado fosforescente sutil, sin añadir resplandor externo a la escena.',
-            "Flocked": ' Añade una pegatina marrón y dorada con el texto "FLOCKED" en la zona inferior derecha. Aplica una textura aterciopelada fina solo al cabello o tejidos pertinentes; mantén mate y lisa la piel de vinilo.',
-            "Metallic": ' Añade una pegatina plateada y azul con el texto "METALLIC" en la zona inferior derecha. Aplica pintura metálica solo a la ropa, cabello o accesorios seleccionados; mantén mate la piel de vinilo.',
-            "Diamond Collection": ' Añade una pegatina azul y blanca con el texto "DIAMOND COLLECTION" en la zona inferior derecha. Utiliza purpurina fina solo en ropa, calzado y accesorios.',
-            "Special Edition": ' Añade una pegatina roja y plateada con el texto "SPECIAL EDITION" en la zona inferior derecha.',
-            "Limited Edition Numbered": f' Añade una pegatina metálica negra y dorada con el texto "LIMITED EDITION - {units} PCS" en la zona inferior derecha.'
+            "Chase": ' Añade una pegatina circular amarilla y roja con el texto "EDICIÓN LIMITADA CHASE" en la zona inferior derecha de la ventana, sin tapar la figura.',
+            "Glow in the Dark": ' Añade una pegatina verde y negra con el texto "BRILLA EN LA OSCURIDAD" en la zona inferior derecha. Da a la figura un acabado fosforescente sutil, sin añadir resplandor externo a la escena.',
+            "Flocked": ' Añade una pegatina marrón y dorada con el texto "ATERCIPELADO" en la zona inferior derecha. Aplica una textura aterciopelada fina solo al cabello o tejidos pertinentes; mantén mate y lisa la piel de vinilo.',
+            "Metallic": ' Añade una pegatina plateada y azul con el texto "METÁLICO" en la zona inferior derecha. Aplica pintura metálica solo a la ropa, cabello o accesorios seleccionados; mantén mate la piel de vinilo.',
+            "Diamond Collection": ' Añade una pegatina azul y blanca con el texto "COLECCIÓN DIAMANTE" en la zona inferior derecha. Utiliza purpurina fina solo en ropa, calzado y accesorios.',
+            "Special Edition": ' Añade una pegatina roja y plateada con el texto "EDICIÓN ESPECIAL" en la zona inferior derecha.',
+            "Limited Edition Numbered": f' Añade una pegatina metálica negra y dorada con el texto "EDICIÓN LIMITADA - {units} UNIDADES" en la zona inferior derecha.'
         }.get(edition, "")
         return (
-            "ESTILO EXCLUSIVO DE FIGURA DE VINILO FUNKO POP: representa a la persona de BASE como una única figura coleccionable Funko Pop, con cabeza cuadrada de gran tamaño, ojos negros tipo botón, proporciones estilizadas y superficies de vinilo moldeado. Colócala dentro de una única caja Funko de cartón cerrada, con una sola ventana frontal transparente integrada. No añadas carcasa exterior, vitrina acrílica, funda ni envoltorio. Mantén la caja alrededor del sujeto en su ubicación y escala actuales. Conserva el fondo, punto de vista, recorte, encuadre, orientación y proporción existentes. No introduzcas mesa, estudio, desenfoque ni escenario sustituto. Utiliza BASE para la identidad y cada referencia activa solo para los detalles de su categoría. Reproduce fielmente cabello, ropa, calzado, uñas, accesorios y colores seleccionados. Incluye únicamente estos textos impresos: la categoría " + category + " debajo del logotipo POP!; la serie en el centro superior: " + series + " (conserva exactamente mayúsculas, escritura, espacios y puntuación); el número en la esquina superior derecha: " + number + "; FIGURE COLLECTION encima de la franja del nombre; el nombre del personaje en el panel frontal inferior: " + name + "; VINYL FIGURE debajo; y AGE 14+ con una advertencia discreta en la esquina inferior derecha. El nombre del personaje y la categoría deben escribirse en mayúsculas. Utiliza la serie exactamente como se ha indicado; el valor predeterminado es Cambiador de Vic. "
+            "ESTILO EXCLUSIVO DE FIGURA DE VINILO FUNKO POP: representa a la persona de BASE como una única figura coleccionable Funko Pop, con cabeza cuadrada de gran tamaño, ojos negros tipo botón, proporciones estilizadas y superficies de vinilo moldeado. Colócala dentro de una única caja Funko de cartón cerrada, con una sola ventana frontal transparente integrada. No añadas carcasa exterior, vitrina acrílica, funda ni envoltorio. Mantén la caja alrededor del sujeto en su ubicación y escala actuales. Conserva el fondo, punto de vista, recorte, encuadre, orientación y proporción existentes. No introduzcas mesa, estudio, desenfoque ni escenario sustituto. Utiliza BASE para la identidad y cada referencia activa solo para los detalles de su categoría. Reproduce fielmente cabello, ropa, calzado, uñas, accesorios y colores seleccionados. Incluye únicamente estos textos impresos: la categoría " + category + " debajo del logotipo POP!; la serie en el centro superior: " + series + " (conserva exactamente mayúsculas, escritura, espacios y puntuación); el número en la esquina superior derecha: " + number + "; COLECCIÓN DE FIGURAS encima de la franja del nombre; el nombre del personaje en el panel frontal inferior: " + name + "; FIGURA DE VINILO debajo; y MAYORES DE 14 con una advertencia discreta en la esquina inferior derecha. El nombre del personaje y la categoría deben escribirse en mayúsculas. Utiliza la serie exactamente como se ha indicado; el valor predeterminado es Cambiador de Vic. "
             + edition_text +
             " No añadas otras etiquetas, objetos, personas ni elementos decorativos. No impongas un tamaño fijo de caja, ángulo, fondo, recorte ni proporción del lienzo. Devuelve exactamente una imagen completa."
         )
 
     def image_style_line_es(self):
         """Alias de compatibilidad para el bloque Funko, redactado en castellano."""
-        return self.image_style_line_en()
+        return self.image_style_line_funko_es()
 
     def image_style_prompt_line(self):
         """Devuelve el bloque del estilo seleccionado, siempre en castellano."""
         if self.selected_image_style() == "Funko":
-            return self.image_style_line_en()
+            return self.image_style_line_funko_es()
 
         style = self.selected_image_style()
         scope = (
