@@ -845,8 +845,7 @@ class PromptMixin:
             self.prompt_style_var.set("Único")
         prompt, order = self.build_prompt_detailed()
 
-        # Las reglas comunes se redactan siempre en castellano. Las instrucciones
-        # propias de los estilos visuales mantienen su idioma acordado.
+        # Todas las instrucciones externas, incluidos los estilos visuales, se redactan en castellano.
         english = False
 
         # Autoridad final de postura y fidelidad del cabello. Este bloque se añade
@@ -1072,7 +1071,7 @@ class PromptMixin:
             "original.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas"
             else ("original.jpg" if self.base_is_normal else "mono.jpg")
         )
-        prompt += "\n\n" + image_index_manifest(base_filename, order, language="en" if english else "es")
+        prompt += "\n\n" + image_index_manifest(base_filename, order, language="es")
         prompt += "\n\n" + self.final_generation_review_line()
         prompt = self.add_general_visual_rules_instruction(prompt)
         return prompt, order
@@ -1712,14 +1711,7 @@ class PromptMixin:
                             f"de la parte {part_number + 1}. Aplica únicamente las instrucciones de esta parte; "
                             "no adelantes cambios cuyas referencias se han reservado para partes posteriores."
                         )
-                language = (
-                    "en" if (
-                        prompt.startswith("ONE-PASS")
-                        or prompt.startswith("Edit the FIRST image")
-                        or "MY OWN PHOTO" in prompt
-                        or "BASE IDENTITY" in prompt
-                    ) else "es"
-                )
+                language = "es"
                 lines.append(
                     multi_phase_flow_instruction(part_number, len(chunks), language=language)
                 )
@@ -2155,7 +2147,7 @@ class PromptMixin:
             "Repite esta comprobación antes de generar y durante la revisión final. La característica modificada nunca debe recuperarse de BASE, ni siquiera parcialmente."
         )
         if self.image_style_enabled():
-            # Las explicaciones de los estilos visuales se muestran exclusivamente en inglés.
+            # Las explicaciones de los estilos visuales también se envían en castellano.
             lines.append(self.image_style_prompt_line())
         else:
             lines.append(
