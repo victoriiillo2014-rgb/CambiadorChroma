@@ -1,8 +1,8 @@
 # UTF-8 version resource for PyInstaller / Windows file properties.
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(1, 80, 2, 0),
-    prodvers=(1, 80, 2, 0),
+    filevers=(1, 81, 0, 0),
+    prodvers=(1, 81, 0, 0),
     mask=0x3f,
     flags=0x0,
     OS=0x40004,
@@ -17,9 +17,9 @@ VSVersionInfo(
         [
           StringStruct('CompanyName', 'Victor Ortiz'),
           StringStruct('FileDescription', 'Cambiador'),
-          StringStruct('ProductName', 'Cambiador versión 1.80GOOGLE'),
-          StringStruct('FileVersion', '1.80GOOGLE'),
-          StringStruct('ProductVersion', '1.80GOOGLE'),
+          StringStruct('ProductName', 'Cambiador versión 1.81GOOGLE'),
+          StringStruct('FileVersion', '1.81GOOGLE'),
+          StringStruct('ProductVersion', '1.81GOOGLE'),
           StringStruct('OriginalFilename', 'Cambiador.exe'),
           StringStruct('InternalName', 'Cambiador'),
           StringStruct('LegalCopyright', 'Creado por Victor Ortiz con ayuda de varias IAs'),
