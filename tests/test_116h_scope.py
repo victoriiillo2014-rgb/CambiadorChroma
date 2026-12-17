@@ -53,6 +53,27 @@ class HScopeTests(unittest.TestCase):
         self.assertIn("ESTILO EXCLUSIVO DE FIGURA DE VINILO FUNKO POP", funko)
         self.assertNotIn("FUNKO POP VINYL FIGURE STYLE ONLY", funko)
 
+    def test_outgoing_style_and_clothing_instructions_avoid_english_terms(self):
+        for phrase in (
+            "crop top/crop",
+            "tipo jumpsuit",
+            "pantalón, leggings",
+            "shorts seleccionados",
+            "render 3D",
+            "sombreado cel",
+            "cámara DSLR",
+            "render pulido por IA",
+            "bandeau",
+            "cosplay",
+            "si tiene piercing",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertNotIn(phrase, PROMPTS)
+
+        self.assertIn('clothing_type_prompt = {"Body": "Maillot"}', PROMPTS)
+        self.assertIn('upper_type_prompt = {"Top": "Prenda superior", "Body": "Maillot"}', PROMPTS)
+        self.assertIn('lower_type_prompt = {"Shorts": "Pantalón corto", "Leggings": "Mallas"}', PROMPTS)
+
     def test_pixel_art_is_unmistakably_pixelated_and_distinct_from_anime(self):
         start = PROMPTS.index('if style == "Pixel Art":')
         end = PROMPTS.index('if style == "LEGO":', start)
