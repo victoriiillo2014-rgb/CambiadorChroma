@@ -54,6 +54,16 @@ def _polarity(verb: str, explicit_no: bool) -> str:
     return "negative" if explicit_no else "positive"
 
 
+def _scope(sentence: str) -> str:
+    lowered = _norm(sentence)
+    anchors = (
+        "base", "referencia", "fondo", "pose", "cabello",
+        "ropa", "prenda", "calzado", "unas", "uñas",
+    )
+    found = [anchor for anchor in anchors if re.search(rf"\\b{re.escape(anchor)}\\b", lowered)]
+    return "|".join(found) if found else "general"
+
+
 def analyze_rule_priorities(text: str) -> RuleAnalysis:
     source = str(text or "")
     priorities = tuple(
@@ -78,21 +88,23 @@ def analyze_rule_priorities(text: str) -> RuleAnalysis:
             )
             if category:
                 directives.append((
-                    _norm(category),
+                    (_norm(category), _scope(sentence)),
                     _polarity(match.group(2), explicit_no),
                     sentence.strip(),
                 ))
 
     contradictions = []
     by_category = {}
-    for category, polarity, sentence in directives:
-        by_category.setdefault(category, {"positive": [], "negative": []})
-        by_category[category][polarity].append(sentence)
+    for (category, scope), polarity, sentence in directives:
+        key = (category, scope)
+        by_category.setdefault(key, {"positive": [], "negative": []})
+        by_category[key][polarity].append(sentence)
 
-    for category, polarities in by_category.items():
+    for (category, scope), polarities in by_category.items():
         if polarities["positive"] and polarities["negative"]:
             contradictions.append(
-                f"Posible oposición explícita sobre «{category}»: "
+                f"Posible oposición explícita sobre «{category}» "
+                f"(ámbito: {scope}): "
                 f"{polarities['positive'][0]} | {polarities['negative'][0]}"
             )
 
