@@ -38,7 +38,7 @@ from cambiador.constantes import *
 from cambiador.configuracion import app_folder, create_model_package, load_config, save_config
 from cambiador.vistas_imagen import ImageView, ZoomImageView, HairCropDialog, ImageSlot
 from cambiador.prompts import PromptMixin
-from cambiador.referencias import ordered_package_files, attachment_reference_capacities
+from cambiador.referencias import ordered_package_files, attachment_reference_capacities, attachment_sequence_manifest
 from cambiador.portapapeles import build_clipboard_payload, publish_clipboard_payload
 from cambiador.envio_google_api import get_api_key, save_api_key, send_package
 
@@ -4328,6 +4328,13 @@ class App(PromptMixin, BaseTk):
             if len(files) != len(set(files)):
                 raise OSError("Esta parte contiene archivos duplicados en el envío.")
 
+            # En el envío tradicional, el texto identifica cada fotografía en el mismo
+            # orden en que aparece en la lista de archivos adjuntos.
+            attachment_manifest = attachment_sequence_manifest(files)
+            if attachment_manifest:
+                prompt = prompt.rstrip() + "\\n\\n" + attachment_manifest
+                message_path.write_text(prompt, encoding="utf-8")
+
             if self.cfg.get("modo_envio", "tradicional") == "certificado":
                 self._send_certified_package(
                     files, prompt, self._google_results_directory(phase_dir.parent),
@@ -5295,6 +5302,17 @@ class App(PromptMixin, BaseTk):
                     files.append(str(reference_path))
             message_path = package_dir / "mensaje.txt"
             files.append(str(message_path))
+            if len(files) > 10:
+                raise OSError(
+                    f"El paquete contiene {len(files)} adjuntos, incluido el escenario de preparación; "
+                    "el máximo permitido es 10. No se entregará un paquete incompleto."
+                )
+            if len(files) != len(set(files)):
+                raise OSError("El paquete contiene archivos duplicados en el envío.")
+            attachment_manifest = attachment_sequence_manifest(files)
+            if attachment_manifest:
+                prompt = prompt.rstrip() + "\\n\\n" + attachment_manifest
+                message_path.write_text(prompt, encoding="utf-8")
             if self.cfg.get("modo_envio", "tradicional") == "certificado":
                 self.last_package_dir = str(package_dir)
                 try:
@@ -5367,4 +5385,4 @@ if __name__ == "__main__":
     except Exception:
         _report_startup_error(*__import__("sys").exc_info())
 
-# Build 1.85: marca de compilación independiente de prueba.
+# Build 1.86: marca de compilación independiente de prueba.
