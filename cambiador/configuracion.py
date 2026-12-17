@@ -128,6 +128,7 @@ def load_config():
             "vestido_tipo_mono": data.get("vestido_tipo_mono", "Largo"),
             "vestido_color_chroma": data.get("vestido_color_chroma", "Verde chroma"),
             "vestido_escenario": data.get("vestido_escenario", "Vestidor"),
+            "google_resultados_dir": str(data.get("google_resultados_dir", "") or ""),
         }
         if clean_independent:
             clean["independiente_memoria_limpia_v2"] = True
