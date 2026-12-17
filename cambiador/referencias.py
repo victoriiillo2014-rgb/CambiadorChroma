@@ -219,3 +219,60 @@ def plan_reference_chunks(
                 f"La parte {index + 1} supera el máximo de {max_attachments} adjuntos."
             )
     return chunks, first_capacity, continuation_capacity
+
+
+def image_attachment_label(filename, number):
+    """Etiqueta en castellano que se envía inmediatamente antes de cada fotografía."""
+    name = Path(filename).name
+    key = name.casefold()
+    known = {
+        "mono.jpg": "FOTOGRAFÍA BASE: fuente principal de identidad, rostro y anatomía.",
+        "original.jpg": "FOTOGRAFÍA BASE o resultado de preparación, según las instrucciones de esta fase.",
+        "fondo.jpg": "REFERENCIA DE FONDO: aporta exclusivamente escenario, encuadre, perspectiva e iluminación.",
+        "pose.jpg": "REFERENCIA DE POSE: aporta exclusivamente postura, orientación y apoyos corporales.",
+        "peinado.jpg": "REFERENCIA DE PEINADO: aporta exclusivamente el cabello; no copies identidad ni rostro.",
+        "uñas_manos.jpg": "REFERENCIA DE UÑAS DE MANOS: aporta exclusivamente el diseño de las uñas de las manos.",
+        "uñas_pies.jpg": "REFERENCIA DE UÑAS DE PIES: aporta exclusivamente el diseño de las uñas de los pies.",
+        "ropa.jpg": "REFERENCIA DE ROPA GENERAL: aporta exclusivamente las prendas y su diseño.",
+        "parte_arriba.jpg": "REFERENCIA DE PARTE DE ARRIBA: aporta exclusivamente la prenda superior.",
+        "parte_abajo.jpg": "REFERENCIA DE PARTE DE ABAJO: aporta exclusivamente la prenda inferior.",
+        "calzado.jpg": "REFERENCIA DE CALZADO: aporta exclusivamente el calzado.",
+        "maquillaje.jpg": "REFERENCIA DE MAQUILLAJE: aporta exclusivamente el maquillaje seleccionado.",
+        "escenario_preparacion.jpg": "ESCENARIO DE PREPARACIÓN: aporta únicamente la escena temporal descrita para esta fase.",
+        "base_original_fondo.jpg": "BASE ORIGINAL COMPLEMENTARIA: consulta solo los elementos de fondo indicados; no sustituye la identidad de continuidad.",
+        "fondo_base_original.jpg": "BASE ORIGINAL COMPLEMENTARIA: consulta identidad, pose y escenario solo en los aspectos autorizados por las instrucciones.",
+        "base_anatomica_original.jpg": "BASE ANATÓMICA COMPLEMENTARIA: consulta únicamente los rasgos anatómicos que las instrucciones indican conservar.",
+        "tono_piel_referencia.jpg": "REFERENCIA DE TONO DE PIEL: aporta exclusivamente tono y subtono de piel.",
+    }
+    description = known.get(key)
+    if description is None:
+        if key.startswith("maquillaje_ref_"):
+            description = "REFERENCIA DE MAQUILLAJE: aporta exclusivamente la categoría cosmética identificada en las instrucciones."
+        elif key.startswith("accesorio_"):
+            description = "REFERENCIA DE ACCESORIO: aporta exclusivamente el accesorio y la ubicación indicados en las instrucciones."
+        elif key.startswith("tatuaje_"):
+            description = "REFERENCIA DE TATUAJE: aporta exclusivamente el diseño del tatuaje y su ubicación indicada."
+        else:
+            description = "REFERENCIA ESPECÍFICA: utiliza exclusivamente la categoría asignada a este archivo en las instrucciones."
+    return (
+        f"IMAGEN {int(number)} — ARCHIVO {name}. {description} "
+        "Ignora cualquier rasgo incidental de esta fotografía que no pertenezca a esa función."
+    )
+
+
+def attachment_sequence_manifest(files):
+    """Describe las fotografías en el mismo orden en que se adjuntan al envío tradicional."""
+    image_suffixes = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
+    image_files = [Path(filename) for filename in files if Path(filename).suffix.casefold() in image_suffixes]
+    if not image_files:
+        return ""
+    has_base = any(path.name.casefold() in ("mono.jpg", "original.jpg") for path in image_files)
+    number = 1 if has_base else 2
+    lines = [
+        "CORRESPONDENCIA EXACTA DE FOTOGRAFÍAS ADJUNTAS — respeta el orden real de los archivos adjuntos. "
+        "En continuaciones, la imagen 1 es el último resultado generado en esta conversación."
+    ]
+    for path in image_files:
+        lines.append(image_attachment_label(path.name, number))
+        number += 1
+    return "\\n".join(lines)
