@@ -255,8 +255,8 @@ class Cambiador186ScopeTests(unittest.TestCase):
                 ("parte_abajo.jpg", b"PARTE ABAJO"),
                 ("calzado.jpg", b"CALZADO"),
                 ("maquillaje.jpg", b"MAQUILLAJE"),
-                ("uñas_manos.jpg", b"UÑAS MANOS"),
-                ("uñas_pies.jpg", b"UÑAS PIES"),
+                ("uñas_manos.jpg", "UÑAS MANOS".encode("utf-8")),
+                ("uñas_pies.jpg", "UÑAS PIES".encode("utf-8")),
                 ("tono_piel_referencia.jpg", b"TONO PIEL"),
             )
             for filename, value in image_values:
