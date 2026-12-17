@@ -60,37 +60,39 @@ class VisualStylePromptTests(unittest.TestCase):
             with self.subTest(style=style):
                 self.assertIn(phrase, _Prompt(style).image_style_prompt_line())
 
-    def test_prompt_language_switches_only_for_funko(self):
+    def test_prompt_language_is_spanish_for_every_style(self):
         self.assertEqual(_Prompt("Fotorealista").prompt_language(), "es")
         self.assertEqual(_Prompt("Anime").prompt_language(), "es")
-        self.assertEqual(_Prompt("Funko").prompt_language(), "en")
+        self.assertEqual(_Prompt("Funko").prompt_language(), "es")
 
-    def test_funko_instructions_and_package_labels_are_english(self):
+    def test_funko_instructions_are_spanish_and_keep_required_package_labels(self):
         prompt = _Prompt("Funko")
         text = prompt.image_style_prompt_line()
-        self.assertIn("EXCLUSIVE FUNKO POP VINYL FIGURE STYLE", text)
+        self.assertIn("ESTILO EXCLUSIVO DE FIGURA DE VINILO FUNKO POP", text)
         self.assertIn("Cambiador de Vic", text)
         self.assertIn("VINYL FIGURE", text)
         self.assertIn("AGE 14+", text)
-        self.assertNotIn("ESTILO DE FIGURA FUNKO", text)
-        self.assertIn("Use BASE for identity", text)
+        self.assertNotIn("Use BASE for identity", text)
+        self.assertIn("Utiliza BASE para la identidad", text)
 
     def test_gta_prompt_forbids_added_text_and_logos_in_spanish(self):
         text = _Prompt("GTA").image_style_prompt_line()
         for phrase in ("logotipos", "títulos", "marcas de agua", "barras de carga", "Grand Theft Auto"):
             self.assertIn(phrase, text)
 
-    def test_packaged_rule_copy_preserves_funko_english_exception_without_touching_masters(self):
+    def test_packaged_rule_copy_requires_castilian_for_all_styles_without_touching_masters(self):
         import tempfile
 
         prompt = _Prompt("Funko")
         with tempfile.TemporaryDirectory() as directory:
             main_copy, complement_copy = prompt.write_general_visual_rules_files(directory)
             copied_text = main_copy.read_text(encoding="utf-8")
-            self.assertIn("pueden redactarse en inglés", copied_text)
-            self.assertNotIn("Funko también debe redactarse exclusivamente en castellano", copied_text)
+            self.assertIn("incluido Funko y Moments", copied_text)
+            self.assertIn("exclusivamente en castellano", copied_text)
+            self.assertNotIn("pueden redactarse en inglés", copied_text)
         original = Path("cambiador/texto_1_integridad_visual.txt").read_text(encoding="utf-8")
-        self.assertIn("pueden redactarse en inglés", original)
+        self.assertIn("incluido Funko y Moments", original)
+        self.assertNotIn("pueden redactarse en inglés", original)
 
     def test_funko_personalizes_box_labels_without_forcing_a_new_composition(self):
         text = _Prompt("Funko").image_style_prompt_line()
@@ -104,9 +106,9 @@ class VisualStylePromptTests(unittest.TestCase):
 
     def test_funko_moments_preserves_background_and_selected_pose_authority(self):
         text = _Prompt("Funko", edition="Funko Pop! Moments").image_style_prompt_line()
-        self.assertIn("actual BACKGROUND photograph", text)
+        self.assertIn("fotografía FONDO real", text)
         self.assertIn("exact location", text)
-        self.assertIn("faithfully reproduce the complete body posture", text)
+        self.assertIn("Reproduce la postura corporal completa", text)
         self.assertNotIn("4:3", text)
         self.assertNotIn("on a wooden table", text)
 
@@ -117,7 +119,7 @@ class VisualStylePromptTests(unittest.TestCase):
         self.assertIn("no añadas una base de montaje", text)
         self.assertNotIn("proporción vertical 3:4", text)
 
-    def test_style_prompt_source_has_explicit_funko_english_builder(self):
+    def test_style_prompt_source_has_funko_builder_with_spanish_output(self):
         source = Path("cambiador/prompts.py").read_text(encoding="utf-8")
         self.assertEqual(source.count("def image_style_line_en("), 1)
         self.assertIn("def image_style_line_es(", source)
