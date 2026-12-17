@@ -31,6 +31,42 @@ class GoogleAuthorityTests(unittest.TestCase):
         self.assertGreater(len(COMPLEMENT.splitlines()), 700)
         self.assertTrue(COMPLEMENT.strip())
 
+
+    def test_priority_rules_are_appended_to_every_built_prompt(self):
+        self.assertIn("from .referencias import reference_priority_rules_es", PROMPTS)
+        self.assertIn("prompt += \"\\n\\n\" + reference_priority_rules_es(order)", PROMPTS)
+
+    def test_priority_rules_explicitly_cover_pose_background_and_footwear(self):
+        references = (ROOT / "cambiador" / "referencias.py").read_text(encoding="utf-8")
+        for phrase in (
+            "REGLA CAMBIOS INVERSA",
+            "PERSONA PRINCIPAL DE FONDO",
+            "No sustituyas esta postura por la pose de BASE, una pose básica",
+            "utiliza la postura completa de la persona principal de fondo.jpg",
+            "CALZADO — REFERENCIA PRESENTE EN ESTA PARTE",
+            "No lo omitas, sustituyas por el calzado de BASE",
+            "PROHIBICIÓN DE LIBERTADES CREATIVAS",
+            "COMPROBACIÓN FINAL",
+        ):
+            self.assertIn(phrase, references)
+
+    def test_reference_priority_rules_change_with_attached_references(self):
+        import sys
+        sys.path.insert(0, str(ROOT))
+        from cambiador.referencias import reference_priority_rules_es
+        pose_and_shoes = reference_priority_rules_es([
+            {"filename": "pose.jpg", "label": "POSE CORPORAL"},
+            {"filename": "calzado.jpg", "label": "CALZADO"},
+            {"filename": "fondo.jpg", "label": "FONDO"},
+        ])
+        self.assertIn("POSE — REFERENCIA PRESENTE EN ESTA PARTE", pose_and_shoes)
+        self.assertIn("CALZADO — REFERENCIA PRESENTE EN ESTA PARTE", pose_and_shoes)
+        self.assertIn("FONDO", pose_and_shoes)
+        background_only = reference_priority_rules_es([
+            {"filename": "fondo.jpg", "label": "FONDO"},
+        ])
+        self.assertIn("utiliza la postura completa de la persona principal de fondo.jpg", background_only)
+
     def test_second_phase_hair_reference_overrides_previous_hair(self):
         self.assertIn('part2_has_hair_reference = "peinado.jpg" in phase2_names', PROMPTS)
         self.assertIn("La referencia PEINADO de esta segunda parte manda sobre el cabello", PROMPTS)
