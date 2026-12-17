@@ -1,4 +1,4 @@
-name: Pruebas del traductor semántico Gemini 1.87
+name: Pruebas del doble envío Google AI → Gemini 1.87
 
 on:
   push:
@@ -32,5 +32,5 @@ jobs:
       - name: Comprobar sintaxis
         run: python -m compileall -q app.py cambiador
 
-      - name: Probar detección de redundancias y protecciones
+      - name: Probar la primera fase textual y la protección ante respuestas incompletas
         run: python -m pytest -q tests/test_gemini_semantic_adapter.py
