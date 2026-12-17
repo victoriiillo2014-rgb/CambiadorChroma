@@ -27,7 +27,7 @@ class HScopeTests(unittest.TestCase):
         self.assertIn('justify="center", anchor="center"', APP)
         self.assertIn('columnspan=2, sticky="ew"', APP)
 
-    def test_only_funko_uses_english_active_style_instructions(self):
+    def test_all_active_style_instructions_are_spanish_including_funko(self):
         class Value:
             def __init__(self, value):
                 self.value = value
@@ -50,13 +50,14 @@ class HScopeTests(unittest.TestCase):
                 self.assertNotIn("GTA-INSPIRED PROMOTIONAL ILLUSTRATION STYLE ONLY", active)
 
         funko = StylePrompt("Funko").image_style_prompt_line()
-        self.assertIn("FUNKO POP VINYL FIGURE STYLE ONLY", funko)
+        self.assertIn("ESTILO EXCLUSIVO DE FIGURA DE VINILO FUNKO POP", funko)
+        self.assertNotIn("FUNKO POP VINYL FIGURE STYLE ONLY", funko)
 
     def test_pixel_art_is_unmistakably_pixelated_and_distinct_from_anime(self):
         start = PROMPTS.index('if style == "Pixel Art":')
         end = PROMPTS.index('if style == "LEGO":', start)
         pixel = PROMPTS[start:end]
-        self.assertIn("auténtico pixel art 2D de baja ", pixel)
+        self.assertIn("auténtica ilustración de píxeles 2D de baja ", pixel)
         self.assertIn("vecino más cercano", pixel)
         self.assertIn("bloques cuadrados de píxeles grandes y diferenciados", pixel)
         self.assertIn("no anime, manga", pixel)
