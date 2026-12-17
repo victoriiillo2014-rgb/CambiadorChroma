@@ -880,29 +880,6 @@ class PromptMixin:
             "modificar ese rasgo cuando las instrucciones indiquen que debe conservarse. Aplica el plan de "
             "forma coherente a toda la imagen y a cada persona; no te limites a repetir las opciones como una lista."
         )
-        # Mapa explícito de autoridad: deja claro qué fuente manda sobre cada atributo.
-        prompt += (
-            "\\n\\nMAPA GENERAL DE AUTORIDAD — QUÉ MANDA SOBRE QUÉ (OBLIGATORIO): "
-            "IDENTIDAD, rostro, rasgos faciales, piel y anatomía no seleccionados: manda BASE. "
-            "Cualquier cambio que el usuario haya seleccionado expresamente manda sobre el rasgo equivalente de BASE; "
-            "no conserves primero el rasgo original para volver a sustituirlo después (regla de cambios inversa). "
-            "PEINADO: si hay fotografía en la casilla PEINADO, esa referencia manda sobre el cabello de BASE "
-            "en corte, forma, longitud, volumen, raya, flequillo, textura, dirección y recogido; los selectores "
-            "capilares expresos mandan únicamente sobre sus propios atributos. Si no hay referencia ni cambio "
-            "capilar, manda el cabello de BASE. Ninguna otra referencia puede modificarlo. "
-            "POSE: si hay fotografía POSE, manda sobre toda la postura corporal; si no la hay, puede mandar "
-            "la postura de la persona principal de FONDO cuando sea utilizable; si tampoco existe, manda la pose de BASE. "
-            "FONDO: manda sobre escenario, entorno, objetos, perspectiva, punto de vista, encuadre, iluminación "
-            "y composición espacial; nunca sobre la identidad ni sobre el diseño de ropa o el cabello. "
-            "ROPA, PARTE DE ARRIBA y PARTE DE ABAJO: cada referencia manda exclusivamente sobre la prenda "
-            "de su categoría; los selectores expresos prevalecen solo en el atributo que modifican. "
-            "CALZADO, UÑAS, MAQUILLAJE, ACCESORIOS y TATUAJES: cada referencia manda únicamente sobre su "
-            "categoría y ubicación seleccionadas. No traslades rasgos de una categoría a otra. "
-            "En caso de conflicto, prevalece la instrucción expresa del usuario para ese atributo concreto; "
-            "después, la referencia dedicada de esa categoría; para todo lo no modificado, BASE. "
-            "La imagen generada en una fase anterior sirve para continuidad, pero nunca desplaza estas autoridades."
-        )
-
         # En modo Vestido, cada atributo tiene una única fuente de autoridad.
         if str(self.clothing_var.get()).strip().lower() == "vestido":
             prompt += (
@@ -1251,10 +1228,10 @@ class PromptMixin:
         ]
         part2_has_hair_reference = "peinado.jpg" in phase2_names
         hair_continuation_rule = (
-            "La referencia PEINADO de esta segunda parte es la autoridad para sustituir únicamente el cabello "
-            "de la imagen de la parte 1: reproduce su corte, forma, longitud, volumen, raya, flequillo, dirección, "
-            "textura y recogido visibles. No conserves el peinado anterior cuando contradiga esa referencia. "
-            "Mantén intactos la identidad, el rostro, la piel y la anatomía de la parte 1."
+            "La referencia PEINADO de esta segunda parte manda sobre el cabello de la imagen de la parte 1: "
+            "sustituye el peinado anterior y reproduce fielmente corte, forma, longitud, volumen, raya, flequillo, "
+            "textura, dirección y recogido visibles. No conserves ningún rasgo del pelo anterior que contradiga "
+            "la referencia. Mantén intactos identidad, rostro, piel y anatomía."
             if part2_has_hair_reference else
             "Conserva exactamente el peinado correcto de la parte 1, porque esta segunda parte no contiene "
             "una referencia PEINADO ni cambios capilares nuevos."
@@ -1269,8 +1246,8 @@ class PromptMixin:
             "visuales adicionales preparadas para las instrucciones restantes; NO son la FOTO BASE. Utiliza "
             "cada referencia solo para el cambio que le corresponde. No utilices ni solicites la fotografía "
             "original, no confundas ninguna referencia con la FOTO BASE y no reconstruyas a la persona desde "
-            "cero. CONSERVA LA PARTE 1: mantén la misma identidad, rostro, proporciones corporales y ropa, así "
-            "como todos los cambios correctos de la primera parte. " + hair_continuation_rule + " "
+            "cero. CONSERVA LA PARTE 1: mantén la misma identidad, rostro, proporciones corporales, ropa y "
+            "todos los cambios correctos de la primera parte. " + hair_continuation_rule + " "
             "Aplica únicamente las modificaciones adicionales de esta segunda parte. Si no puedes acceder a tu propia imagen final generada en la "
             "Parte 1 dentro de esta conversación, dilo expresamente; no la sustituyas por otra imagen adjunta. "
             "Las instrucciones específicas de sustitución de accesorios de esta parte tienen prioridad "
