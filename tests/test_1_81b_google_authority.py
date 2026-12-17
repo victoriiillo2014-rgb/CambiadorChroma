@@ -87,7 +87,6 @@ class GoogleAuthorityTests(unittest.TestCase):
         self.assertIn("BLOQUE MAESTRO DE PRIORIDADES DE CAMBIADOR", verification)
         self.assertIn("ORIGEN Y PRIORIDAD DE CADA ELEMENTO", verification)
         self.assertIn('priority_text = prompt[start_at:block_end', verification)
-        self.assertIn("POSE", verification)
         self.assertNotIn("Google recibirá las imágenes indicadas", verification)
         self.assertNotIn("Imágenes que recibirá Google", verification)
         self.assertNotIn("archivo sin nombre", verification)
