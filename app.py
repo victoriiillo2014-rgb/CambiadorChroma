@@ -5476,6 +5476,49 @@ class App(PromptMixin, BaseTk):
             lines.append(priority_text)
             lines.append("")
 
+            # Mostrar únicamente los modificadores realmente activos, extraídos del prompt
+            # que se acaba de construir. Así se incluyen cuerpo, uñas, piel y casillas,
+            # sin listar opciones desactivadas ni inventar un resumen paralelo.
+            modifier_start = prompt.find("CAMBIOS QUE QUIERO PROBAR SOBRE MI PROPIO CUERPO:")
+            if modifier_start >= 0:
+                modifier_end = prompt.find("REGLA CAMBIOS INVERSA", modifier_start)
+                if modifier_end < 0:
+                    messagebox.showerror(
+                        "No se pudieron verificar los modificadores",
+                        f"El bloque de modificadores de la parte {index} está incompleto. "
+                        "No se enviará nada a Google.",
+                        parent=self,
+                    )
+                    return False
+                active_modifier_lines = [
+                    line.strip()
+                    for line in prompt[modifier_start:modifier_end].splitlines()
+                    if line.strip()
+                    and "TEXTURA NATURAL DE PIEL:" not in line
+                ]
+            else:
+                active_modifier_lines = []
+
+            # Las casillas de integración de escena y de importación facial también
+            # se reflejan solo cuando están activadas en el prompt final.
+            active_checkbox_lines = []
+            for prompt_line in prompt.splitlines():
+                clean_line = prompt_line.strip()
+                if (
+                    "(casilla activada)" in clean_line
+                    or "ACTIVADO:" in clean_line
+                    or clean_line.startswith("- IMPORTAR ")
+                    or clean_line.startswith("- REFUERZO DE POSE")
+                ) and clean_line not in active_checkbox_lines:
+                    active_checkbox_lines.append(clean_line)
+
+            if active_modifier_lines or active_checkbox_lines:
+                lines.append("MODIFICADORES Y CASILLAS ACTIVADOS — INSTRUCCIONES REALES DEL PROMPT")
+                lines.append("")
+                lines.extend(active_modifier_lines)
+                lines.extend(active_checkbox_lines)
+                lines.append("")
+
             # Verificación física silenciosa: se conserva, pero no se muestra un listado de adjuntos.
             if package_dir is not None:
                 phase_dir = Path(package_dir) / f"Parte_{index}" if len(parts) > 1 else Path(package_dir)
