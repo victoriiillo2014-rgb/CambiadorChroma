@@ -643,40 +643,71 @@ class ImageSlot(ttk.LabelFrame):
     def choose(self):
         if not self.enabled:
             return
+        clothing_type_preselected = False
+        app = self._controller()
         try:
             if not self._ask_base_type():
                 return
+            # En las tres familias de ropa se elige primero la subcategoría.
+            # Solo después se abre el selector de archivos o el banco Catalogador.
+            if self is app.slots.get("ropa"):
+                clothing_type = app.ask_clothing_reference_type()
+                if clothing_type is None:
+                    return
+                app.clothing_var.set(clothing_type)
+                clothing_type_preselected = True
+            elif self is app.slots.get("parte_arriba"):
+                garment_type = app.ask_clothing_part_type("parte_arriba")
+                if garment_type is None:
+                    return
+                app.upper_clothing_var.set(garment_type)
+                clothing_type_preselected = True
+            elif self is app.slots.get("parte_abajo") and not app.bare_legs_var.get():
+                garment_type = app.ask_clothing_part_type("parte_abajo")
+                if garment_type is None:
+                    return
+                app.lower_clothing_var.set(garment_type)
+                clothing_type_preselected = True
         except Exception as e:
             messagebox.showerror(
                 "No se pudo continuar",
-                f"Ha fallado la selección del tipo de foto base:\\n{e}",
-                parent=self._controller(),
+                f"Ha fallado la selección previa al cargar la fotografía:\\n{e}",
+                parent=app,
             )
             return
 
-        # En Windows, abrir el diálogo nativo de archivos dentro de la misma
-        # llamada que acaba de cerrar otro diálogo modal puede dejarlo sin abrir.
-        # Diferirlo al siguiente ciclo de eventos garantiza que el modal anterior
-        # haya terminado de liberar el foco y la captura.
-        if self is self._controller().slots.get("base"):
-            self.after(150, self._open_file_dialog)
+        # En Windows, diferir el selector de la foto base hasta liberar el modal.
+        if self is app.slots.get("base"):
+            self.after(150, lambda: self._open_file_dialog(clothing_type_preselected=False))
         else:
-            self._open_file_dialog()
+            self._open_file_dialog(clothing_type_preselected=clothing_type_preselected)
 
-    def _open_file_dialog(self):
+    def _open_file_dialog(self, clothing_type_preselected=False):
         try:
             app = self._controller()
             is_base = self is app.slots.get("base")
             slot_key = next((key for key, slot in app.slots.items() if slot is self), None)
+            garment_type = None
+            if slot_key == "ropa":
+                garment_type = app.clothing_var.get()
+            elif slot_key == "parte_arriba":
+                garment_type = app.upper_clothing_var.get()
+            elif slot_key == "parte_abajo":
+                garment_type = app.lower_clothing_var.get()
             path = app.choose_image_path(
                 catalogador=not is_base,
                 catalogador_category=slot_key,
+                catalogador_garment_type=garment_type,
                 title="Elegir imagen",
                 filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
                 parent=app,
             )
             if path:
-                self._load_path(path, skip_crop=bool(getattr(app, "_catalogador_last_selection", False)))
+                self._load_path(
+                    path,
+                    skip_crop=bool(getattr(app, "_catalogador_last_selection", False)),
+                    clothing_type_preselected=clothing_type_preselected,
+                )
         except Exception as e:
             messagebox.showerror(
                 "No se pudo elegir la imagen",
@@ -709,26 +740,27 @@ class ImageSlot(ttk.LabelFrame):
         app.background_person_selection = selection
         return True
 
-    def _load_path(self, path, skip_crop=False):
+    def _load_path(self, path, skip_crop=False, clothing_type_preselected=False):
         try:
-            if self is self._controller().slots.get("ropa"):
-                clothing_type = self._controller().ask_clothing_reference_type()
-                if clothing_type is None:
-                    return
-                self._controller().clothing_var.set(clothing_type)
-            elif self is self._controller().slots.get("parte_arriba"):
-                garment_type = self._controller().ask_clothing_part_type("parte_arriba")
-                if garment_type is None:
-                    return
-                self._controller().upper_clothing_var.set(garment_type)
-            elif (
-                self is self._controller().slots.get("parte_abajo")
-                and not self._controller().bare_legs_var.get()
-            ):
-                garment_type = self._controller().ask_clothing_part_type("parte_abajo")
-                if garment_type is None:
-                    return
-                self._controller().lower_clothing_var.set(garment_type)
+            if not clothing_type_preselected:
+                if self is self._controller().slots.get("ropa"):
+                    clothing_type = self._controller().ask_clothing_reference_type()
+                    if clothing_type is None:
+                        return
+                    self._controller().clothing_var.set(clothing_type)
+                elif self is self._controller().slots.get("parte_arriba"):
+                    garment_type = self._controller().ask_clothing_part_type("parte_arriba")
+                    if garment_type is None:
+                        return
+                    self._controller().upper_clothing_var.set(garment_type)
+                elif (
+                    self is self._controller().slots.get("parte_abajo")
+                    and not self._controller().bare_legs_var.get()
+                ):
+                    garment_type = self._controller().ask_clothing_part_type("parte_abajo")
+                    if garment_type is None:
+                        return
+                    self._controller().lower_clothing_var.set(garment_type)
             img = ImageOps.exif_transpose(Image.open(path))
             img.load()
             img = img.convert("RGB")
