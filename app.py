@@ -13,7 +13,7 @@ import queue
 import threading
 from io import BytesIO
 # Esta distribución independiente usa su propia configuración y comienza limpia una sola vez.
-os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.81GOOGLE")
+os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.81b Google")
 os.environ["CAMBIADOR_GOOGLE_SOLO_MONO"] = "1"
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 os.environ["CAMBIADOR_START_HIDDEN"] = "1"
