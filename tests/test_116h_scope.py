@@ -3,10 +3,11 @@ import json
 import os
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 from cambiador.prompts import PromptMixin
-from cambiador.referencias import image_index_manifest
+from cambiador.referencias import image_index_manifest, image_attachment_label, attachment_sequence_manifest
 from cambiador.envio_google_api import save_generated_image_webp, has_attached_message_file
 import cambiador.configuracion as config_module
 from PIL import Image
@@ -200,6 +201,57 @@ class Cambiador186ScopeTests(unittest.TestCase):
     def test_build_version_is_186(self):
         self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.86")', APP)
         self.assertIn('APP_VERSION = "1.86"', (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8"))
+
+
+    def test_each_gemini_image_is_preceded_by_its_own_role_label(self):
+        api_source = (ROOT / "cambiador" / "envio_google_api.py").read_text(encoding="utf-8")
+        label_position = api_source.index("types.Part.from_text(text=image_attachment_label")
+        image_position = api_source.index("types.Part.from_bytes(data=data, mime_type=mime)", label_position)
+        self.assertLess(label_position, image_position)
+        self.assertIn("for path, data, mime in image_files:", api_source)
+
+    def test_traditional_manifest_matches_the_actual_image_attachment_order(self):
+        files = [
+            "Texto_1_Reglas_generales.txt",
+            "Complemento_Integridad_Visual.txt",
+            "mono.jpg",
+            "fondo.jpg",
+            "peinado.jpg",
+            "mensaje.txt",
+        ]
+        manifest = attachment_sequence_manifest(files)
+        self.assertLess(manifest.index("IMAGEN 1 — ARCHIVO mono.jpg"), manifest.index("IMAGEN 2 — ARCHIVO fondo.jpg"))
+        self.assertLess(manifest.index("IMAGEN 2 — ARCHIVO fondo.jpg"), manifest.index("IMAGEN 3 — ARCHIVO peinado.jpg"))
+        self.assertIn("REFERENCIA DE PEINADO", image_attachment_label("peinado.jpg", 3))
+
+    def test_google_results_directory_migrates_from_previous_version_only(self):
+        original_file = config_module.CONFIG_FILE
+        old_clean = os.environ.get("CAMBIADOR_INDEPENDIENTE_LIMPIO")
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            config_module.CONFIG_FILE = root / "Cambiador_1.86_configuracion.json"
+            old_config = root / "Cambiador_1.85_configuracion.json"
+            chosen = str(root / "Google elegido")
+            old_config.write_text(
+                json.dumps({
+                    "directorios": {"google_resultados": chosen, "imagenes": "NO_MIGRAR"},
+                    "ajustes": {"no_migrar": True},
+                }),
+                encoding="utf-8",
+            )
+            os.environ.pop("CAMBIADOR_INDEPENDIENTE_LIMPIO", None)
+            try:
+                with mock.patch.object(config_module, "app_folder", return_value=root):
+                    loaded = config_module.load_config()
+                    self.assertEqual(loaded["directorios"]["google_resultados"], chosen)
+                    self.assertNotEqual(loaded["directorios"]["imagenes"], "NO_MIGRAR")
+            finally:
+                config_module.CONFIG_FILE = original_file
+                if old_clean is None:
+                    os.environ.pop("CAMBIADOR_INDEPENDIENTE_LIMPIO", None)
+                else:
+                    os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = old_clean
+
 
 
 if __name__ == "__main__":
