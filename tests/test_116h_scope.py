@@ -167,6 +167,7 @@ class Cambiador186ScopeTests(unittest.TestCase):
 
     def test_google_api_does_not_send_mensaje_twice(self):
         self.assertTrue(has_attached_message_file(["Texto_1_Reglas_generales.txt", "mensaje.txt"]))
+        self.assertTrue(has_attached_message_file(["Texto_1_Reglas_generales.txt", "mensaje_gemini.txt"]))
         self.assertFalse(has_attached_message_file(["Texto_1_Reglas_generales.txt", "mono.jpg"]))
 
     def test_google_results_directory_is_loaded_saved_and_selectable(self):
