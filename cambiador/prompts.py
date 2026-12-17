@@ -123,11 +123,11 @@ class PromptMixin:
         return style_var.get() if style_var is not None else "Fotorealista"
 
     def prompt_language(self):
-        """Use English only for Funko; every other image-generation style remains Spanish."""
-        return "en" if self.selected_image_style() == "Funko" else "es"
+        """Todas las instrucciones de generación se redactan exclusivamente en castellano."""
+        return "es"
 
     def image_style_line_en(self):
-        """Builds the Funko-only image instructions entirely in English."""
+        """Genera en castellano las instrucciones específicas del estilo Funko."""
         if self.selected_image_style() != "Funko":
             return ""
 
@@ -250,11 +250,11 @@ class PromptMixin:
         )
 
     def image_style_line_es(self):
-        """Compatibility alias: Funko instructions are generated in English."""
+        """Alias de compatibilidad para el bloque Funko, redactado en castellano."""
         return self.image_style_line_en()
 
     def image_style_prompt_line(self):
-        """Return the selected style block in its required language."""
+        """Devuelve el bloque del estilo seleccionado, siempre en castellano."""
         if self.selected_image_style() == "Funko":
             return self.image_style_line_en()
 
