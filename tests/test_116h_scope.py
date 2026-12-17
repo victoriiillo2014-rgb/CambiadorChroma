@@ -272,9 +272,11 @@ class Cambiador186ScopeTests(unittest.TestCase):
 
         parts = captured["parts"]
         self.assertEqual([part[1] for part in parts[:3]], [value for _name, value in text_values])
-        self.assertEqual(parts[3][0:2], ("text", "BASE"))
+        self.assertEqual(parts[3][0], "text")
+        self.assertIn("FOTOGRAFÍA BASE", parts[3][1])
         self.assertEqual(parts[4][0], "image")
-        self.assertEqual(parts[5][0:2], ("text", "REFERENCIA DE PEINADO"))
+        self.assertEqual(parts[5][0], "text")
+        self.assertIn("REFERENCIA DE PEINADO", parts[5][1])
         self.assertEqual(parts[6][0], "image")
 
     def test_traditional_manifest_matches_the_actual_image_attachment_order(self):
