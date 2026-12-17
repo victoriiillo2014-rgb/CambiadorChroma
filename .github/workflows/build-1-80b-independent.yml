@@ -1,4 +1,4 @@
-name: Cambiador 1.80bb independiente — build de prueba
+name: Cambiador 1.80b independiente — build de prueba
 
 on:
   push:
@@ -66,9 +66,9 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.80bb independiente" | Out-Null
-          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.80bb independiente/" -Recurse -Force
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.80bb independiente/Modelos" | Out-Null
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.80b independiente" | Out-Null
+          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.80b independiente/" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.80b independiente/Modelos" | Out-Null
           @"
           CAMBIADOR 1.80 — INDEPENDIENTE (PRUEBA)
 
@@ -76,8 +76,8 @@ jobs:
           Esta es una build de pruebas que incorpora los módulos Generador 2.0 y Revisor.
           Comprueba su comportamiento antes de usarla como instalación habitual.
           Conserva intactos tus archivos y carpetas de la instalación anterior.
-          "@ | Set-Content -Path "paquete/Cambiador 1.80bb independiente/LEEME.txt" -Encoding utf8
-          Compress-Archive -Path "paquete/Cambiador 1.80bb independiente/*" -DestinationPath "Cambiador-1.80b-independiente-prueba.zip" -Force
+          "@ | Set-Content -Path "paquete/Cambiador 1.80b independiente/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete/Cambiador 1.80b independiente/*" -DestinationPath "Cambiador-1.80b-independiente-prueba.zip" -Force
 
       - name: Publicar ZIP como artefacto
         uses: actions/upload-artifact@v4
@@ -90,7 +90,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.80b-independiente-prueba
-          name: Cambiador 1.80bb independiente — prueba
+          name: Cambiador 1.80b independiente — prueba
           prerelease: true
           draft: false
           make_latest: false
