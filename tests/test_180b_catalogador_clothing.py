@@ -8,7 +8,7 @@ class CatalogadorClothingFolderTests(unittest.TestCase):
         expected = {
             "Vestido": "vestido",
             "Conjunto de dos prendas": "conjunto_dos_prendas",
-            "Traje de baño": "traje_bano",
+            "Traje de baño": "traje_de_bano",
             "Conjunto deportivo": "conjunto_deportivo",
             "Mono": "mono",
             "Body": "body",
