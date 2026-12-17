@@ -173,4 +173,4 @@ def deduplicate_semantic_sentences(text: str, threshold: float = 0.965) -> str:
         if kept:
             output.append(" ".join(sentence for _piece, sentence in sorted(kept)))
         # Las líneas compuestas únicamente por una repetición se omiten.
-    return "\n".join(output)
+    return "\n".join(output).rstrip()
