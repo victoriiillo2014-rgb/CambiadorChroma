@@ -1,0 +1,50 @@
+name: Crear parche mínimo del traductor Gemini
+
+on:
+  push:
+    branches: [1.86-trabajo]
+    paths:
+      - "cambiador/adaptador_gemini.py"
+      - "parche_adaptador_gemini.py"
+      - ".github/workflows/parche-gemini-186.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: parche-gemini-186
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pyinstaller
+
+      - name: Comprobar sintaxis de los dos archivos
+        run: |
+          python -m py_compile parche_adaptador_gemini.py cambiador/adaptador_gemini.py
+
+      - name: Compilar únicamente el parcheador
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onefile --windowed
+          --name Parche-Cambiador-1.86
+          --add-data "cambiador/adaptador_gemini.py;payload"
+          parche_adaptador_gemini.py
+
+      - name: Publicar solo el EXE parcheador
+        uses: actions/upload-artifact@v4
+        with:
+          name: Parche-Cambiador-1.86-Gemini
+          path: dist/Parche-Cambiador-1.86.exe
+          if-no-files-found: error
