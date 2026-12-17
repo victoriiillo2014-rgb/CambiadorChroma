@@ -264,7 +264,7 @@ def reference_priority_rules_es(references):
         "PROHIBICIÓN DE LIBERTADES CREATIVAS: no añadas, elimines, sustituyas, embellezcas, neutralices ni inventes elementos por iniciativa propia. Ejecuta literalmente los cambios autorizados y conserva todo lo demás.",
         "COMPROBACIÓN FINAL: antes de entregar, verifica por separado la identidad BASE, la persona principal y las personas secundarias del FONDO, la postura completa, la lateralidad de cada extremidad, el peinado y la trayectoria de recogidos, cada prenda, ambos zapatos y los demás atributos seleccionados. Si una referencia está adjunta, comprueba que su atributo aparece realmente aplicado. Corrige cualquier omisión sin estropear los aciertos."
     ]
-    return "\\n\\n".join(lines)
+    return "\n\n".join(lines)
 
 def image_index_manifest(base_filename, references, language="es"):
     """Build the numbered, exclusive image map in the selected prompt language."""
