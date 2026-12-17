@@ -258,7 +258,7 @@ class Cambiador186ScopeTests(unittest.TestCase):
                 target = root / filename
                 target.write_text(value, encoding="utf-8")
                 files.append(str(target))
-            for filename, value in (("mono.jpg", b"BASE"), ("peinado.jpg", b"PEINADO")):
+            for filename, value in (("mono.jpg", b"BASE"), ("original.jpg", b"BASE"), ("peinado.jpg", b"PEINADO")):
                 target = root / filename
                 target.write_bytes(value)
                 files.append(str(target))
@@ -273,11 +273,15 @@ class Cambiador186ScopeTests(unittest.TestCase):
         parts = captured["parts"]
         self.assertEqual([part[1] for part in parts[:3]], [value for _name, value in text_values])
         self.assertEqual(parts[3][0], "text")
-        self.assertIn("FOTOGRAFÍA BASE", parts[3][1])
-        self.assertEqual(parts[4][0], "image")
-        self.assertEqual(parts[5][0], "text")
-        self.assertIn("REFERENCIA DE PEINADO", parts[5][1])
-        self.assertEqual(parts[6][0], "image")
+        self.assertIn("fotografías duplicadas", parts[3][1])
+        self.assertIn("original.jpg", parts[3][1])
+        self.assertEqual(parts[4][0], "text")
+        self.assertIn("FOTOGRAFÍA BASE", parts[4][1])
+        self.assertEqual(parts[5][0], "image")
+        self.assertEqual(parts[6][0], "text")
+        self.assertIn("IMAGEN 3", parts[6][1])
+        self.assertIn("REFERENCIA DE PEINADO", parts[6][1])
+        self.assertEqual(parts[7][0], "image")
 
     def test_traditional_manifest_matches_the_actual_image_attachment_order(self):
         files = [
