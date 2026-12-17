@@ -4275,6 +4275,8 @@ class App(PromptMixin, BaseTk):
         save_config(self.cfg)
 
         try:
+            self.status.configure(text="Comprobando el reparto y el orden de todas las fotografías…")
+            self.update_idletasks()
             parts = self.build_prompts_multi_phase(full_order)
             if len(parts) < 2:
                 raise RuntimeError("La generación no necesita dividirse en varias partes.")
@@ -4338,6 +4340,8 @@ class App(PromptMixin, BaseTk):
                         f"La parte {index + 1} necesitaría {attached_files} archivos; el máximo permitido es 10."
                     )
 
+            self.status.configure(text="Verificando que todas las fotografías y documentos están guardados…")
+            self.update_idletasks()
             package_dir = create_model_package(self.cfg)
             self._pending_package_cleanup = package_dir
             phase_dirs = []
