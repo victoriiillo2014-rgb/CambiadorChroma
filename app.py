@@ -4240,12 +4240,21 @@ class App(PromptMixin, BaseTk):
         message_path = package_dir / "mensaje_gemini.txt"
         gemini_prompt = build_gemini_prompt(master_prompt, files)
         message_path.write_text(gemini_prompt, encoding="utf-8")
-        # El texto adaptado va primero para que Gemini lea las prioridades antes
-        # de los documentos maestros completos y de las fotografías.
+        # Los dos documentos maestros ya están incluidos íntegramente en
+        # master_prompt. No se vuelven a adjuntar: Gemini recibe una sola copia.
+        embedded_rules = "INICIO ÍNTEGRO DE LOS DOCUMENTOS MAESTROS" in str(master_prompt)
+        master_rule_files = {
+            "texto_1_reglas_generales.txt",
+            "complemento_integridad_visual.txt",
+        }
         gemini_files = [str(message_path)]
         gemini_files.extend(
             str(filename) for filename in files
             if Path(filename).name.casefold() not in ("mensaje.txt", "mensaje_gemini.txt")
+            and not (
+                embedded_rules
+                and Path(filename).name.casefold() in master_rule_files
+            )
         )
         return gemini_files, gemini_prompt
 
@@ -4267,8 +4276,20 @@ class App(PromptMixin, BaseTk):
 
         def worker():
             try:
+                message_source = next(
+                    (
+                        Path(filename) for filename in files
+                        if Path(filename).name.casefold() == "mensaje.txt"
+                    ),
+                    None,
+                )
+                if message_source is None or not message_source.is_file():
+                    raise FileNotFoundError("No se encuentra mensaje.txt en el paquete Gemini.")
+                gemini_files, gemini_prompt = self._prepare_gemini_package(
+                    files, prompt, message_source.parent
+                )
                 chat, saved_images = send_package(
-                    getattr(self, "_certified_chat", None), files, prompt,
+                    getattr(self, "_certified_chat", None), gemini_files, gemini_prompt,
                     output_dir, phase_label,
                 )
                 def success():
@@ -4353,11 +4374,8 @@ class App(PromptMixin, BaseTk):
                 message_path.write_text(prompt, encoding="utf-8")
 
             if self.cfg.get("modo_envio", "tradicional") == "certificado":
-                gemini_files, gemini_prompt = self._prepare_gemini_package(
-                    files, prompt, phase_dir
-                )
                 self._send_certified_package(
-                    gemini_files, gemini_prompt,
+                    files, prompt,
                     self._google_results_directory(phase_dir.parent),
                     f"parte_{step_number}", step_number,
                 )
@@ -5340,11 +5358,8 @@ class App(PromptMixin, BaseTk):
                     self.last_package_file.write_text(self.last_package_dir, encoding="utf-8")
                 except Exception:
                     pass
-                gemini_files, gemini_prompt = self._prepare_gemini_package(
-                    files, prompt, package_dir
-                )
                 self._send_certified_package(
-                    gemini_files, gemini_prompt,
+                    files, prompt,
                     self._google_results_directory(package_dir), "unico"
                 )
                 return
