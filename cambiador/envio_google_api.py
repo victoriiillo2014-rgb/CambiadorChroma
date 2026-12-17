@@ -85,7 +85,12 @@ def send_package(chat, files, prompt, output_dir, phase_label=""):
     for index, image_data in enumerate(image_parts, 1):
         image = Image.open(BytesIO(image_data))
         image.load()
-        target = output_dir / f"Resultado_Gemini_{phase_label or 'final'}_{index}.png"
-        image.save(target, format="PNG")
+        target = output_dir / f"Resultado_Gemini_{phase_label or 'final'}_{index}.webp"
+        try:
+            image.save(target, format="WEBP", quality=95, method=6)
+        except Exception as exc:
+            raise RuntimeError(
+                "No se pudo guardar la imagen en WebP. Comprueba que Pillow tenga soporte WebP."
+            ) from exc
         saved.append(str(target))
     return client_chat, saved
