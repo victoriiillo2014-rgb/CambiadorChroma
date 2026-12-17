@@ -77,12 +77,6 @@ class PromptMixin:
         for filename, source_path in documents:
             destination = target_dir / filename
             content = source_path.read_text(encoding="utf-8")
-            if filename == "Texto_1_Reglas_generales.txt":
-                # Se conserva la excepción lingüística original: únicamente Funko usa inglés.
-                if "La única excepción es Funko:" not in content:
-                    raise ValueError(
-                        "El Texto 1 no declara la excepción lingüística exclusiva de Funko."
-                    )
             destination.write_text(content, encoding="utf-8")
             written.append(destination)
         return tuple(written)
@@ -104,11 +98,9 @@ class PromptMixin:
             "la lógica y las instrucciones dinámicas de G. Respeta los activadores, casillas, "
             "recuadros y límites de autorización: una comprobación no concede permiso para "
             "modificar una zona y ningún procedimiento especial se activa si no corresponde. "
-            "Todas las instrucciones generales y de cualquier estilo distinto de Funko deben estar "
-            "redactadas exclusivamente en castellano. EXCEPCIÓN ÚNICA: el bloque específico de Funko, "
-            "incluidos Moments, sus acabados y todos los textos de su embalaje, debe estar redactado "
-            "exclusivamente en inglés. No dupliques instrucciones en ambos idiomas ni mezcles idiomas "
-            "dentro de un mismo bloque específico. "
+            "Todas las instrucciones, incluidas las de Funko y Moments, deben estar redactadas exclusivamente en castellano. "
+            "Los únicos textos en otro idioma serán palabras literales que deban aparecer impresas en el embalaje del diseño solicitado. "
+            "No dupliques instrucciones en dos idiomas ni mezcles idiomas dentro de un mismo bloque. "
             "Conserva todo lo que ya sea correcto y corrige únicamente defectos reales confirmados."
         )
         return instruction + "\n\n" + prompt
@@ -1872,11 +1864,7 @@ class PromptMixin:
 
         if moments_mode:
             lines.append(
-                "MOMENTS BACKGROUND: use fondo.jpg as the panoramic diorama setting. Analyze the environment "
-                "and preserve its layout, perspective, objects and lighting. Completely remove any person "
-                "appearing in that photograph and naturally reconstruct only the areas they obscured. The "
-                "Funko figure replaces that person in the exact same scene location. Whether to copy that "
-                "person's posture is governed by the specific Funko Pop! Moments instruction."
+                "FONDO DE MOMENTS: utiliza fondo.jpg como escenario panorámico del diorama. Analiza el entorno y conserva su distribución, perspectiva, objetos e iluminación. Elimina a cualquier persona que aparezca en esa fotografía y reconstruye únicamente las zonas que ocultaba. La figura Funko sustituye a esa persona en la misma ubicación exacta. La instrucción específica de Funko Pop! Moments determina si debe copiarse su postura."
             )
         else:
             category_rule(
@@ -1912,10 +1900,7 @@ class PromptMixin:
 
         if moments_mode and not respect_background_pose and self.slots["pose"].image is None and not self.pose_text.get().strip():
             lines.append(
-                "MOMENTS POSE — NO MODE: do not copy the background person's posture. Keep the figure "
-                "in that person's exact location, but apply the pose explicitly defined by the user's "
-                "additional Cambiador instructions. If no specific pose is provided, use a natural, "
-                "stable Funko pose without moving the figure."
+                "POSE DE MOMENTS — SIN MODO DE COPIA: no copies la postura de la persona del fondo. Mantén la figura en su ubicación exacta y aplica la postura definida expresamente en las instrucciones adicionales del usuario para Cambiador. Si no se indica ninguna postura concreta, utiliza una postura Funko natural y estable sin mover la figura."
             )
 
         if self.slots["pose"].image is None and not moments_mode:
@@ -1989,9 +1974,7 @@ class PromptMixin:
         )
         if self.selected_image_style() == "Funko":
             lines.append(
-                "FINAL FUNKO OUTPUT: return exactly one complete image in the selected Funko format. "
-                "Preserve the authoritative scene, pose, framing and aspect ratio unchanged; do not create "
-                "alternative versions or collages."
+                "ENTREGA FINAL FUNKO: devuelve exactamente una imagen completa en el formato Funko seleccionado. Conserva sin cambios la escena, la postura, el encuadre y la proporción que tienen autoridad; no crees versiones alternativas ni collages."
             )
         else:
             lines.append("ENTREGA FINAL DEL ESTILO: devuelve exactamente una imagen completa con el estilo visual seleccionado. Conserva sin cambios la escena, postura, encuadre y proporción que tienen autoridad; no crees versiones alternativas ni collages.")
