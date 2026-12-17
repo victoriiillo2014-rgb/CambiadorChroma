@@ -14,6 +14,7 @@ import threading
 from io import BytesIO
 # Esta distribución independiente usa su propia configuración y comienza limpia una sola vez.
 os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.81GOOGLE")
+os.environ["CAMBIADOR_GOOGLE_SOLO_MONO"] = "1"
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 os.environ["CAMBIADOR_START_HIDDEN"] = "1"
 import re
@@ -4000,6 +4001,15 @@ class App(PromptMixin, BaseTk):
         """Prepara el diseño y envía la generación directamente a Google."""
         if not self.slots["base"].image:
             messagebox.showwarning("Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).", parent=self)
+            getattr(self, "_close_generation_wait", lambda: None)()
+            return
+        if os.environ.get("CAMBIADOR_GOOGLE_SOLO_MONO") == "1" and self.base_is_normal:
+            messagebox.showwarning(
+                "Esta versión Google utiliza solo mono chroma",
+                "La versión Google funciona exclusivamente con una fotografía BASE de mono chroma. "
+                "No incluye los modos Con ropa, Solo uñas ni los escenarios de VickIA.",
+                parent=self,
+            )
             getattr(self, "_close_generation_wait", lambda: None)()
             return
         try:
