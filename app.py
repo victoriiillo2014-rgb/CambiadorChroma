@@ -3500,6 +3500,7 @@ class App(PromptMixin, BaseTk):
         google_output_entry = ttk.Entry(
             google_frame, textvariable=google_output_var
         )
+        original_google_output = google_output_var.get().strip()
         google_output_entry.grid(
             row=3, column=1, columnspan=2, sticky="ew", padx=3, pady=(10, 4)
         )
@@ -3533,6 +3534,7 @@ class App(PromptMixin, BaseTk):
         buttons.pack(anchor="e", pady=(10, 0))
 
         def save_initial_settings(close_window=True):
+            nonlocal original_google_output
             # Guardado explícito y transaccional: no cambia la configuración
             # activa hasta que el archivo se haya escrito correctamente.
             candidate = dict(self.cfg)
