@@ -1842,6 +1842,9 @@ class PromptMixin:
         elif hair_color != "Automático":
             hair_detail += f" COLOR DE PELO SELECCIONADO: {hair_color}. Si es un código hexadecimal, úsalo como referencia cromática aproximada. El color es independiente del peinado: modifica únicamente el color y conserva intactos corte, forma, longitud, volumen, capas, raya, dirección y distribución del cabello."
         if self.slots["peinado"].image is not None:
+            hair_detail = (
+                "PRIORIDAD ABSOLUTA DE LA REFERENCIA PEINADO: Esta referencia es la autoridad del cabello y sustituye el peinado de BASE. Debes cambiar el cabello de BASE para reproducir el corte, forma, longitud, volumen, raya, flequillo, dirección y textura visibles en peinado.jpg. Está prohibido conservar el peinado de BASE por preferencia o inercia. La referencia solo puede cambiar el cabello; identidad, rostro, piel, anatomía, pose y todo lo demás siguen perteneciendo a BASE. " + hair_detail
+            )
             preserve_base_hair_color = bool(self.hair_ref_preserve_color_var.get())
             if preserve_base_hair_color:
                 if hair_color == "Automático" or hair_color == "Fantasía sin tono seleccionado":
