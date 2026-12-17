@@ -35,7 +35,7 @@ _DIRECTIVE = re.compile(
     r"elimin\w*|retir\w*)\b",
     re.IGNORECASE,
 )
-_SENTENCE = re.compile(r"(?<=[.!?;])\s+(?=[A-ZÁÉÍÓÚÜÑ¿¡])")
+_SENTENCE = re.compile(r"(?<=[.!?])\s+|(?<=;)\s+")
 
 
 def _norm(value: str) -> str:
