@@ -273,7 +273,7 @@ class PromptMixin:
                 "accesorios, gafas, maquillaje, uñas, objetos, fondo, punto de vista, recorte, encuadre y "
                 "cada detalle específico de las referencias. Cambia únicamente el tratamiento ilustrado. "
                 "No añadas personajes de videojuegos, armas, vehículos, escenarios, logotipos, títulos, "
-                "marcas de agua, elementos de interfaz, barras de carga ni textos como CARGANDO o el título del videojuego "
+                "marcas de agua, elementos de interfaz, barras de carga ni textos como CARGANDO o el título del videojuego. "
                 "La ilustración final no debe contener logotipos ni letras añadidas."
             )
         return scope + (
