@@ -880,6 +880,29 @@ class PromptMixin:
             "modificar ese rasgo cuando las instrucciones indiquen que debe conservarse. Aplica el plan de "
             "forma coherente a toda la imagen y a cada persona; no te limites a repetir las opciones como una lista."
         )
+        # Mapa explícito de autoridad: deja claro qué fuente manda sobre cada atributo.
+        prompt += (
+            "\\n\\nMAPA GENERAL DE AUTORIDAD — QUÉ MANDA SOBRE QUÉ (OBLIGATORIO): "
+            "IDENTIDAD, rostro, rasgos faciales, piel y anatomía no seleccionados: manda BASE. "
+            "Cualquier cambio que el usuario haya seleccionado expresamente manda sobre el rasgo equivalente de BASE; "
+            "no conserves primero el rasgo original para volver a sustituirlo después (regla de cambios inversa). "
+            "PEINADO: si hay fotografía en la casilla PEINADO, esa referencia manda sobre el cabello de BASE "
+            "en corte, forma, longitud, volumen, raya, flequillo, textura, dirección y recogido; los selectores "
+            "capilares expresos mandan únicamente sobre sus propios atributos. Si no hay referencia ni cambio "
+            "capilar, manda el cabello de BASE. Ninguna otra referencia puede modificarlo. "
+            "POSE: si hay fotografía POSE, manda sobre toda la postura corporal; si no la hay, puede mandar "
+            "la postura de la persona principal de FONDO cuando sea utilizable; si tampoco existe, manda la pose de BASE. "
+            "FONDO: manda sobre escenario, entorno, objetos, perspectiva, punto de vista, encuadre, iluminación "
+            "y composición espacial; nunca sobre la identidad ni sobre el diseño de ropa o el cabello. "
+            "ROPA, PARTE DE ARRIBA y PARTE DE ABAJO: cada referencia manda exclusivamente sobre la prenda "
+            "de su categoría; los selectores expresos prevalecen solo en el atributo que modifican. "
+            "CALZADO, UÑAS, MAQUILLAJE, ACCESORIOS y TATUAJES: cada referencia manda únicamente sobre su "
+            "categoría y ubicación seleccionadas. No traslades rasgos de una categoría a otra. "
+            "En caso de conflicto, prevalece la instrucción expresa del usuario para ese atributo concreto; "
+            "después, la referencia dedicada de esa categoría; para todo lo no modificado, BASE. "
+            "La imagen generada en una fase anterior sirve para continuidad, pero nunca desplaza estas autoridades."
+        )
+
         # En modo Vestido, cada atributo tiene una única fuente de autoridad.
         if str(self.clothing_var.get()).strip().lower() == "vestido":
             prompt += (
