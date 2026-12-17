@@ -1304,19 +1304,12 @@ class PromptMixin:
 
         if full_order is None:
             _full_prompt, full_order = self.build_prompt()
-        pose_filename = FILE_NAMES.get("pose") if self._pose_reference_active() else None
-        has_pose_reference = bool(
-            pose_filename and any(item.get("filename") == pose_filename for item in full_order)
-        )
-        # POSE se adjunta también a cada continuación para que referencias posteriores,
-        # como PEINADO, no puedan desplazar ni hacer perder la postura elegida.
-        repeated_pose_reservation = 1 if has_pose_reference else 0
         first_part_capacity, continuation_capacity = attachment_reference_capacities(
             max_attachments=max_attachments,
             first_fixed_attachments=first_fixed_attachments,
             continuation_fixed_attachments=continuation_fixed_attachments,
             first_reserved_attachments=first_reserved_attachments,
-            continuation_reserved_attachments=continuation_reserved_attachments + repeated_pose_reservation,
+            continuation_reserved_attachments=continuation_reserved_attachments,
         )
         total = len(full_order)
         if total <= first_part_capacity:
@@ -1361,13 +1354,9 @@ class PromptMixin:
             first_fixed_attachments=first_fixed_attachments,
             continuation_fixed_attachments=continuation_fixed_attachments,
             first_reserved_attachments=first_reserved_attachments,
-            continuation_reserved_attachments=continuation_reserved_attachments + repeated_pose_reservation,
+            continuation_reserved_attachments=continuation_reserved_attachments,
             priority_filenames=priority_filenames,
         )
-        if has_pose_reference:
-            pose_item = next(item for item in full_order if item.get("filename") == pose_filename)
-            for continuation_chunk in chunks[1:]:
-                continuation_chunk.append(pose_item)
         first_part_names = {item["filename"] for item in chunks[0]}
         missing_priority = [
             filename for filename in dict.fromkeys(priority_filenames)
