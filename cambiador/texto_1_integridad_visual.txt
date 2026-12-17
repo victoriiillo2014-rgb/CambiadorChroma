@@ -15,7 +15,7 @@ Reglas obligatorias durante todo el encargo y todas sus partes. Se aplican al co
 
 Este documento reúne las reglas generales comunes de integridad visual, coherencia física, fidelidad y calidad fotográfica. Se aplica junto con el único mensaje de instrucciones que construye Cambiador. No existen modalidades «breve» y «detallada», ni deben generarse versiones paralelas, resúmenes alternativos o bloques generales duplicados. Todas las instrucciones aplicables forman un único encargo coherente.
 
-Todo el contenido de Cambiador se redacta exclusivamente en castellano: interfaz, explicaciones, descripciones, instrucciones internas, reglas, referencias y prompts finales. No se redactan instrucciones en inglés, no se repiten instrucciones en dos idiomas ni se mantienen traducciones paralelas. Esta norma se aplica a todos los estilos y funciones, incluido Funko y Moments. Los textos literales que deban aparecer impresos en un embalaje o diseño se conservan únicamente cuando formen parte del contenido visual solicitado. Las instrucciones exclusivas de VickIA permanecen en su apartado específico y solo se aplican cuando corresponda: no se duplican aquí ni se convierten en reglas generales para otros modos.
+Todo el contenido de Cambiador se redacta exclusivamente en castellano: interfaz, explicaciones, descripciones, instrucciones internas, reglas, referencias y instrucciones finales. No se redactan instrucciones en inglés, no se repiten instrucciones en dos idiomas ni se mantienen traducciones paralelas. Esta norma se aplica a todos los estilos y funciones, incluido Funko y Moments. Los textos literales que deban aparecer impresos en un embalaje o diseño se conservan únicamente cuando formen parte del contenido visual solicitado. Las instrucciones exclusivas de VickIA permanecen en su apartado específico y solo se aplican cuando corresponda: no se duplican aquí ni se convierten en reglas generales para otros modos.
 
 ### Principio rector — IMPEDIR LIBERTADES CREATIVAS DE LA IA
 
@@ -142,7 +142,7 @@ Las costuras deben ser continuas y seguir líneas reales de patronaje. Los bolsi
 
 Las trabillas, correas, tirantes, lazos, cordones, nudos y cintas deben tener grosor, recorrido y puntos de unión físicamente posibles. Los paneles elásticos y las zonas fruncidas deben mostrar una construcción natural.
 
-En prendas complejas, como cazadoras biker, monos vaqueros o chaquetas con múltiples cierres, todos los elementos deben encajar mecánicamente: hebillas con sus cinturones, ojales alineados, broches simétricos y cremalleras con dientes y tiradores completos. Una cremallera que atraviese una cintura elástica debe integrarse de forma compatible con la confección.
+En prendas complejas, como cazadoras de estilo motorista, monos vaqueros o chaquetas con múltiples cierres, todos los elementos deben encajar mecánicamente: hebillas con sus cinturones, ojales alineados, broches simétricos y cremalleras con dientes y tiradores completos. Una cremallera que atraviese una cintura elástica debe integrarse de forma compatible con la confección.
 
 Evitar costuras interrumpidas sin explicación, cierres flotantes, botones deformados, cremalleras sin dientes, tiradores inexistentes y elementos que se fundan con la tela.
 
@@ -150,19 +150,19 @@ Evitar costuras interrumpidas sin explicación, cierres flotantes, botones defor
 
 ### Instrucciones vigentes de la rama G
 
-Diferencia algodón, punto, lana, denim, cuero, polipiel, vinilo, satén, pelo sintético, metal, plástico y mimbre. Trama, grano, fibras, pliegues y tensión compatibles con cada material. Estampados, cuadros, rayas, rejillas y lentejuelas siguen la superficie y la perspectiva. Brillos siguiendo volúmenes y pliegues.
+Diferencia algodón, punto, lana, tejido vaquero, cuero, polipiel, vinilo, satén, pelo sintético, metal, plástico y mimbre. Trama, grano, fibras, pliegues y tensión compatibles con cada material. Estampados, cuadros, rayas, rejillas y lentejuelas siguen la superficie y la perspectiva. Brillos siguiendo volúmenes y pliegues.
 
 ### Desarrollo complementario del texto anterior
 
-Cada material debe conservar sus propiedades visuales y físicas. El denim debe mostrar su granulado diagonal característico, costuras, trabillas, botones y arrugas naturales. Los tejidos elásticos deben deformarse según la tensión y el movimiento del cuerpo.
+Cada material debe conservar sus propiedades visuales y físicas. El tejido vaquero debe mostrar su granulado diagonal característico, costuras, trabillas, botones y arrugas naturales. Los tejidos elásticos deben deformarse según la tensión y el movimiento del cuerpo.
 
-En leggings deportivos sin costuras, las zonas de punto acanalado deben seguir la anatomía, la tensión y las arrugas de caderas y rodillas. Los estampados elásticos, como el tie-dye, deben estirarse y deformarse con el tejido de manera continua, sin cortes, discontinuidades ni patrones que parezcan pegados artificialmente sobre el cuerpo.
+En mallas deportivas sin costuras, las zonas de punto acanalado deben seguir la anatomía, la tensión y las arrugas de caderas y rodillas. Los estampados elásticos, como los estampados de teñido irregular, deben estirarse y deformarse con el tejido de manera continua, sin cortes, discontinuidades ni patrones que parezcan pegados artificialmente sobre el cuerpo.
 
 Los estampados gráficos deben conservar sus formas reconocibles, incluyendo caras, ojos, sonrisas y otros detalles. Los motivos repetidos, rejillas, lentejuelas y decoraciones deben mantener una geometría regular y adaptarse a los pliegues de la tela.
 
 Los tejidos brillantes, como el vinilo o el charol sintético, deben presentar reflejos que sigan sus pliegues y curvaturas. Los materiales mates deben conservar su acabado sin recibir reflejos impropios de superficies brillantes. Un estampado de tinta o vinilo mate puede reflejar la luz de forma distinta al tejido que lo rodea, sin que eso constituya un defecto.
 
-Los materiales deben permanecer diferenciados: cuero, algodón, denim, piel, pelo sintético, metal, madera, plástico y otros. Evitar que el pelo se disuelva en una prenda, que la piel se funda con un accesorio o que las texturas se conviertan en manchas.
+Los materiales deben permanecer diferenciados: cuero, algodón, tejido vaquero, piel, pelo sintético, metal, madera, plástico y otros. Evitar que el pelo se disuelva en una prenda, que la piel se funda con un accesorio o que las texturas se conviertan en manchas.
 
 ## 8. Calzado y accesorios
 
@@ -294,7 +294,7 @@ En cada generación o mejora, aprovecha la mayor resolución nativa y la calidad
 
 ### Instrucciones vigentes de la rama G
 
-Distingue errores de generación de rasgos normales: profundidad de campo, bokeh, movimiento, ruido de poca luz, compresión, suavizado de cámara móvil, retoque de piel, reflejos, sombras suaves, grano, enfoque imperfecto y detalles ocultos. Una mano relajada puede quedar recortada; una joya desenfocada; una impresión textil mate sin brillo; un cordón cosido internamente sin ojales. Consérvalos si son plausibles.
+Distingue errores de generación de rasgos normales: profundidad de campo, desenfoque óptico, movimiento, ruido de poca luz, compresión, suavizado de cámara móvil, retoque de piel, reflejos, sombras suaves, grano, enfoque imperfecto y detalles ocultos. Una mano relajada puede quedar recortada; una joya desenfocada; una impresión textil mate sin brillo; un cordón cosido internamente sin ojales. Consérvalos si son plausibles.
 
 ### Desarrollo complementario del texto anterior
 
@@ -324,11 +324,11 @@ A. Cuatro manos superpuestas cubriendo los ojos: cuatro manos diferenciadas, ded
 B. Puesto de manicura: torno eléctrico con cable espiral continuo, patas del soporte metálico bajo la toalla, cerdas de cepillos, lámpara UV, soporte de fresas y lámpara dorada articulada con resortes, tornillos y ventilación; agarres y posturas naturales de técnica y clienta, con sombras realistas.
 C. Manicura con pinzas y dos lámparas articuladas: contacto preciso entre dedos, pinza y uña, presión natural, brazos y hombros ergonómicos, miradas concentradas, mecanismos completos, cables y cabezales definidos.
 D. Dos mujeres usando teléfonos en sillones de salón: agarres naturales, pulgares escribiendo, índice tocando pantalla, nudillos y pliegues, miradas dirigidas al móvil, costuras y pliegues de cojines, reposapiés y pies dentro de recipientes con agua; textiles y luz coherentes.
-E. Cazadora biker de polipiel naranja: cinturón inferior con hebilla metálica y ojales alineados, broches simétricos, cremalleras con dientes y tiradores definidos; mano sujetando el teléfono con agarre anatómico, mano libre relajada, vaqueros con costuras, botón, trabillas y pliegues, sombras del cabello sobre el material naranja.
+E. Cazadora de estilo motorista de polipiel naranja: cinturón inferior con hebilla metálica y ojales alineados, broches simétricos, cremalleras con dientes y tiradores definidos; mano sujetando el teléfono con agarre anatómico, mano libre relajada, vaqueros con costuras, botón, trabillas y pliegues, sombras del cabello sobre el material naranja.
 F. Zapatillas de pelo blanco sobre mimbre: mano que sujeta con pulgar por encima y cuatro dedos por debajo, fibras individuales del pelo sintético, suela moldeada con curvatura, grosor y reborde, peso natural del pie y posición de los dedos; tejido de mimbre geométricamente continuo y sombras de contacto.
-G. Mono vaquero: cuatro bolsillos simétricos, cuello y costuras de sastrería en hombros, cremallera central integrada en la cintura elástica, pulgares y manos naturales dentro de los bolsillos, cordones trenzados de las zapatillas, grano diagonal del denim y pliegues reales.
-H. Leggings tie-dye amarillo/naranja y top blanco: punto acanalado que sigue caderas y rodillas, tensión y arrugas naturales, estampado que se adapta al estiramiento, costuras verticales tipo corsé y fruncidos; textura de piel, luz interior, zócalo, marco de puerta, suelo de madera, sombras y ruido fotográfico coherentes.
-I. Selfie en espejo con chándal rojo brillante: agarre específico y anatómico del iPhone, mano libre relajada con nudillos y pliegues, perspectiva inclinada del espejo y reflejo del teléfono coherentes, brillos de vinilo/polipiel siguiendo los pliegues, cintura y puños elásticos, ruido de poca luz, sombras suaves, colcha texturizada, collage de fotos en pared y planta.
+G. Mono de tejido vaquero: cuatro bolsillos simétricos, cuello y costuras de sastrería en hombros, cremallera central integrada en la cintura elástica, pulgares y manos naturales dentro de los bolsillos, cordones trenzados de las zapatillas, grano diagonal del tejido vaquero y pliegues reales.
+H. Mallas deportivas con estampado de teñido irregular amarillo/naranja y prenda superior blanca: punto acanalado que sigue caderas y rodillas, tensión y arrugas naturales, estampado que se adapta al estiramiento, costuras verticales tipo corsé y fruncidos; textura de piel, luz interior, zócalo, marco de puerta, suelo de madera, sombras y ruido fotográfico coherentes.
+I. Autorretrato en espejo con chándal rojo brillante: agarre específico y anatómico del iPhone, mano libre relajada con nudillos y pliegues, perspectiva inclinada del espejo y reflejo del teléfono coherentes, brillos de vinilo/polipiel siguiendo los pliegues, cintura y puños elásticos, ruido de poca luz, sombras suaves, colcha texturizada, collage de fotos en pared y planta.
 
 ### Desarrollo complementario del texto anterior
 
@@ -338,10 +338,10 @@ Tomar como referencias conceptuales de calidad, sin reproducir literalmente sus 
 - **Puesto de manicura:** torno eléctrico con cable espiral continuo, herramientas funcionales, lámpara articulada con muelles y tornillos, agarre profesional natural y mano de la clienta correctamente apoyada.
 - **Manicura con pinzas:** contacto preciso entre dedos, pinzas y uñas; posturas ergonómicas; miradas dirigidas a la tarea; lámparas, soportes y cables mecánicamente coherentes.
 - **Personas utilizando móviles:** agarres naturales, pulgares y dedos en posiciones funcionales, expresiones espontáneas, mobiliario con costuras y apoyos reales, iluminación interior coherente.
-- **Cazadora biker naranja:** cinturón inferior con hebilla y ojales alineados, broches simétricos, cremalleras con dientes y tiradores definidos, vaqueros con costuras dobles y pelo proyectando sombras reales sobre la prenda.
+- **Cazadora de estilo motorista naranja:** cinturón inferior con hebilla y ojales alineados, broches simétricos, cremalleras con dientes y tiradores definidos, vaqueros con costuras dobles y pelo proyectando sombras reales sobre la prenda.
 - **Chanclas de pelo blanco:** mano sujetando con pulgar por arriba y cuatro dedos por debajo, fibras sintéticas individuales, suela moldeada, pie apoyado naturalmente y mimbre con tejido geométrico y sombras de contacto.
-- **Mono vaquero:** cuatro bolsillos simétricos, pespuntes de patronaje, cremallera central bien construida, manos dentro de bolsillos con pulgares naturales, zapatillas con cordones trenzados y denim con granulado diagonal.
-- **Leggings deportivos y top blanco:** punto acanalado adaptado a la anatomía, estampado elástico que sigue las deformaciones del tejido, costuras verticales tipo corsé, piel natural y fondo doméstico con rodapié, puerta, madera y sombras coherentes.
+- **Mono vaquero:** cuatro bolsillos simétricos, pespuntes de patronaje, cremallera central bien construida, manos dentro de bolsillos con pulgares naturales, zapatillas con cordones trenzados y tejido vaquero con granulado diagonal.
+- **Mallas deportivas y prenda superior blanca:** punto acanalado adaptado a la anatomía, estampado elástico que sigue las deformaciones del tejido, costuras verticales tipo corsé, piel natural y fondo doméstico con rodapié, puerta, madera y sombras coherentes.
 - **Chándal rojo brillante y espejo:** agarre natural del teléfono, mano libre relajada, espejo con perspectiva correcta, reflejos del material siguiendo los pliegues, gomas elásticas bien fruncidas, ruido de poca luz y habitación con decoración coherente.
 
 ## Principio final
@@ -351,7 +351,7 @@ La imagen debe ser físicamente creíble en su conjunto. Cada persona, objeto, p
 **Conservar lo correcto, corregir lo incoherente, no inventar detalles innecesarios y respetar las imperfecciones fotográficas legítimas. La prioridad es el realismo físico y visual, no la perfección artificial.**
 
 ## 18. Tabla de efectos fotográficos legítimos y criterio de corrección
-Pueden ser legítimos: bokeh en plantas o fotografías del fondo, profundidad de campo limitada, ruido de baja iluminación, compresión, suavizado de cámara móvil, retoque de piel, reflejos intensos en vinilo, sombras suaves, joyería desenfocada, manos relajadas parcialmente recortadas, estampados mate, cordones o elásticos integrados en costuras internas y detalles fuera de la resolución. No inventes defectos. Corrige anomalías claras: anatomía imposible, piezas desconectadas, mecanismos incompletos, contactos imposibles, reflejos incompatibles, geometría rota y duplicaciones involuntarias.
+Pueden ser legítimos: desenfoque óptico en plantas o fotografías del fondo, profundidad de campo limitada, ruido de baja iluminación, compresión, suavizado de cámara móvil, retoque de piel, reflejos intensos en vinilo, sombras suaves, joyería desenfocada, manos relajadas parcialmente recortadas, estampados mate, cordones o elásticos integrados en costuras internas y detalles fuera de la resolución. No inventes defectos. Corrige anomalías claras: anatomía imposible, piezas desconectadas, mecanismos incompletos, contactos imposibles, reflejos incompatibles, geometría rota y duplicaciones involuntarias.
 
 ## 19. Coherencia de la composición tras editar a las personas
 Después de sustituir o editar a las personas, comprueba que la composición completa sigue siendo coherente con el Fondo original. Cada persona editada debe conservar una ubicación, escala y orientación compatibles con la figura original que sustituye. Respeta la distribución original de las personas y sus relaciones espaciales con mobiliario, objetos, herramientas y entorno.
@@ -363,7 +363,7 @@ El objetivo es integrar correctamente a las personas nuevas en la escena origina
 ## 20. Integración final del realismo fotográfico
 Aplica el realismo como una propiedad continua de toda la fotografía, no como una mejora aislada de la cara o de las manos. La piel visible de brazos, hombros, cuello, torso, muslos y piernas debe conservar una textura fotográfica natural, con poros sutiles, variaciones tonales y reflejos adecuados a la luz, sin convertirla en una superficie plástica ni añadir imperfecciones exageradas. El cabello, las uñas, la ropa y los objetos deben mantener el mismo nivel de credibilidad que el resto de la escena.
 
-Cuando existan detalles como una chaqueta de cuero, denim, uñas pintadas, una mano sujetando un teléfono, una cama o una planta, reproduce sus materiales y relaciones físicas con precisión: cuero con textura y pliegues, denim con trama y costuras, uñas con acabado real, dedos que sostienen el teléfono con un agarre plausible, ropa de cama con pliegues naturales y plantas con hojas y volumen reconocibles. Estos ejemplos solo se aplican si esos elementos aparecen en la imagen o en las referencias; no los añadas por iniciativa propia.
+Cuando existan detalles como una chaqueta de cuero, tejido vaquero, uñas pintadas, una mano sujetando un teléfono, una cama o una planta, reproduce sus materiales y relaciones físicas con precisión: cuero con textura y pliegues, tejido vaquero con trama y costuras, uñas con acabado real, dedos que sostienen el teléfono con un agarre plausible, ropa de cama con pliegues naturales y plantas con hojas y volumen reconocibles. Estos ejemplos solo se aplican si esos elementos aparecen en la imagen o en las referencias; no los añadas por iniciativa propia.
 
 El detalle debe adaptarse a la composición completa y a las características de la escena original. Mantén los elementos correctos de la referencia y corrige únicamente incoherencias reales. La meta es una fotografía natural, con textura y pequeñas irregularidades legítimas, no una imagen artificialmente perfecta.
 
