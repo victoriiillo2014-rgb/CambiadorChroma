@@ -5,6 +5,8 @@ from pathlib import Path
 
 from cambiador.prompts import PromptMixin
 from cambiador.referencias import image_index_manifest
+from cambiador.envio_google_api import save_generated_image_webp
+from PIL import Image
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,6 +16,17 @@ TEXT1 = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encodin
 
 
 class HScopeTests(unittest.TestCase):
+    def test_generated_image_is_saved_as_real_webp(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            target = Path(temporary) / "Resultado_Gemini_final_1.webp"
+            image = Image.new("RGB", (8, 8), (120, 80, 40))
+            saved = save_generated_image_webp(image, target)
+            self.assertEqual(saved, str(target))
+            self.assertTrue(target.is_file())
+            with Image.open(target) as reopened:
+                self.assertEqual(reopened.format, "WEBP")
+                self.assertEqual(reopened.size, (8, 8))
+
     def test_autoorder_is_explicit_in_text_one(self):
         self.assertIn("ORDEN DIRECTA DE EJECUCIÓN", TEXT1)
         self.assertIn("No esperes a que el usuario vuelva a pedirte que generes", TEXT1)
