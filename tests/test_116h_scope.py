@@ -361,7 +361,7 @@ class GeminiPromptAdapterTests(unittest.TestCase):
         from cambiador.adaptador_gemini import build_gemini_prompt
 
         master = (
-            "INSTRUCCIÓN DINÁMICA DE PRUEBA — conservar todos los cambios seleccionados.\\n"
+            "INSTRUCCIÓN DINÁMICA DE PRUEBA — conservar todos los cambios seleccionados.\n"
             "REVISIÓN FINAL COMPLETA — no omitir ninguna comprobación."
         )
         files = [
@@ -380,7 +380,7 @@ class GeminiPromptAdapterTests(unittest.TestCase):
         self.assertIn("REFERENCIA DE PEINADO", adapted)
         self.assertIn("IMAGEN 3 — ARCHIVO fondo.jpg", adapted)
         self.assertIn("REFERENCIA DE FONDO", adapted)
-        self.assertTrue(adapted.endswith(master + "\\n===== FIN DEL PROMPT MAESTRO ÍNTEGRO ====="))
+        self.assertTrue(adapted.endswith(master + "\n===== FIN DEL PROMPT MAESTRO ÍNTEGRO ====="))
         self.assertEqual(adapted.count(master), 1)
 
     def test_adapter_numbers_continuation_references_after_previous_result(self):
