@@ -4292,12 +4292,9 @@ class App(PromptMixin, BaseTk):
                 for _prompt, order in parts
             ]
             actual_counts = Counter(name for names in part_names for name in names)
-            allowed_counts = expected_counts.copy()
-            if pose_expected and len(parts) > 1:
-                allowed_counts["pose.jpg"] += len(parts) - 1
-            if actual_counts != allowed_counts:
-                missing = list((allowed_counts - actual_counts).elements())
-                unexpected = list((actual_counts - allowed_counts).elements())
+            if actual_counts != expected_counts:
+                missing = list((expected_counts - actual_counts).elements())
+                unexpected = list((actual_counts - expected_counts).elements())
                 raise RuntimeError(
                     "La comprobación previa del reparto ha fallado. "
                     f"Fotografías que faltan: {missing or 'ninguna'}. "
@@ -4305,28 +4302,14 @@ class App(PromptMixin, BaseTk):
                     f"Reparto detectado: {part_names}"
                 )
 
-            if pose_expected:
-                if not parts or "pose.jpg" not in part_names[0]:
-                    raise RuntimeError("POSE debe estar incluida en la primera parte.")
-                for part_number, names in enumerate(part_names[1:], start=2):
-                    if names.count("pose.jpg") != 1:
-                        raise RuntimeError(
-                            f"La parte {part_number} debe incluir exactamente una copia de pose.jpg."
-                        )
-
-            # Cada parte debe mantener el orden relativo de las referencias originales.
-            # La única repetición autorizada es POSE, una vez en cada continuación.
-            original_positions = {name: index for index, name in enumerate(expected)}
-            for part_number, names in enumerate(part_names, start=1):
-                unique_names = [
-                    name for name in names
-                    if not (name == "pose.jpg" and part_number > 1)
-                ]
-                positions = [original_positions[name] for name in unique_names]
-                if positions != sorted(positions):
-                    raise RuntimeError(
-                        f"La parte {part_number} no respeta el orden lógico de construcción: {names}"
-                    )
+            if pose_expected and (
+                not parts or part_names[0].count("pose.jpg") != 1
+                or actual_counts["pose.jpg"] != 1
+            ):
+                raise RuntimeError(
+                    "POSE debe enviarse exactamente una vez y en la primera parte, "
+                    "como hacía el reparto probado de Cambiador."
+                )
             first_capacity, continuation_capacity = attachment_reference_capacities()
             for index, (_prompt, order) in enumerate(parts):
                 reference_limit = first_capacity if index == 0 else continuation_capacity
