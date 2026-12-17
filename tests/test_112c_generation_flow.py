@@ -10,7 +10,12 @@ class GenerationFlow185Tests(unittest.TestCase):
     @staticmethod
     def method(name, next_name):
         start = APP.index(f"    def {name}(")
-        end = APP.index(f"    def {next_name}(", start)
+        if next_name == "_next":
+            end = APP.index("\\n    def ", start + 10)
+        elif next_name == "_report_startup_error":
+            end = APP.index("\\n\\n\\ndef _report_startup_error", start)
+        else:
+            end = APP.index(f"    def {next_name}(", start)
         return APP[start:end]
 
     def test_mono_mode_keeps_the_single_or_multi_part_generation_route(self):
@@ -90,7 +95,7 @@ class GenerationFlow185Tests(unittest.TestCase):
         self.assertIn("self.after(500, self._start_final_photo_wait)", method)
 
     def test_final_wait_uses_sixty_second_modal_and_defers_design_save_until_yes(self):
-        method = self.method("_start_final_photo_wait", "_report_startup_error")
+        method = self.method("_start_final_photo_wait", "_next")
         self.assertIn("win = tk.Toplevel(self)", method)
         self.assertIn('win.title("Cambiador · Espera de generación")', method)
         self.assertIn('win.geometry("390x155")', method)
