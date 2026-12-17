@@ -5294,22 +5294,30 @@ class App(PromptMixin, BaseTk):
             )
             return
         try:
+            files = [
+                str(package_dir / "Texto_1_Reglas_generales.txt"),
+                str(package_dir / "Complemento_Integridad_Visual.txt"),
+            ]
+            base_path = package_dir / base_filename
+            files.append(str(base_path))
+            scene_path = package_dir / "Escenario_preparacion.jpg"
+            if scene_path.is_file() and str(scene_path) not in files:
+                files.append(str(scene_path))
+            for item in order:
+                reference_path = package_dir / item["filename"]
+                if str(reference_path) not in files:
+                    files.append(str(reference_path))
+            message_path = package_dir / "mensaje.txt"
+            files.append(str(message_path))
+            if self.cfg.get("modo_envio", "tradicional") == "certificado":
+                self.last_package_dir = str(package_dir)
+                try:
+                    self.last_package_file.write_text(self.last_package_dir, encoding="utf-8")
+                except Exception:
+                    pass
+                self._send_certified_package(files, prompt, package_dir, "unico")
+                return
             if os.name == "nt":
-                files = [
-                    str(package_dir / "Texto_1_Reglas_generales.txt"),
-                    str(package_dir / "Complemento_Integridad_Visual.txt"),
-                ]
-                base_path = package_dir / base_filename
-                files.append(str(base_path))
-                scene_path = package_dir / "Escenario_preparacion.jpg"
-                if scene_path.is_file() and str(scene_path) not in files:
-                    files.append(str(scene_path))
-                for item in order:
-                    reference_path = package_dir / item["filename"]
-                    if str(reference_path) not in files:
-                        files.append(str(reference_path))
-                message_path = package_dir / "mensaje.txt"
-                files.append(str(message_path))
                 file_data, text_data = build_clipboard_payload(files, prompt)
                 publish_clipboard_payload(file_data, text_data)
             else:
@@ -5318,7 +5326,7 @@ class App(PromptMixin, BaseTk):
                 self.update()
 
         except Exception as e:
-            messagebox.showerror("Error con el portapapeles", f"Se preparó la carpeta, pero no se pudo copiar su contenido al portapapeles:\n{e}")
+            messagebox.showerror("Error al entregar el paquete", f"Se preparó la carpeta, pero no se pudo entregar su contenido:\n{e}")
             return
         self.last_package_dir = str(package_dir)
         try:
