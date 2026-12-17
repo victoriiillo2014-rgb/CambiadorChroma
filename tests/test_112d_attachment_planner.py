@@ -104,21 +104,21 @@ class MultiPhaseFlowInstructionTests(unittest.TestCase):
         self.assertIn("COMPOSICIÓN DEFINITIVA", instruction)
         self.assertIn("No solicites ni esperes otra parte", instruction)
 
-    def test_english_language_flag_returns_english_instructions_for_funko(self):
+    def test_language_flag_never_enables_english_external_instructions(self):
         instruction = multi_phase_flow_instruction(1, 2, language="en")
-        self.assertIn("MANDATORY TWO-PART WORKFLOW", instruction)
-        self.assertNotIn("FLUJO OBLIGATORIO", instruction)
+        self.assertIn("FLUJO OBLIGATORIO DE DOS PARTES", instruction)
+        self.assertNotIn("MANDATORY TWO-PART WORKFLOW", instruction)
 
-    def test_image_manifest_uses_english_when_requested_for_funko(self):
+    def test_image_manifest_remains_spanish_when_english_is_requested(self):
         manifest = image_index_manifest(
             "mono.jpg",
             [{"filename": "peinado.jpg", "label": "PEINADO"}],
             language="en",
         )
-        self.assertIn("NUMBERED IMAGE MAP", manifest)
-        self.assertIn("the hairstyle only", manifest)
-        self.assertNotIn("MAPA DE IMÁGENES", manifest)
-        self.assertNotIn("FUNCIÓN EXCLUSIVA", manifest)
+        self.assertIn("MAPA DE IMÁGENES NUMERADAS", manifest)
+        self.assertIn("únicamente el peinado", manifest)
+        self.assertNotIn("NUMBERED IMAGE MAP", manifest)
+        self.assertIn("FUNCIÓN EXCLUSIVA", manifest)
 
     def test_invalid_phase_numbers_are_rejected(self):
         with self.assertRaises(ValueError):
