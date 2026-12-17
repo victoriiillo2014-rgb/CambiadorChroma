@@ -398,6 +398,7 @@ class GeminiPromptAdapterTests(unittest.TestCase):
         self.assertIn("def _prepare_gemini_package(", APP)
         self.assertIn('message_path = package_dir / "mensaje_gemini.txt"', APP)
         self.assertIn("gemini_files, gemini_prompt = self._prepare_gemini_package(", APP)
+        self.assertIn("gemini_files = [str(message_path)]", APP)
         self.assertIn('("mensaje.txt", "mensaje_gemini.txt")', (ROOT / "cambiador" / "envio_google_api.py").read_text(encoding="utf-8"))
 
 
