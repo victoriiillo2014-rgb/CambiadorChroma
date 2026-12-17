@@ -4278,26 +4278,53 @@ class App(PromptMixin, BaseTk):
             parts = self.build_prompts_multi_phase(full_order)
             if len(parts) < 2:
                 raise RuntimeError("La generación no necesita dividirse en varias partes.")
-            flattened = [item["filename"] for _prompt, order in parts for item in order]
+            from collections import Counter
+
             expected = [item["filename"] for item in full_order]
-            # La referencia pose.jpg puede adelantarse deliberadamente a la parte 1.
-            # Validamos que se conserven todas las referencias, sin exigir el orden previo.
-            if sorted(flattened) != sorted(expected):
+            expected_counts = Counter(expected)
+            if len(expected) != len(expected_counts):
+                raise RuntimeError("La selección original contiene nombres de fotografía duplicados.")
+
+            part_names = [
+                [item["filename"] for item in order]
+                for _prompt, order in parts
+            ]
+            actual_counts = Counter(name for names in part_names for name in names)
+            allowed_counts = expected_counts.copy()
+            if pose_expected and len(parts) > 1:
+                allowed_counts["pose.jpg"] += len(parts) - 1
+            if actual_counts != allowed_counts:
+                missing = list((allowed_counts - actual_counts).elements())
+                unexpected = list((actual_counts - allowed_counts).elements())
                 raise RuntimeError(
-                    "La distribución no conserva exactamente las referencias originales. "
-                    f"Esperadas: {expected}; obtenidas: {flattened}"
+                    "La comprobación previa del reparto ha fallado. "
+                    f"Fotografías que faltan: {missing or 'ninguna'}. "
+                    f"Fotografías inesperadas o duplicadas: {unexpected or 'ninguna'}. "
+                    f"Reparto detectado: {part_names}"
                 )
-            if pose_expected and (
-                not parts or not any(item.get("filename") == "pose.jpg" for item in parts[0][1])
-            ):
-                raise RuntimeError(
-                    "La referencia de pose está activada, pero pose.jpg no está incluida en la parte 1."
-                )
-            if pose_expected and flattened.count("pose.jpg") != 1:
-                raise RuntimeError(
-                    "La referencia de pose está activada, pero pose.jpg no se conserva exactamente "
-                    "una vez al repartir las fotografías entre las partes."
-                )
+
+            if pose_expected:
+                if not parts or "pose.jpg" not in part_names[0]:
+                    raise RuntimeError("POSE debe estar incluida en la primera parte.")
+                for part_number, names in enumerate(part_names[1:], start=2):
+                    if names.count("pose.jpg") != 1:
+                        raise RuntimeError(
+                            f"La parte {part_number} debe incluir exactamente una copia de pose.jpg."
+                        )
+
+            # Cada parte debe mantener el orden relativo de las referencias originales.
+            # La única repetición autorizada es POSE, una vez en cada continuación.
+            original_positions = {name: index for index, name in enumerate(expected)}
+            for part_number, names in enumerate(part_names, start=1):
+                unique_names = [
+                    name for name in names
+                    if not (name == "pose.jpg" and part_number > 1)
+                ]
+                positions = [original_positions[name] for name in unique_names]
+                if positions != sorted(positions):
+                    raise RuntimeError(
+                        f"La parte {part_number} no respeta el orden lógico de construcción: {names}"
+                    )
             first_capacity, continuation_capacity = attachment_reference_capacities()
             for index, (_prompt, order) in enumerate(parts):
                 reference_limit = first_capacity if index == 0 else continuation_capacity
@@ -4332,6 +4359,31 @@ class App(PromptMixin, BaseTk):
                         phase_dir / item["filename"], "JPEG", quality=100, subsampling=0, optimize=True
                     )
                 (phase_dir / "mensaje.txt").write_text(prompt, encoding="utf-8")
+
+            # Segunda barrera: comprobar el paquete físico completo antes de llamar a Google.
+            for part_number, (_prompt, order) in enumerate(parts, start=1):
+                phase_dir = package_dir / f"Parte_{part_number}"
+                required = [
+                    "Texto_1_Reglas_generales.txt",
+                    "Complemento_Integridad_Visual.txt",
+                    "mensaje.txt",
+                    *[item["filename"] for item in order],
+                ]
+                if part_number == 1:
+                    required.append(base_filename)
+                missing_files = [
+                    name for name in required
+                    if not (phase_dir / name).is_file() or (phase_dir / name).stat().st_size <= 0
+                ]
+                if missing_files:
+                    raise RuntimeError(
+                        f"La verificación física de la parte {part_number} ha detectado "
+                        f"archivos ausentes o vacíos: {missing_files}"
+                    )
+                if len({item["filename"] for item in order}) != len(order):
+                    raise RuntimeError(
+                        f"La parte {part_number} contiene fotografías repetidas dentro del mismo envío."
+                    )
         except Exception as e:
             self._cleanup_pending_package()
             messagebox.showerror(
