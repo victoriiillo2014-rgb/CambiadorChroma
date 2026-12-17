@@ -4332,7 +4332,7 @@ class App(PromptMixin, BaseTk):
             # orden en que aparece en la lista de archivos adjuntos.
             attachment_manifest = attachment_sequence_manifest(files)
             if attachment_manifest:
-                prompt = prompt.rstrip() + "\\n\\n" + attachment_manifest
+                prompt = prompt.rstrip() + "\n\n" + attachment_manifest
                 message_path.write_text(prompt, encoding="utf-8")
 
             if self.cfg.get("modo_envio", "tradicional") == "certificado":
@@ -5311,7 +5311,7 @@ class App(PromptMixin, BaseTk):
                 raise OSError("El paquete contiene archivos duplicados en el envío.")
             attachment_manifest = attachment_sequence_manifest(files)
             if attachment_manifest:
-                prompt = prompt.rstrip() + "\\n\\n" + attachment_manifest
+                prompt = prompt.rstrip() + "\n\n" + attachment_manifest
                 message_path.write_text(prompt, encoding="utf-8")
             if self.cfg.get("modo_envio", "tradicional") == "certificado":
                 self.last_package_dir = str(package_dir)
