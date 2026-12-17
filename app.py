@@ -4240,11 +4240,13 @@ class App(PromptMixin, BaseTk):
         message_path = package_dir / "mensaje_gemini.txt"
         gemini_prompt = build_gemini_prompt(master_prompt, files)
         message_path.write_text(gemini_prompt, encoding="utf-8")
-        gemini_files = [
+        # El texto adaptado va primero para que Gemini lea las prioridades antes
+        # de los documentos maestros completos y de las fotografías.
+        gemini_files = [str(message_path)]
+        gemini_files.extend(
             str(filename) for filename in files
             if Path(filename).name.casefold() not in ("mensaje.txt", "mensaje_gemini.txt")
-        ]
-        gemini_files.append(str(message_path))
+        )
         return gemini_files, gemini_prompt
 
     def _send_certified_package(self, files, prompt, output_dir, phase_label, step_number=None):
