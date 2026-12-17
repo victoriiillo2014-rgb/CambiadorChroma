@@ -64,9 +64,9 @@ def _reference_role_es(label):
         return "únicamente el calzado: diseño, silueta, construcción, colores, materiales y detalles"
     if "parte de arriba" in value or "prenda superior" in value:
         return "únicamente el diseño de la prenda superior: escote, hombros, mangas, tirantes, corte, cobertura y detalles"
-    if "parte de abajo" in value or "prenda inferior" in value:
+    if any(word in value for word in ("parte de abajo", "prenda inferior", "pantalón corto", "mallas")):
         return "únicamente el diseño de la prenda inferior: construcción de falda, pantalón corto o pantalón, corte, largo y detalles"
-    if "ropa general" in value or "vestuario general" in value or "ropa" in value:
+    if "ropa general" in value or "vestuario general" in value or "ropa" in value or "maillot" in value:
         return "únicamente el diseño de las prendas: tipo, corte, materiales, colores, estampados y construcción"
     if "maquillaje" in value or "cosmético" in value or "cosmetico" in value:
         return "únicamente la categoría de maquillaje o cosmética seleccionada; nunca el rostro ni la identidad de la persona de referencia"
@@ -76,7 +76,7 @@ def _reference_role_es(label):
         return "únicamente el tono de piel, sin transferir identidad, rasgos faciales ni anatomía"
     if any(word in value for word in (
         "accesorio", "complemento", "gafas", "pendiente", "collar", "pulsera",
-        "reloj", "anillo", "bolso", "riñonera", "guante", "piercing",
+        "reloj", "anillo", "bolso", "riñonera", "guante", "piercing", "perforación",
     )):
         return "únicamente el accesorio o la categoría de accesorios indicada en esta referencia"
     return "únicamente la característica o categoría indicada expresamente en la etiqueta de esta referencia"
