@@ -1,19 +1,21 @@
-"""Adaptación del prompt maestro de Cambiador para Gemini.
+"""Adaptación controlada del texto maestro de Cambiador para Gemini.
 
-La fuente de instrucciones sigue siendo exclusivamente el texto generado por AI.
-El análisis semántico solo elimina repeticiones claras; no inventa ni añade reglas.
+La fuente de instrucciones es exclusivamente AI. Las herramientas auxiliares
+analizan y validan; no añaden reglas al contenido enviado.
 """
 from pathlib import Path
 
 from .referencias import image_attachment_label
 from .deduplicador_semantico import deduplicate_semantic_sentences
+from .analizador_reglas import analyze_rule_priorities
+from .verificador_cobertura import verify_instruction_coverage
 
 
 _IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 
 
 def build_gemini_prompt(master_prompt, files):
-    """Prepara el texto para Gemini y conserva el mapa real de fotografías."""
+    """Prepara Gemini y valida redundancias, prioridades, conflictos y cobertura."""
     prompt = str(master_prompt or "")
     if not prompt.strip():
         raise ValueError("El prompt maestro de Cambiador está vacío.")
@@ -26,6 +28,23 @@ def build_gemini_prompt(master_prompt, files):
     if not image_paths:
         raise ValueError("No hay fotografías adjuntas para preparar las instrucciones de Gemini.")
 
+    analysis = analyze_rule_priorities(prompt)
+    if analysis.contradictions:
+        details = "\n".join(analysis.contradictions)
+        raise ValueError(
+            "Se han detectado instrucciones potencialmente contradictorias. "
+            "No se enviará un texto alterado; hay que revisar el origen:\n" + details
+        )
+
+    adapted_prompt = deduplicate_semantic_sentences(prompt)
+    covered, missing = verify_instruction_coverage(prompt, adapted_prompt)
+    if not covered:
+        details = "\n".join(missing)
+        raise ValueError(
+            "El verificador detectó posible pérdida de instrucciones. "
+            "Se cancela el envío a Gemini para no omitir reglas:\n" + details
+        )
+
     has_attached_base = any(
         path.name.casefold() in ("mono.jpg", "original.jpg")
         for path in image_paths
@@ -37,10 +56,6 @@ def build_gemini_prompt(master_prompt, files):
     for path in image_paths:
         image_map.append(image_attachment_label(path.name, number))
         number += 1
-
-    # Se analiza el contenido original de AI. No se crean reglas ni se cambia
-    # la jerarquía: únicamente se retiran repeticiones semánticas muy claras.
-    adapted_prompt = deduplicate_semantic_sentences(prompt)
 
     header = (
         "INSTRUCCIONES PARA GEMINI\n"
