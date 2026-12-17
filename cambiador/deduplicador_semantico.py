@@ -109,58 +109,55 @@ def deduplicate_semantic_sentences(text: str, threshold: float = 0.965) -> str:
         index for index, (_line, _piece, sentence, removed) in enumerate(records)
         if not removed and len(_normalise(sentence).split()) >= 6
     ]
-    if len(candidates) < 2:
-        return source
-
-    model = _load_model()
-    sentences = [records[index][2] for index in candidates]
-    embeddings = model.encode(
-        sentences,
-        normalize_embeddings=True,
-        convert_to_numpy=True,
-        show_progress_bar=False,
-    )
-
-    removed_indices = set()
-    retained = []
-    for position, record_index in enumerate(candidates):
-        sentence = records[record_index][2]
-        duplicate_of = None
-        best_score = threshold
-        for previous_position, previous_index in retained:
-            previous_sentence = records[previous_index][2]
-            if not _same_safety_markers(sentence, previous_sentence):
-                continue
-            score = _cosine(embeddings[position], embeddings[previous_position])
-            if score >= best_score:
-                best_score = score
-                duplicate_of = (previous_position, previous_index)
-
-        if duplicate_of is None:
-            retained.append((position, record_index))
-            continue
-
-        previous_position, previous_index = duplicate_of
-        current_words = len(_normalise(sentence).split())
-        previous_words = len(_normalise(records[previous_index][2]).split())
-        # Solo se sustituye si una formulación es claramente más completa.
-        if current_words >= previous_words * 1.15:
-            removed_indices.add(previous_index)
-            retained = [
-                item for item in retained if item[1] != previous_index
-            ]
-            retained.append((position, record_index))
-        elif previous_words >= current_words * 1.15:
-            removed_indices.add(record_index)
-        else:
-            # Una similitud alta no demuestra por sí sola que dos matices sean
-            # intercambiables: si su extensión es parecida, se conservan ambas.
-            retained.append((position, record_index))
-
-    removed_indices.update(
+    removed_indices = {
         index for index, (_line, _piece, _sentence, removed) in enumerate(records)
         if removed
-    )
+    }
+
+    if len(candidates) >= 2:
+        model = _load_model()
+        sentences = [records[index][2] for index in candidates]
+        embeddings = model.encode(
+            sentences,
+            normalize_embeddings=True,
+            convert_to_numpy=True,
+            show_progress_bar=False,
+        )
+
+        retained = []
+        for position, record_index in enumerate(candidates):
+            sentence = records[record_index][2]
+            duplicate_of = None
+            best_score = threshold
+            for previous_position, previous_index in retained:
+                previous_sentence = records[previous_index][2]
+                if not _same_safety_markers(sentence, previous_sentence):
+                    continue
+                score = _cosine(embeddings[position], embeddings[previous_position])
+                if score >= best_score:
+                    best_score = score
+                    duplicate_of = (previous_position, previous_index)
+
+            if duplicate_of is None:
+                retained.append((position, record_index))
+                continue
+
+            _previous_position, previous_index = duplicate_of
+            current_words = len(_normalise(sentence).split())
+            previous_words = len(_normalise(records[previous_index][2]).split())
+            # Solo se sustituye si una formulación es claramente más completa.
+            if current_words >= previous_words * 1.15:
+                removed_indices.add(previous_index)
+                retained = [
+                    item for item in retained if item[1] != previous_index
+                ]
+                retained.append((position, record_index))
+            elif previous_words >= current_words * 1.15:
+                removed_indices.add(record_index)
+            else:
+                # Una similitud alta no demuestra por sí sola que dos matices sean
+                # intercambiables: si su extensión es parecida, se conservan ambas.
+                retained.append((position, record_index))
 
     kept_by_line = {}
     for index, (line_index, piece_index, sentence, _removed) in enumerate(records):
