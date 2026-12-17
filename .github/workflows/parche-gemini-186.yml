@@ -38,13 +38,13 @@ jobs:
       - name: Compilar únicamente el parcheador
         run: >-
           python -m PyInstaller --noconfirm --clean --onefile --windowed
-          --name Parche-Cambiador-1.86
+          --name Parche-Cambiador-1.86-Gemini
           --add-data "cambiador/adaptador_gemini.py;payload"
           parche_adaptador_gemini.py
 
       - name: Publicar solo el EXE parcheador
         uses: actions/upload-artifact@v4
         with:
-          name: Parche-Cambiador-1.86-Gemini
-          path: dist/Parche-Cambiador-1.86.exe
+          name: Parche-Cambiador-1.86-Gemini-Gemini
+          path: dist/Parche-Cambiador-1.86-Gemini.exe
           if-no-files-found: error
