@@ -51,8 +51,8 @@ def test_semantic_duplicate_keeps_the_more_complete_sentence(monkeypatch):
     )
     short = "No cambies la identidad de BASE."
     detailed = (
-        "No cambies nunca la identidad reconocible de BASE bajo ninguna "
-        "circunstancia durante la edición."
+        "No cambies la identidad reconocible de BASE durante toda la "
+        "edición de la imagen."
     )
     result = deduplicate_semantic_sentences(short + "\n" + detailed)
     assert detailed in result
