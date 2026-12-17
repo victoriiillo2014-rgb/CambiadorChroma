@@ -244,7 +244,22 @@ class Cambiador186ScopeTests(unittest.TestCase):
                 target = root / filename
                 target.write_text(value, encoding="utf-8")
                 files.append(str(target))
-            for filename, value in (("mono.jpg", b"BASE"), ("original.jpg", b"BASE"), ("peinado.jpg", b"PEINADO")):
+            image_values = (
+                ("mono.jpg", b"BASE"),
+                ("original.jpg", b"BASE"),
+                ("peinado.jpg", b"PEINADO"),
+                ("fondo.jpg", b"FONDO"),
+                ("pose.jpg", b"POSE"),
+                ("ropa.jpg", b"ROPA"),
+                ("parte_arriba.jpg", b"PARTE ARRIBA"),
+                ("parte_abajo.jpg", b"PARTE ABAJO"),
+                ("calzado.jpg", b"CALZADO"),
+                ("maquillaje.jpg", b"MAQUILLAJE"),
+                ("uñas_manos.jpg", b"UÑAS MANOS"),
+                ("uñas_pies.jpg", b"UÑAS PIES"),
+                ("tono_piel_referencia.jpg", b"TONO PIEL"),
+            )
+            for filename, value in image_values:
                 target = root / filename
                 target.write_bytes(value)
                 files.append(str(target))
@@ -270,6 +285,32 @@ class Cambiador186ScopeTests(unittest.TestCase):
         self.assertIn("IMAGEN 3", parts[6][1])
         self.assertIn("REFERENCIA DE PEINADO", parts[6][1])
         self.assertEqual(parts[7][0], "image")
+
+        # Todas las referencias únicas deben ir precedidas por su etiqueta propia,
+        # también las categorías distintas de BASE y PEINADO.
+        labeled_parts = parts[4:]
+        self.assertEqual(len(labeled_parts), 24)
+        expected_roles = (
+            "FOTOGRAFÍA BASE",
+            "REFERENCIA DE PEINADO",
+            "REFERENCIA DE FONDO",
+            "REFERENCIA DE POSE",
+            "REFERENCIA DE ROPA GENERAL",
+            "REFERENCIA DE PARTE DE ARRIBA",
+            "REFERENCIA DE PARTE DE ABAJO",
+            "REFERENCIA DE CALZADO",
+            "REFERENCIA DE MAQUILLAJE",
+            "REFERENCIA DE UÑAS DE MANOS",
+            "REFERENCIA DE UÑAS DE PIES",
+            "REFERENCIA DE TONO DE PIEL",
+        )
+        for index, role in enumerate(expected_roles):
+            label_part = labeled_parts[index * 2]
+            image_part = labeled_parts[index * 2 + 1]
+            self.assertEqual(label_part[0], "text")
+            self.assertIn(f"IMAGEN {index + 1 if index == 0 else index + 2}", label_part[1])
+            self.assertIn(role, label_part[1])
+            self.assertEqual(image_part[0], "image")
 
     def test_traditional_manifest_matches_the_actual_image_attachment_order(self):
         files = [
