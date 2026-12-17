@@ -17,7 +17,7 @@ CONFIG_FILE = Path(os.environ.get(
 ))
 
 SLOTS = [
-    ("base", "1. Foto base (mono o normal)"),
+    ("base", "1. Persona"),
     ("peinado", "2. Peinado"),
     ("unas_manos", "3. Uñas de manos"),
     ("unas_pies", "4. Uñas de pies"),
