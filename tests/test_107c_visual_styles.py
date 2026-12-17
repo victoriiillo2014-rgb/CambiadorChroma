@@ -96,7 +96,7 @@ class VisualStylePromptTests(unittest.TestCase):
 
     def test_funko_personalizes_box_labels_without_forcing_a_new_composition(self):
         text = _Prompt("Funko").image_style_prompt_line()
-        for phrase in ("VIC", "COLLECTOR", "Cambiador de Vic",
+        for phrase in ("VIC", "COLECCIONISTA", "Cambiador de Vic",
                        "FIGURE COLLECTION", "VINYL FIGURE",
                        "AGE 14+", "17"):
             self.assertIn(phrase, text)
@@ -107,7 +107,7 @@ class VisualStylePromptTests(unittest.TestCase):
     def test_funko_moments_preserves_background_and_selected_pose_authority(self):
         text = _Prompt("Funko", edition="Funko Pop! Moments").image_style_prompt_line()
         self.assertIn("fotografía FONDO real", text)
-        self.assertIn("exact location", text)
+        self.assertIn("ubicación exacta", text)
         self.assertIn("Reproduce la postura corporal completa", text)
         self.assertNotIn("4:3", text)
         self.assertNotIn("on a wooden table", text)
