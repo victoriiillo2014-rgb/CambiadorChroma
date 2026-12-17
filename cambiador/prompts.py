@@ -287,7 +287,7 @@ class PromptMixin:
         lines = [
             "BLOQUEO ABSOLUTO DE IDENTIDAD, PIEL Y JERARQUÍA FACIAL: la fotografía BASE es la única fuente de identidad, estructura facial exacta, ojos, nariz, labios, mandíbula, expresión y gafas. BASE también determina el tono y subtono natural de la piel y todas sus características particulares: pecas, lunares, manchas, cicatrices, marcas, arrugas, líneas de expresión, poros, textura, pequeñas irregularidades y asimetrías. Conserva esos detalles tal como aparecen; no los borres, suavices, aclares, oscurezcas ni inventes otros. Nunca copies, mezcles, transformes ni tomes rasgos o identidad de referencias de maquillaje, mascarillas, complementos de cabeza, PEINADO o POSE. Las mascarillas cosméticas, arcillas, cremas y el maquillaje son capas superficiales aplicadas directamente sobre el rostro BASE; deben adaptarse a su anatomía existente sin sustituirla ni remodelarla. Conserva las gafas de la BASE integradas naturalmente sobre/alrededor de la capa cosmética. La orientación de la cabeza puede seguir la referencia de POSE, pero la identidad, el rostro y la piel siempre serán los de BASE.",
             "ANATOMÍA DE MANOS Y PIES: cuando sean visibles, cada mano y cada pie deben tener exactamente cinco dedos, colocados de forma natural, claramente separados y con proporciones y articulaciones correctas. No añadas, omitas, fusiones, dupliques ni deformes dedos.",
-            "ORIGEN DEL CABELLO: si no se proporciona una referencia específica de pelo y no se ha seleccionado ningún cambio capilar, reproduce fiel y exactamente el cabello de la fotografía BASE, tal como aparece en ella. Conserva todas sus características visibles sin reinterpretarlas: peinado, corte, color, longitud, forma, volumen, textura, raya, caída natural, dirección, orientación, silueta, ubicación y distribución de todos los mechones y secciones, tanto si el pelo está suelto como parcialmente recogido o totalmente recogido. Respeta cómo descansa y enmarca la cabeza, el rostro, el cuello y los hombros, incluidas sus irregularidades naturales y la forma exacta en que cae. No inventes, rediseñes, reorganices, espejes, voltees, inviertas ni desplaces ninguna parte del cabello o del peinado. No tomes el pelo de ninguna otra fotografía de referencia. Si existe una referencia específica de PEINADO, esa fotografía aporta EXCLUSIVAMENTE el cabello: extrae solo corte, forma, longitud, volumen, raya, flequillo, dirección, textura y recogido visibles. IGNORA TODO LO DEMÁS de esa fotografía: cara, identidad, edad, expresión, maquillaje, tono y textura de piel, anatomía, cuerpo, ropa, pose, accesorios y fondo. No copies ni mezcles ningún rasgo de la persona que lleva el peinado. Adapta únicamente el cabello a la cabeza BASE y comprueba que la cara y la identidad BASE permanecen intactas.",
+            "ORIGEN DEL CABELLO: si no se proporciona una referencia específica de pelo y no se ha seleccionado ningún cambio capilar, reproduce fiel y exactamente el cabello de la fotografía BASE, tal como aparece en ella. Conserva todas sus características visibles sin reinterpretarlas: peinado, corte, color, longitud, forma, volumen, textura, raya, caída natural, dirección, orientación, silueta, ubicación y distribución de todos los mechones y secciones, tanto si el pelo está suelto como parcialmente recogido o totalmente recogido. Respeta cómo descansa y enmarca la cabeza, el rostro, el cuello y los hombros, incluidas sus irregularidades naturales y la forma exacta en que cae. No inventes, rediseñes, reorganices, espejes, voltees, inviertas ni desplaces ninguna parte del cabello o del peinado. No tomes el cabello de ninguna otra fotografía de referencia. La única excepción autorizada es peinado.jpg: cuando exista, prevalece sobre el cabello de BASE para los rasgos capilares solicitados y aporta EXCLUSIVAMENTE el cabello: extrae solo corte, forma, longitud, volumen, raya, flequillo, dirección, textura y recogido visibles. IGNORA TODO LO DEMÁS de esa fotografía: cara, identidad, edad, expresión, maquillaje, tono y textura de piel, anatomía, cuerpo, ropa, pose, accesorios y fondo. No copies ni mezcles ningún rasgo de la persona que lleva el peinado. Adapta únicamente el cabello a la cabeza BASE y comprueba que la cara y la identidad BASE permanecen intactas.",
             "TRAYECTORIA ESPACIAL DEL PEINADO — REFERENCIA OBLIGATORIA: cuando PEINADO muestre una coleta, trenza, moño, coletas dobles u otro recogido, reproduce su geometría visible con precisión. Identifica el punto exacto donde nace o se sujeta el recogido sobre el cuero cabelludo; el punto por el que sale de la cabeza; la dirección inicial y el recorrido completo; el lado anatómico por el que pasa; su altura, inclinación, curvatura, volumen y longitud; si cae por delante o por detrás de cada hombro; los cruces y solapamientos con cuello, espalda y ropa; y el punto donde termina. Conserva la dirección bidimensional que muestra la fotografía y su relación con la orientación de la cabeza. Izquierda y derecha corresponden siempre a la persona que lleva el peinado, no al observador. No espejes, inviertas, gires, recentres, cambies de hombro, endereces ni redirijas la coleta o la trenza para hacerla más estética. Adapta únicamente la unión del cabello a la cabeza BASE; no alteres la trayectoria, la silueta ni la caída de la referencia. Antes de entregar, compara de nuevo la raíz, el recorrido, el lado, los hombros y el extremo final con la fotografía PEINADO y corrige cualquier desviación.",
             "VERIFICACIÓN DE POSE POR PUNTOS ANATÓMICOS — REFERENCIA POSE: cuando exista una fotografía en la casilla POSE, úsala como autoridad directa y obligatoria de la postura completa. Comprueba por separado la inclinación y orientación del torso, la línea de hombros, la orientación de la pelvis, la posición de cada brazo y codo, la rotación de cada muñeca, la orientación de las palmas y los dedos, la flexión y cruce de cada pierna, la posición de cada rodilla, la orientación de cada pie y los puntos de apoyo. Conserva la relación entre las extremidades y la distribución del peso que se ve en esa fotografía. No inventes una postura alternativa, no recuperes la pose de BASE y no deduzcas la pose a partir de ropa, peinado, accesorios o fondo cuando existe una referencia POSE. La referencia de POSE aporta postura, no identidad, anatomía, ropa, cabello, accesorios ni escenario. Al terminar, compara la postura generada con la fotografía POSE y verifica que coincidan los puntos anatómicos principales y la lateralidad.",
             "LATERALIDAD DE LA POSE: nunca espejes ni voltees horizontalmente una referencia de pose. Conserva los lados anatómicos izquierdo y derecho de la persona y la asignación y posición exactas de cada extremidad levantada, extendida, flexionada, adelantada o doblada. Si se solicita cambiar una sola extremidad, modifica únicamente esa extremidad y conserva el resto de la pose.",
@@ -556,23 +556,6 @@ class PromptMixin:
 
         for key, slot in self.slots.items():
             slot.set_enabled(key in allowed_slots)
-
-        # Las casillas de conservación pertenecen a la generación normal;
-        # el modo exclusivo Solo uñas mantiene su flujo específico.
-        exclusive_nails = mode == "solo uñas"
-        for key, check, variable in (
-            ("unas_manos", getattr(self, "keep_hand_nails_check", None),
-             getattr(self, "keep_hand_nails_var", None)),
-            ("unas_pies", getattr(self, "keep_foot_nails_check", None),
-             getattr(self, "keep_foot_nails_var", None)),
-        ):
-            if check is not None:
-                if mode in ("solo uñas", "solo peinado"):
-                    check.grid_remove()
-                else:
-                    check.grid()
-            if not exclusive_nails and variable is not None and variable.get():
-                self.slots[key].set_enabled(False)
 
         # Los guantes cubren las uñas de las manos: no se permite cargar
         # una referencia de uñas mientras haya una referencia de guantes.
@@ -865,6 +848,32 @@ class PromptMixin:
             "No lo rediseñes, reorganices, espejes, voltees, inviertas ni desplaces. Ninguna otra referencia "
             "puede influir en el cabello."
         )
+
+        if self.slots["peinado"].image is not None:
+            hair_color_variable = getattr(self, "hair_ref_preserve_color_var", None)
+            preserve_base_hair_color = bool(hair_color_variable.get()) if hair_color_variable is not None else True
+            if preserve_base_hair_color:
+                hair_color_rule = (
+                    "Conserva únicamente el color y subtono del cabello de BASE; esto NO autoriza a conservar "
+                    "su peinado, corte, longitud, volumen, raya, flequillo ni recogido."
+                )
+            else:
+                hair_color_rule = (
+                    "Transfiere también el color del cabello de peinado.jpg, adaptándolo a la iluminación de la escena."
+                )
+            prompt += (
+                "\\n\\nPRIORIDAD ABSOLUTA DE LA REFERENCIA PEINADO — APLICACIÓN OBLIGATORIA: "
+                "localiza peinado.jpg por su nombre y por su entrada en el MAPA DE IMÁGENES; no deduzcas "
+                "su función por el número aislado ni por la apariencia de la persona fotografiada. "
+                "Esta referencia es la autoridad del cabello y sustituye el peinado de BASE. "
+                "No conserves el peinado original por inercia: extrae de peinado.jpg el corte, forma, "
+                "longitud, volumen, raya, flequillo, dirección, textura, ondas, rizos y recogido visibles, "
+                "y aplícalos ahora a la cabeza e identidad de BASE. La fotografía aporta solo cabello; "
+                "no transfieras rostro, identidad, piel, cuerpo, ropa, pose, accesorios ni fondo. "
+                + hair_color_rule
+                + " Antes de entregar, compara BASE y peinado.jpg y verifica que el peinado solicitado "
+                "sí ha sustituido al original, sin alterar la identidad de BASE."
+            )
 
         # Análisis previo obligatorio: razonar sobre la configuración completa antes de ejecutar.
         prompt += (
@@ -1329,6 +1338,9 @@ class PromptMixin:
         # desde la primera imagen intermedia. Esto incluye pose.jpg cuando se activa
         # la pose corporal y la foto elegida para las importaciones faciales.
         priority_filenames = []
+        # El cabello de referencia debe llegar en la primera fase para aplicarse desde la composición inicial.
+        if self.slots["peinado"].image is not None:
+            priority_filenames.append(FILE_NAMES.get("peinado"))
         if self._pose_reference_active():
             priority_filenames.append(FILE_NAMES.get("pose"))
         else:

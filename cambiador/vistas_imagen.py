@@ -614,28 +614,11 @@ class ImageSlot(ttk.LabelFrame):
         win.bind("<Escape>", lambda _e: win.destroy())
 
     def _ask_base_type(self):
+        """Fuerza el modo único Mono, identificado en la interfaz como PERSONA."""
         if self is not self._controller().slots.get("base"):
             return True
-        answer = messagebox.askyesnocancel(
-            "Tipo de fotografía",
-            "¿La foto base muestra a una persona con mono chroma?\n\nSí = mono chroma\nNo = elegir tipo de foto",
-            parent=self._controller(),
-        )
-        if answer is None:
-            return False
-        if answer:
-            self._controller().base_is_normal = False
-            self._controller().base_description = ""
-            self._controller().update_photo_mode_ui()
-            self._controller().update_scene_controls()
-            return True
-
-        mode = self._controller().choose_normal_photo_mode()
-        if mode is None:
-            return False
-        self._controller().base_is_normal = True
-        self._controller().base_description = mode.lower()
-        # Aplicar el modo inmediatamente, sin esperar a que se cargue la foto base.
+        self._controller().base_is_normal = False
+        self._controller().base_description = ""
         self._controller().update_photo_mode_ui()
         self._controller().update_scene_controls()
         return True

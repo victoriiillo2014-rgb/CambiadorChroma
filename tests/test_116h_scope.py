@@ -1,17 +1,22 @@
 """Pruebas de alcance para las tres correcciones de la rama H."""
+import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
 
 from cambiador.prompts import PromptMixin
 from cambiador.referencias import image_index_manifest
-from cambiador.envio_google_api import save_generated_image_webp
+from cambiador.envio_google_api import save_generated_image_webp, has_attached_message_file
+import cambiador.configuracion as config_module
 from PIL import Image
 
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = (ROOT / "app.py").read_text(encoding="utf-8")
 PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
+VIEWS = (ROOT / "cambiador" / "vistas_imagen.py").read_text(encoding="utf-8")
+CONFIGURATION = (ROOT / "cambiador" / "configuracion.py").read_text(encoding="utf-8")
 TEXT1 = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
 
 
@@ -133,6 +138,68 @@ class HScopeTests(unittest.TestCase):
         self.assertIn("bloques cuadrados de píxeles grandes y diferenciados", pixel)
         self.assertIn("no anime, manga", pixel)
         self.assertIn("vecino más cercano", pixel)
+
+
+
+class Cambiador186ScopeTests(unittest.TestCase):
+    def test_hair_reference_overrides_base_hair_and_is_first_phase_priority(self):
+        self.assertIn("PRIORIDAD ABSOLUTA DE LA REFERENCIA PEINADO", PROMPTS)
+        self.assertIn("Esta referencia es la autoridad del cabello y sustituye el peinado de BASE", PROMPTS)
+        self.assertIn('priority_filenames.append(FILE_NAMES.get("peinado"))', PROMPTS)
+
+    def test_old_nail_preservation_checkboxes_are_removed(self):
+        self.assertNotIn("No modificar las uñas de las manos", APP)
+        self.assertNotIn("No modificar las uñas de los pies", APP)
+        self.assertNotIn("keep_hand_nails_check", PROMPTS)
+        self.assertNotIn("keep_foot_nails_check", PROMPTS)
+
+    def test_base_upload_always_uses_persona_mono_mode(self):
+        start = VIEWS.index("    def _ask_base_type(self):")
+        end = VIEWS.index("    def choose(self):", start)
+        method = VIEWS[start:end]
+        self.assertIn("base_is_normal = False", method)
+        self.assertIn('base_description = ""', method)
+        self.assertNotIn("askyesnocancel", method)
+        self.assertNotIn("choose_normal_photo_mode", method)
+        self.assertNotIn("def choose_normal_photo_mode", APP)
+        self.assertIn('("base", "1. Persona")', (ROOT / "cambiador" / "constantes.py").read_text(encoding="utf-8"))
+
+    def test_google_api_does_not_send_mensaje_twice(self):
+        self.assertTrue(has_attached_message_file(["Texto_1_Reglas_generales.txt", "mensaje.txt"]))
+        self.assertFalse(has_attached_message_file(["Texto_1_Reglas_generales.txt", "mono.jpg"]))
+
+    def test_google_results_directory_is_loaded_saved_and_selectable(self):
+        self.assertIn('"google_resultados"', CONFIGURATION)
+        self.assertIn('"Resultados de Google"', APP)
+        self.assertIn("change_google_results_directory", APP)
+        self.assertIn("_google_results_directory(phase_dir.parent)", APP)
+        self.assertIn("_google_results_directory(package_dir)", APP)
+        original_file = config_module.CONFIG_FILE
+        old_clean = os.environ.get("CAMBIADOR_INDEPENDIENTE_LIMPIO")
+        with tempfile.TemporaryDirectory() as temporary:
+            config_module.CONFIG_FILE = Path(temporary) / "Cambiador_1.86_configuracion.json"
+            chosen = str(Path(temporary) / "Google elegido")
+            config_module.CONFIG_FILE.write_text(
+                json.dumps({"directorios": {"google_resultados": chosen}}),
+                encoding="utf-8",
+            )
+            os.environ.pop("CAMBIADOR_INDEPENDIENTE_LIMPIO", None)
+            try:
+                loaded = config_module.load_config()
+                self.assertEqual(loaded["directorios"]["google_resultados"], chosen)
+                self.assertTrue(config_module.save_config(loaded))
+                reloaded = config_module.load_config()
+                self.assertEqual(reloaded["directorios"]["google_resultados"], chosen)
+            finally:
+                config_module.CONFIG_FILE = original_file
+                if old_clean is None:
+                    os.environ.pop("CAMBIADOR_INDEPENDIENTE_LIMPIO", None)
+                else:
+                    os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = old_clean
+
+    def test_build_version_is_186(self):
+        self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.86")', APP)
+        self.assertIn('APP_VERSION = "1.86"', (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

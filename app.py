@@ -10,7 +10,7 @@ Ejecutar: python app.py
 import json
 import os
 # Esta distribución independiente usa su propia configuración y comienza limpia una sola vez.
-os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.85")
+os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.86")
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 os.environ["CAMBIADOR_START_HIDDEN"] = "1"
 import re
@@ -714,26 +714,6 @@ class App(PromptMixin, BaseTk):
         )
         # El control permanece oculto hasta que update_crop_mode_ui confirme
         # que hay una referencia de prenda superior compatible.
-
-        # Opciones auxiliares de conservación de uñas, fuera del modo Solo uñas.
-        self.keep_hand_nails_var = tk.BooleanVar(
-            value=bool(saved.get("no_modificar_unas_manos", False))
-        )
-        self.keep_foot_nails_var = tk.BooleanVar(
-            value=bool(saved.get("no_modificar_unas_pies", False))
-        )
-        self.keep_hand_nails_check = ttk.Checkbutton(
-            self.slots["unas_manos"], text="No modificar las uñas de las manos",
-            variable=self.keep_hand_nails_var,
-            command=self.save_nail_preservation_settings,
-        )
-        self.keep_hand_nails_check.grid(row=2, column=0, columnspan=4, sticky="w", pady=(4, 0))
-        self.keep_foot_nails_check = ttk.Checkbutton(
-            self.slots["unas_pies"], text="No modificar las uñas de los pies",
-            variable=self.keep_foot_nails_var,
-            command=self.save_nail_preservation_settings,
-        )
-        self.keep_foot_nails_check.grid(row=2, column=0, columnspan=4, sticky="w", pady=(4, 0))
 
         # Si hay referencia de peinado, esta casilla decide si su color se ignora.
         self.hair_ref_preserve_color_var = tk.BooleanVar(
@@ -1467,39 +1447,6 @@ class App(PromptMixin, BaseTk):
             win.destroy()
         buttons = ttk.Frame(win)
         buttons.grid(row=3, column=0, padx=16, pady=(4, 14), sticky="e")
-        ttk.Button(buttons, text="Cancelar", command=cancel).pack(side="right", padx=(6, 0))
-        ttk.Button(buttons, text="Continuar", command=accept).pack(side="right")
-        win.bind("<Return>", lambda _e: accept())
-        win.bind("<Escape>", lambda _e: cancel())
-        self._center_window(win, self)
-        self.wait_window(win)
-        return result["value"]
-
-    def choose_normal_photo_mode(self):
-        """Pide el tipo concreto de foto cuando no se utiliza el mono chroma."""
-        win = tk.Toplevel(self)
-        win.title("Tipo de fotografía")
-        win.transient(self)
-        win.resizable(False, False)
-        win.grab_set()
-        ttk.Label(win, text="¿Qué tipo de foto vas a utilizar?").grid(
-            row=0, column=0, padx=16, pady=(14, 6), sticky="w"
-        )
-        value = tk.StringVar(value="Con ropa")
-        combo = ttk.Combobox(
-            win, textvariable=value,
-            values=["Con ropa", "Solo peinado", "Solo uñas"],
-            state="readonly", width=22,
-        )
-        combo.grid(row=1, column=0, padx=16, pady=4, sticky="ew")
-        result = {"value": None}
-        def accept():
-            result["value"] = value.get()
-            win.destroy()
-        def cancel():
-            win.destroy()
-        buttons = ttk.Frame(win)
-        buttons.grid(row=2, column=0, padx=16, pady=(6, 14), sticky="e")
         ttk.Button(buttons, text="Cancelar", command=cancel).pack(side="right", padx=(6, 0))
         ttk.Button(buttons, text="Continuar", command=accept).pack(side="right")
         win.bind("<Return>", lambda _e: accept())
@@ -2441,6 +2388,33 @@ class App(PromptMixin, BaseTk):
             return
         self.status.configure(text=f"Carpeta de diseños actualizada: {selected}")
 
+    def change_google_results_directory(self, parent=None):
+        """Selecciona y guarda la carpeta donde se depositan las imágenes de Google."""
+        parent = parent or self
+        current = (
+            self.cfg.get("directorios", {}).get("google_resultados")
+            or self.cfg.get("directorios", {}).get("imagenes")
+            or str(Path.home())
+        )
+        selected = filedialog.askdirectory(
+            parent=parent,
+            title="Carpeta para guardar los resultados de Google",
+            initialdir=current if Path(current).is_dir() else str(Path.home()),
+            mustexist=True,
+        )
+        if not selected:
+            return
+        self.cfg.setdefault("directorios", {})["google_resultados"] = str(Path(selected).resolve())
+        if not save_config(self.cfg):
+            messagebox.showerror(
+                "No se pudo guardar la carpeta",
+                "La carpeta se ha seleccionado, pero no se pudo guardar la preferencia. "
+                "Comprueba los permisos de escritura e inténtalo de nuevo.",
+                parent=parent,
+            )
+            return
+        self.status.configure(text=f"Carpeta de resultados de Google actualizada: {selected}")
+
     def cleanup_prompts(self, parent=None):
         """Elimina únicamente paquetes de prompts antiguos con nombre de fecha válido."""
         parent = parent or self
@@ -3310,7 +3284,7 @@ class App(PromptMixin, BaseTk):
         """Ventana unificada de modificadores y carpetas de trabajo."""
         win = tk.Toplevel(self)
         win.title("Ajustes")
-        win.geometry("1040x720")
+        win.geometry("1040x760")
         win.resizable(False, False)
         win.transient(self)
 
@@ -3403,6 +3377,9 @@ class App(PromptMixin, BaseTk):
                 "Modelos y Prompts": str(dirs.get("modelos_prompts") or app_folder() / "Modelos_Prompts"),
                 "Imágenes": str(dirs.get("imagenes") or windows_pictures_directory()),
                 "Diseños": str(dirs.get("disenos") or app_folder() / "Diseños"),
+                "Resultados de Google": str(
+                    dirs.get("google_resultados") or dirs.get("imagenes") or windows_pictures_directory()
+                ),
             }
 
         def refresh_paths():
@@ -3412,8 +3389,9 @@ class App(PromptMixin, BaseTk):
         folder_actions = {
             "Imágenes": self.change_image_directory,
             "Diseños": self.change_design_directory,
+            "Resultados de Google": self.change_google_results_directory,
         }
-        for row, name in enumerate(("Modelos y Prompts", "Imágenes", "Diseños")):
+        for row, name in enumerate(("Modelos y Prompts", "Imágenes", "Diseños", "Resultados de Google")):
             ttk.Label(folders_frame, text=f"{name}:").grid(
                 row=row, column=0, sticky="nw", padx=(4, 10), pady=5
             )
@@ -3436,7 +3414,7 @@ class App(PromptMixin, BaseTk):
 
         ttk.Label(
             frame,
-            text="Modelos y Prompts es una carpeta fija gestionada automáticamente. Imágenes y Diseños mantienen sus opciones actuales.",
+            text="Modelos y Prompts es una carpeta fija gestionada automáticamente. Imágenes, Diseños y Resultados de Google mantienen sus carpetas configuradas.",
             wraplength=930,
         ).pack(anchor="w", pady=(10, 4))
 
@@ -3579,8 +3557,6 @@ class App(PromptMixin, BaseTk):
         self.nail_length_var.set(AUTO)
         self.nail_shape_var.set(AUTO)
         self.nail_finish_var.set(AUTO)
-        self.keep_hand_nails_var.set(False)
-        self.keep_foot_nails_var.set(False)
 
         # Ropa.
         self.garment_length_var.set(AUTO)
@@ -3681,14 +3657,6 @@ class App(PromptMixin, BaseTk):
         """Guarda la fuente elegida para el tono de piel del Modo Solo uñas."""
         self.cfg.setdefault("ajustes", {})["tono_piel_modo_unas"] = self.nail_skin_source_var.get()
         save_config(self.cfg)
-
-    def save_nail_preservation_settings(self):
-        """Persiste las opciones auxiliares y actualiza la disponibilidad de referencias."""
-        ajustes = self.cfg.setdefault("ajustes", {})
-        ajustes["no_modificar_unas_manos"] = bool(self.keep_hand_nails_var.get())
-        ajustes["no_modificar_unas_pies"] = bool(self.keep_foot_nails_var.get())
-        save_config(self.cfg)
-        self.update_photo_mode_ui()
 
     def save_hair_reference_setting(self):
         """Guarda la preferencia de conservar el color de cabello de BASE."""
@@ -4251,6 +4219,19 @@ class App(PromptMixin, BaseTk):
         self.status.configure(text=f"{len(parts)} partes preparadas en: {package_dir}")
         self._show_multi_phase_window(package_dir, phase_dirs, parts)
 
+    def _google_results_directory(self, package_dir):
+        """Crea una subcarpeta propia de esta generación dentro de la carpeta Google elegida."""
+        directories = self.cfg.setdefault("directorios", {})
+        root_value = (
+            directories.get("google_resultados")
+            or directories.get("imagenes")
+            or str(Path.home())
+        )
+        root = Path(root_value).expanduser().resolve()
+        target = root / Path(package_dir).name
+        target.mkdir(parents=True, exist_ok=True)
+        return target
+
     def _send_certified_package(self, files, prompt, output_dir, phase_label, step_number=None):
         """Envía un paquete a Gemini en segundo plano y conserva la sesión entre partes."""
         if not get_api_key():
@@ -4349,7 +4330,8 @@ class App(PromptMixin, BaseTk):
 
             if self.cfg.get("modo_envio", "tradicional") == "certificado":
                 self._send_certified_package(
-                    files, prompt, phase_dir, f"parte_{step_number}", step_number,
+                    files, prompt, self._google_results_directory(phase_dir.parent),
+                    f"parte_{step_number}", step_number,
                 )
                 return
 
@@ -5319,7 +5301,7 @@ class App(PromptMixin, BaseTk):
                     self.last_package_file.write_text(self.last_package_dir, encoding="utf-8")
                 except Exception:
                     pass
-                self._send_certified_package(files, prompt, package_dir, "unico")
+                self._send_certified_package(files, prompt, self._google_results_directory(package_dir), "unico")
                 return
             if os.name == "nt":
                 file_data, text_data = build_clipboard_payload(files, prompt)

@@ -44,6 +44,7 @@ def default_directories():
         "modelos_prompts": str(models_prompts_dir),
         "imagenes": str(images_dir),
         "disenos": str(designs_dir),
+        "google_resultados": str(images_dir),
     }
 
 
@@ -80,6 +81,14 @@ def load_config():
         # La primera ejecución independiente de esta versión comienza limpia:
         # conserva la carpeta fija Modelos_Prompts; no hereda rutas anteriores.
         if clean_independent and not data.get("independiente_memoria_limpia_v2", False):
+            previous_dirs = data.get("directorios", {})
+            previous_google_results = (
+                previous_dirs.get("google_resultados")
+                or previous_dirs.get("google_resultados_dir")
+                or data.get("google_resultados_dir")
+                or dirs["google_resultados"]
+            )
+            dirs["google_resultados"] = str(previous_google_results)
             clean = {
                 "ajustes": {},
                 "ajustes_iniciales": defaults,
@@ -108,6 +117,12 @@ def load_config():
             "modelos_prompts": dirs["modelos_prompts"],
             "imagenes": str(stored_dirs.get("imagenes") or dirs["imagenes"]),
             "disenos": str(stored_dirs.get("disenos") or dirs["disenos"]),
+            "google_resultados": str(
+                stored_dirs.get("google_resultados")
+                or stored_dirs.get("google_resultados_dir")
+                or data.get("google_resultados_dir")
+                or dirs["google_resultados"]
+            ),
         })
         clean = {
             "ajustes": stored_adjustments,
@@ -182,6 +197,11 @@ def save_config(cfg):
         directories.pop("prompts", None)
         directories.pop("props", None)
         directories["modelos_prompts"] = default_directories()["modelos_prompts"]
+        directories["google_resultados"] = str(
+            directories.get("google_resultados")
+            or directories.get("google_resultados_dir")
+            or default_directories()["google_resultados"]
+        )
         clean = {
             "ajustes": cfg.get("ajustes", {}),
             "ajustes_iniciales": cfg.get("ajustes_iniciales", {}),

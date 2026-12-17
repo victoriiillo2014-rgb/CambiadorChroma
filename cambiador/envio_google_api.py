@@ -41,6 +41,11 @@ def save_generated_image_webp(image, target):
     return str(target)
 
 
+def has_attached_message_file(files):
+    """Indica si el texto principal ya viaja dentro de mensaje.txt."""
+    return any(Path(filename).name.casefold() == "mensaje.txt" for filename in files)
+
+
 def send_package(chat, files, prompt, output_dir, phase_label=""):
     """Envía exactamente los archivos del paquete y su texto en una sesión."""
     from google import genai
@@ -79,7 +84,10 @@ def send_package(chat, files, prompt, output_dir, phase_label=""):
             parts.append(types.Part.from_text(text=data.decode("utf-8-sig")))
         else:
             parts.append(types.Part.from_bytes(data=data, mime_type=mime))
-    parts.append(types.Part.from_text(text=str(prompt)))
+    # mensaje.txt contiene el mismo texto completo que prompt. Enviar ambos duplicaba
+    # miles de tokens y podía superar el límite de entrada de Gemini.
+    if not has_attached_message_file(files):
+        parts.append(types.Part.from_text(text=str(prompt))
 
     response = client_chat.send_message(parts)
     image_parts = []
