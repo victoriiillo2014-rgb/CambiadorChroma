@@ -4000,7 +4000,7 @@ class App(PromptMixin, BaseTk):
     def copy_instructions(self):
         """Prepara el diseño y envía la generación directamente a Google."""
         if not self.slots["base"].image:
-            messagebox.showwarning("Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).", parent=self)
+            messagebox.showwarning("Falta la foto", "Sube primero una fotografía BASE con mono chroma.", parent=self)
             getattr(self, "_close_generation_wait", lambda: None)()
             return
         if os.environ.get("CAMBIADOR_GOOGLE_SOLO_MONO") == "1" and self.base_is_normal:
