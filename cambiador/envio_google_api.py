@@ -28,6 +28,19 @@ def delete_api_key():
         pass
 
 
+
+def save_generated_image_webp(image, target):
+    """Guarda una imagen generada como WebP real, con calidad alta."""
+    target = Path(target)
+    try:
+        image.save(target, format="WEBP", quality=95, method=6)
+    except Exception as exc:
+        raise RuntimeError(
+            "No se pudo guardar la imagen en WebP. Comprueba que Pillow tenga soporte WebP."
+        ) from exc
+    return str(target)
+
+
 def send_package(chat, files, prompt, output_dir, phase_label=""):
     """Envía exactamente los archivos del paquete y su texto en una sesión."""
     from google import genai
@@ -86,11 +99,5 @@ def send_package(chat, files, prompt, output_dir, phase_label=""):
         image = Image.open(BytesIO(image_data))
         image.load()
         target = output_dir / f"Resultado_Gemini_{phase_label or 'final'}_{index}.webp"
-        try:
-            image.save(target, format="WEBP", quality=95, method=6)
-        except Exception as exc:
-            raise RuntimeError(
-                "No se pudo guardar la imagen en WebP. Comprueba que Pillow tenga soporte WebP."
-            ) from exc
-        saved.append(str(target))
+        saved.append(save_generated_image_webp(image, target))
     return client_chat, saved
