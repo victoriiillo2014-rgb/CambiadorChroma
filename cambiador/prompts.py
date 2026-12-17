@@ -103,7 +103,15 @@ class PromptMixin:
             "No dupliques instrucciones en dos idiomas ni mezcles idiomas dentro de un mismo bloque. "
             "Conserva todo lo que ya sea correcto y corrige únicamente defectos reales confirmados."
         )
-        complete_rules = self.general_visual_rules_text()\n        return (\n            instruction\n            + "\\n\\n===== INICIO ÍNTEGRO DE LOS DOCUMENTOS MAESTROS =====\\n"\n            + complete_rules\n            + "\\n===== FIN DE LOS DOCUMENTOS MAESTROS =====\\n\\n"\n            + "INSTRUCCIONES DINÁMICAS DE ESTA GENERACIÓN: aplica ahora las selecciones, referencias y prioridades concretas que siguen. Estas instrucciones dinámicas determinan qué cambios están autorizados y prevalecen cuando concretan una selección del usuario; los documentos maestros siguen protegiendo todo lo demás.\\n\\n"\n            + prompt\n        )
+        complete_rules = self.general_visual_rules_text()
+        return (
+            instruction
+            + "\n\n===== INICIO ÍNTEGRO DE LOS DOCUMENTOS MAESTROS =====\n"
+            + complete_rules
+            + "\n===== FIN DE LOS DOCUMENTOS MAESTROS =====\n\n"
+            + "INSTRUCCIONES DINÁMICAS DE ESTA GENERACIÓN: aplica ahora las selecciones, referencias y prioridades concretas que siguen. Estas instrucciones dinámicas determinan qué cambios están autorizados y prevalecen cuando concretan una selección del usuario; los documentos maestros siguen protegiendo todo lo demás.\n\n"
+            + prompt
+        )
 
     def image_style_enabled(self):
         style_var = getattr(self, "image_style_var", None)
