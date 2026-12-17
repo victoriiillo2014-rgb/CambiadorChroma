@@ -6,7 +6,6 @@ on:
     paths:
       - "app.py"
       - "cambiador/**"
-      - "app.py"
       - "tests/test_180b_catalogador_clothing.py"
       - "tests/**"
       - "requirements.txt"
