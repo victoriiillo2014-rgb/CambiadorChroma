@@ -275,4 +275,4 @@ def attachment_sequence_manifest(files):
     for path in image_files:
         lines.append(image_attachment_label(path.name, number))
         number += 1
-    return "\\n".join(lines)
+    return "\n".join(lines)
