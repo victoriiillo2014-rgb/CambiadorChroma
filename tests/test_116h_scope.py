@@ -208,7 +208,7 @@ class Cambiador186ScopeTests(unittest.TestCase):
         label_position = api_source.index("types.Part.from_text(text=image_attachment_label")
         image_position = api_source.index("types.Part.from_bytes(data=data, mime_type=mime)", label_position)
         self.assertLess(label_position, image_position)
-        self.assertIn("for path, data, mime in image_files:", api_source)
+        self.assertIn("for path, data, mime, original_number in image_files:", api_source)
 
     def test_gemini_receives_full_traditional_texts_and_labels_each_image(self):
         from types import SimpleNamespace
