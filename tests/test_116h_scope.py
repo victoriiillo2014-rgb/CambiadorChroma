@@ -145,7 +145,7 @@ class HScopeTests(unittest.TestCase):
 class Cambiador186ScopeTests(unittest.TestCase):
     def test_hair_reference_overrides_base_hair_and_is_first_phase_priority(self):
         self.assertIn("PRIORIDAD ABSOLUTA DE LA REFERENCIA PEINADO", PROMPTS)
-        self.assertIn("Esta referencia es la autoridad del cabello y sustituye el peinado de BASE", PROMPTS)
+        self.assertIn("Esta referencia es la autoridad exclusiva sobre la forma y la textura del cabello y sustituye", PROMPTS)
         self.assertIn('priority_filenames.append(FILE_NAMES.get("peinado"))', PROMPTS)
 
     def test_old_nail_preservation_checkboxes_are_removed(self):
