@@ -4234,27 +4234,20 @@ class App(PromptMixin, BaseTk):
 
     def _prepare_gemini_package(self, files, master_prompt, package_dir):
         """Crea una copia adaptada para Gemini sin alterar mensaje.txt ni el prompt maestro."""
-        from cambiador.adaptador_gemini import build_gemini_prompt
+        from cambiador.adaptador_gemini import rewrite_for_gemini
 
         package_dir = Path(package_dir)
         message_path = package_dir / "mensaje_gemini.txt"
-        gemini_prompt = build_gemini_prompt(master_prompt, files)
+        # PRIMER ENVÍO: únicamente el texto maestro consolidado. La función
+        # traductora no recibe ni abre fotografías.
+        gemini_prompt = rewrite_for_gemini(master_prompt)
         message_path.write_text(gemini_prompt, encoding="utf-8")
-        # Los dos documentos maestros ya están incluidos íntegramente en
-        # master_prompt. No se vuelven a adjuntar: Gemini recibe una sola copia.
-        embedded_rules = "INICIO ÍNTEGRO DE LOS DOCUMENTOS MAESTROS" in str(master_prompt)
-        master_rule_files = {
-            "texto_1_reglas_generales.txt",
-            "complemento_integridad_visual.txt",
-        }
+        # SEGUNDO ENVÍO: el texto reescrito y las fotografías originales.
+        # Los documentos de reglas ya están integrados en master_prompt.
         gemini_files = [str(message_path)]
         gemini_files.extend(
             str(filename) for filename in files
-            if Path(filename).name.casefold() not in ("mensaje.txt", "mensaje_gemini.txt")
-            and not (
-                embedded_rules
-                and Path(filename).name.casefold() in master_rule_files
-            )
+            if Path(filename).suffix.casefold() in {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
         )
         return gemini_files, gemini_prompt
 
