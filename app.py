@@ -463,7 +463,7 @@ class StartupLoadingWindow:
         self.image_label.pack(pady=(0, 18))
         tk.Label(
             content,
-            text="VickIA está organizando todo. Ve pensando cuál será tu próximo proyecto…",
+            text="Cambiador está organizando todo. Ve pensando cuál será tu próximo proyecto…",
             bg=self._background,
             fg=self._foreground,
             font=("Segoe UI", 12, "bold"),
@@ -630,7 +630,7 @@ class App(PromptMixin, BaseTk):
         top = ttk.Frame(self, padding=10)
         top.grid(row=0, column=0, sticky="ew")
         top.columnconfigure(0, weight=1)
-        title = ttk.Label(top, text="CAMBIADOR, by VickIA", font=("Segoe UI", 16, "bold"))
+        title = ttk.Label(top, text="CAMBIADOR", font=("Segoe UI", 16, "bold"))
         title.grid(row=0, column=0, sticky="w", pady=(0, 8))
         bar = ttk.Frame(top)
         bar.grid(row=1, column=0, sticky="ew")
@@ -3933,7 +3933,7 @@ class App(PromptMixin, BaseTk):
         image_label.pack(pady=(0, 10))
         ttk.Label(
             frame,
-            text="VickIA está preparando la generación. Enseguida tendrás las instrucciones listas…",
+            text="Cambiador está preparando la generación. Enseguida tendrás el resultado listo…",
             wraplength=420, justify="center",
             font=("Segoe UI", 10, "bold"),
         ).pack(fill="x")
