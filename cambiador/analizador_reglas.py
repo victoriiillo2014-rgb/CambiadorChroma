@@ -30,9 +30,9 @@ _PRIORITY = re.compile(
     re.IGNORECASE,
 )
 _DIRECTIVE = re.compile(
-    r"\b(no\s+)?(conservar|mantener|preservar|sustituir|"
-    r"reemplazar|copiar|reproducir|tomar|usar|ignorar|"
-    r"eliminar|retirar)\b",
+    r"\b(no\s+)?(conserv\w*|manten\w*|preserv\w*|sustit\w*|"
+    r"reemplaz\w*|copi\w*|reproduc\w*|tom\w*|us\w*|ignor\w*|"
+    r"elimin\w*|retir\w*)\b",
     re.IGNORECASE,
 )
 _SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÜÑ¿¡])")
@@ -45,11 +45,11 @@ def _norm(value: str) -> str:
 
 def _polarity(verb: str, explicit_no: bool) -> str:
     verb = verb.casefold()
-    positive_actions = {"conservar", "mantener", "preservar", "usar", "tomar"}
-    negative_actions = {"ignorar", "eliminar", "retirar", "sustituir", "reemplazar"}
-    if verb in positive_actions:
+    positive_actions = ("conserv", "manten", "preserv", "us", "tom")
+    negative_actions = ("ignor", "elimin", "retir", "sustit", "reemplaz")
+    if verb.startswith(positive_actions):
         return "negative" if explicit_no else "positive"
-    if verb in negative_actions:
+    if verb.startswith(negative_actions):
         return "positive" if explicit_no else "negative"
     return "negative" if explicit_no else "positive"
 
@@ -60,7 +60,7 @@ def _scope(sentence: str) -> str:
         "base", "referencia", "fondo", "pose", "cabello",
         "ropa", "prenda", "calzado", "unas", "uñas",
     )
-    found = [anchor for anchor in anchors if re.search(rf"\\b{re.escape(anchor)}\\b", lowered)]
+    found = [anchor for anchor in anchors if re.search(rf"\b{re.escape(anchor)}\b", lowered)]
     return "|".join(found) if found else "general"
 
 
