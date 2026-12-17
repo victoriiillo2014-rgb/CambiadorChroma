@@ -67,13 +67,17 @@ class GoogleAuthorityTests(unittest.TestCase):
         ])
         self.assertIn("utiliza la postura completa de la persona principal de fondo.jpg", background_only)
 
-    def test_google_preflight_checks_all_references_and_allows_only_pose_repetition(self):
+    def test_google_preflight_matches_the_proven_1_80_split(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
+        prompts = PROMPTS
         self.assertIn("from collections import Counter", app)
-        self.assertIn("allowed_counts[\"pose.jpg\"] += len(parts) - 1", app)
         self.assertIn("Fotografías que faltan:", app)
-        self.assertIn("no respeta el orden lógico de construcción", app)
         self.assertIn("Fotografías inesperadas o duplicadas:", app)
+        self.assertIn('part_names[0].count("pose.jpg") != 1', app)
+        self.assertIn('actual_counts["pose.jpg"] != 1', app)
+        self.assertNotIn('allowed_counts["pose.jpg"] += len(parts) - 1', app)
+        self.assertNotIn("for continuation_chunk in chunks[1:]", prompts)
+        self.assertIn("priority_filenames.append(FILE_NAMES.get(\"pose\"))", prompts)
 
     def test_google_verifies_saved_package_before_sending(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
