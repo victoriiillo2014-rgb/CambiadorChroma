@@ -139,3 +139,14 @@ def test_rule_analyzer_distinguishes_background_pose_from_pose_reference():
         "No uses la pose del fondo; usa la pose de pose.jpg."
     )
     assert not result.contradictions
+
+
+
+def test_rule_analyzer_does_not_flag_conditional_base_fallback():
+    from cambiador.analizador_reglas import analyze_rule_priorities
+
+    result = analyze_rule_priorities(
+        "Si no hay referencia de cabello, conserva el cabello de BASE.\n"
+        "Cuando se seleccione cabello, no uses el cabello de BASE."
+    )
+    assert not result.contradictions
