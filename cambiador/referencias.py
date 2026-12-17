@@ -217,6 +217,38 @@ def _reference_role_en(label):
     return "only the feature or category explicitly identified by this reference label"
 
 
+
+def reference_priority_rules_es(references):
+    """Reglas maestras de prioridad y ejecución, siempre añadidas al prompt final."""
+    active = {str(item.get("filename", "")).casefold() for item in references}
+    has_pose = "pose.jpg" in active
+    has_background = "fondo.jpg" in active
+    has_footwear = "calzado.jpg" in active
+    lines = [
+        "BLOQUE MAESTRO DE PRIORIDADES DE CAMBIADOR — APLICACIÓN OBLIGATORIA EN ESTA GENERACIÓN:",
+        "REGLA CAMBIOS INVERSA: cada casilla, selector o modificador activado ordena CAMBIAR el atributo indicado respecto de BASE. No conserves primero ese atributo original para volver a imponerlo después. El cambio seleccionado prevalece únicamente sobre su atributo; todo lo demás permanece intacto.",
+        "ORDEN GENERAL DE AUTORIDAD: 1) instrucción expresa del usuario para el atributo concreto; 2) referencia fotográfica dedicada a ese atributo; 3) BASE para todo atributo no modificado. Una referencia nunca adquiere autoridad sobre categorías distintas. La imagen de una fase anterior es continuidad, no una nueva fuente de diseño ni una autoridad superior.",
+        "BASE: única fuente de identidad, rostro, rasgos faciales, edad aparente, piel, marcas, anatomía, complexión y proporciones, salvo los atributos que el usuario haya ordenado cambiar expresamente. No tomes identidad, cara, piel ni anatomía de ninguna otra referencia.",
+        "FONDO: controla exclusivamente el escenario completo, todas las personas que forman parte de la escena, arquitectura, mobiliario, objetos, distribución espacial, perspectiva, punto de vista, encuadre, escala de la escena, iluminación, sombras ambientales y composición. No copies de sus personas identidad, rostro, piel, anatomía, cabello, ropa ni accesorios.",
+        "PERSONA PRINCIPAL DE FONDO: si el fondo contiene varias personas, identifica a la persona principal marcada por el usuario; si no hay selección manual, identifica la persona que ocupa el lugar que debe sustituirse. Sustituye solo a esa persona por BASE y conserva o elimina las demás según las casillas correspondientes. No confundas una persona secundaria con la principal, no fusiones personas ni inventes duplicados.",
+        has_pose
+            ? "POSE — REFERENCIA PRESENTE EN ESTA PARTE: la fotografía pose.jpg es la autoridad obligatoria y exclusiva de la postura corporal completa. Reproduce orientación e inclinación del torso, hombros, caderas, cabeza, brazos, codos, muñecas, manos, dedos, piernas, rodillas, tobillos, pies, cruces, flexiones, puntos de apoyo y distribución del peso. No sustituyas esta postura por la pose de BASE, una pose básica, una postura estética ni la postura de FONDO. FONDO sigue controlando el escenario y la composición espacial; adapta la postura de POSE a ese escenario sin copiar el fondo de pose.jpg."
+            : has_background
+                ? "POSE — SIN FOTOGRAFÍA POSE EN ESTA PARTE: utiliza la postura completa de la persona principal de fondo.jpg, incluidos torso, cabeza, brazos, manos, piernas, pies, orientación, apoyos y distribución del peso. No sustituyas esa postura por la pose básica de BASE ni inventes una postura neutra o estándar."
+                : "POSE — SIN REFERENCIA NUEVA EN ESTA PARTE: en la primera generación conserva la postura de BASE. Si esta solicitud continúa una fase anterior, conserva exactamente la postura correcta ya establecida en la imagen anterior; no la reinicies ni la sustituyas por una pose básica.",
+        "PEINADO: una referencia PEINADO controla exclusivamente corte, forma, longitud, volumen, raya, flequillo, textura, dirección, caída y recogido. Respeta lateralidad y trayectoria de coletas y trenzas, desde su raíz hasta su extremo; no espejes, cambies de hombro, endereces ni redirijas. Sin referencia ni cambio capilar, conserva exactamente el cabello de BASE. Ninguna otra referencia puede modificarlo.",
+        "ROPA GENERAL, PARTE DE ARRIBA Y PARTE DE ABAJO: cada referencia controla exclusivamente la prenda o zona asignada. Respeta construcción, corte, escote, mangas, tirantes, largo, tejido, textura, estampado, costuras, cobertura y pliegues. No copies la persona ni los complementos incidentales de esas fotos. No rediseñes una prenda para acomodar la pose.",
+        has_footwear
+            ? "CALZADO — REFERENCIA PRESENTE EN ESTA PARTE: calzado.jpg es la autoridad exclusiva del calzado. Reproduce el tipo exacto de zapato, silueta, color, material, suela, tacón, correas, hebillas, cierres y detalles visibles. Coloca el calzado en los pies correctos, adaptándolo a la postura final sin cambiarla. No lo omitas, sustituyas por el calzado de BASE ni simplifiques sus rasgos. No copies la persona, ropa ni fondo de la referencia."
+            : "CALZADO — SIN REFERENCIA NUEVA EN ESTA PARTE: conserva el calzado correcto ya presente en BASE o en la fase anterior. Si la referencia de calzado se aplicó en una fase anterior, mantenla sin sustituirla ni eliminarla.",
+        "UÑAS DE MANOS Y UÑAS DE PIES SON CATEGORÍAS INDEPENDIENTES. Aplica a cada una únicamente su referencia y sus modificadores permitidos. El calzado tiene prioridad sobre las uñas de los pies: nunca descubras ni remodeles pies para enseñar uñas.",
+        "MAQUILLAJE, TATUAJES, TONO DE PIEL Y ACCESORIOS: cada referencia aporta exclusivamente el atributo seleccionado y su ubicación. No transfieras rostro, identidad, anatomía ni detalles incidentales. Respeta izquierda y derecha anatómicas de la persona.",
+        "INTEGRACIÓN Y CONTINUIDAD: integra a la persona con la escena mediante escala, perspectiva, puntos de contacto, iluminación, sombras y reflejos coherentes. Conserva todas las personas secundarias que ordene la interfaz. No alteres lo que ya está correcto en una fase anterior.",
+        "PROHIBICIÓN DE LIBERTADES CREATIVAS: no añadas, elimines, sustituyas, embellezcas, neutralices ni inventes elementos por iniciativa propia. Ejecuta literalmente los cambios autorizados y conserva todo lo demás.",
+        "COMPROBACIÓN FINAL: antes de entregar, verifica por separado la identidad BASE, la persona principal y las personas secundarias del FONDO, la postura completa, la lateralidad de cada extremidad, el peinado y la trayectoria de recogidos, cada prenda, ambos zapatos y los demás atributos seleccionados. Si una referencia está adjunta, comprueba que su atributo aparece realmente aplicado. Corrige cualquier omisión sin estropear los aciertos."
+    ]
+    return "\n\n".join(lines)
+
 def image_index_manifest(base_filename, references, language="es"):
     """Build the numbered, exclusive image map in the selected prompt language."""
     if str(language).lower().startswith("en"):
