@@ -3,6 +3,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = (ROOT / "app.py").read_text(encoding="utf-8")
+PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
 CLIPBOARD = (ROOT / "cambiador" / "portapapeles.py").read_text(encoding="utf-8")
 
 
@@ -33,9 +34,13 @@ class GenerationFlow185Tests(unittest.TestCase):
         self.assertIn("if pose_expected and (", method)
         self.assertIn('item.get("filename") == "pose.jpg"', method)
         self.assertIn("if attached_files > 10:", method)
-        self.assertIn('phase_dir / "Texto_1_Reglas_generales.txt"', method)
-        self.assertIn('phase_dir / "Complemento_Integridad_Visual.txt"', method)
+        self.assertIn("self.write_general_visual_rules_files(phase_dir)", method)
         self.assertIn('phase_dir / "mensaje.txt"', method)
+        writer_start = PROMPTS.index("    def write_general_visual_rules_files(")
+        writer_end = PROMPTS.index("\n    def ", writer_start + 10)
+        writer = PROMPTS[writer_start:writer_end]
+        self.assertIn('"Texto_1_Reglas_generales.txt"', writer)
+        self.assertIn('"Complemento_Integridad_Visual.txt"', writer)
 
     def test_phase_clipboard_attaches_rules_base_references_and_message_in_order(self):
         method = self.method("_copy_phase_to_clipboard", "_show_multi_phase_window")
