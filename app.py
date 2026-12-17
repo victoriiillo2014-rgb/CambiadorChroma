@@ -9,8 +9,11 @@ Ejecutar: python app.py
 
 import json
 import os
+import queue
+import threading
+from io import BytesIO
 # Esta distribución independiente usa su propia configuración y comienza limpia una sola vez.
-os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.80b independiente")
+os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.80GOOGLE")
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 os.environ["CAMBIADOR_START_HIDDEN"] = "1"
 import re
@@ -3326,7 +3329,7 @@ class App(PromptMixin, BaseTk):
         """Ventana unificada de modificadores y carpetas de trabajo."""
         win = tk.Toplevel(self)
         win.title("Ajustes")
-        win.geometry("1040x720")
+        win.geometry("1040x820")
         win.resizable(False, False)
         win.transient(self)
 
@@ -3429,6 +3432,64 @@ class App(PromptMixin, BaseTk):
             text="Modelos y Prompts es una carpeta fija gestionada automáticamente. Imágenes y Diseños mantienen sus opciones actuales.",
             wraplength=930,
         ).pack(anchor="w", pady=(10, 4))
+
+        google_frame = ttk.LabelFrame(frame, text="Generación directa con Google", padding=10)
+        google_frame.pack(fill="x", pady=(10, 0))
+        google_frame.columnconfigure(1, weight=1)
+        ttk.Label(
+            google_frame,
+            text="Clave API de Google:",
+        ).grid(row=0, column=0, sticky="w", padx=(3, 10), pady=4)
+        try:
+            from cambiador.google_secret import get_google_api_key
+            stored_google_key = get_google_api_key()
+            google_key_status_text = "Clave configurada en el almacén seguro de Windows." if stored_google_key else "No hay ninguna clave configurada."
+        except Exception as exc:
+            stored_google_key = ""
+            google_key_status_text = f"Almacén seguro no disponible: {exc}"
+        google_key_var = tk.StringVar(value=stored_google_key)
+        google_key_entry = ttk.Entry(google_frame, textvariable=google_key_var, show="•")
+        google_key_entry.grid(row=0, column=1, sticky="ew", padx=3, pady=4)
+        show_google_key_var = tk.BooleanVar(value=False)
+        ttk.Checkbutton(
+            google_frame,
+            text="Mostrar",
+            variable=show_google_key_var,
+            command=lambda: google_key_entry.configure(show="" if show_google_key_var.get() else "•"),
+        ).grid(row=0, column=2, sticky="w", padx=5, pady=4)
+        google_key_status = ttk.Label(google_frame, text=google_key_status_text)
+        google_key_status.grid(row=1, column=0, columnspan=3, sticky="w", padx=3, pady=(2, 5))
+
+        def save_google_key_from_settings():
+            try:
+                from cambiador.google_secret import save_google_api_key
+                save_google_api_key(google_key_var.get())
+                google_key_status.configure(text="Clave guardada de forma segura en las credenciales de Windows.")
+                self.status.configure(text="Clave de Google guardada de forma segura.")
+            except Exception as exc:
+                messagebox.showerror("No se pudo guardar la clave", str(exc), parent=win)
+
+        def delete_google_key_from_settings():
+            if not messagebox.askyesno("Eliminar clave", "¿Quieres eliminar la clave de Google guardada en Windows?", parent=win):
+                return
+            try:
+                from cambiador.google_secret import delete_google_api_key
+                delete_google_api_key()
+                google_key_var.set("")
+                google_key_status.configure(text="Clave eliminada del almacén seguro de Windows.")
+                self.status.configure(text="Clave de Google eliminada.")
+            except Exception as exc:
+                messagebox.showerror("No se pudo eliminar la clave", str(exc), parent=win)
+
+        google_key_buttons = ttk.Frame(google_frame)
+        google_key_buttons.grid(row=0, column=3, rowspan=2, sticky="e", padx=(8, 3))
+        ttk.Button(google_key_buttons, text="Guardar clave", command=save_google_key_from_settings).pack(side="left", padx=(0, 5))
+        ttk.Button(google_key_buttons, text="Eliminar", command=delete_google_key_from_settings).pack(side="left")
+        ttk.Label(
+            google_frame,
+            text="La clave no se guarda en la configuración ni se incluye en el ZIP; se almacena en el Administrador de credenciales de Windows.",
+            wraplength=850,
+        ).grid(row=2, column=0, columnspan=4, sticky="w", padx=3, pady=(4, 0))
 
         buttons = ttk.Frame(frame)
         buttons.pack(anchor="e", pady=(10, 0))
@@ -3889,10 +3950,28 @@ class App(PromptMixin, BaseTk):
         self._generation_wait_frames = []
 
     def copy_instructions(self):
-        """Genera un paquete único o varias partes sin superar 10 archivos por parte."""
+        """Prepara el diseño y envía la generación directamente a Google."""
         if not self.slots["base"].image:
             messagebox.showwarning("Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).", parent=self)
             getattr(self, "_close_generation_wait", lambda: None)()
+            return
+        try:
+            from cambiador.google_secret import get_google_api_key
+            self._google_api_key = get_google_api_key()
+        except Exception as exc:
+            messagebox.showerror(
+                "Clave de Google no disponible",
+                f"No se puede acceder al almacén seguro de Windows.\n\nDetalle: {exc}",
+                parent=self,
+            )
+            return
+        if not self._google_api_key:
+            messagebox.showwarning(
+                "Configura tu clave de Google",
+                "Antes de generar, abre Ajustes e introduce tu clave API de Google. "
+                "Se guardará de forma segura en las credenciales de Windows.",
+                parent=self,
+            )
             return
         getattr(self, "_begin_generation_wait", lambda: None)()
         style_var = getattr(self, "image_style_var", None)
@@ -4229,8 +4308,8 @@ class App(PromptMixin, BaseTk):
             self.last_package_file.write_text(self.last_package_dir, encoding="utf-8")
         except Exception:
             pass
-        self.status.configure(text=f"{len(parts)} partes preparadas en: {package_dir}")
-        self._show_multi_phase_window(package_dir, phase_dirs, parts)
+        self.status.configure(text=f"Enviando {len(parts)} parte(s) a Google…")
+        self._run_google_generation(parts, self.slots["base"].image, package_dir)
 
     def _copy_phase_to_clipboard(self, phase_dir, prompt, references, step_number):
         """Copia el prompt y las fotografías de una parte en el orden exacto del mensaje."""
@@ -5104,8 +5183,10 @@ class App(PromptMixin, BaseTk):
         except Exception:
             pass
         self.status.configure(
-            text=f"Preparación chroma y {len(composition_parts)} bloque(s) de composición listos: {package_dir}"
+            text=f"Preparación chroma y {len(composition_parts)} bloque(s) listas para Google: {package_dir}"
         )
+        self._run_google_generation(parts, self.slots["base"].image, package_dir)
+        return
         labels = [
             "Copiar transformación con Vestidor" if is_vestido else "Copiar preparación chroma"
         ] + [
@@ -5209,6 +5290,14 @@ class App(PromptMixin, BaseTk):
                 "en la carpeta donde está el programa.",
             )
             return
+        self.last_package_dir = str(package_dir)
+        try:
+            self.last_package_file.write_text(self.last_package_dir, encoding="utf-8")
+        except Exception:
+            pass
+        self.status.configure(text=f"Enviando generación a Google: {package_dir.name}")
+        self._run_google_generation([(prompt, order)], self.slots["base"].image, package_dir)
+        return
         try:
             if os.name == "nt":
                 files = [
@@ -5252,6 +5341,221 @@ class App(PromptMixin, BaseTk):
         )
         self.after(500, self._start_final_photo_wait)
 
+
+    def _run_google_generation(self, parts, initial_image, package_dir=None):
+        """Envía las fases en orden a Google y solo muestra la imagen final."""
+        api_key = getattr(self, "_google_api_key", "")
+        if not api_key:
+            messagebox.showwarning(
+                "Clave de Google no configurada",
+                "Introduce tu clave API desde Ajustes antes de generar.",
+                parent=self,
+            )
+            return
+        try:
+            general_rules = self.general_visual_rules_text()
+            if not parts:
+                raise RuntimeError("No hay ninguna fase preparada para generar.")
+        except Exception as exc:
+            messagebox.showerror("No se pudo preparar Google", str(exc), parent=self)
+            return
+
+        self._close_generation_wait(force=True)
+        total_parts = len(parts)
+        events = queue.Queue()
+        progress_win = tk.Toplevel(self)
+        progress_win.title("Cambiador · Generando con Google")
+        progress_win.geometry("470x190")
+        progress_win.resizable(False, False)
+        progress_win.transient(self)
+        frame = ttk.Frame(progress_win, padding=18)
+        frame.pack(fill="both", expand=True)
+        ttk.Label(
+            frame, text="Generación directa con Google",
+            font=("Segoe UI", 12, "bold"),
+        ).pack(pady=(0, 10))
+        status_var = tk.StringVar(value="Preparando las referencias…")
+        ttk.Label(
+            frame, textvariable=status_var, wraplength=420, justify="center",
+        ).pack(fill="x", pady=(0, 10))
+        progress = ttk.Progressbar(
+            frame, orient="horizontal", mode="determinate",
+            maximum=total_parts, value=0, length=410,
+        )
+        progress.pack(fill="x", pady=(0, 8))
+        part_var = tk.StringVar(value=f"0 de {total_parts} partes")
+        ttk.Label(frame, textvariable=part_var).pack()
+        progress_win.protocol("WM_DELETE_WINDOW", progress_win.iconify)
+        self._center_window(progress_win, self)
+        progress_win.grab_set()
+        progress_win.lift()
+
+        def generate_in_background():
+            previous_image = None
+            try:
+                from cambiador.google_generator import generate_image
+                for index, (prompt, references) in enumerate(parts, start=1):
+                    events.put(("status", index, f"Google está generando la parte {index} de {total_parts}…"))
+                    source_image = initial_image if index == 1 else previous_image
+                    if source_image is None:
+                        raise RuntimeError(f"No existe la imagen de continuidad para la parte {index}.")
+                    ordered_images = [source_image] + [
+                        item["image"] for item in references
+                    ]
+                    complete_prompt = (
+                        "DOCUMENTOS OBLIGATORIOS DE REGLAS GENERALES Y COMPLEMENTO. "
+                        "Aplícalos íntegramente y respeta la prioridad de las instrucciones específicas "
+                        "que aparecen después.\n\n"
+                        + general_rules
+                        + "\n\nINSTRUCCIONES ESPECÍFICAS DE ESTA FASE:\n\n"
+                        + prompt
+                    )
+                    image_bytes = generate_image(api_key, complete_prompt, ordered_images)
+                    with Image.open(BytesIO(image_bytes)) as generated:
+                        previous_image = ImageOps.exif_transpose(generated).convert("RGB").copy()
+                    events.put(("progress", index, f"Parte {index} completada."))
+                if previous_image is None:
+                    raise RuntimeError("Google no ha devuelto ninguna imagen.")
+                events.put(("done", previous_image))
+            except Exception as exc:
+                events.put(("error", str(exc)))
+
+        def finish_with_image(final_image):
+            try:
+                from cambiador.configuracion import windows_pictures_directory
+                image_root = Path(
+                    self.cfg.get("directorios", {}).get("imagenes")
+                    or windows_pictures_directory()
+                ).expanduser()
+                output_dir = image_root / "Cambiador" / "Resultados Google"
+                output_dir.mkdir(parents=True, exist_ok=True)
+                stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+                output_path = output_dir / f"Google_{stamp}.png"
+                counter = 2
+                while output_path.exists():
+                    output_path = output_dir / f"Google_{stamp}_{counter}.png"
+                    counter += 1
+                final_image.save(output_path, format="PNG")
+                self.status.configure(text=f"Google terminó correctamente: {output_path.name}")
+                self._show_google_result(final_image, output_path)
+            except Exception as exc:
+                messagebox.showerror(
+                    "Imagen generada, pero no guardada",
+                    f"Google ha generado la imagen, pero no se pudo guardar.\n\nDetalle: {exc}",
+                    parent=self,
+                )
+
+        def poll_events():
+            try:
+                if not progress_win.winfo_exists():
+                    return
+            except tk.TclError:
+                return
+            try:
+                while True:
+                    event = events.get_nowait()
+                    kind = event[0]
+                    if kind == "status":
+                        index, message = event[1], event[2]
+                        status_var.set(message)
+                        part_var.set(f"Generando parte {index} de {total_parts}")
+                    elif kind == "progress":
+                        index, message = event[1], event[2]
+                        progress.configure(value=index)
+                        status_var.set(message)
+                        part_var.set(f"{index} de {total_parts} partes")
+                    elif kind == "done":
+                        final_image = event[1]
+                        try:
+                            progress_win.grab_release()
+                        except tk.TclError:
+                            pass
+                        progress_win.destroy()
+                        finish_with_image(final_image)
+                        return
+                    elif kind == "error":
+                        try:
+                            progress_win.grab_release()
+                        except tk.TclError:
+                            pass
+                        progress_win.destroy()
+                        self.status.configure(text="La generación de Google no se ha completado.")
+                        messagebox.showerror(
+                            "Error al generar con Google",
+                            f"Google no ha podido completar la generación.\n\nDetalle: {event[1]}",
+                            parent=self,
+                        )
+                        return
+            except queue.Empty:
+                pass
+            self.after(120, poll_events)
+
+        threading.Thread(
+            target=generate_in_background,
+            name="CambiadorGoogleGeneration",
+            daemon=True,
+        ).start()
+        self.status.configure(text="Generación enviada a Google.")
+        self.after(120, poll_events)
+
+    def _show_google_result(self, final_image, output_path):
+        """Muestra el resultado final sin enseñar imágenes intermedias."""
+        win = tk.Toplevel(self)
+        win.title("Cambiador · Resultado de Google")
+        win.transient(self)
+        win.geometry("900x760")
+        win.minsize(520, 420)
+        outer = ttk.Frame(win, padding=12)
+        outer.pack(fill="both", expand=True)
+        ttk.Label(
+            outer, text="Imagen final generada por Google",
+            font=("Segoe UI", 12, "bold"),
+        ).pack(pady=(0, 8))
+        preview = final_image.copy()
+        preview.thumbnail((850, 620), Image.Resampling.LANCZOS)
+        photo = ImageTk.PhotoImage(preview)
+        image_label = ttk.Label(outer, image=photo)
+        image_label.pack(fill="both", expand=True)
+        image_label.image = photo
+        ttk.Label(
+            outer, text=str(output_path), wraplength=850,
+        ).pack(fill="x", pady=(8, 6))
+
+        def open_path(path):
+            try:
+                if os.name == "nt":
+                    os.startfile(str(path))
+                elif sys.platform == "darwin":
+                    import subprocess
+                    subprocess.Popen(["open", str(path)])
+                else:
+                    import subprocess
+                    subprocess.Popen(["xdg-open", str(path)])
+            except Exception as exc:
+                messagebox.showerror("No se pudo abrir", str(exc), parent=win)
+
+        def save_copy():
+            destination = filedialog.asksaveasfilename(
+                parent=win,
+                title="Guardar una copia de la imagen",
+                initialfile=Path(output_path).name,
+                defaultextension=".png",
+                filetypes=(("Imagen PNG", "*.png"),),
+            )
+            if destination:
+                try:
+                    final_image.save(destination, format="PNG")
+                    self.status.configure(text=f"Copia guardada: {destination}")
+                except Exception as exc:
+                    messagebox.showerror("No se pudo guardar la copia", str(exc), parent=win)
+
+        buttons = ttk.Frame(outer)
+        buttons.pack(fill="x", pady=(4, 0))
+        ttk.Button(buttons, text="Abrir imagen", command=lambda: open_path(output_path)).pack(side="left", padx=(0, 6))
+        ttk.Button(buttons, text="Abrir carpeta", command=lambda: open_path(Path(output_path).parent)).pack(side="left", padx=6)
+        ttk.Button(buttons, text="Guardar copia", command=save_copy).pack(side="left", padx=6)
+        ttk.Button(buttons, text="Cerrar", command=win.destroy).pack(side="right")
+        self._center_window(win, self)
 
 
 def _report_startup_error(exc_type, exc_value, exc_tb):
