@@ -4179,21 +4179,9 @@ class App(PromptMixin, BaseTk):
 
         remaining = reference_count - first_capacity
         part_count = 1 + (remaining + continuation_capacity - 1) // continuation_capacity
-        accepted = messagebox.askokcancel(
-            "Generación en varias partes",
-            f"Hay {total_photo_count} fotografías contando la foto BASE. Cambiador lo dividirá en {part_count} partes.\n\n"
-            "Cada envío se calcula con un máximo de 10 adjuntos, contando Texto 1, el Complemento, mensaje.txt, la BASE cuando corresponda "
-            "y todas las fotografías adicionales que esa fase necesite. "
-            f"La parte 1 admite hasta {first_capacity} referencias; las continuaciones, hasta {continuation_capacity}. "
-            "Copia cada parte en orden y continúa siempre en la misma conversación de la IA; cada parte posterior "
-            "continuará desde el resultado generado en la parte anterior.\n\n"
-            "FORMATO DE IMAGEN: Gemini genera normalmente las imágenes en WEBP y Google IA en JPG. "
-            "Ambos formatos están contemplados, así que puedes continuar con la herramienta elegida sin convertir manualmente la imagen.\n\n¿Quieres preparar las partes?",
-            parent=self,
+        self.status.configure(
+            text=f"Google ejecutará automáticamente las {part_count} partes, manteniendo el orden de las referencias."
         )
-        if not accepted:
-            getattr(self, "_close_generation_wait", lambda: None)()
-            return
         return self._copy_instructions_split(references, pose_expected=pose_expected)
 
     @_busy_indicator
@@ -5356,6 +5344,13 @@ class App(PromptMixin, BaseTk):
             general_rules = self.general_visual_rules_text()
             if not parts:
                 raise RuntimeError("No hay ninguna fase preparada para generar.")
+            if package_dir is not None:
+                self.last_package_dir = str(package_dir)
+                self._pending_package_cleanup = None
+                try:
+                    self.last_package_file.write_text(self.last_package_dir, encoding="utf-8")
+                except Exception:
+                    pass
         except Exception as exc:
             messagebox.showerror("No se pudo preparar Google", str(exc), parent=self)
             return
