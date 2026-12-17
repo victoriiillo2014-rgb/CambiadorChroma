@@ -36,6 +36,11 @@ _DIRECTIVE = re.compile(
     re.IGNORECASE,
 )
 _SENTENCE = re.compile(r"(?<=[.!?])\s+|(?<=;)\s+")
+_CONDITIONAL = re.compile(
+    r"\b(?:si|cuando|siempre\s+que|en\s+caso\s+de|"
+    r"salvo|excepto|a\s+menos\s+que|siempre\s+y\s+cuando)\b",
+    re.IGNORECASE,
+)
 
 
 def _norm(value: str) -> str:
@@ -100,11 +105,21 @@ def analyze_rule_priorities(text: str) -> RuleAnalysis:
         by_category[key][polarity].append(sentence)
 
     for (category, scope), polarities in by_category.items():
-        if polarities["positive"] and polarities["negative"]:
+        # Las instrucciones condicionales pueden ser distintas sin contradecirse:
+        # se conservan y no se bloquea el envío por una oposición aparente.
+        positive = [
+            item for item in polarities["positive"]
+            if not _CONDITIONAL.search(item)
+        ]
+        negative = [
+            item for item in polarities["negative"]
+            if not _CONDITIONAL.search(item)
+        ]
+        if positive and negative:
             contradictions.append(
                 f"Posible oposición explícita sobre «{category}» "
                 f"(ámbito: {scope}): "
-                f"{polarities['positive'][0]} | {polarities['negative'][0]}"
+                f"{positive[0]} | {negative[0]}"
             )
 
     return RuleAnalysis(priorities=priorities, contradictions=tuple(contradictions))
