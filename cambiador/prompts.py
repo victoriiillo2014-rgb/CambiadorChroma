@@ -862,7 +862,7 @@ class PromptMixin:
                     "Transfiere también el color del cabello de peinado.jpg, adaptándolo a la iluminación de la escena."
                 )
             prompt += (
-                "\\n\\nPRIORIDAD ABSOLUTA DE LA REFERENCIA PEINADO — APLICACIÓN OBLIGATORIA: "
+                "\n\nPRIORIDAD ABSOLUTA DE LA REFERENCIA PEINADO — APLICACIÓN OBLIGATORIA: "
                 "localiza peinado.jpg por su nombre y por su entrada en el MAPA DE IMÁGENES; no deduzcas "
                 "su función por el número aislado ni por la apariencia de la persona fotografiada. "
                 "Esta referencia es la autoridad exclusiva sobre la forma y la textura del cabello y sustituye "
