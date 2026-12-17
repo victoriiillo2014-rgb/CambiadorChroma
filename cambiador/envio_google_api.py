@@ -46,6 +46,30 @@ def has_attached_message_file(files):
     return any(Path(filename).name.casefold() == "mensaje.txt" for filename in files)
 
 
+def contains_embedded_master_rules(text):
+    """Detecta si el mensaje principal ya contiene íntegros los dos documentos maestros."""
+    value = str(text or "")
+    return all(marker in value for marker in (
+        "LECTURA OBLIGATORIA DE LOS DOS DOCUMENTOS — TEXTO 1 Y COMPLEMENTO",
+        "===== INICIO ÍNTEGRO DE LOS DOCUMENTOS MAESTROS =====",
+        "===== FIN DE LOS DOCUMENTOS MAESTROS =====",
+    ))
+
+
+def select_text_parts_for_gemini(text_files, primary_text):
+    """Evita enviar por duplicado los TXT maestros ya incluidos íntegramente en el mensaje."""
+    embedded_rules = contains_embedded_master_rules(primary_text)
+    rule_filenames = {
+        "texto_1_reglas_generales.txt",
+        "complemento_integridad_visual.txt",
+    }
+    return [
+        text
+        for filename, text in text_files
+        if not (embedded_rules and Path(filename).name.casefold() in rule_filenames)
+    ]
+
+
 def send_package(chat, files, prompt, output_dir, phase_label=""):
     """Envía reglas e instrucciones y, después, cada etiqueta inmediatamente antes de su fotografía."""
     from google import genai
@@ -64,7 +88,7 @@ def send_package(chat, files, prompt, output_dir, phase_label=""):
             config=types.GenerateContentConfig(response_modalities=["TEXT", "IMAGE"]),
         )
 
-    text_parts = []
+    text_files = []
     image_files = []
     total_bytes = 0
     for filename in files:
@@ -83,11 +107,19 @@ def send_package(chat, files, prompt, output_dir, phase_label=""):
         if mime is None:
             raise RuntimeError(f"Tipo de archivo no admitido en el paquete: {path.name}")
         if mime == "text/plain":
-            text_parts.append(data.decode("utf-8-sig"))
+            text_files.append((path.name, data.decode("utf-8-sig")))
         else:
             image_files.append((path, data, mime))
 
-    # Primero viajan las dos reglas maestras y el mensaje completo, una sola vez.
+    # mensaje.txt ya contiene los dos documentos maestros completos. En ese caso,
+    # no volvemos a adjuntarlos como bloques de texto independientes a Gemini.
+    primary_text = next(
+        (value for filename, value in text_files if filename.casefold() == "mensaje.txt"),
+        str(prompt),
+    )
+    text_parts = select_text_parts_for_gemini(text_files, primary_text)
+
+    # Primero viajan los textos que no estén ya incluidos en el mensaje principal.
     parts = [types.Part.from_text(text=value) for value in text_parts]
     if not has_attached_message_file(files):
         parts.append(types.Part.from_text(text=str(prompt)))
