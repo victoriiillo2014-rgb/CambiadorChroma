@@ -48,6 +48,38 @@ def default_directories():
     }
 
 
+
+def _previous_google_results_directory():
+    """Recupera solo la carpeta Google de la configuración de una versión anterior."""
+    current = CONFIG_FILE.resolve()
+    candidates = []
+    try:
+        candidates = sorted(
+            (
+                path for path in app_folder().glob("Cambiador_*_configuracion.json")
+                if path.resolve() != current
+            ),
+            key=lambda path: path.stat().st_mtime,
+            reverse=True,
+        )
+    except OSError:
+        return None
+    for path in candidates:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            directories = data.get("directorios", {})
+            value = (
+                directories.get("google_resultados")
+                or directories.get("google_resultados_dir")
+                or data.get("google_resultados_dir")
+            )
+            if value:
+                return str(value)
+        except (OSError, ValueError, TypeError):
+            continue
+    return None
+
+
 def _same_path(first, second):
     try:
         return Path(first).expanduser().resolve() == Path(second).expanduser().resolve()
@@ -76,6 +108,9 @@ def load_config():
         if clean_independent else dict(CHECK_DEFAULTS)
     )
     dirs = default_directories()
+    # La configuración usa nombre versionado: conserva la carpeta de resultados Google
+    # elegida en la versión anterior sin importar el resto de sus preferencias.
+    dirs["google_resultados"] = _previous_google_results_directory() or dirs["google_resultados"]
     try:
         data = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
         # La primera ejecución independiente de esta versión comienza limpia:
