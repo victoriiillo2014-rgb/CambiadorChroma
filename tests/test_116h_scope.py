@@ -1,4 +1,5 @@
 """Pruebas de alcance para las tres correcciones de la rama H."""
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -73,6 +74,24 @@ class HScopeTests(unittest.TestCase):
         self.assertIn('clothing_type_prompt = {"Body": "Maillot"}', PROMPTS)
         self.assertIn('upper_type_prompt = {"Top": "Prenda superior", "Body": "Maillot"}', PROMPTS)
         self.assertIn('lower_type_prompt = {"Shorts": "Pantalón corto", "Leggings": "Mallas"}', PROMPTS)
+
+    def test_both_master_rules_load_and_are_copied_without_english_terms(self):
+        writer = PromptMixin()
+        with tempfile.TemporaryDirectory() as temporary:
+            copied = writer.write_general_visual_rules_files(temporary)
+            self.assertEqual(len(copied), 2)
+            self.assertTrue((Path(temporary) / "Texto_1_Reglas_generales.txt").is_file())
+            self.assertTrue((Path(temporary) / "Complemento_Integridad_Visual.txt").is_file())
+
+        for filename in ("texto_1_integridad_visual.txt", "complemento_integridad_visual.txt"):
+            content = (ROOT / "cambiador" / filename).read_text(encoding="utf-8").lower()
+            for term in (
+                "bokeh", "denim", "tie-dye", "biker", "leggings", "shorts",
+                "crop top", "jumpsuit", "render 3d", "sombreado cel",
+                "dslr", "selfie", "flash", "cosplay", "bandeau", "piercing",
+            ):
+                with self.subTest(filename=filename, term=term):
+                    self.assertNotIn(term, content)
 
     def test_pixel_art_is_unmistakably_pixelated_and_distinct_from_anime(self):
         start = PROMPTS.index('if style == "Pixel Art":')
