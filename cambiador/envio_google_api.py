@@ -47,10 +47,11 @@ def has_attached_message_file(files):
 
 
 def send_package(chat, files, prompt, output_dir, phase_label=""):
-    """Envía exactamente los archivos del paquete y su texto en una sesión."""
+    """Envía reglas e instrucciones y, después, cada etiqueta inmediatamente antes de su fotografía."""
     from google import genai
     from google.genai import types
     from PIL import Image
+    from .referencias import image_attachment_label
 
     key = get_api_key()
     if not key:
@@ -63,7 +64,8 @@ def send_package(chat, files, prompt, output_dir, phase_label=""):
             config=types.GenerateContentConfig(response_modalities=["TEXT", "IMAGE"]),
         )
 
-    parts = []
+    text_parts = []
+    image_files = []
     total_bytes = 0
     for filename in files:
         path = Path(filename)
@@ -81,13 +83,23 @@ def send_package(chat, files, prompt, output_dir, phase_label=""):
         if mime is None:
             raise RuntimeError(f"Tipo de archivo no admitido en el paquete: {path.name}")
         if mime == "text/plain":
-            parts.append(types.Part.from_text(text=data.decode("utf-8-sig")))
+            text_parts.append(data.decode("utf-8-sig"))
         else:
-            parts.append(types.Part.from_bytes(data=data, mime_type=mime))
-    # mensaje.txt contiene el mismo texto completo que prompt. Enviar ambos duplicaba
-    # miles de tokens y podía superar el límite de entrada de Gemini.
+            image_files.append((path, data, mime))
+
+    # Primero viajan las dos reglas maestras y el mensaje completo, una sola vez.
+    parts = [types.Part.from_text(text=value) for value in text_parts]
     if not has_attached_message_file(files):
-        parts.append(types.Part.from_text(text=str(prompt))
+        parts.append(types.Part.from_text(text=str(prompt)))
+
+    # Después, cada fotografía se identifica con su propia etiqueta justo antes
+    # de sus datos binarios. En continuaciones, la imagen 1 es el resultado previo.
+    has_base = any(path.name.casefold() in ("mono.jpg", "original.jpg") for path, _data, _mime in image_files)
+    image_number = 1 if has_base else 2
+    for path, data, mime in image_files:
+        parts.append(types.Part.from_text(text=image_attachment_label(path.name, image_number)))
+        parts.append(types.Part.from_bytes(data=data, mime_type=mime))
+        image_number += 1
 
     response = client_chat.send_message(parts)
     image_parts = []
