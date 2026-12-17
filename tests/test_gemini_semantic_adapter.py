@@ -57,3 +57,75 @@ def test_semantic_duplicate_keeps_the_more_complete_sentence(monkeypatch):
     result = deduplicate_semantic_sentences(short + "\n" + detailed)
     assert detailed in result
     assert short not in result
+
+
+
+def test_rule_analyzer_preserves_declared_priority_order():
+    from cambiador.analizador_reglas import analyze_rule_priorities
+
+    result = analyze_rule_priorities(
+        "PRIORIDAD ABSOLUTA: conserva el rostro de BASE.\n"
+        "Orden de construcción: aplica primero la anatomía."
+    )
+    assert len(result.priorities) == 2
+    assert "PRIORIDAD ABSOLUTA" in result.priorities[0]
+
+
+def test_rule_analyzer_detects_direct_opposition_in_same_scope():
+    from cambiador.analizador_reglas import analyze_rule_priorities
+
+    result = analyze_rule_priorities(
+        "Conserva la pose de BASE.\n"
+        "No conserves la pose de BASE."
+    )
+    assert result.contradictions
+
+
+def test_rule_analyzer_does_not_confuse_different_reference_scopes():
+    from cambiador.analizador_reglas import analyze_rule_priorities
+
+    result = analyze_rule_priorities(
+        "No conserves la ropa de BASE.\n"
+        "Copia la ropa de la referencia."
+    )
+    assert not result.contradictions
+
+
+def test_coverage_verifier_rejects_missing_instruction(monkeypatch):
+    from cambiador.verificador_cobertura import verify_instruction_coverage
+
+    class FakeModel:
+        def encode(self, sentences, **kwargs):
+            return [[1.0, 0.0] if "rostro" in sentence else [0.0, 1.0]
+                    for sentence in sentences]
+
+    monkeypatch.setattr(
+        "cambiador.verificador_cobertura._load_model",
+        lambda: FakeModel(),
+    )
+    original = (
+        "Conserva siempre la identidad y el rostro reconocible de BASE.\n"
+        "Reproduce exactamente la caída y orientación del cabello de referencia."
+    )
+    adapted = "Conserva siempre la identidad y el rostro reconocible de BASE."
+    valid, missing = verify_instruction_coverage(original, adapted)
+    assert not valid
+    assert missing
+
+
+def test_coverage_verifier_accepts_equivalent_preserved_instruction(monkeypatch):
+    from cambiador.verificador_cobertura import verify_instruction_coverage
+
+    class FakeModel:
+        def encode(self, sentences, **kwargs):
+            return [[1.0, 0.0] for _ in sentences]
+
+    monkeypatch.setattr(
+        "cambiador.verificador_cobertura._load_model",
+        lambda: FakeModel(),
+    )
+    original = "Conserva siempre la identidad y el rostro reconocible de BASE."
+    adapted = "Mantén siempre la identidad y la cara reconocible de BASE."
+    valid, missing = verify_instruction_coverage(original, adapted)
+    assert valid
+    assert not missing
