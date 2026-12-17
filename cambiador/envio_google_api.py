@@ -1,6 +1,7 @@
 """Envío directo a Gemini mediante la API oficial."""
 from pathlib import Path
 from io import BytesIO
+import hashlib
 
 SERVICE_NAME = "Cambiador"
 KEY_NAME = "gemini_api_key"
@@ -66,6 +67,8 @@ def send_package(chat, files, prompt, output_dir, phase_label=""):
 
     text_parts = []
     image_files = []
+    image_fingerprints = {}
+    duplicate_images = []
     total_bytes = 0
     for filename in files:
         path = Path(filename)
@@ -85,7 +88,14 @@ def send_package(chat, files, prompt, output_dir, phase_label=""):
         if mime == "text/plain":
             text_parts.append(data.decode("utf-8-sig"))
         else:
-            image_files.append((path, data, mime))
+            fingerprint = hashlib.sha256(data).hexdigest()
+            if fingerprint in image_fingerprints:
+                first_path, first_number = image_fingerprints[fingerprint]
+                duplicate_images.append((path.name, first_path.name, first_number))
+            else:
+                image_number = len(image_files) + 1
+                image_fingerprints[fingerprint] = (path, image_number)
+                image_files.append((path, data, mime, image_number))
 
     # Gemini recibe el mismo conjunto íntegro de textos que el envío tradicional:
     # Texto 1, Complemento y mensaje.txt, sin resumir ni descartar ninguno.
@@ -93,14 +103,25 @@ def send_package(chat, files, prompt, output_dir, phase_label=""):
     if not has_attached_message_file(files):
         parts.append(types.Part.from_text(text=str(prompt)))
 
-    # Después, cada fotografía se identifica con su propia etiqueta justo antes
-    # de sus datos binarios. En continuaciones, la imagen 1 es el resultado previo.
-    has_base = any(path.name.casefold() in ("mono.jpg", "original.jpg") for path, _data, _mime in image_files)
-    image_number = 1 if has_base else 2
-    for path, data, mime in image_files:
+    # Si hay fotografías idénticas, Gemini recibe una sola copia. Se conserva
+    # el índice original de las restantes para que coincida con el mapa del mensaje.
+    if duplicate_images:
+        omitted = "; ".join(
+            f"{duplicate_name} (idéntica a {first_name}, imagen {first_number})"
+            for duplicate_name, first_name, first_number in duplicate_images
+        )
+        parts.append(types.Part.from_text(
+            text="CONTROL DE ADJUNTOS: se han omitido únicamente estas fotografías duplicadas "
+                 "de contenido idéntico; no falta ninguna referencia visual distinta: " + omitted + ". "
+                 "Las etiquetas siguientes conservan la numeración del mapa original."
+        ))
+
+    # Cada fotografía única se identifica inmediatamente antes de sus datos binarios.
+    has_base = any(path.name.casefold() in ("mono.jpg", "original.jpg") for path, _data, _mime, _number in image_files)
+    for path, data, mime, original_number in image_files:
+        image_number = original_number if has_base else original_number + 1
         parts.append(types.Part.from_text(text=image_attachment_label(path.name, image_number)))
         parts.append(types.Part.from_bytes(data=data, mime_type=mime))
-        image_number += 1
 
     response = client_chat.send_message(parts)
     image_parts = []
