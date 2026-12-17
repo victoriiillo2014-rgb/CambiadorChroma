@@ -4386,6 +4386,10 @@ class App(PromptMixin, BaseTk):
             self.last_package_file.write_text(self.last_package_dir, encoding="utf-8")
         except Exception:
             pass
+        self._pending_package_cleanup = None
+        if not self._confirm_google_attachments(parts, base_filename, package_dir):
+            self.status.configure(text="Generación cancelada antes de enviar a Google.")
+            return
         self.status.configure(text=f"Enviando {len(parts)} parte(s) a Google…")
         self._run_google_generation(parts, self.slots["base"].image, package_dir)
 
@@ -5373,6 +5377,12 @@ class App(PromptMixin, BaseTk):
             self.last_package_file.write_text(self.last_package_dir, encoding="utf-8")
         except Exception:
             pass
+        self._pending_package_cleanup = None
+        if not self._confirm_google_attachments(
+            [(prompt, order)], base_filename, package_dir
+        ):
+            self.status.configure(text="Generación cancelada antes de enviar a Google.")
+            return
         self.status.configure(text=f"Enviando generación a Google: {package_dir.name}")
         self._run_google_generation([(prompt, order)], self.slots["base"].image, package_dir)
         return
@@ -5419,6 +5429,142 @@ class App(PromptMixin, BaseTk):
         )
         self.after(500, self._start_final_photo_wait)
 
+
+    def _confirm_google_attachments(self, parts, base_filename, package_dir=None):
+        """Muestra todos los elementos que recibirá Google y exige confirmación expresa."""
+        if not parts:
+            messagebox.showerror(
+                "No hay adjuntos preparados",
+                "No se enviará nada a Google porque no hay partes preparadas.",
+                parent=self,
+            )
+            return False
+
+        lines = [
+            "REVISA TODO ANTES DE GASTAR UNA GENERACIÓN",
+            "",
+            "Google recibirá las imágenes indicadas en cada parte. Las reglas generales, "
+            "el complemento y el mensaje de esa parte se envían como texto dentro de la petición; "
+            "no como archivos independientes.",
+            "",
+        ]
+        for index, (prompt, references) in enumerate(parts, start=1):
+            lines.append(f"PARTE {index} DE {len(parts)}")
+            if index == 1:
+                source_label = f"BASE: {base_filename}"
+                source_path = Path(package_dir) / source_label.split(": ", 1)[1] if package_dir else None
+            else:
+                source_label = f"Imagen de continuidad: resultado generado en la parte {index - 1}"
+                source_path = None
+            lines.append(f"  1. {source_label}")
+            image_number = 2
+            for item in references:
+                filename = str(item.get("filename", "archivo sin nombre"))
+                label = str(item.get("label") or item.get("category") or "Referencia")
+                lines.append(f"  {image_number}. {filename} — {label}")
+                if package_dir is not None:
+                    phase_dir = Path(package_dir) / f"Parte_{index}" if len(parts) > 1 else Path(package_dir)
+                    reference_path = phase_dir / filename
+                    if not reference_path.is_file() or reference_path.stat().st_size <= 0:
+                        messagebox.showerror(
+                            "Falta una fotografía",
+                            f"No se enviará nada. Falta o está vacío el archivo {filename} de la parte {index}.",
+                            parent=self,
+                        )
+                        return False
+                image_number += 1
+
+            if package_dir is not None:
+                phase_dir = Path(package_dir) / f"Parte_{index}" if len(parts) > 1 else Path(package_dir)
+                required_text = (
+                    "Texto_1_Reglas_generales.txt",
+                    "Complemento_Integridad_Visual.txt",
+                    "mensaje.txt",
+                )
+                missing_text = [
+                    name for name in required_text
+                    if not (phase_dir / name).is_file() or (phase_dir / name).stat().st_size <= 0
+                ]
+                if missing_text:
+                    messagebox.showerror(
+                        "Faltan instrucciones",
+                        f"No se enviará nada. En la parte {index} faltan: {', '.join(missing_text)}.",
+                        parent=self,
+                    )
+                    return False
+                if index == 1 and (
+                    source_path is None or not source_path.is_file() or source_path.stat().st_size <= 0
+                ):
+                    messagebox.showerror(
+                        "Falta la foto BASE",
+                        "No se enviará nada porque la fotografía BASE no está guardada correctamente.",
+                        parent=self,
+                    )
+                    return False
+
+            lines.append(
+                f"  Imágenes que recibirá Google en esta parte: {1 + len(references)}"
+            )
+            lines.append(
+                "  Texto enviado: reglas generales + complemento de integridad + instrucciones específicas."
+            )
+            lines.append("")
+
+        lines.extend((
+            "Comprueba que están todas las referencias que querías usar y que aparecen en la parte correcta.",
+            "Si algo no está, pulsa «Cancelar generación». No se consumirá ninguna generación.",
+        ))
+
+        win = tk.Toplevel(self)
+        win.title("Comprobar adjuntos antes de generar — Cambiador")
+        win.transient(self)
+        win.geometry("760x620")
+        win.minsize(560, 420)
+        win.configure(background=_main_window_palette(self)["background"])
+        outer = ttk.Frame(win, padding=14)
+        outer.pack(fill="both", expand=True)
+        ttk.Label(
+            outer, text="Esto es lo que se enviará a Google",
+            font=("Segoe UI", 13, "bold"),
+        ).pack(anchor="w", pady=(0, 8))
+        body = ttk.Frame(outer)
+        body.pack(fill="both", expand=True)
+        body.rowconfigure(0, weight=1)
+        body.columnconfigure(0, weight=1)
+        listing = tk.Text(body, wrap="word", height=24, padx=10, pady=8)
+        scrollbar = ttk.Scrollbar(body, orient="vertical", command=listing.yview)
+        listing.configure(yscrollcommand=scrollbar.set)
+        listing.grid(row=0, column=0, sticky="nsew")
+        scrollbar.grid(row=0, column=1, sticky="ns")
+        listing.insert("1.0", "\n".join(lines))
+        listing.configure(state="disabled")
+        buttons = ttk.Frame(outer)
+        buttons.pack(fill="x", pady=(12, 0))
+        result = {"confirmed": False}
+
+        def close(confirmed=False):
+            result["confirmed"] = confirmed
+            try:
+                win.grab_release()
+            except tk.TclError:
+                pass
+            win.destroy()
+
+        ttk.Button(
+            buttons, text="Cancelar generación",
+            command=lambda: close(False),
+        ).pack(side="left")
+        ttk.Button(
+            buttons, text="Sí, enviar a Google",
+            command=lambda: close(True),
+        ).pack(side="right")
+        win.protocol("WM_DELETE_WINDOW", lambda: close(False))
+        win.bind("<Escape>", lambda _event: close(False))
+        self._center_window(win, self)
+        win.grab_set()
+        win.focus_force()
+        win.wait_window()
+        return result["confirmed"]
 
     def _run_google_generation(self, parts, initial_image, package_dir=None):
         """Envía las fases en orden a Google y solo muestra la imagen final."""
