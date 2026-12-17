@@ -4434,9 +4434,14 @@ class App(PromptMixin, BaseTk):
         list_canvas.bind("<MouseWheel>", lambda event: list_canvas.yview_scroll(int(-event.delta / 120), "units"))
         self._multi_phase_copy_labels = {}
         for index, (_prompt, _order) in enumerate(parts):
+            certified_mode = self.cfg.get("modo_envio", "tradicional") == "certificado"
+            button_text = (
+                f"Enviar parte {index + 1}" if certified_mode else
+                (step_labels[index] if step_labels and index < len(step_labels) else f"Copiar parte {index + 1}")
+            )
             ttk.Button(
                 buttons_frame,
-                text=(step_labels[index] if step_labels and index < len(step_labels) else f"Copiar parte {index + 1}"),
+                text=button_text,
                 command=lambda i=index: self._copy_phase_to_clipboard(
                     phase_dirs[i], parts[i][0], parts[i][1], i + 1
                 ),
