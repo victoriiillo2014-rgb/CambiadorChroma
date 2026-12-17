@@ -94,6 +94,17 @@ class VisualStylePromptTests(unittest.TestCase):
         self.assertIn("incluido Funko y Moments", original)
         self.assertNotIn("pueden redactarse en inglés", original)
 
+    def test_every_generation_prompt_embeds_both_complete_master_documents(self):
+        prompt = _Prompt("Fotorealista")
+        text = prompt.add_general_visual_rules_instruction("INSTRUCCIÓN DINÁMICA DE PRUEBA")
+        self.assertIn("===== INICIO ÍNTEGRO DE LOS DOCUMENTOS MAESTROS =====", text)
+        self.assertIn("# TEXTO 1 — INTEGRIDAD VISUAL", text)
+        self.assertIn("COMPLEMENTO DE INTEGRIDAD VISUAL — OCHO CAPAS DE INSPECCIÓN", text)
+        self.assertIn("CAPA 8. AUDITORÍA FINAL Y DETECCIÓN DE ANOMALÍAS", text)
+        self.assertIn("INSTRUCCIONES DINÁMICAS DE ESTA GENERACIÓN", text)
+        self.assertIn("INSTRUCCIÓN DINÁMICA DE PRUEBA", text)
+        self.assertLess(text.index("===== INICIO ÍNTEGRO"), text.index("INSTRUCCIONES DINÁMICAS DE ESTA GENERACIÓN"))
+
     def test_funko_personalizes_box_labels_without_forcing_a_new_composition(self):
         text = _Prompt("Funko").image_style_prompt_line()
         for phrase in ("VIC", "COLECCIONISTA", "Cambiador de Vic",
