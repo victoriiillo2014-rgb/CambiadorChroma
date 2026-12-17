@@ -4264,7 +4264,7 @@ class App(PromptMixin, BaseTk):
             return
         self._certified_sending = True
         self.status.configure(text="Enviando el paquete a Google…")
-        if step_number is None:
+        if step_number is None or step_number == 1:
             self._certified_chat = None
 
         def worker():
@@ -4297,12 +4297,13 @@ class App(PromptMixin, BaseTk):
                     )
                 self.after(0, success)
             except Exception as exc:
+                error_text = str(exc)
                 def failure():
                     self._certified_sending = False
                     self.status.configure(text="El envío certificado no se ha completado.")
                     messagebox.showerror(
                         "No se pudo completar el envío certificado",
-                        f"El paquete se conserva en su carpeta para poder reintentarlo.\n\n{exc}",
+                        f"El paquete se conserva en su carpeta para poder reintentarlo.\n\n{error_text}",
                         parent=self,
                     )
                 self.after(0, failure)
