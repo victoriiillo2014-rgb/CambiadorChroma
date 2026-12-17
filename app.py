@@ -4287,8 +4287,6 @@ class App(PromptMixin, BaseTk):
                             os.startfile(image_path)
                     except Exception:
                         pass
-                    if step_number is not None and step_number == getattr(self, "_multi_phase_total_parts", None):
-                        self.after(500, self._start_final_photo_wait)
                     messagebox.showinfo(
                         "Envío certificado completado",
                         "Google ha recibido el paquete y ha generado la imagen.\n\n"
