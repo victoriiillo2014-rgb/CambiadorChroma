@@ -3491,6 +3491,44 @@ class App(PromptMixin, BaseTk):
             wraplength=850,
         ).grid(row=2, column=0, columnspan=4, sticky="w", padx=3, pady=(4, 0))
 
+        ttk.Label(google_frame, text="Carpeta de resultados:").grid(
+            row=3, column=0, sticky="w", padx=(3, 10), pady=(10, 4)
+        )
+        google_output_var = tk.StringVar(
+            value=str(self.cfg.get("google_resultados_dir", "") or "")
+        )
+        google_output_entry = ttk.Entry(
+            google_frame, textvariable=google_output_var
+        )
+        google_output_entry.grid(
+            row=3, column=1, columnspan=2, sticky="ew", padx=3, pady=(10, 4)
+        )
+
+        def choose_google_output_folder():
+            selected = filedialog.askdirectory(
+                parent=win,
+                title="Elige dónde guardar los resultados de Google",
+                initialdir=(
+                    google_output_var.get()
+                    or self.cfg.get("directorios", {}).get("imagenes")
+                    or str(Path.home())
+                ),
+                mustexist=True,
+            )
+            if selected:
+                google_output_var.set(selected)
+
+        ttk.Button(
+            google_frame,
+            text="Elegir carpeta…",
+            command=choose_google_output_folder,
+        ).grid(row=3, column=3, sticky="e", padx=(8, 3), pady=(10, 4))
+        ttk.Label(
+            google_frame,
+            text="Si lo dejas vacío, se utilizará Imágenes/Cambiador/Resultados Google.",
+            wraplength=850,
+        ).grid(row=4, column=0, columnspan=4, sticky="w", padx=3, pady=(2, 0))
+
         buttons = ttk.Frame(frame)
         buttons.pack(anchor="e", pady=(10, 0))
 
@@ -3503,6 +3541,7 @@ class App(PromptMixin, BaseTk):
             }
             candidate["vestido_tipo_mono"] = mono_type_var.get()
             candidate["vestido_color_chroma"] = mono_color_var.get()
+            candidate["google_resultados_dir"] = google_output_var.get().strip()
             if not save_config(candidate):
                 messagebox.showerror(
                     "No se pudieron guardar los ajustes",
@@ -3513,6 +3552,8 @@ class App(PromptMixin, BaseTk):
             self.cfg["ajustes_iniciales"] = dict(candidate["ajustes_iniciales"])
             self.cfg["vestido_tipo_mono"] = candidate["vestido_tipo_mono"]
             self.cfg["vestido_color_chroma"] = candidate["vestido_color_chroma"]
+            self.cfg["google_resultados_dir"] = candidate["google_resultados_dir"]
+            original_google_output = candidate["google_resultados_dir"]
             original_values.update(candidate["ajustes_iniciales"])
             original_mono_values.update({
                 "vestido_tipo_mono": candidate["vestido_tipo_mono"],
@@ -3529,7 +3570,11 @@ class App(PromptMixin, BaseTk):
                 "vestido_tipo_mono": mono_type_var.get(),
                 "vestido_color_chroma": mono_color_var.get(),
             }
-            if current_values != original_values or current_mono_values != original_mono_values:
+            if (
+                current_values != original_values
+                or current_mono_values != original_mono_values
+                or google_output_var.get().strip() != original_google_output
+            ):
                 choice = messagebox.askyesnocancel(
                     "Cambios sin guardar",
                     "Hay cambios sin guardar. ¿Quieres guardar los cambios antes de cerrar?",
@@ -5418,11 +5463,17 @@ class App(PromptMixin, BaseTk):
         def finish_with_image(final_image):
             try:
                 from cambiador.configuracion import windows_pictures_directory
-                image_root = Path(
-                    self.cfg.get("directorios", {}).get("imagenes")
-                    or windows_pictures_directory()
-                ).expanduser()
-                output_dir = image_root / "Cambiador" / "Resultados Google"
+                configured_output = str(
+                    self.cfg.get("google_resultados_dir", "") or ""
+                ).strip()
+                if configured_output:
+                    output_dir = Path(configured_output).expanduser()
+                else:
+                    image_root = Path(
+                        self.cfg.get("directorios", {}).get("imagenes")
+                        or windows_pictures_directory()
+                    ).expanduser()
+                    output_dir = image_root / "Cambiador" / "Resultados Google"
                 output_dir.mkdir(parents=True, exist_ok=True)
                 stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
                 output_path = output_dir / f"Google_{stamp}.png"
