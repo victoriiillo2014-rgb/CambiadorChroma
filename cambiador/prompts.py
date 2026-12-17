@@ -322,10 +322,10 @@ class PromptMixin:
     def image_tool_line():
         """Ordena editar la petición actual sin imponer reglas que contradigan el flujo por fases."""
         return ("ORDEN DIRECTA: realiza ahora la edición correspondiente a ESTA PETICIÓN y devuelve UNA SOLA IMAGEN PARA ESTA FASE. "
-                "Analiza la fotografía BASE y únicamente las referencias adjuntas que correspondan a esta fase, respetando el orden, la numeración y la autoridad dinámica descritos en el prompt. "
+                "Analiza la fotografía BASE y únicamente las referencias adjuntas que correspondan a esta fase, respetando el orden, la numeración y la autoridad dinámica descritos en el mensaje. "
                 "ENTREGA: devuelve exactamente UNA imagen independiente para la fase actual, con una única escena continua a pantalla completa. No entregues collage, tríptico, díptico, hoja de contactos, montaje, paneles múltiples, imágenes insertadas ni varias versiones juntas. No combines fases diferentes en una misma imagen. "
-                "No redactes otro prompt ni expliques cómo hacerlo. Usa la herramienta de edición/generación de imágenes disponible en esta conversación. "
-                "La primera fotografía adjunta es la BASE de esta fase y los demás archivos de imagen son referencias por categoría. Si no puedes ver las fotografías adjuntas, dilo claramente y pide que se adjunten; nunca finjas haberlas recibido ni sustituyas la edición por una propuesta de redactar un prompt.")
+                "No redactes otro mensaje ni expliques cómo hacerlo. Usa la herramienta de edición/generación de imágenes disponible en esta conversación. "
+                "La primera fotografía adjunta es la BASE de esta fase y los demás archivos de imagen son referencias por categoría. Si no puedes ver las fotografías adjuntas, dilo claramente y pide que se adjunten; nunca finjas haberlas recibido ni sustituyas la edición por una propuesta de redactar otro mensaje.")
 
 
     @staticmethod
