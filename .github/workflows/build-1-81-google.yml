@@ -1,9 +1,9 @@
-name: Cambiador 1.81 Google — compilación de prueba
+name: Cambiador 1.81b Google — compilación de prueba
 
 on:
   workflow_dispatch:
   push:
-    branches: [1.81GOOGLE]
+    branches: [1.81b-GOOGLE]
     paths:
       - "app.py"
       - "cambiador/**"
@@ -65,22 +65,22 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.81 Google" | Out-Null
-          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.81 Google/" -Recurse -Force
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.81 Google/Modelos_Prompts" | Out-Null
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.81b Google" | Out-Null
+          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.81b Google/" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.81b Google/Modelos_Prompts" | Out-Null
           @"
-          CAMBIADOR 1.81 GOOGLE — PRUEBA INDEPENDIENTE
+          CAMBIADOR 1.81b GOOGLE — PRUEBA INDEPENDIENTE
 
           Ejecuta Cambiador.exe.
           Abre Ajustes e introduce tu propia clave API de Google.
           La clave se guarda en el Administrador de credenciales de Windows.
           La clave no se incluye en este ZIP.
           Conserva intacta tu instalación validada de Cambiador 1.80b.
-          "@ | Set-Content -Path "paquete/Cambiador 1.81 Google/LEEME.txt" -Encoding utf8
-          Compress-Archive -Path "paquete/Cambiador 1.81 Google/*" -DestinationPath "Cambiador-1.81-Google-prueba.zip" -Force
+          "@ | Set-Content -Path "paquete/Cambiador 1.81b Google/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete/Cambiador 1.81b Google/*" -DestinationPath "Cambiador-1.81b-Google-prueba.zip" -Force
       - name: Publicar ZIP como artefacto de prueba
         uses: actions/upload-artifact@v4
         with:
-          name: Cambiador-1.81-Google-prueba
-          path: Cambiador-1.81-Google-prueba.zip
+          name: Cambiador-1.81b-Google-prueba
+          path: Cambiador-1.81b-Google-prueba.zip
           if-no-files-found: error
