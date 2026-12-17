@@ -42,7 +42,7 @@ def build_gemini_prompt(master_prompt, files):
         "PRIORIDAD 4 — CABELLO: cuando esté adjunta peinado.jpg, esa fotografía determina la forma, corte, longitud, volumen, raya, flequillo y textura del cabello. Aplica la regla de color que indique el prompt maestro; conservar el color de BASE no significa conservar su forma o textura. Ninguna fotografía de FONDO puede imponer el cabello.",
         "PRIORIDAD 5 — CAMBIOS AUTORIZADOS: ejecuta todos los modificadores, selecciones, exclusiones y condiciones del prompt maestro. Cambia únicamente lo solicitado y conserva todo lo demás. No añadas decisiones creativas, elementos incidentales ni modificaciones no autorizadas.",
         "MÉTODO DE EJECUCIÓN: interpreta primero las prioridades y el mapa de adjuntos; después aplica todas las instrucciones específicas del prompt maestro y sus comprobaciones finales. Las prioridades de esta adaptación aclaran la lectura, pero no eliminan, resumen, sustituyen ni rebajan ninguna regla, selección, condición o revisión del prompt maestro.",
-        "El mapa siguiente corresponde al orden real de las fotografías adjuntas en ESTE envío. Cada etiqueta identifica la fotografía que aparece inmediatamente después. Respeta conjuntamente número, nombre de archivo y función; no intercambies referencias.",
+        "El mapa siguiente corresponde al orden real de las fotografías adjuntas en ESTE envío y prevalece para numerar esta parte si el prompt maestro contiene un mapa global de la generación completa. Cada etiqueta identifica la fotografía que aparece inmediatamente después. Respeta conjuntamente número, nombre de archivo y función; no intercambies referencias ni cambies la categoría asignada.",
     ]
     return (
         "\n\n".join(priorities)
