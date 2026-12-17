@@ -69,6 +69,7 @@ def send_package(chat, files, prompt, output_dir, phase_label=""):
     image_files = []
     image_fingerprints = {}
     duplicate_images = []
+    image_sequence_number = 0
     total_bytes = 0
     for filename in files:
         path = Path(filename)
@@ -88,14 +89,14 @@ def send_package(chat, files, prompt, output_dir, phase_label=""):
         if mime == "text/plain":
             text_parts.append(data.decode("utf-8-sig"))
         else:
+            image_sequence_number += 1
             fingerprint = hashlib.sha256(data).hexdigest()
             if fingerprint in image_fingerprints:
                 first_path, first_number = image_fingerprints[fingerprint]
                 duplicate_images.append((path.name, first_path.name, first_number))
             else:
-                image_number = len(image_files) + 1
-                image_fingerprints[fingerprint] = (path, image_number)
-                image_files.append((path, data, mime, image_number))
+                image_fingerprints[fingerprint] = (path, image_sequence_number)
+                image_files.append((path, data, mime, image_sequence_number))
 
     # Gemini recibe el mismo conjunto íntegro de textos que el envío tradicional:
     # Texto 1, Complemento y mensaje.txt, sin resumir ni descartar ninguno.
