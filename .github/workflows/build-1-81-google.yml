@@ -1,4 +1,4 @@
-name: Cambiador 1.81b Google — compilación de prueba
+name: Cambiador 1.81b Google — compilación y validación completa
 
 on:
   workflow_dispatch:
