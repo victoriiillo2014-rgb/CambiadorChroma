@@ -685,7 +685,7 @@ forma, anatomía o integración.
 
 96. EFECTOS FOTOGRÁFICOS LEGÍTIMOS
 
-Distinguir defectos de generación de bokeh, movimiento, ruido,
+Distinguir defectos de generación de desenfoque óptico, movimiento, ruido,
 compresión, suavizado de cámara móvil, retoque, desenfoque, recortes
 y detalles fuera de resolución. Una mano relajada puede quedar
 parcialmente recortada; una joya puede estar desenfocada; un tejido
