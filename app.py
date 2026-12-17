@@ -18,6 +18,7 @@ import shutil
 import traceback
 import sys
 import time
+import threading
 from datetime import datetime, timedelta
 from pathlib import Path
 import tkinter as tk
@@ -39,6 +40,7 @@ from cambiador.vistas_imagen import ImageView, ZoomImageView, HairCropDialog, Im
 from cambiador.prompts import PromptMixin
 from cambiador.referencias import ordered_package_files, attachment_reference_capacities
 from cambiador.portapapeles import build_clipboard_payload, publish_clipboard_payload
+from cambiador.envio_google_api import get_api_key, save_api_key, send_package
 
 
 def _timestamp_cleanup_candidates(root, cutoff):
@@ -3314,6 +3316,32 @@ class App(PromptMixin, BaseTk):
 
         frame = ttk.Frame(win, padding=16)
         frame.pack(fill="both", expand=True)
+
+        envio_frame = ttk.LabelFrame(frame, text="Tipo de envío", padding=8)
+        envio_frame.pack(fill="x", pady=(0, 10))
+        envio_var = tk.StringVar(value=self.cfg.get("modo_envio", "tradicional"))
+        ttk.Radiobutton(
+            envio_frame, text="Envío tradicional", variable=envio_var, value="tradicional",
+        ).pack(side="left", padx=(4, 18))
+        ttk.Radiobutton(
+            envio_frame, text="Envío certificado", variable=envio_var, value="certificado",
+        ).pack(side="left", padx=(0, 18))
+
+        def configure_google_key():
+            value = simpledialog.askstring(
+                "Clave de API de Google",
+                "Introduce la clave de API de Gemini. Se guardará en el almacén seguro de Windows.",
+                show="*", parent=win,
+            )
+            if value is None:
+                return
+            try:
+                save_api_key(value)
+                messagebox.showinfo("Clave guardada", "La clave se ha guardado de forma segura.", parent=win)
+            except Exception as exc:
+                messagebox.showerror("No se pudo guardar la clave", str(exc), parent=win)
+
+        ttk.Button(envio_frame, text="Configurar clave de Google", command=configure_google_key).pack(side="right")
         ttk.Label(
             frame,
             text="Modificadores iniciales",
@@ -3422,6 +3450,14 @@ class App(PromptMixin, BaseTk):
             candidate["ajustes_iniciales"] = {
                 key: bool(var.get()) for key, var in variables.items()
             }
+            if envio_var.get() == "certificado" and not get_api_key():
+                messagebox.showwarning(
+                    "Falta la clave de Google",
+                    "Configura primero la clave de API para activar el envío certificado.",
+                    parent=win,
+                )
+                return False
+            candidate["modo_envio"] = envio_var.get()
             candidate["vestido_tipo_mono"] = mono_type_var.get()
             candidate["vestido_color_chroma"] = mono_color_var.get()
             if not save_config(candidate):
@@ -3432,6 +3468,7 @@ class App(PromptMixin, BaseTk):
                 )
                 return False
             self.cfg["ajustes_iniciales"] = dict(candidate["ajustes_iniciales"])
+            self.cfg["modo_envio"] = candidate["modo_envio"]
             self.cfg["vestido_tipo_mono"] = candidate["vestido_tipo_mono"]
             self.cfg["vestido_color_chroma"] = candidate["vestido_color_chroma"]
             original_values.update(candidate["ajustes_iniciales"])
@@ -3450,7 +3487,7 @@ class App(PromptMixin, BaseTk):
                 "vestido_tipo_mono": mono_type_var.get(),
                 "vestido_color_chroma": mono_color_var.get(),
             }
-            if current_values != original_values or current_mono_values != original_mono_values:
+            if current_values != original_values or current_mono_values != original_mono_values or envio_var.get() != self.cfg.get("modo_envio", "tradicional"):
                 choice = messagebox.askyesnocancel(
                     "Cambios sin guardar",
                     "Hay cambios sin guardar. ¿Quieres guardar los cambios antes de cerrar?",
