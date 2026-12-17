@@ -1343,6 +1343,7 @@ class PromptMixin:
         return "\n".join(prompt1_lines), order1, "\n".join(prompt2_lines), order2
 
 
+    @staticmethod
     def multi_phase_continuity_lines(part_number, has_background, has_pose,
                                      background_in_part, pose_in_part, english=False):
         """Bloquea escena y postura entre partes sin volver a adjuntar sus referencias."""
@@ -1398,6 +1399,7 @@ class PromptMixin:
 
     @staticmethod
 
+    @staticmethod
     def multi_phase_body_hair_review_line(english=False):
         """Revisa el vello corporal en cada continuación sin alterar otros rasgos."""
         if english:
