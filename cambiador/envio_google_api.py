@@ -1,0 +1,91 @@
+"""Envío directo a Gemini mediante la API oficial."""
+from pathlib import Path
+from io import BytesIO
+
+SERVICE_NAME = "Cambiador"
+KEY_NAME = "gemini_api_key"
+MODEL_NAME = "gemini-3.1-flash-image"
+
+
+def save_api_key(value):
+    import keyring
+    value = str(value or "").strip()
+    if not value:
+        raise ValueError("La clave de API está vacía.")
+    keyring.set_password(SERVICE_NAME, KEY_NAME, value)
+
+
+def get_api_key():
+    import keyring
+    return keyring.get_password(SERVICE_NAME, KEY_NAME)
+
+
+def delete_api_key():
+    import keyring
+    try:
+        keyring.delete_password(SERVICE_NAME, KEY_NAME)
+    except keyring.errors.PasswordDeleteError:
+        pass
+
+
+def send_package(chat, files, prompt, output_dir, phase_label=""):
+    """Envía exactamente los archivos del paquete y su texto en una sesión."""
+    from google import genai
+    from google.genai import types
+    from PIL import Image
+
+    key = get_api_key()
+    if not key:
+        raise RuntimeError("No hay una clave de API de Google guardada. Configúrala en Ajustes.")
+    client_chat = chat
+    if client_chat is None:
+        client = genai.Client(api_key=key)
+        client_chat = client.chats.create(
+            model=MODEL_NAME,
+            config=types.GenerateContentConfig(response_modalities=["TEXT", "IMAGE"]),
+        )
+
+    parts = []
+    total_bytes = 0
+    for filename in files:
+        path = Path(filename)
+        if not path.is_file():
+            raise FileNotFoundError(f"No se encuentra el archivo adjunto: {path.name}")
+        data = path.read_bytes()
+        total_bytes += len(data)
+        if total_bytes > 18 * 1024 * 1024:
+            raise RuntimeError("El paquete supera el límite local de 18 MB para este envío.")
+        suffix = path.suffix.lower()
+        mime = {
+            ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
+            ".webp": "image/webp", ".txt": "text/plain",
+        }.get(suffix)
+        if mime is None:
+            raise RuntimeError(f"Tipo de archivo no admitido en el paquete: {path.name}")
+        if mime == "text/plain":
+            parts.append(types.Part.from_text(text=data.decode("utf-8-sig")))
+        else:
+            parts.append(types.Part.from_bytes(data=data, mime_type=mime))
+    parts.append(types.Part.from_text(text=str(prompt)))
+
+    response = client_chat.send_message(parts)
+    image_parts = []
+    for candidate in (getattr(response, "candidates", None) or []):
+        content = getattr(candidate, "content", None)
+        for part in (getattr(content, "parts", None) or []):
+            inline = getattr(part, "inline_data", None)
+            if inline is not None and getattr(inline, "data", None):
+                image_parts.append(inline.data)
+    if not image_parts:
+        raise RuntimeError("Google respondió, pero no devolvió ninguna imagen. El paquete se conserva para reintentar.")
+
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    saved = []
+    for index, image_data in enumerate(image_parts, 1):
+        image = Image.open(BytesIO(image_data))
+        image.load()
+        target = output_dir / f"Resultado_Gemini_{phase_label or 'final'}_{index}.png"
+        image.save(target, format="PNG")
+        saved.append(str(target))
+    return client_chat, saved
