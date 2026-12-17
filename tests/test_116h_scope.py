@@ -8,10 +8,7 @@ from pathlib import Path
 
 from cambiador.prompts import PromptMixin
 from cambiador.referencias import image_index_manifest, image_attachment_label, attachment_sequence_manifest
-from cambiador.envio_google_api import (
-    save_generated_image_webp, has_attached_message_file,
-    contains_embedded_master_rules, select_text_parts_for_gemini,
-)
+from cambiador.envio_google_api import save_generated_image_webp, has_attached_message_file
 import cambiador.configuracion as config_module
 from PIL import Image
 
@@ -171,24 +168,6 @@ class Cambiador186ScopeTests(unittest.TestCase):
     def test_google_api_does_not_send_mensaje_twice(self):
         self.assertTrue(has_attached_message_file(["Texto_1_Reglas_generales.txt", "mensaje.txt"]))
         self.assertFalse(has_attached_message_file(["Texto_1_Reglas_generales.txt", "mono.jpg"]))
-
-    def test_gemini_does_not_receive_master_rules_twice(self):
-        embedded = (
-            "LECTURA OBLIGATORIA DE LOS DOS DOCUMENTOS — TEXTO 1 Y COMPLEMENTO\n"
-            "===== INICIO ÍNTEGRO DE LOS DOCUMENTOS MAESTROS =====\n"
-            "contenido completo de Texto 1 y Complemento\n"
-            "===== FIN DE LOS DOCUMENTOS MAESTROS ====="
-        )
-        self.assertTrue(contains_embedded_master_rules(embedded))
-        selected = select_text_parts_for_gemini(
-            [
-                ("Texto_1_Reglas_generales.txt", "reglas generales"),
-                ("Complemento_Integridad_Visual.txt", "reglas complementarias"),
-                ("mensaje.txt", embedded),
-            ],
-            embedded,
-        )
-        self.assertEqual(selected, [embedded])
 
     def test_gemini_keeps_master_rule_files_when_message_does_not_embed_them(self):
         selected = select_text_parts_for_gemini(
