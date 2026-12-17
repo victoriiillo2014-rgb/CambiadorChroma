@@ -84,10 +84,10 @@ class GenerationFlow185Tests(unittest.TestCase):
 
     def test_single_phase_package_uses_same_checked_clipboard_payload(self):
         method = self.method("_copy_instructions_single", "_report_startup_error")
-        rules = method.index('"Texto_1_Reglas_generales.txt"')
+        rules = method.index("self.write_general_visual_rules_files(package_dir)")
         base = method.index("package_dir / base_filename")
         references = method.index("for item in order:")
-        message = method.index('package_dir / "mensaje.txt"')
+        message = method.index('(package_dir / "mensaje.txt").write_text')
         payload = method.index("build_clipboard_payload(files, prompt)")
         publish = method.index("publish_clipboard_payload(file_data, text_data)")
         self.assertLess(rules, base)
