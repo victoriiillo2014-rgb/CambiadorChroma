@@ -10,7 +10,7 @@ Ejecutar: python app.py
 import json
 import os
 # Esta distribución independiente usa su propia configuración y comienza limpia una sola vez.
-os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.16c_independiente")
+os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.80b independiente")
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 os.environ["CAMBIADOR_START_HIDDEN"] = "1"
 import re
@@ -37,7 +37,7 @@ from cambiador.constantes import *
 from cambiador.configuracion import app_folder, create_model_package, load_config, save_config
 from cambiador.vistas_imagen import ImageView, ZoomImageView, HairCropDialog, ImageSlot
 from cambiador.prompts import PromptMixin
-from cambiador.referencias import ordered_package_files, attachment_reference_capacities
+from cambiador.referencias import ordered_package_files, attachment_reference_capacities, catalogador_clothing_subfolder
 from cambiador.portapapeles import build_clipboard_payload, publish_clipboard_payload
 
 
@@ -1588,8 +1588,8 @@ class App(PromptMixin, BaseTk):
         self.catalogador_button.configure(text="Catalogador OK")
         self.status.configure(text="Catalogador vinculado correctamente.")
 
-    def select_catalogador_reference(self, category=None):
-        """Abre la carpeta concreta del banco Catalogador cuando conocemos la categoría."""
+    def select_catalogador_reference(self, category=None, garment_type=None):
+        """Abre la carpeta exacta de Catalogador para la categoría y prenda elegidas."""
         exe_value = self.cfg.get("catalogador_exe", "")
         if not self.cfg.get("catalogador_instalado") or not exe_value:
             return False, None
@@ -1636,7 +1636,24 @@ class App(PromptMixin, BaseTk):
             "Medias": "medias",
             "Calcetines": "calcetines",
         }
-        if category in category_folders:
+        if category in ("ropa", "parte_arriba", "parte_abajo"):
+            subfolder = catalogador_clothing_subfolder(category, garment_type)
+            if not subfolder:
+                messagebox.showwarning(
+                    "Categoría de ropa no reconocida",
+                    "Elige primero el tipo de prenda para poder localizar su carpeta en Catalogador.",
+                    parent=self,
+                )
+                return True, None
+            initial_folder = repository / category_folders[category] / subfolder
+            if not initial_folder.is_dir():
+                messagebox.showerror(
+                    "Subcategoría no encontrada",
+                    f"No existe la carpeta de Catalogador para esta prenda:\\n{initial_folder}",
+                    parent=self,
+                )
+                return True, None
+        elif category in category_folders:
             initial_folder = repository / category_folders[category]
         elif category in makeup_folders:
             initial_folder = makeup_folders[category]
@@ -2527,6 +2544,7 @@ class App(PromptMixin, BaseTk):
     def choose_image_path(self, catalogador=True, **kwargs):
         """Abre un selector: banco Catalogador si se solicita, o carpeta normal."""
         catalogador_category = kwargs.pop("catalogador_category", None)
+        catalogador_garment_type = kwargs.pop("catalogador_garment_type", None)
         self._catalogador_last_selection = False
 
         # Mantener un filtro de imágenes común en todos los selectores que pasan
@@ -2542,7 +2560,7 @@ class App(PromptMixin, BaseTk):
             kwargs["filetypes"] = normalized
 
         if catalogador:
-            use_bank, catalogador_path = self.select_catalogador_reference(catalogador_category)
+            use_bank, catalogador_path = self.select_catalogador_reference(catalogador_category, catalogador_garment_type)
             if use_bank:
                 self._catalogador_last_selection = bool(catalogador_path)
                 return catalogador_path or ""
