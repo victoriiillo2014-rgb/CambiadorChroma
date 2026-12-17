@@ -37,3 +37,23 @@ def test_similar_sentences_with_different_negation_are_preserved(monkeypatch):
     result = deduplicate_semantic_sentences(first + "\n" + second)
     assert first in result
     assert second in result
+
+
+
+def test_semantic_duplicate_keeps_the_more_complete_sentence(monkeypatch):
+    class FakeModel:
+        def encode(self, sentences, **kwargs):
+            return [[1.0, 0.0] for _ in sentences]
+
+    monkeypatch.setattr(
+        "cambiador.deduplicador_semantico._load_model",
+        lambda: FakeModel(),
+    )
+    short = "No cambies la identidad de BASE."
+    detailed = (
+        "No cambies nunca la identidad reconocible de BASE bajo ninguna "
+        "circunstancia durante la edición."
+    )
+    result = deduplicate_semantic_sentences(short + "\n" + detailed)
+    assert detailed in result
+    assert short not in result
