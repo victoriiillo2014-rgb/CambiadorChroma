@@ -2,6 +2,47 @@
 from pathlib import Path
 
 
+_CATALOGADOR_CLOTHING_SUBFOLDERS = {
+    "ropa": {
+        "Vestido": "vestido",
+        "Conjunto de dos prendas": "conjunto_dos_prendas",
+        "Traje de baño": "traje_bano",
+        "Conjunto deportivo": "conjunto_deportivo",
+        "Mono": "mono",
+        "Body": "body",
+        "Otros": "otros",
+    },
+    "parte_arriba": {
+        "Camiseta": "camiseta",
+        "Top": "top",
+        "Polo": "polo",
+        "Blusa": "blusa",
+        "Camisa": "camisa",
+        "Body": "body",
+        "Chaleco": "chaleco",
+        "Jersey": "jersey",
+        "Sudadera": "sudadera",
+        "Chaqueta": "chaqueta",
+        "Abrigo": "abrigo",
+        "Otra": "otra",
+    },
+    "parte_abajo": {
+        "Shorts": "shorts",
+        "Pantalón corto": "pantalon_corto",
+        "Falda": "falda",
+        "Pantalón": "pantalon",
+        "Leggings": "leggings",
+        "Mallas": "mallas",
+        "Otra": "otra",
+    },
+}
+
+
+def catalogador_clothing_subfolder(category, garment_type):
+    """Devuelve el nombre exacto de la subcarpeta de Catalogador para una prenda."""
+    return _CATALOGADOR_CLOTHING_SUBFOLDERS.get(category, {}).get(garment_type)
+
+
 def multi_phase_flow_instruction(part_number, total_parts, language="es"):
     """Define el relevo entre fases exclusivamente en castellano."""
     part_number = int(part_number)
