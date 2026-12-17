@@ -39,6 +39,11 @@ jobs:
         run: python -m pytest -q tests/test_107c_visual_styles.py tests/test_108a_funko_moments.py tests/test_generador2_modular.py tests/test_generador2_snapshot.py tests/test_generador2_selection_registry.py tests/test_generador2_legacy_adjustments.py
       - name: Verificar imports principales
         run: python -c "import cambiador.google_generator, cambiador.google_secret; import cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts; import app"
+      - name: Preparar recursos exclusivos de Google
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "assets_google" | Out-Null
+          Copy-Item "assets/bitacora_camino.jpg" "assets_google/bitacora_camino.jpg" -Force
       - name: Generar icono
         run: python generar_icono.py
       - name: Crear ejecutable
@@ -46,6 +51,7 @@ jobs:
           python -m PyInstaller --noconfirm --clean --onedir --windowed
           --name Cambiador --icon=icono.ico --version-file version_info.txt
           --add-data "icono.ico;."
+          --add-data "assets_google;assets"
           --add-data "cambiador;cambiador"
           --collect-all google.genai
           --collect-all keyring
