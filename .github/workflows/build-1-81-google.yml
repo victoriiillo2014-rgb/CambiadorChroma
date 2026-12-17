@@ -37,7 +37,7 @@ jobs:
         run: python -m pytest -q tests/test_google_generator.py tests/test_google_secret.py
       - name: Verificar que Google solo permite mono y excluye VickIA
         run: python -m pytest -q tests/test_1_81_google_mono_only.py
-      - name: Verificar interfaz Google 1.81b: solo mono y carpeta de resultados visible
+      - name: Verificar interfaz Google 1.81b — solo mono y carpeta de resultados visible
         run: python -m pytest -q tests/test_1_81b_google_interface.py
       - name: Verificar jerarquía de autoridad y prioridad de PEINADO
         run: python -m pytest -q tests/test_1_81b_google_authority.py
