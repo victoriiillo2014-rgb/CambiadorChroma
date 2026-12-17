@@ -5431,51 +5431,65 @@ class App(PromptMixin, BaseTk):
 
 
     def _confirm_google_attachments(self, parts, base_filename, package_dir=None):
-        """Muestra todos los elementos que recibirá Google y exige confirmación expresa."""
+        """Permite revisar únicamente las prioridades de composición que recibirá Google."""
         if not parts:
             messagebox.showerror(
-                "No hay adjuntos preparados",
+                "No hay instrucciones preparadas",
                 "No se enviará nada a Google porque no hay partes preparadas.",
                 parent=self,
             )
             return False
 
         lines = [
-            "REVISA TODO ANTES DE GASTAR UNA GENERACIÓN",
+            "REVISA CÓMO SE CONSTRUIRÁ LA IMAGEN ANTES DE GASTAR UNA GENERACIÓN",
             "",
-            "Google recibirá las imágenes indicadas en cada parte. Las reglas generales, "
-            "el complemento y el mensaje de esa parte se envían como texto dentro de la petición; "
-            "no como archivos independientes.",
+            "Este resumen reproduce el bloque de prioridades incluido en el prompt de cada parte.",
+            "Indica de dónde tomará cada atributo y qué debe conservar. No es un inventario de archivos.",
             "",
         ]
+
         for index, (prompt, references) in enumerate(parts, start=1):
-            lines.append(f"PARTE {index} DE {len(parts)}")
-            if index == 1:
-                source_label = f"BASE: {base_filename}"
-                source_path = Path(package_dir) / source_label.split(": ", 1)[1] if package_dir else None
-            else:
-                source_label = f"Imagen de continuidad: resultado generado en la parte {index - 1}"
-                source_path = None
-            lines.append(f"  1. {source_label}")
-            image_number = 2
-            for item in references:
-                filename = str(item.get("filename", "archivo sin nombre"))
-                label = str(item.get("label") or item.get("category") or "Referencia")
-                lines.append(f"  {image_number}. {filename} — {label}")
-                if package_dir is not None:
-                    phase_dir = Path(package_dir) / f"Parte_{index}" if len(parts) > 1 else Path(package_dir)
+            marker = "BLOQUE MAESTRO DE PRIORIDADES DE CAMBIADOR"
+            start_at = prompt.find(marker)
+            if start_at < 0:
+                messagebox.showerror(
+                    "No se pudo verificar la composición",
+                    f"El prompt de la parte {index} no contiene el bloque maestro de prioridades. "
+                    "No se enviará nada a Google.",
+                    parent=self,
+                )
+                return False
+            end_marker = "COMPROBACIÓN FINAL:"
+            end_at = prompt.find(end_marker, start_at)
+            if end_at < 0:
+                messagebox.showerror(
+                    "No se pudo verificar la composición",
+                    f"El bloque de prioridades de la parte {index} está incompleto. "
+                    "No se enviará nada a Google.",
+                    parent=self,
+                )
+                return False
+            block_end = prompt.find("\\n", end_at)
+            priority_text = prompt[start_at:block_end if block_end >= 0 else len(prompt)].strip()
+            lines.append(f"PARTE {index} DE {len(parts)} — ORIGEN Y PRIORIDAD DE CADA ELEMENTO")
+            lines.append("")
+            lines.append(priority_text)
+            lines.append("")
+
+            # Verificación física silenciosa: se conserva, pero no se muestra un listado de adjuntos.
+            if package_dir is not None:
+                phase_dir = Path(package_dir) / f"Parte_{index}" if len(parts) > 1 else Path(package_dir)
+                for item in references:
+                    filename = str(item.get("filename", "archivo sin nombre"))
                     reference_path = phase_dir / filename
                     if not reference_path.is_file() or reference_path.stat().st_size <= 0:
                         messagebox.showerror(
-                            "Falta una fotografía",
-                            f"No se enviará nada. Falta o está vacío el archivo {filename} de la parte {index}.",
+                            "No se pudo verificar la composición",
+                            f"No se enviará nada. La referencia necesaria {filename} de la parte {index} "
+                            "no está guardada correctamente.",
                             parent=self,
                         )
                         return False
-                image_number += 1
-
-            if package_dir is not None:
-                phase_dir = Path(package_dir) / f"Parte_{index}" if len(parts) > 1 else Path(package_dir)
                 required_text = (
                     "Texto_1_Reglas_generales.txt",
                     "Complemento_Integridad_Visual.txt",
@@ -5487,36 +5501,28 @@ class App(PromptMixin, BaseTk):
                 ]
                 if missing_text:
                     messagebox.showerror(
-                        "Faltan instrucciones",
-                        f"No se enviará nada. En la parte {index} faltan: {', '.join(missing_text)}.",
+                        "No se pudo verificar la composición",
+                        f"No se enviará nada. En la parte {index} faltan instrucciones necesarias.",
                         parent=self,
                     )
                     return False
-                if index == 1 and (
-                    source_path is None or not source_path.is_file() or source_path.stat().st_size <= 0
-                ):
-                    messagebox.showerror(
-                        "Falta la foto BASE",
-                        "No se enviará nada porque la fotografía BASE no está guardada correctamente.",
-                        parent=self,
-                    )
-                    return False
-
-            lines.append(
-                f"  Imágenes que recibirá Google en esta parte: {1 + len(references)}"
-            )
-            lines.append(
-                "  Texto enviado: reglas generales + complemento de integridad + instrucciones específicas."
-            )
-            lines.append("")
+                if index == 1:
+                    base_path = phase_dir / base_filename
+                    if not base_path.is_file() or base_path.stat().st_size <= 0:
+                        messagebox.showerror(
+                            "No se pudo verificar la composición",
+                            "No se enviará nada porque la foto BASE no está guardada correctamente.",
+                            parent=self,
+                        )
+                        return False
 
         lines.extend((
-            "Comprueba que están todas las referencias que querías usar y que aparecen en la parte correcta.",
-            "Si algo no está, pulsa «Cancelar generación». No se consumirá ninguna generación.",
+            "Comprueba que el origen indicado para cada atributo coincide con lo que has seleccionado.",
+            "Si algo no es correcto, pulsa «Cancelar generación». Google no recibirá la petición y no gastarás ninguna generación.",
         ))
 
         win = tk.Toplevel(self)
-        win.title("Comprobar adjuntos antes de generar — Cambiador")
+        win.title("Revisar prioridades de composición — Cambiador")
         win.transient(self)
         win.geometry("760x620")
         win.minsize(560, 420)
@@ -5524,7 +5530,7 @@ class App(PromptMixin, BaseTk):
         outer = ttk.Frame(win, padding=14)
         outer.pack(fill="both", expand=True)
         ttk.Label(
-            outer, text="Esto es lo que se enviará a Google",
+            outer, text="Así se construirá la imagen según el prompt",
             font=("Segoe UI", 13, "bold"),
         ).pack(anchor="w", pady=(0, 8))
         body = ttk.Frame(outer)
@@ -5536,7 +5542,7 @@ class App(PromptMixin, BaseTk):
         listing.configure(yscrollcommand=scrollbar.set)
         listing.grid(row=0, column=0, sticky="nsew")
         scrollbar.grid(row=0, column=1, sticky="ns")
-        listing.insert("1.0", "\n".join(lines))
+        listing.insert("1.0", "\\n".join(lines))
         listing.configure(state="disabled")
         buttons = ttk.Frame(outer)
         buttons.pack(fill="x", pady=(12, 0))
