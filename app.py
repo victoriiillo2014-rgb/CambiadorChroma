@@ -4251,45 +4251,110 @@ class App(PromptMixin, BaseTk):
         self.status.configure(text=f"{len(parts)} partes preparadas en: {package_dir}")
         self._show_multi_phase_window(package_dir, phase_dirs, parts)
 
+    def _send_certified_package(self, files, prompt, output_dir, phase_label, step_number=None):
+        """Envía un paquete a Gemini en segundo plano y conserva la sesión entre partes."""
+        if not get_api_key():
+            messagebox.showerror(
+                "Falta la clave de Google",
+                "Configura tu clave de API en Ajustes antes de utilizar el envío certificado.",
+                parent=self,
+            )
+            return
+        if getattr(self, "_certified_sending", False):
+            return
+        self._certified_sending = True
+        self.status.configure(text="Enviando el paquete a Google…")
+        if step_number is None:
+            self._certified_chat = None
+
+        def worker():
+            try:
+                chat, saved_images = send_package(
+                    getattr(self, "_certified_chat", None), files, prompt,
+                    output_dir, phase_label,
+                )
+                def success():
+                    self._certified_chat = chat
+                    self._certified_sending = False
+                    image_path = saved_images[-1]
+                    self.status.configure(text=f"Google ha generado la imagen: {image_path}")
+                    if step_number is not None:
+                        label = getattr(self, "_multi_phase_copy_labels", {}).get(step_number)
+                        if label is not None and label.winfo_exists():
+                            label.configure(text=f"Parte {step_number} enviada y generada correctamente.")
+                    try:
+                        if os.name == "nt":
+                            os.startfile(image_path)
+                    except Exception:
+                        pass
+                    if step_number == getattr(self, "_multi_phase_total_parts", None):
+                        self.after(500, self._start_final_photo_wait)
+                    messagebox.showinfo(
+                        "Envío certificado completado",
+                        "Google ha recibido el paquete y ha generado la imagen.\n\n"
+                        + "\n".join(saved_images),
+                        parent=self,
+                    )
+                self.after(0, success)
+            except Exception as exc:
+                def failure():
+                    self._certified_sending = False
+                    self.status.configure(text="El envío certificado no se ha completado.")
+                    messagebox.showerror(
+                        "No se pudo completar el envío certificado",
+                        f"El paquete se conserva en su carpeta para poder reintentarlo.\n\n{exc}",
+                        parent=self,
+                    )
+                self.after(0, failure)
+
+        threading.Thread(target=worker, daemon=True).start()
+
     def _copy_phase_to_clipboard(self, phase_dir, prompt, references, step_number):
-        """Copia el prompt y las fotografías de una parte en el orden exacto del mensaje."""
+        """Entrega cada parte por el modo elegido sin alterar sus archivos ni su orden."""
         try:
+            files = []
+            rules_path = phase_dir / "Texto_1_Reglas_generales.txt"
+            complement_path = phase_dir / "Complemento_Integridad_Visual.txt"
+            if not rules_path.is_file():
+                raise OSError("Falta Texto_1_Reglas_generales.txt en esta parte.")
+            if not complement_path.is_file():
+                raise OSError("Falta Complemento_Integridad_Visual.txt en esta parte.")
+            files.extend((str(rules_path), str(complement_path)))
+            if step_number == 1:
+                base_path = next(
+                    (phase_dir / name for name in ("original.jpg", "mono.jpg")
+                     if (phase_dir / name).is_file()),
+                    None,
+                )
+                if base_path is None:
+                    raise OSError("Falta la fotografía BASE de la primera parte.")
+                files.append(str(base_path))
+            for item in references:
+                reference_path = phase_dir / item["filename"]
+                if not reference_path.is_file():
+                    raise OSError(f"Falta la fotografía de referencia {item['filename']}.")
+                if str(reference_path) in files:
+                    raise OSError(f"La fotografía {item['filename']} aparece duplicada en el envío.")
+                files.append(str(reference_path))
+            message_path = phase_dir / "mensaje.txt"
+            if not message_path.is_file():
+                raise OSError("Falta mensaje.txt en esta parte.")
+            files.append(str(message_path))
+            if len(files) > 10:
+                raise OSError(
+                    f"Esta parte contiene {len(files)} adjuntos; el máximo permitido es 10. "
+                    "No se enviará un paquete incompleto o fuera de límite."
+                )
+            if len(files) != len(set(files)):
+                raise OSError("Esta parte contiene archivos duplicados en el envío.")
+
+            if self.cfg.get("modo_envio", "tradicional") == "certificado":
+                self._send_certified_package(
+                    files, prompt, phase_dir, f"parte_{step_number}", step_number,
+                )
+                return
+
             if os.name == "nt":
-                files = []
-                rules_path = phase_dir / "Texto_1_Reglas_generales.txt"
-                complement_path = phase_dir / "Complemento_Integridad_Visual.txt"
-                if not rules_path.is_file():
-                    raise OSError("Falta Texto_1_Reglas_generales.txt en esta parte.")
-                if not complement_path.is_file():
-                    raise OSError("Falta Complemento_Integridad_Visual.txt en esta parte.")
-                files.extend((str(rules_path), str(complement_path)))
-                if step_number == 1:
-                    base_path = next(
-                        (phase_dir / name for name in ("original.jpg", "mono.jpg")
-                         if (phase_dir / name).is_file()),
-                        None,
-                    )
-                    if base_path is None:
-                        raise OSError("Falta la fotografía BASE de la primera parte.")
-                    files.append(str(base_path))
-                for item in references:
-                    reference_path = phase_dir / item["filename"]
-                    if not reference_path.is_file():
-                        raise OSError(f"Falta la fotografía de referencia {item['filename']}.")
-                    if str(reference_path) in files:
-                        raise OSError(f"La fotografía {item['filename']} aparece duplicada en el envío.")
-                    files.append(str(reference_path))
-                message_path = phase_dir / "mensaje.txt"
-                if not message_path.is_file():
-                    raise OSError("Falta mensaje.txt en esta parte.")
-                files.append(str(message_path))
-                if len(files) > 10:
-                    raise OSError(
-                        f"Esta parte contiene {len(files)} adjuntos; el máximo permitido es 10. "
-                        "No se copiará un envío incompleto o fuera de límite."
-                    )
-                if len(files) != len(set(files)):
-                    raise OSError("Esta parte contiene archivos duplicados en el envío.")
                 file_data, text_data = build_clipboard_payload(files, prompt)
                 publish_clipboard_payload(file_data, text_data)
             else:
@@ -4305,7 +4370,7 @@ class App(PromptMixin, BaseTk):
                 self.after(500, self._start_final_photo_wait)
         except Exception as e:
             messagebox.showerror(
-                "No se pudo copiar la parte",
+                "No se pudo preparar la parte",
                 f"Los archivos siguen guardados en esta carpeta:\n{phase_dir}\n\nDetalle: {e}",
                 parent=self,
             )
