@@ -101,8 +101,8 @@ def send_package(chat, files, prompt, output_dir, phase_label=""):
                 image_fingerprints[fingerprint] = (path, image_sequence_number)
                 image_files.append((path, data, mime, image_sequence_number))
 
-    # Gemini recibe el mismo conjunto íntegro de textos que el envío tradicional:
-    # Texto 1, Complemento y mensaje.txt, sin resumir ni descartar ninguno.
+    # Gemini recibe primero el prompt adaptado y después los dos documentos maestros
+    # íntegros. No se resume ni se descarta ninguna regla del paquete.
     parts = [types.Part.from_text(text=value) for value in text_parts]
     if not has_attached_message_file(files):
         parts.append(types.Part.from_text(text=str(prompt)))
