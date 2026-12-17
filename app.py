@@ -5502,6 +5502,19 @@ class App(PromptMixin, BaseTk):
             # Las casillas de integración de escena y de importación facial también
             # se reflejan solo cuando están activadas en el prompt final.
             active_checkbox_lines = []
+            active_modifier_markers = (
+                "AJUSTES SELECCIONADOS PARA LAS UÑAS DE LAS MANOS",
+                "COLOR DE PELO SELECCIONADO:",
+                "AJUSTES DE CABELLO:",
+                "EVITAR ESCOTE:",
+                "MAQUILLAJE NATURAL FEMENINO:",
+                "REDUCCIÓN DE FALDA / SHORTS:",
+                "MODO CROP:",
+                "INSTRUCCIONES ADICIONALES DEL USUARIO",
+                "REFERENCIA EXCLUSIVA DE MAQUILLAJE",
+                "MAQUILLAJE —",
+                "TATUAJE:",
+            )
             for prompt_line in prompt.splitlines():
                 clean_line = prompt_line.strip()
                 if (
@@ -5509,6 +5522,7 @@ class App(PromptMixin, BaseTk):
                     or "ACTIVADO:" in clean_line
                     or clean_line.startswith("- IMPORTAR ")
                     or clean_line.startswith("- REFUERZO DE POSE")
+                    or any(marker in clean_line for marker in active_modifier_markers)
                 ) and clean_line not in active_checkbox_lines:
                     active_checkbox_lines.append(clean_line)
 
