@@ -65,7 +65,7 @@ def _reference_role_es(label):
     if "parte de arriba" in value or "prenda superior" in value:
         return "únicamente el diseño de la prenda superior: escote, hombros, mangas, tirantes, corte, cobertura y detalles"
     if "parte de abajo" in value or "prenda inferior" in value:
-        return "únicamente el diseño de la prenda inferior: construcción de falda, shorts o pantalón, corte, largo y detalles"
+        return "únicamente el diseño de la prenda inferior: construcción de falda, pantalón corto o pantalón, corte, largo y detalles"
     if "ropa general" in value or "vestuario general" in value or "ropa" in value:
         return "únicamente el diseño de las prendas: tipo, corte, materiales, colores, estampados y construcción"
     if "maquillaje" in value or "cosmético" in value or "cosmetico" in value:
@@ -93,6 +93,17 @@ def image_index_manifest(base_filename, references, language="es"):
     for number, item in enumerate(references, start=2):
         filename = str(item.get("filename", "referencia sin nombre"))
         label = str(item.get("label") or item.get("category") or "referencia")
+        normalized_label = label.strip().lower()
+        for english_label, spanish_label in (
+            ("piercing", "Perforación corporal"),
+            ("shorts", "Pantalón corto"),
+            ("leggings", "Mallas"),
+            ("top", "Prenda superior"),
+            ("body", "Maillot"),
+        ):
+            if normalized_label == english_label:
+                label = spanish_label
+                break
         role = _reference_role_es(label)
         lines.append(
             f"IMAGEN {number} = {filename} — {label}. FUNCIÓN EXCLUSIVA: {role}. "
