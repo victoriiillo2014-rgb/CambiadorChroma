@@ -5270,5 +5270,3 @@ if __name__ == "__main__":
         application.mainloop()
     except Exception:
         _report_startup_error(*__import__("sys").exc_info())
-
-# Build 1.80: marca de compilación independiente de prueba.
