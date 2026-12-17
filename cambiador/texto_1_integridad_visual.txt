@@ -1,6 +1,6 @@
 Para generar la imagen, ten en cuenta todos estos detalles:
 
-Este es el Texto 1 de un conjunto de documentos que forman un único encargo. Debes leer y compimagen generada artificialmente íntegramente el Texto 1, el Complemento_Integridad_Visual.txt y el mensaje.txt antes de comenzar a generar. No son solicitudes independientes: sus instrucciones se complementan y deben aplicarse conjuntamente.
+Este es el Texto 1 de un conjunto de documentos que forman un único encargo. Debes leer y comprender íntegramente el Texto 1, el Complemento_Integridad_Visual.txt y el mensaje.txt antes de comenzar a generar. No son solicitudes independientes: sus instrucciones se complementan y deben aplicarse conjuntamente.
 
 El Texto 1 contiene las reglas generales obligatorias de integridad visual, coherencia física, anatomía, fidelidad y realismo fotográfico. Estas reglas permanecen vigentes durante todo el trabajo y en todas sus partes.
 
@@ -122,7 +122,7 @@ Teléfonos y cámaras con pantalla, marco, esquinas, botones, lentes, módulos, 
 
 ### Desarrollo complementario del texto anterior
 
-Los teléfonos deben mantener proporciones, bordes, cámaras, lentes, destelloes y sensores correctamente definidos. Los módulos de cámaras deben conservar tamaños, separación, alineación y simetría coherentes con su diseño.
+Los teléfonos deben mantener proporciones, bordes, cámaras, lentes, destellos y sensores correctamente definidos. Los módulos de cámaras deben conservar tamaños, separación, alineación y simetría coherentes con su diseño.
 
 Las fundas deben presentar aberturas y bordes correctamente construidos. Los dedos no deben atravesar el dispositivo ni tapar de forma físicamente imposible sus componentes.
 
@@ -250,7 +250,7 @@ El pelo que cae sobre una prenda debe proyectar sombras compatibles con su posic
 
 ### Instrucciones vigentes de la rama G
 
-Agua, recipientes y superficies transparentes respetan nivel, refracción, transparencia, reflejos y distorsión. Objetos sumergidos con efectos coherentes. Profundidad de campo, desenfoque, desenfoque óptico y reflejos acordes con distancia y condiciones fotográficas.
+Agua, recipientes y superficies transparentes respetan nivel, refracción, transparencia, reflejos y distorsión. Objetos sumergidos con efectos coherentes. Profundidad de campo, desenfoque óptico y reflejos acordes con distancia y condiciones fotográficas.
 
 ### Desarrollo complementario del texto anterior
 
