@@ -102,6 +102,12 @@ class GoogleAuthorityTests(unittest.TestCase):
         self.assertIn('"(casilla activada)" in clean_line', verification)
         self.assertIn('"ACTIVADO:" in clean_line', verification)
         self.assertIn('clean_line.startswith("- IMPORTAR ")', verification)
+        self.assertIn('"AJUSTES SELECCIONADOS PARA LAS UÑAS DE LAS MANOS"', verification)
+        self.assertIn('"COLOR DE PELO SELECCIONADO:"', verification)
+        self.assertIn('"AJUSTES DE CABELLO:"', verification)
+        self.assertIn('"EVITAR ESCOTE:"', verification)
+        self.assertIn('"MODO CROP:"', verification)
+        self.assertIn('"REDUCCIÓN DE FALDA / SHORTS:"', verification)
 
     def test_google_verifies_saved_package_before_sending(self):
         app = (ROOT / "app.py").read_text(encoding="utf-8")
