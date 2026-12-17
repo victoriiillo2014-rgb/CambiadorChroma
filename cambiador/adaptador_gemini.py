@@ -4,7 +4,10 @@ La primera etapa recibe exclusivamente el prompt y los textos ya consolidados.
 No abre, adjunta ni analiza fotografías. Su única tarea es reformular el mismo
 encargo para que Gemini lo ejecute con claridad, sin cambiar su significado.
 """
+from pathlib import Path
+
 from .envio_google_api import get_api_key
+from .referencias import image_attachment_label
 
 TEXT_MODEL_NAME = "gemini-3.8-flash"
 
@@ -67,3 +70,39 @@ def rewrite_for_gemini(master_prompt):
             )
 
     return rewritten
+
+
+
+def build_gemini_prompt(master_prompt, files):
+    """Compatibilidad para paquetes tradicionales; el envío certificado usa rewrite_for_gemini."""
+    prompt = str(master_prompt or "")
+    if not prompt.strip():
+        raise ValueError("El prompt maestro de Cambiador está vacío.")
+    image_paths = [
+        Path(filename) for filename in files
+        if Path(filename).suffix.casefold() in {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
+    ]
+    if not image_paths:
+        raise ValueError("No hay fotografías adjuntas para preparar las instrucciones de Gemini.")
+    has_base = any(path.name.casefold() in ("mono.jpg", "original.jpg") for path in image_paths)
+    number = 1 if has_base else 2
+    image_map = ["MAPA DE ADJUNTOS DE ESTE ENVÍO — CORRESPONDENCIA DE ARCHIVOS:"]
+    if not has_base:
+        image_map.append(
+            "La imagen 1 es el último resultado generado y constituye la base de continuidad de esta fase."
+        )
+    for path in image_paths:
+        image_map.append(image_attachment_label(path.name, number))
+        number += 1
+    header = (
+        "INSTRUCCIONES PARA GEMINI\\n"
+        "A continuación se proporciona el prompt maestro completo generado por Cambiador. "
+        "Es la única fuente de instrucciones visuales y prioridades. Ejecútalo íntegramente, "
+        "en el orden indicado, sin resumirlo ni reinterpretarlo. El mapa identifica los archivos "
+        "adjuntos y su función exclusiva.\\n\\n"
+    )
+    return (
+        header + "\\n".join(image_map)
+        + "\\n\\n===== PROMPT MAESTRO ÍNTEGRO DE CAMBIADOR — FUENTE ÚNICA =====\\n"
+        + prompt + "\\n===== FIN DEL PROMPT MAESTRO ====="
+    )
