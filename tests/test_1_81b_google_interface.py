@@ -35,6 +35,12 @@ class Google181BInterfaceTests(unittest.TestCase):
         self.assertIn('candidate["google_resultados_dir"] = google_output_var.get().strip()', APP)
         self.assertIn('self.cfg["google_resultados_dir"] = candidate["google_resultados_dir"]', APP)
 
+    def test_google_interface_does_not_show_vickia_branding_or_loading_messages(self):
+        self.assertIn('text="CAMBIADOR"', APP)
+        self.assertNotIn('text="CAMBIADOR, by VickIA"', APP)
+        self.assertNotIn("VickIA está organizando todo", APP)
+        self.assertNotIn("VickIA está preparando la generación", APP)
+
     def test_settings_window_fits_better_on_standard_desktop(self):
         self.assertIn('win.geometry("1040x740")', APP)
 
