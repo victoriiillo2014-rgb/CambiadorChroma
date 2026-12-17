@@ -356,5 +356,50 @@ class Cambiador186ScopeTests(unittest.TestCase):
 
 
 
+class GeminiPromptAdapterTests(unittest.TestCase):
+    def test_adapter_keeps_master_prompt_complete_and_maps_real_attachments(self):
+        from cambiador.adaptador_gemini import build_gemini_prompt
+
+        master = (
+            "INSTRUCCIÓN DINÁMICA DE PRUEBA — conservar todos los cambios seleccionados.\\n"
+            "REVISIÓN FINAL COMPLETA — no omitir ninguna comprobación."
+        )
+        files = [
+            "Texto_1_Reglas_generales.txt",
+            "Complemento_Integridad_Visual.txt",
+            "mono.jpg",
+            "peinado.jpg",
+            "fondo.jpg",
+        ]
+        adapted = build_gemini_prompt(master, files)
+
+        self.assertIn("PRIORIDAD 1 — IDENTIDAD Y CONTINUIDAD", adapted)
+        self.assertIn("PRIORIDAD 4 — CABELLO", adapted)
+        self.assertIn("IMAGEN 1 — ARCHIVO mono.jpg", adapted)
+        self.assertIn("IMAGEN 2 — ARCHIVO peinado.jpg", adapted)
+        self.assertIn("REFERENCIA DE PEINADO", adapted)
+        self.assertIn("IMAGEN 3 — ARCHIVO fondo.jpg", adapted)
+        self.assertIn("REFERENCIA DE FONDO", adapted)
+        self.assertTrue(adapted.endswith(master + "\\n===== FIN DEL PROMPT MAESTRO ÍNTEGRO ====="))
+        self.assertEqual(adapted.count(master), 1)
+
+    def test_adapter_numbers_continuation_references_after_previous_result(self):
+        from cambiador.adaptador_gemini import build_gemini_prompt
+
+        adapted = build_gemini_prompt(
+            "PROMPT MAESTRO DE CONTINUACIÓN",
+            ["Texto_1_Reglas_generales.txt", "pose.jpg", "ropa.jpg"],
+        )
+        self.assertIn("IMAGEN 2 — ARCHIVO pose.jpg", adapted)
+        self.assertIn("IMAGEN 3 — ARCHIVO ropa.jpg", adapted)
+        self.assertIn("imagen 1 es el último resultado generado", adapted)
+
+    def test_certified_app_uses_gemini_copy_without_changing_traditional_prompt(self):
+        self.assertIn("def _prepare_gemini_package(", APP)
+        self.assertIn('message_path = package_dir / "mensaje_gemini.txt"', APP)
+        self.assertIn("gemini_files, gemini_prompt = self._prepare_gemini_package(", APP)
+        self.assertIn('("mensaje.txt", "mensaje_gemini.txt")', (ROOT / "cambiador" / "envio_google_api.py").read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     unittest.main()
