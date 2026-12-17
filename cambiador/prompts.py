@@ -194,7 +194,7 @@ class PromptMixin:
 
         if style == "Fotorealista":
             return scope + (
-                "ESTILO DE FOTOGRAFÍA FOTORREALISTA: produce una fotografía creíble, no una imagen generada por ordenador ni un render 3D, "
+                "ESTILO DE FOTOGRAFÍA FOTORREALISTA: produce una fotografía creíble, no una imagen generada por ordenador ni una recreación tridimensional artificial, "
                 "ilustración ni imagen con filtro de belleza. Respeta la iluminación, exposición, balance "
                 "de blancos, perspectiva de lente, profundidad de campo, nitidez natural, sombras y "
                 "reflejos definidos por las fotografías de origen. La piel debe conservar poros, textura "
@@ -209,7 +209,7 @@ class PromptMixin:
         if style == "Anime":
             return scope + (
                 "ESTILO DE ILUSTRACIÓN ANIME: transforma la representación de toda la misma imagen en una "
-                "ilustración anime coherente, con líneas propias del anime, sombreado cel controlado, "
+                "ilustración anime coherente, con líneas propias del anime, sombreado por planos de color controlados, "
                 "zonas de color ilustradas limpias y materiales cuidadosamente definidos. Conserva sin "
                 "cambios la identidad, rasgos faciales reconocibles, expresión, anatomía, proporciones, "
                 "posiciones de manos y pies, postura, ropa, diseño de prendas, peinado, colores, accesorios, "
@@ -243,7 +243,7 @@ class PromptMixin:
                 "de bordes duros y tramado intencionado. La cuadrícula gruesa debe apreciarse claramente "
                 "a tamaño normal. No apliques un filtro pixelado superficial sobre una ilustración suave "
                 "de alta resolución. Debe parecer arte de píxeles auténtico, no anime, manga, sombreado por bloques, arte "
-                "vectorial, pintura digital suave, render 3D ni fotografía filtrada. Traduce a grupos de "
+                "vectorial, pintura digital suave, recreación tridimensional artificial ni fotografía filtrada. Traduce a grupos de "
                 "píxeles la misma identidad, expresión, anatomía, postura, ropa, cabello, colores, "
                 "accesorios, objetos, distribución del fondo, punto de vista, recorte y todos los detalles "
                 "definidos por las referencias. No omitas, inventes, desplaces ni rediseñes contenido."
@@ -298,7 +298,7 @@ class PromptMixin:
             "VERIFICACIÓN INDIVIDUAL DE CADA MODIFICADOR — OBLIGATORIA: revisa por separado cada control seleccionado y compara el resultado generado con su valor exacto, no solo con el nombre de la categoría. Comprueba los ajustes corporales (pecho, figura, altura, complexión e intensidad), tono de piel, color/estilo/flequillo/longitud del cabello, cada atributo de uñas (longitud, forma y acabado, en la zona correcta de manos o pies), tipo/longitud/mangas de prendas, calzado, maquillaje, complementos y sus posiciones seleccionadas, tatuajes, controles de expresión y todas las casillas activadas. Confirma que cada valor elegido se vea aplicado únicamente en su característica, que esa característica haya quedado excluida de BASE como fuente y que el resto permanezca fiel a BASE. Si falta un modificador, es demasiado débil, se mezcla con el original o aparece en una zona equivocada, corrige únicamente ese defecto y vuelve a comprobarlo antes de entregar la imagen.",
             "FUSIÓN DE COMPLEMENTO / PEINADO / MAQUILLAJE: cuando se seleccionen a la vez un complemento de cabeza, una referencia de peinado y maquillaje o mascarilla facial, intégralos como tres capas separadas y no conflictivas sobre la persona BASE. El rostro BASE permanece como ancla de identidad; el maquillaje es una capa superficial; el cabello sigue únicamente su referencia capilar; el complemento se extrae únicamente de su propia referencia. Resuelve los solapamientos de forma natural sin fusionar el complemento con una mascarilla facial ni tomar el rostro de otra persona.",
             "PRENDA SUPERIOR — PRENDA CORTA SIN REDISEÑAR ESCOTE NI HOMBROS: cuando exista una referencia de prenda superior, conserva exactamente su escote original, corte de hombros, construcción de mangas, tirantes y cobertura. Si está activado el MODO DE PRENDA CORTA, acorta ÚNICAMENTE el bajo de la prenda para que termine por encima de la cintura. Nunca elimines mangas o tirantes, descubras hombros que estaban cubiertos ni conviertas la prenda en palabra de honor, bandeau o camiseta de tirantes para imitar la referencia de pose. La referencia de ropa controla el diseño de la prenda; la referencia de pose controla únicamente la postura.",
-            "PRENDA INFERIOR — LA FALDA ES UNA PIEZA ÚNICA Y CONTINUA: cuando la referencia inferior sea una falda, consérvala como la misma falda continua de una sola pieza. Nunca añadas costura central, división de entrepierna, panel separado, shorts ni pantalones, aunque la referencia de pose muestre piernas flexionadas, separadas o levantadas. Cualquier reducción solicitada de longitud puede afectar ÚNICAMENTE al bajo; conserva la construcción de la falda, cintura, tejido y silueta continua. La pose debe adaptarse sin rediseñar la falda.",
+            "PRENDA INFERIOR — LA FALDA ES UNA PIEZA ÚNICA Y CONTINUA: cuando la referencia inferior sea una falda, consérvala como la misma falda continua de una sola pieza. Nunca añadas costura central, división de entrepierna, panel separado, pantalones cortos ni pantalones, aunque la referencia de pose muestre piernas flexionadas, separadas o levantadas. Cualquier reducción solicitada de longitud puede afectar ÚNICAMENTE al bajo; conserva la construcción de la falda, cintura, tejido y silueta continua. La pose debe adaptarse sin rediseñar la falda.",
             "MAQUILLAJE / MASCARILLA COSMÉTICA FACIAL COMPLETA — COBERTURA TOTAL Y UNIFORME: cuando exista una referencia de maquillaje, capa cosmética, crema, arcilla, gel o mascarilla facial completa, aplica el material cosmético seleccionado de forma completa, uniforme y homogénea por TODA la superficie visible del rostro: frente, zona de los ojos, nariz, ambas mejillas, labios, barbilla y mandíbula. No dejes media cara sin tratar, zonas a parches, marcas discontinuas ni una aplicación incompleta. Una mano, brocha o gesto de aplicación de la referencia de pose nunca debe hacer que el resultado conserve el cosmético a medio aplicar. Conserva la identidad, anatomía facial y gafas de la persona BASE; solo el material cosmético superficial procede de la referencia de maquillaje.",
             "REFERENCIA DE PEINADO — EXTRACCIÓN EXCLUSIVA Y FIDELIDAD ESTRICTA: cuando se proporcione peinado.jpg, examina esa fotografía únicamente para extraer el cabello: corte, forma, longitud, volumen, raya, flequillo, dirección, textura, ondas, rizos, capas y recogido que sean realmente visibles. IGNORA TODO EL RESTO DE LA FOTOGRAFÍA. Está prohibido copiar, mezclar, imitar o transferir la cara, identidad, edad aparente, expresión, maquillaje, tono o textura de piel, anatomía, cuerpo, ropa, pose, accesorios o fondo de la persona que lleva el peinado. La cara, identidad, tono de piel, imperfecciones y anatomía siguen siendo exclusivamente los de BASE. Adapta el cabello de referencia a la cabeza BASE sin cambiar sus rasgos. Repite esta separación al analizar y al generar, y comprueba al final que solo se ha transferido el cabello.",
         ]
@@ -682,7 +682,7 @@ class PromptMixin:
         if v["sin_vello"].get():
             out.append("- ELIMINACIÓN INTEGRAL DEL VELLO CORPORAL VISIBLE: recorre toda la persona de BASE de cabeza a pies y elimina por completo el vello corporal de TODAS las zonas de piel que queden expuestas en el resultado, sin omitir ninguna: axilas, hombros, pecho, abdomen, espalda, brazos, antebrazos, muñecas, manos, dedos, muslos, rodillas, pantorrillas, tobillos, empeines y dedos de los pies, además de cualquier otra zona de piel visible. Comprueba una por una TODAS las zonas al terminar: no debe quedar ningún pelo residual, vello fino, punto oscuro de folículo ni sombra de vello. Corrige cualquier resto antes de entregar la imagen. Mantén intactas la anatomía, las proporciones, el tono y la textura natural de la piel; no borres poros ni imperfecciones. No elimines el cabello de la cabeza, cejas o pestañas, ni el vello facial, salvo que también esté activado Afeitado facial.")
         if v["piel_suave"].get():
-            out.append("- PIEL: después de eliminar el vello corporal (si está seleccionado), aplica un suavizado ligero y selectivo de la superficie, sin borrar la textura realista ni la estructura natural de la piel. Conserva los pliegues anatómicos que correspondan a la postura (especialmente en rodillas, codos y articulaciones), las venas sutiles, las pequeñas irregularidades y las variaciones naturales de tono. No conviertas piernas, brazos ni abdomen en superficies uniformes de aspecto artificial o de render.")
+            out.append("- PIEL: después de eliminar el vello corporal (si está seleccionado), aplica un suavizado ligero y selectivo de la superficie, sin borrar la textura realista ni la estructura natural de la piel. Conserva los pliegues anatómicos que correspondan a la postura (especialmente en rodillas, codos y articulaciones), las venas sutiles, las pequeñas irregularidades y las variaciones naturales de tono. No conviertas piernas, brazos ni abdomen en superficies uniformes de aspecto artificial.")
         else:
             out.append("- TEXTURA NATURAL DE PIEL: si no se ha seleccionado suavizar piel, conserva la textura natural de la BASE: poros, pequeñas imperfecciones, variaciones reales y brillo natural. No apliques filtro de belleza, suavizado automático ni efecto de piel plástica")
         if v["maquillaje_natural"].get() and not getattr(self, "makeup_references", []):
@@ -690,10 +690,10 @@ class PromptMixin:
         lower_garment = getattr(self, "lower_clothing_var", None)
         lower_garment = lower_garment.get() if lower_garment is not None else ""
         if v.get("reducir_falda_shorts") and v["reducir_falda_shorts"].get() and lower_garment in ("Falda", "Shorts", "Pantalón corto"):
-            out.append("- REDUCCIÓN DE FALDA / PANTALÓN CORTO: acorta ligeramente únicamente el bajo de la falda o los shorts seleccionados, manteniendo el diseño, tejido, cintura, ajuste y proporciones naturales. Si la prenda es una falda, debe seguir siendo una única pieza continua: nunca añadas costura central, división de entrepierna, panel abierto, shorts ni pantalones, aunque la pose tenga las piernas flexionadas, separadas o elevadas. No lo apliques a pantalones largos ni a otras prendas.")
+            out.append("- REDUCCIÓN DE FALDA / PANTALÓN CORTO: acorta ligeramente únicamente el bajo de la falda o los pantalones cortos seleccionados, manteniendo el diseño, tejido, cintura, ajuste y proporciones naturales. Si la prenda es una falda, debe seguir siendo una única pieza continua: nunca añadas costura central, división de entrepierna, panel abierto, pantalones cortos ni pantalones, aunque la pose tenga las piernas flexionadas, separadas o elevadas. No lo apliques a pantalones largos ni a otras prendas.")
         crop_var = getattr(self, "crop_mode_var", None)
         if crop_var is not None and crop_var.get() and getattr(self, "upper_clothing_var", None) is not None and self.upper_clothing_var.get() in ("Camiseta", "Top", "Sudadera"):
-            out.append("- MODO DE PRENDA CORTA: convierte únicamente el bajo de la camiseta, top o sudadera seleccionada en una versión corta que termine por encima de la cintura, con un borde de prenda creíble. Acorta solo el bajo: conserva exactamente el escote, hombros, mangas, tirantes, anchura y posición de los tirantes y toda la cobertura superior de la referencia. NUNCA elimines mangas o tirantes ni conviertas la prenda en palabra de honor, bandeau o top sin mangas para imitar la pose. Si el ombligo de BASE está visible, conserva exactamente su aspecto y ubicación; si tiene piercing, intégralo en el mismo lugar. No inventes un piercing si no existe en BASE o no se ha solicitado.")
+            out.append("- MODO DE PRENDA CORTA: convierte únicamente el bajo de la camiseta, top o sudadera seleccionada en una versión corta que termine por encima de la cintura, con un borde de prenda creíble. Acorta solo el bajo: conserva exactamente el escote, hombros, mangas, tirantes, anchura y posición de los tirantes y toda la cobertura superior de la referencia. NUNCA elimines mangas o tirantes ni conviertas la prenda en palabra de honor, bandeau o prenda superior sin mangas para imitar la pose. Si el ombligo de BASE está visible, conserva exactamente su aspecto y ubicación; si tiene piercing, intégralo en el mismo lugar. No inventes un piercing si no existe en BASE o no se ha solicitado.")
         return out
 
     def bare_legs_requested(self):
@@ -938,8 +938,8 @@ class PromptMixin:
             if selected_person:
                 x1, y1, x2, y2 = (float(value) for value in selected_person)
                 region = (
-                    f"left={x1 * 100:.1f}%, top={y1 * 100:.1f}%, "
-                    f"right={x2 * 100:.1f}%, bottom={y2 * 100:.1f}%"
+                    f"izquierda={x1 * 100:.1f}%, superior={y1 * 100:.1f}%, "
+                    f"derecha={x2 * 100:.1f}%, inferior={y2 * 100:.1f}%"
                 )
                 person_count = int(getattr(self, "background_person_count", 0) or 0)
                 prompt += (
@@ -1748,29 +1748,30 @@ class PromptMixin:
                 return
 
         clothing_type = self.clothing_var.get() or "Otros"
+        clothing_type_prompt = {"Body": "Maillot"}.get(clothing_type, clothing_type)
         clothing_descriptions = {
             "Vestido": "una prenda única tipo vestido",
-            "Conjunto de dos prendas": "dos prendas coordinadas, por ejemplo falda y top o pantalón y top",
+            "Conjunto de dos prendas": "dos prendas coordinadas, por ejemplo falda y prenda superior o pantalón y prenda superior",
             "Traje de baño": "un traje de baño de una o dos piezas, exactamente como aparece en la referencia",
             "Conjunto deportivo": "un conjunto deportivo coordinado",
-            "Mono": "una prenda de una sola pieza tipo jumpsuit",
+            "Mono": "una prenda de una sola pieza tipo mono",
             "Body": "un maillot deportivo de una sola pieza cuando corresponda realmente a la prenda visible",
             "Otros": "la ropa que realmente aparece en la fotografía",
         }
-        clothing_detail = (f"El tipo de prenda identificado en la referencia es {clothing_type}: "
+        clothing_detail = (f"El tipo de prenda identificado en la referencia es {clothing_type_prompt}: "
                           f"{clothing_descriptions.get(clothing_type, 'la prenda visible')}. "
                           "Esta clasificación orienta la estructura general, pero la fotografía es la autoridad principal. "
                           "No sustituyas ni inventes detalles: respeta fielmente el diseño, corte, color, tejido y demás características visibles. No cambies la categoría por otra.")
         if self.avoid_cleavage_var.get():
             clothing_detail += " EVITAR ESCOTE: diseña la prenda sin escote pronunciado ni abertura que exponga el pecho; utiliza un corte cerrado o discreto, sin alterar el tamaño de pecho elegido."
         if clothing_type == "Body" and self.slots["ropa"].image is not None:
-            clothing_detail += " BODY — ROPA GENERAL: cuando corresponda realmente a la prenda visible, descríbelo como un maillot deportivo de una sola pieza. Conserva exactamente el corte, tejido, textura, escote, tirantes, ajuste, acabados, opacidad y cobertura de la referencia. No lo conviertas en vestido, túnica, mono, disfraz o cosplay ni inventes detalles."
+            clothing_detail += " MAILLOT — ROPA GENERAL: cuando corresponda realmente a la prenda visible, descríbelo como un maillot deportivo de una sola pieza. Conserva exactamente el corte, tejido, textura, escote, tirantes, ajuste, acabados, opacidad y cobertura de la referencia. No lo conviertas en vestido, túnica, mono, disfraz o cosplay ni inventes detalles."
             if self.bare_legs_requested():
-                clothing_detail += " PIERNAS DESCUBIERTAS: deja las piernas descubiertas desde el borde real de la prenda; no añadas pantalón, leggings, medias ni otra cobertura inferior. Respeta el corte y la cobertura que muestra la referencia."
+                clothing_detail += " PIERNAS DESCUBIERTAS: deja las piernas descubiertas desde el borde real de la prenda; no añadas pantalón, mallas, medias ni otra cobertura inferior. Respeta el corte y la cobertura que muestra la referencia."
         elif clothing_type == "Traje de baño" and self.slots["ropa"].image is not None:
-            clothing_detail += " TRAJE DE BAÑO — ROPA GENERAL: interpreta la prenda como ropa de baño para playa o piscina. Si la referencia muestra un bikini, debe seguir siendo un bikini de baño de dos piezas, sea cual sea el contexto, escenario, pose o actividad. No lo conviertas ni lo interpretes como braguitas, calzoncillos, ropa interior, lencería o conjunto de spa/depilación. Conserva exactamente el diseño, top y parte inferior, corte, cobertura, colores, tejido, ajuste, tirantes, lazos, costuras y detalles visibles. Si la referencia muestra un bañador de una pieza, conserva esa construcción. No copies a la persona ni el fondo de la referencia."
+            clothing_detail += " TRAJE DE BAÑO — ROPA GENERAL: interpreta la prenda como ropa de baño para playa o piscina. Si la referencia muestra un bikini, debe seguir siendo un bikini de baño de dos piezas, sea cual sea el contexto, escenario, pose o actividad. No lo conviertas ni lo interpretes como braguitas, calzoncillos, ropa interior, lencería o conjunto de spa/depilación. Conserva exactamente el diseño, pieza superior y parte inferior, corte, cobertura, colores, tejido, ajuste, tirantes, lazos, costuras y detalles visibles. Si la referencia muestra un bañador de una pieza, conserva esa construcción. No copies a la persona ni el fondo de la referencia."
             if self.bare_legs_requested():
-                clothing_detail += " PIERNAS DESCUBIERTAS: aplica la misma regla de piernas descubiertas que en Body: deja las piernas al descubierto desde el borde real de la prenda de baño, sin añadir pantalón, leggings, medias ni otra cobertura inferior. Respeta exactamente el corte y la cobertura del bikini o bañador de referencia."
+                clothing_detail += " PIERNAS DESCUBIERTAS: aplica la misma regla de piernas descubiertas que en Body: deja las piernas al descubierto desde el borde real de la prenda de baño, sin añadir pantalón, mallas, medias ni otra cobertura inferior. Respeta exactamente el corte y la cobertura del bikini o bañador de referencia."
         else:
             clothing_detail += " Examina la referencia de ropa con atención y extrae solo la prenda: tipo, silueta, patrón de corte, escote, tirantes/mangas, largo, ajuste, colores, tejido, brillo, textura, estampado, costuras y adornos visibles. No copies a la persona, su cara, su cuerpo ni el fondo de esa referencia. Sustituye el mono chroma por la prenda o conjunto generado y ajústalo a la anatomía y pose reales de la BASE."
         clothing_desc = self.clothing_description()
@@ -1781,21 +1782,25 @@ class PromptMixin:
         if self.slots["ropa"].image is not None or (clothing_desc and not (self.slots["parte_arriba"].image is not None or self.slots["parte_abajo"].image is not None)):
             category_rule("ROPA GENERAL", "ropa", clothing_desc, clothing_detail)
             if clothing_type == "Body" and self.slots["ropa"].image is not None:
-                lines.append("BODY — ROPA GENERAL: cuando la referencia lo confirme, interprétalo como un maillot deportivo de una sola pieza. Conserva su corte, tejido, textura, escote, tirantes, ajuste, opacidad, acabados y cobertura visibles; no lo conviertas en otra prenda ni inventes detalles.")
+                lines.append("MAILLOT — ROPA GENERAL: cuando la referencia lo confirme, interprétalo como un maillot deportivo de una sola pieza. Conserva su corte, tejido, textura, escote, tirantes, ajuste, opacidad, acabados y cobertura visibles; no lo conviertas en otra prenda ni inventes detalles.")
                 if self.bare_legs_requested():
-                    lines.append("PIERNAS DESCUBIERTAS: deja las piernas descubiertas desde el borde real del maillot, sin añadir pantalón, leggings, medias ni otra cobertura inferior.")
+                    lines.append("PIERNAS DESCUBIERTAS: deja las piernas descubiertas desde el borde real del maillot, sin añadir pantalón, mallas, medias ni otra cobertura inferior.")
             elif clothing_type == "Traje de baño" and self.slots["ropa"].image is not None:
                 lines.append("TRAJE DE BAÑO — ROPA GENERAL: si la referencia muestra un bikini, interprétalo siempre como bikini de baño para playa o piscina, nunca como braguitas, ropa interior, lencería o conjunto de spa/depilación, independientemente del contexto. Conserva exactamente su diseño y cobertura; si es bañador de una pieza, conserva esa construcción.")
                 if self.bare_legs_requested():
-                    lines.append("PIERNAS DESCUBIERTAS: aplica la misma regla que con Body; deja las piernas descubiertas desde el borde real del bikini o bañador, sin añadir pantalón, leggings, medias ni otra cobertura inferior.")
+                    lines.append("PIERNAS DESCUBIERTAS: aplica la misma regla que con el maillot; deja las piernas descubiertas desde el borde real del bikini o bañador, sin añadir pantalón, mallas, medias ni otra cobertura inferior.")
+        upper_type = self.upper_clothing_var.get()
+        upper_type_prompt = {"Top": "Prenda superior", "Body": "Maillot"}.get(upper_type, upper_type)
         upper_detail = (
-            f"La prenda superior está clasificada como {self.upper_clothing_var.get()}. "
-            "La fotografía es la autoridad principal: identifica y reproduce exactamente la prenda que aparece, sin sustituirla por otra. Respeta su tipo y construcción real: si es crop top/crop, debe seguir siendo corto y dejar visible la misma zona de cintura/abdomen; si es un top de tirantes, conserva los tirantes y su anchura/posición; si es palabra de honor, manga corta, manga larga, asimétrica, maillot deportivo de una sola pieza, camiseta u otro diseño, conserva exactamente esa configuración. No añadas mangas, no quites tirantes, no conviertas una prenda corta en larga ni al revés, no cierres ni abras el escote y no cambies el largo, la cobertura o el ajuste. Copia fielmente también el corte, escote, mangas o tirantes, largo, ajuste, color, tejido, textura, estampado, costuras y adornos visibles. La etiqueta de tipo es solo orientativa y NUNCA debe imponerse sobre lo que se ve en la foto. "
+            f"La prenda superior está clasificada como {upper_type_prompt}. "
+            "La fotografía es la autoridad principal: identifica y reproduce exactamente la prenda que aparece, sin sustituirla por otra. Respeta su tipo y construcción real: si es una prenda corta, debe seguir siendo corta y dejar visible la misma zona de cintura/abdomen; si es una prenda superior de tirantes, conserva los tirantes y su anchura/posición; si es palabra de honor, manga corta, manga larga, asimétrica, maillot deportivo de una sola pieza, camiseta u otro diseño, conserva exactamente esa configuración. No añadas mangas, no quites tirantes, no conviertas una prenda corta en larga ni al revés, no cierres ni abras el escote y no cambies el largo, la cobertura o el ajuste. Copia fielmente también el corte, escote, mangas o tirantes, largo, ajuste, color, tejido, textura, estampado, costuras y adornos visibles. La etiqueta de tipo es solo orientativa y NUNCA debe imponerse sobre lo que se ve en la foto. "
             "Aplica únicamente a la parte superior del cuerpo. No copies la persona ni el fondo."
         )
         # Body en Parte de arriba es una prenda superior normal; la regla especial solo corresponde a Ropa general.
+        lower_type = self.lower_clothing_var.get()
+        lower_type_prompt = {"Shorts": "Pantalón corto", "Leggings": "Mallas"}.get(lower_type, lower_type)
         lower_detail = (
-            f"La prenda inferior está clasificada como {self.lower_clothing_var.get()}. "
+            f"La prenda inferior está clasificada como {lower_type_prompt}. "
             "Utiliza esta etiqueta solo para identificar el tipo; copia fielmente de la fotografía el corte, cintura, tiro, largo, ajuste, color, tejido, textura, estampado, costuras y adornos. "
             "Aplica únicamente a la parte inferior del cuerpo. No copies la persona ni el fondo."
         )
@@ -1989,7 +1994,7 @@ class PromptMixin:
         else:
             lines.append(
                 "REALISMO FOTOGRÁFICO GENERAL — OBLIGATORIO EN TODA LA COMPOSICIÓN: el resultado debe parecer una "
-                "fotografía auténtica y espontánea tomada con móvil o cámara DSLR, no un render pulido por IA ni una "
+                "fotografía auténtica y espontánea tomada con móvil o cámara réflex digital, no una imagen artificial pulida por inteligencia artificial ni una "
                 "imagen pasada por un filtro de belleza. Conserva la textura natural de la piel, poros visibles cuando "
                 "la resolución lo permita, pequeñas variaciones de tono, vello fino e imperfecciones leves. El pelo debe "
                 "mantener textura, mechones individuales y pequeñas irregularidades naturales, sin acabado uniforme "
