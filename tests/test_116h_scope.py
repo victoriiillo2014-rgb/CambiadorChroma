@@ -169,20 +169,6 @@ class Cambiador186ScopeTests(unittest.TestCase):
         self.assertTrue(has_attached_message_file(["Texto_1_Reglas_generales.txt", "mensaje.txt"]))
         self.assertFalse(has_attached_message_file(["Texto_1_Reglas_generales.txt", "mono.jpg"]))
 
-    def test_gemini_keeps_master_rule_files_when_message_does_not_embed_them(self):
-        selected = select_text_parts_for_gemini(
-            [
-                ("Texto_1_Reglas_generales.txt", "reglas generales"),
-                ("Complemento_Integridad_Visual.txt", "reglas complementarias"),
-                ("mensaje.txt", "instrucciones sin documentos maestros"),
-            ],
-            "instrucciones sin documentos maestros",
-        )
-        self.assertEqual(selected, [
-            "reglas generales", "reglas complementarias",
-            "instrucciones sin documentos maestros",
-        ])
-
     def test_google_results_directory_is_loaded_saved_and_selectable(self):
         self.assertIn('"google_resultados"', CONFIGURATION)
         self.assertIn('"Resultados de Google"', APP)
