@@ -754,7 +754,7 @@ class PromptMixin:
                 f"No la cambies de posición, no mezcles su diseño con otra referencia ni sustituyas otra tobillera.{both}"
             )
         if kind == "Piercing":
-            return f"PIERCING: utiliza la imagen {number} ({filename}) como referencia del piercing y colócalo exclusivamente en {location}, respetando el lado seleccionado, la anatomía y una escala realista."
+            return f"PERFORACIÓN CORPORAL: utiliza la imagen {number} ({filename}) como referencia de la perforación y colócala exclusivamente en {location}, respetando el lado seleccionado, la anatomía y una escala realista."
         if kind == "Complementos de cabeza":
             label = str(item.get("label", "")).lower()
             if "diadema" in label or "headband" in label:
