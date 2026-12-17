@@ -1000,7 +1000,7 @@ class PromptMixin:
                 line for line in prompt.splitlines()
                 if not any(marker in line for marker in conflict_markers)
             )
-            prompt += self.scene_integration_prompt(english)
+            prompt += self.scene_integration_prompt()
             selected_person = getattr(self, "background_person_selection", None)
             if selected_person:
                 x1, y1, x2, y2 = (float(value) for value in selected_person)
