@@ -67,6 +67,24 @@ class GoogleAuthorityTests(unittest.TestCase):
         ])
         self.assertIn("utiliza la postura completa de la persona principal de fondo.jpg", background_only)
 
+    def test_google_preflight_checks_all_references_and_allows_only_pose_repetition(self):
+        app = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn("from collections import Counter", app)
+        self.assertIn("allowed_counts[\"pose.jpg\"] += len(parts) - 1", app)
+        self.assertIn("Fotografías que faltan:", app)
+        self.assertIn("no respeta el orden lógico de construcción", app)
+        self.assertIn("Fotografías inesperadas o duplicadas:", app)
+
+    def test_google_verifies_saved_package_before_sending(self):
+        app = (ROOT / "app.py").read_text(encoding="utf-8")
+        verify = app.index("Segunda barrera: comprobar el paquete físico completo")
+        send = app.index('self._run_google_generation(parts, self.slots["base"].image, package_dir)', verify)
+        self.assertIn('"Texto_1_Reglas_generales.txt"', app[verify:send])
+        self.assertIn('"Complemento_Integridad_Visual.txt"', app[verify:send])
+        self.assertIn('"mensaje.txt"', app[verify:send])
+        self.assertIn("missing_files", app[verify:send])
+        self.assertLess(verify, send)
+
     def test_second_phase_hair_reference_overrides_previous_hair(self):
         self.assertIn('part2_has_hair_reference = "peinado.jpg" in phase2_names', PROMPTS)
         self.assertIn("La referencia PEINADO de esta segunda parte manda sobre el cabello", PROMPTS)
