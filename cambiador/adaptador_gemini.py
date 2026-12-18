@@ -10,6 +10,7 @@ from .envio_google_api import get_api_key
 from .referencias import image_attachment_label
 
 TEXT_MODEL_NAME = "gemini-3.8-flash"
+_IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
 
 _TRANSLATION_DIRECTIVE = """Reescribe el encargo de Cambiador para que el modelo Gemini que realizará la edición de imagen pueda ejecutarlo con la máxima claridad.
 
