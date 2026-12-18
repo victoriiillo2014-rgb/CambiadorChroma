@@ -102,8 +102,13 @@ def build_gemini_prompt(master_prompt, files):
 
     # No se añaden reglas visuales paralelas: AI/Cambiador sigue siendo la
     # única fuente de identidad, cabello, pose, fondo, cambios y prioridades.
+    continuation_note = "" if has_attached_base else (
+        " Esta es una continuación: la IMAGEN 1 es el último resultado generado "
+        "anteriormente en esta conversación y sirve como lienzo de continuidad; "
+        "las fotografías adjuntas a partir de IMAGEN 2 son las referencias originales."
+    )
     header = (
-        "INSTRUCCIONES PARA GEMINI\n"
+        "INSTRUCCIONES PARA GEMINI\\n"
         "A continuación se proporciona el prompt maestro completo generado por "
         "Cambiador. Es la única fuente de instrucciones visuales y de prioridades. "
         "Ejecútalo íntegramente, en el orden indicado, sin resumirlo, traducirlo, "
@@ -111,6 +116,7 @@ def build_gemini_prompt(master_prompt, files):
         "sustituir unas reglas por otras. El mapa identifica los archivos adjuntos "
         "de este envío; úsalo únicamente para reconocer cada fotografía y su número. "
         "No deduzcas funciones adicionales a las que indique el prompt maestro."
+        + continuation_note
     )
     return (
         header
