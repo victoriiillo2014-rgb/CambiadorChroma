@@ -74,35 +74,48 @@ def rewrite_for_gemini(master_prompt):
 
 
 def build_gemini_prompt(master_prompt, files):
-    """Compatibilidad para paquetes tradicionales; el envío certificado usa rewrite_for_gemini."""
+    """Entrega a Gemini el prompt maestro íntegro y el mapa real de adjuntos."""
     prompt = str(master_prompt or "")
     if not prompt.strip():
         raise ValueError("El prompt maestro de Cambiador está vacío.")
+
     image_paths = [
-        Path(filename) for filename in files
-        if Path(filename).suffix.casefold() in {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
+        Path(filename)
+        for filename in files
+        if Path(filename).suffix.casefold() in _IMAGE_SUFFIXES
     ]
     if not image_paths:
         raise ValueError("No hay fotografías adjuntas para preparar las instrucciones de Gemini.")
-    has_base = any(path.name.casefold() in ("mono.jpg", "original.jpg") for path in image_paths)
-    number = 1 if has_base else 2
-    image_map = ["MAPA DE ADJUNTOS DE ESTE ENVÍO — CORRESPONDENCIA DE ARCHIVOS:"]
-    if not has_base:
-        image_map.append(
-            "La imagen 1 es el último resultado generado y constituye la base de continuidad de esta fase."
-        )
+
+    has_attached_base = any(
+        path.name.casefold() in ("mono.jpg", "original.jpg")
+        for path in image_paths
+    )
+    number = 1 if has_attached_base else 2
+    image_map = [
+        "MAPA DE ADJUNTOS DE ESTE ENVÍO — CORRESPONDENCIA DE ARCHIVOS:"
+    ]
     for path in image_paths:
         image_map.append(image_attachment_label(path.name, number))
         number += 1
+
+    # No se añaden reglas visuales paralelas: AI/Cambiador sigue siendo la
+    # única fuente de identidad, cabello, pose, fondo, cambios y prioridades.
     header = (
-        "INSTRUCCIONES PARA GEMINI\\n"
-        "A continuación se proporciona el prompt maestro completo generado por Cambiador. "
-        "Es la única fuente de instrucciones visuales y prioridades. Ejecútalo íntegramente, "
-        "en el orden indicado, sin resumirlo ni reinterpretarlo. El mapa identifica los archivos "
-        "adjuntos y su función exclusiva.\\n\\n"
+        "INSTRUCCIONES PARA GEMINI\n"
+        "A continuación se proporciona el prompt maestro completo generado por "
+        "Cambiador. Es la única fuente de instrucciones visuales y de prioridades. "
+        "Ejecútalo íntegramente, en el orden indicado, sin resumirlo, traducirlo, "
+        "reinterpretarlo, completar sus instrucciones por iniciativa propia ni "
+        "sustituir unas reglas por otras. El mapa identifica los archivos adjuntos "
+        "de este envío; úsalo únicamente para reconocer cada fotografía y su número. "
+        "No deduzcas funciones adicionales a las que indique el prompt maestro."
     )
     return (
-        header + "\\n".join(image_map)
-        + "\\n\\n===== PROMPT MAESTRO ÍNTEGRO DE CAMBIADOR — FUENTE ÚNICA =====\\n"
-        + prompt + "\\n===== FIN DEL PROMPT MAESTRO ====="
+        header
+        + "\n\n"
+        + "\n".join(image_map)
+        + "\n\n===== PROMPT MAESTRO ÍNTEGRO DE CAMBIADOR — FUENTE ÚNICA =====\n"
+        + prompt
+        + "\n===== FIN DEL PROMPT MAESTRO ====="
     )
