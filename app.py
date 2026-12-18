@@ -4263,7 +4263,7 @@ class App(PromptMixin, BaseTk):
         if getattr(self, "_certified_sending", False):
             return
         self._certified_sending = True
-        self.status.configure(text="Enviando el paquete a Google…")
+        self.status.configure(text="Enviando…")
         if step_number is None or step_number == 1:
             self._certified_chat = None
 
