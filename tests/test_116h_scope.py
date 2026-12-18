@@ -200,7 +200,7 @@ class Cambiador186ScopeTests(unittest.TestCase):
                     os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = old_clean
 
     def test_build_version_is_187(self):
-        self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.86")', APP)
+        self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.87")', APP)
         self.assertIn('APP_VERSION = "1.87"', (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8"))
 
 
@@ -374,14 +374,14 @@ class GeminiPromptAdapterTests(unittest.TestCase):
         ]
         adapted = build_gemini_prompt(master, files)
 
-        self.assertIn("PRIORIDAD 1 — IDENTIDAD Y CONTINUIDAD", adapted)
-        self.assertIn("PRIORIDAD 4 — CABELLO", adapted)
+        self.assertIn("INSTRUCCIONES PARA GEMINI", adapted)
+        self.assertIn("MAPA DE ADJUNTOS DE ESTE ENVÍO", adapted)
         self.assertIn("IMAGEN 1 — ARCHIVO mono.jpg", adapted)
         self.assertIn("IMAGEN 2 — ARCHIVO peinado.jpg", adapted)
         self.assertIn("REFERENCIA DE PEINADO", adapted)
         self.assertIn("IMAGEN 3 — ARCHIVO fondo.jpg", adapted)
         self.assertIn("REFERENCIA DE FONDO", adapted)
-        self.assertTrue(adapted.endswith(master + "\n===== FIN DEL PROMPT MAESTRO ÍNTEGRO ====="))
+        self.assertTrue(adapted.endswith(master + "\n===== FIN DEL PROMPT MAESTRO ====="))
         self.assertEqual(adapted.count(master), 1)
 
     def test_adapter_numbers_continuation_references_after_previous_result(self):
