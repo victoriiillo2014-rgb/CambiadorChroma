@@ -266,7 +266,7 @@ class Cambiador187ScopeTests(unittest.TestCase):
                 files.append(str(target))
 
             with (
-                mock.patch("cambiador.envio_google_api.has_google_cloud_credentials", return_value=True),
+                mock.patch("cambiador.envio_google_api.get_google_cloud_credentials", return_value=object()),
                 mock.patch.dict(sys.modules, {"google": SimpleNamespace(genai=fake_genai),
                                                "google.genai": fake_genai,
                                                "google.genai.types": fake_types}),
