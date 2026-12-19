@@ -1,0 +1,92 @@
+name: Cambiador 1.88 independiente — compilación de prueba
+
+on:
+  push:
+    branches: [1.88-trabajo]
+    paths:
+      - "app.py"
+      - "app_independiente.py"
+      - "cambiador/**"
+      - "tests/**"
+      - "requirements.txt"
+      - "requirements-dev.txt"
+      - "generar_icono.py"
+      - "version_info.txt"
+      - ".github/workflows/build-1-88-independent.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -r requirements-dev.txt
+
+      - name: Comprobar sintaxis
+        run: python -m compileall -q app.py app_independiente.py cambiador
+
+      - name: Probar flujo y doble envío
+        run: >-
+          python -m pytest -q
+          tests/test_112b_startup_loading.py
+          tests/test_112c_generation_flow.py
+          tests/test_112d_attachment_planner.py
+          tests/test_112d_split_manual_modifiers.py
+          tests/test_112d_split_pose_scope.py
+          tests/test_116h_scope.py
+          tests/test_gemini_semantic_adapter.py
+
+      - name: Verificar imports principales
+        run: python -c "import cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts, cambiador.referencias, cambiador.adaptador_gemini, cambiador.envio_google_api; import app; import app_independiente"
+
+      - name: Generar icono
+        run: python generar_icono.py
+
+      - name: Crear ejecutable independiente
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onedir --windowed
+          --name Cambiador --icon=icono.ico --version-file version_info.txt
+          --add-data "icono.ico;."
+          --add-data "assets;assets"
+          --add-data "cambiador;cambiador"
+          --collect-all google.genai
+          --collect-all keyring
+          --copy-metadata keyring
+          app_independiente.py
+
+      - name: Preparar ZIP independiente de prueba
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.88 independiente" | Out-Null
+          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.88 independiente/" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.88 independiente/Modelos_Prompts" | Out-Null
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.88 independiente/Diseños" | Out-Null
+          @"
+          CAMBIADOR 1.88 — INDEPENDIENTE (PRUEBA)
+
+          Ejecuta Cambiador.exe.
+          Esta compilación incorpora el doble envío de instrucciones: primero Google AI recibe únicamente el texto consolidado; después Gemini recibe las instrucciones reescritas y las fotografías originales.
+          Es una compilación de prueba y no sustituye la instalación validada.
+          "@ | Set-Content -Path "paquete/Cambiador 1.88 independiente/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete/Cambiador 1.88 independiente/*" -DestinationPath "Cambiador-1.88-independiente-prueba.zip" -Force
+
+      - name: Publicar ZIP como artefacto de prueba
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cambiador-1.88-independiente-prueba
+          path: Cambiador-1.88-independiente-prueba.zip
+          if-no-files-found: error
