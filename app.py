@@ -40,7 +40,7 @@ from cambiador.vistas_imagen import ImageView, ZoomImageView, HairCropDialog, Im
 from cambiador.prompts import PromptMixin
 from cambiador.referencias import ordered_package_files, attachment_reference_capacities, attachment_sequence_manifest
 from cambiador.portapapeles import build_clipboard_payload, publish_clipboard_payload
-from cambiador.envio_google_api import get_api_key, save_api_key, send_package
+from cambiador.envio_google_api import has_google_cloud_credentials, start_google_cloud_login, send_package
 
 
 def _timestamp_cleanup_candidates(root, cutoff):
@@ -3302,20 +3302,26 @@ class App(PromptMixin, BaseTk):
         ).pack(side="left", padx=(0, 18))
 
         def configure_google_key():
-            value = simpledialog.askstring(
-                "Clave de API de Google",
-                "Introduce la clave de API de Gemini. Se guardará en el almacén seguro de Windows.",
-                show="*", parent=win,
-            )
-            if value is None:
-                return
             try:
-                save_api_key(value)
-                messagebox.showinfo("Clave guardada", "La clave se ha guardado de forma segura.", parent=win)
+                start_google_cloud_login()
+                messagebox.showinfo(
+                    "Conexión con Google Cloud",
+                    "Se ha abierto una consola para autorizar tu cuenta de Google. "
+                    "Completa el inicio de sesión en el navegador y acepta los permisos. "
+                    "Cuando termine, podrás usar el envío certificado.",
+                    parent=win,
+                )
             except Exception as exc:
-                messagebox.showerror("No se pudo guardar la clave", str(exc), parent=win)
+                messagebox.showerror(
+                    "No se pudo iniciar la conexión con Google Cloud",
+                    str(exc),
+                    parent=win,
+                )
 
-        ttk.Button(envio_frame, text="Configurar clave de Google", command=configure_google_key).pack(side="right")
+        ttk.Button(
+            envio_frame, text="Conectar cuenta de Google Cloud",
+            command=configure_google_key,
+        ).pack(side="right")
         ttk.Label(
             frame,
             text="Modificadores iniciales",
@@ -3428,10 +3434,10 @@ class App(PromptMixin, BaseTk):
             candidate["ajustes_iniciales"] = {
                 key: bool(var.get()) for key, var in variables.items()
             }
-            if envio_var.get() == "certificado" and not get_api_key():
+            if envio_var.get() == "certificado" and not has_google_cloud_credentials():
                 messagebox.showwarning(
-                    "Falta la clave de Google",
-                    "Configura primero la clave de API para activar el envío certificado.",
+                    "Falta conectar Google Cloud",
+                    "Pulsa «Conectar cuenta de Google Cloud» y completa la autorización antes de activar el envío certificado.",
                     parent=win,
                 )
                 return False
@@ -4233,30 +4239,34 @@ class App(PromptMixin, BaseTk):
         return target
 
     def _prepare_gemini_package(self, files, master_prompt, package_dir):
-        """Crea una copia adaptada para Gemini sin alterar mensaje.txt ni el prompt maestro."""
-        from cambiador.adaptador_gemini import rewrite_for_gemini
+        """Prepara el mensaje original de Cambiador y las fotografías, sin reformular."""
+        message_path = next(
+            (
+                Path(filename) for filename in files
+                if Path(filename).name.casefold() == "mensaje.txt"
+            ),
+            None,
+        )
+        if message_path is None or not message_path.is_file():
+            raise FileNotFoundError("No se encuentra mensaje.txt en el paquete original de Cambiador.")
 
-        package_dir = Path(package_dir)
-        message_path = package_dir / "mensaje_gemini.txt"
-        # PRIMER ENVÍO: únicamente el texto maestro consolidado. La función
-        # traductora no recibe ni abre fotografías.
-        gemini_prompt = rewrite_for_gemini(master_prompt)
-        message_path.write_text(gemini_prompt, encoding="utf-8")
-        # SEGUNDO ENVÍO: el texto reescrito y las fotografías originales.
-        # Los documentos de reglas ya están integrados en master_prompt.
-        gemini_files = [str(message_path)]
-        gemini_files.extend(
+        # mensaje.txt ya contiene el encargo consolidado y el mapa de adjuntos.
+        # Se adjunta tal cual: no se llama a AI ni se genera mensaje_gemini.txt.
+        original_prompt = message_path.read_text(encoding="utf-8-sig")
+        image_files = [
             str(filename) for filename in files
             if Path(filename).suffix.casefold() in {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
-        )
-        return gemini_files, gemini_prompt
+        ]
+        if not image_files:
+            raise ValueError("El paquete original no contiene fotografías.")
+        return [str(message_path), *image_files], original_prompt
 
     def _send_certified_package(self, files, prompt, output_dir, phase_label, step_number=None):
         """Envía un paquete a Gemini en segundo plano y conserva la sesión entre partes."""
-        if not get_api_key():
+        if not has_google_cloud_credentials():
             messagebox.showerror(
-                "Falta la clave de Google",
-                "Configura tu clave de API en Ajustes antes de utilizar el envío certificado.",
+                "Falta conectar Google Cloud",
+                "Abre Ajustes, pulsa «Conectar cuenta de Google Cloud» y completa la autorización antes de utilizar el envío certificado.",
                 parent=self,
             )
             return
