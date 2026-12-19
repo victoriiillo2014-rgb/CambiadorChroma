@@ -1,22 +1,56 @@
-"""Envío directo a Gemini Nano Banana 3 mediante Google Cloud ADC."""
+"""Envío directo a Gemini Nano Banana 3 con OAuth de escritorio integrado."""
 from pathlib import Path
 from io import BytesIO
 import hashlib
-import os
+import json
 import shutil
-import subprocess
 
 GOOGLE_CLOUD_PROJECT_ID = ""
 MODEL_NAME = "gemini-nano-banana-3"
 GOOGLE_CLOUD_SCOPE = "https://www.googleapis.com/auth/cloud-platform"
-
-
 SERVICE_NAME = "Cambiador"
 KEY_NAME = "gemini_api_key"
 
 
+def _configuration_directory():
+    from .configuracion import app_folder
+    path = app_folder() / "Configuracion"
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def google_oauth_client_path():
+    return _configuration_directory() / "google_oauth_client.json"
+
+
+def _google_oauth_token_path():
+    return _configuration_directory() / "google_oauth_token.json"
+
+
+def install_google_oauth_client(source_path):
+    """Copia a Configuracion el JSON OAuth de tipo Aplicación de escritorio."""
+    source = Path(source_path)
+    if not source.is_file():
+        raise FileNotFoundError("No se encuentra el archivo de credenciales OAuth.")
+    try:
+        data = json.loads(source.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError) as exc:
+        raise ValueError("El archivo OAuth no es un JSON válido.") from exc
+    installed = data.get("installed")
+    if not isinstance(installed, dict) or not installed.get("client_id") or not installed.get("client_secret"):
+        raise ValueError(
+            "El JSON debe ser un cliente OAuth de tipo «Aplicación de escritorio», "
+            "descargado desde Google Cloud."
+        )
+    target = google_oauth_client_path()
+    shutil.copy2(source, target)
+    # Un token anterior no debe reutilizarse con otro cliente OAuth.
+    _google_oauth_token_path().unlink(missing_ok=True)
+    return target
+
+
 def save_api_key(value):
-    """Compatibilidad con el adaptador antiguo; el envío Nano Banana 3 no usa esta clave."""
+    """Compatibilidad con la clave API solicitada en Ajustes; no sustituye OAuth."""
     import keyring
     value = str(value or "").strip()
     if not value:
@@ -25,13 +59,11 @@ def save_api_key(value):
 
 
 def get_api_key():
-    """Compatibilidad con el adaptador antiguo; no se utiliza en el flujo directo."""
     import keyring
     return keyring.get_password(SERVICE_NAME, KEY_NAME)
 
 
 def delete_api_key():
-    """Compatibilidad con instalaciones anteriores."""
     import keyring
     try:
         keyring.delete_password(SERVICE_NAME, KEY_NAME)
@@ -40,11 +72,20 @@ def delete_api_key():
 
 
 def get_google_cloud_credentials():
-    """Devuelve las credenciales ADC configuradas para el usuario, si existen."""
+    """Carga/refresca el token OAuth local de esta instalación, sin gcloud ni ADC externo."""
+    token_path = _google_oauth_token_path()
+    if not token_path.is_file():
+        return None
     try:
-        import google.auth
-        credentials, _project = google.auth.default(scopes=[GOOGLE_CLOUD_SCOPE])
-        return credentials
+        from google.auth.transport.requests import Request
+        from google.oauth2.credentials import Credentials
+        credentials = Credentials.from_authorized_user_file(
+            str(token_path), scopes=[GOOGLE_CLOUD_SCOPE]
+        )
+        if credentials.expired and credentials.refresh_token:
+            credentials.refresh(Request())
+            token_path.write_text(credentials.to_json(), encoding="utf-8")
+        return credentials if credentials.valid else None
     except Exception:
         return None
 
@@ -54,24 +95,30 @@ def has_google_cloud_credentials():
 
 
 def start_google_cloud_login():
-    """Abre el inicio de sesión oficial de ADC usando Google Cloud CLI."""
-    executable = shutil.which("gcloud")
-    if not executable:
+    """Autoriza al usuario en su navegador mediante OAuth para aplicaciones de escritorio."""
+    client_path = google_oauth_client_path()
+    if not client_path.is_file():
         raise RuntimeError(
-            "No se encuentra Google Cloud CLI. Instálalo desde "
-            "https://cloud.google.com/sdk/docs/install y vuelve a pulsar "
-            "«Conectar cuenta de Google Cloud»."
+            "Falta el cliente OAuth de escritorio. En Ajustes, pulsa «Elegir JSON OAuth» "
+            "y selecciona el archivo JSON descargado de Google Cloud."
         )
-
-    arguments = [executable, "auth", "application-default", "login"]
-    if os.name == "nt":
-        command = subprocess.list2cmdline(arguments)
-        subprocess.Popen(
-            ["cmd.exe", "/k", command],
-            creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0),
+    try:
+        from google_auth_oauthlib.flow import InstalledAppFlow
+        flow = InstalledAppFlow.from_client_secrets_file(
+            str(client_path), scopes=[GOOGLE_CLOUD_SCOPE]
         )
-    else:
-        subprocess.Popen(arguments)
+        credentials = flow.run_local_server(
+            host="127.0.0.1",
+            port=0,
+            open_browser=True,
+            access_type="offline",
+            prompt="consent",
+            success_message="Cuenta conectada. Ya puedes cerrar esta pestaña y volver a Cambiador.",
+        )
+        _google_oauth_token_path().write_text(credentials.to_json(), encoding="utf-8")
+        return credentials
+    except Exception as exc:
+        raise RuntimeError(f"No se pudo completar la autorización OAuth de Google: {exc}") from exc
 
 
 def save_generated_image_webp(image, target):
@@ -105,11 +152,11 @@ def send_package(chat, files, prompt, output_dir, phase_label="", project_id=Non
     if not project_id:
         raise RuntimeError("Introduce el ID del proyecto de Google Cloud en Ajustes.")
 
-    if not has_google_cloud_credentials():
+    credentials = get_google_cloud_credentials()
+    if credentials is None:
         raise RuntimeError(
-            "No hay una autorización de Google Cloud (ADC) disponible. "
-            "En Ajustes, pulsa «Conectar cuenta de Google Cloud» y completa "
-            "el inicio de sesión en la ventana de Google."
+            "No hay una cuenta de Google Cloud conectada. En Ajustes, configura el JSON OAuth "
+            "y pulsa «Conectar cuenta de Google Cloud»."
         )
 
     client_chat = chat
@@ -118,6 +165,7 @@ def send_package(chat, files, prompt, output_dir, phase_label="", project_id=Non
             enterprise=True,
             project=project_id,
             location="global",
+            credentials=credentials,
         )
         client_chat = client.chats.create(
             model=MODEL_NAME,
@@ -140,8 +188,8 @@ def send_package(chat, files, prompt, output_dir, phase_label="", project_id=Non
             raise RuntimeError("El paquete supera el límite local de 18 MB para este envío.")
         suffix = path.suffix.lower()
         mime = {
-            ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
-            ".webp": "image/webp", ".txt": "text/plain",
+            ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".jfif": "image/jpeg",
+            ".png": "image/png", ".webp": "image/webp", ".txt": "text/plain",
         }.get(suffix)
         if mime is None:
             raise RuntimeError(f"Tipo de archivo no admitido en el paquete: {path.name}")
