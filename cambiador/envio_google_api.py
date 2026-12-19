@@ -11,6 +11,34 @@ MODEL_NAME = "gemini-nano-banana-3"
 GOOGLE_CLOUD_SCOPE = "https://www.googleapis.com/auth/cloud-platform"
 
 
+SERVICE_NAME = "Cambiador"
+KEY_NAME = "gemini_api_key"
+
+
+def save_api_key(value):
+    """Compatibilidad con el adaptador antiguo; el envío Nano Banana 3 no usa esta clave."""
+    import keyring
+    value = str(value or "").strip()
+    if not value:
+        raise ValueError("La clave de API está vacía.")
+    keyring.set_password(SERVICE_NAME, KEY_NAME, value)
+
+
+def get_api_key():
+    """Compatibilidad con el adaptador antiguo; no se utiliza en el flujo directo."""
+    import keyring
+    return keyring.get_password(SERVICE_NAME, KEY_NAME)
+
+
+def delete_api_key():
+    """Compatibilidad con instalaciones anteriores."""
+    import keyring
+    try:
+        keyring.delete_password(SERVICE_NAME, KEY_NAME)
+    except keyring.errors.PasswordDeleteError:
+        pass
+
+
 def get_google_cloud_credentials():
     """Devuelve las credenciales ADC configuradas para el usuario, si existen."""
     try:
