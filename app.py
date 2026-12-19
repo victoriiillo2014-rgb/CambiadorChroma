@@ -40,7 +40,7 @@ from cambiador.vistas_imagen import ImageView, ZoomImageView, HairCropDialog, Im
 from cambiador.prompts import PromptMixin
 from cambiador.referencias import ordered_package_files, attachment_reference_capacities, attachment_sequence_manifest
 from cambiador.portapapeles import build_clipboard_payload, publish_clipboard_payload
-from cambiador.envio_google_api import has_google_cloud_credentials, start_google_cloud_login, send_package
+from cambiador.envio_google_api import has_google_cloud_credentials, start_google_cloud_login, get_api_key, save_api_key, send_package
 
 
 def _timestamp_cleanup_candidates(root, cutoff):
@@ -3318,10 +3318,52 @@ class App(PromptMixin, BaseTk):
                     parent=win,
                 )
 
+        google_frame = ttk.LabelFrame(frame, text="Credenciales de Google", padding=10)
+        google_frame.pack(fill="x", pady=(0, 10))
+        google_frame.columnconfigure(1, weight=1)
+
+        ttk.Label(google_frame, text="Clave API de Google:").grid(
+            row=0, column=0, sticky="w", padx=(0, 10), pady=4
+        )
+        api_key_var = tk.StringVar(value=get_api_key() or "")
+        api_key_entry = ttk.Entry(google_frame, textvariable=api_key_var, show="*", width=58)
+        api_key_entry.grid(row=0, column=1, sticky="ew", pady=4)
+
+        ttk.Label(google_frame, text="ID del proyecto de Google Cloud:").grid(
+            row=1, column=0, sticky="w", padx=(0, 10), pady=4
+        )
+        project_id_var = tk.StringVar(value=str(self.cfg.get("google_cloud_project_id", "")))
+        project_id_entry = ttk.Entry(google_frame, textvariable=project_id_var, width=58)
+        project_id_entry.grid(row=1, column=1, sticky="ew", pady=4)
+
+        def save_google_credentials():
+            try:
+                key_value = api_key_var.get().strip()
+                project_value = project_id_var.get().strip()
+                if not project_value:
+                    raise ValueError("Introduce el ID de tu proyecto de Google Cloud.")
+                if key_value:
+                    save_api_key(key_value)
+                self.cfg["google_cloud_project_id"] = project_value
+                save_config(self.cfg)
+                messagebox.showinfo(
+                    "Credenciales guardadas",
+                    "La clave API y el ID del proyecto se han guardado. "
+                    "Ahora conecta tu cuenta de Google Cloud para autorizar Nano Banana 3.",
+                    parent=win,
+                )
+            except Exception as exc:
+                messagebox.showerror("No se pudieron guardar las credenciales", str(exc), parent=win)
+
+        google_buttons = ttk.Frame(google_frame)
+        google_buttons.grid(row=2, column=0, columnspan=2, sticky="e", pady=(8, 0))
         ttk.Button(
-            envio_frame, text="Conectar cuenta de Google Cloud",
+            google_buttons, text="Guardar credenciales", command=save_google_credentials
+        ).pack(side="left", padx=(0, 8))
+        ttk.Button(
+            google_buttons, text="Conectar cuenta de Google Cloud",
             command=configure_google_key,
-        ).pack(side="right")
+        ).pack(side="left")
         ttk.Label(
             frame,
             text="Modificadores iniciales",
@@ -3434,6 +3476,13 @@ class App(PromptMixin, BaseTk):
             candidate["ajustes_iniciales"] = {
                 key: bool(var.get()) for key, var in variables.items()
             }
+            if envio_var.get() == "certificado" and not str(project_id_var.get()).strip():
+                messagebox.showwarning(
+                    "Falta el ID del proyecto",
+                    "Introduce el ID del proyecto de Google Cloud en Ajustes.",
+                    parent=win,
+                )
+                return False
             if envio_var.get() == "certificado" and not has_google_cloud_credentials():
                 messagebox.showwarning(
                     "Falta conectar Google Cloud",
@@ -4263,6 +4312,13 @@ class App(PromptMixin, BaseTk):
 
     def _send_certified_package(self, files, prompt, output_dir, phase_label, step_number=None):
         """Envía un paquete a Gemini en segundo plano y conserva la sesión entre partes."""
+        if not str(self.cfg.get("google_cloud_project_id", "")).strip():
+            messagebox.showerror(
+                "Falta el ID del proyecto",
+                "Abre Ajustes e introduce tu ID del proyecto de Google Cloud.",
+                parent=self,
+            )
+            return
         if not has_google_cloud_credentials():
             messagebox.showerror(
                 "Falta conectar Google Cloud",
@@ -4294,6 +4350,7 @@ class App(PromptMixin, BaseTk):
                 chat, saved_images = send_package(
                     getattr(self, "_certified_chat", None), gemini_files, gemini_prompt,
                     output_dir, phase_label,
+                    project_id=self.cfg.get("google_cloud_project_id", ""),
                 )
                 def success():
                     self._certified_chat = chat
