@@ -199,9 +199,9 @@ class Cambiador187ScopeTests(unittest.TestCase):
                 else:
                     os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = old_clean
 
-    def test_build_version_is_188(self):
-        self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.88")', APP)
-        self.assertIn('APP_VERSION = "1.88"', (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8"))
+    def test_build_version_is_189(self):
+        self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.89")', APP)
+        self.assertIn('APP_VERSION = "1.89"', (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8"))
 
 
     def test_each_gemini_image_is_preceded_by_its_own_role_label(self):
