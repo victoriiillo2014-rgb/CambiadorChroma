@@ -1,33 +1,49 @@
-"""Envío directo a Gemini mediante la API oficial."""
+"""Envío directo a Gemini Nano Banana 3 mediante Google Cloud ADC."""
 from pathlib import Path
 from io import BytesIO
 import hashlib
+import os
+import shutil
+import subprocess
 
-SERVICE_NAME = "Cambiador"
-KEY_NAME = "gemini_api_key"
-MODEL_NAME = "gemini-3.1-flash-image"
-
-
-def save_api_key(value):
-    import keyring
-    value = str(value or "").strip()
-    if not value:
-        raise ValueError("La clave de API está vacía.")
-    keyring.set_password(SERVICE_NAME, KEY_NAME, value)
+GOOGLE_CLOUD_PROJECT_ID = "gen-lang-client-0035162795"
+MODEL_NAME = "gemini-nano-banana-3"
+GOOGLE_CLOUD_SCOPE = "https://www.googleapis.com/auth/cloud-platform"
 
 
-def get_api_key():
-    import keyring
-    return keyring.get_password(SERVICE_NAME, KEY_NAME)
-
-
-def delete_api_key():
-    import keyring
+def get_google_cloud_credentials():
+    """Devuelve las credenciales ADC configuradas para el usuario, si existen."""
     try:
-        keyring.delete_password(SERVICE_NAME, KEY_NAME)
-    except keyring.errors.PasswordDeleteError:
-        pass
+        import google.auth
+        credentials, _project = google.auth.default(scopes=[GOOGLE_CLOUD_SCOPE])
+        return credentials
+    except Exception:
+        return None
 
+
+def has_google_cloud_credentials():
+    return get_google_cloud_credentials() is not None
+
+
+def start_google_cloud_login():
+    """Abre el inicio de sesión oficial de ADC usando Google Cloud CLI."""
+    executable = shutil.which("gcloud")
+    if not executable:
+        raise RuntimeError(
+            "No se encuentra Google Cloud CLI. Instálalo desde "
+            "https://cloud.google.com/sdk/docs/install y vuelve a pulsar "
+            "«Conectar cuenta de Google Cloud»."
+        )
+
+    arguments = [executable, "auth", "application-default", "login"]
+    if os.name == "nt":
+        command = subprocess.list2cmdline(arguments)
+        subprocess.Popen(
+            ["cmd.exe", "/k", command],
+            creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0),
+        )
+    else:
+        subprocess.Popen(arguments)
 
 
 def save_generated_image_webp(image, target):
@@ -51,18 +67,26 @@ def has_attached_message_file(files):
 
 
 def send_package(chat, files, prompt, output_dir, phase_label=""):
-    """Envía reglas e instrucciones y, después, cada etiqueta inmediatamente antes de su fotografía."""
+    """Envía el texto original y las referencias a Nano Banana 3, conservando el chat."""
     from google import genai
     from google.genai import types
     from PIL import Image
     from .referencias import image_attachment_label
 
-    key = get_api_key()
-    if not key:
-        raise RuntimeError("No hay una clave de API de Google guardada. Configúrala en Ajustes.")
+    if not has_google_cloud_credentials():
+        raise RuntimeError(
+            "No hay una autorización de Google Cloud (ADC) disponible. "
+            "En Ajustes, pulsa «Conectar cuenta de Google Cloud» y completa "
+            "el inicio de sesión en la ventana de Google."
+        )
+
     client_chat = chat
     if client_chat is None:
-        client = genai.Client(api_key=key)
+        client = genai.Client(
+            enterprise=True,
+            project=GOOGLE_CLOUD_PROJECT_ID,
+            location="global",
+        )
         client_chat = client.chats.create(
             model=MODEL_NAME,
             config=types.GenerateContentConfig(response_modalities=["TEXT", "IMAGE"]),
@@ -101,14 +125,11 @@ def send_package(chat, files, prompt, output_dir, phase_label=""):
                 image_fingerprints[fingerprint] = (path, image_sequence_number)
                 image_files.append((path, data, mime, image_sequence_number))
 
-    # Gemini recibe un único texto consolidado: el traductor ya integra los
-    # documentos maestros una sola vez junto con las instrucciones dinámicas.
+    # El mensaje original de Cambiador viaja íntegro; no se llama a AI ni se reescribe.
     parts = [types.Part.from_text(text=value) for value in text_parts]
     if not has_attached_message_file(files):
         parts.append(types.Part.from_text(text=str(prompt)))
 
-    # Si hay fotografías idénticas, Gemini recibe una sola copia. Se conserva
-    # el índice original de las restantes para que coincida con el mapa del mensaje.
     if duplicate_images:
         omitted = "; ".join(
             f"{duplicate_name} (idéntica a {first_name}, imagen {first_number})"
@@ -120,8 +141,10 @@ def send_package(chat, files, prompt, output_dir, phase_label=""):
                  "Las etiquetas siguientes conservan la numeración del mapa original."
         ))
 
-    # Cada fotografía única se identifica inmediatamente antes de sus datos binarios.
-    has_base = any(path.name.casefold() in ("mono.jpg", "original.jpg") for path, _data, _mime, _number in image_files)
+    has_base = any(
+        path.name.casefold() in ("mono.jpg", "original.jpg")
+        for path, _data, _mime, _number in image_files
+    )
     for path, data, mime, original_number in image_files:
         image_number = original_number if has_base else original_number + 1
         parts.append(types.Part.from_text(text=image_attachment_label(path.name, image_number)))
@@ -136,7 +159,10 @@ def send_package(chat, files, prompt, output_dir, phase_label=""):
             if inline is not None and getattr(inline, "data", None):
                 image_parts.append(inline.data)
     if not image_parts:
-        raise RuntimeError("Google respondió, pero no devolvió ninguna imagen. El paquete se conserva para reintentar.")
+        raise RuntimeError(
+            "Google respondió, pero no devolvió ninguna imagen. "
+            "El paquete se conserva para reintentar."
+        )
 
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -144,6 +170,6 @@ def send_package(chat, files, prompt, output_dir, phase_label=""):
     for index, image_data in enumerate(image_parts, 1):
         image = Image.open(BytesIO(image_data))
         image.load()
-        target = output_dir / f"Resultado_Gemini_{phase_label or 'final'}_{index}.webp"
+        target = output_dir / f"Resultado_NanoBanana3_{phase_label or 'final'}_{index}.webp"
         saved.append(save_generated_image_webp(image, target))
     return client_chat, saved
