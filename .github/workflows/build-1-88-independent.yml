@@ -2,7 +2,7 @@ name: Cambiador 1.88 independiente — compilación de prueba
 
 on:
   push:
-    branches: [1.88-trabajo]
+    branches: [cambiador-1.88]
     paths:
       - "app.py"
       - "app_independiente.py"
