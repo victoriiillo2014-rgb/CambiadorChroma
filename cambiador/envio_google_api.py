@@ -45,7 +45,13 @@ def save_generated_image_webp(image, target):
 def has_attached_message_file(files):
     """Indica si el prompt principal ya viaja como archivo de texto adjunto."""
     return any(
-        Path(filename).name.casefold() in ("mensaje.txt", "mensaje_gemini.txt")
+        (
+            Path(filename).name.casefold() in ("mensaje.txt", "mensaje_gemini.txt")
+            or (
+                Path(filename).name.casefold().startswith("mensaje_gemini_")
+                and Path(filename).suffix.casefold() == ".txt"
+            )
+        )
         for filename in files
     )
 
