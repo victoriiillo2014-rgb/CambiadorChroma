@@ -258,6 +258,7 @@ def save_config(cfg):
             "vestido_color_chroma": cfg.get("vestido_color_chroma", "Verde chroma"),
             "vestido_escenario": cfg.get("vestido_escenario", "Vestidor"),
             "modo_envio": cfg.get("modo_envio", "tradicional"),
+            "google_cloud_project_id": str(cfg.get("google_cloud_project_id", "")).strip(),
         }
         if "independiente_memoria_limpia_v1" in cfg:
             clean["independiente_memoria_limpia_v1"] = bool(cfg["independiente_memoria_limpia_v1"])
