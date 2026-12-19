@@ -1,0 +1,112 @@
+name: Cambiador 1.89 independiente — compilación de prueba
+
+on:
+  push:
+    branches: [1.89-nano-banana-3-directo]
+    paths:
+      - "app.py"
+      - "app_independiente.py"
+      - "cambiador/**"
+      - "tests/**"
+      - "requirements.txt"
+      - "requirements-dev.txt"
+      - "generar_icono.py"
+      - "version_info.txt"
+      - ".github/workflows/build-1-89-oauth-integrado.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -r requirements-dev.txt
+
+      - name: Comprobar sintaxis
+        run: python -m compileall -q app.py app_independiente.py cambiador
+
+      - name: Probar flujo y doble envío
+        run: >-
+          python -m pytest -q
+          tests/test_112b_startup_loading.py
+          tests/test_112c_generation_flow.py
+          tests/test_112d_attachment_planner.py
+          tests/test_112d_split_manual_modifiers.py
+          tests/test_112d_split_pose_scope.py
+          tests/test_116h_scope.py
+          tests/test_gemini_semantic_adapter.py
+
+      - name: Verificar imports principales
+        run: python -c "import cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts, cambiador.referencias, cambiador.adaptador_gemini, cambiador.envio_google_api; import app; import app_independiente"
+
+      - name: Generar icono
+        run: python generar_icono.py
+
+      - name: Crear ejecutable independiente
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onedir --windowed
+          --name Cambiador --icon=icono.ico --version-file version_info.txt
+          --add-data "icono.ico;."
+          --add-data "assets;assets"
+          --add-data "cambiador;cambiador"
+          --collect-all google.genai
+          --collect-all google.auth
+          --collect-all google.oauth2
+          --collect-all google.api_core
+          --collect-all google_auth_oauthlib
+          --collect-all requests_oauthlib
+          --collect-all oauthlib
+          --collect-all keyring
+          --copy-metadata keyring
+          app_independiente.py
+
+      - name: Preparar ZIP independiente de prueba
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.89 independiente" | Out-Null
+          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.89 independiente/" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.89 independiente/Modelos_Prompts" | Out-Null
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.89 independiente/Diseños" | Out-Null
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.89 independiente/Configuracion" | Out-Null
+          @"
+          CONFIGURAR OAUTH PARA NANO BANANA 3
+
+          1. En Google Cloud Console, abre Google Auth Platform > Clients.
+          2. Crea un cliente OAuth de tipo Aplicación de escritorio.
+          3. Descarga el JSON y, desde Ajustes de Cambiador, pulsa Elegir JSON OAuth.
+          4. Introduce también tu ID de proyecto y guarda las credenciales.
+          5. Pulsa Conectar cuenta de Google y autoriza en el navegador.
+
+          Cambiador guarda el cliente y el token en esta carpeta Configuracion.
+          No compartas google_oauth_token.json: contiene la autorización de tu cuenta.
+          No se necesita instalar Google Cloud CLI.
+          "@ | Set-Content -Path "paquete/Cambiador 1.89 independiente/Configuracion/LEEME_OAUTH.txt" -Encoding utf8
+          @"
+          CAMBIADOR 1.89 — INDEPENDIENTE (PRUEBA)
+
+          Ejecuta Cambiador.exe.
+          Esta compilación envía directamente a Nano Banana 3 el mensaje original de Cambiador y las fotografías originales. Incluye autorización OAuth de escritorio integrada; no requiere Google Cloud CLI.
+          Es una compilación de prueba y no sustituye la instalación validada.
+          "@ | Set-Content -Path "paquete/Cambiador 1.89 independiente/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete/Cambiador 1.89 independiente/*" -DestinationPath "Cambiador-1.89-independiente-prueba.zip" -Force
+
+      - name: Publicar ZIP como artefacto de prueba
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cambiador-1.89-independiente-prueba
+          path: Cambiador-1.89-independiente-prueba.zip
+          if-no-files-found: error
