@@ -2,7 +2,7 @@ name: Cambiador 1.89 independiente — compilación de prueba
 
 on:
   push:
-    branches: [1.89-nano-banana-3-directo]
+    branches: [1.89-oauth-integrado]
     paths:
       - "app.py"
       - "app_independiente.py"
