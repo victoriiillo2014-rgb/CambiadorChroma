@@ -6,7 +6,7 @@ import os
 import shutil
 import subprocess
 
-GOOGLE_CLOUD_PROJECT_ID = "gen-lang-client-0035162795"
+GOOGLE_CLOUD_PROJECT_ID = ""
 MODEL_NAME = "gemini-nano-banana-3"
 GOOGLE_CLOUD_SCOPE = "https://www.googleapis.com/auth/cloud-platform"
 
@@ -94,12 +94,16 @@ def has_attached_message_file(files):
     )
 
 
-def send_package(chat, files, prompt, output_dir, phase_label=""):
+def send_package(chat, files, prompt, output_dir, phase_label="", project_id=None):
     """Envía el texto original y las referencias a Nano Banana 3, conservando el chat."""
     from google import genai
     from google.genai import types
     from PIL import Image
     from .referencias import image_attachment_label
+
+    project_id = str(project_id or "").strip()
+    if not project_id:
+        raise RuntimeError("Introduce el ID del proyecto de Google Cloud en Ajustes.")
 
     if not has_google_cloud_credentials():
         raise RuntimeError(
@@ -112,7 +116,7 @@ def send_package(chat, files, prompt, output_dir, phase_label=""):
     if client_chat is None:
         client = genai.Client(
             enterprise=True,
-            project=GOOGLE_CLOUD_PROJECT_ID,
+            project=project_id,
             location="global",
         )
         client_chat = client.chats.create(
