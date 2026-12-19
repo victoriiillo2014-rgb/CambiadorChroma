@@ -2,7 +2,7 @@ name: Cambiador 1.88 independiente — compilación de prueba
 
 on:
   push:
-    branches: [1.88-trabajo]
+    branches: [1.88-nano-banana-3-directo]
     paths:
       - "app.py"
       - "app_independiente.py"
@@ -12,7 +12,7 @@ on:
       - "requirements-dev.txt"
       - "generar_icono.py"
       - "version_info.txt"
-      - ".github/workflows/build-1-88-independent.yml"
+      - ".github/workflows/build-1-88-nano-banana-3.yml"
   workflow_dispatch:
 
 permissions:
