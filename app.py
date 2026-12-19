@@ -4233,26 +4233,28 @@ class App(PromptMixin, BaseTk):
         return target
 
     def _prepare_gemini_package(self, files, master_prompt, package_dir):
-        """Crea una copia adaptada para Gemini sin alterar mensaje.txt ni el prompt maestro."""
-        from cambiador.adaptador_gemini import rewrite_for_gemini
+        """Prepara los dos bloques traducidos sin alterar el prompt maestro ni las fotos originales."""
+        from cambiador.adaptador_gemini import rewrite_for_gemini_phases
 
         package_dir = Path(package_dir)
-        message_path = package_dir / "mensaje_gemini.txt"
-        # PRIMER ENVÍO: únicamente el texto maestro consolidado. La función
-        # traductora no recibe ni abre fotografías.
-        gemini_prompt = rewrite_for_gemini(master_prompt)
-        message_path.write_text(gemini_prompt, encoding="utf-8")
-        # SEGUNDO ENVÍO: el texto reescrito y las fotografías originales.
-        # Los documentos de reglas ya están integrados en master_prompt.
-        gemini_files = [str(message_path)]
+        first_message_path = package_dir / "mensaje_gemini_parte1.txt"
+        final_message_path = package_dir / "mensaje_gemini_definitivo.txt"
+        # PRIMER ENVÍO: Google AI recibe únicamente el texto maestro y lo divide,
+        # respetando el orden de generación vigente, en dos bloques consecutivos.
+        first_prompt, final_prompt = rewrite_for_gemini_phases(master_prompt)
+        first_message_path.write_text(first_prompt, encoding="utf-8")
+        final_message_path.write_text(final_prompt, encoding="utf-8")
+        # SEGUNDO ENVÍO: Gemini recibe el primer bloque y las fotografías originales.
+        # La pasada definitiva recibirá explícitamente la imagen que Gemini genere.
+        gemini_files = [str(first_message_path)]
         gemini_files.extend(
             str(filename) for filename in files
             if Path(filename).suffix.casefold() in {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
         )
-        return gemini_files, gemini_prompt
+        return gemini_files, first_prompt, final_prompt, final_message_path
 
     def _send_certified_package(self, files, prompt, output_dir, phase_label, step_number=None):
-        """Envía un paquete a Gemini en segundo plano y conserva la sesión entre partes."""
+        """Ejecuta AI → Gemini inicial → Gemini definitivo sobre la imagen intermedia."""
         if not get_api_key():
             messagebox.showerror(
                 "Falta la clave de Google",
@@ -4268,6 +4270,7 @@ class App(PromptMixin, BaseTk):
             self._certified_chat = None
 
         def worker():
+            intermediate_image = None
             try:
                 message_source = next(
                     (
@@ -4278,12 +4281,25 @@ class App(PromptMixin, BaseTk):
                 )
                 if message_source is None or not message_source.is_file():
                     raise FileNotFoundError("No se encuentra mensaje.txt en el paquete Gemini.")
-                gemini_files, gemini_prompt = self._prepare_gemini_package(
+                gemini_files, first_prompt, final_prompt, final_message_path = self._prepare_gemini_package(
                     files, prompt, message_source.parent
                 )
+                # PASADA 1 DE GEMINI: aplica solo el primer tramo del orden original.
+                chat, intermediate_images = send_package(
+                    getattr(self, "_certified_chat", None), gemini_files, first_prompt,
+                    output_dir, f"{phase_label}_intermedia",
+                )
+                if not intermediate_images:
+                    raise RuntimeError("Gemini no devolvió la imagen intermedia necesaria para la pasada definitiva.")
+                intermediate_image = intermediate_images[-1]
+
+                # PASADA 2 DE GEMINI: adjunta expresamente la imagen recién generada.
+                # La conversación conserva el contexto anterior, pero esta imagen
+                # es la única BASE visual del trabajo definitivo.
+                final_files = [str(final_message_path), str(intermediate_image)]
                 chat, saved_images = send_package(
-                    getattr(self, "_certified_chat", None), gemini_files, gemini_prompt,
-                    output_dir, phase_label,
+                    chat, final_files, final_prompt,
+                    output_dir, f"{phase_label}_definitivo",
                 )
                 def success():
                     self._certified_chat = chat
@@ -4301,19 +4317,25 @@ class App(PromptMixin, BaseTk):
                         pass
                     messagebox.showinfo(
                         "Envío certificado completado",
-                        "Google ha recibido el paquete y ha generado la imagen.\n\n"
-                        + "\n".join(saved_images),
+                        "Google AI ha adaptado las instrucciones y Gemini ha completado las dos pasadas.\n\n"
+                        f"Imagen intermedia: {intermediate_image}\n"
+                        f"Resultado definitivo: {image_path}",
                         parent=self,
                     )
                 self.after(0, success)
             except Exception as exc:
                 error_text = str(exc)
+                if intermediate_image:
+                    error_text = (
+                        f"La primera pasada generó y conservó esta imagen intermedia:\\n{intermediate_image}\\n\\n"
+                        "No se pudo completar la pasada definitiva:\\n" + error_text
+                    )
                 def failure():
                     self._certified_sending = False
                     self.status.configure(text="El envío certificado no se ha completado.")
                     messagebox.showerror(
                         "No se pudo completar el envío certificado",
-                        f"El paquete se conserva en su carpeta para poder reintentarlo.\n\n{error_text}",
+                        f"El paquete se conserva en su carpeta para poder reintentarlo.\\n\\n{error_text}",
                         parent=self,
                     )
                 self.after(0, failure)
