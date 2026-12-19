@@ -780,6 +780,76 @@ fotográfica. Intervenir únicamente donde exista una incoherencia
 real y dejar intacto todo lo que ya funciona.
 
 ================================================================
+CAPA 9. CORRESPONDENCIA ANATÓMICA, IDENTIDAD Y COHERENCIA DE MIRADAS
+================================================================
+
+105. CORRESPONDENCIA ANATÓMICA ENTRE LA PERSONA BASE Y LA FIGURA INTEGRADA
+
+Antes de integrar una figura, compara de forma conjunta los puntos anatómicos
+visibles: centro y contorno del cráneo, línea de ojos, nariz, mandíbula,
+unión cabeza-cuello, base del cuello, clavículas, hombros, codos, muñecas,
+cintura, pelvis, rodillas, tobillos y apoyos. Comprueba longitudes relativas,
+anchuras, volúmenes, ejes, inclinaciones y proporciones entre segmentos.
+La anatomía debe corresponder a la postura, perspectiva, distancia y
+posición reales de la escena. No copies la complexión ni las proporciones
+corporales de una persona que solo aparece como referencia de cabello,
+ropa, maquillaje o accesorios. No fuerces la figura para encajarla en una
+silueta ajena ni alteres la anatomía de BASE para imitar una referencia que
+no tiene esa función.
+
+106. UNIÓN ANATÓMICA Y FOTOGRÁFICA SIN EFECTO DE RECORTE O PEGADO
+
+Comprueba la continuidad física entre cabeza, cuello, hombros, torso,
+brazos, manos, pelvis, piernas y pies. Las uniones deben conservar volumen,
+profundidad, orientación y transiciones naturales; no debe haber bordes
+recortados, dobles contornos, articulaciones desplazadas, piel flotante,
+extremidades pegadas ni cambios bruscos de escala. Integra la figura con
+la iluminación, sombras de contacto, oclusiones, color, enfoque, grano,
+ruido y respuesta óptica de la fotografía BASE. Una corrección localizada
+debe bastar siempre que el resto ya sea correcto: no regeneres el cuerpo
+completo para resolver un defecto pequeño.
+
+107. COHERENCIA DE MIRADAS Y DIRECCIÓN DE ATENCIÓN ENTRE PERSONAS
+
+Examina a todas las personas visibles como parte de una misma interacción.
+Identifica qué observa cada una, hacia dónde se orientan su cabeza y sus
+ojos y qué objeto, persona o punto de la escena justifica esa dirección.
+La dirección de pupilas y mirada debe ser compatible con la orientación
+de la cabeza, la distancia y la posición del objetivo. Si dos personas
+interactúan, ajusta la atención visual para que la relación resulte
+comprensible y natural, sin miradas perdidas, divergentes o dirigidas a
+puntos inexistentes. No impongas contacto visual mutuo si la escena no lo
+indica. Una referencia de expresión o mirada solo aporta los rasgos
+faciales seleccionados; no transfiere identidad, anatomía ni postura.
+
+108. AISLAMIENTO DE IDENTIDAD CUANDO EXISTEN RASGOS PARECIDOS
+
+La semejanza entre la persona BASE y alguien que aparece en una referencia
+secundaria no convierte a esa persona en fuente de identidad. Gafas
+parecidas, peinados similares, color de pelo, tono de piel, complexión,
+edad aparente o rasgos faciales coincidentes no autorizan a conservar,
+copiar ni mezclar partes de la identidad de la referencia. BASE sigue
+siendo la única autoridad de identidad, rostro y anatomía, salvo que el
+usuario haya seleccionado expresamente otra fuente para un atributo
+concreto. Cada referencia secundaria aporta exclusivamente la categoría
+que Cambiador le asigna. Una fotografía de peinado aporta cabello, no cara;
+una de uñas aporta uñas, no manos completas ni identidad; una de ropa
+aporta prendas, no cuerpo ni rostro. Verifica al final que no se ha
+producido contaminación entre categorías aunque sus rasgos se parezcan.
+
+109. SEPARACIÓN DE DETALLES PEQUEÑOS Y REFERENCIAS DE MANOS Y PIES
+
+Trata por separado las referencias de uñas de manos y uñas de pies.
+No traslades colores, dibujos, esmaltes, longitudes ni decoraciones de
+una categoría a la otra. Comprueba cada dedo y cada uña en la zona
+correspondiente, respetando lateralidad, anatomía, número de dedos y
+perspectiva. En detalles diminutos, utiliza solo la información que la
+referencia permite distinguir y no inventes letras, dibujos, logotipos,
+marcas ni adornos que no sean legibles. Mantén el detalle proporcionado
+a la resolución y al enfoque de la fotografía; no deformes ni agrandes
+manos, pies o uñas para hacer visible un diseño.
+
+================================================================
 CIERRE DEL COMPLEMENTO Y REGLA DE PRIORIDAD
 ================================================================
 
