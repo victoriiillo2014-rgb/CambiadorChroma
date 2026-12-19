@@ -10,7 +10,7 @@ Ejecutar: python app.py
 import json
 import os
 # Esta distribución independiente usa su propia configuración y comienza limpia una sola vez.
-os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.88")
+os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.89")
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 os.environ["CAMBIADOR_START_HIDDEN"] = "1"
 import re
@@ -40,7 +40,7 @@ from cambiador.vistas_imagen import ImageView, ZoomImageView, HairCropDialog, Im
 from cambiador.prompts import PromptMixin
 from cambiador.referencias import ordered_package_files, attachment_reference_capacities, attachment_sequence_manifest
 from cambiador.portapapeles import build_clipboard_payload, publish_clipboard_payload
-from cambiador.envio_google_api import has_google_cloud_credentials, start_google_cloud_login, get_api_key, save_api_key, send_package
+from cambiador.envio_google_api import has_google_cloud_credentials, start_google_cloud_login, get_api_key, save_api_key, send_package, install_google_oauth_client, google_oauth_client_path
 
 
 def _timestamp_cleanup_candidates(root, cutoff):
@@ -3301,19 +3301,46 @@ class App(PromptMixin, BaseTk):
             envio_frame, text="Envío certificado", variable=envio_var, value="certificado",
         ).pack(side="left", padx=(0, 18))
 
+        oauth_path = google_oauth_client_path()
+
+        def refresh_oauth_status():
+            if oauth_path.is_file():
+                oauth_status_var.set("Cliente OAuth configurado")
+            else:
+                oauth_status_var.set("Falta seleccionar el JSON OAuth de escritorio")
+
+        def choose_google_oauth_file():
+            selected = filedialog.askopenfilename(
+                parent=win,
+                title="Seleccionar credenciales OAuth de Google",
+                filetypes=[("Credenciales OAuth de Google", "*.json"), ("Todos los archivos", "*.*")],
+            )
+            if not selected:
+                return
+            try:
+                installed_path = install_google_oauth_client(selected)
+                refresh_oauth_status()
+                messagebox.showinfo(
+                    "Cliente OAuth configurado",
+                    "El archivo OAuth se ha copiado a la carpeta Configuracion de Cambiador. "
+                    "Ahora puedes conectar tu cuenta de Google.",
+                    parent=win,
+                )
+            except Exception as exc:
+                messagebox.showerror("No se pudo configurar OAuth", str(exc), parent=win)
+
         def configure_google_key():
             try:
                 start_google_cloud_login()
                 messagebox.showinfo(
                     "Conexión con Google Cloud",
-                    "Se ha abierto una consola para autorizar tu cuenta de Google. "
-                    "Completa el inicio de sesión en el navegador y acepta los permisos. "
-                    "Cuando termine, podrás usar el envío certificado.",
+                    "La cuenta de Google se ha autorizado correctamente. "
+                    "Ya puedes utilizar el envío certificado a Nano Banana 3.",
                     parent=win,
                 )
             except Exception as exc:
                 messagebox.showerror(
-                    "No se pudo iniciar la conexión con Google Cloud",
+                    "No se pudo conectar con Google Cloud",
                     str(exc),
                     parent=win,
                 )
@@ -3336,34 +3363,52 @@ class App(PromptMixin, BaseTk):
         project_id_entry = ttk.Entry(google_frame, textvariable=project_id_var, width=58)
         project_id_entry.grid(row=1, column=1, sticky="ew", pady=4)
 
+        ttk.Label(google_frame, text="Cliente OAuth de escritorio:").grid(
+            row=2, column=0, sticky="w", padx=(0, 10), pady=4
+        )
+        oauth_status_var = tk.StringVar(value="")
+        ttk.Label(google_frame, textvariable=oauth_status_var).grid(
+            row=2, column=1, sticky="w", pady=4
+        )
+        refresh_oauth_status()
+
         def save_google_credentials():
             try:
                 key_value = api_key_var.get().strip()
                 project_value = project_id_var.get().strip()
                 if not project_value:
-                    raise ValueError("Introduce el ID de tu proyecto de Google Cloud.")
+                    raise ValueError("Introduce el ID del proyecto de Google Cloud.")
                 if key_value:
                     save_api_key(key_value)
                 self.cfg["google_cloud_project_id"] = project_value
-                save_config(self.cfg)
+                if not save_config(self.cfg):
+                    raise OSError("No se pudo guardar la configuración de Cambiador.")
                 messagebox.showinfo(
                     "Credenciales guardadas",
                     "La clave API y el ID del proyecto se han guardado. "
-                    "Ahora conecta tu cuenta de Google Cloud para autorizar Nano Banana 3.",
+                    "El envío a Nano Banana 3 utiliza la autorización OAuth del navegador.",
                     parent=win,
                 )
             except Exception as exc:
                 messagebox.showerror("No se pudieron guardar las credenciales", str(exc), parent=win)
 
         google_buttons = ttk.Frame(google_frame)
-        google_buttons.grid(row=2, column=0, columnspan=2, sticky="e", pady=(8, 0))
+        google_buttons.grid(row=3, column=0, columnspan=2, sticky="e", pady=(8, 0))
         ttk.Button(
             google_buttons, text="Guardar credenciales", command=save_google_credentials
         ).pack(side="left", padx=(0, 8))
         ttk.Button(
-            google_buttons, text="Conectar cuenta de Google Cloud",
+            google_buttons, text="Elegir JSON OAuth", command=choose_google_oauth_file
+        ).pack(side="left", padx=(0, 8))
+        ttk.Button(
+            google_buttons, text="Conectar cuenta de Google",
             command=configure_google_key,
         ).pack(side="left")
+        ttk.Label(
+            google_frame,
+            text="El JSON se obtiene en Google Cloud: Google Auth Platform → Clients → Crear cliente → Aplicación de escritorio.",
+            wraplength=900, justify="left",
+        ).grid(row=4, column=0, columnspan=2, sticky="w", pady=(6, 0))
         ttk.Label(
             frame,
             text="Modificadores iniciales",
@@ -5487,4 +5532,4 @@ if __name__ == "__main__":
     except Exception:
         _report_startup_error(*__import__("sys").exc_info())
 
-# Build 1.87: doble envío textual Google AI → Gemini.
+# Build 1.89: OAuth de escritorio integrado para Nano Banana 3.
