@@ -179,6 +179,7 @@ def load_config():
             "vestido_color_chroma": data.get("vestido_color_chroma", "Verde chroma"),
             "vestido_escenario": data.get("vestido_escenario", "Vestidor"),
             "modo_envio": data.get("modo_envio", "tradicional"),
+            "google_cloud_project_id": data.get("google_cloud_project_id", ""),
         }
         if clean_independent:
             clean["independiente_memoria_limpia_v2"] = True
