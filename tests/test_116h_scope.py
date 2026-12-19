@@ -199,9 +199,9 @@ class Cambiador187ScopeTests(unittest.TestCase):
                 else:
                     os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = old_clean
 
-    def test_build_version_is_187(self):
-        self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.87")', APP)
-        self.assertIn('APP_VERSION = "1.87"', (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8"))
+    def test_build_version_is_188(self):
+        self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.88")', APP)
+        self.assertIn('APP_VERSION = "1.88"', (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8"))
 
 
     def test_each_gemini_image_is_preceded_by_its_own_role_label(self):
@@ -266,13 +266,13 @@ class Cambiador187ScopeTests(unittest.TestCase):
                 files.append(str(target))
 
             with (
-                mock.patch("cambiador.envio_google_api.get_api_key", return_value="clave"),
+                mock.patch("cambiador.envio_google_api.has_google_cloud_credentials", return_value=True),
                 mock.patch.dict(sys.modules, {"google": SimpleNamespace(genai=fake_genai),
                                                "google.genai": fake_genai,
                                                "google.genai.types": fake_types}),
             ):
                 with self.assertRaisesRegex(RuntimeError, "no devolvió ninguna imagen"):
-                    send_package(FakeChat(), files, "PROMPT NO DEBE SUSTITUIR mensaje.txt", root / "salida")
+                    send_package(FakeChat(), files, "PROMPT NO DEBE SUSTITUIR mensaje.txt", root / "salida", project_id="proyecto-prueba")
 
         parts = captured["parts"]
         self.assertEqual([part[1] for part in parts[:3]], [value for _name, value in text_values])
@@ -397,10 +397,12 @@ class GeminiPromptAdapterTests(unittest.TestCase):
 
     def test_certified_app_uses_gemini_copy_without_changing_traditional_prompt(self):
         self.assertIn("def _prepare_gemini_package(", APP)
-        self.assertIn('message_path = package_dir / "mensaje_gemini.txt"', APP)
-        self.assertIn("gemini_files, gemini_prompt = self._prepare_gemini_package(", APP)
-        self.assertIn("gemini_files = [str(message_path)]", APP)
-        self.assertIn('("mensaje.txt", "mensaje_gemini.txt")', (ROOT / "cambiador" / "envio_google_api.py").read_text(encoding="utf-8"))
+        self.assertIn('message_path = package_dir / "mensaje.txt"', APP)
+        self.assertIn("original_prompt = message_path.read_text(encoding=\"utf-8-sig\")", APP)
+        self.assertIn("return [str(message_path), *image_files], original_prompt", APP)
+        self.assertNotIn("rewrite_for_gemini(master_prompt)", APP)
+        self.assertNotIn('message_path = package_dir / "mensaje_gemini.txt"', APP)
+        self.assertIn('MODEL_NAME = "gemini-nano-banana-3"', (ROOT / "cambiador" / "envio_google_api.py").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
