@@ -324,3 +324,35 @@ def plan_reference_chunks(
                 f"La parte {index + 1} supera el máximo de {max_attachments} adjuntos."
             )
     return chunks, first_capacity, continuation_capacity
+
+
+def image_attachment_label(filename, number):
+    """Etiqueta castellana para identificar cada imagen enviada a Gemini."""
+    from pathlib import Path
+    name = Path(filename).name
+    key = name.casefold()
+    known = {
+        "mono.jpg": "FOTOGRAFÍA BASE: fuente principal de identidad, rostro y anatomía.",
+        "original.jpg": "FOTOGRAFÍA BASE o resultado de preparación, según las instrucciones.",
+        "fondo.jpg": "REFERENCIA DE FONDO: exclusivamente escenario, encuadre, perspectiva e iluminación.",
+        "pose.jpg": "REFERENCIA DE POSE: exclusivamente postura, orientación y apoyos corporales.",
+        "peinado.jpg": "REFERENCIA DE PEINADO: exclusivamente raíz, raya, flequillo, geometría, textura y caída; no copies identidad ni rostro.",
+        "ropa.jpg": "REFERENCIA DE ROPA: exclusivamente las prendas y su diseño.",
+        "parte_arriba.jpg": "REFERENCIA DE PRENDA SUPERIOR.",
+        "parte_abajo.jpg": "REFERENCIA DE PRENDA INFERIOR.",
+        "calzado.jpg": "REFERENCIA DE CALZADO.",
+        "maquillaje.jpg": "REFERENCIA DE MAQUILLAJE.",
+        "uñas_manos.jpg": "REFERENCIA DE UÑAS DE MANOS.",
+        "uñas_pies.jpg": "REFERENCIA DE UÑAS DE PIES.",
+    }
+    if key.startswith("resultado_nanobanana3_"):
+        description = "BASE DE CONTINUIDAD: resultado completo de la parte inmediatamente anterior; IMAGEN 1."
+    elif key.startswith("accesorio_"):
+        description = "REFERENCIA DE ACCESORIO: exclusivamente el accesorio y la ubicación indicados."
+    elif key.startswith("tatuaje_"):
+        description = "REFERENCIA DE TATUAJE: exclusivamente el diseño y ubicación indicados."
+    elif key.startswith("maquillaje_ref_"):
+        description = "REFERENCIA DE MAQUILLAJE: exclusivamente la categoría cosmética indicada."
+    else:
+        description = known.get(key, "REFERENCIA ESPECÍFICA: utiliza exclusivamente la categoría asignada a este archivo.")
+    return f"IMAGEN {number} — {name}. {description}"

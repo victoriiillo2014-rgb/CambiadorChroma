@@ -44,6 +44,7 @@ def default_directories():
         "modelos_prompts": str(models_prompts_dir),
         "imagenes": str(images_dir),
         "disenos": str(designs_dir),
+        "google_resultados": str(images_dir),
     }
 
 
@@ -86,6 +87,8 @@ def load_config():
                 "directorios": dirs,
                 "ajustes_cuerpo_neutros_v1": True,
                 "independiente_memoria_limpia_v2": True,
+                "modo_envio": "artesanal",
+                "google_cloud_project_id": "",
             }
             CONFIG_FILE.write_text(json.dumps(clean, ensure_ascii=False), encoding="utf-8")
             return clean
@@ -128,6 +131,8 @@ def load_config():
             "vestido_tipo_mono": data.get("vestido_tipo_mono", "Largo"),
             "vestido_color_chroma": data.get("vestido_color_chroma", "Verde chroma"),
             "vestido_escenario": data.get("vestido_escenario", "Vestidor"),
+            "modo_envio": data.get("modo_envio", "artesanal"),
+            "google_cloud_project_id": str(data.get("google_cloud_project_id", "")).strip(),
         }
         if clean_independent:
             clean["independiente_memoria_limpia_v2"] = True
@@ -200,6 +205,8 @@ def save_config(cfg):
             "vestido_tipo_mono": cfg.get("vestido_tipo_mono", "Largo"),
             "vestido_color_chroma": cfg.get("vestido_color_chroma", "Verde chroma"),
             "vestido_escenario": cfg.get("vestido_escenario", "Vestidor"),
+            "modo_envio": cfg.get("modo_envio", "artesanal"),
+            "google_cloud_project_id": str(cfg.get("google_cloud_project_id", "")).strip(),
         }
         if "independiente_memoria_limpia_v1" in cfg:
             clean["independiente_memoria_limpia_v1"] = bool(cfg["independiente_memoria_limpia_v1"])
