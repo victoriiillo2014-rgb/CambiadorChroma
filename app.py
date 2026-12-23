@@ -18,6 +18,7 @@ import shutil
 import traceback
 import sys
 import time
+import threading
 from datetime import datetime, timedelta
 from pathlib import Path
 import tkinter as tk
@@ -39,6 +40,12 @@ from cambiador.vistas_imagen import ImageView, ZoomImageView, HairCropDialog, Im
 from cambiador.prompts import PromptMixin
 from cambiador.referencias import ordered_package_files, attachment_reference_capacities
 from cambiador.portapapeles import build_clipboard_payload, publish_clipboard_payload
+from cambiador.envio_google_api import (
+    get_api_key, save_api_key, install_google_oauth_client,
+    google_oauth_client_path, start_google_cloud_login,
+    has_google_cloud_credentials, send_package,
+)
+from cambiador.adaptador_gemini import rewrite_for_gemini, build_gemini_prompt
 
 
 def _timestamp_cleanup_candidates(root, cutoff):
@@ -3314,6 +3321,88 @@ class App(PromptMixin, BaseTk):
 
         frame = ttk.Frame(win, padding=16)
         frame.pack(fill="both", expand=True)
+
+        # Selector de envío y credenciales del flujo certificado.
+        envio_frame = ttk.LabelFrame(frame, text="Tipo de envío", padding=8)
+        envio_frame.pack(fill="x", pady=(0, 10))
+        envio_var = tk.StringVar(value=self.cfg.get("modo_envio", "artesanal"))
+        if envio_var.get() not in ("artesanal", "certificado"):
+            envio_var.set("artesanal")
+        ttk.Radiobutton(envio_frame, text="Envío artesanal", variable=envio_var,
+                        value="artesanal").grid(row=0, column=0, sticky="w", padx=5)
+        ttk.Radiobutton(envio_frame, text="Envío certificado", variable=envio_var,
+                        value="certificado").grid(row=0, column=1, sticky="w", padx=12)
+        ttk.Label(envio_frame, text="El artesanal conserva la preparación y copia manual actuales. "
+                  "El certificado adapta primero todas las instrucciones con Google AI y después "
+                  "envía a Gemini solo el texto adaptado y las fotografías originales.",
+                  wraplength=950, justify="left").grid(row=1, column=0, columnspan=2,
+                                                       sticky="w", padx=5, pady=(4, 6))
+
+        cred_frame = ttk.LabelFrame(frame, text="Credenciales del envío certificado", padding=8)
+        cred_frame.pack(fill="x", pady=(0, 10))
+        cred_frame.columnconfigure(1, weight=1)
+        api_key_var = tk.StringVar(value=get_api_key() or "")
+        project_var = tk.StringVar(value=str(self.cfg.get("google_cloud_project_id", "")))
+        oauth_status = tk.StringVar(value="")
+        ttk.Label(cred_frame, text="Clave API de Google AI:").grid(row=0, column=0, sticky="w", padx=4, pady=3)
+        ttk.Entry(cred_frame, textvariable=api_key_var, show="*", width=55).grid(
+            row=0, column=1, sticky="ew", padx=4, pady=3)
+        ttk.Label(cred_frame, text="ID del proyecto Google Cloud:").grid(row=1, column=0, sticky="w", padx=4, pady=3)
+        ttk.Entry(cred_frame, textvariable=project_var, width=55).grid(
+            row=1, column=1, sticky="ew", padx=4, pady=3)
+
+        def refresh_oauth_status():
+            oauth_status.set("Cliente OAuth configurado" if google_oauth_client_path().is_file()
+                             else "Falta seleccionar el JSON OAuth de escritorio")
+
+        def choose_oauth():
+            selected = filedialog.askopenfilename(parent=win, title="Seleccionar JSON OAuth de Google",
+                filetypes=[("Credenciales OAuth", "*.json"), ("Todos los archivos", "*.*")])
+            if not selected:
+                return
+            try:
+                install_google_oauth_client(selected)
+                refresh_oauth_status()
+                messagebox.showinfo("OAuth configurado",
+                    "El JSON OAuth de escritorio se ha copiado a Configuracion.", parent=win)
+            except Exception as exc:
+                messagebox.showerror("No se pudo configurar OAuth", str(exc), parent=win)
+
+        def connect_google():
+            if not google_oauth_client_path().is_file():
+                messagebox.showwarning("Falta el JSON OAuth",
+                    "Selecciona primero el JSON OAuth de tipo Aplicación de escritorio.", parent=win)
+                return
+            connect_button.configure(state="disabled")
+            oauth_status.set("Esperando autorización de Google…")
+            def authorize():
+                try:
+                    credentials = start_google_cloud_login()
+                    if not credentials or not credentials.valid:
+                        raise RuntimeError("Google no confirmó una autorización válida.")
+                    def done():
+                        connect_button.configure(state="normal")
+                        oauth_status.set("Cuenta Google conectada")
+                        messagebox.showinfo("Google conectado",
+                            "La cuenta ya está autorizada para el envío certificado.", parent=win)
+                    win.after(0, done)
+                except Exception as exc:
+                    def failed(error=str(exc)):
+                        connect_button.configure(state="normal")
+                        oauth_status.set("No se pudo conectar la cuenta")
+                        messagebox.showerror("Error de conexión", error, parent=win)
+                    win.after(0, failed)
+            threading.Thread(target=authorize, daemon=True).start()
+
+        ttk.Label(cred_frame, text="Estado OAuth:").grid(row=2, column=0, sticky="w", padx=4, pady=3)
+        ttk.Label(cred_frame, textvariable=oauth_status).grid(row=2, column=1, sticky="w", padx=4, pady=3)
+        oauth_buttons = ttk.Frame(cred_frame)
+        oauth_buttons.grid(row=3, column=0, columnspan=2, sticky="e", pady=(4, 0))
+        ttk.Button(oauth_buttons, text="Elegir JSON OAuth", command=choose_oauth).pack(side="left", padx=4)
+        connect_button = ttk.Button(oauth_buttons, text="Conectar cuenta de Google", command=connect_google)
+        connect_button.pack(side="left", padx=4)
+        refresh_oauth_status()
+
         ttk.Label(
             frame,
             text="Modificadores iniciales",
@@ -3424,6 +3513,14 @@ class App(PromptMixin, BaseTk):
             }
             candidate["vestido_tipo_mono"] = mono_type_var.get()
             candidate["vestido_color_chroma"] = mono_color_var.get()
+            candidate["modo_envio"] = envio_var.get()
+            candidate["google_cloud_project_id"] = project_var.get().strip()
+            if api_key_var.get().strip():
+                try:
+                    save_api_key(api_key_var.get().strip())
+                except Exception as exc:
+                    messagebox.showerror("No se pudo guardar la clave API", str(exc), parent=win)
+                    return False
             if not save_config(candidate):
                 messagebox.showerror(
                     "No se pudieron guardar los ajustes",
@@ -3434,6 +3531,8 @@ class App(PromptMixin, BaseTk):
             self.cfg["ajustes_iniciales"] = dict(candidate["ajustes_iniciales"])
             self.cfg["vestido_tipo_mono"] = candidate["vestido_tipo_mono"]
             self.cfg["vestido_color_chroma"] = candidate["vestido_color_chroma"]
+            self.cfg["modo_envio"] = candidate["modo_envio"]
+            self.cfg["google_cloud_project_id"] = candidate["google_cloud_project_id"]
             original_values.update(candidate["ajustes_iniciales"])
             original_mono_values.update({
                 "vestido_tipo_mono": candidate["vestido_tipo_mono"],
@@ -3450,7 +3549,11 @@ class App(PromptMixin, BaseTk):
                 "vestido_tipo_mono": mono_type_var.get(),
                 "vestido_color_chroma": mono_color_var.get(),
             }
-            if current_values != original_values or current_mono_values != original_mono_values:
+            original_mode = self.cfg.get("modo_envio", "artesanal")
+            original_project = str(self.cfg.get("google_cloud_project_id", ""))
+            if (current_values != original_values or current_mono_values != original_mono_values
+                    or envio_var.get() != original_mode or project_var.get().strip() != original_project
+                    or bool(api_key_var.get().strip() and api_key_var.get().strip() != (get_api_key() or ""))):
                 choice = messagebox.askyesnocancel(
                     "Cambios sin guardar",
                     "Hay cambios sin guardar. ¿Quieres guardar los cambios antes de cerrar?",
@@ -4253,6 +4356,10 @@ class App(PromptMixin, BaseTk):
                     )
                 if len(files) != len(set(files)):
                     raise OSError("Esta parte contiene archivos duplicados en el envío.")
+                if self.cfg.get("modo_envio", "artesanal") == "certificado":
+                    self._send_certified_package(files, prompt, phase_dir,
+                        phase_label=f"parte_{step_number}", step_number=step_number)
+                    return
                 file_data, text_data = build_clipboard_payload(files, prompt)
                 publish_clipboard_payload(file_data, text_data)
             else:
@@ -5118,6 +5225,94 @@ class App(PromptMixin, BaseTk):
             intro_text=intro,
         )
 
+    def _google_results_directory(self, package_dir):
+        directories = self.cfg.setdefault("directorios", {})
+        root = Path(directories.get("google_resultados") or directories.get("imagenes") or Path.home()).expanduser()
+        target = root / Path(package_dir).name
+        target.mkdir(parents=True, exist_ok=True)
+        return target
+
+    def _send_certified_package(self, files, prompt, package_dir, phase_label="final", step_number=None):
+        """Google AI adapta solo texto; Gemini recibe únicamente adaptación e imágenes."""
+        if not str(self.cfg.get("google_cloud_project_id", "")).strip():
+            messagebox.showerror("Falta el ID del proyecto",
+                "Introduce el ID del proyecto de Google Cloud en Ajustes.", parent=self)
+            return
+        if not get_api_key():
+            messagebox.showerror("Falta la clave API",
+                "Guarda la clave API de Google AI en Ajustes.", parent=self)
+            return
+        if not has_google_cloud_credentials():
+            messagebox.showerror("Falta conectar Google Cloud",
+                "Configura el JSON OAuth y conecta tu cuenta desde Ajustes.", parent=self)
+            return
+        if getattr(self, "_certified_sending", False):
+            return
+        self._certified_sending = True
+        self.status.configure(text="Preparando adaptación y envío certificado…")
+
+        def worker():
+            try:
+                text_sources = []
+                image_paths = []
+                for filename in files:
+                    path = Path(filename)
+                    if path.suffix.casefold() in (".txt",):
+                        if path.is_file():
+                            text_sources.append(path.read_text(encoding="utf-8-sig"))
+                    elif path.suffix.casefold() in (".jpg", ".jpeg", ".jfif", ".png", ".webp", ".bmp"):
+                        if path.is_file():
+                            image_paths.append(str(path))
+                if not text_sources:
+                    raise RuntimeError("El paquete no contiene instrucciones de texto.")
+                if not image_paths:
+                    raise RuntimeError("El paquete no contiene fotografías originales.")
+                # Primera etapa: se envían Texto 1, Complemento y mensaje.txt, sin fotografías.
+                source_text = "\n\n".join(text_sources)
+                adapted = rewrite_for_gemini(source_text)
+                gemini_prompt = build_gemini_prompt(adapted, image_paths)
+                adapted_file = Path(package_dir) / "mensaje_gemini.txt"
+                adapted_file.write_text(gemini_prompt, encoding="utf-8")
+                gemini_files = [str(adapted_file), *image_paths]
+                if step_number is not None and step_number > 1:
+                    previous = getattr(self, "_certified_last_image", None)
+                    if not previous or not Path(previous).is_file():
+                        raise RuntimeError("Falta el resultado de la parte anterior; no se enviará una continuación incompleta.")
+                    gemini_files.insert(1, str(previous))
+                output_dir = self._google_results_directory(package_dir)
+                _chat, saved_images, _client = send_package(
+                    None, gemini_files, gemini_prompt, output_dir, phase_label,
+                    project_id=self.cfg.get("google_cloud_project_id", ""),
+                )
+                if not saved_images:
+                    raise RuntimeError("Gemini no devolvió una imagen.")
+                def success():
+                    self._certified_last_image = saved_images[-1]
+                    self._certified_sending = False
+                    self.status.configure(text=f"Imagen generada: {saved_images[-1]}")
+                    if step_number is not None:
+                        label = getattr(self, "_multi_phase_copy_labels", {}).get(step_number)
+                        if label is not None and label.winfo_exists():
+                            label.configure(text=f"Parte {step_number} enviada y generada correctamente.")
+                    try:
+                        if os.name == "nt":
+                            os.startfile(saved_images[-1])
+                    except Exception:
+                        pass
+                    messagebox.showinfo("Envío certificado completado",
+                        "Google AI ha adaptado las instrucciones y Gemini ha generado la imagen.\n\n"
+                        + "\n".join(saved_images), parent=self)
+                self.after(0, success)
+            except Exception as exc:
+                error = str(exc)
+                def failure():
+                    self._certified_sending = False
+                    self.status.configure(text="El envío certificado no se ha completado.")
+                    messagebox.showerror("Error en el envío certificado",
+                        "El paquete original se conserva para poder reintentarlo.\n\n" + error, parent=self)
+                self.after(0, failure)
+        threading.Thread(target=worker, daemon=True).start()
+
     @_busy_indicator
     def _copy_instructions_single(self):
         if not self.slots["base"].image:
@@ -5190,6 +5385,24 @@ class App(PromptMixin, BaseTk):
                 f"Detalle: {e}\n\nComprueba que tienes permisos para escribir "
                 "en la carpeta donde está el programa.",
             )
+            return
+        self.last_package_dir = str(package_dir)
+        try:
+            self.last_package_file.write_text(self.last_package_dir, encoding="utf-8")
+        except Exception:
+            pass
+        if self.cfg.get("modo_envio", "artesanal") == "certificado":
+            certified_files = [
+                str(package_dir / "Texto_1_Reglas_generales.txt"),
+                str(package_dir / "Complemento_Integridad_Visual.txt"),
+                str(package_dir / base_filename),
+            ]
+            scene_path = package_dir / "Escenario_preparacion.jpg"
+            if scene_path.is_file():
+                certified_files.append(str(scene_path))
+            certified_files.extend(str(package_dir / item["filename"]) for item in order)
+            certified_files.append(str(package_dir / "mensaje.txt"))
+            self._send_certified_package(certified_files, prompt, package_dir)
             return
         try:
             if os.name == "nt":
