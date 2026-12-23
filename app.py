@@ -713,26 +713,6 @@ class App(PromptMixin, BaseTk):
         # El control permanece oculto hasta que update_crop_mode_ui confirme
         # que hay una referencia de prenda superior compatible.
 
-        # Opciones auxiliares de conservación de uñas, fuera del modo Solo uñas.
-        self.keep_hand_nails_var = tk.BooleanVar(
-            value=bool(saved.get("no_modificar_unas_manos", False))
-        )
-        self.keep_foot_nails_var = tk.BooleanVar(
-            value=bool(saved.get("no_modificar_unas_pies", False))
-        )
-        self.keep_hand_nails_check = ttk.Checkbutton(
-            self.slots["unas_manos"], text="No modificar las uñas de las manos",
-            variable=self.keep_hand_nails_var,
-            command=self.save_nail_preservation_settings,
-        )
-        self.keep_hand_nails_check.grid(row=2, column=0, columnspan=4, sticky="w", pady=(4, 0))
-        self.keep_foot_nails_check = ttk.Checkbutton(
-            self.slots["unas_pies"], text="No modificar las uñas de los pies",
-            variable=self.keep_foot_nails_var,
-            command=self.save_nail_preservation_settings,
-        )
-        self.keep_foot_nails_check.grid(row=2, column=0, columnspan=4, sticky="w", pady=(4, 0))
-
         # Si hay referencia de peinado, esta casilla decide si su color se ignora.
         self.hair_ref_preserve_color_var = tk.BooleanVar(
             value=bool(saved.get("respetar_color_pelo_base", True))
@@ -3542,8 +3522,6 @@ class App(PromptMixin, BaseTk):
         self.nail_length_var.set(AUTO)
         self.nail_shape_var.set(AUTO)
         self.nail_finish_var.set(AUTO)
-        self.keep_hand_nails_var.set(False)
-        self.keep_foot_nails_var.set(False)
 
         # Ropa.
         self.garment_length_var.set(AUTO)
@@ -3644,14 +3622,6 @@ class App(PromptMixin, BaseTk):
         """Guarda la fuente elegida para el tono de piel del Modo Solo uñas."""
         self.cfg.setdefault("ajustes", {})["tono_piel_modo_unas"] = self.nail_skin_source_var.get()
         save_config(self.cfg)
-
-    def save_nail_preservation_settings(self):
-        """Persiste las opciones auxiliares y actualiza la disponibilidad de referencias."""
-        ajustes = self.cfg.setdefault("ajustes", {})
-        ajustes["no_modificar_unas_manos"] = bool(self.keep_hand_nails_var.get())
-        ajustes["no_modificar_unas_pies"] = bool(self.keep_foot_nails_var.get())
-        save_config(self.cfg)
-        self.update_photo_mode_ui()
 
     def save_hair_reference_setting(self):
         """Guarda la preferencia de conservar el color de cabello de BASE."""

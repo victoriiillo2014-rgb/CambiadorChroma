@@ -222,5 +222,13 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("ELIMINACIÓN DEL CHROMA", PROMPTS)
 
 
+    def test_original_nails_are_automatic_when_no_reference_is_uploaded(self):
+        self.assertNotIn("No modificar las uñas de las manos", APP)
+        self.assertNotIn("No modificar las uñas de los pies", APP)
+        self.assertNotIn("keep_hand_nails_var", APP)
+        self.assertNotIn("keep_foot_nails_var", APP)
+        self.assertIn("SIN REFERENCIA DE UÑAS DE MANOS", PROMPTS)
+        self.assertIn("SIN REFERENCIA DE UÑAS DE PIES", PROMPTS)
+
 if __name__ == "__main__":
     unittest.main()
