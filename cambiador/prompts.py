@@ -14,6 +14,23 @@ from PIL import Image, ImageOps
 
 class PromptMixin:
     @staticmethod
+    def _clean_prompt_text(prompt):
+        """Quita párrafos idénticos repetidos y espacios sobrantes sin reescribir reglas."""
+        normalized = str(prompt or "").replace("\r\n", "\n").strip()
+        paragraphs = []
+        seen = set()
+        for block in normalized.split("\n\n"):
+            block = "\n".join(line.rstrip() for line in block.splitlines()).strip()
+            if not block:
+                continue
+            key = " ".join(block.split()).casefold()
+            if key in seen:
+                continue
+            seen.add(key)
+            paragraphs.append(block)
+        return "\n\n".join(paragraphs)
+
+    @staticmethod
     def _integrity_rules_directory():
         """Localiza los TXT internos tanto en desarrollo como en el portable Windows."""
         bundle_root = Path(getattr(
@@ -838,7 +855,8 @@ class PromptMixin:
         self._save_tattoo_location()
         if self.base_is_normal and self.base_description.lower() == "solo uñas":
             prompt, order = self.build_prompt_nails()
-            return self.add_general_visual_rules_instruction(prompt), order
+            prompt = self.add_general_visual_rules_instruction(prompt)
+            return self._clean_prompt_text(prompt), order
         # Existe un único generador y una única fuente de instrucciones en castellano.
         # Se conserva la variable solo para compatibilidad con configuraciones antiguas.
         if getattr(self, "prompt_style_var", None) is not None:
@@ -986,7 +1004,7 @@ class PromptMixin:
         prompt += "\n\n" + image_index_manifest(base_filename, order, language=self.prompt_language())
         prompt += "\n\n" + self.final_generation_review_line()
         prompt = self.add_general_visual_rules_instruction(prompt)
-        return prompt, order
+        return self._clean_prompt_text(prompt), order
     def build_prompts_two_phase(self, full_order=None):
         """Divide las referencias en dos partes consecutivas, respetando el orden real del prompt."""
         if self.base_is_normal and self.base_description.lower() == "solo uñas":
