@@ -870,14 +870,14 @@ class PromptMixin:
         # únicamente a los prompts de composición (Mono y composición final VickIA);
         # la preparación previa del vestidor se construye por separado.
         prompt += (
-            "\\n\\nAUTORIDAD FINAL DE LA POSTURA CORPORAL — ORDEN ESTRICTO DE PRIORIDAD: "
+            "\n\nAUTORIDAD FINAL DE LA POSTURA CORPORAL — ORDEN ESTRICTO DE PRIORIDAD: "
             "1) Si hay una fotografía específica en POSE, copia exclusivamente su postura corporal completa. "
             "2) Si no hay foto POSE y la fotografía FONDO contiene una persona principal pertinente, "
             "utiliza la postura corporal de esa persona. 3) Si ninguna de esas fuentes aporta una persona "
             "o postura utilizable, conserva la postura corporal original de BASE. BASE nunca debe imponerse "
             "sobre una postura disponible en POSE o FONDO. FONDO sigue siendo la autoridad del escenario, "
             "entorno, objetos, iluminación, punto de vista de cámara, encuadre y composición; POSE nunca "
-            "sustituye esas propiedades de la escena. No espejes ni inviertas la postura.\\n\\n"
+            "sustituye esas propiedades de la escena. No espejes ni inviertas la postura.\n\n"
             "BLOQUEO DEL CABELLO ORIGINAL DE BASE EN EL MONTAJE FINAL — salvo que se haya seleccionado "
             "una referencia específica de PEINADO o un cambio capilar explícito, conserva exactamente "
             "el cabello original de BASE: peinado, corte, color, longitud, raya, nacimiento, volumen, "
@@ -901,7 +901,7 @@ class PromptMixin:
         # En modo Vestido, cada atributo tiene una única fuente de autoridad.
         if str(self.clothing_var.get()).strip().lower() == "vestido":
             prompt += (
-                "\\n\\nMODO VESTIDO — MAPA EXCLUSIVO DE AUTORIDAD DE REFERENCIAS: "
+                "\n\nMODO VESTIDO — MAPA EXCLUSIVO DE AUTORIDAD DE REFERENCIAS: "
                 "BASE (imagen 1, resultado del paso previo Vestidor) es la ÚNICA autoridad para identidad, "
                 "rostro, piel, cabello, anatomía y proporciones corporales. FONDO es la ÚNICA autoridad para "
                 "el escenario real del trabajo, muebles, objetos, distribución, perspectiva e iluminación. "
@@ -963,7 +963,7 @@ class PromptMixin:
                 )
                 person_count = int(getattr(self, "background_person_count", 0) or 0)
                 prompt += (
-                    "\\n\\nIDENTIFICACIÓN AUTORITATIVA DE LA PERSONA PRINCIPAL DEL FONDO — SELECCIÓN DEL USUARIO: "
+                    "\n\nIDENTIFICACIÓN AUTORITATIVA DE LA PERSONA PRINCIPAL DEL FONDO — SELECCIÓN DEL USUARIO: "
                     f"El usuario ha confirmado que fondo.jpg contiene {person_count} personas y ha marcado manualmente "
                     f"a la persona PRINCIPAL dentro de este rectángulo normalizado (medido desde la esquina superior izquierda): {region}. "
                     "El rectángulo solo sirve para localizarla; fondo.jpg se conserva como escena completa, sin recortar. "
