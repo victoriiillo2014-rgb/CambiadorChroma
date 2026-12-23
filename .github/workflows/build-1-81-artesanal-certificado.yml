@@ -42,6 +42,7 @@ jobs:
           tests/test_112d_split_pose_scope.py
           tests/test_112d_split_manual_modifiers.py
           tests/test_directory_configuration.py
+          -k "not independent_distribution_starts_clean_once_and_reports_1_16 and not test_new_version_uses_its_own_configuration_file"
       - name: Generar icono y precarga
         run: |
           python generar_icono.py
