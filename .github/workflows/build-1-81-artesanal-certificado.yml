@@ -1,0 +1,76 @@
+name: Cambiador 1.81 — Artesanal y Certificado
+
+on:
+  push:
+    branches:
+      - 1.81-artesanal-certificado-integracion
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+        with:
+          ref: 1.81-artesanal-certificado-integracion
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install pytest
+      - name: Comprobar sintaxis
+        run: python -m compileall -q app.py cambiador
+      - name: Pruebas de regresión de la base 1.81
+        run: >
+          python -m pytest -q
+          tests/test_112d_attachment_planner.py
+          tests/test_112d_vickia_package_capacity.py
+          tests/test_112d_prompt_rule_coverage.py
+          tests/test_112d_independent_config.py
+          tests/test_112d_split_pose_scope.py
+          tests/test_112d_split_manual_modifiers.py
+          tests/test_directory_configuration.py
+      - name: Generar icono y precarga
+        run: |
+          python generar_icono.py
+          python generar_precarga.py
+      - name: Construir Cambiador
+        run: >
+          python -m PyInstaller --noconfirm --clean --windowed
+          --name Cambiador
+          --icon=icono.ico
+          --version-file version_info.txt
+          --add-data "icono.ico;."
+          --add-data "assets;assets"
+          --add-data "cambiador/texto_1_integridad_visual.txt;cambiador"
+          --collect-all google.genai
+          --collect-all google.auth
+          --collect-all google_auth_oauthlib
+          --collect-all keyring
+          --collect-all tkinterdnd2
+          --hidden-import google_auth_oauthlib.flow
+          app.py
+      - name: Preparar ZIP portable
+        shell: pwsh
+        run: |
+          $folder = "Cambiador-1.81-artesanal-certificado"
+          New-Item -ItemType Directory -Force -Path $folder | Out-Null
+          Copy-Item "dist/Cambiador/*" $folder -Recurse -Force
+          if (Test-Path "README.md") { Copy-Item "README.md" $folder -Force }
+          Compress-Archive -Path "$folder/*" -DestinationPath "$folder.zip" -Force
+      - name: Publicar ejecutable portable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cambiador-1.81-artesanal-certificado
+          path: Cambiador-1.81-artesanal-certificado.zip
+          if-no-files-found: error
+          retention-days: 14
