@@ -574,23 +574,6 @@ class PromptMixin:
         for key, slot in self.slots.items():
             slot.set_enabled(key in allowed_slots)
 
-        # Las casillas de conservación pertenecen a la generación normal;
-        # el modo exclusivo Solo uñas mantiene su flujo específico.
-        exclusive_nails = mode == "solo uñas"
-        for key, check, variable in (
-            ("unas_manos", getattr(self, "keep_hand_nails_check", None),
-             getattr(self, "keep_hand_nails_var", None)),
-            ("unas_pies", getattr(self, "keep_foot_nails_check", None),
-             getattr(self, "keep_foot_nails_var", None)),
-        ):
-            if check is not None:
-                if mode in ("solo uñas", "solo peinado"):
-                    check.grid_remove()
-                else:
-                    check.grid()
-            if not exclusive_nails and variable is not None and variable.get():
-                self.slots[key].set_enabled(False)
-
         # Los guantes cubren las uñas de las manos: no se permite cargar
         # una referencia de uñas mientras haya una referencia de guantes.
         if any(item.get("kind") == "Guantes" for item in getattr(self, "accessories", [])):
