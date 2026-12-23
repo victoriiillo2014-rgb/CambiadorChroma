@@ -5248,6 +5248,15 @@ class App(PromptMixin, BaseTk):
             return
         if getattr(self, "_certified_sending", False):
             return
+        if step_number == 1:
+            self._certified_last_step = 0
+            self._certified_last_image = None
+        if step_number is not None and step_number > 1:
+            if getattr(self, "_certified_last_step", 0) != step_number - 1:
+                messagebox.showwarning("Orden de las partes",
+                    f"Antes de enviar la parte {step_number}, completa la parte {step_number - 1}.",
+                    parent=self)
+                return
         self._certified_sending = True
         self.status.configure(text="Preparando adaptación y envío certificado…")
 
@@ -5279,7 +5288,8 @@ class App(PromptMixin, BaseTk):
                     if not previous or not Path(previous).is_file():
                         raise RuntimeError("Falta el resultado de la parte anterior; no se enviará una continuación incompleta.")
                     gemini_files.insert(1, str(previous))
-                output_dir = self._google_results_directory(package_dir)
+                output_package = package_dir.parent if package_dir.name.startswith("Parte_") else package_dir
+                output_dir = self._google_results_directory(output_package)
                 _chat, saved_images, _client = send_package(
                     None, gemini_files, gemini_prompt, output_dir, phase_label,
                     project_id=self.cfg.get("google_cloud_project_id", ""),
@@ -5288,6 +5298,8 @@ class App(PromptMixin, BaseTk):
                     raise RuntimeError("Gemini no devolvió una imagen.")
                 def success():
                     self._certified_last_image = saved_images[-1]
+                    if step_number is not None:
+                        self._certified_last_step = step_number
                     self._certified_sending = False
                     self.status.configure(text=f"Imagen generada: {saved_images[-1]}")
                     if step_number is not None:
