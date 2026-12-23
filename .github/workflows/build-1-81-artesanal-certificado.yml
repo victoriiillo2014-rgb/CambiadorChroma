@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - 1.81-artesanal-certificado-integracion
+  pull_request:
+    branches:
+      - 1.81
   workflow_dispatch:
 
 permissions:
