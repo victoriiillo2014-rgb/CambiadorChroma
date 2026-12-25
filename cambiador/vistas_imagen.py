@@ -668,16 +668,48 @@ class ImageSlot(ttk.LabelFrame):
             app = self._controller()
             is_base = self is app.slots.get("base")
             slot_key = next((key for key, slot in app.slots.items() if slot is self), None)
+            selected_category = None
+            if slot_key == "fondo":
+                count = simpledialog.askinteger(
+                    "Personas en la fotografía de Fondo",
+                    "¿Cuántas personas aparecen en esta imagen?",
+                    parent=app,
+                    minvalue=1,
+                    initialvalue=int(getattr(app, "background_person_count", 1) or 1),
+                )
+                if count is None:
+                    return
+                app.background_person_count = count
+                app._background_person_count_preselected = True
+            if slot_key == "ropa":
+                selected_category = app.ask_clothing_reference_type()
+            elif slot_key == "parte_arriba":
+                selected_category = app.ask_clothing_part_type("parte_arriba")
+            elif slot_key == "parte_abajo" and not app.bare_legs_var.get():
+                selected_category = app.ask_clothing_part_type("parte_abajo")
+            if slot_key in ("ropa", "parte_arriba", "parte_abajo") and selected_category is None:
+                return
             path = app.choose_image_path(
-                catalogador=not is_base,
+                catalogador=not is_base and slot_key != "persona",
                 catalogador_category=slot_key,
+                catalogador_subcategory=selected_category,
                 title="Elegir imagen",
                 filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
                 parent=app,
             )
             if path:
-                self._load_path(path, skip_crop=bool(getattr(app, "_catalogador_last_selection", False)))
+                self._load_path(
+                    path,
+                    skip_crop=bool(getattr(app, "_catalogador_last_selection", False)),
+                    preselected_category=selected_category,
+                )
+                if slot_key == "fondo" and getattr(app, "_background_person_count_preselected", False):
+                    app._background_person_count_preselected = False
+            elif slot_key == "fondo":
+                app._background_person_count_preselected = False
         except Exception as e:
+            if "app" in locals() and locals().get("slot_key") == "fondo":
+                app._background_person_count_preselected = False
             messagebox.showerror(
                 "No se pudo elegir la imagen",
                 f"El explorador de archivos no se pudo abrir o cargar la imagen:\\n{e}",
@@ -689,15 +721,19 @@ class ImageSlot(ttk.LabelFrame):
         app = self._controller()
         if self is not app.slots.get("fondo"):
             return True
-        count = simpledialog.askinteger(
-            "Personas en la fotografía de Fondo",
-            "¿Cuántas personas aparecen en esta imagen?",
-            parent=app,
-            minvalue=1,
-            initialvalue=1,
-        )
-        if count is None:
-            return False
+        if getattr(app, "_background_person_count_preselected", False):
+            count = int(getattr(app, "background_person_count", 1) or 1)
+            app._background_person_count_preselected = False
+        else:
+            count = simpledialog.askinteger(
+                "Personas en la fotografía de Fondo",
+                "¿Cuántas personas aparecen en esta imagen?",
+                parent=app,
+                minvalue=1,
+                initialvalue=1,
+            )
+            if count is None:
+                return False
         if count == 1:
             app.background_person_count = 1
             app.background_person_selection = None
@@ -709,15 +745,15 @@ class ImageSlot(ttk.LabelFrame):
         app.background_person_selection = selection
         return True
 
-    def _load_path(self, path, skip_crop=False):
+    def _load_path(self, path, skip_crop=False, preselected_category=None):
         try:
             if self is self._controller().slots.get("ropa"):
-                clothing_type = self._controller().ask_clothing_reference_type()
+                clothing_type = preselected_category or self._controller().ask_clothing_reference_type()
                 if clothing_type is None:
                     return
                 self._controller().clothing_var.set(clothing_type)
             elif self is self._controller().slots.get("parte_arriba"):
-                garment_type = self._controller().ask_clothing_part_type("parte_arriba")
+                garment_type = preselected_category or self._controller().ask_clothing_part_type("parte_arriba")
                 if garment_type is None:
                     return
                 self._controller().upper_clothing_var.set(garment_type)
@@ -725,7 +761,7 @@ class ImageSlot(ttk.LabelFrame):
                 self is self._controller().slots.get("parte_abajo")
                 and not self._controller().bare_legs_var.get()
             ):
-                garment_type = self._controller().ask_clothing_part_type("parte_abajo")
+                garment_type = preselected_category or self._controller().ask_clothing_part_type("parte_abajo")
                 if garment_type is None:
                     return
                 self._controller().lower_clothing_var.set(garment_type)
