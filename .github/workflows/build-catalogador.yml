@@ -1,0 +1,73 @@
+name: Cambiador — integración con Catalogador
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [cambiador-1.81-catalogador-only-2026-12-25]
+    paths:
+      - "app.py"
+      - "cambiador/**"
+      - "tests/**"
+      - "requirements.txt"
+      - "requirements-dev.txt"
+      - "generar_icono.py"
+      - "version_info.txt"
+      - ".github/workflows/build-1-81-independent.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -r requirements-dev.txt
+      - name: Comprobar sintaxis
+        run: python -m compileall -q app.py cambiador
+      - name: Verificar documentos maestros, idioma y lógica
+        run: python -m pytest -q tests/test_107c_visual_styles.py tests/test_108a_funko_moments.py tests/test_generador2_modular.py tests/test_generador2_snapshot.py tests/test_generador2_selection_registry.py tests/test_generador2_legacy_adjustments.py
+      - name: Verificar imports principales
+        run: python -c "import cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts; import app"
+      - name: Generar icono
+        run: python generar_icono.py
+      - name: Crear ejecutable
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onedir --windowed
+          --name Cambiador --icon=icono.ico --version-file version_info.txt
+          --add-data "icono.ico;."
+          --add-data "assets;assets"
+          --add-data "cambiador;cambiador"
+          --collect-all google.genai
+          --collect-all keyring
+          --copy-metadata keyring
+          app.py
+      - name: Preparar ZIP independiente de prueba
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador con Catalogador" | Out-Null
+          Copy-Item "dist/Cambiador/*" "paquete/Cambiador con Catalogador/" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador con Catalogador/Modelos" | Out-Null
+          @"
+          CAMBIADOR — INTEGRACIÓN CON CATALOGADOR
+
+          Ejecuta Cambiador.exe.
+          Esta compilación incorpora la selección de carpetas y subcategorías de Catalogador.
+          Las uñas originales se conservan automáticamente si no se aporta referencia.
+          "@ | Set-Content -Path "paquete/Cambiador 1.81 independiente/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete/Cambiador con Catalogador/*" -DestinationPath "Cambiador-con-Catalogador.zip" -Force
+      - name: Publicar ZIP como artefacto de prueba
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cambiador-con-Catalogador
+          path: Cambiador-con-Catalogador.zip
+          if-no-files-found: error
