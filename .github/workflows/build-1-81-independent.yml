@@ -3,7 +3,7 @@ name: Cambiador 1.81 independiente — compilación de prueba
 on:
   workflow_dispatch:
   push:
-    branches: [1.81]
+    branches: [1.81, cambiador-1.81-catalogador-only-2026-12-25]
     paths:
       - "app.py"
       - "cambiador/**"
