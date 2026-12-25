@@ -1575,7 +1575,7 @@ class App(PromptMixin, BaseTk):
         self.status.configure(text="Catalogador vinculado correctamente.")
 
     def _catalogador_destination(self, exe_value=None):
-        """Recupera el mecanismo de vinculación de Cambiador 1.81."""
+        """Obtiene la carpeta de destino correspondiente en Catalogador."""
         exe_value = exe_value or self.cfg.get("catalogador_exe", "")
         if not exe_value:
             raise FileNotFoundError("Catalogador no está vinculado.")
