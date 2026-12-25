@@ -713,25 +713,11 @@ class App(PromptMixin, BaseTk):
         # El control permanece oculto hasta que update_crop_mode_ui confirme
         # que hay una referencia de prenda superior compatible.
 
-        # Opciones auxiliares de conservación de uñas, fuera del modo Solo uñas.
-        self.keep_hand_nails_var = tk.BooleanVar(
-            value=bool(saved.get("no_modificar_unas_manos", False))
-        )
-        self.keep_foot_nails_var = tk.BooleanVar(
-            value=bool(saved.get("no_modificar_unas_pies", False))
-        )
-        self.keep_hand_nails_check = ttk.Checkbutton(
-            self.slots["unas_manos"], text="No modificar las uñas de las manos",
-            variable=self.keep_hand_nails_var,
-            command=self.save_nail_preservation_settings,
-        )
-        self.keep_hand_nails_check.grid(row=2, column=0, columnspan=4, sticky="w", pady=(4, 0))
-        self.keep_foot_nails_check = ttk.Checkbutton(
-            self.slots["unas_pies"], text="No modificar las uñas de los pies",
-            variable=self.keep_foot_nails_var,
-            command=self.save_nail_preservation_settings,
-        )
-        self.keep_foot_nails_check.grid(row=2, column=0, columnspan=4, sticky="w", pady=(4, 0))
+        # Compatibilidad con diseños antiguos: ya no se necesitan casillas
+        # «No modificar uñas». Sin referencia, las uñas originales se conservan
+        # automáticamente; las referencias específicas solo modifican las uñas.
+        self.keep_hand_nails_var = tk.BooleanVar(value=False)
+        self.keep_foot_nails_var = tk.BooleanVar(value=False)
 
         # Si hay referencia de peinado, esta casilla decide si su color se ignora.
         self.hair_ref_preserve_color_var = tk.BooleanVar(
