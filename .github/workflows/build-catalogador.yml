@@ -12,7 +12,7 @@ on:
       - "requirements-dev.txt"
       - "generar_icono.py"
       - "version_info.txt"
-      - ".github/workflows/build-1-81-independent.yml"
+      - ".github/workflows/build-catalogador.yml"
 
 permissions:
   contents: read
@@ -50,7 +50,7 @@ jobs:
           --collect-all keyring
           --copy-metadata keyring
           app.py
-      - name: Preparar ZIP independiente de prueba
+      - name: Preparar ZIP de prueba
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -63,7 +63,7 @@ jobs:
           Ejecuta Cambiador.exe.
           Esta compilación incorpora la selección de carpetas y subcategorías de Catalogador.
           Las uñas originales se conservan automáticamente si no se aporta referencia.
-          "@ | Set-Content -Path "paquete/Cambiador 1.81 independiente/LEEME.txt" -Encoding utf8
+          "@ | Set-Content -Path "paquete/Cambiador con Catalogador/LEEME.txt" -Encoding utf8
           Compress-Archive -Path "paquete/Cambiador con Catalogador/*" -DestinationPath "Cambiador-con-Catalogador.zip" -Force
       - name: Publicar ZIP como artefacto de prueba
         uses: actions/upload-artifact@v4
