@@ -1588,70 +1588,114 @@ class App(PromptMixin, BaseTk):
         self.catalogador_button.configure(text="Catalogador OK")
         self.status.configure(text="Catalogador vinculado correctamente.")
 
-    def select_catalogador_reference(self, category=None):
-        """Abre la carpeta concreta del banco Catalogador cuando conocemos la categoría."""
+    def _catalogador_destination(self, exe_value=None):
+        """Recupera el mecanismo de vinculación de Cambiador 1.81."""
+        exe_value = exe_value or self.cfg.get("catalogador_exe", "")
+        if not exe_value:
+            raise FileNotFoundError("Catalogador no está vinculado.")
+        exe = Path(exe_value).expanduser()
+        if not exe.is_file():
+            raise FileNotFoundError("No se encuentra Catalogador.exe.")
+        repository = exe.parent / "Repositorio de fotos"
+        if not repository.is_dir():
+            raise FileNotFoundError(
+                "No se encuentra la carpeta «Repositorio de fotos» junto a Catalogador.exe."
+            )
+        return repository.resolve()
+
+    def select_catalogador_reference(self, category=None, subcategory=None):
+        """Abre la subcarpeta exacta indicada por la configuración real de Catalogador."""
         exe_value = self.cfg.get("catalogador_exe", "")
         if not self.cfg.get("catalogador_instalado") or not exe_value:
             return False, None
-        exe = Path(exe_value)
-        repository = exe.parent / "Repositorio de fotos"
-        if not exe.is_file() or not repository.is_dir():
+        try:
+            repository = self._catalogador_destination(exe_value)
+        except Exception as exc:
             messagebox.showwarning(
                 "Catalogador no disponible",
-                "No encuentro Catalogador.exe o su carpeta «Repositorio de fotos». Vuelve a vincularlo desde el botón Catalogador.",
+                f"No se puede leer la carpeta de destino de Catalogador 1.03f.\n\n{exc}",
                 parent=self,
             )
-            return False, None
-        use_bank = messagebox.askyesno(
+            return True, None
+        if not messagebox.askyesno(
             "Banco de imágenes",
-            "¿Quieres usar el banco de imágenes del Catalogador?",
+            "¿Quieres elegir la fotografía desde el banco de imágenes de Catalogador?",
             parent=self, default="no",
-        )
-        if not use_bank:
+        ):
             return False, None
-        category_folders = {
-            "peinado": "peinado", "unas_manos": "unas_manos", "unas_pies": "unas_pies",
-            "ropa": "ropa", "parte_arriba": "parte_arriba", "parte_abajo": "parte_abajo",
-            "fondo": "fondo", "pose": "pose", "calzado": "calzado",
+
+        wardrobe_folders = {
+            "ropa": {
+                "Vestido": "vestido", "Conjunto de dos prendas": "conjunto_dos_prendas",
+                "Traje de baño": "traje_de_bano", "Conjunto deportivo": "conjunto_deportivo",
+                "Mono": "mono", "Body": "body", "Otros": "otros",
+            },
+            "parte_arriba": {
+                "Camiseta": "camiseta", "Top": "top", "Polo": "polo", "Blusa": "blusa",
+                "Camisa": "camisa", "Body": "body", "Chaleco": "chaleco", "Jersey": "jersey",
+                "Sudadera": "sudadera", "Chaqueta": "chaqueta", "Abrigo": "abrigo", "Otra": "otra",
+            },
+            "parte_abajo": {
+                "Shorts": "shorts", "Pantalón corto": "pantalon_corto", "Falda": "falda",
+                "Pantalón": "pantalon", "Leggings": "leggings", "Mallas": "mallas", "Otra": "otra",
+            },
         }
-        makeup_folders = {
-            "Facial completo": repository / "maquillaje" / "facial_completo",
-            "Rostro": repository / "maquillaje" / "rostro",
-            "Ojos": repository / "maquillaje" / "ojos",
-            "Labios": repository / "maquillaje" / "labios",
-        }
-        accessory_folders = {
-            "Complementos de cabeza": "complementos_cabeza",
-            "Complementos de pelo": "complementos_pelo",
-            "Gafas": "gafas",
-            "Pendientes": "pendientes",
-            "Piercing": "piercing",
-            "Collares": "collares",
-            "Reloj": "reloj",
-            "Pulseras": "pulseras",
-            "Anillos": "anillos",
-            "Bolsos y riñoneras": "bolsos_rinoneras",
-            "Guantes": "guantes",
-            "Tobilleras": "tobilleras",
-            "Medias": "medias",
-            "Calcetines": "calcetines",
-        }
-        if category in category_folders:
-            initial_folder = repository / category_folders[category]
-        elif category in makeup_folders:
-            initial_folder = makeup_folders[category]
-        elif category in accessory_folders:
-            initial_folder = repository / "accesorios" / accessory_folders[category]
+        if category in wardrobe_folders:
+            subfolder = wardrobe_folders[category].get(subcategory)
+            if not subfolder:
+                messagebox.showwarning(
+                    "Falta el tipo de prenda",
+                    "Selecciona primero el tipo de prenda para abrir su subcategoría exacta en Catalogador.",
+                    parent=self,
+                )
+                return True, None
+            initial_folder = repository / category / subfolder
+        elif category in ("Facial completo", "Rostro", "Ojos", "Labios"):
+            makeup_key = {
+                "Facial completo": "facial_completo", "Rostro": "rostro",
+                "Ojos": "ojos", "Labios": "labios",
+            }[category]
+            initial_folder = repository / "maquillaje" / makeup_key
+        elif category in (
+            "Complementos de cabeza", "Complementos de pelo", "Gafas", "Pendientes",
+            "Piercing", "Collares", "Reloj", "Pulseras", "Anillos", "Bolsos y riñoneras",
+            "Cinturones", "Guantes", "Tobilleras", "Medias", "Calcetines", "Tatuaje",
+        ):
+            accessory_key = {
+                "Complementos de cabeza": "complementos_cabeza",
+                "Complementos de pelo": "complementos_pelo",
+                "Gafas": "gafas", "Pendientes": "pendientes", "Piercing": "piercing",
+                "Collares": "collares", "Reloj": "reloj", "Pulseras": "pulseras",
+                "Anillos": "anillos", "Bolsos y riñoneras": "bolsos_rinoneras", "Cinturones": "cinturones",
+                "Guantes": "guantes", "Tobilleras": "tobilleras",
+                "Medias": "medias", "Calcetines": "calcetines", "Tatuaje": "tatuaje",
+            }[category]
+            initial_folder = repository / "accesorios" / accessory_key
         elif category == "tatuajes":
             initial_folder = repository / "tatuajes"
+        elif category in ("peinado", "unas_manos", "unas_pies", "fondo", "pose", "calzado"):
+            initial_folder = repository / category
+            if category == "fondo":
+                count = int(getattr(self, "background_person_count", 1) or 1)
+                initial_folder /= "varias_personas" if count > 1 else "una_persona"
         else:
-            initial_folder = repository
+            messagebox.showwarning(
+                "Categoría de Catalogador no reconocida",
+                f"No hay una subcategoría configurada para «{category}». No se abrirá la carpeta raíz del catálogo.",
+                parent=self,
+            )
+            return True, None
+
         if not initial_folder.is_dir():
-            initial_folder = repository
+            messagebox.showwarning(
+                "Subcategoría no disponible",
+                f"No existe la carpeta configurada para esta selección:\n{initial_folder}\n\n"
+                "Comprueba la estructura del catálogo en Catalogador 1.03f. No se abrirá una carpeta genérica.",
+                parent=self,
+            )
+            return True, None
         selected = filedialog.askopenfilename(
-            parent=self,
-            title="Elegir imagen del Catalogador",
-            initialdir=str(initial_folder),
+            parent=self, title="Elegir imagen del Catalogador", initialdir=str(initial_folder),
             filetypes=[("Imágenes", "*.png *.jpg *.jpeg *.webp *.bmp"), ("Todos", "*.*")],
         )
         return True, selected or None
@@ -2527,6 +2571,7 @@ class App(PromptMixin, BaseTk):
     def choose_image_path(self, catalogador=True, **kwargs):
         """Abre un selector: banco Catalogador si se solicita, o carpeta normal."""
         catalogador_category = kwargs.pop("catalogador_category", None)
+        catalogador_subcategory = kwargs.pop("catalogador_subcategory", None)
         self._catalogador_last_selection = False
 
         # Mantener un filtro de imágenes común en todos los selectores que pasan
@@ -2542,7 +2587,9 @@ class App(PromptMixin, BaseTk):
             kwargs["filetypes"] = normalized
 
         if catalogador:
-            use_bank, catalogador_path = self.select_catalogador_reference(catalogador_category)
+            use_bank, catalogador_path = self.select_catalogador_reference(
+                catalogador_category, catalogador_subcategory
+            )
             if use_bank:
                 self._catalogador_last_selection = bool(catalogador_path)
                 return catalogador_path or ""
