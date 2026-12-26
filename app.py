@@ -5037,9 +5037,9 @@ class App(PromptMixin, BaseTk):
                     composition_prompt = identity_instruction + base_reference_instruction + composition_prompt
                 else:
                     composition_prompt = base_reference_instruction + composition_prompt
-                if len(order) > 7 or len(order) + 3 > 10:
+                if len(order) > 8 or len(order) + 2 > 10:
                     raise RuntimeError(
-                        f'La composición {index} supera el máximo de 10 adjuntos al incluir la BASE anatómica.'
+                        f'La composición {index} supera el máximo de 10 adjuntos al incluir el manual y la BASE anatómica.'
                     )
                 filenames = [item['filename'] for item in order]
                 if len(filenames) != len(set(filenames)):
