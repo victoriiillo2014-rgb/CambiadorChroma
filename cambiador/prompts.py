@@ -104,7 +104,7 @@ class PromptMixin:
             "palabras literales que deban aparecer impresas en el diseño. No dupliques reglas ni "
             "añadas cambios que el usuario no haya seleccionado. Conserva lo que ya sea correcto."
         )
-        return instruction + "\\n\\nINSTRUCCIONES CONCRETAS DE ESTA GENERACIÓN:\\n\\n" + str(prompt or "").strip()
+        return instruction + "\n\nINSTRUCCIONES CONCRETAS DE ESTA GENERACIÓN:\n\n" + str(prompt or "").strip()
 
     def image_style_enabled(self):
         style_var = getattr(self, "image_style_var", None)
