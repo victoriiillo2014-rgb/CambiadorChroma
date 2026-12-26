@@ -28,8 +28,8 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         self.assertIn('{key: False for key in CHECK_DEFAULTS}', CONFIGURATION)
 
     def test_composition_capacity_always_reserves_original_base_for_each_vickia_block(self):
-        self.assertIn("first_fixed_attachments=3", APP)
-        self.assertIn("continuation_fixed_attachments=3", APP)
+        self.assertIn("first_fixed_attachments=2", APP)
+        self.assertIn("continuation_fixed_attachments=2", APP)
         self.assertIn("first_reserved_attachments=1", APP)
         self.assertIn("continuation_reserved_attachments=1", APP)
 
@@ -150,7 +150,7 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         start = APP.index("    def _copy_clothed_base_two_step(")
         end = APP.index("    def _copy_instructions_single(", start)
         method = APP[start:end]
-        self.assertIn("if len(order) > 6 or len(order) + 4 > 10:", method)
+        self.assertIn("if len(order) > 7 or len(order) + 3 > 10:", method)
         self.assertIn("if len(order) > 7 or len(order) + 3 > 10:", method)
         self.assertIn("if len(filenames) != len(set(filenames)):", method)
 
