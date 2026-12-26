@@ -858,6 +858,67 @@ class PromptMixin:
                 return False
         return True
 
+    def _is_persona_hair_only_request(self):
+        """Reconoce una edición exclusiva de pelo para omitir la preparación de ropa."""
+        if not getattr(self, "slots", None) or self.slots.get("base") is None:
+            return False
+        hair_slot = self.slots.get("peinado")
+        hair_reference = bool(hair_slot and hair_slot.image is not None)
+        hair_defaults = {
+            "hair_color_var": ("Automático", "Auto", ""),
+            "bangs_var": ("Automático", "Auto", ""),
+            "hairstyle_var": ("Automático", "Auto", ""),
+            "hair_length_var": ("Automático", "Auto", ""),
+        }
+        hair_adjustment = any(
+            getattr(self, name, None) is not None
+            and getattr(self, name).get() not in allowed
+            for name, allowed in hair_defaults.items()
+        )
+        for name in ("hair_custom_var", "hair_fantasy_var"):
+            variable = getattr(self, name, None)
+            hair_adjustment = hair_adjustment or bool(variable and variable.get().strip())
+        if not (hair_reference or hair_adjustment):
+            return False
+        if any(
+            slot.image is not None
+            for key, slot in self.slots.items()
+            if key not in ("base", "peinado")
+        ):
+            return False
+        if self.slots.get("unas_manos") and self.slots["unas_manos"].image is not None:
+            return False
+        if self.slots.get("unas_pies") and self.slots["unas_pies"].image is not None:
+            return False
+        if self.nail_description():
+            return False
+        if getattr(self, "accessories", []) or getattr(self, "tattoos", []):
+            return False
+        if getattr(self, "makeup_references", []):
+            return False
+        if getattr(self, "skin_reference_image", None) is not None:
+            return False
+        extra = getattr(self, "extra", None)
+        if extra is not None and extra.get("1.0", "end").strip():
+            return False
+        if any(variable.get() for variable in getattr(self, "check_vars", {}).values()):
+            return False
+        defaults = {
+            "chest_var": ("Sin cambios", "Sin editar", ""),
+            "figure_var": ("Sin cambios", "Sin editar", ""),
+            "height_var": ("Sin cambios", "Sin editar", ""),
+            "build_var": ("Sin cambios", "Sin editar", ""),
+            "skin_tone_var": ("Automático", "Auto", ""),
+        }
+        for name, allowed in defaults.items():
+            variable = getattr(self, name, None)
+            if variable is not None and variable.get() not in allowed:
+                return False
+        variable = getattr(self, "skin_custom_var", None)
+        if variable is not None and variable.get().strip():
+            return False
+        return True
+
     def build_prompt(self):
         """Devuelve el mensaje con reglas comunes y mapa verificable de referencias."""
         self._save_tattoo_location()
