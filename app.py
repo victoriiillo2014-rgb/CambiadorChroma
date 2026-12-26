@@ -2348,6 +2348,9 @@ class App(PromptMixin, BaseTk):
                     self.check_vars[key].set(bool(value))
             self.base_is_normal = bool(state.get("base_is_normal", False))
             self.base_description = state.get("base_description", "")
+            # Compatibilidad con diseños antiguos: «Solo uñas» deja de ser un modo de BASE.
+            if self.base_is_normal and self.base_description.strip().lower() == "solo uñas":
+                self.base_description = "con ropa"
             self.background_person_count = (int(state["background_person_count"]) if state.get("background_person_count") is not None else None)
             saved_person_selection = state.get("background_person_selection")
             self.background_person_selection = (
