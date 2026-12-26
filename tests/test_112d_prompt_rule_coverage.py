@@ -172,6 +172,16 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertNotIn("Copiar transformación con Vestidor", APP)
         self.assertNotIn("«Preparación chroma»", APP)
 
+    def test_vickia_mode_is_asked_at_generation_and_no_skips_preparation(self):
+        start = APP.index("    def copy_instructions(self):")
+        end = APP.index("\n    def _copy_instructions_split(", start)
+        generation = APP[start:end]
+        self.assertIn('"Modo VickIA?"', generation)
+        self.assertIn('and not getattr(self, "_skip_vickia_preparation", False)', generation)
+        generator = PROMPTS[PROMPTS.index("def build_prompt_detailed(self):"):]
+        self.assertIn('elif not getattr(self, "_skip_vickia_preparation", False):', generator)
+        self.assertIn("La persona de BASE NO lleva mono chroma", PROMPTS)
+
     def test_persona_keeps_hair_only_and_nails_only_without_clothing_preparation(self):
         self.assertIn("def _is_persona_hair_only_request(self):", PROMPTS)
         self.assertIn("def _is_persona_nail_only_request(self):", PROMPTS)
