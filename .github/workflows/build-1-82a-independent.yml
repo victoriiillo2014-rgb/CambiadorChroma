@@ -73,7 +73,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.83d/Modelos_Prompts" | Out-Null
           New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.83d/Diseños" | Out-Null
           @"
-          CAMBIADOR 1.83d — MODO VICKIA / MODO NORMAL (PRUEBA)
+          CAMBIADOR 1.83d — MODO VICKIA / MODO NORMAL (DEFINITIVA)
 
           Ejecuta Cambiador.exe.
           Esta compilación incorpora la pregunta «¿Modo VickIA?» al generar: Sí activa la
@@ -83,7 +83,7 @@ jobs:
           Versión 1.83d definitiva de esta rama. Antes de sustituir tu instalación habitual, comprueba el funcionamiento visual en Windows.
           "@ | Set-Content -Path "paquete/Cambiador 1.83d/LEEME.txt" -Encoding utf8
           Compress-Archive -Path "paquete/Cambiador 1.83d/*" -DestinationPath "Cambiador-1.83d-definitiva.zip" -Force
-      - name: Publicar ZIP como artefacto de prueba
+      - name: Publicar ZIP definitivo
         uses: actions/upload-artifact@v4
         with:
           name: Cambiador-1.83d-definitiva
