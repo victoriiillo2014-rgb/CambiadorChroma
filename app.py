@@ -3873,7 +3873,7 @@ class App(PromptMixin, BaseTk):
     def copy_instructions(self):
         """Genera un paquete único o varias partes sin superar 10 archivos por parte."""
         if not self.slots["base"].image:
-            messagebox.showwarning("Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).", parent=self)
+            messagebox.showwarning("Falta la foto", "Sube primero la fotografía de PERSONA.", parent=self)
             getattr(self, "_close_generation_wait", lambda: None)()
             return
         getattr(self, "_begin_generation_wait", lambda: None)()
