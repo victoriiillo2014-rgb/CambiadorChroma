@@ -182,7 +182,8 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn('elif not getattr(self, "_skip_vickia_preparation", False):', generator)
         self.assertNotIn("MODO MONO — BASE SIN MONO CHROMA", PROMPTS)
         self.assertIn("DESCRIPCIÓN DE LA BASE INDICADA POR EL USUARIO", PROMPTS)
-        self.assertIn("Sustituye únicamente la ropa correspondiente", PROMPTS)
+        self.assertNotIn("Sustituye únicamente la ropa correspondiente", PROMPTS)
+        self.assertNotIn("Sustituye exclusivamente la prenda o las prendas de la BASE", PROMPTS)
 
     def test_nail_references_remain_a_normal_category_without_a_base_nails_mode(self):
         self.assertIn('("unas_manos", "unas_pies")', PROMPTS)
