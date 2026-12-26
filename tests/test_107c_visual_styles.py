@@ -85,8 +85,8 @@ class VisualStylePromptTests(unittest.TestCase):
 
         prompt = _Prompt("Funko")
         with tempfile.TemporaryDirectory() as directory:
-            main_copy, complement_copy = prompt.write_general_visual_rules_files(directory)
-            copied_text = main_copy.read_text(encoding="utf-8")
+            manual_copy, = prompt.write_general_visual_rules_files(directory)
+            copied_text = manual_copy.read_text(encoding="utf-8")
             self.assertIn("incluido Funko y Moments", copied_text)
             self.assertIn("exclusivamente en castellano", copied_text)
             self.assertNotIn("pueden redactarse en inglés", copied_text)
@@ -94,16 +94,16 @@ class VisualStylePromptTests(unittest.TestCase):
         self.assertIn("incluido Funko y Moments", original)
         self.assertNotIn("pueden redactarse en inglés", original)
 
-    def test_every_generation_prompt_embeds_both_complete_master_documents(self):
+    def test_generation_prompt_references_one_attached_master_without_embedding_it(self):
         prompt = _Prompt("Fotorealista")
         text = prompt.add_general_visual_rules_instruction("INSTRUCCIÓN DINÁMICA DE PRUEBA")
-        self.assertIn("===== INICIO ÍNTEGRO DE LOS DOCUMENTOS MAESTROS =====", text)
-        self.assertIn("# TEXTO 1 — INTEGRIDAD VISUAL", text)
-        self.assertIn("COMPLEMENTO DE INTEGRIDAD VISUAL — OCHO CAPAS DE INSPECCIÓN", text)
-        self.assertIn("CAPA 8. AUDITORÍA FINAL Y DETECCIÓN DE ANOMALÍAS", text)
-        self.assertIn("INSTRUCCIONES DINÁMICAS DE ESTA GENERACIÓN", text)
+        self.assertIn("Manual_PERSONA.txt", text)
+        self.assertIn("LECTURA OBLIGATORIA DEL MANUAL MAESTRO PERSONA", text)
+        self.assertIn("INSTRUCCIONES CONCRETAS DE ESTA GENERACIÓN", text)
         self.assertIn("INSTRUCCIÓN DINÁMICA DE PRUEBA", text)
-        self.assertLess(text.index("===== INICIO ÍNTEGRO"), text.index("INSTRUCCIONES DINÁMICAS DE ESTA GENERACIÓN"))
+        self.assertNotIn("# TEXTO 1 — INTEGRIDAD VISUAL", text)
+        self.assertNotIn("COMPLEMENTO DE INTEGRIDAD VISUAL — OCHO CAPAS DE INSPECCIÓN", text)
+        self.assertNotIn("INICIO ÍNTEGRO DE LOS DOCUMENTOS MAESTROS", text)
 
     def test_funko_personalizes_box_labels_without_forcing_a_new_composition(self):
         text = _Prompt("Funko").image_style_prompt_line()
