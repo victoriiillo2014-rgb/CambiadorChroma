@@ -79,7 +79,7 @@ class PromptMixin:
                 "Los documentos de integridad visual están incompletos o no corresponden "
                 "a la rama G. Faltan estos apartados: " + " | ".join(details)
             )
-        return main_content + "\n\n" + complement_content
+        return self._clean_prompt_text(main_content + "\n\n" + complement_content)
 
     def write_general_visual_rules_files(self, target_dir):
         """Escribe un único manual maestro, conservando íntegros ambos textos fuente."""
