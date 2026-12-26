@@ -88,6 +88,8 @@ class VisualStylePromptTests(unittest.TestCase):
             manual_copy, = prompt.write_general_visual_rules_files(directory)
             copied_text = manual_copy.read_text(encoding="utf-8")
             self.assertIn("incluido Funko y Moments", copied_text)
+            self.assertIn("COMPLEMENTO DE INTEGRIDAD VISUAL — OCHO CAPAS DE INSPECCIÓN", copied_text)
+            self.assertIn("CAPA 8. AUDITORÍA FINAL Y DETECCIÓN DE ANOMALÍAS", copied_text)
             self.assertIn("exclusivamente en castellano", copied_text)
             self.assertNotIn("pueden redactarse en inglés", copied_text)
         original = Path("cambiador/texto_1_integridad_visual.txt").read_text(encoding="utf-8")
