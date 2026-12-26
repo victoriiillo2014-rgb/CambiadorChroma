@@ -363,7 +363,7 @@ class PromptMixin:
 
 
     def nail_skin_source_lines(self):
-        """Instrucciones en castellano para importar el tono desde la fuente elegida en Modo Solo uñas."""
+        """Instrucciones en castellano para importar el tono desde la fuente elegida cuando la solicitud solo afecta a las uñas."""
         variable = getattr(self, "nail_skin_source_var", None)
         source = variable.get() if variable is not None else "Foto base"
         if source == "Fotos modelo":
@@ -536,14 +536,11 @@ class PromptMixin:
             messagebox.showerror("Error", f"No se pudo abrir la imagen:\n{e}")
 
     def update_photo_mode_ui(self):
-        """Aplica las restricciones de Chroma, Con ropa, Solo peinado y Solo uñas."""
+        """Aplica las restricciones de Chroma, Con ropa y Solo peinado."""
         mode = self.base_description.lower() if self.base_is_normal else "chroma"
         if mode == "solo peinado":
             allowed_slots = {"base", "peinado"}
             self.active_slot = self.slots.get("peinado")
-        elif mode == "solo uñas":
-            allowed_slots = {"base", "unas_manos", "unas_pies"}
-            self.active_slot = self.slots.get("base")
         else:
             allowed_slots = set(self.slots)
 
@@ -557,27 +554,17 @@ class PromptMixin:
 
         full_mode = mode in ("chroma", "con ropa")
         import_frame = getattr(self, "nail_skin_import_frame", None)
-        if mode == "solo uñas":
-            if hasattr(self.hair_frame, "winfo_children"):
-                for child in self.hair_frame.winfo_children():
-                    if child is not import_frame:
-                        child.grid_remove()
-            if import_frame is not None:
-                import_frame.grid()
-            if hasattr(self.hair_frame, "configure"):
-                self.hair_frame.configure(text="Importar tono de piel")
-        else:
-            if import_frame is not None:
-                import_frame.grid_remove()
-            if hasattr(self.hair_frame, "winfo_children"):
-                for child in self.hair_frame.winfo_children():
-                    if child is not import_frame:
-                        try:
-                            child.grid()
-                        except Exception:
-                            pass
-            if hasattr(self.hair_frame, "configure"):
-                self.hair_frame.configure(text="Pelo")
+        if import_frame is not None:
+            import_frame.grid_remove()
+        if hasattr(self.hair_frame, "winfo_children"):
+            for child in self.hair_frame.winfo_children():
+                if child is not import_frame:
+                    try:
+                        child.grid()
+                    except Exception:
+                        pass
+        if hasattr(self.hair_frame, "configure"):
+            self.hair_frame.configure(text="Pelo")
 
         panels = (self.body_frame, self.hair_frame, self.skin_frame,
                   self.details_frame, self.accessories_frame, self.extra_frame)
@@ -591,10 +578,6 @@ class PromptMixin:
             self.nails_frame.grid()
         elif mode == "solo peinado":
             self.hair_frame.grid()
-        elif mode == "solo uñas":
-            self.hair_frame.grid()
-            self.nails_frame.grid()
-            self.extra_frame.grid()
 
         if hasattr(self, "bare_legs_choice_frame"):
             self.bare_legs_choice_frame.grid_remove()
@@ -772,17 +755,13 @@ class PromptMixin:
 
 
     def output_framing_line_es(self, base_w, base_h):
-        if self.base_is_normal and self.base_description.lower() == "solo uñas":
-            return f"Conserva exactamente el encuadre y la proporción de BASE ({base_w}×{base_h} píxeles); modifica solo las uñas visibles de forma natural."
         if self.slots["fondo"].image is not None:
             return "Respeta exactamente el encuadre, la distancia de cámara y la proporción de fondo.jpg. Conserva toda su composición; no fuerces el recorte ni la orientación de BASE. Utiliza la máxima resolución nativa disponible sin cambiar ese encuadre."
         return f"Conserva exactamente el encuadre y la proporción de BASE ({base_w}×{base_h} píxeles); utiliza la máxima resolución nativa disponible sin recortar ni reducir detalles."
 
     def scene_integration_prompt(self):
         """Genera un único bloque de escena, sin instrucciones incompatibles."""
-        if self.slots["fondo"].image is None or (
-            self.base_is_normal and self.base_description.lower() == "solo uñas"
-        ):
+        if self.slots["fondo"].image is None:
             return ""
         use_pose = self._pose_reference_active()
         keep_people = self._scene_option("scene_keep_people_var")
@@ -940,10 +919,7 @@ class PromptMixin:
     def build_prompt(self):
         """Devuelve el mensaje con reglas comunes y mapa verificable de referencias."""
         self._save_tattoo_location()
-        if (
-            (self.base_is_normal and self.base_description.lower() == "solo uñas")
-            or self._is_persona_nail_only_request()
-        ):
+        if self._is_persona_nail_only_request():
             prompt, order = self.build_prompt_nails()
             prompt = self.add_general_visual_rules_instruction(prompt)
             if getattr(self, "_skip_vickia_preparation", False):
@@ -1031,9 +1007,7 @@ class PromptMixin:
 
         # Jerarquía única: FONDO define escena y encuadre; una fotografía POSE
         # cargada se activa automáticamente y controla la postura corporal.
-        has_background = self.slots["fondo"].image is not None and not (
-            self.base_is_normal and self.base_description.lower() == "solo uñas"
-        )
+        has_background = self.slots["fondo"].image is not None
         pose_active = self._pose_reference_active()
         if has_background:
             conflict_markers = (
@@ -1089,10 +1063,7 @@ class PromptMixin:
             )
 
         from .referencias import image_index_manifest
-        base_filename = (
-            "original.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas"
-            else ("original.jpg" if self.base_is_normal else "mono.jpg")
-        )
+        base_filename = "original.jpg" if self.base_is_normal else "mono.jpg"
         prompt += "\n\n" + image_index_manifest(base_filename, order, language=self.prompt_language())
         prompt += "\n\n" + self.final_generation_review_line()
         prompt = self.add_general_visual_rules_instruction(prompt)
@@ -1101,9 +1072,6 @@ class PromptMixin:
         return self._clean_prompt_text(prompt), order
     def build_prompts_two_phase(self, full_order=None):
         """Divide las referencias en dos partes consecutivas, respetando el orden real del prompt."""
-        if self.base_is_normal and self.base_description.lower() == "solo uñas":
-            raise ValueError("El modo de edición exclusiva de uñas conserva su flujo de una sola fase.")
-
         if full_order is None:
             _full_prompt, full_order = self.build_prompt()
         total = len(full_order)
@@ -1376,9 +1344,6 @@ class PromptMixin:
         continuation_reserved_attachments=0,
     ):
         """Divide referencias contando BASE, TXT y fotos adicionales repetidas en cada envío."""
-        if self.base_is_normal and self.base_description.lower() == "solo uñas":
-            raise ValueError("El modo Solo uñas conserva su flujo de una sola fase.")
-
         if full_order is None:
             _full_prompt, full_order = self.build_prompt()
         first_part_capacity, continuation_capacity = attachment_reference_capacities(
@@ -1649,7 +1614,7 @@ class PromptMixin:
 
 
     def build_prompt_nails(self):
-        """Construye el único prompt en castellano para el modo Solo uñas."""
+        """Construye instrucciones específicas cuando la solicitud solo afecta a las uñas."""
         base = self.slots["base"].image
         base_filename = "original.jpg"
         order = []
@@ -1657,7 +1622,7 @@ class PromptMixin:
             "ORDEN DIRECTA: edita ahora la fotografía BASE y las referencias adjuntas en una sola generación. Devuelve exactamente una única imagen final, con una sola escena continua. No hagas collage, paneles, versiones alternativas ni resultados intermedios. No redactes otro prompt ni expliques cómo hacerlo: realiza la edición con la herramienta de imágenes disponible.",
             "TERMINOLOGÍA DE IMÁGENES: BASE es la fotografía original cargada y la imagen que debes editar. «Persona de BASE» es la persona que aparece en esa fotografía. Cada foto adicional es una referencia identificada por su nombre y categoría; por ejemplo, UÑAS aporta únicamente el diseño de uñas. No llames PERSONA 1 ni PERSONA 2 a ninguna fotografía.",
             f"BASE — FOTOGRAFÍA ORIGINAL DE PARTIDA: {base_filename} es la imagen que debes editar directamente. La persona de BASE es únicamente la persona que aparece en esa fotografía. Puede ser cualquier tipo de fotografía: cuerpo entero, medio cuerpo, primer plano, manos, pies o una escena en la que solo algunas uñas sean visibles. No presupongas que es un primer plano de manos.",
-            "MODO SOLO UÑAS — ALCANCE EXCLUSIVO: modifica únicamente las uñas de las manos y/o de los pies que estén visibles de forma natural en la fotografía BASE. No cambies ninguna otra característica ni parte de la imagen.",
+            "ALCANCE DE LA EDICIÓN DE UÑAS: modifica únicamente las uñas de las manos y/o de los pies que estén visibles de forma natural en la fotografía BASE. No cambies ninguna otra característica ni parte de la imagen.",
             "CONSERVACIÓN ABSOLUTA DE LA BASE: conserva exactamente la identidad, rostro, cuerpo, anatomía, manos, dedos, pies, dedos de los pies, piel, pose, ropa, accesorios, objetos, fondo, encuadre, perspectiva, punto de vista e iluminación. No inventes, añadas, reconstruyas, muevas ni hagas aparecer manos, pies o dedos ocultos. No cambies la pose, la ropa ni el recorte para mostrar uñas que no se ven. No alteres las uñas que no sean objeto de un cambio seleccionado.",
             "FUENTES INDEPENDIENTES: las uñas de las manos y las uñas de los pies son dos categorías separadas. Cada una utiliza exclusivamente su propia referencia si está adjunta. Nunca transfieras el diseño, color, forma, acabado ni ningún detalle de una categoría a la otra. Las referencias aportan únicamente el diseño de uñas correspondiente; nunca copies de ellas manos, pies, dedos, piel, anatomía, identidad ni pose.",
         ];
@@ -1713,8 +1678,6 @@ class PromptMixin:
 
     def build_prompt_detailed(self):
         """Genera un prompt completo en español y devuelve las referencias en orden de subida."""
-        if self.base_is_normal and self.base_description.lower() == "solo uñas":
-            return self.build_prompt_nails()
         adj = self.adjustment_lines()
         base = self.slots["base"].image
         base_width, base_height = base.size
@@ -1737,9 +1700,7 @@ class PromptMixin:
             lines.append("ANÁLISIS DE PERSONAS EN FOTO BASE — IMPORTAR DESACTIVADO: examina toda la fotografía BASE, identifica a la persona principal que se está editando y elimina de la composición a cualquier otra persona. Reconstruye de forma natural las zonas que ocupaban utilizando el entorno visible. Conserva a la persona principal y su identidad BASE; no añadas personas de reemplazo ni duplicados.")
         if self.base_is_normal:
             lines.append(f"TIPO DE FOTO SIN CHROMA INDICADO POR EL USUARIO: {self.base_description or 'persona con ropa normal'}.")
-            if self.base_description.lower() == "solo uñas":
-                lines.append("MODO MANO / UÑAS: la fotografía base muestra una mano. No conviertas la mano en mono chroma ni generes una persona de cuerpo entero. Conserva mano, dedos, anatomía, tono de piel, encuadre y pose originales. Edita únicamente las uñas siguiendo la referencia específica y las instrucciones de uñas; no cambies nada más de la imagen.")
-            elif not getattr(self, "_skip_vickia_preparation", False):
+            if not getattr(self, "_skip_vickia_preparation", False):
                 lines.append("PASO PREVIO OBLIGATORIO — CONVERTIR LA ROPA EN MONO CHROMA: sustituye únicamente las prendas de la persona por un mono enterizo verde chroma uniforme y mate. Conserva sin reinterpretar la identidad, todos los rasgos faciales, la expresión, el peinado, la línea del cabello, el corte, la longitud, el volumen y la distribución del pelo, así como la anatomía, la silueta y las proporciones corporales originales de la BASE. No estilices, masculinices, feminices, adelgaces, ensanches, aumentes, reduzcas ni remodeles espontáneamente ninguna parte del cuerpo. Mantén también la piel visible, postura, manos, pies, iluminación, encuadre y fondo. No conviertas la piel en verde. El mono es una base técnica temporal, no el vestuario final.")
                 lines.append("PASO SIGUIENTE — APLICAR LOS CAMBIOS: sustituye el mono chroma por las prendas seleccionadas y reconstruye como piel natural las zonas que deban quedar descubiertas. La anatomía final debe seguir siendo la de la BASE; solo puede cambiar en los aspectos corporales que el usuario haya solicitado expresamente mediante los selectores o casillas de la aplicación. Aplica exclusivamente esos cambios y conserva intacto todo lo demás. Adapta las prendas a ese cuerpo, nunca remodeles el cuerpo para adaptarlo a la ropa.")
 
