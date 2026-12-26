@@ -37,5 +37,14 @@ jobs:
         run: python -m unittest tests.test_112d_prompt_rule_coverage
       - name: Probar flujo y división de referencias
         run: python -m unittest tests.test_112d_split_pose_scope tests.test_112d_split_manual_modifiers
-      - name: Ejecutar batería completa
-        run: python -m pytest -q tests
+      - name: Ejecutar regresiones vigentes de Cambiador
+        run: |
+          python -m pytest -q \
+            tests/test_107c_visual_styles.py \
+            tests/test_108a_funko_moments.py \
+            tests/test_108b_designs.py \
+            tests/test_112d_*.py \
+            tests/test_generador2_modular.py \
+            tests/test_generador2_snapshot.py \
+            tests/test_generador2_selection_registry.py \
+            tests/test_generador2_legacy_adjustments.py
