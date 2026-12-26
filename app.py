@@ -4065,7 +4065,16 @@ class App(PromptMixin, BaseTk):
             (self.base_is_normal and self.base_description.lower() == "solo uñas")
             or self._is_persona_nail_only_request()
         )
-        if self.base_is_normal and self.base_description.lower() == "con ropa" and not hand_mode:
+        hair_mode = (
+            (self.base_is_normal and self.base_description.lower() == "solo peinado")
+            or self._is_persona_hair_only_request()
+        )
+        if (
+            self.base_is_normal
+            and self.base_description.lower() == "con ropa"
+            and not hand_mode
+            and not hair_mode
+        ):
             return self._copy_clothed_base_two_step(references)
 
         reference_count = len(references)
