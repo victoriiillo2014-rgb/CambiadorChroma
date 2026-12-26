@@ -1,9 +1,9 @@
-name: Cambiador 1.82b independiente — compilación de prueba
+name: Cambiador 1.82c independiente — compilación de prueba
 
 on:
   workflow_dispatch:
   push:
-    branches: [cambiador-1.82b-modo-vickia]
+    branches: [cambiador-1.82c-modo-vickia]
     paths:
       - "app.py"
       - "cambiador/**"
@@ -68,23 +68,23 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.82b independiente" | Out-Null
-          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.82b independiente/" -Recurse -Force
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.82b independiente/Modelos_Prompts" | Out-Null
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.82b independiente/Diseños" | Out-Null
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.82c independiente" | Out-Null
+          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.82c independiente/" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.82c independiente/Modelos_Prompts" | Out-Null
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.82c independiente/Diseños" | Out-Null
           @"
-          CAMBIADOR 1.82b — MODO VICKIA / MODO MONO (PRUEBA)
+          CAMBIADOR 1.82c — MODO VICKIA / MODO MONO (PRUEBA)
 
           Ejecuta Cambiador.exe.
           Esta compilación incorpora la pregunta Modo VickIA al generar: Sí activa la
           preparación VickIA existente; No la omite y especifica que BASE no lleva mono chroma.
-          Se conservan el flujo PERSONA, el manual único y el límite de 10 adjuntos.
+          Se conserva el flujo de referencias identificadas por categoría, el manual único y el límite de 10 adjuntos.
           Es una versión de pruebas y no sustituye tu instalación validada.
-          "@ | Set-Content -Path "paquete/Cambiador 1.82b independiente/LEEME.txt" -Encoding utf8
-          Compress-Archive -Path "paquete/Cambiador 1.82b independiente/*" -DestinationPath "Cambiador-1.82b-modo-vickia-prueba.zip" -Force
+          "@ | Set-Content -Path "paquete/Cambiador 1.82c independiente/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete/Cambiador 1.82c independiente/*" -DestinationPath "Cambiador-1.82c-modo-vickia-prueba.zip" -Force
       - name: Publicar ZIP como artefacto de prueba
         uses: actions/upload-artifact@v4
         with:
-          name: Cambiador-1.82b-modo-vickia-prueba
-          path: Cambiador-1.82b-modo-vickia-prueba.zip
+          name: Cambiador-1.82c-modo-vickia-prueba
+          path: Cambiador-1.82c-modo-vickia-prueba.zip
           if-no-files-found: error
