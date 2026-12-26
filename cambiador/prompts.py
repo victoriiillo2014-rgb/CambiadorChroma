@@ -922,7 +922,6 @@ class PromptMixin:
         if self._is_persona_nail_only_request():
             prompt, order = self.build_prompt_nails()
             prompt = self.add_general_visual_rules_instruction(prompt)
-            if getattr(self, "_skip_vickia_preparation", False):
             return self._clean_prompt_text(prompt), order
         # Existe un único generador y una única fuente de instrucciones en castellano.
         # Se conserva la variable solo para compatibilidad con configuraciones antiguas.
