@@ -5061,7 +5061,7 @@ class App(PromptMixin, BaseTk):
         except Exception as e:
             getattr(self, "_close_generation_wait", lambda: None)()
             details = traceback.format_exc()
-            log_path = Path.home() / "Cambiador_error_generacion_1_16_independiente.txt"
+            log_path = Path.home() / "Cambiador_error_generacion_1_82a_independiente.txt"
             try:
                 log_path.write_text(details, encoding="utf-8")
             except Exception:
@@ -5274,4 +5274,4 @@ if __name__ == "__main__":
     except Exception:
         _report_startup_error(*__import__("sys").exc_info())
 
-# Build 1.80: marca de compilación independiente de prueba.
+# Build 1.82a: flujo único PERSONA y manual maestro único.
