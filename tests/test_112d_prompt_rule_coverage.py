@@ -9,6 +9,7 @@ PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
 GENERATOR2 = (ROOT / "cambiador" / "generador_2.py").read_text(encoding="utf-8")
 PROMPTS += "\n" + GENERATOR2
 APP = (ROOT / "app.py").read_text(encoding="utf-8")
+VIEWS = (ROOT / "cambiador" / "vistas_imagen.py").read_text(encoding="utf-8")
 
 
 class PromptModeRuleCoverageTests(unittest.TestCase):
@@ -149,15 +150,28 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertNotIn("lines.append(self.image_style_line_en())", detailed)
         self.assertNotIn("lines.append(self.image_style_line_en())", nails)
 
-    def test_generation_packages_keep_the_two_rule_documents_separate(self):
+    def test_generation_packages_attach_one_master_manual_without_embedding_it_in_message(self):
         self.assertIn("def write_general_visual_rules_files(self, target_dir):", PROMPTS)
-        self.assertIn('"Texto_1_Reglas_generales.txt"', PROMPTS)
-        self.assertIn('"Complemento_Integridad_Visual.txt"', PROMPTS)
+        self.assertIn('"Manual_PERSONA.txt"', PROMPTS)
+        self.assertNotIn('"Complemento_Integridad_Visual.txt"', APP)
         self.assertIn("self.write_general_visual_rules_files(phase_dir)", APP)
         self.assertIn("self.write_general_visual_rules_files(preparation_dir)", APP)
         self.assertIn("self.write_general_visual_rules_files(package_dir)", APP)
-        self.assertIn("files.extend((str(rules_path), str(complement_path)))", APP)
-        self.assertIn('str(package_dir / "Complemento_Integridad_Visual.txt")', APP)
+        self.assertIn('phase_dir / "Manual_PERSONA.txt"', APP)
+        self.assertIn('package_dir / "Manual_PERSONA.txt"', APP)
+        self.assertIn("LECTURA OBLIGATORIA DEL MANUAL MAESTRO PERSONA", PROMPTS)
+        self.assertNotIn("INICIO ÍNTEGRO DE LOS DOCUMENTOS MAESTROS", PROMPTS)
+
+    def test_persona_base_loading_has_no_type_question(self):
+        self.assertNotIn("_ask_base_type", VIEWS)
+        self.assertNotIn("def choose_normal_photo_mode(", APP)
+        self.assertIn("def _apply_persona_base_mode(self, image):", VIEWS)
+        self.assertIn('("base", "1. PERSONA")', (ROOT / "cambiador" / "constantes.py").read_text(encoding="utf-8"))
+
+    def test_all_attachment_checks_use_the_single_manual_and_enforce_ten_file_limit(self):
+        self.assertIn("attached_files = len(order) + (3 if index == 0 else 2)", APP)
+        self.assertIn("if len(files) > 10:", APP)
+        self.assertIn("if len(files) != len(set(files)):", APP)
 
 
     def test_full_prompt_uses_one_global_exclusion_source(self):
