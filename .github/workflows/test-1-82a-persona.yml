@@ -29,5 +29,13 @@ jobs:
         run: python -m pip install -r requirements-dev.txt
       - name: Comprobar sintaxis
         run: python -m compileall -q app.py cambiador
-      - name: Ejecutar pruebas de regresión
+      - name: Probar planificador de adjuntos
+        run: python -m unittest tests.test_112d_attachment_planner
+      - name: Probar capacidad de paquetes PERSONA
+        run: python -m unittest tests.test_112d_vickia_package_capacity
+      - name: Probar reglas y construcción de prompts
+        run: python -m unittest tests.test_112d_prompt_rule_coverage
+      - name: Probar flujo y división de referencias
+        run: python -m unittest tests.test_112d_split_pose_scope tests.test_112d_split_manual_modifiers
+      - name: Ejecutar batería completa
         run: python -m pytest -q tests
