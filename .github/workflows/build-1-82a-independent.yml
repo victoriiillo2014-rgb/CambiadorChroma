@@ -73,11 +73,12 @@ jobs:
           New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.82c independiente/Modelos_Prompts" | Out-Null
           New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.82c independiente/Diseños" | Out-Null
           @"
-          CAMBIADOR 1.82c — MODO VICKIA / MODO MONO (PRUEBA)
+          CAMBIADOR 1.82c — MODO VICKIA / MODO NORMAL (PRUEBA)
 
           Ejecuta Cambiador.exe.
-          Esta compilación incorpora la pregunta Modo VickIA al generar: Sí activa la
-          preparación VickIA existente; No la omite y especifica que BASE no lleva mono chroma.
+          Esta compilación incorpora la pregunta «¿Modo VickIA?» al generar: Sí activa la
+          preparación VickIA existente; No la omite y trabaja directamente sobre BASE,
+          aplicando únicamente los cambios seleccionados.
           Se conserva el flujo de referencias identificadas por categoría, el manual único y el límite de 10 adjuntos.
           Es una versión de pruebas y no sustituye tu instalación validada.
           "@ | Set-Content -Path "paquete/Cambiador 1.82c independiente/LEEME.txt" -Encoding utf8
