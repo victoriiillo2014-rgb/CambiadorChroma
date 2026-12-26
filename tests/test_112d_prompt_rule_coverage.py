@@ -182,14 +182,15 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn('elif not getattr(self, "_skip_vickia_preparation", False):', generator)
         self.assertIn("La persona de BASE NO lleva mono chroma", PROMPTS)
 
-    def test_persona_keeps_hair_only_and_nails_only_without_clothing_preparation(self):
+    def test_nail_references_remain_a_normal_category_without_a_base_nails_mode(self):
+        self.assertIn('("unas_manos", "unas_pies")', PROMPTS)
+        self.assertIn('if self._is_persona_nail_only_request():', PROMPTS)
+        self.assertNotIn('base_description.lower() == "solo uñas"', APP)
+        self.assertNotIn('base_description.lower() == "solo uñas"', PROMPTS)
+        self.assertIn('"UÑAS"', PROMPTS)
         self.assertIn("def _is_persona_hair_only_request(self):", PROMPTS)
-        self.assertIn("def _is_persona_nail_only_request(self):", PROMPTS)
-        self.assertIn('"clothing_var": ("Otros",)', PROMPTS)
-        self.assertIn('"garment_length_var": (AUTO,)', PROMPTS)
         self.assertIn("hair_mode = (", APP)
         self.assertIn("and not hair_mode", APP)
-        self.assertIn("or self._is_persona_nail_only_request()", PROMPTS)
 
     def test_all_attachment_checks_use_the_single_manual_and_enforce_ten_file_limit(self):
         self.assertIn("attached_files = len(order) + (3 if index == 0 else 2)", APP)
@@ -220,18 +221,17 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertNotIn("secondary_inspiration_line_es()", detailed_source)
         self.assertNotIn("secondary_inspiration_line_en()", PROMPTS)
 
-    def test_nail_only_mode_uses_its_dedicated_prompt_without_a_duplicate_block(self):
+    def test_nail_specific_prompt_is_internal_and_not_a_base_photo_mode(self):
         start = PROMPTS.index("def build_prompt_nails(self):")
         end = PROMPTS.index("def build_prompt_detailed(self):", start)
         nail_source = PROMPTS[start:end]
-        self.assertIn("MODO SOLO UÑAS", nail_source)
+        self.assertIn("ALCANCE DE LA EDICIÓN DE UÑAS", nail_source)
         self.assertIn("FUENTES INDEPENDIENTES", nail_source)
         self.assertIn("COMPROBACIÓN FINAL OBLIGATORIA DE ANATOMÍA Y UÑAS", nail_source)
+        self.assertNotIn("MODO SOLO UÑAS", nail_source)
         detailed_source = PROMPTS[end:]
-        self.assertIn('if self.base_is_normal and self.base_description.lower() == "solo uñas":\n            return self.build_prompt_nails()', detailed_source)
-        detailed_builder_end = PROMPTS.index(GENERATOR2)
-        detailed_builder = PROMPTS[end:detailed_builder_end]
-        self.assertEqual(detailed_builder.count('if self.base_is_normal and self.base_description.lower() == "solo uñas":'), 1)
+        self.assertNotIn('if self.base_is_normal and self.base_description.lower() == "solo uñas":', detailed_source)
+        self.assertIn("if self._is_persona_nail_only_request():", PROMPTS)
 
 
     def test_generic_image_instruction_does_not_conflict_with_dynamic_phases(self):
