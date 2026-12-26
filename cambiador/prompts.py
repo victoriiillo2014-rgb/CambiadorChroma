@@ -809,10 +809,62 @@ class PromptMixin:
         parts.append("Integra a la persona BASE con escala, contacto físico, iluminación, sombras, reflejos y perspectiva correctos")
         return "\n\n" + " ".join(parts)
 
+    def _is_persona_nail_only_request(self):
+        """Reconoce una petición limitada a uñas sin pedir un segundo tipo de fotografía."""
+        if not getattr(self, "slots", None) or self.slots.get("base") is None:
+            return False
+        nail_reference = any(
+            self.slots.get(key) is not None and self.slots[key].image is not None
+            for key in ("unas_manos", "unas_pies")
+        )
+        nail_adjustment = bool(self.nail_description())
+        if not (nail_reference or nail_adjustment):
+            return False
+        if any(
+            slot.image is not None
+            for key, slot in self.slots.items()
+            if key not in ("base", "unas_manos", "unas_pies")
+        ):
+            return False
+        if getattr(self, "accessories", []) or getattr(self, "tattoos", []):
+            return False
+        if getattr(self, "makeup_references", []):
+            return False
+        if getattr(self, "skin_reference_image", None) is not None:
+            return False
+        extra = getattr(self, "extra", None)
+        if extra is not None and extra.get("1.0", "end").strip():
+            return False
+        if any(variable.get() for variable in getattr(self, "check_vars", {}).values()):
+            return False
+        defaults = {
+            "chest_var": ("Sin cambios", "Sin editar", ""),
+            "figure_var": ("Sin cambios", "Sin editar", ""),
+            "height_var": ("Sin cambios", "Sin editar", ""),
+            "build_var": ("Sin cambios", "Sin editar", ""),
+            "skin_tone_var": ("Automático", "Auto", ""),
+            "hair_color_var": ("Automático", "Auto", ""),
+            "bangs_var": ("Automático", "Auto", ""),
+            "hairstyle_var": ("Automático", "Auto", ""),
+            "hair_length_var": ("Automático", "Auto", ""),
+        }
+        for name, allowed in defaults.items():
+            variable = getattr(self, name, None)
+            if variable is not None and variable.get() not in allowed:
+                return False
+        for name in ("hair_custom_var", "hair_fantasy_var", "skin_custom_var"):
+            variable = getattr(self, name, None)
+            if variable is not None and variable.get().strip():
+                return False
+        return True
+
     def build_prompt(self):
         """Devuelve el mensaje con reglas comunes y mapa verificable de referencias."""
         self._save_tattoo_location()
-        if self.base_is_normal and self.base_description.lower() == "solo uñas":
+        if (
+            (self.base_is_normal and self.base_description.lower() == "solo uñas")
+            or self._is_persona_nail_only_request()
+        ):
             prompt, order = self.build_prompt_nails()
             prompt = self.add_general_visual_rules_instruction(prompt)
             return self._clean_prompt_text(prompt), order
