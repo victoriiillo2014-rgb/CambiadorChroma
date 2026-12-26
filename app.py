@@ -1459,39 +1459,6 @@ class App(PromptMixin, BaseTk):
         self.wait_window(win)
         return result["value"]
 
-    def choose_normal_photo_mode(self):
-        """Pide el tipo concreto de foto cuando no se utiliza el mono chroma."""
-        win = tk.Toplevel(self)
-        win.title("Tipo de fotografía")
-        win.transient(self)
-        win.resizable(False, False)
-        win.grab_set()
-        ttk.Label(win, text="¿Qué tipo de foto vas a utilizar?").grid(
-            row=0, column=0, padx=16, pady=(14, 6), sticky="w"
-        )
-        value = tk.StringVar(value="Con ropa")
-        combo = ttk.Combobox(
-            win, textvariable=value,
-            values=["Con ropa", "Solo peinado", "Solo uñas"],
-            state="readonly", width=22,
-        )
-        combo.grid(row=1, column=0, padx=16, pady=4, sticky="ew")
-        result = {"value": None}
-        def accept():
-            result["value"] = value.get()
-            win.destroy()
-        def cancel():
-            win.destroy()
-        buttons = ttk.Frame(win)
-        buttons.grid(row=2, column=0, padx=16, pady=(6, 14), sticky="e")
-        ttk.Button(buttons, text="Cancelar", command=cancel).pack(side="right", padx=(6, 0))
-        ttk.Button(buttons, text="Continuar", command=accept).pack(side="right")
-        win.bind("<Return>", lambda _e: accept())
-        win.bind("<Escape>", lambda _e: cancel())
-        self._center_window(win, self)
-        self.wait_window(win)
-        return result["value"]
-
     def _next_tattoo_number(self):
         self.tattoo_counter += 1
         return self.tattoo_counter
