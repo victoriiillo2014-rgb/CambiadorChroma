@@ -68,24 +68,24 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.83d" | Out-Null
-          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.83d/" -Recurse -Force
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.83d/Modelos_Prompts" | Out-Null
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.83d/Diseños" | Out-Null
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.83e" | Out-Null
+          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.83e/" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.83e/Modelos_Prompts" | Out-Null
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.83e/Diseños" | Out-Null
           @"
-          CAMBIADOR 1.83d — MODO VICKIA / MODO NORMAL (DEFINITIVA)
+          CAMBIADOR 1.83e — MODO VICKIA / MODO NORMAL (DEFINITIVA)
 
           Ejecuta Cambiador.exe.
           Esta compilación incorpora la pregunta «¿Modo VickIA?» al generar: Sí activa la
           preparación VickIA existente; No la omite y trabaja directamente sobre BASE,
           aplicando únicamente los cambios seleccionados.
           Se conserva el flujo de referencias identificadas por categoría, el manual único y el límite de 10 adjuntos.
-          Versión 1.83d definitiva de esta rama. Antes de sustituir tu instalación habitual, comprueba el funcionamiento visual en Windows.
-          "@ | Set-Content -Path "paquete/Cambiador 1.83d/LEEME.txt" -Encoding utf8
-          Compress-Archive -Path "paquete/Cambiador 1.83d/*" -DestinationPath "Cambiador-1.83e-definitiva.zip" -Force
+          Versión 1.83e definitiva de esta rama. Antes de sustituir tu instalación habitual, comprueba el funcionamiento visual en Windows.
+          "@ | Set-Content -Path "paquete/Cambiador 1.83e/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete/Cambiador 1.83e/*" -DestinationPath "Cambiador-1.83e-definitiva.zip" -Force
       - name: Publicar ZIP definitivo
         uses: actions/upload-artifact@v4
         with:
           name: Cambiador-1.83d-definitiva
-          path: Cambiador-1.83d-definitiva.zip
+          path: Cambiador-1.83e-definitiva.zip
           if-no-files-found: error
