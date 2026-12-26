@@ -11,6 +11,8 @@ PROMPTS += "\n" + GENERATOR2
 APP = (ROOT / "app.py").read_text(encoding="utf-8")
 VIEWS = (ROOT / "cambiador" / "vistas_imagen.py").read_text(encoding="utf-8")
 BUILD_WORKFLOW = (ROOT / ".github" / "workflows" / "build-1-82a-independent.yml").read_text(encoding="utf-8")
+VERSION_SOURCE = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
+VERSION_INFO = (ROOT / "version_info.txt").read_text(encoding="utf-8")
 
 
 class PromptModeRuleCoverageTests(unittest.TestCase):
@@ -243,6 +245,45 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("lines.extend(self.fidelity_lines_es(include_global_overrides=False))", detailed_source)
         self.assertNotIn("secondary_inspiration_line_es()", detailed_source)
         self.assertNotIn("secondary_inspiration_line_en()", PROMPTS)
+
+    def test_unselected_hand_and_foot_nails_are_preserved_from_base(self):
+        rules = "\\n".join(PromptMixin.fidelity_lines_es(include_global_overrides=False))
+        for phrase in (
+            "CONSERVACIÓN DE UÑAS ORIGINALES DE BASE",
+            "UÑAS DE MANOS no está seleccionada",
+            "uñas originales de ambas manos",
+            "UÑAS DE PIES",
+            "uñas originales de la otra",
+            "No las elimines, ocultes, simplifiques",
+        ):
+            self.assertIn(phrase, rules)
+        self.assertIn("uñas originales de esa zona siguen presentes e intactas", PROMPTS)
+
+    def test_hair_reference_cannot_change_base_face_or_body_anatomy(self):
+        rules = "\\n".join(PromptMixin.fidelity_lines_es(include_global_overrides=False))
+        for phrase in (
+            "ANATOMÍA CORPORAL DE BASE — INALTERABLE SALVO CAMBIO EXPRESO",
+            "longitudes, anchuras, articulaciones",
+            "Una referencia POSE puede cambiar exclusivamente la postura y orientación",
+        ):
+            self.assertIn(phrase, rules)
+        for phrase in (
+            "contorno y forma de la cara",
+            "proporciones y distancias entre los ojos",
+            "pómulos, mandíbula, mentón y orejas",
+            "Mantén la expresión de BASE salvo que el usuario haya seleccionado expresamente",
+            "La referencia PEINADO aporta exclusivamente el cabello",
+        ):
+            self.assertIn(phrase, PROMPTS)
+
+    def test_1_83d_version_is_consistent_across_app_and_package_metadata(self):
+        self.assertIn('APP_VERSION = "1.83d"', VERSION_SOURCE)
+        self.assertIn('"CAMBIADOR_APP_VERSION", "1.83d"', APP)
+        self.assertIn("1.83d", VERSION_INFO)
+        self.assertIn("cambiador-1.83d-definitiva", BUILD_WORKFLOW)
+        self.assertIn("Cambiador-1.83d-definitiva", BUILD_WORKFLOW)
+        self.assertNotIn("1.82c", BUILD_WORKFLOW)
+
 
     def test_nail_specific_prompt_is_internal_and_not_a_base_photo_mode(self):
         start = PROMPTS.index("def build_prompt_nails(self):")
