@@ -890,7 +890,7 @@ class App(PromptMixin, BaseTk):
             variable.trace_add("write", lambda *_: self.update_hair_compatibility_notice())
         self.update_hair_compatibility_notice()
 
-        # En Modo Solo uñas, este mismo panel sustituye los ajustes de pelo
+        # En solicitudes limitadas a uñas, este mismo panel sustituye los ajustes de pelo
         # por la elección de la fuente del tono de piel.
         self.nail_skin_import_frame = ttk.LabelFrame(
             hair_f, text="Importar tono de piel", padding=6,
@@ -3641,7 +3641,7 @@ class App(PromptMixin, BaseTk):
             self.check_vars["reducir_falda_shorts"].set(False)
 
     def save_nail_skin_source_setting(self):
-        """Guarda la fuente elegida para el tono de piel del Modo Solo uñas."""
+        """Guarda la fuente elegida para el tono de piel en esta configuración."""
         self.cfg.setdefault("ajustes", {})["tono_piel_modo_unas"] = self.nail_skin_source_var.get()
         save_config(self.cfg)
 
