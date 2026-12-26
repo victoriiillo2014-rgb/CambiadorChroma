@@ -172,6 +172,15 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertNotIn("Copiar transformación con Vestidor", APP)
         self.assertNotIn("«Preparación chroma»", APP)
 
+    def test_persona_keeps_hair_only_and_nails_only_without_clothing_preparation(self):
+        self.assertIn("def _is_persona_hair_only_request(self):", PROMPTS)
+        self.assertIn("def _is_persona_nail_only_request(self):", PROMPTS)
+        self.assertIn('"clothing_var": ("Otros",)', PROMPTS)
+        self.assertIn('"garment_length_var": (AUTO,)', PROMPTS)
+        self.assertIn("hair_mode = (", APP)
+        self.assertIn("and not hair_mode", APP)
+        self.assertIn("or self._is_persona_nail_only_request()", PROMPTS)
+
     def test_all_attachment_checks_use_the_single_manual_and_enforce_ten_file_limit(self):
         self.assertIn("attached_files = len(order) + (3 if index == 0 else 2)", APP)
         self.assertIn("if len(files) > 10:", APP)
