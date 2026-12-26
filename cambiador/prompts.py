@@ -946,6 +946,8 @@ class PromptMixin:
         ):
             prompt, order = self.build_prompt_nails()
             prompt = self.add_general_visual_rules_instruction(prompt)
+            if getattr(self, "_skip_vickia_preparation", False):
+                prompt += "\\n\\nMODO MONO — BASE SIN MONO CHROMA: la persona de BASE NO lleva mono chroma. Trabaja directamente sobre la fotografía BASE, conserva la ropa que aparece en ella y aplica únicamente los cambios solicitados. No añadas un mono chroma ni conviertas la ropa en uno."
             return self._clean_prompt_text(prompt), order
         # Existe un único generador y una única fuente de instrucciones en castellano.
         # Se conserva la variable solo para compatibilidad con configuraciones antiguas.
@@ -1094,6 +1096,8 @@ class PromptMixin:
         prompt += "\n\n" + image_index_manifest(base_filename, order, language=self.prompt_language())
         prompt += "\n\n" + self.final_generation_review_line()
         prompt = self.add_general_visual_rules_instruction(prompt)
+        if getattr(self, "_skip_vickia_preparation", False):
+            prompt += "\\n\\nMODO MONO — BASE SIN MONO CHROMA: la persona de BASE NO lleva mono chroma. Trabaja directamente sobre la fotografía BASE, conserva la ropa que aparece en ella y aplica únicamente los cambios solicitados. No añadas un mono chroma ni conviertas la ropa en uno."
         return self._clean_prompt_text(prompt), order
     def build_prompts_two_phase(self, full_order=None):
         """Divide las referencias en dos partes consecutivas, respetando el orden real del prompt."""
