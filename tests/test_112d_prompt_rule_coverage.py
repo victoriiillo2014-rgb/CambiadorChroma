@@ -276,12 +276,25 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         ):
             self.assertIn(phrase, PROMPTS)
 
-    def test_1_83d_version_is_consistent_across_app_and_package_metadata(self):
-        self.assertIn('APP_VERSION = "1.83d"', VERSION_SOURCE)
-        self.assertIn('"CAMBIADOR_APP_VERSION", "1.83d"', APP)
-        self.assertIn("1.83d", VERSION_INFO)
-        self.assertIn("cambiador-1.83d-definitiva", BUILD_WORKFLOW)
-        self.assertIn("Cambiador-1.83d-definitiva", BUILD_WORKFLOW)
+    def test_all_anatomy_and_physical_traits_are_exclusive_to_base(self):
+        rules = "\\n".join(PromptMixin.fidelity_lines_es(include_global_overrides=False))
+        for phrase in (
+            "FUENTE ANATÓMICA ÚNICA — BLOQUEO TOTAL DE TODAS LAS REFERENCIAS",
+            "toda la anatomía y la apariencia física de la persona editada proceden exclusivamente de BASE",
+            "incluye expresamente a la persona que aparezca en POSE",
+            "cualquier persona visible en FONDO",
+            "configuración espacial de la postura",
+            "nunca el cuerpo o la anatomía de la persona fotografiada",
+            "ninguna fotografía de referencia puede activarlos ni definir su resultado",
+        ):
+            self.assertIn(phrase, rules)
+
+    def test_1_83e_version_is_consistent_across_app_and_package_metadata(self):
+        self.assertIn('APP_VERSION = "1.83e"', VERSION_SOURCE)
+        self.assertIn('"CAMBIADOR_APP_VERSION", "1.83e"', APP)
+        self.assertIn("1.83e", VERSION_INFO)
+        self.assertIn("cambiador-1.83e-definitiva", BUILD_WORKFLOW)
+        self.assertIn("Cambiador-1.83e-definitiva", BUILD_WORKFLOW)
         self.assertNotIn("1.82c", BUILD_WORKFLOW)
         self.assertNotIn("(PRUEBA)", BUILD_WORKFLOW)
         self.assertIn("(DEFINITIVA)", BUILD_WORKFLOW)
