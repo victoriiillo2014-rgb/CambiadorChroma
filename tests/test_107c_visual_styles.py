@@ -100,6 +100,8 @@ class VisualStylePromptTests(unittest.TestCase):
         self.assertIn("Manual_PERSONA.txt", text)
         self.assertIn("LECTURA OBLIGATORIA DEL MANUAL MAESTRO PERSONA", text)
         self.assertIn("INSTRUCCIONES CONCRETAS DE ESTA GENERACIÓN", text)
+        self.assertIn("\n\nINSTRUCCIONES CONCRETAS DE ESTA GENERACIÓN", text)
+        self.assertNotIn("\\n\\nINSTRUCCIONES CONCRETAS DE ESTA GENERACIÓN", text)
         self.assertIn("INSTRUCCIÓN DINÁMICA DE PRUEBA", text)
         self.assertNotIn("# TEXTO 1 — INTEGRIDAD VISUAL", text)
         self.assertNotIn("COMPLEMENTO DE INTEGRIDAD VISUAL — OCHO CAPAS DE INSPECCIÓN", text)
