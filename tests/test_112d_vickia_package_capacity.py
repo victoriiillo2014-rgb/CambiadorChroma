@@ -151,7 +151,7 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         end = APP.index("    def _copy_instructions_single(", start)
         method = APP[start:end]
         self.assertIn("if len(order) > 7 or len(order) + 3 > 10:", method)
-        self.assertIn("if len(order) > 7 or len(order) + 3 > 10:", method)
+        self.assertIn("if len(order) > 8 or len(order) + 2 > 10:", method)
         self.assertIn("if len(filenames) != len(set(filenames)):", method)
 
 
