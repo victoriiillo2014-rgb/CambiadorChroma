@@ -16,8 +16,6 @@ class Generador2:
 
     def build_prompt_detailed(self):
         """Genera un prompt completo en español y devuelve las referencias en orden de subida."""
-        if self.base_is_normal and self.base_description.lower() == "solo uñas":
-            return self.build_prompt_nails()
         adj = self.adjustment_lines()
         base = self.slots["base"].image
         base_width, base_height = base.size
