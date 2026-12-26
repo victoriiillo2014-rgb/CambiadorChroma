@@ -33,7 +33,7 @@ jobs:
           python -m pip install -r requirements-dev.txt
       - name: Comprobar sintaxis
         run: python -m compileall -q app.py cambiador
-      - name: Verificar pruebas de PERSONA y regresiones vigentes
+      - name: Verificar BASE, referencias y regresiones vigentes
         run: >-
           python -m pytest -q
           tests/test_107c_visual_styles.py
