@@ -187,6 +187,8 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn('if self._is_persona_nail_only_request():', PROMPTS)
         self.assertNotIn('base_description.lower() == "solo uñas"', APP)
         self.assertNotIn('base_description.lower() == "solo uñas"', PROMPTS)
+        self.assertIn('self.base_description = "con ropa"', APP)
+        self.assertNotIn('elif mode == "solo uñas":', PROMPTS)
         self.assertIn('"UÑAS"', PROMPTS)
         self.assertIn("def _is_persona_hair_only_request(self):", PROMPTS)
         self.assertIn("hair_mode = (", APP)
