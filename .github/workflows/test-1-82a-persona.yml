@@ -1,0 +1,33 @@
+name: Cambiador 1.82a — flujo PERSONA
+
+on:
+  push:
+    branches:
+      - cambiador-1.82a-persona-unico-flujo
+    paths:
+      - "app.py"
+      - "cambiador/**"
+      - "tests/**"
+      - "requirements.txt"
+      - "requirements-dev.txt"
+      - ".github/workflows/test-1-82a-persona.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-persona:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements-dev.txt
+      - name: Comprobar sintaxis
+        run: python -m compileall -q app.py cambiador
+      - name: Ejecutar pruebas de regresión
+        run: python -m pytest -q tests
