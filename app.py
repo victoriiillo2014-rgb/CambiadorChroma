@@ -3618,7 +3618,7 @@ class App(PromptMixin, BaseTk):
         has_base = bool(slots.get("base") and slots["base"].image is not None)
         base_people_widget = getattr(self, "base_import_people_check", None)
         if base_people_widget is not None:
-            base_people_enabled = has_base and not (self.base_is_normal and self.base_description.lower() == "solo uñas")
+            base_people_enabled = has_base
             base_people_widget.configure(state="normal" if base_people_enabled else "disabled")
         for widget in (getattr(self, "scene_people_check", None), getattr(self, "scene_aesthetic_check", None)):
             if widget is not None:
@@ -3672,8 +3672,7 @@ class App(PromptMixin, BaseTk):
         mode = self.base_description.lower() if self.base_is_normal else "chroma"
         upper_slot = getattr(self, "slots", {}).get("parte_arriba")
         eligible = (
-            mode != "solo uñas"
-            and self.upper_clothing_var.get() in ("Camiseta", "Top", "Sudadera")
+            self.upper_clothing_var.get() in ("Camiseta", "Top", "Sudadera")
             and upper_slot is not None
             and upper_slot.image is not None
         )
@@ -4066,10 +4065,7 @@ class App(PromptMixin, BaseTk):
         # PERSONA conserva la preparación técnica de fotos con ropa, pero no ofrece
         # una elección de modalidad. Las peticiones limitadas a uñas se resuelven
         # automáticamente cuando solo hay referencias/ajustes de uñas.
-        hand_mode = (
-            (self.base_is_normal and self.base_description.lower() == "solo uñas")
-            or self._is_persona_nail_only_request()
-        )
+        hand_mode = self._is_persona_nail_only_request()
         hair_mode = (
             (self.base_is_normal and self.base_description.lower() == "solo peinado")
             or self._is_persona_hair_only_request()
@@ -4088,16 +4084,6 @@ class App(PromptMixin, BaseTk):
         first_capacity, continuation_capacity = attachment_reference_capacities()
         if reference_count <= first_capacity:
             return self._copy_instructions_single()
-        if hand_mode:
-            messagebox.showerror(
-                "Demasiados adjuntos para Solo uñas",
-                f"Este modo necesita enviar {reference_count + 3} archivos y el máximo es 10. "
-                "No se dividirá automáticamente para evitar alterar su flujo especial.",
-                parent=self,
-            )
-            getattr(self, "_close_generation_wait", lambda: None)()
-            return
-
         remaining = reference_count - first_capacity
         part_count = 1 + (remaining + continuation_capacity - 1) // continuation_capacity
         accepted = messagebox.askokcancel(
@@ -4203,8 +4189,7 @@ class App(PromptMixin, BaseTk):
                 self.write_general_visual_rules_files(phase_dir)
                 if part_number == 1:
                     base_filename = (
-                        "original.jpg" if (self.base_is_normal and self.base_description.lower() == "solo uñas") or self._is_persona_nail_only_request()
-                        else ("original.jpg" if self.base_is_normal else "mono.jpg")
+                        "original.jpg" if self.base_is_normal or self._is_persona_nail_only_request() else "mono.jpg"
                     )
                     self.slots["base"].image.convert("RGB").save(
                         phase_dir / base_filename, "JPEG", quality=100, subsampling=0, optimize=True
@@ -5177,7 +5162,7 @@ class App(PromptMixin, BaseTk):
         prompt, order = self.build_prompt()
         if len(order) + 3 > 10:
             raise RuntimeError("El paquete único supera el máximo de 10 archivos contando Manual_PERSONA.txt, mensaje.txt y la foto BASE.")
-        base_filename = "original.jpg" if (self.base_is_normal and self.base_description.lower() == "solo uñas") or self._is_persona_nail_only_request() else ("original.jpg" if self.base_is_normal else "mono.jpg")
+        base_filename = "original.jpg" if self.base_is_normal or self._is_persona_nail_only_request() else "mono.jpg"
         listing = "\n".join(
             ["  1. Manual_PERSONA.txt — reglas generales y ocho capas de inspección",
              f"  2. {base_filename} — foto BASE original"]
