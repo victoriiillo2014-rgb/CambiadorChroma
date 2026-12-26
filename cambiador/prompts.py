@@ -1065,7 +1065,6 @@ class PromptMixin:
         prompt += "\n\n" + image_index_manifest(base_filename, order, language=self.prompt_language())
         prompt += "\n\n" + self.final_generation_review_line()
         prompt = self.add_general_visual_rules_instruction(prompt)
-        if getattr(self, "_skip_vickia_preparation", False):
         return self._clean_prompt_text(prompt), order
     def build_prompts_two_phase(self, full_order=None):
         """Divide las referencias en dos partes consecutivas, respetando el orden real del prompt."""
