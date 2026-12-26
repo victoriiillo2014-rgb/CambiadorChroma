@@ -5072,7 +5072,7 @@ class App(PromptMixin, BaseTk):
                 package_note = f"\\n\\nSe conserva el paquete parcial en:\\n{package_dir}"
             log_note = f"\\n\\nRegistro técnico completo:\\n{log_path}" if log_path else ""
             messagebox.showerror(
-                "No se pudo crear el paquete de dos pasos",
+                "No se pudo preparar PERSONA",
                 "No se han podido guardar la preparación y la composición completa. "
                 "El error se ha registrado para localizar la operación que falla.\\n\\n"
                 f"Detalle: {e}" + package_note + log_note,
@@ -5089,22 +5089,22 @@ class App(PromptMixin, BaseTk):
             text=f"PERSONA y {len(composition_parts)} bloque(s) de composición listos: {package_dir}"
         )
         labels = [
-            "Copiar transformación con Vestidor" if is_vestido else "Copiar PERSONA"
+            "Copiar PERSONA — preparación" if is_vestido else "Copiar PERSONA — preparación chroma"
         ] + [
-            "Copiar composición" if index == 1 else f"Copiar continuación {index}"
+            "Copiar PERSONA — composición" if index == 1 else f"Copiar PERSONA — continuación {index}"
             for index in range(1, len(composition_parts) + 1)
         ]
         if is_vestido:
             intro = (
-                "Primero copia «Transformación con Vestidor» y envíala en una conversación nueva de la IA. "
+                "Primero copia «PERSONA — preparación» y envíala en una conversación nueva de la IA. "
                 "Cuando recibas la imagen de la persona con el mono azul en el vestidor VickIA, sin cambiar "
-                "de conversación, copia «Composición». La imagen recién generada será la BASE de continuidad; "
+                "de conversación, copia «PERSONA — composición». La imagen recién generada será la BASE de continuidad; "
                 "las referencias originales adjuntas en cada bloque conservan su función exclusiva. "
                 "Envía las continuaciones en orden y en esa misma conversación."
             )
         else:
             intro = (
-                "Primero copia «Preparación chroma» y envíala en una conversación nueva de la IA. "
+                "Primero copia «PERSONA — preparación chroma» y envíala en una conversación nueva de la IA. "
                 "Cuando recibas la imagen con el mono chroma, sin cambiar de conversación, copia «Composición». "
                 "La IA debe utilizar la imagen que acaba de generar como BASE de identidad y continuidad del bloque de composición. "
                 "La fotografía BASE original se adjunta automáticamente en cada bloque como referencia complementaria del fondo; "
@@ -5121,7 +5121,7 @@ class App(PromptMixin, BaseTk):
     @_busy_indicator
     def _copy_instructions_single(self):
         if not self.slots["base"].image:
-            messagebox.showwarning("Falta la foto", "Sube primero una fotografía base (con mono chroma o ropa normal).")
+            messagebox.showwarning("Falta la foto", "Sube primero la fotografía de PERSONA.")
             return
 
         self.cfg["estilo_imagen"] = self.image_style_var.get()
