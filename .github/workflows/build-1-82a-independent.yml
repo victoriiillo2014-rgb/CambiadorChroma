@@ -1,9 +1,9 @@
-name: Cambiador 1.83d — compilación definitiva
+name: Cambiador 1.83e — compilación definitiva
 
 on:
   workflow_dispatch:
   push:
-    branches: [cambiador-1.83d-definitiva]
+    branches: [cambiador-1.83e-definitiva]
     paths:
       - "app.py"
       - "cambiador/**"
@@ -82,7 +82,7 @@ jobs:
           Se conserva el flujo de referencias identificadas por categoría, el manual único y el límite de 10 adjuntos.
           Versión 1.83d definitiva de esta rama. Antes de sustituir tu instalación habitual, comprueba el funcionamiento visual en Windows.
           "@ | Set-Content -Path "paquete/Cambiador 1.83d/LEEME.txt" -Encoding utf8
-          Compress-Archive -Path "paquete/Cambiador 1.83d/*" -DestinationPath "Cambiador-1.83d-definitiva.zip" -Force
+          Compress-Archive -Path "paquete/Cambiador 1.83d/*" -DestinationPath "Cambiador-1.83e-definitiva.zip" -Force
       - name: Publicar ZIP definitivo
         uses: actions/upload-artifact@v4
         with:
