@@ -15,8 +15,8 @@ class AttachmentPlannerTests(unittest.TestCase):
             for index in range(count)
         ]
 
-    def test_generic_send_capacities_count_base_and_both_text_files(self):
-        self.assertEqual(attachment_reference_capacities(), (6, 7))
+    def test_generic_send_capacities_count_base_one_manual_and_message(self):
+        self.assertEqual(attachment_reference_capacities(), (7, 8))
 
     def test_vickia_capacities_count_repeated_anatomy_and_optional_background(self):
         self.assertEqual(
@@ -40,8 +40,8 @@ class AttachmentPlannerTests(unittest.TestCase):
 
     def test_planner_creates_as_many_parts_as_needed_without_losing_photos(self):
         chunks, first_capacity, continuation_capacity = plan_reference_chunks(self.refs(25))
-        self.assertEqual((first_capacity, continuation_capacity), (6, 7))
-        self.assertEqual([len(chunk) for chunk in chunks], [6, 7, 7, 5])
+        self.assertEqual((first_capacity, continuation_capacity), (7, 8))
+        self.assertEqual([len(chunk) for chunk in chunks], [7, 8, 8, 2])
         flattened = [item["filename"] for chunk in chunks for item in chunk]
         self.assertCountEqual(flattened, [item["filename"] for item in self.refs(25)])
         self.assertEqual(len(flattened), len(set(flattened)))
