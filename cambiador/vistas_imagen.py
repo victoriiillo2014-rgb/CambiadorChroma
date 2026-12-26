@@ -569,12 +569,33 @@ class ImageSlot(ttk.LabelFrame):
             )
         self.view._draw()
 
+    def _apply_persona_base_mode(self, image):
+        """Clasifica una BASE chroma o normal sin mostrar preguntas."""
+        app = self._controller()
+        if self is not app.slots.get("base") or image is None:
+            return
+        sample = image.convert("RGB").copy()
+        sample.thumbnail((180, 180), Image.Resampling.BILINEAR)
+        pixels = list(sample.getdata())
+        if not pixels:
+            return
+        green = blue = magenta = 0
+        for red, green_value, blue_value in pixels:
+            if green_value >= 80 and green_value > red * 1.25 and green_value > blue_value * 1.15:
+                green += 1
+            if blue_value >= 80 and blue_value > red * 1.20 and blue_value > green_value * 1.05:
+                blue += 1
+            if red >= 100 and blue_value >= 100 and green_value < min(red, blue_value) * 0.72:
+                magenta += 1
+        chroma_share = max(green, blue, magenta) / len(pixels)
+        app.base_is_normal = chroma_share < 0.18
+        app.base_description = "con ropa" if app.base_is_normal else ""
+        app.update_photo_mode_ui()
+        app.update_scene_controls()
     def _drop_file(self, event):
         try:
             paths = self._controller().tk.splitlist(event.data)
             if paths:
-                if self is self._controller().slots.get("base") and not self._ask_base_type():
-                    return "break"
                 self._load_path(paths[0])
         except Exception as e:
             messagebox.showerror("No se pudo cargar el archivo", str(e), parent=self._controller())
@@ -613,47 +634,9 @@ class ImageSlot(ttk.LabelFrame):
         ttk.Button(win, text="Cerrar", command=win.destroy).grid(row=3, column=0, pady=(0, 10))
         win.bind("<Escape>", lambda _e: win.destroy())
 
-    def _ask_base_type(self):
-        if self is not self._controller().slots.get("base"):
-            return True
-        answer = messagebox.askyesnocancel(
-            "Tipo de fotografía",
-            "¿La foto base muestra a una persona con mono chroma?\n\nSí = mono chroma\nNo = elegir tipo de foto",
-            parent=self._controller(),
-        )
-        if answer is None:
-            return False
-        if answer:
-            self._controller().base_is_normal = False
-            self._controller().base_description = ""
-            self._controller().update_photo_mode_ui()
-            self._controller().update_scene_controls()
-            return True
-
-        mode = self._controller().choose_normal_photo_mode()
-        if mode is None:
-            return False
-        self._controller().base_is_normal = True
-        self._controller().base_description = mode.lower()
-        # Aplicar el modo inmediatamente, sin esperar a que se cargue la foto base.
-        self._controller().update_photo_mode_ui()
-        self._controller().update_scene_controls()
-        return True
-
     def choose(self):
         if not self.enabled:
             return
-        try:
-            if not self._ask_base_type():
-                return
-        except Exception as e:
-            messagebox.showerror(
-                "No se pudo continuar",
-                f"Ha fallado la selección del tipo de foto base:\\n{e}",
-                parent=self._controller(),
-            )
-            return
-
         # En Windows, abrir el diálogo nativo de archivos dentro de la misma
         # llamada que acaba de cerrar otro diálogo modal puede dejarlo sin abrir.
         # Diferirlo al siguiente ciclo de eventos garantiza que el modal anterior
@@ -795,7 +778,7 @@ class ImageSlot(ttk.LabelFrame):
             if self is self._controller().slots.get("parte_arriba"):
                 self._controller().update_bare_legs_option()
             if self is self._controller().slots.get("base"):
-                self._controller().update_photo_mode_ui()
+                self._apply_persona_base_mode(img)
         except Exception as e:
             # Mostrar el traceback completo facilita identificar errores de atributos
             # que antes quedaban ocultos detrás de un mensaje demasiado breve.
@@ -808,8 +791,6 @@ class ImageSlot(ttk.LabelFrame):
 
     def paste(self):
         if not self.enabled:
-            return
-        if not self._ask_base_type():
             return
         try:
             data = ImageGrab.grabclipboard()
@@ -859,7 +840,7 @@ class ImageSlot(ttk.LabelFrame):
             if self is self._controller().slots.get("parte_arriba"):
                 self._controller().update_bare_legs_option()
             if self is self._controller().slots.get("base"):
-                self._controller().update_photo_mode_ui()
+                self._apply_persona_base_mode(data)
         elif isinstance(data, list) and data:
             self._load_path(data[0])
         else:
