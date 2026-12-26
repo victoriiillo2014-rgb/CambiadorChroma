@@ -283,6 +283,8 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("cambiador-1.83d-definitiva", BUILD_WORKFLOW)
         self.assertIn("Cambiador-1.83d-definitiva", BUILD_WORKFLOW)
         self.assertNotIn("1.82c", BUILD_WORKFLOW)
+        self.assertNotIn("(PRUEBA)", BUILD_WORKFLOW)
+        self.assertIn("(DEFINITIVA)", BUILD_WORKFLOW)
 
 
     def test_nail_specific_prompt_is_internal_and_not_a_base_photo_mode(self):
