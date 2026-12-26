@@ -38,6 +38,19 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("caída natural, dirección, orientación", PROMPTS)
         self.assertIn("No inventes, rediseñes, reorganices, espejes, voltees, inviertas", PROMPTS)
 
+    def test_hair_reference_preserves_parting_side_and_fall_direction(self):
+        rules = "\\n".join(PromptMixin.fidelity_lines_es(include_global_overrides=False))
+        for phrase in (
+            "posición de la raya",
+            "el lado hacia el que se abre",
+            "la dirección en que cae cada sección",
+            "distribución y asimetría de los mechones",
+            "por delante o por detrás de cada hombro",
+            "no espejes, inviertas, centres la raya",
+            "sin alterar la geometría, raya, dirección de caída",
+        ):
+            self.assertIn(phrase, rules)
+
     def test_hair_reference_keeps_exact_spatial_trajectory_of_tied_styles(self):
         rules = "\\n".join(PromptMixin.fidelity_lines_es())
         for phrase in (
