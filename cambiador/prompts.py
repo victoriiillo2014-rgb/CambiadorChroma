@@ -923,7 +923,6 @@ class PromptMixin:
             prompt, order = self.build_prompt_nails()
             prompt = self.add_general_visual_rules_instruction(prompt)
             if getattr(self, "_skip_vickia_preparation", False):
-                prompt += "\n\nMODO MONO — BASE SIN MONO CHROMA: La persona de BASE NO lleva mono chroma. Trabaja directamente sobre la fotografía BASE, conserva la ropa que aparece en ella y aplica únicamente los cambios solicitados. No añadas un mono chroma ni conviertas la ropa en uno."
             return self._clean_prompt_text(prompt), order
         # Existe un único generador y una única fuente de instrucciones en castellano.
         # Se conserva la variable solo para compatibilidad con configuraciones antiguas.
@@ -1068,7 +1067,6 @@ class PromptMixin:
         prompt += "\n\n" + self.final_generation_review_line()
         prompt = self.add_general_visual_rules_instruction(prompt)
         if getattr(self, "_skip_vickia_preparation", False):
-            prompt += "\n\nMODO MONO — BASE SIN MONO CHROMA: La persona de BASE NO lleva mono chroma. Trabaja directamente sobre la fotografía BASE, conserva la ropa que aparece en ella y aplica únicamente los cambios solicitados. No añadas un mono chroma ni conviertas la ropa en uno."
         return self._clean_prompt_text(prompt), order
     def build_prompts_two_phase(self, full_order=None):
         """Divide las referencias en dos partes consecutivas, respetando el orden real del prompt."""
@@ -1699,7 +1697,10 @@ class PromptMixin:
         else:
             lines.append("ANÁLISIS DE PERSONAS EN FOTO BASE — IMPORTAR DESACTIVADO: examina toda la fotografía BASE, identifica a la persona principal que se está editando y elimina de la composición a cualquier otra persona. Reconstruye de forma natural las zonas que ocupaban utilizando el entorno visible. Conserva a la persona principal y su identidad BASE; no añadas personas de reemplazo ni duplicados.")
         if self.base_is_normal:
-            lines.append(f"TIPO DE FOTO SIN CHROMA INDICADO POR EL USUARIO: {self.base_description or 'persona con ropa normal'}.")
+            if getattr(self, "_skip_vickia_preparation", False):
+                lines.append(f"DESCRIPCIÓN DE LA BASE INDICADA POR EL USUARIO: {self.base_description or 'persona con ropa'}.")
+            else:
+                lines.append(f"TIPO DE FOTO SIN CHROMA INDICADO POR EL USUARIO: {self.base_description or 'persona con ropa normal'}.")
             if not getattr(self, "_skip_vickia_preparation", False):
                 lines.append("PASO PREVIO OBLIGATORIO — CONVERTIR LA ROPA EN MONO CHROMA: sustituye únicamente las prendas de la persona por un mono enterizo verde chroma uniforme y mate. Conserva sin reinterpretar la identidad, todos los rasgos faciales, la expresión, el peinado, la línea del cabello, el corte, la longitud, el volumen y la distribución del pelo, así como la anatomía, la silueta y las proporciones corporales originales de la BASE. No estilices, masculinices, feminices, adelgaces, ensanches, aumentes, reduzcas ni remodeles espontáneamente ninguna parte del cuerpo. Mantén también la piel visible, postura, manos, pies, iluminación, encuadre y fondo. No conviertas la piel en verde. El mono es una base técnica temporal, no el vestuario final.")
                 lines.append("PASO SIGUIENTE — APLICAR LOS CAMBIOS: sustituye el mono chroma por las prendas seleccionadas y reconstruye como piel natural las zonas que deban quedar descubiertas. La anatomía final debe seguir siendo la de la BASE; solo puede cambiar en los aspectos corporales que el usuario haya solicitado expresamente mediante los selectores o casillas de la aplicación. Aplica exclusivamente esos cambios y conserva intacto todo lo demás. Adapta las prendas a ese cuerpo, nunca remodeles el cuerpo para adaptarlo a la ropa.")
@@ -1816,7 +1817,7 @@ class PromptMixin:
             if self.bare_legs_requested():
                 clothing_detail += " PIERNAS DESCUBIERTAS: aplica la misma regla de piernas descubiertas que en Body: deja las piernas al descubierto desde el borde real de la prenda de baño, sin añadir pantalón, leggings, medias ni otra cobertura inferior. Respeta exactamente el corte y la cobertura del bikini o bañador de referencia."
         else:
-            clothing_detail += " Examina la referencia de ropa con atención y extrae solo la prenda: tipo, silueta, patrón de corte, escote, tirantes/mangas, largo, ajuste, colores, tejido, brillo, textura, estampado, costuras y adornos visibles. No copies a la persona, su cara, su cuerpo ni el fondo de esa referencia. Sustituye el mono chroma por la prenda o conjunto generado y ajústalo a la anatomía y pose reales de la BASE."
+            clothing_detail += " Examina la referencia de ropa con atención y extrae solo la prenda: tipo, silueta, patrón de corte, escote, tirantes/mangas, largo, ajuste, colores, tejido, brillo, textura, estampado, costuras y adornos visibles. No copies a la persona, su cara, su cuerpo ni el fondo de esa referencia. " + ("Sustituye únicamente la ropa correspondiente por la prenda o conjunto generado y ajústalo a la anatomía y pose reales de la BASE." if getattr(self, "_skip_vickia_preparation", False) else "Sustituye el mono chroma por la prenda o conjunto generado y ajústalo a la anatomía y pose reales de la BASE.")
         clothing_desc = self.clothing_description()
         if clothing_desc:
             clothing_detail += " Los ajustes de largo y mangas seleccionados en la aplicación tienen prioridad sobre la referencia en esos aspectos."
