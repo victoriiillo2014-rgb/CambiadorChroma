@@ -238,8 +238,8 @@ def ordered_package_files(package_dir, base_filename, references, include_messag
 
 def attachment_reference_capacities(
     max_attachments=10,
-    first_fixed_attachments=4,
-    continuation_fixed_attachments=3,
+    first_fixed_attachments=3,
+    continuation_fixed_attachments=2,
     first_reserved_attachments=0,
     continuation_reserved_attachments=0,
 ):
