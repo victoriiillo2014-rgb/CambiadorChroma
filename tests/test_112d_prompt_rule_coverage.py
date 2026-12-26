@@ -289,12 +289,50 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         ):
             self.assertIn(phrase, rules)
 
+    def test_pose_reference_and_background_pose_fallback_copy_only_spatial_pose(self):
+        rules = "\\n".join(PromptMixin.fidelity_lines_es(include_global_overrides=False))
+        required = (
+            "FUENTE EXCLUSIVA DE LA POSTURA — SOLO CONFIGURACIÓN ESPACIAL, NUNCA LA PERSONA",
+            "extrae de ella únicamente la postura corporal",
+            "NADA DE SU APARIENCIA",
+            "identidad, cara, facciones, ojos, nariz, boca, mandíbula, expresión, mirada",
+            "Si no existe fotografía POSE y se utiliza como alternativa",
+            "solo su configuración espacial de postura y absolutamente nada de la persona en sí",
+            "La cara, identidad, expresión, piel y todos los rasgos físicos",
+        )
+        for phrase in required:
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, rules)
+        start = PROMPTS.index("AUTORIDAD FINAL DE LA POSTURA CORPORAL — ORDEN ESTRICTO DE PRIORIDAD")
+        end = PROMPTS.index("BLOQUEO DEL CABELLO ORIGINAL DE BASE", start)
+        final_authority = PROMPTS[start:end]
+        for phrase in (
+            "SOLO SE COPIA LA POSTURA, NUNCA LA PERSONA",
+            "prohibido tomar de POSE o de la persona de FONDO su identidad",
+            "el rostro, identidad, expresión y mirada siguen siendo los de BASE",
+        ):
+            self.assertIn(phrase, final_authority)
+
+    def test_base_nails_are_kept_when_their_zone_was_not_explicitly_changed(self):
+        rules = "\\n".join(PromptMixin.fidelity_lines_es(include_global_overrides=False))
+        for phrase in (
+            "CONSERVACIÓN REFORZADA DE UÑAS DE BASE — SI EXISTEN Y NO SE HA PEDIDO CAMBIARLAS",
+            "si BASE muestra uñas en manos o pies",
+            "conserva esas uñas originales de BASE",
+            "aunque la postura cambie",
+            "No las borres, ocultes, acortes, simplifiques",
+            "sustituyas por uñas de POSE, FONDO u otra referencia",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, rules)
+        self.assertIn("UÑAS DE BASE: si BASE muestra uñas", PROMPTS)
+
     def test_1_83e_version_is_consistent_across_app_and_package_metadata(self):
-        self.assertIn('APP_VERSION = "1.83e"', VERSION_SOURCE)
-        self.assertIn('"CAMBIADOR_APP_VERSION", "1.83e"', APP)
-        self.assertIn("1.83e", VERSION_INFO)
-        self.assertIn("cambiador-1.83e-definitiva", BUILD_WORKFLOW)
-        self.assertIn("Cambiador-1.83e-definitiva", BUILD_WORKFLOW)
+        self.assertIn('APP_VERSION = "1.83f"', VERSION_SOURCE)
+        self.assertIn('"CAMBIADOR_APP_VERSION", "1.83f"', APP)
+        self.assertIn("1.83f", VERSION_INFO)
+        self.assertIn("cambiador-1.83f-definitiva", BUILD_WORKFLOW)
+        self.assertIn("Cambiador-1.83f-definitiva", BUILD_WORKFLOW)
         self.assertNotIn("1.82c", BUILD_WORKFLOW)
         self.assertNotIn("(PRUEBA)", BUILD_WORKFLOW)
         self.assertIn("(DEFINITIVA)", BUILD_WORKFLOW)
