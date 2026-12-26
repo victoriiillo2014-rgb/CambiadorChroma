@@ -5162,7 +5162,7 @@ class App(PromptMixin, BaseTk):
         prompt, order = self.build_prompt()
         if len(order) + 3 > 10:
             raise RuntimeError("El paquete único supera el máximo de 10 archivos contando Manual_PERSONA.txt, mensaje.txt y la foto BASE.")
-        base_filename = "original.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas" else ("original.jpg" if self.base_is_normal else "mono.jpg")
+        base_filename = "original.jpg" if (self.base_is_normal and self.base_description.lower() == "solo uñas") or self._is_persona_nail_only_request() else ("original.jpg" if self.base_is_normal else "mono.jpg")
         listing = "\n".join(
             ["  1. Manual_PERSONA.txt — reglas generales y ocho capas de inspección",
              f"  2. {base_filename} — foto BASE original"]
