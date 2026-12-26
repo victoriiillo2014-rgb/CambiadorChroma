@@ -5105,7 +5105,7 @@ class App(PromptMixin, BaseTk):
         else:
             intro = (
                 "Primero copia «PERSONA — preparación chroma» y envíala en una conversación nueva de la IA. "
-                "Cuando recibas la imagen con el mono chroma, sin cambiar de conversación, copia «Composición». "
+                "Cuando recibas la imagen con el mono chroma, sin cambiar de conversación, copia «PERSONA — composición». "
                 "La IA debe utilizar la imagen que acaba de generar como BASE de identidad y continuidad del bloque de composición. "
                 "La fotografía BASE original se adjunta automáticamente en cada bloque como referencia complementaria del fondo; "
                 "no la utilices para sustituir la identidad de la persona del mono ni vuelvas a seleccionar manualmente las referencias. "
