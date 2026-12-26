@@ -3876,6 +3876,11 @@ class App(PromptMixin, BaseTk):
             messagebox.showwarning("Falta la foto", "Sube primero la fotografía de PERSONA.", parent=self)
             getattr(self, "_close_generation_wait", lambda: None)()
             return
+        self._skip_vickia_preparation = not messagebox.askyesno(
+            "Modo VickIA?",
+            "¿Quieres activar el protocolo de preparación VickIA antes de generar?",
+            parent=self,
+        )
         getattr(self, "_begin_generation_wait", lambda: None)()
         style_var = getattr(self, "image_style_var", None)
         if style_var is not None and style_var.get() == "Funko":
@@ -4072,6 +4077,7 @@ class App(PromptMixin, BaseTk):
         if (
             self.base_is_normal
             and self.base_description.lower() == "con ropa"
+            and not getattr(self, "_skip_vickia_preparation", False)
             and not hand_mode
             and not hair_mode
         ):
