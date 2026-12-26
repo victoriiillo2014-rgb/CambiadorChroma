@@ -842,6 +842,11 @@ class PromptMixin:
             "figure_var": ("Sin cambios", "Sin editar", ""),
             "height_var": ("Sin cambios", "Sin editar", ""),
             "build_var": ("Sin cambios", "Sin editar", ""),
+            "clothing_var": ("Otros",),
+            "upper_clothing_var": (UPPER_CLOTHING_TYPES[0],),
+            "lower_clothing_var": (LOWER_CLOTHING_TYPES[0],),
+            "garment_length_var": (AUTO,),
+            "sleeves_var": (AUTO,),
             "skin_tone_var": ("Automático", "Auto", ""),
             "hair_color_var": ("Automático", "Auto", ""),
             "bangs_var": ("Automático", "Auto", ""),
@@ -855,6 +860,10 @@ class PromptMixin:
         for name in ("hair_custom_var", "hair_fantasy_var", "skin_custom_var"):
             variable = getattr(self, name, None)
             if variable is not None and variable.get().strip():
+                return False
+        for name in ("avoid_cleavage_var", "bare_legs_var"):
+            variable = getattr(self, name, None)
+            if variable is not None and variable.get():
                 return False
         return True
 
@@ -908,6 +917,11 @@ class PromptMixin:
             "figure_var": ("Sin cambios", "Sin editar", ""),
             "height_var": ("Sin cambios", "Sin editar", ""),
             "build_var": ("Sin cambios", "Sin editar", ""),
+            "clothing_var": ("Otros",),
+            "upper_clothing_var": (UPPER_CLOTHING_TYPES[0],),
+            "lower_clothing_var": (LOWER_CLOTHING_TYPES[0],),
+            "garment_length_var": (AUTO,),
+            "sleeves_var": (AUTO,),
             "skin_tone_var": ("Automático", "Auto", ""),
         }
         for name, allowed in defaults.items():
@@ -917,6 +931,10 @@ class PromptMixin:
         variable = getattr(self, "skin_custom_var", None)
         if variable is not None and variable.get().strip():
             return False
+        for name in ("avoid_cleavage_var", "bare_legs_var"):
+            variable = getattr(self, name, None)
+            if variable is not None and variable.get():
+                return False
         return True
 
     def build_prompt(self):
