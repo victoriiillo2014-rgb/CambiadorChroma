@@ -82,53 +82,29 @@ class PromptMixin:
         return main_content + "\n\n" + complement_content
 
     def write_general_visual_rules_files(self, target_dir):
-        """Guarda copias separadas en el paquete sin alterar los dos documentos maestros."""
-        self.general_visual_rules_text()  # valida ambos antes de escribir ninguno
-        source_dir = self._integrity_rules_directory()
-        target_dir = Path(target_dir)
-        documents = (
-            ("Texto_1_Reglas_generales.txt", source_dir / "texto_1_integridad_visual.txt"),
-            ("Complemento_Integridad_Visual.txt", source_dir / "complemento_integridad_visual.txt"),
-        )
-        written = []
-        for filename, source_path in documents:
-            destination = target_dir / filename
-            content = source_path.read_text(encoding="utf-8")
-            destination.write_text(content, encoding="utf-8")
-            written.append(destination)
-        return tuple(written)
+        """Escribe un único manual maestro, conservando íntegros ambos textos fuente."""
+        content = self.general_visual_rules_text()
+        destination = Path(target_dir) / "Manual_PERSONA.txt"
+        destination.write_text(content, encoding="utf-8")
+        return (destination,)
 
     def add_general_visual_rules_instruction(self, prompt):
-        """Exige leer íntegramente los dos documentos que acompañan al paquete."""
-        self.general_visual_rules_text()
-        marker = "LECTURA OBLIGATORIA DE LOS DOS DOCUMENTOS — TEXTO 1 Y COMPLEMENTO"
+        """Indica que el manual maestro se adjunta como archivo independiente."""
+        self.general_visual_rules_text()  # valida los dos textos fuente antes de preparar el envío
+        marker = "LECTURA OBLIGATORIA DEL MANUAL MAESTRO PERSONA"
         if marker in prompt:
             return prompt
         instruction = (
-            marker + ": antes de generar, aplica íntegramente los dos documentos maestros incluidos a continuación en este mismo mensaje: "
-            "Texto_1_Reglas_generales.txt y Complemento_Integridad_Visual.txt. "
-            "El Texto 1 principal contiene las reglas generales y la autoridad del orden dinámico "
-            "de generación de la rama G. El Complemento desarrolla las ocho capas de inspección "
-            "y las comprobaciones ampliadas; debe aplicarse junto al Texto 1, siempre subordinado "
-            "a las instrucciones nuevas y al orden de G. Ambos documentos son obligatorios y "
-            "complementarios. Si existe cualquier diferencia o contradicción, prevalecen siempre "
-            "la lógica y las instrucciones dinámicas de G. Respeta los activadores, casillas, "
-            "recuadros y límites de autorización: una comprobación no concede permiso para "
-            "modificar una zona y ningún procedimiento especial se activa si no corresponde. "
-            "Todas las instrucciones, incluidas las de Funko y Moments, deben estar redactadas exclusivamente en castellano. "
-            "Los únicos textos en otro idioma serán palabras literales que deban aparecer impresas en el embalaje del diseño solicitado. "
-            "No dupliques instrucciones en dos idiomas ni mezcles idiomas dentro de un mismo bloque. "
-            "Conserva todo lo que ya sea correcto y corrige únicamente defectos reales confirmados."
+            marker + ": lee íntegramente el archivo adjunto Manual_PERSONA.txt antes de generar. "
+            "Contiene las reglas generales y las ocho capas de inspección; se aplica junto con "
+            "las instrucciones concretas de este mensaje. Las selecciones, referencias y límites "
+            "de autorización de esta generación determinan qué cambios están permitidos; el manual "
+            "protege todo lo demás. Una comprobación nunca autoriza por sí sola una modificación. "
+            "Todas las instrucciones deben estar redactadas exclusivamente en castellano, salvo "
+            "palabras literales que deban aparecer impresas en el diseño. No dupliques reglas ni "
+            "añadas cambios que el usuario no haya seleccionado. Conserva lo que ya sea correcto."
         )
-        complete_rules = self.general_visual_rules_text()
-        return (
-            instruction
-            + "\n\n===== INICIO ÍNTEGRO DE LOS DOCUMENTOS MAESTROS =====\n"
-            + complete_rules
-            + "\n===== FIN DE LOS DOCUMENTOS MAESTROS =====\n\n"
-            + "INSTRUCCIONES DINÁMICAS DE ESTA GENERACIÓN: aplica ahora las selecciones, referencias y prioridades concretas que siguen. Estas instrucciones dinámicas determinan qué cambios están autorizados y prevalecen cuando concretan una selección del usuario; los documentos maestros siguen protegiendo todo lo demás.\n\n"
-            + prompt
-        )
+        return instruction + "\\n\\nINSTRUCCIONES CONCRETAS DE ESTA GENERACIÓN:\\n\\n" + str(prompt or "").strip()
 
     def image_style_enabled(self):
         style_var = getattr(self, "image_style_var", None)
