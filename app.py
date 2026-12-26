@@ -4118,7 +4118,7 @@ class App(PromptMixin, BaseTk):
         accepted = messagebox.askokcancel(
             "Generación en varias partes",
             f"Hay {total_photo_count} fotografías contando la foto BASE. Cambiador lo dividirá en {part_count} partes.\n\n"
-            "Cada envío se calcula con un máximo de 10 adjuntos, contando Texto 1, el Complemento, mensaje.txt, la BASE cuando corresponda "
+            "Cada envío se calcula con un máximo de 10 adjuntos, contando Manual_PERSONA.txt, mensaje.txt, la BASE cuando corresponda "
             "y todas las fotografías adicionales que esa fase necesite. "
             f"La parte 1 admite hasta {first_capacity} referencias; las continuaciones, hasta {continuation_capacity}. "
             "Copia cada parte en orden y continúa siempre en la misma conversación de la IA; cada parte posterior "
@@ -4202,7 +4202,7 @@ class App(PromptMixin, BaseTk):
                     raise RuntimeError(
                         f"La parte {index + 1} supera su capacidad calculada de {reference_limit} referencias."
                     )
-                attached_files = len(order) + (4 if index == 0 else 3)
+                attached_files = len(order) + (3 if index == 0 else 2)
                 if attached_files > 10:
                     raise RuntimeError(
                         f"La parte {index + 1} necesitaría {attached_files} archivos; el máximo permitido es 10."
@@ -4252,13 +4252,10 @@ class App(PromptMixin, BaseTk):
         try:
             if os.name == "nt":
                 files = []
-                rules_path = phase_dir / "Texto_1_Reglas_generales.txt"
-                complement_path = phase_dir / "Complemento_Integridad_Visual.txt"
+                rules_path = phase_dir / "Manual_PERSONA.txt"
                 if not rules_path.is_file():
-                    raise OSError("Falta Texto_1_Reglas_generales.txt en esta parte.")
-                if not complement_path.is_file():
-                    raise OSError("Falta Complemento_Integridad_Visual.txt en esta parte.")
-                files.extend((str(rules_path), str(complement_path)))
+                    raise OSError("Falta Manual_PERSONA.txt en esta parte.")
+                files.append(str(rules_path))
                 if step_number == 1:
                     base_path = next(
                         (phase_dir / name for name in ("original.jpg", "mono.jpg")
@@ -4329,7 +4326,7 @@ class App(PromptMixin, BaseTk):
         ttk.Label(
             win,
             text=(intro_text or (
-                "Cada parte incluye el Texto 1 completo y las instrucciones específicas que corresponden a esa fase. "
+                "Cada parte incluye el Manual PERSONA completo y las instrucciones específicas que corresponden a esa fase. "
                 "Copia y envía la parte 1 en la conversación de la IA. Cuando recibas la imagen intermedia, copia y envía "
                 "la siguiente parte en esa misma conversación. Repite el proceso en orden hasta llegar a la última parte. "
                 "No adjuntes de nuevo la foto original en las continuaciones: la IA debe revisar y utilizar su último "
@@ -4547,8 +4544,8 @@ class App(PromptMixin, BaseTk):
             composition_parts = self.build_prompts_multi_phase(
                 full_order,
                 max_attachments=10,
-                first_fixed_attachments=3,
-                continuation_fixed_attachments=3,
+                first_fixed_attachments=2,
+                continuation_fixed_attachments=2,
                 # Se reserva exactamente un adjunto por bloque para volver a incluir la BASE original.
                 first_reserved_attachments=1,
                 continuation_reserved_attachments=1,
@@ -5119,10 +5116,10 @@ class App(PromptMixin, BaseTk):
         except Exception:
             pass
         self.status.configure(
-            text=f"Preparación chroma y {len(composition_parts)} bloque(s) de composición listos: {package_dir}"
+            text=f"PERSONA y {len(composition_parts)} bloque(s) de composición listos: {package_dir}"
         )
         labels = [
-            "Copiar transformación con Vestidor" if is_vestido else "Copiar preparación chroma"
+            "Copiar transformación con Vestidor" if is_vestido else "Copiar PERSONA"
         ] + [
             "Copiar composición" if index == 1 else f"Copiar continuación {index}"
             for index in range(1, len(composition_parts) + 1)
@@ -5147,7 +5144,7 @@ class App(PromptMixin, BaseTk):
         self._show_multi_phase_window(
             package_dir, phase_dirs, parts,
             step_labels=labels,
-            window_title="Preparación chroma y composición — Cambiador",
+            window_title="PERSONA — preparación y composición",
             intro_text=intro,
         )
 
@@ -5193,15 +5190,14 @@ class App(PromptMixin, BaseTk):
         }
         save_config(self.cfg)
         prompt, order = self.build_prompt()
-        if len(order) + 4 > 10:
-            raise RuntimeError("El paquete único supera el máximo de 10 archivos contando Texto 1, Complemento, mensaje.txt y la foto BASE.")
+        if len(order) + 3 > 10:
+            raise RuntimeError("El paquete único supera el máximo de 10 archivos contando Manual_PERSONA.txt, mensaje.txt y la foto BASE.")
         base_filename = "original.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas" else ("original.jpg" if self.base_is_normal else "mono.jpg")
         listing = "\n".join(
-            ["  1. Texto_1_Reglas_generales.txt — reglas generales obligatorias",
-             "  2. Complemento_Integridad_Visual.txt — ocho capas de inspección",
-             f"  3. {base_filename} — foto BASE original"]
-            + [f'  {i}. {item["filename"]} — {item["label"]}' for i, item in enumerate(order, 4)]
-            + [f"  {len(order) + 4}. mensaje.txt — Texto 2, prompt principal"]
+            ["  1. Manual_PERSONA.txt — reglas generales y ocho capas de inspección",
+             f"  2. {base_filename} — foto BASE original"]
+            + [f'  {i}. {item["filename"]} — {item["label"]}' for i, item in enumerate(order, 3)]
+            + [f"  {len(order) + 3}. mensaje.txt — encargo concreto de esta generación"]
         )
         try:
             package_dir = create_model_package(self.cfg)
@@ -5226,10 +5222,7 @@ class App(PromptMixin, BaseTk):
             return
         try:
             if os.name == "nt":
-                files = [
-                    str(package_dir / "Texto_1_Reglas_generales.txt"),
-                    str(package_dir / "Complemento_Integridad_Visual.txt"),
-                ]
+                files = [str(package_dir / "Manual_PERSONA.txt")]
                 base_path = package_dir / base_filename
                 files.append(str(base_path))
                 scene_path = package_dir / "Escenario_preparacion.jpg"
@@ -5241,6 +5234,13 @@ class App(PromptMixin, BaseTk):
                         files.append(str(reference_path))
                 message_path = package_dir / "mensaje.txt"
                 files.append(str(message_path))
+                if len(files) > 10:
+                    raise RuntimeError(
+                        f"El envío contiene {len(files)} adjuntos, incluido el escenario de preparación; "
+                        "el máximo permitido es 10."
+                    )
+                if len(files) != len(set(files)):
+                    raise RuntimeError("El envío contiene archivos duplicados.")
                 file_data, text_data = build_clipboard_payload(files, prompt)
                 publish_clipboard_payload(file_data, text_data)
             else:
@@ -5260,8 +5260,8 @@ class App(PromptMixin, BaseTk):
         _show_cambiador_info(
             self,
             "Paquete preparado",
-            "Se ha generado y copiado el paquete con Texto 1, el Complemento, las fotografías y mensaje.txt (Texto 2).\n\n"
-            "IMPORTANTE: comprueba que Texto_1_Reglas_generales.txt, Complemento_Integridad_Visual.txt y las fotografías aparecen como archivos adjuntos en el chat de la IA. Después pega el prompt (Texto 2). Pegar solo el texto NO envía los documentos ni las fotografías.\n\n"
+            "Se ha generado y copiado el paquete con Manual_PERSONA.txt, las fotografías y mensaje.txt (encargo concreto).\n\n"
+            "IMPORTANTE: comprueba que Manual_PERSONA.txt y las fotografías aparecen como archivos adjuntos en el chat de la IA. Después pega el encargo de mensaje.txt. Pegar solo el texto NO envía el manual ni las fotografías.\n\n"
             f"Carpeta: {package_dir}\n\n"
             f"Contenido: {listing}",
         )
