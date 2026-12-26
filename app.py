@@ -4058,15 +4058,18 @@ class App(PromptMixin, BaseTk):
             getattr(self, "_close_generation_wait", lambda: None)()
             return
 
-        # Las BASE con ropa se preparan en dos envíos consecutivos:
-        # primero se genera el mono chroma y después se compone sobre ese resultado.
-        # Solo uñas y el flujo Mono actual mantienen su comportamiento original.
-        if self.base_is_normal and self.base_description.lower() == "con ropa":
+        # PERSONA conserva la preparación técnica de fotos con ropa, pero no ofrece
+        # una elección de modalidad. Las peticiones limitadas a uñas se resuelven
+        # automáticamente cuando solo hay referencias/ajustes de uñas.
+        hand_mode = (
+            (self.base_is_normal and self.base_description.lower() == "solo uñas")
+            or self._is_persona_nail_only_request()
+        )
+        if self.base_is_normal and self.base_description.lower() == "con ropa" and not hand_mode:
             return self._copy_clothed_base_two_step(references)
 
         reference_count = len(references)
         total_photo_count = reference_count + 1
-        hand_mode = self.base_is_normal and self.base_description.lower() == "solo uñas"
         first_capacity, continuation_capacity = attachment_reference_capacities()
         if reference_count <= first_capacity:
             return self._copy_instructions_single()
@@ -4185,7 +4188,7 @@ class App(PromptMixin, BaseTk):
                 self.write_general_visual_rules_files(phase_dir)
                 if part_number == 1:
                     base_filename = (
-                        "original.jpg" if self.base_is_normal and self.base_description.lower() == "solo uñas"
+                        "original.jpg" if (self.base_is_normal and self.base_description.lower() == "solo uñas") or self._is_persona_nail_only_request()
                         else ("original.jpg" if self.base_is_normal else "mono.jpg")
                     )
                     self.slots["base"].image.convert("RGB").save(
