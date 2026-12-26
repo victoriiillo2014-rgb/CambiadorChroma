@@ -11,7 +11,7 @@ from cambiador.constantes import CONFIG_FILE
 
 class IndependentConfiguration112dTests(unittest.TestCase):
     def test_new_version_uses_its_own_configuration_file(self):
-        self.assertEqual(CONFIG_FILE.name, "Cambiador_1.82b_independiente_configuracion.json")
+        self.assertEqual(CONFIG_FILE.name, "Cambiador_1.82c_independiente_configuracion.json")
 
     def test_default_work_folder_is_unified_and_fixed_next_to_executable(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -69,7 +69,7 @@ class IndependentConfiguration112dTests(unittest.TestCase):
     def test_first_run_is_clean_and_marked_checkboxes_return_on_next_run(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            config_path = root / "Cambiador_1.82b_independiente_configuracion.json"
+            config_path = root / "Cambiador_1.82c_independiente_configuracion.json"
             directories = {
                 "modelos_prompts": str(root / "Modelos_Prompts"),
                 "imagenes": str(root / "Imágenes"),
