@@ -265,8 +265,8 @@ def attachment_reference_capacities(
 def plan_reference_chunks(
     references,
     max_attachments=10,
-    first_fixed_attachments=4,
-    continuation_fixed_attachments=3,
+    first_fixed_attachments=3,
+    continuation_fixed_attachments=2,
     first_reserved_attachments=0,
     continuation_reserved_attachments=0,
     priority_filenames=(),
