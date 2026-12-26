@@ -167,6 +167,10 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertNotIn("def choose_normal_photo_mode(", APP)
         self.assertIn("def _apply_persona_base_mode(self, image):", VIEWS)
         self.assertIn('("base", "1. PERSONA")', (ROOT / "cambiador" / "constantes.py").read_text(encoding="utf-8"))
+        self.assertIn("Copiar PERSONA — preparación", APP)
+        self.assertIn("Copiar PERSONA — composición", APP)
+        self.assertNotIn("Copiar transformación con Vestidor", APP)
+        self.assertNotIn("«Preparación chroma»", APP)
 
     def test_all_attachment_checks_use_the_single_manual_and_enforce_ten_file_limit(self):
         self.assertIn("attached_files = len(order) + (3 if index == 0 else 2)", APP)
