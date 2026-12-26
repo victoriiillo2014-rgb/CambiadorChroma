@@ -11,9 +11,16 @@ if getattr(__import__("sys"), "frozen", False):
 else:
     _APP_ROOT = Path(__file__).resolve().parent.parent
 _CONFIG_DIR = _APP_ROOT
+# La distribución independiente 1.83d conserva el nombre de configuración
+# de la edición independiente anterior para reutilizar las preferencias existentes.
+_DEFAULT_CONFIG_NAME = (
+    "Cambiador_1.82c_independiente_configuracion.json"
+    if os.environ.get("CAMBIADOR_INDEPENDIENTE_LIMPIO") == "1"
+    else f"Cambiador_{_VERSION_FOR_FILE}_configuracion.json"
+)
 CONFIG_FILE = Path(os.environ.get(
     "CAMBIADOR_CONFIG_FILE",
-    str(_CONFIG_DIR / f"Cambiador_{_VERSION_FOR_FILE}_configuracion.json")
+    str(_CONFIG_DIR / _DEFAULT_CONFIG_NAME)
 ))
 
 SLOTS = [
