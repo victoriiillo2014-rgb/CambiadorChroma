@@ -10,6 +10,7 @@ GENERATOR2 = (ROOT / "cambiador" / "generador_2.py").read_text(encoding="utf-8")
 PROMPTS += "\n" + GENERATOR2
 APP = (ROOT / "app.py").read_text(encoding="utf-8")
 VIEWS = (ROOT / "cambiador" / "vistas_imagen.py").read_text(encoding="utf-8")
+BUILD_WORKFLOW = (ROOT / ".github" / "workflows" / "build-1-82a-independent.yml").read_text(encoding="utf-8")
 
 
 class PromptModeRuleCoverageTests(unittest.TestCase):
@@ -197,6 +198,9 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("DESCRIPCIÓN DE LA BASE INDICADA POR EL USUARIO", PROMPTS)
         self.assertNotIn("Sustituye únicamente la ropa correspondiente", PROMPTS)
         self.assertNotIn("Sustituye exclusivamente la prenda o las prendas de la BASE", PROMPTS)
+        self.assertIn("MODO VICKIA / MODO NORMAL", BUILD_WORKFLOW)
+        self.assertNotIn("BASE no lleva mono chroma", BUILD_WORKFLOW)
+        self.assertNotIn("MODO MONO", BUILD_WORKFLOW)
 
     def test_nail_references_remain_a_normal_category_without_a_base_nails_mode(self):
         self.assertIn('("unas_manos", "unas_pies")', PROMPTS)
