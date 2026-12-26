@@ -4872,7 +4872,7 @@ class App(PromptMixin, BaseTk):
                     ).replace(
                         "original.jpg", "imagen 1 (resultado generado en el paso previo: BASE con mono chroma)"
                     )
-                    if len(order) > 6 or len(order) + 4 > 10:
+                    if len(order) > 7 or len(order) + 3 > 10:
                         raise RuntimeError(
                             f"La composición {index} supera el máximo de 10 adjuntos "
                             "o el límite de 8 referencias."
