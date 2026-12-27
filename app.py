@@ -4801,6 +4801,60 @@ class App(PromptMixin, BaseTk):
                 )
                 preparation_prompt += "\n\n" + "\n".join(clothing_lines)
                 preparation_order.extend(preparation_clothing_refs)
+
+            # Peluquería y Uñas muestran únicamente las referencias de su propia categoría
+            # en la tablet/libro de VickIA durante la preparación previa.
+            if scene == "Peluquería":
+                presentation_reference_names = {"peinado.jpg"}
+            elif scene == "Uñas":
+                presentation_reference_names = {"uñas_manos.jpg", "uñas_pies.jpg"}
+            else:
+                presentation_reference_names = set()
+
+            presentation_references = [
+                item for item in full_order
+                if str(item.get("filename", "")) in presentation_reference_names
+            ]
+            if presentation_references:
+                preparation_order.extend(presentation_references)
+                presentation_lines = [
+                    "PRESENTACIÓN VISUAL DE LA REFERENCIA ELEGIDA — TABLET O LIBRO DE VICKIA:"
+                ]
+                for image_number, item in enumerate(presentation_references, start=3):
+                    filename = str(item["filename"])
+                    label = str(item.get("label") or filename)
+                    presentation_lines.append(
+                        f"IMAGEN {image_number} = {filename} — {label}. "
+                        "Esta es la fotografía exacta que debe verse reproducida en la pantalla "
+                        "de la tablet o en una página del libro de referencias."
+                    )
+                if scene == "Peluquería":
+                    presentation_lines.append(
+                        "Coloca una tablet o un libro de referencias abierto, claramente visible y orientado "
+                        "hacia la cámara, junto a VickIA en el tocador. Muestra en él la fotografía de peinado "
+                        "seleccionada, nítida, reconocible y sin sustituirla por un dibujo inventado. "
+                        "VickIA la presenta como referencia para explicar el trabajo que va a realizar."
+                    )
+                    presentation_lines.append(
+                        "IMPORTANTE: en esta fase la fotografía de peinado se muestra ÚNICAMENTE en la tablet/libro. "
+                        "Todavía NO apliques ese peinado a la clienta: conserva exactamente el cabello original "
+                        "de IMAGEN 1 (original.jpg). La referencia se aplicará en la composición posterior."
+                    )
+                else:
+                    presentation_lines.append(
+                        "Coloca una tablet o un libro de referencias abierto sobre la mesa de manicura, "
+                        "claramente visible y orientado hacia la cámara, junto a VickIA. Muestra en él todas "
+                        "las fotografías de uñas seleccionadas, nítidas y reconocibles. Si hay dos referencias, "
+                        "presenta ambas en páginas contiguas o en dos paneles diferenciados; no inventes "
+                        "referencias adicionales ni omitas ninguna de las seleccionadas."
+                    )
+                    presentation_lines.append(
+                        "IMPORTANTE: en esta fase las fotografías de uñas se muestran ÚNICAMENTE en la "
+                        "tablet/libro. Todavía NO apliques sus diseños a la clienta: conserva exactamente "
+                        "las uñas originales de IMAGEN 1 (original.jpg). Las referencias se aplicarán "
+                        "en la composición posterior."
+                    )
+                preparation_prompt += "\\n\\n" + "\\n".join(presentation_lines)
         else:
             preparation_prompt = (
                 "PREPARACIÓN PREVIA — GENERAR LA BASE EN MONO CHROMA. "
