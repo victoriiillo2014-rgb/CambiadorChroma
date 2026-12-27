@@ -1,0 +1,86 @@
+name: Cambiador 1.84 - compilacion portable de prueba
+
+on:
+  push:
+    branches: [cambiador-1.84-modo-vickia-completo]
+    paths:
+      - "app.py"
+      - "cambiador/**"
+      - "tests/**"
+      - "requirements.txt"
+      - "requirements-dev.txt"
+      - "generar_icono.py"
+      - "version_info.txt"
+      - ".github/workflows/build-1-84-portable.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+        with:
+          ref: cambiador-1.84-modo-vickia-completo
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -r requirements-dev.txt
+
+      - name: Comprobar sintaxis
+        run: python -m compileall -q app.py cambiador
+
+      - name: Verificar reglas y capacidad VickIA
+        run: python -m pytest -q tests/test_112d_prompt_rule_coverage.py tests/test_112d_vickia_package_capacity.py
+
+      - name: Verificar imports principales
+        run: python -c "import cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts; import app"
+
+      - name: Generar icono
+        run: python generar_icono.py
+
+      - name: Crear ejecutable portable
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onedir --windowed
+          --name Cambiador --icon=icono.ico --version-file version_info.txt
+          --add-data "icono.ico;."
+          --add-data "assets;assets"
+          --add-data "cambiador;cambiador"
+          --collect-all google.genai
+          --collect-all keyring
+          --copy-metadata keyring
+          app.py
+
+      - name: Preparar ZIP portable
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dest = "paquete/Cambiador 1.84"
+          New-Item -ItemType Directory -Force -Path $dest | Out-Null
+          Copy-Item "dist/Cambiador/*" $dest -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "$dest/Modelos_Prompts" | Out-Null
+          New-Item -ItemType Directory -Force -Path "$dest/Diseños" | Out-Null
+          @"
+          CAMBIADOR 1.84 — MODO VICKIA COMPLETO
+
+          Ejecuta Cambiador.exe.
+          Paquete portable de prueba. No sustituye tu instalación habitual.
+          Conserva intactos tus archivos y carpetas de versiones anteriores.
+          Comprueba especialmente Peluquería, Uñas y Vestidor antes de usarlo como versión habitual.
+          "@ | Set-Content -Path "$dest/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "$dest/*" -DestinationPath "Cambiador-1.84-portable-prueba.zip" -Force
+
+      - name: Publicar ZIP como artefacto de prueba
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cambiador-1.84-portable-prueba
+          path: Cambiador-1.84-portable-prueba.zip
+          if-no-files-found: error
