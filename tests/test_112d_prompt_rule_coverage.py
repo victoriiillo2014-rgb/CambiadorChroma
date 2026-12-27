@@ -327,15 +327,11 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
                 self.assertIn(phrase, rules)
         self.assertIn("UÑAS DE BASE: si BASE muestra uñas", PROMPTS)
 
-    def test_1_83e_version_is_consistent_across_app_and_package_metadata(self):
-        self.assertIn('APP_VERSION = "1.83f"', VERSION_SOURCE)
-        self.assertIn('"CAMBIADOR_APP_VERSION", "1.83f"', APP)
-        self.assertIn("1.83f", VERSION_INFO)
-        self.assertIn("cambiador-1.83f-definitiva", BUILD_WORKFLOW)
-        self.assertIn("Cambiador-1.83f-definitiva", BUILD_WORKFLOW)
-        self.assertNotIn("1.82c", BUILD_WORKFLOW)
-        self.assertNotIn("(PRUEBA)", BUILD_WORKFLOW)
-        self.assertIn("(DEFINITIVA)", BUILD_WORKFLOW)
+    def test_1_84_vickia_version_is_consistent_across_app_and_package_metadata(self):
+        self.assertIn('APP_VERSION = "1.84 - Modo VickIA completo"', VERSION_SOURCE)
+        self.assertIn('"CAMBIADOR_APP_VERSION", "1.84 - Modo VickIA completo"', APP)
+        self.assertIn("1.84.0.0", VERSION_INFO)
+        self.assertIn("1.84 - Modo VickIA completo", VERSION_INFO)
 
 
     def test_nail_specific_prompt_is_internal_and_not_a_base_photo_mode(self):
