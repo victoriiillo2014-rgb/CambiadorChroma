@@ -4062,20 +4062,13 @@ class App(PromptMixin, BaseTk):
             getattr(self, "_close_generation_wait", lambda: None)()
             return
 
-        # PERSONA conserva la preparación técnica de fotos con ropa, pero no ofrece
-        # una elección de modalidad. Las peticiones limitadas a uñas se resuelven
-        # automáticamente cuando solo hay referencias/ajustes de uñas.
-        hand_mode = self._is_persona_nail_only_request()
-        hair_mode = (
-            (self.base_is_normal and self.base_description.lower() == "solo peinado")
-            or self._is_persona_hair_only_request()
-        )
+        # Si el usuario ha aceptado el modo VickIA, su elección debe prevalecer
+        # también en solicitudes centradas únicamente en uñas o peinado.
+        # Esas excepciones pertenecen al modo normal y no deben anular el Sí explícito.
         if (
             self.base_is_normal
             and self.base_description.lower() == "con ropa"
             and not getattr(self, "_skip_vickia_preparation", False)
-            and not hand_mode
-            and not hair_mode
         ):
             return self._copy_clothed_base_two_step(references)
 
