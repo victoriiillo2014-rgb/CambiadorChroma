@@ -376,5 +376,21 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("ELIMINACIÓN DEL CHROMA", PROMPTS)
 
 
+    def test_vickia_hair_and_nail_references_are_shown_in_scene_tablet_without_early_application(self):
+        start = APP.index("            # Mostrar en la tablet/libro únicamente las referencias propias del escenario.")
+        end = APP.index("\n        else:\n            preparation_prompt =", start)
+        presentation = APP[start:end]
+        self.assertIn('if scene == "Peluquería":', presentation)
+        self.assertIn('presentation_reference_names = {"peinado.jpg"}', presentation)
+        self.assertIn('elif scene == "Uñas":', presentation)
+        self.assertIn('{"uñas_manos.jpg", "uñas_pies.jpg"}', presentation)
+        self.assertIn("Muestra esta fotografía exacta", presentation)
+        self.assertIn("Muestra todas las fotografías seleccionadas", presentation)
+        self.assertIn("NO apliques el peinado", presentation)
+        self.assertIn("NO apliques los diseños", presentation)
+        self.assertIn("preparation_order.extend(presentation_references)", presentation)
+        self.assertIn('else:\n                presentation_reference_names = set()', presentation)
+
+
 if __name__ == "__main__":
     unittest.main()

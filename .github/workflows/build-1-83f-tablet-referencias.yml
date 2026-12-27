@@ -1,0 +1,89 @@
+name: Cambiador 1.84 — referencias VickIA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [cambiador-1.83f-tablet-referencias]
+    paths:
+      - "app.py"
+      - "cambiador/**"
+      - "tests/**"
+      - "requirements.txt"
+      - "requirements-dev.txt"
+      - "generar_icono.py"
+      - "version_info.txt"
+      - ".github/workflows/build-1-83f-tablet-referencias.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -r requirements-dev.txt
+      - name: Comprobar sintaxis
+        run: python -m compileall -q app.py cambiador
+      - name: Verificar BASE, referencias y regresiones vigentes
+        run: >-
+          python -m pytest -q
+          tests/test_107c_visual_styles.py
+          tests/test_108a_funko_moments.py
+          tests/test_108b_designs.py
+          tests/test_112d_attachment_planner.py
+          tests/test_112d_independent_config.py
+          tests/test_112d_prompt_rule_coverage.py
+          tests/test_112d_split_manual_modifiers.py
+          tests/test_112d_split_pose_scope.py
+          tests/test_112d_vickia_package_capacity.py
+          tests/test_generador2_modular.py
+          tests/test_generador2_snapshot.py
+          tests/test_generador2_selection_registry.py
+          tests/test_generador2_legacy_adjustments.py
+      - name: Verificar imports principales
+        run: python -c "import cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts; import app"
+      - name: Generar icono
+        run: python generar_icono.py
+      - name: Crear ejecutable
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onedir --windowed
+          --name Cambiador --icon=icono.ico --version-file version_info.txt
+          --add-data "icono.ico;."
+          --add-data "assets;assets"
+          --add-data "cambiador;cambiador"
+          --collect-all google.genai
+          --collect-all keyring
+          --copy-metadata keyring
+          app.py
+      - name: Preparar ZIP definitiva
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.84 referencias VickIA" | Out-Null
+          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.84 referencias VickIA/" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.84 referencias VickIA/Modelos_Prompts" | Out-Null
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.84 referencias VickIA/Diseños" | Out-Null
+          @"
+          CAMBIADOR 1.84 — MODO VICKIA / MODO NORMAL
+
+          Ejecuta Cambiador.exe.
+          Esta versión incorpora la presentación de las referencias de Peluquería y Uñas en la tablet/libro de VickIA, sin aplicar esos cambios durante la fase de preparación.
+          Se conserva el flujo de referencias identificadas por categoría, el manual único y el límite de 10 adjuntos.
+          Versión 1.84 basada en la 1.83F definitiva y validada visualmente en Windows.
+          "@ | Set-Content -Path "paquete/Cambiador 1.84 referencias VickIA/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete/Cambiador 1.84 referencias VickIA/*" -DestinationPath "Cambiador-1.84-referencias-VickIA.zip" -Force
+      - name: Publicar ZIP definitivo
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cambiador-1.84-referencias-VickIA
+          path: Cambiador-1.84-referencias-VickIA.zip
+          if-no-files-found: error
