@@ -214,8 +214,15 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn('category_rule("UÑAS DE MANOS", "unas_manos"', PROMPTS)
         self.assertIn('category_rule("UÑAS DE PIES", "unas_pies"', PROMPTS)
         self.assertIn("def _is_persona_hair_only_request(self):", PROMPTS)
-        self.assertIn("hair_mode = (", APP)
-        self.assertIn("and not hair_mode", APP)
+
+    def test_explicit_vickia_yes_is_not_overridden_by_nail_or_hair_only_shortcuts(self):
+        start = APP.index("        # Si el usuario ha aceptado el modo VickIA")
+        end = APP.index("            return self._copy_clothed_base_two_step(references)", start)
+        vickia_gate = APP[start:end]
+        self.assertIn('self.base_description.lower() == "con ropa"', vickia_gate)
+        self.assertIn('not getattr(self, "_skip_vickia_preparation", False)', vickia_gate)
+        self.assertNotIn("hand_mode", vickia_gate)
+        self.assertNotIn("hair_mode", vickia_gate)
 
     def test_all_attachment_checks_use_the_single_manual_and_enforce_ten_file_limit(self):
         self.assertIn("attached_files = len(order) + (3 if index == 0 else 2)", APP)
