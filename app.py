@@ -4695,11 +4695,11 @@ class App(PromptMixin, BaseTk):
                 scene_instructions = (
                     "Reproduce el salón de uñas rosa y malva, mesa blanca de manicura, apoyamanos, lámpara UV, esmaltes, "
                     "herramientas y plantas junto a las ventanas. VickIA aparece sentada frente a la clienta como manicurista, "
-                    "con camiseta negra identificativa VickIA, preparada para mostrar y confirmar el diseño de uñas. "
+                    "con camiseta negra identificativa VickIA, en actitud de consulta previa antes de comenzar la manicura. "
                 )
                 pose_instructions = (
                     "Replica la pose de la referencia: clienta sentada de lado en la silla rosa, antebrazos y manos apoyados "
-                    "sobre la mesa y el cojín de manicura, mientras VickIA trabaja sobre sus uñas. "
+                    "sobre la mesa y el cojín de manicura, mientras VickIA conversa con ella antes de iniciar el servicio. "
                 )
             preparation_prompt = (
                 f"PASO PREVIO DE CON ROPA — ESCENARIO {scene.upper()} CON VICKIA COMO {vickia_role.upper()}. "
