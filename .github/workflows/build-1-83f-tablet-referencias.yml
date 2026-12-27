@@ -1,4 +1,4 @@
-name: Cambiador 1.83f — referencias VickIA
+name: Cambiador 1.84 — referencias VickIA
 
 on:
   workflow_dispatch:
@@ -68,24 +68,22 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.83f referencias VickIA" | Out-Null
-          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.83f referencias VickIA/" -Recurse -Force
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.83f referencias VickIA/Modelos_Prompts" | Out-Null
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.83f referencias VickIA/Diseños" | Out-Null
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.84 referencias VickIA" | Out-Null
+          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.84 referencias VickIA/" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.84 referencias VickIA/Modelos_Prompts" | Out-Null
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.84 referencias VickIA/Diseños" | Out-Null
           @"
-          CAMBIADOR 1.83f — MODO VICKIA / MODO NORMAL
+          CAMBIADOR 1.84 — MODO VICKIA / MODO NORMAL
 
           Ejecuta Cambiador.exe.
-          Esta compilación incorpora la pregunta «¿Modo VickIA?» al generar: Sí activa la
-          preparación VickIA existente; No la omite y trabaja directamente sobre BASE,
-          aplicando únicamente los cambios seleccionados.
+          Esta versión incorpora la presentación de las referencias de Peluquería y Uñas en la tablet/libro de VickIA, sin aplicar esos cambios durante la fase de preparación.
           Se conserva el flujo de referencias identificadas por categoría, el manual único y el límite de 10 adjuntos.
-          Base 1.83f con la presentación de referencias de Peluquería y Uñas en la tablet/libro de VickIA. Esta compilación no sustituye la instalación habitual hasta completar la validación visual en Windows.
-          "@ | Set-Content -Path "paquete/Cambiador 1.83f referencias VickIA/LEEME.txt" -Encoding utf8
-          Compress-Archive -Path "paquete/Cambiador 1.83f referencias VickIA/*" -DestinationPath "Cambiador-1.83f-referencias-VickIA.zip" -Force
+          Versión 1.84 basada en la 1.83F definitiva y validada visualmente en Windows.
+          "@ | Set-Content -Path "paquete/Cambiador 1.84 referencias VickIA/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete/Cambiador 1.84 referencias VickIA/*" -DestinationPath "Cambiador-1.84-referencias-VickIA.zip" -Force
       - name: Publicar ZIP definitivo
         uses: actions/upload-artifact@v4
         with:
-          name: Cambiador-1.83f-referencias-VickIA
-          path: Cambiador-1.83f-referencias-VickIA.zip
+          name: Cambiador-1.84-referencias-VickIA
+          path: Cambiador-1.84-referencias-VickIA.zip
           if-no-files-found: error
