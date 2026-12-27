@@ -74,7 +74,7 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
 
     def test_vickia_hair_and_nail_scenes_show_only_selected_references_in_tablet_or_book(self):
         start = APP.index("            # Peluquería y Uñas muestran únicamente las referencias")
-        end = APP.index("        else:\\n            preparation_prompt = (", start)
+        end = APP.index("        else:\n            preparation_prompt = (", start)
         presentation = APP[start:end]
         for phrase in (
             'presentation_reference_names = {"peinado.jpg"}',
