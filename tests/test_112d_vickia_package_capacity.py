@@ -11,16 +11,16 @@ PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
 
 
 class VickiaPackageCapacityTests(unittest.TestCase):
-    def test_independent_distribution_starts_clean_once_and_reports_1_83f(self):
+    def test_independent_distribution_starts_clean_once_and_reports_1_84_vickia(self):
         self.assertIn(
-            'os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.83f")',
+            'os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.84 - Modo VickIA completo")',
             APP,
         )
         self.assertIn(
             'os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"',
             APP,
         )
-        self.assertIn('APP_VERSION = "1.83f"', VERSION)
+        self.assertIn('APP_VERSION = "1.84 - Modo VickIA completo"', VERSION)
         self.assertIn(
             'clean_independent = os.environ.get("CAMBIADOR_INDEPENDIENTE_LIMPIO") == "1"',
             CONFIGURATION,
@@ -145,6 +145,30 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         self.assertIn("for item in references:", copy_method)
         self.assertIn("reference_path = phase_dir / item[\"filename\"]", copy_method)
         self.assertIn("files.append(str(reference_path))", copy_method)
+
+
+    def test_peluqueria_and_nails_show_the_uploaded_reference_in_the_vickia_preparation(self):
+        start = APP.index("    def _copy_clothed_base_two_step(")
+        end = APP.index("    def _copy_instructions_single(", start)
+        method = APP[start:end]
+        self.assertIn('"Peluquería": (\n                    "peinado.jpg"', method)
+        self.assertIn('"Uñas": (\n                    "uñas_manos.jpg"', method)
+        self.assertIn("VickIA sostiene el libro con una mano y señala con el índice de la otra", method)
+        self.assertIn("VickIA sostiene la tablet con una mano y señala con el índice de la otra", method)
+        self.assertIn("preparation_order.extend(preparation_scene_refs)", method)
+        self.assertIn("for item in preparation_order:", method)
+
+    def test_original_hair_and_nail_references_are_applied_again_in_the_final_composition(self):
+        start = APP.index("    def _copy_clothed_base_two_step(")
+        end = APP.index("    def _copy_instructions_single(", start)
+        method = APP[start:end]
+        self.assertIn('"peinado.jpg" in composition_filenames', method)
+        self.assertIn('"uñas_manos.jpg" in composition_filenames', method)
+        self.assertIn("REFERENCIA ORIGINAL peinado.jpg", method)
+        self.assertIn("REFERENCIA ORIGINAL uñas_manos.jpg", method)
+        self.assertIn("no el libro generado en la preparación", method)
+        self.assertIn("no la pantalla de la tablet generada en la preparación", method)
+        self.assertIn('clothing_reference_names = {"ropa.jpg", "parte_arriba.jpg", "parte_abajo.jpg"}', method)
 
     def test_vickia_composition_checks_attachment_limit_and_duplicate_names(self):
         start = APP.index("    def _copy_clothed_base_two_step(")
