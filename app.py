@@ -4854,7 +4854,7 @@ class App(PromptMixin, BaseTk):
                         "las uñas originales de IMAGEN 1 (original.jpg). Las referencias se aplicarán "
                         "en la composición posterior."
                     )
-                preparation_prompt += "\\n\\n" + "\\n".join(presentation_lines)
+                preparation_prompt += "\n\n" + "\n".join(presentation_lines)
         else:
             preparation_prompt = (
                 "PREPARACIÓN PREVIA — GENERAR LA BASE EN MONO CHROMA. "
