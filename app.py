@@ -5017,7 +5017,7 @@ class App(PromptMixin, BaseTk):
                 }
                 if is_vestido and scene == "Peluquería" and "peinado.jpg" in composition_filenames:
                     composition_prompt += (
-                        "\\n\\nAPLICACIÓN FINAL DEL PEINADO — REFERENCIA ORIGINAL peinado.jpg: "
+                        "\n\nAPLICACIÓN FINAL DEL PEINADO — REFERENCIA ORIGINAL peinado.jpg: "
                         "aplica ahora a la clienta el peinado exacto de la fotografía original peinado.jpg "
                         "que vuelve a estar adjunta en este bloque. Esa fotografía, no el libro generado en "
                         "la preparación, es la autoridad visual definitiva para corte, forma, longitud, raya, "
@@ -5028,7 +5028,7 @@ class App(PromptMixin, BaseTk):
                     )
                 if is_vestido and scene == "Uñas" and "uñas_manos.jpg" in composition_filenames:
                     composition_prompt += (
-                        "\\n\\nAPLICACIÓN FINAL DEL DISEÑO DE UÑAS — REFERENCIA ORIGINAL uñas_manos.jpg: "
+                        "\n\nAPLICACIÓN FINAL DEL DISEÑO DE UÑAS — REFERENCIA ORIGINAL uñas_manos.jpg: "
                         "aplica ahora a las uñas de las manos de la clienta el diseño exacto de la fotografía "
                         "original uñas_manos.jpg que vuelve a estar adjunta en este bloque. Esa fotografía, "
                         "no la pantalla de la tablet generada en la preparación, es la autoridad visual definitiva "
