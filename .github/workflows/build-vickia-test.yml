@@ -1,4 +1,4 @@
-name: VickIA — compilación de prueba
+name: VickIA — compilación portable de prueba
 
 on:
   push:
@@ -7,6 +7,7 @@ on:
     paths:
       - "app.py"
       - "cambiador/**"
+      - "assets/**"
       - "icono.ico"
       - "generar_icono.py"
       - "version_info.txt"
@@ -30,18 +31,51 @@ jobs:
           python-version: "3.12"
 
       - name: Instalar dependencias
-        run: python -m pip install -r requirements.txt
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
 
-      - name: Generar icono de la aplicación
+      - name: Comprobar sintaxis
+        run: python -m compileall -q app.py cambiador
+
+      - name: Generar icono
         run: python generar_icono.py
 
-      - name: Crear Cambiador.exe
-        run: python -m PyInstaller --onefile --windowed --name Cambiador --icon=icono.ico --version-file version_info.txt --add-data "icono.ico;." --collect-all google.genai app.py
+      - name: Crear ejecutable portable (mismo empaquetado que 1.84)
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onedir --windowed
+          --name Cambiador --icon=icono.ico --version-file version_info.txt
+          --add-data "icono.ico;."
+          --add-data "assets;assets"
+          --add-data "cambiador;cambiador"
+          --collect-all google.genai
+          --collect-all keyring
+          --copy-metadata keyring
+          app.py
 
-      - name: Publicar ZIP de prueba
+      - name: Preparar ZIP portable
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dest = "paquete/Cambiador VickIA prueba"
+          New-Item -ItemType Directory -Force -Path $dest | Out-Null
+          Copy-Item "dist/Cambiador/*" $dest -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "$dest/Modelos_Prompts" | Out-Null
+          New-Item -ItemType Directory -Force -Path "$dest/Diseños" | Out-Null
+          @"
+          CAMBIADOR — PRUEBA VICKIA
+
+          Ejecuta Cambiador.exe.
+          Paquete portable de prueba. No sustituye tu instalación habitual.
+          Conserva intactos tus archivos y carpetas de versiones anteriores.
+          Comprueba Peluquería, Uñas y Vestidor.
+          "@ | Set-Content -Path "$dest/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "$dest/*" -DestinationPath "Cambiador-VickIA-prueba.zip" -Force
+
+      - name: Publicar ZIP portable de prueba
         uses: actions/upload-artifact@v4
         with:
           name: Cambiador-VickIA-prueba
-          path: dist/Cambiador.exe
+          path: Cambiador-VickIA-prueba.zip
           if-no-files-found: error
           retention-days: 14
