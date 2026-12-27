@@ -1,0 +1,53 @@
+name: Validar Cambiador 1.84 - Modo VickIA
+
+on:
+  push:
+    branches:
+      - cambiador-1.84-modo-vickia-completo
+    paths:
+      - "app.py"
+      - "cambiador/**"
+      - "tests/test_112d_vickia_package_capacity.py"
+      - "tests/test_112d_prompt_rule_coverage.py"
+      - "tests/test_112d_attachment_planner.py"
+      - "tests/test_112d_split_pose_scope.py"
+      - "tests/test_112d_split_manual_modifiers.py"
+      - "tests/test_112d_independent_config.py"
+      - ".github/workflows/test-1-84-vickia.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "app.py"
+      - "cambiador/**"
+      - "tests/test_112d_vickia_package_capacity.py"
+      - "tests/test_112d_prompt_rule_coverage.py"
+      - "tests/test_112d_attachment_planner.py"
+      - "tests/test_112d_split_pose_scope.py"
+      - "tests/test_112d_split_manual_modifiers.py"
+      - "tests/test_112d_independent_config.py"
+      - ".github/workflows/test-1-84-vickia.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-vickia:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Instalar dependencias de prueba
+        run: python -m pip install -r requirements-dev.txt
+      - name: Comprobar sintaxis
+        run: python -m compileall -q app.py cambiador
+      - name: Comprobar imports principales
+        run: python -c "import cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts; import app"
+      - name: Probar VickIA 1.84 y capacidad de adjuntos
+        run: python -m unittest tests.test_112d_vickia_package_capacity
+      - name: Probar reglas de prompt y versión 1.84
+        run: python -m unittest tests.test_112d_prompt_rule_coverage
+      - name: Probar planificador y división de referencias
+        run: python -m unittest tests.test_112d_attachment_planner tests.test_112d_split_pose_scope tests.test_112d_split_manual_modifiers tests.test_112d_independent_config
