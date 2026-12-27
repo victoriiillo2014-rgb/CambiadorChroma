@@ -330,7 +330,8 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
     def test_1_84_vickia_version_is_consistent_across_app_and_package_metadata(self):
         self.assertIn('APP_VERSION = "1.84 - Modo VickIA completo"', VERSION_SOURCE)
         self.assertIn('"CAMBIADOR_APP_VERSION", "1.84 - Modo VickIA completo"', APP)
-        self.assertIn("1.84.0.0", VERSION_INFO)
+        self.assertIn("filevers=(1, 84, 0, 0)", VERSION_INFO)
+        self.assertIn("prodvers=(1, 84, 0, 0)", VERSION_INFO)
         self.assertIn("1.84 - Modo VickIA completo", VERSION_INFO)
 
 
