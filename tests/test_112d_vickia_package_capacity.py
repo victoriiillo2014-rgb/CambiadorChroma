@@ -166,7 +166,8 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         self.assertIn('"uñas_manos.jpg" in composition_filenames', method)
         self.assertIn("REFERENCIA ORIGINAL peinado.jpg", method)
         self.assertIn("REFERENCIA ORIGINAL uñas_manos.jpg", method)
-        self.assertIn("no el libro generado en la preparación", method)
+        self.assertIn("Esa fotografía, no el libro generado en ", method)
+        self.assertIn("la preparación, es la autoridad visual definitiva", method)
         self.assertIn("no la pantalla de la tablet generada en la preparación", method)
         self.assertIn('clothing_reference_names = {"ropa.jpg", "parte_arriba.jpg", "parte_abajo.jpg"}', method)
 
