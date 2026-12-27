@@ -10,7 +10,7 @@ Ejecutar: python app.py
 import json
 import os
 # Esta distribución independiente usa su propia configuración y comienza limpia una sola vez.
-os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.83f")
+os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.84 - Modo VickIA completo")
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 os.environ["CAMBIADOR_START_HIDDEN"] = "1"
 import re
@@ -4680,8 +4680,7 @@ class App(PromptMixin, BaseTk):
                 scene_instructions = (
                     "Reproduce el salón de peluquería rosa y malva, el sillón de peluquería rosa, espejo iluminado, "
                     "tocador, productos, flores y carros auxiliares. VickIA aparece de pie junto al sillón como peluquera, "
-                    "con camiseta negra identificativa VickIA, cinturón de herramientas de peluquería con peines y cepillos, "
-                    "y un cepillo de peluquería en la mano. "
+                    "con camiseta negra identificativa VickIA y cinturón de herramientas de peluquería con peines y cepillos. "
                     "La clienta está sentada en el sillón con el mono visible y los pies descalzos. "
                 )
                 pose_instructions = (
@@ -4696,7 +4695,7 @@ class App(PromptMixin, BaseTk):
                 scene_instructions = (
                     "Reproduce el salón de uñas rosa y malva, mesa blanca de manicura, apoyamanos, lámpara UV, esmaltes, "
                     "herramientas y plantas junto a las ventanas. VickIA aparece sentada frente a la clienta como manicurista, "
-                    "con camiseta negra identificativa VickIA, atendiendo sus uñas con un pincel fino. "
+                    "con camiseta negra identificativa VickIA, preparada para mostrar y confirmar el diseño de uñas. "
                 )
                 pose_instructions = (
                     "Replica la pose de la referencia: clienta sentada de lado en la silla rosa, antebrazos y manos apoyados "
@@ -4801,6 +4800,62 @@ class App(PromptMixin, BaseTk):
                 )
                 preparation_prompt += "\n\n" + "\n".join(clothing_lines)
                 preparation_order.extend(preparation_clothing_refs)
+
+            # Peluquería y Uñas presentan en el paso previo su referencia original,
+            # igual que Vestidor presenta las prendas en la percha.
+            scene_reference_specs = {
+                "Peluquería": (
+                    "peinado.jpg",
+                    "REFERENCIA EXCLUSIVA DEL PEINADO QUE VICKIA DEBE MOSTRAR EN EL LIBRO",
+                ),
+                "Uñas": (
+                    "uñas_manos.jpg",
+                    "REFERENCIA EXCLUSIVA DEL DISEÑO DE UÑAS QUE VICKIA DEBE MOSTRAR EN LA TABLET",
+                ),
+            }
+            scene_reference_spec = scene_reference_specs.get(scene)
+            preparation_scene_refs = []
+            if scene_reference_spec:
+                scene_reference_filename, scene_reference_label = scene_reference_spec
+                preparation_scene_refs = [
+                    item for item in full_order
+                    if str(item.get("filename", "")) == scene_reference_filename
+                ]
+            if preparation_scene_refs:
+                scene_reference_lines = []
+                for ref_index, item in enumerate(preparation_scene_refs, start=3):
+                    filename = str(item["filename"])
+                    label = str(item.get("label") or scene_reference_label)
+                    if scene == "Peluquería":
+                        scene_reference_lines.append(
+                            f"IMAGEN {ref_index} = {filename} — {label}. "
+                            "Esta fotografía es la fuente ORIGINAL y exclusiva del peinado que se debe mostrar. "
+                            "Reproduce fielmente ese peinado en las páginas de un LIBRO ABIERTO que VickIA sostiene "
+                            "y enseña a la clienta. El libro debe estar claramente visible, abierto hacia la clienta "
+                            "y ligeramente orientado también hacia la cámara; el peinado de las páginas debe verse "
+                            "grande, nítido y reconocible, sin quedar tapado por dedos, reflejos ni encuadre. "
+                            "VickIA sostiene el libro con una mano y señala con el índice de la otra el peinado "
+                            "mostrado, como preguntando «¿Este es el peinado que quieres, verdad?». "
+                            "La clienta mira el libro y puede ver claramente la propuesta. "
+                            "No inventes otro peinado, no uses el cabello de VickIA ni el de la modelo del escenario "
+                            "como sustituto y no conviertas la foto en un collage."
+                        )
+                    else:
+                        scene_reference_lines.append(
+                            f"IMAGEN {ref_index} = {filename} — {label}. "
+                            "Esta fotografía es la fuente ORIGINAL y exclusiva del diseño de uñas que se debe mostrar. "
+                            "Reproduce fielmente ese diseño en la pantalla de una TABLET que VickIA sostiene y enseña "
+                            "a la clienta. La tablet debe estar claramente visible, con la pantalla orientada hacia "
+                            "la clienta y ligeramente hacia la cámara; el diseño debe ocupar suficiente pantalla "
+                            "para verse grande, nítido y reconocible, sin quedar tapado por dedos, reflejos ni encuadre. "
+                            "VickIA sostiene la tablet con una mano y señala con el índice de la otra el diseño "
+                            "mostrado, como preguntando «¿Quieres que te haga este diseño, verdad?». "
+                            "La clienta mira la pantalla y puede ver claramente la propuesta. "
+                            "No inventes otro diseño, no uses las uñas de VickIA ni las de la modelo del escenario "
+                            "como sustituto y no conviertas la foto en un collage."
+                        )
+                preparation_prompt += "\n\n" + "\n".join(scene_reference_lines)
+                preparation_order.extend(preparation_scene_refs)
         else:
             preparation_prompt = (
                 "PREPARACIÓN PREVIA — GENERAR LA BASE EN MONO CHROMA. "
@@ -4846,8 +4901,8 @@ class App(PromptMixin, BaseTk):
                     preparation_dir / "Escenario_preparacion.jpg",
                     "JPEG", quality=95, subsampling=0, optimize=True,
                 )
-                # Guardar también todas las referencias incluidas en la primera fase
-                # (ropa completa, parte superior e inferior), además del escenario.
+                # Guardar también todas las referencias incluidas en la primera fase,
+                # además de la fotografía oficial del escenario.
                 for item in preparation_order:
                     reference_path = preparation_dir / item["filename"]
                     if not reference_path.is_file():
@@ -4953,6 +5008,35 @@ class App(PromptMixin, BaseTk):
                         'solo correspondía a la simulación previa y NO se aplica a esta composición final. '
                         'No repitas la preparación chroma ni dejes el mono chroma como vestuario final.\n\n'
                         + composition_prompt
+                    )
+
+                # La referencia original también conserva su autoridad en la aplicación final.
+                # Se añade esta instrucción únicamente al bloque que lleva adjunta esa fotografía.
+                composition_filenames = {
+                    str(item.get("filename", "")) for item in order
+                }
+                if is_vestido and scene == "Peluquería" and "peinado.jpg" in composition_filenames:
+                    composition_prompt += (
+                        "\\n\\nAPLICACIÓN FINAL DEL PEINADO — REFERENCIA ORIGINAL peinado.jpg: "
+                        "aplica ahora a la clienta el peinado exacto de la fotografía original peinado.jpg "
+                        "que vuelve a estar adjunta en este bloque. Esa fotografía, no el libro generado en "
+                        "la preparación, es la autoridad visual definitiva para corte, forma, longitud, raya, "
+                        "flequillo, volumen, textura, dirección y distribución de cada mechón. Adapta el mismo "
+                        "diseño a la cabeza y perspectiva de la clienta sin cambiar su identidad, rostro ni "
+                        "anatomía. Ignora cualquier peinado incidental de VickIA, de la modelo del escenario "
+                        "o de la imagen del libro. No inventes variantes ni espejes la referencia."
+                    )
+                if is_vestido and scene == "Uñas" and "uñas_manos.jpg" in composition_filenames:
+                    composition_prompt += (
+                        "\\n\\nAPLICACIÓN FINAL DEL DISEÑO DE UÑAS — REFERENCIA ORIGINAL uñas_manos.jpg: "
+                        "aplica ahora a las uñas de las manos de la clienta el diseño exacto de la fotografía "
+                        "original uñas_manos.jpg que vuelve a estar adjunta en este bloque. Esa fotografía, "
+                        "no la pantalla de la tablet generada en la preparación, es la autoridad visual definitiva "
+                        "para cada uña: color, dibujo, patrón, líneas, decoración, distribución, colocación, "
+                        "acabado y detalles. Adapta el diseño a las uñas reales de la clienta sin copiar las manos, "
+                        "dedos, piel, anatomía ni identidad de la persona de referencia. Ignora cualquier diseño "
+                        "incidental de VickIA, de la modelo del escenario o de la pantalla de la tablet. "
+                        "No inventes, simplifiques ni sustituyas elementos."
                     )
                 if (
                     not is_vestido
