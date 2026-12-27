@@ -148,7 +148,6 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("POSE nunca", common_builder)
         self.assertIn("sustituye esas propiedades de la escena", common_builder)
 
-
     def test_active_prompt_generation_uses_only_the_spanish_style_path(self):
         start = PROMPTS.index("def build_prompt(self):")
         end = PROMPTS.index("def build_prompts_two_phase(", start)
@@ -175,7 +174,6 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("self.write_general_visual_rules_files(package_dir)", APP)
         self.assertIn("files.extend((str(rules_path), str(complement_path)))", APP)
         self.assertIn('str(package_dir / "Complemento_Integridad_Visual.txt")', APP)
-
 
     def test_full_prompt_uses_one_global_exclusion_source(self):
         full_rules = PromptMixin.fidelity_lines_es()
@@ -213,7 +211,6 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         detailed_builder = PROMPTS[end:detailed_builder_end]
         self.assertEqual(detailed_builder.count('if self.base_is_normal and self.base_description.lower() == "solo uñas":'), 1)
 
-
     def test_generic_image_instruction_does_not_conflict_with_dynamic_phases(self):
         tool_instruction = PromptMixin.image_tool_line()
         phase_instruction = multi_phase_flow_instruction(1, 2)
@@ -241,3 +238,5 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+# Activación inocua para ejecutar el flujo de pruebas de esta rama.
