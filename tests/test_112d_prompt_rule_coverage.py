@@ -214,8 +214,15 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn('category_rule("UÑAS DE MANOS", "unas_manos"', PROMPTS)
         self.assertIn('category_rule("UÑAS DE PIES", "unas_pies"', PROMPTS)
         self.assertIn("def _is_persona_hair_only_request(self):", PROMPTS)
-        self.assertIn("hair_mode = (", APP)
-        self.assertIn("and not hair_mode", APP)
+
+    def test_explicit_vickia_yes_is_not_overridden_by_nail_or_hair_only_shortcuts(self):
+        start = APP.index("        # Si el usuario ha aceptado el modo VickIA")
+        end = APP.index("            return self._copy_clothed_base_two_step(references)", start)
+        vickia_gate = APP[start:end]
+        self.assertIn('self.base_description.lower() == "con ropa"', vickia_gate)
+        self.assertIn('not getattr(self, "_skip_vickia_preparation", False)', vickia_gate)
+        self.assertNotIn("hand_mode", vickia_gate)
+        self.assertNotIn("hair_mode", vickia_gate)
 
     def test_all_attachment_checks_use_the_single_manual_and_enforce_ten_file_limit(self):
         self.assertIn("attached_files = len(order) + (3 if index == 0 else 2)", APP)
@@ -327,15 +334,12 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
                 self.assertIn(phrase, rules)
         self.assertIn("UÑAS DE BASE: si BASE muestra uñas", PROMPTS)
 
-    def test_1_83e_version_is_consistent_across_app_and_package_metadata(self):
-        self.assertIn('APP_VERSION = "1.83f"', VERSION_SOURCE)
-        self.assertIn('"CAMBIADOR_APP_VERSION", "1.83f"', APP)
-        self.assertIn("1.83f", VERSION_INFO)
-        self.assertIn("cambiador-1.83f-definitiva", BUILD_WORKFLOW)
-        self.assertIn("Cambiador-1.83f-definitiva", BUILD_WORKFLOW)
-        self.assertNotIn("1.82c", BUILD_WORKFLOW)
-        self.assertNotIn("(PRUEBA)", BUILD_WORKFLOW)
-        self.assertIn("(DEFINITIVA)", BUILD_WORKFLOW)
+    def test_1_84_vickia_version_is_consistent_across_app_and_package_metadata(self):
+        self.assertIn('APP_VERSION = "1.84 - Modo VickIA completo"', VERSION_SOURCE)
+        self.assertIn('"CAMBIADOR_APP_VERSION", "1.84 - Modo VickIA completo"', APP)
+        self.assertIn("filevers=(1, 84, 0, 0)", VERSION_INFO)
+        self.assertIn("prodvers=(1, 84, 0, 0)", VERSION_INFO)
+        self.assertIn("1.84 - Modo VickIA completo", VERSION_INFO)
 
 
     def test_nail_specific_prompt_is_internal_and_not_a_base_photo_mode(self):
