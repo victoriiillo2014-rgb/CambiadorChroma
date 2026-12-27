@@ -12,6 +12,8 @@ on:
       - "generar_icono.py"
       - "version_info.txt"
       - "requirements.txt"
+      - "requirements-dev.txt"
+      - "tests/**"
       - ".github/workflows/build-vickia-test.yml"
   workflow_dispatch:
 
@@ -30,18 +32,25 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Instalar dependencias
+      - name: Instalar dependencias de la aplicación y de compilación (igual que 1.84)
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
+          python -m pip install -r requirements-dev.txt
 
       - name: Comprobar sintaxis
         run: python -m compileall -q app.py cambiador
 
+      - name: Verificar reglas y capacidad VickIA
+        run: python -m pytest -q tests/test_112d_prompt_rule_coverage.py tests/test_112d_vickia_package_capacity.py
+
+      - name: Verificar imports principales
+        run: python -c "import cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts; import app"
+
       - name: Generar icono
         run: python generar_icono.py
 
-      - name: Crear ejecutable portable (mismo empaquetado que 1.84)
+      - name: Crear ejecutable portable (mismo proceso que 1.84)
         run: >-
           python -m PyInstaller --noconfirm --clean --onedir --windowed
           --name Cambiador --icon=icono.ico --version-file version_info.txt
