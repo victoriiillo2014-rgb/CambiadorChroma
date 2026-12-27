@@ -72,6 +72,23 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
     def test_header_uses_requested_branding_in_original_title_position(self):
         self.assertIn('title = ttk.Label(top, text="CAMBIADOR, by VickIA"', APP)
 
+    def test_vickia_hair_and_nail_scenes_show_only_selected_references_in_tablet_or_book(self):
+        start = APP.index("            # Peluquería y Uñas muestran únicamente las referencias")
+        end = APP.index("        else:\\n            preparation_prompt = (", start)
+        presentation = APP[start:end]
+        for phrase in (
+            'presentation_reference_names = {"peinado.jpg"}',
+            '"uñas_manos.jpg", "uñas_pies.jpg"',
+            "presentation_references = [",
+            "preparation_order.extend(presentation_references)",
+            "IMAGEN {image_number} = {filename}",
+            "tablet o un libro de referencias abierto",
+            "Todavía NO apliques ese peinado a la clienta",
+            "Todavía NO apliques sus diseños a la clienta",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, presentation)
+
     def test_vestidor_final_discards_vickia_scene_and_uses_selected_clothing(self):
         start = APP.index("CONTINUACIÓN TÉCNICA DE LA PREPARACIÓN PREVIA")
         end = APP.index("+ composition_prompt", start)
