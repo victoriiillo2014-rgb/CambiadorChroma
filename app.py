@@ -4801,6 +4801,56 @@ class App(PromptMixin, BaseTk):
                 )
                 preparation_prompt += "\n\n" + "\n".join(clothing_lines)
                 preparation_order.extend(preparation_clothing_refs)
+
+            # Mostrar en la tablet/libro únicamente las referencias propias del escenario.
+            # Las referencias se presentan en esta fase, pero se aplican en la composición posterior.
+            if scene == "Peluquería":
+                presentation_reference_names = {"peinado.jpg"}
+                presentation_heading = (
+                    "REFERENCIA DE PEINADO PARA MOSTRAR EN LA TABLET/LIBRO DEL TOCADOR:"
+                )
+                presentation_instruction = (
+                    "Muestra esta fotografía exacta, completa y reconocible en la pantalla de la tablet "
+                    "o en una página abierta del libro de referencias del tocador, orientada hacia la cámara. "
+                    "Debe verse claramente que es la referencia que VickIA está consultando. "
+                    "En esta fase NO apliques el peinado ni modifiques el cabello de la clienta: conserva "
+                    "exactamente su cabello original. La referencia se aplicará únicamente en la composición posterior."
+                )
+            elif scene == "Uñas":
+                presentation_reference_names = {"uñas_manos.jpg", "uñas_pies.jpg"}
+                presentation_heading = (
+                    "REFERENCIAS DE UÑAS PARA MOSTRAR EN LA TABLET/LIBRO DE LA MESA DE MANICURA:"
+                )
+                presentation_instruction = (
+                    "Muestra todas las fotografías seleccionadas, completas y reconocibles, en la tablet "
+                    "o en el libro de referencias que VickIA consulta sobre la mesa. Si hay dos referencias, "
+                    "uñas de manos y uñas de pies, deben aparecer ambas en páginas contiguas o paneles "
+                    "claramente diferenciados; no omitas ninguna. En esta fase NO apliques los diseños ni "
+                    "modifiques las uñas de la clienta: conserva exactamente sus uñas originales. "
+                    "Las referencias se aplicarán únicamente en la composición posterior."
+                )
+            else:
+                presentation_reference_names = set()
+                presentation_heading = ""
+                presentation_instruction = ""
+
+            presentation_references = [
+                item for item in full_order
+                if str(item.get("filename", "")) in presentation_reference_names
+            ]
+            if presentation_references:
+                presentation_lines = [presentation_heading]
+                for ref_index, item in enumerate(presentation_references, start=3):
+                    filename = str(item.get("filename", ""))
+                    label = str(item.get("label") or filename)
+                    presentation_lines.append(
+                        f"IMAGEN {ref_index} = {filename} — {label}. "
+                        "Esta es una referencia visual que debe aparecer físicamente representada "
+                        "en la tablet/libro de VickIA."
+                    )
+                presentation_lines.append(presentation_instruction)
+                preparation_prompt += "\n\n" + "\n".join(presentation_lines)
+                preparation_order.extend(presentation_references)
         else:
             preparation_prompt = (
                 "PREPARACIÓN PREVIA — GENERAR LA BASE EN MONO CHROMA. "
