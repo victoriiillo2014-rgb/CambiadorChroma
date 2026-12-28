@@ -193,7 +193,7 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         active_start = PROMPTS.index("def build_prompt(self):")
         active_end = PROMPTS.index("def build_prompts_two_phase(", active_start)
         active_builder = PROMPTS[active_start:active_end]
-        self.assertIn("AUTORIDAD FINAL DE LA POSTURA CORPORAL", active_builder)
+        self.assertIn("AUTORIDAD DE POSTURA Y ESCENA", active_builder)
         self.assertIn("FONDO", active_builder)
 
 
