@@ -106,6 +106,24 @@ class PromptPrecision185Tests(unittest.TestCase):
         source = inspect.getsource(PromptMixin.general_visual_rules_text)
         self.assertIn("ANEXO DE AUDITORÍA — SOLO PARA LA REVISIÓN POSTERIOR", source)
 
+    def test_vickia_repeated_base_references_use_unique_names_per_part(self):
+        app = (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertIn('original_base_filename = f"base_original_fondo_parte_{index}.jpg"', app)
+        self.assertIn('primary_base_filename = f"fondo_base_original_parte_{index}.jpg"', app)
+        self.assertIn('composition_prompt.replace("base_original_fondo.jpg", original_base_filename)', app)
+        self.assertIn('composition_prompt.replace("fondo_base_original.jpg", primary_base_filename)', app)
+        self.assertNotIn("'filename': 'base_original_fondo.jpg'", app)
+        self.assertNotIn("'filename': 'fondo_base_original.jpg'", app)
+        self.assertIn("No reproduzcas marcas de agua ni controles de interfaz", app)
+
+    def test_previous_result_is_added_only_when_the_actual_flow_has_one(self):
+        builder = inspect.getsource(PromptMixin.build_prompt)
+        self.assertIn('if bool(getattr(self, "_prompt_continuation_base", False))', builder)
+        self.assertIn("RESULTADO PREVIO: IMAGEN 1", builder)
+        detailed = inspect.getsource(PromptMixin.build_prompt_detailed)
+        self.assertIn("if not self.base_is_normal else", detailed)
+        self.assertIn("base_original_fondo.jpg", detailed)
+
     def test_photorealistic_style_preserves_natural_capture_texture(self):
         source = inspect.getsource(PromptMixin.image_style_prompt_line)
         for phrase in (
