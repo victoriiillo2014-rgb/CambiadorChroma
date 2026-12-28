@@ -399,7 +399,7 @@ class PromptMixin:
             "La medida procede solo del selector; no uses una referencia de escala que no esté adjunta ni deduzcas una forma no seleccionada. "
             "Conserva esa longitud en todas las uñas visibles, aunque una mano esté sujetando o manipulando cualquier objeto. "
             "Si el agarre dificulta representarla, adapta primero la postura de la mano o la posición y orientación del objeto; "
-            "no acortes las uñas, no deformes los dedos ni sacrifiques el contacto físico. "
+            "no acortes las uñas, no deformes los dedos ni sacrifiques el contacto físico; mantén el contacto y la función del agarre. "
             "La forma se rige por el selector elegido. Mantén cada uña unida a su dedo, con nacimiento bajo la cutícula, laterales "
             "continuos, grosor coherente, borde libre sólido, reflejos y sombras naturales y perspectiva consistente."
         )
