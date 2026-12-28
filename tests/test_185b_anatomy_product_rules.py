@@ -37,6 +37,13 @@ class PromptPrecision185bTests(unittest.TestCase):
         self.assertIn("no transfieren el tono de piel, el bronceado ni la temperatura cromática", manual)
         self.assertIn("sin aclarar, oscurecer, broncear ni calentar o enfriar artificialmente la piel", manual)
 
+    def test_vickia_preserves_base_skin_tone_in_all_phases(self):
+        manual = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
+        self.assertIn("REFUERZO ESPECÍFICO PARA VICKIA", manual)
+        self.assertIn("tanto en la preparación del mono chroma como en la composición final", manual)
+        self.assertIn("reconstruye como piel natural las zonas descubiertas usando el tono de piel de la BASE", manual)
+        self.assertIn("sin aclarar, oscurecer, broncear, desaturar ni calentar o enfriar artificialmente su piel", manual)
+
     def test_partially_visible_limbs_keep_anatomical_continuity_and_occlusion(self):
         manual = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
         self.assertIn("parte corporal aparece solo parcialmente o asoma detrás de otra", manual)
