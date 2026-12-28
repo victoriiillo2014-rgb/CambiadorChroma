@@ -48,7 +48,7 @@ Este Texto 1 aporta las reglas operativas de fidelidad, anatomía y coherencia. 
 
 ### Instrucciones vigentes de la rama G
 
-Anatomía completa y proporcionada, coherente con perspectiva, postura y encuadre. Mantén continuidad entre hombros, brazos, codos, muñecas y manos, y entre caderas, muslos, rodillas, pantorrillas, tobillos y pies. Respeta la longitud, el volumen, la orientación y la posición real de cada pierna; no las endereces, cruces, separes, alargues, acortes ni cambies sus apoyos para imponer una pose estándar. Conserva la postura de las piernas que corresponde a la fotografía y a la acción. Evita extremidades duplicadas, amputadas, fusionadas, desconectadas, imposibles o que atraviesen objetos. Respeta lateralidad, escala, articulaciones, volumen y apoyos. No inventes partes ocultas.
+Anatomía completa y proporcionada, coherente con perspectiva, postura y encuadre. Mantén continuidad entre hombros, brazos, codos, muñecas y manos, y entre caderas, muslos, rodillas, pantorrillas, tobillos y pies. Respeta la longitud, el volumen, la orientación y la posición real de cada pierna; no las endereces, cruces, separes, alargues, acortes ni cambies sus apoyos para imponer una pose estándar. Conserva la postura de las piernas que corresponde a la fotografía y a la acción. Evita extremidades duplicadas, amputadas, fusionadas, desconectadas, imposibles o que atraviesen objetos. Respeta lateralidad, escala, articulaciones, volumen y apoyos. Si una extremidad o parte corporal aparece solo parcialmente o asoma detrás de otra, conserva ese fragmento visible y su continuidad anatómica con el resto del cuerpo. Mantén qué parte queda delante y cuál detrás, sus oclusiones, perspectiva y puntos de apoyo; no borres una parte visible ni dejes una terminación ambigua. No reconstruyas ni inventes lo que permanece oculto.
 
 ### Desarrollo complementario del texto anterior
 
@@ -75,6 +75,8 @@ Los móviles, herramientas, prendas, calzado y demás objetos deben quedar corre
 Las manos que descansan sobre bolsillos, muebles, piernas o superficies deben mostrar una postura relajada y una tensión natural. Incluso cuando los dedos estén ocultos, los pulgares, muñecas y brazos deben conservar una anatomía coherente.
 
 Las interacciones entre personas, herramientas, objetos, piel, uñas, pelo y superficies deben respetar el contacto, la presión y la separación física. Ningún elemento debe atravesar o fundirse inexplicablemente con otro.
+
+Esta regla se aplica a cualquier objeto que una persona sujete, agarre, sostenga, apoye o manipule, sea cual sea su tamaño o función. Mantén cada dedo diferenciado, sus articulaciones y uñas completas, y puntos de contacto legibles y físicamente posibles. Si el agarre entra en conflicto con la mano o con la longitud de las uñas seleccionada, adapta la postura de la mano y la posición u orientación del objeto; el objeto y el agarre deben adaptarse a la anatomía, nunca deformarla ni acortar las uñas.
 
 ## 3. Rostros, miradas, expresiones y posturas
 
@@ -109,6 +111,8 @@ Los cables deben mantener un recorrido continuo, con extremos y conexiones lógi
 Botellas, tapones, recipientes y objetos pequeños deben conservar formas consistentes. Los elementos repetidos deben mantener regularidad de tamaño, separación y geometría, evitando duplicaciones, fusiones o deformaciones.
 
 Los textos, etiquetas e inscripciones deben ser coherentes y legibles cuando corresponda. Los libros y revistas deben conservar páginas, fotografías y estructuras gráficas reconocibles, evitando manchas o pseudoescrituras. Los vehículos y demás objetos del fondo también deben conservar sus formas y componentes reconocibles, aunque estén desenfocados.
+
+Cuando una persona aplique o utilice un producto y el color o acabado del producto sea visible o pueda identificarse inequívocamente, debe corresponder al acabado que aparece aplicado en el resultado. La coherencia se extiende a esmaltes, maquillaje, pintura y cualquier otro producto utilizado. No inventes colores ni deduzcas el contenido por una etiqueta o un envase si no puede identificarse con fiabilidad; cuando no haya información suficiente, conserva únicamente lo que esté respaldado por la imagen y las selecciones del usuario.
 
 ## 5. Dispositivos móviles y componentes tecnológicos
 
