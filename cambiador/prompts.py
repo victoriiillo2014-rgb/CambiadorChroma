@@ -760,9 +760,11 @@ class PromptMixin:
 
     def output_framing_line_es(self, base_w, base_h):
         import math
-        divisor = math.gcd(int(base_w), int(base_h))
-        ratio = f"{int(base_w) // divisor}:{int(base_h) // divisor}"
-        if self.slots["fondo"].image is not None:
+        background = self.slots["fondo"].image
+        frame_w, frame_h = background.size if background is not None else (base_w, base_h)
+        divisor = math.gcd(int(frame_w), int(frame_h))
+        ratio = f"{int(frame_w) // divisor}:{int(frame_h) // divisor}"
+        if background is not None:
             return (
                 "Respeta el encuadre, la distancia de cámara y la proporción de fondo.jpg "
                 f"({ratio}). Conserva toda su composición; no fuerces el recorte ni la orientación de BASE. "
@@ -1054,9 +1056,6 @@ class PromptMixin:
             prompt += "\n\nREFERENCIA DE POSE: transfiere la postura corporal y los gestos de pose.jpg, conservando la identidad de la persona BASE y el conjunto seleccionado."
 
         # Reglas comunes de resolución: aplican al prompt breve y al detallado.
-        background = self.slots.get("fondo").image if self.slots.get("fondo") else None
-        ratio_image = background or self.slots["base"].image
-        ratio_source = "FONDO" if background is not None else "BASE"
         prompt += (
             "\n\nRESOLUCIÓN DE SALIDA: utiliza la mayor resolución nativa que permita la herramienta y conserva el encuadre y la proporción indicados. "
             "No exijas dimensiones exactas en píxeles que la plataforma no permita controlar. Evita miniaturas, reducción innecesaria, suavizado y pérdida de textura."
@@ -1593,7 +1592,7 @@ class PromptMixin:
                     lines.append(
                         f"EJECUTA LA PARTE {part_number}: edita la imagen generada en la parte anterior utilizando "
                         "únicamente las referencias adjuntas de esta parte. Conserva todos los cambios previos y "
-                        "devuelve únicamente UNA imagen final independiente, con una sola escena continua a pantalla completa; no hagas collage, tríptico, díptico, hoja de contactos, montaje ni paneles con varias fotos. Si falta el resultado anterior en esta conversación, solicítalo; "
+                        "devuelve únicamente UNA imagen final independiente, con una sola escena continua a pantalla completa; no hagas collage, tríptico, díptico, hoja de contactos, montaje ni paneles con varias fotos. Si falta el resultado anterior, solicítalo; "
                         "nunca lo sustituyas por la fotografía original."
                     )
                 if 1 < part_number < len(chunks):
