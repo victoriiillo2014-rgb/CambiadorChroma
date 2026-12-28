@@ -75,6 +75,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85 precisión de prompts/Diseños" | Out-Null
           @"
           CAMBIADOR 1.85 — PRECISIÓN DE PROMPTS
+          MODO VICKIA / MODO NORMAL
 
           Ejecuta Cambiador.exe.
           Esta versión parte de CAMBIADOR 1.84 estable y conserva el flujo actual de generación.
