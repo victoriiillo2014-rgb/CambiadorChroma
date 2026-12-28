@@ -31,6 +31,12 @@ class PromptPrecision185bTests(unittest.TestCase):
         self.assertIn("el objeto y el agarre deben adaptarse a la anatomía", manual)
         self.assertIn("nunca deformarla ni acortar las uñas", manual)
 
+    def test_skin_tone_remains_from_base_not_clothing_reference(self):
+        manual = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
+        self.assertIn("El tono de piel de cada persona procede de BASE y debe conservarse", manual)
+        self.assertIn("no transfieren el tono de piel, el bronceado ni la temperatura cromática", manual)
+        self.assertIn("sin aclarar, oscurecer, broncear ni calentar o enfriar artificialmente la piel", manual)
+
     def test_partially_visible_limbs_keep_anatomical_continuity_and_occlusion(self):
         manual = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
         self.assertIn("parte corporal aparece solo parcialmente o asoma detrás de otra", manual)
