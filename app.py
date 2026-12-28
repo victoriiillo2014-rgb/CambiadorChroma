@@ -4092,8 +4092,8 @@ class App(PromptMixin, BaseTk):
             "Cada envío se calcula con un máximo de 10 adjuntos, contando Manual_PERSONA.txt, mensaje.txt, la BASE cuando corresponda "
             "y todas las fotografías adicionales que esa fase necesite. "
             f"La parte 1 admite hasta {first_capacity} referencias; las continuaciones, hasta {continuation_capacity}. "
-            "Copia cada parte en orden y continúa siempre en la misma conversación de la IA; cada parte posterior "
-            "continuará desde el resultado generado en la parte anterior.\n\n"
+            "Copia las partes en orden. Puedes seguir en la misma conversación; si cambias de conversación, adjunta como primera imagen "
+            "el resultado real de la parte anterior. No vuelvas a usar la BASE original como si fuera ese resultado.\n\n"
             "FORMATO DE IMAGEN: Gemini genera normalmente las imágenes en WEBP y Google IA en JPG. "
             "Ambos formatos están contemplados, así que puedes continuar con la herramienta elegida sin convertir manualmente la imagen.\n\n¿Quieres preparar las partes?",
             parent=self,
@@ -4298,9 +4298,8 @@ class App(PromptMixin, BaseTk):
             text=(intro_text or (
                 "Cada parte incluye el Manual PERSONA completo y las instrucciones específicas que corresponden a esa fase. "
                 "Copia y envía la parte 1 en la conversación de la IA. Cuando recibas la imagen intermedia, copia y envía "
-                "la siguiente parte en esa misma conversación. Repite el proceso en orden hasta llegar a la última parte. "
-                "No adjuntes de nuevo la foto original en las continuaciones: la IA debe revisar y utilizar su último "
-                "resultado generado como punto de partida."
+                "la siguiente parte en esa conversación o, si cambias de conversación, adjunta primero el resultado real de la fase anterior. "
+                "No adjuntes la BASE original como sustituto del resultado anterior: la IA debe continuar desde la imagen correcta."
             )),
             wraplength=455, justify="center",
         ).pack(padx=18, pady=(0, 12))
@@ -4519,6 +4518,7 @@ class App(PromptMixin, BaseTk):
                 # Se reserva exactamente un adjunto por bloque para volver a incluir la BASE original.
                 first_reserved_attachments=1,
                 continuation_reserved_attachments=1,
+                initial_image_is_continuation=True,
             )
         except Exception as e:
             getattr(self, "_close_generation_wait", lambda: None)()
@@ -4967,6 +4967,7 @@ class App(PromptMixin, BaseTk):
                 if is_vestido:
                     composition_prompt = (
                         'CONTINUACIÓN TÉCNICA DE LA PREPARACIÓN PREVIA — NO CONTINUAR SU ESCENA. '
+                        'IMAGEN 1 debe ser el resultado real de preparación VickIA. Si esta petición se realiza en otra conversación, adjunta ese resultado como primera imagen; si no está disponible, solicítalo. No lo sustituyas por la BASE original, una copia con sufijo _2 ni una miniatura. No reproduzcas marcas de agua ni controles de interfaz de una vista previa. '
                         'La imagen generada con VickIA es únicamente una preparación visual para obtener a la '
                         'misma persona de la fotografía BASE original llevando el mono. La composición del '
                         'vestidor, la peluquería o la mesa de uñas era solo una simulación y debe DESAPARECER '
@@ -4987,6 +4988,7 @@ class App(PromptMixin, BaseTk):
                 else:
                     composition_prompt = (
                         'CONTINUACIÓN TÉCNICA DE LA PREPARACIÓN PREVIA — NO CONTINUAR SU ESCENA. '
+                        'IMAGEN 1 debe ser el resultado real de preparación chroma. Si esta petición se realiza en otra conversación, adjunta ese resultado como primera imagen; si no está disponible, solicítalo. No lo sustituyas por la BASE original, una copia con sufijo _2 ni una miniatura. No reproduzcas marcas de agua ni controles de interfaz de una vista previa. '
                         'Identifica a la protagonista que lleva el mono chroma en la imagen generada en la fase anterior. '
                         'Esa imagen se utiliza únicamente como referencia temporal para continuar la transformación '
                         'de ESA MISMA persona y conservar los cambios técnicos ya realizados. La composición del '
@@ -5147,19 +5149,19 @@ class App(PromptMixin, BaseTk):
         if is_vestido:
             intro = (
                 "Primero copia «PERSONA — preparación» y envíala en una conversación nueva de la IA. "
-                "Cuando recibas la imagen de la persona con el mono azul en el vestidor VickIA, sin cambiar "
-                "de conversación, copia «PERSONA — composición». La imagen recién generada será la BASE de continuidad; "
-                "las referencias originales adjuntas en cada bloque conservan su función exclusiva. "
-                "Envía las continuaciones en orden y en esa misma conversación."
+                "Cuando recibas la imagen de preparación con el mono azul, copia «PERSONA — composición». Lo recomendable es seguir en la misma conversación; "
+                "si cambias de conversación, adjunta esa imagen como primera imagen del bloque de composición (puedes llamarla resultado_preparacion_vickia.jpg). "
+                "Esa imagen es la BASE de continuidad; la BASE original y las demás referencias conservan sus funciones complementarias. "
+                "Envía las continuaciones en orden y, si cambias de conversación, adjunta siempre el último resultado como primera imagen."
             )
         else:
             intro = (
                 "Primero copia «PERSONA — preparación chroma» y envíala en una conversación nueva de la IA. "
-                "Cuando recibas la imagen con el mono chroma, sin cambiar de conversación, copia «PERSONA — composición». "
-                "La IA debe utilizar la imagen que acaba de generar como BASE de identidad y continuidad del bloque de composición. "
-                "La fotografía BASE original se adjunta automáticamente en cada bloque como referencia complementaria del fondo; "
-                "no la utilices para sustituir la identidad de la persona del mono ni vuelvas a seleccionar manualmente las referencias. "
-                "Si hay continuaciones adicionales por el número de referencias, envíalas en orden y en esa misma conversación."
+                "Cuando recibas la imagen con el mono chroma, copia «PERSONA — composición». Lo recomendable es seguir en la misma conversación; "
+                "si cambias de conversación, adjunta esa imagen como primera imagen del bloque de composición (puedes llamarla resultado_preparacion_chroma.jpg). "
+                "La imagen de preparación es la BASE de identidad y continuidad. La fotografía BASE original se adjunta automáticamente en cada bloque "
+                "como referencia complementaria del fondo; no la uses para sustituir la identidad de la persona del mono ni vuelvas a seleccionar manualmente las referencias. "
+                "Si hay continuaciones adicionales, envíalas en orden y adjunta siempre el último resultado como primera imagen al cambiar de conversación."
             )
         self._show_multi_phase_window(
             package_dir, phase_dirs, parts,
