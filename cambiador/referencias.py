@@ -176,12 +176,12 @@ def _reference_role_en(label):
     return "only the feature or category explicitly identified by this reference label"
 
 
-def image_index_manifest(base_filename, references, language="es"):
+def image_index_manifest(base_filename, references, language="es", continuation_base=False):
     """Build the numbered, exclusive image map in the selected prompt language."""
     if str(language).lower().startswith("en"):
         lines = [
             "NUMBERED IMAGE MAP — THIS IS THE ONLY AUTHORITATIVE MATCH BETWEEN EACH IMAGE AND ITS ROLE.",
-            f"IMAGE 1 = BASE ({base_filename}) in the first phase. It is the source of identity and anatomy, except for features explicitly assigned to a dedicated reference or selected change. In a continuation phase, IMAGE 1 is the previously generated result and serves only as the continuity canvas; the original category references retain their authority.",
+            (f"IMAGE 1 = the actual result from the previous step. Use it as the continuity canvas and preserve its correct identity, scene and completed changes; the attached category references retain authority only for their own selected features." if continuation_base else f"IMAGE 1 = BASE ({base_filename}). It is the starting photograph and the source of identity and anatomy, except for features explicitly assigned to a dedicated reference or selected change."),
             "The following numbers are assigned dynamically in the exact attachment order prepared for THIS package. Use both the number and filename. Every reference has one exclusive role; ignore incidental or unrelated features in that photograph.",
         ]
         for number, item in enumerate(references, start=2):
@@ -202,7 +202,7 @@ def image_index_manifest(base_filename, references, language="es"):
 
     lines = [
         "MAPA DE IMÁGENES NUMERADAS — ESTA ES LA ÚNICA CORRESPONDENCIA AUTORITATIVA ENTRE CADA IMAGEN Y SU FUNCIÓN.",
-        f"IMAGEN 1 = BASE ({base_filename}) en la primera fase. Es la fuente de identidad y anatomía, salvo las características asignadas expresamente a una referencia específica o a un cambio seleccionado. En una fase de continuación, IMAGEN 1 es el resultado generado anteriormente y sirve únicamente como lienzo de continuidad; las referencias originales de cada categoría conservan su autoridad.",
+        ( "IMAGEN 1 = resultado real del paso anterior. Úsalo como lienzo de continuidad y conserva su identidad, escena y cambios correctos; las referencias adjuntas mantienen autoridad únicamente sobre sus categorías seleccionadas." if continuation_base else f"IMAGEN 1 = BASE ({base_filename}). Es la fotografía de partida y la fuente de identidad y anatomía, salvo las características asignadas expresamente a una referencia específica o a un cambio seleccionado."),
         "Los números siguientes se asignan dinámicamente según el orden exacto de adjuntos preparado para ESTE paquete. Utiliza conjuntamente el número y el nombre del archivo. Cada referencia tiene una función exclusiva; ignora cualquier característica incidental o ajena que aparezca en esa fotografía.",
     ]
     for number, item in enumerate(references, start=2):
