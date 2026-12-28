@@ -85,7 +85,11 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         )
         loop_end = method.index("except Exception as e:", loop_start)
         composition_loop = method[loop_start:loop_end]
-        self.assertIn("'filename': 'base_original_fondo.jpg'", composition_loop)
+        self.assertIn('original_base_filename = f"base_original_fondo_parte_{index}.jpg"', composition_loop)
+        self.assertIn("'filename': original_base_filename", composition_loop)
+        self.assertIn('composition_prompt.replace("base_original_fondo.jpg", original_base_filename)', composition_loop)
+        self.assertIn('primary_base_filename = f"fondo_base_original_parte_{index}.jpg"', composition_loop)
+        self.assertIn("'filename': primary_base_filename", composition_loop)
         self.assertIn("De la imagen recién generada, coge la persona que lleva el mono ajustado.", composition_loop)
         self.assertIn("Esa persona es la misma que aparece en la fotografía BASE original.", composition_loop)
         self.assertIn("no sustituye ", composition_loop)
