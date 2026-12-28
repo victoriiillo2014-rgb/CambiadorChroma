@@ -143,10 +143,10 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         end = PROMPTS.index("def build_prompts_two_phase(", start)
         common_builder = PROMPTS[start:end]
         self.assertIn("AUTORIDAD DE POSTURA Y ESCENA", common_builder)
-        self.assertIn("Si no hay foto POSE y FONDO contiene una persona principal pertinente", common_builder)
-        self.assertIn("FONDO sigue siendo la autoridad del escenario", common_builder)
-        self.assertIn("POSE nunca", common_builder)
-        self.assertIn("sustituye esas propiedades de la escena", common_builder)
+        self.assertIn("Si no hay POSE, puede utilizarse la postura de la persona principal de FONDO", common_builder)
+        self.assertIn("FONDO define el escenario, los objetos, la iluminación", common_builder)
+        self.assertIn("POSE no cambia esos elementos", common_builder)
+        self.assertIn("conserva la postura de BASE", common_builder)
 
 
     def test_active_prompt_generation_uses_only_the_spanish_style_path(self):
