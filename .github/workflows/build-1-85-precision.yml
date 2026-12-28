@@ -1,9 +1,9 @@
-name: Cambiador 1.85b — anatomía, agarres y productos (CANDIDATA)
+name: Cambiador 1.85b2 — anatomía, agarres y productos (CANDIDATA)
 
 on:
   workflow_dispatch:
   push:
-    branches: [cambiador-1.85b-ajustes-anatomia]
+    branches: [cambiador-1.85b-ajustes-anatomia, cambiador-1.85b-multiref-fidelidad]
     paths:
       - "app.py"
       - "cambiador/**"
@@ -66,28 +66,28 @@ jobs:
           --collect-all keyring
           --copy-metadata keyring
           app.py
-      - name: Preparar ZIP 1.85b
+      - name: Preparar ZIP 1.85b2
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b precisión anatómica y de interacción" | Out-Null
-          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.85b precisión anatómica y de interacción/" -Recurse -Force
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b precisión anatómica y de interacción/Modelos_Prompts" | Out-Null
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b precisión anatómica y de interacción/Diseños" | Out-Null
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b2 fidelidad multirreferencia" | Out-Null
+          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.85b2 fidelidad multirreferencia/" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b2 fidelidad multirreferencia/Modelos_Prompts" | Out-Null
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b2 fidelidad multirreferencia/Diseños" | Out-Null
           @"
-          CAMBIADOR 1.85b — PRECISIÓN ANATÓMICA Y DE INTERACCIÓN
+          CAMBIADOR 1.85b2 — PRECISIÓN ANATÓMICA Y DE INTERACCIÓN
           MODO VICKIA / MODO NORMAL
 
           Ejecuta Cambiador.exe.
           Esta versión parte de la candidata CAMBIADOR 1.85 y conserva el flujo actual de generación.
-          Perfecciona únicamente la longitud seleccionada de uñas, los agarres y contactos con objetos, la continuidad de extremidades parcialmente visibles y la correspondencia entre productos aplicados y acabados visibles.
+          Perfecciona la separación de identidad y atributos cuando coinciden varias referencias, la conservación del rostro, tono de piel y complexión de BASE, la fidelidad de longitud y colores de uñas, los detalles constructivos del calzado, los agarres y contactos con objetos, la continuidad anatómica y la correspondencia entre productos aplicados y acabados visibles.
           Mantiene intactos el flujo de generación y las mejoras ya incluidas en 1.85.
           No se han reducido resolución, calidad, capacidad ni contenido del paquete.
-          "@ | Set-Content -Path "paquete/Cambiador 1.85b precisión anatómica y de interacción/LEEME.txt" -Encoding utf8
-          Compress-Archive -Path "paquete/Cambiador 1.85b precisión anatómica y de interacción/*" -DestinationPath "Cambiador-1.85b-ajustes-anatomia.zip" -Force
+          "@ | Set-Content -Path "paquete/Cambiador 1.85b2 fidelidad multirreferencia/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete/Cambiador 1.85b2 fidelidad multirreferencia/*" -DestinationPath "Cambiador-1.85b2-multiref-fidelidad.zip" -Force
       - name: Publicar ZIP candidato
         uses: actions/upload-artifact@v4
         with:
-          name: Cambiador-1.85b-ajustes-anatomia
-          path: Cambiador-1.85b-ajustes-anatomia.zip
+          name: Cambiador-1.85b2-multiref-fidelidad
+          path: Cambiador-1.85b2-multiref-fidelidad.zip
           if-no-files-found: error
