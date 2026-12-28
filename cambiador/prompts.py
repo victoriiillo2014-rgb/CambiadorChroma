@@ -1239,7 +1239,16 @@ class PromptMixin:
 
         def build_phase(keep_names, phase_number):
             prepare_phase(keep_names, phase_number)
-            prompt, order = self.build_prompt()
+            sentinel = object()
+            previous_context = getattr(self, "_prompt_continuation_base", sentinel)
+            self._prompt_continuation_base = phase_number > 1
+            try:
+                prompt, order = self.build_prompt()
+            finally:
+                if previous_context is sentinel:
+                    delattr(self, "_prompt_continuation_base")
+                else:
+                    self._prompt_continuation_base = previous_context
             expected = [item["filename"] for item in full_order
                         if item["filename"] in keep_names]
             actual = [item["filename"] for item in order]
@@ -1309,17 +1318,14 @@ class PromptMixin:
         prompt2_lines.insert(0,
             "TEXTO 3 — CONTINUACIÓN DEL MISMO ENCARGO. REVISIÓN PREVIA OBLIGATORIA DE LA IMAGEN ANTERIOR: "
             "examina la imagen generada en la parte 1, identifica qué está correcto y debe conservarse y corrige "
-            "solo incoherencias reales. PASO 2 — CONTINUAR SOBRE LA IMAGEN GENERADA EN LA PARTE 1. Utiliza TU PROPIA ÚLTIMA IMAGEN "
-            "FINAL GENERADA EN LA PARTE 1 de esta misma conversación como ÚNICA FOTO BASE. Tú mismo acabas "
-            "de generar esa imagen; recupérala del historial de esta conversación y continúa editándola "
-            "directamente. Las imágenes adjuntas en esta solicitud de Parte 2 son ÚNICAMENTE las referencias "
-            "visuales adicionales preparadas para las instrucciones restantes; NO son la FOTO BASE. Utiliza "
-            "cada referencia solo para el cambio que le corresponde. No utilices ni solicites la fotografía "
-            "original, no confundas ninguna referencia con la FOTO BASE y no reconstruyas a la persona desde "
-            "cero. CONSERVA LA PARTE 1: mantén la misma identidad, rostro, proporciones corporales, ropa, "
-            "peinado y todos los cambios correctos de la primera parte. Aplica únicamente las modificaciones "
-            "adicionales de esta segunda parte. Si no puedes acceder a tu propia imagen final generada en la "
-            "Parte 1 dentro de esta conversación, dilo expresamente; no la sustituyas por otra imagen adjunta. "
+            "solo incoherencias reales. PASO 2 — CONTINUAR SOBRE EL RESULTADO REAL DE LA PARTE 1. Utiliza ese "
+            "resultado como IMAGEN 1. Si sigues en la misma conversación, identifica la imagen final de la parte 1; "
+            "si has cambiado de conversación, adjúntala como primera imagen de este envío. Si no está disponible, "
+            "solicítala. Las imágenes adicionales adjuntas son únicamente las referencias de esta parte. No "
+            "sustituyas el resultado por original.jpg, mono.jpg, una copia con sufijo _2 ni una miniatura. "
+            "Conserva la identidad, rostro, proporciones y cambios correctos de la primera parte; aplica solo "
+            "las modificaciones adicionales de esta parte. No reproduzcas marcas de agua ni controles de interfaz "
+            "que solo pertenezcan a una vista previa. "
             "Las instrucciones específicas de sustitución de accesorios de esta parte tienen prioridad "
             "sobre la conservación del accesorio original correspondiente."
         )
