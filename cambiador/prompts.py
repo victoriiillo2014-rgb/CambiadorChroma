@@ -960,7 +960,7 @@ class PromptMixin:
             "Si no hay POSE, puede utilizarse la postura de la persona principal de FONDO; si tampoco existe, conserva la postura de BASE. "
             "Adapta la postura a la anatomía propia de BASE. La identidad, el rostro, la expresión, la mirada, la piel y la anatomía proceden de BASE. "
             "FONDO define el escenario, los objetos, la iluminación, el punto de vista de cámara y el encuadre; POSE no cambia esos elementos. "
-            "No espejes la postura. Conserva las uñas de BASE en las zonas que no se hayan seleccionado para modificar.\n\n"
+            "No espejes la postura. UÑAS DE BASE: si BASE muestra uñas y esa zona no se ha seleccionado para modificar, conserva su aspecto original; si solo se modifica una zona, la otra permanece intacta.\n\n"
             "BLOQUEO DEL CABELLO ORIGINAL DE BASE EN EL MONTAJE FINAL — salvo que se haya seleccionado "
             "una referencia específica de PEINADO o un cambio capilar explícito, conserva exactamente "
             "el cabello original de BASE: peinado, corte, color, longitud, raya, nacimiento, volumen, "
