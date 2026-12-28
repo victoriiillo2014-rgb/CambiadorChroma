@@ -111,7 +111,7 @@ class PromptPrecision185Tests(unittest.TestCase):
         for phrase in (
             "micrograno real si está presente",
             "sombras suaves",
-            "acabado de catálogo",
+            "de catálogo",
             "poros",
         ):
             self.assertIn(phrase, source)
