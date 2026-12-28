@@ -3,7 +3,7 @@ name: Cambiador 1.85b2 — anatomía, agarres y productos (CANDIDATA)
 on:
   workflow_dispatch:
   push:
-    branches: [cambiador-1.85b2-ajustes-anatomia, cambiador-1.85b2-multiref-fidelidad]
+    branches: [cambiador-1.85b-ajustes-anatomia, cambiador-1.85b-multiref-fidelidad]
     paths:
       - "app.py"
       - "cambiador/**"
