@@ -10,7 +10,7 @@ GENERATOR2 = (ROOT / "cambiador" / "generador_2.py").read_text(encoding="utf-8")
 PROMPTS += "\n" + GENERATOR2
 APP = (ROOT / "app.py").read_text(encoding="utf-8")
 VIEWS = (ROOT / "cambiador" / "vistas_imagen.py").read_text(encoding="utf-8")
-BUILD_WORKFLOW = (ROOT / ".github" / "workflows" / "build-1-82a-independent.yml").read_text(encoding="utf-8")
+BUILD_WORKFLOW = (ROOT / ".github" / "workflows" / "build-1-85-precision.yml").read_text(encoding="utf-8")
 VERSION_SOURCE = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
 VERSION_INFO = (ROOT / "version_info.txt").read_text(encoding="utf-8")
 
@@ -279,26 +279,24 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
     def test_all_anatomy_and_physical_traits_are_exclusive_to_base(self):
         rules = "\\n".join(PromptMixin.fidelity_lines_es(include_global_overrides=False))
         for phrase in (
-            "FUENTE ANATÓMICA ÚNICA — BLOQUEO TOTAL DE TODAS LAS REFERENCIAS",
-            "toda la anatomía y la apariencia física de la persona editada proceden exclusivamente de BASE",
-            "incluye expresamente a la persona que aparezca en POSE",
-            "cualquier persona visible en FONDO",
+            "AUTORIDAD DE IDENTIDAD Y ANATOMÍA",
+            "BASE aporta la identidad, la apariencia física y las proporciones",
+            "POSE y la persona principal de FONDO pueden aportar únicamente la configuración espacial",
+            "no definen cara, piel, complexión ni anatomía",
             "configuración espacial de la postura",
-            "nunca el cuerpo o la anatomía de la persona fotografiada",
-            "ninguna fotografía de referencia puede activarlos ni definir su resultado",
+            "Los únicos cambios corporales adicionales son los modificadores seleccionados",
         ):
             self.assertIn(phrase, rules)
 
     def test_pose_reference_and_background_pose_fallback_copy_only_spatial_pose(self):
         rules = "\\n".join(PromptMixin.fidelity_lines_es(include_global_overrides=False))
         required = (
-            "FUENTE EXCLUSIVA DE LA POSTURA — SOLO CONFIGURACIÓN ESPACIAL, NUNCA LA PERSONA",
-            "extrae de ella únicamente la postura corporal",
-            "NADA DE SU APARIENCIA",
-            "identidad, cara, facciones, ojos, nariz, boca, mandíbula, expresión, mirada",
-            "Si no existe fotografía POSE y se utiliza como alternativa",
-            "solo su configuración espacial de postura y absolutamente nada de la persona en sí",
-            "La cara, identidad, expresión, piel y todos los rasgos físicos",
+            "POSTURA Y APARIENCIA — FUENTES SEPARADAS",
+            "POSE aporta la orientación del torso, articulaciones, extremidades",
+            "Si no existe POSE, puede utilizarse únicamente la configuración espacial",
+            "de la persona principal de FONDO",
+            "Adapta esa postura a la anatomía e identidad de BASE",
+            "No transfieras de esas personas facciones, expresión, mirada, piel",
         )
         for phrase in required:
             with self.subTest(phrase=phrase):
@@ -327,15 +325,15 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
                 self.assertIn(phrase, rules)
         self.assertIn("UÑAS DE BASE: si BASE muestra uñas", PROMPTS)
 
-    def test_1_83e_version_is_consistent_across_app_and_package_metadata(self):
-        self.assertIn('APP_VERSION = "1.83f"', VERSION_SOURCE)
-        self.assertIn('"CAMBIADOR_APP_VERSION", "1.83f"', APP)
-        self.assertIn("1.83f", VERSION_INFO)
-        self.assertIn("cambiador-1.83f-definitiva", BUILD_WORKFLOW)
-        self.assertIn("Cambiador-1.83f-definitiva", BUILD_WORKFLOW)
-        self.assertNotIn("1.82c", BUILD_WORKFLOW)
+    def test_1_85_version_is_consistent_across_app_and_package_metadata(self):
+        self.assertIn('APP_VERSION = "1.85"', VERSION_SOURCE)
+        self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.85")', APP)
+        self.assertIn("1.85", VERSION_INFO)
+        self.assertIn("cambiador-1.85-precision-prompts", BUILD_WORKFLOW)
+        self.assertIn("Cambiador-1.85-precision-prompts", BUILD_WORKFLOW)
+        self.assertNotIn("1.83f", BUILD_WORKFLOW)
         self.assertNotIn("(PRUEBA)", BUILD_WORKFLOW)
-        self.assertIn("(DEFINITIVA)", BUILD_WORKFLOW)
+        self.assertIn("(CANDIDATA)", BUILD_WORKFLOW)
 
 
     def test_nail_specific_prompt_is_internal_and_not_a_base_photo_mode(self):
