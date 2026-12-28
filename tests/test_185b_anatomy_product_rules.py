@@ -26,6 +26,12 @@ class PromptPrecision185bTests(unittest.TestCase):
         self.assertIn("caderas y muslos", manual)
         self.assertIn("cualquier número y combinación de referencias", manual)
 
+    def test_multireference_manual_covers_nail_color_and_footwear_details(self):
+        manual = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
+        self.assertIn("tres tiras horizontales", manual)
+        self.assertIn("viveza cromática", manual)
+        self.assertIn("14 mm", manual)
+
     def test_selected_size_six_is_twenty_mm_for_both_hands(self):
         option = NAIL_LENGTH_OPTIONS[6]
         dummy = SimpleNamespace(nail_length_var=SimpleNamespace(get=lambda: option))
