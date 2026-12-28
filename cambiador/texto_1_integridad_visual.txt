@@ -1,12 +1,8 @@
-Para generar la imagen, ten en cuenta todos estos detalles:
+Este es el manual general adjunto de Cambiador. Léelo junto con el archivo mensaje.txt, que contiene el encargo concreto de esta petición y determina la BASE, las referencias, los cambios seleccionados y el número real de generaciones.
 
-Este es el Texto 1 de un conjunto de documentos que forman un único encargo. Debes leer y comprender íntegramente el Texto 1, el Complemento_Integridad_Visual.txt y el mensaje.txt antes de comenzar a generar. No son solicitudes independientes: sus instrucciones se complementan y deben aplicarse conjuntamente.
+Este manual reúne las reglas operativas de integridad visual, anatomía, fidelidad y realismo fotográfico. No añade pasos ni presupone que exista otra imagen de partida. Sigue únicamente la secuencia y el alcance que indique mensaje.txt.
 
-El Texto 1 contiene las reglas generales obligatorias de integridad visual, coherencia física, anatomía, fidelidad y realismo fotográfico. Estas reglas permanecen vigentes durante todo el trabajo y en todas sus partes.
-
-El Complemento_Integridad_Visual.txt desarrolla las ocho capas de inspección complementarias y debe aplicarse junto con el Texto 1. El mensaje.txt contiene las instrucciones principales y específicas de Cambiador para esta generación o continuación. Respeta las prioridades indicadas en esos documentos y en el mensaje.
-
-ORDEN DIRECTA DE EJECUCIÓN: una vez leídos los documentos adjuntos y el mensaje.txt, ejecuta directamente la generación de imagen solicitada en el mensaje. No esperes a que el usuario vuelva a pedirte que generes, no respondas únicamente confirmando que has recibido los archivos y no solicites una instrucción adicional cuando el encargo ya está definido. En la primera parte, genera ahora el resultado intermedio correspondiente y después solicita la parte siguiente tal como indica el mensaje. En las continuaciones, sigue desde la última imagen generada en esta misma conversación.
+Al final de este mismo manual se incluye un anexo de auditoría. Sus criterios se aplican después de generar para revisar defectos reales; no amplían el encargo ni autorizan cambios que el usuario no haya seleccionado.
 
 # TEXTO 1 — INTEGRIDAD VISUAL, COHERENCIA FÍSICA Y CALIDAD DE DETALLE
 Reglas obligatorias durante todo el encargo y todas sus partes. Se aplican al construir, revisar y corregir cada resultado.
@@ -36,17 +32,17 @@ La jerarquía obligatoria de autoridad es única:
 6. FONDO controla exclusivamente el escenario, el entorno, los objetos de la escena, la perspectiva de cámara, el encuadre, la iluminación y la composición espacial. POSE es la autoridad para la postura corporal completa y controla exclusivamente: orientación, torso, hombros, brazos, manos, piernas, pies, equilibrio y distribución del peso. Si existe una referencia POSE dedicada, prevalece para la postura. Si no existe y FONDO contiene una persona cuya postura sea pertinente, puede utilizarse únicamente esa postura, sin copiar su identidad, rostro, anatomía, complexión, piel, ropa, cabello ni accesorios. Si ninguna referencia proporciona una postura aplicable, se conserva la postura de BASE.
 7. Todo lo que no haya sido seleccionado para modificación debe permanecer como en BASE. Una zona oculta, borrosa o fuera de encuadre no autoriza a inventar ni completar detalles. Ante dudas, ambigüedades o información insuficiente, conserva BASE y no improvises.
 
-### Unidad del encargo y continuidad
+### Unidad del encargo y alcance
 
 La IA debe leer y aplicar conjuntamente las instrucciones generales, las instrucciones específicas de Cambiador y las referencias adjuntas, sin escoger entre versiones alternativas. Antes de generar, debe resolver las prioridades y comprobar que las órdenes son compatibles. Durante la revisión, debe conservar todos los aciertos y corregir solo defectos reales o incumplimientos de una instrucción expresa.
 
-El resultado solicitado es una única imagen final completa. La división en varias partes solo se utiliza cuando el número de referencias o una limitación técnica impide enviar todo el material en una sola petición. Esa división no constituye una modalidad breve o detallada: todas las partes pertenecen al mismo encargo, mantienen las mismas reglas y deben continuar sobre el resultado generado en la parte anterior, sin reiniciar ni deshacer cambios correctos.
+El número de generaciones y el orden de las fases lo determina exclusivamente el mensaje.txt. Este manual no añade pasos ni presupone que exista otra imagen de partida. En cada petición, sigue la BASE y las referencias que el mensaje actual identifica.
 
 ### Relación con el orden de generación vigente en la rama G
 
 La única autoridad para el orden de análisis, construcción y generación es la secuencia que Cambiador produce dinámicamente en la rama G a partir de su lógica actual y de los controles, referencias y opciones seleccionados. Este documento no contiene una secuencia alternativa, no enumera pasos de generación ni puede reordenar, sustituir o ampliar el orden que emite G. Si una regla general o heredada de este texto parece entrar en conflicto con el orden, la jerarquía o el alcance definidos por las instrucciones generadas por G, prevalecen siempre las instrucciones nuevas de G.
 
-Este Texto 1 aporta criterios complementarios de fidelidad, anatomía, inspección, coherencia y corrección. Se entrega junto con el archivo separado «Complemento_Integridad_Visual.txt», que desarrolla las ocho capas de inspección. Ambos documentos deben leerse y aplicarse conjuntamente. El complemento no establece un orden de generación ni puede contradecir, reordenar o rebajar las instrucciones nuevas de G. Ante cualquier diferencia, prevalecen siempre la lógica y las instrucciones dinámicas de la rama G. Los procedimientos especiales mantienen sus activadores y límites originales. Una comprobación visual nunca concede por sí sola permiso para modificar una zona.
+Este Texto 1 aporta las reglas operativas de fidelidad, anatomía y coherencia. El anexo de auditoría se encuentra al final del mismo Manual_PERSONA.txt, no en un archivo separado. Se consulta únicamente después de generar para revisar el resultado; no establece un orden de generación ni puede ampliar los cambios solicitados. Una comprobación visual nunca concede por sí sola permiso para modificar una zona.
 
 ## 1. Anatomía humana y extremidades
 
@@ -422,7 +418,7 @@ Identifica por separado a todas las personas implicadas y asigna cada brazo, man
 Las zonas de manos y pies, las zonas de interacción y los espejos señalados no crean rutinas separadas ni alteran el orden de generación de la rama G. Cada zona marcada se incorpora en las fases y comprobaciones en las que la lógica vigente de G la sitúe, respetando los controles, activadores y límites correspondientes. Este documento no asigna números de paso ni establece un orden fijo para esas comprobaciones. Las zonas de manos y pies se revisan cuando corresponda dentro del análisis anatómico y de la comprobación final. Una función no puede invalidar ni deshacer los resultados correctos de otra.
 
 ## 33. Lectura exacta de instrucciones adicionales del usuario
-Lee íntegramente las instrucciones adicionales antes de generar. Desglosa cada frase en órdenes concretas e identifica para cada una la persona, componente, prenda, accesorio, parte del cuerpo, zona, acción y referencia a la que se aplica. Asocia cada orden con el objetivo correcto y ejecuta todas las órdenes compatibles. Las indicaciones explícitas y específicas del usuario prevalecen sobre reglas genéricas, valores predeterminados y deducciones de la IA. No omitas, generalices ni extiendas una orden a otras personas o elementos. Si falta información, no inventes detalles y conserva sin cambios lo que no esté claramente indicado. Antes de entregar, verifica cada orden por separado y confirma que se aplicó al objetivo correcto. En continuaciones, conserva las instrucciones previas vigentes y aplica las nuevas sin revertir correcciones anteriores.
+Lee íntegramente las instrucciones adicionales antes de generar. Desglosa cada frase en órdenes concretas e identifica para cada una la persona, componente, prenda, accesorio, parte del cuerpo, zona, acción y referencia a la que se aplica. Asocia cada orden con el objetivo correcto y ejecuta todas las órdenes compatibles. Las indicaciones explícitas y específicas del usuario prevalecen sobre reglas genéricas, valores predeterminados y deducciones de la IA. No omitas, generalices ni extiendas una orden a otras personas o elementos. Si falta información, no inventes detalles y conserva sin cambios lo que no esté claramente indicado. Antes de entregar, verifica cada orden por separado y confirma que se aplicó al objetivo correcto.
 
 ## 34. Autoridad del orden de generación de la rama G
 
