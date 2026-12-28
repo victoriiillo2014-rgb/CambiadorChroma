@@ -1,0 +1,50 @@
+import inspect
+from pathlib import Path
+from types import SimpleNamespace
+import unittest
+
+from cambiador.constantes import NAIL_LENGTH_OPTIONS
+from cambiador.prompts import PromptMixin
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class PromptPrecision185bTests(unittest.TestCase):
+    def test_selected_size_six_is_twenty_mm_for_both_hands(self):
+        option = NAIL_LENGTH_OPTIONS[6]
+        dummy = SimpleNamespace(nail_length_var=SimpleNamespace(get=lambda: option))
+        line = PromptMixin.nail_size_review_line(dummy)
+        self.assertIn("20 mm", line)
+        self.assertIn("ambas manos", line)
+        self.assertIn("no acortes las uñas", line)
+        self.assertIn("posición y orientación del objeto", line)
+
+    def test_selected_length_is_taken_from_the_actual_selector(self):
+        source = inspect.getsource(PromptMixin.nail_description)
+        self.assertIn("self.nail_length_var.get()", source)
+        self.assertIn("NAIL_LENGTH_MM.get", inspect.getsource(PromptMixin.nail_size_review_line))
+        self.assertIn("todas las uñas visibles", source)
+
+    def test_any_object_grip_adapts_to_the_hand_not_the_reverse(self):
+        manual = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
+        self.assertIn("cualquier objeto que una persona sujete, agarre, sostenga, apoye o manipule", manual)
+        self.assertIn("el objeto y el agarre deben adaptarse a la anatomía", manual)
+        self.assertIn("no deformarla ni acortar las uñas", manual)
+
+    def test_partially_visible_limbs_keep_anatomical_continuity_and_occlusion(self):
+        manual = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
+        self.assertIn("parte corporal aparece solo parcialmente o asoma detrás de otra", manual)
+        self.assertIn("continuidad anatómica", manual)
+        self.assertIn("oclusiones, perspectiva y puntos de apoyo", manual)
+        self.assertIn("no borres una parte visible", manual)
+
+    def test_applied_product_matches_visible_finish_without_guessing(self):
+        manual = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
+        self.assertIn("el color o acabado del producto sea visible o pueda identificarse inequívocamente", manual)
+        self.assertIn("debe corresponder al acabado que aparece aplicado", manual)
+        self.assertIn("No inventes colores", manual)
+        self.assertIn("esmaltes, maquillaje, pintura", manual)
+
+
+if __name__ == "__main__":
+    unittest.main()
