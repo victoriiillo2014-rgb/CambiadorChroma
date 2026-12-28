@@ -11,16 +11,16 @@ PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
 
 
 class VickiaPackageCapacityTests(unittest.TestCase):
-    def test_independent_distribution_starts_clean_once_and_reports_1_83f(self):
+    def test_independent_distribution_starts_clean_once_and_reports_1_85(self):
         self.assertIn(
-            'os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.83f")',
+            'os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.85")',
             APP,
         )
         self.assertIn(
             'os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"',
             APP,
         )
-        self.assertIn('APP_VERSION = "1.83f"', VERSION)
+        self.assertIn('APP_VERSION = "1.85"', VERSION)
         self.assertIn(
             'clean_independent = os.environ.get("CAMBIADOR_INDEPENDIENTE_LIMPIO") == "1"',
             CONFIGURATION,
@@ -92,7 +92,7 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         self.assertIn("a esa persona como referencia de identidad.", composition_loop)
         self.assertIn("if index == 1 else", composition_loop)
         self.assertIn("De la imagen generada en la parte anterior", composition_loop)
-        self.assertIn("if is_vestido:", composition_loop)
+        self.assertIn("if index == 1 and is_vestido:", composition_loop)
         self.assertIn("if use_original_base_background:", composition_loop)
 
     def test_original_base_is_background_reference_not_vickia_identity(self):
@@ -170,7 +170,7 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         active_builder = PROMPTS[start:end]
         self.assertNotIn("english = False", active_builder)
         self.assertNotIn("if english:", active_builder)
-        self.assertIn("AUTORIDAD FINAL DE LA POSTURA CORPORAL — ORDEN ESTRICTO DE PRIORIDAD", active_builder)
+        self.assertIn("AUTORIDAD DE POSTURA Y ESCENA", active_builder)
         self.assertIn("BLOQUEO DEL CABELLO ORIGINAL DE BASE EN EL MONTAJE FINAL", active_builder)
         detailed = PROMPTS[PROMPTS.index("def build_prompt_detailed(self):"):]
         self.assertIn("lines.append(self.image_style_prompt_line())", detailed)
