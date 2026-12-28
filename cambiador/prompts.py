@@ -194,7 +194,7 @@ class PromptMixin:
             return scope + (
                 "ESTILO DE FOTOGRAFÍA FOTORREALISTA: produce una fotografía creíble, no CGI, render 3D, "
                 "ilustración ni imagen con filtro de belleza. Conserva la captura fotográfica de BASE: poros, "
-                "textura fina, micrograno real si está presente, pequeñas irregularidades, sombras suaves, "
+                "textura fina, micrograno real y grano de sensor original si están presentes, pequeñas irregularidades, sombras suaves, "
                 "contraste, exposición, balance de blancos, perspectiva de lente y profundidad de campo. "
                 "Adapta la iluminación de la persona a la escena sin borrar la textura ni imponer un acabado "
                 "de catálogo, estudio o retoque de belleza. Mantén las sombras y reflejos coherentes con las "
