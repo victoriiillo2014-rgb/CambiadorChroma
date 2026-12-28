@@ -4911,6 +4911,8 @@ class App(PromptMixin, BaseTk):
             parts.append((preparation_prompt, preparation_order))
 
             for index, (composition_prompt, order) in enumerate(composition_parts, start=1):
+                original_base_filename = f"base_original_fondo_parte_{index}.jpg"
+                primary_base_filename = f"fondo_base_original_parte_{index}.jpg"
                 if index == 1:
                     # La salida del paso previo ocupa el lugar de mono.jpg/imagen 1.
                     composition_prompt = "\n\n".join(
@@ -4938,13 +4940,13 @@ class App(PromptMixin, BaseTk):
                     # Su fondo solo se utiliza cuando no hay una referencia FONDO seleccionada.
                     original_base_number = len(order) + 2
                     order.append({
-                        'filename': 'base_original_fondo.jpg',
+                        'filename': original_base_filename,
                         'label': 'BASE original — referencia del fondo; no sustituye la identidad de la persona del mono',
                         'image': self.slots['base'].image,
                     })
                     if use_original_base_background:
                         original_base_instruction = (
-                            f'BASE ORIGINAL — IMAGEN {original_base_number} (base_original_fondo.jpg): '
+                            f'BASE ORIGINAL — IMAGEN {original_base_number} ({original_base_filename}): '
                             'no hay una referencia FONDO seleccionada. Consulta esta fotografía para recuperar '
                             'su escenario, fondo, objetos, distribución, perspectiva, encuadre e iluminación. '
                             'No la utilices para sustituir la identidad de la persona identificada en la imagen '
@@ -4953,7 +4955,7 @@ class App(PromptMixin, BaseTk):
                         )
                     else:
                         original_base_instruction = (
-                            f'BASE ORIGINAL — IMAGEN {original_base_number} (base_original_fondo.jpg): '
+                            f'BASE ORIGINAL — IMAGEN {original_base_number} ({original_base_filename}): '
                             'esta fotografía se adjunta como referencia complementaria. Si existe una referencia '
                             'FONDO seleccionada o una instrucción textual de fondo, esa fuente conserva la autoridad '
                             'sobre el escenario y prevalece sobre esta BASE original. No utilices esta copia para '
@@ -4963,6 +4965,11 @@ class App(PromptMixin, BaseTk):
                         )
                 else:
                     original_base_instruction = ""
+
+                if is_vestido:
+                    composition_prompt = composition_prompt.replace("base_original_fondo.jpg", original_base_filename)
+                else:
+                    composition_prompt = composition_prompt.replace("fondo_base_original.jpg", primary_base_filename)
 
                 if index == 1 and is_vestido:
                     composition_prompt = (
@@ -5031,13 +5038,13 @@ class App(PromptMixin, BaseTk):
                 elif use_original_base_as_primary:
                     primary_reference_number = len(order) + 2
                     order.append({
-                        'filename': 'fondo_base_original.jpg',
+                        'filename': primary_base_filename,
                         'label': 'BASE original — referencia visual principal de identidad, pose y escenario',
                         'image': self.slots['base'].image,
                     })
                     base_reference_instruction = (
                         f'FOTOGRAFÍA BASE ORIGINAL — IMAGEN {primary_reference_number} '
-                        '(fondo_base_original.jpg): al no haberse seleccionado FONDO ni POSE, esta fotografía '
+                        f'({primary_base_filename}): al no haberse seleccionado FONDO ni POSE, esta fotografía '
                         'es la REFERENCIA VISUAL PRINCIPAL de la clienta en TODAS las partes de composición. '
                         'Conserva de ella identidad reconocible, rostro, orientación, postura, posición, encuadre '
                         'y escenario original. Los rasgos físicos y anatómicos se rigen exclusivamente por las listas '
