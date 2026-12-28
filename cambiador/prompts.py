@@ -956,13 +956,11 @@ class PromptMixin:
         # únicamente a los prompts de composición (Mono y composición final VickIA);
         # la preparación previa del vestidor se construye por separado.
         prompt += (
-            "\n\nAUTORIDAD FINAL DE LA POSTURA CORPORAL — ORDEN ESTRICTO DE PRIORIDAD: "
-            "1) Si hay una fotografía específica en POSE, extrae exclusivamente la configuración espacial de su postura corporal. "
-            "2) Si no hay foto POSE y FONDO contiene una persona principal pertinente, extrae exclusivamente la configuración espacial de la postura de esa persona. "
-            "3) Si ninguna de esas fuentes aporta una postura utilizable, conserva la postura original de BASE. "
-            "EN LOS DOS PRIMEROS CASOS SOLO SE COPIA LA POSTURA, NUNCA LA PERSONA: queda absolutamente prohibido tomar de POSE o de la persona de FONDO su identidad, cara, facciones, ojos, nariz, boca, mandíbula, expresión, mirada, edad, piel, cabello, anatomía, complexión, volumen, proporciones, extremidades, ropa o accesorios. No copies, mezcles, reconstruyas ni transfieras ningún rasgo de su apariencia. Adapta la postura a la anatomía e identidad de BASE; BASE nunca debe adoptar el cuerpo ni la apariencia de la persona de referencia. La orientación de la cabeza puede seguir la postura, pero el rostro, identidad, expresión y mirada siguen siendo los de BASE. "
-            "FONDO sigue siendo la autoridad del escenario, entorno, objetos, iluminación, punto de vista de cámara, encuadre y composición; POSE nunca sustituye esas propiedades de la escena. No espejes ni inviertas la postura. "
-            "UÑAS DE BASE: si BASE muestra uñas y no se ha solicitado expresamente modificar esa zona, consérvalas como aparecen en BASE, incluso al cambiar la postura. No las borres, ocultes, sustituyas por uñas de las referencias ni inventes otras. Si solo se solicita cambiar las uñas de una zona, conserva intactas las originales de la otra.\n\n"
+            "\n\nAUTORIDAD DE POSTURA Y ESCENA: POSE, cuando existe, define únicamente la configuración espacial de la postura. "
+            "Si no hay POSE, puede utilizarse la postura de la persona principal de FONDO; si tampoco existe, conserva la postura de BASE. "
+            "Adapta la postura a la anatomía propia de BASE. La identidad, el rostro, la expresión, la mirada, la piel y la anatomía proceden de BASE. "
+            "FONDO define el escenario, los objetos, la iluminación, el punto de vista de cámara y el encuadre; POSE no cambia esos elementos. "
+            "No espejes la postura. Conserva las uñas de BASE en las zonas que no se hayan seleccionado para modificar.\n\n"
             "BLOQUEO DEL CABELLO ORIGINAL DE BASE EN EL MONTAJE FINAL — salvo que se haya seleccionado "
             "una referencia específica de PEINADO o un cambio capilar explícito, conserva exactamente "
             "el cabello original de BASE: peinado, corte, color, longitud, raya, nacimiento, volumen, "
@@ -985,23 +983,24 @@ class PromptMixin:
         )
         # En modo Vestido, cada atributo tiene una única fuente de autoridad.
         if str(self.clothing_var.get()).strip().lower() == "vestido":
+            continuity_note = ""
+            if bool(getattr(self, "_prompt_continuation_base", False)):
+                continuity_note = (
+                    "RESULTADO PREVIO: IMAGEN 1 es el resultado real de la preparación o parte anterior. "
+                    "Conserva sus aciertos de identidad, escena y postura; aplica únicamente los cambios "
+                    "de las categorías incluidas en esta petición, sin reiniciar la composición."
+                )
             prompt += (
-                "\n\nMODO VESTIDO — MAPA EXCLUSIVO DE AUTORIDAD DE REFERENCIAS: "
-                "BASE (imagen 1, resultado del paso previo Vestidor) es la ÚNICA autoridad para identidad, "
-                "rostro, piel, cabello, anatomía y proporciones corporales. FONDO es la ÚNICA autoridad para "
-                "el escenario real del trabajo, muebles, objetos, distribución, perspectiva e iluminación. "
-                "Si existe una fotografía POSE, utiliza la persona de FONDO únicamente como ancla "
-                "de ubicación y escala, e ignora su postura; POSE determina entonces toda la postura corporal. "
-                "Si NO existe fotografía POSE y FONDO contiene una persona principal utilizable, "
-                "su postura completa —torso, cabeza, brazos, ambas manos, piernas, pies, orientación y puntos "
-                "de apoyo— es la autoridad obligatoria y debe reproducirse en BASE. Si FONDO no contiene una "
-                "persona principal utilizable, conserva la postura original de BASE. VESTIDO es la ÚNICA autoridad para "
-                "el diseño y construcción del vestido. La referencia de ZAPATILLAS / calzado es la ÚNICA "
-                "autoridad para los zapatos. Ninguna fuente puede definir la categoría de otra. La imagen "
-                "generada anteriormente es un soporte de continuidad: conserva sus aciertos, pero no la "
-                "conviertas en una nueva autoridad ni la uses para reinterpretar las referencias originales. "
-                "En cada continuación, conserva exactamente el escenario y la postura ya establecidos; "
-                "aplica solo los cambios de las nuevas categorías y mantén vigentes las autoridades originales."
+                "\n\nMODO VESTIDO — MAPA DE AUTORIDAD DE REFERENCIAS: "
+                "IMAGEN 1 (BASE de esta petición) determina la identidad, rostro, piel, cabello, anatomía "
+                "y proporciones corporales. FONDO determina el escenario, muebles, objetos, distribución, "
+                "perspectiva e iluminación. Si existe una fotografía POSE, utiliza la persona de FONDO "
+                "únicamente como ancla de ubicación y escala; POSE determina la postura corporal. "
+                "Si no existe POSE y FONDO contiene una persona principal utilizable, su postura se adapta "
+                "a la anatomía de BASE. Si FONDO no contiene una persona principal utilizable, conserva "
+                "la postura de BASE. VESTIDO determina el diseño y construcción del vestido; la referencia "
+                "de calzado determina los zapatos. Cada referencia conserva su función específica. "
+                + continuity_note
             )
         has_head_accessory = any(item.get("kind") == "Complementos de cabeza" for item in self.accessories)
         has_hair_reference = self.slots["peinado"].image is not None
@@ -1977,9 +1976,15 @@ class PromptMixin:
                 and self.slots["fondo"].image is None
                 and not self.background_text.get().strip()
             ):
+                vickia_background_exception = (
+                    " EXCEPCIÓN VICKIA: si está adjunto base_original_fondo.jpg, utiliza ese archivo exclusivamente "
+                    "para recuperar el escenario original y mantén IMAGEN 1 como única BASE humana."
+                    if not self.base_is_normal else ""
+                )
                 lines.append(
-                    "FONDO SIN REFERENCIA NI DESCRIPCIÓN: no inventes ni sustituyas el escenario. "
-                    "Conserva exactamente el fondo de la fotografía BASE, incluida su distribución, objetos, perspectiva, encuadre e iluminación. EXCEPCIÓN DEL SEGUNDO PASO VICKIA: si está adjunto fondo_base_original.jpg, utiliza ese archivo exclusivamente para el escenario y mantén la imagen intermedia como única BASE humana."
+                    "FONDO SIN REFERENCIA NI DESCRIPCIÓN: conserva el escenario de la BASE y no inventes otro. "
+                    "Mantén su distribución, objetos, perspectiva, encuadre e iluminación."
+                    + vickia_background_exception
                 )
             if moments_mode:
                 if not respect_background_pose:
