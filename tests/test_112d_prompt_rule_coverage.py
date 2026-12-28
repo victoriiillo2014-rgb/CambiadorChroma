@@ -301,13 +301,13 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         for phrase in required:
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, rules)
-        start = PROMPTS.index("AUTORIDAD FINAL DE LA POSTURA CORPORAL — ORDEN ESTRICTO DE PRIORIDAD")
+        start = PROMPTS.index("AUTORIDAD DE POSTURA Y ESCENA")
         end = PROMPTS.index("BLOQUEO DEL CABELLO ORIGINAL DE BASE", start)
         final_authority = PROMPTS[start:end]
         for phrase in (
-            "SOLO SE COPIA LA POSTURA, NUNCA LA PERSONA",
-            "prohibido tomar de POSE o de la persona de FONDO su identidad",
-            "el rostro, identidad, expresión y mirada siguen siendo los de BASE",
+            "POSE, cuando existe, define únicamente la configuración espacial de la postura",
+            "Adapta la postura a la anatomía propia de BASE",
+            "La identidad, el rostro, la expresión, la mirada, la piel y la anatomía proceden de BASE",
         ):
             self.assertIn(phrase, final_authority)
 
@@ -370,7 +370,7 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertNotIn('"FONDO:', inverse_rule)
         self.assertNotIn('"POSE:', inverse_rule)
         self.assertNotIn('"MODO MONO:', inverse_rule)
-        self.assertIn("AUTORIDAD FINAL DE LA POSTURA CORPORAL", PROMPTS)
+        self.assertIn("AUTORIDAD DE POSTURA Y ESCENA", PROMPTS)
         self.assertIn("ELIMINACIÓN DEL CHROMA", PROMPTS)
 
 
