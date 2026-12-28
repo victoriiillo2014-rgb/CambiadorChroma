@@ -79,7 +79,12 @@ class PromptMixin:
                 "Los documentos de integridad visual están incompletos o no corresponden "
                 "a la rama G. Faltan estos apartados: " + " | ".join(details)
             )
-        return self._clean_prompt_text(main_content + "\n\n" + complement_content)
+        return self._clean_prompt_text(
+            main_content
+            + "\n\n---\n\nANEXO DE AUDITORÍA — SOLO PARA LA REVISIÓN POSTERIOR A LA GENERACIÓN\n"
+            + "Los criterios siguientes sirven para detectar defectos reales después de producir la imagen. No amplían el encargo, no autorizan cambios nuevos y no sustituyen las restricciones operativas.\n\n"
+            + complement_content
+        )
 
     def write_general_visual_rules_files(self, target_dir):
         """Escribe un único manual maestro, conservando íntegros ambos textos fuente."""
@@ -96,13 +101,13 @@ class PromptMixin:
             return prompt
         instruction = (
             marker + ": lee íntegramente el archivo adjunto Manual_PERSONA.txt antes de generar. "
-            "Contiene las reglas generales y las ocho capas de inspección; se aplica junto con "
-            "las instrucciones concretas de este mensaje. Las selecciones, referencias y límites "
-            "de autorización de esta generación determinan qué cambios están permitidos; el manual "
-            "protege todo lo demás. Una comprobación nunca autoriza por sí sola una modificación. "
-            "Todas las instrucciones deben estar redactadas exclusivamente en castellano, salvo "
-            "palabras literales que deban aparecer impresas en el diseño. No dupliques reglas ni "
-            "añadas cambios que el usuario no haya seleccionado. Conserva lo que ya sea correcto."
+            "La primera sección contiene las reglas operativas de fidelidad; el anexo final es una auditoría "
+            "para revisar el resultado después de generarlo, no una lista de cambios adicionales ni una autorización "
+            "para retocar zonas no seleccionadas. El mensaje de esta petición determina la BASE, las referencias, "
+            "las modificaciones y el número real de generaciones. Sigue solo las instrucciones de fase que aparezcan "
+            "expresamente en ese mensaje. Todas las instrucciones deben estar redactadas exclusivamente en castellano, "
+            "salvo palabras literales que deban aparecer impresas en el diseño. Evita duplicar reglas y no añadas "
+            "cambios que el usuario no haya seleccionado. Conserva lo que ya sea correcto."
         )
         return instruction + "\n\nINSTRUCCIONES CONCRETAS DE ESTA GENERACIÓN:\n\n" + str(prompt or "").strip()
 
@@ -188,16 +193,16 @@ class PromptMixin:
         if style == "Fotorealista":
             return scope + (
                 "ESTILO DE FOTOGRAFÍA FOTORREALISTA: produce una fotografía creíble, no CGI, render 3D, "
-                "ilustración ni imagen con filtro de belleza. Respeta la iluminación, exposición, balance "
-                "de blancos, perspectiva de lente, profundidad de campo, nitidez natural, sombras y "
-                "reflejos definidos por las fotografías de origen. La piel debe conservar poros, textura "
-                "fina y variaciones tonales naturales. Representa el cabello mediante mechones y fibras "
-                "naturales, y conserva la textura física propia de cada tejido, material, calzado, accesorio "
-                "y superficie. Integra manos, dedos, pies y uñas con anatomía y aspecto fotográfico natural. "
-                "Evita piel plástica, suavizado uniforme, simetría artificial, exceso de enfoque, brillo "
-                "sintético, bordes recortados y composiciones que parezcan pegatinas. Solo admite un grano "
-                "de sensor muy sutil cuando sea coherente con la exposición y el ISO; no añadas grano "
-                "decorativo, desenfoque ni efectos de lente artificiales."
+                "ilustración ni imagen con filtro de belleza. Conserva la captura fotográfica de BASE: poros, "
+                "textura fina, micrograno real si está presente, pequeñas irregularidades, sombras suaves, "
+                "contraste, exposición, balance de blancos, perspectiva de lente y profundidad de campo. "
+                "Adapta la iluminación de la persona a la escena sin borrar la textura ni imponer un acabado "
+                "de catálogo, estudio o retoque de belleza. Mantén las sombras y reflejos coherentes con las "
+                "fotografías de origen. Representa el cabello mediante mechones y fibras naturales, y conserva "
+                "la textura física de tejidos, materiales, calzado, accesorios y superficies. Integra manos, "
+                "dedos, pies y uñas con anatomía y aspecto fotográfico natural. Evita piel plástica, suavizado "
+                "uniforme, simetría artificial, exceso de enfoque, brillo sintético y bordes recortados. "
+                "No añadas grano decorativo ni desenfoque artificial."
             )
         if style == "Anime":
             return scope + (
@@ -278,11 +283,11 @@ class PromptMixin:
     @staticmethod
     def fidelity_lines_es(include_global_overrides=True):
         lines = [
-            "BLOQUEO ABSOLUTO DE IDENTIDAD, PIEL Y JERARQUÍA FACIAL: la fotografía BASE es la única fuente de identidad, estructura facial exacta, ojos, nariz, labios, mandíbula, expresión y gafas. BASE también determina el tono y subtono natural de la piel y todas sus características particulares: pecas, lunares, manchas, cicatrices, marcas, arrugas, líneas de expresión, poros, textura, pequeñas irregularidades y asimetrías. Conserva esos detalles tal como aparecen; no los borres, suavices, aclares, oscurezcas ni inventes otros. Nunca copies, mezcles, transformes ni tomes rasgos o identidad de referencias de maquillaje, mascarillas, complementos de cabeza, PEINADO o POSE. Las mascarillas cosméticas, arcillas, cremas y el maquillaje son capas superficiales aplicadas directamente sobre el rostro BASE; deben adaptarse a su anatomía existente sin sustituirla ni remodelarla. Conserva las gafas de la BASE integradas naturalmente sobre/alrededor de la capa cosmética. La orientación de la cabeza puede seguir la referencia de POSE, pero la identidad, el rostro y la piel siempre serán los de BASE.",
+            "ANCLAJE DE IDENTIDAD FACIAL Y TEXTURA: BASE determina la identidad, la geometría facial, los ojos, la nariz, los labios, la mandíbula, la expresión y las gafas. Conserva también su tono y subtono natural de piel, pecas, lunares, manchas, cicatrices, arrugas, líneas de expresión, poros, textura, irregularidades y asimetrías. Cuando cambie la inclinación o perspectiva de la cabeza, compara primero proporción nasal, distancia entre los ojos, forma de cejas, lunares y pecas, contorno de labios y estructura de mejillas y mandíbula; adapta después la orientación a la escena sin cambiar esos rasgos. La expresión y la mirada siguen siendo las de BASE salvo que el usuario haya seleccionado expresamente importarlas. El maquillaje y las mascarillas son capas superficiales adaptadas al rostro BASE, no fuentes de identidad. Conserva las gafas de BASE cuando existan.",
             "ANATOMÍA DE MANOS Y PIES: cuando sean visibles, cada mano y cada pie deben tener exactamente cinco dedos, colocados de forma natural, claramente separados y con proporciones y articulaciones correctas. No añadas, omitas, fusiones, dupliques ni deformes dedos.",
             "ANATOMÍA CORPORAL DE BASE — INALTERABLE SALVO CAMBIO EXPRESO: conserva la anatomía real de BASE y sus proporciones exactas: forma y volumen de la cabeza y el cuello, anchura y estructura de hombros, torso, pecho, cintura, abdomen, caderas, pelvis, brazos, antebrazos, muñecas, manos, dedos, muslos, rodillas, pantorrillas y pies. Respeta longitudes, anchuras, articulaciones, volumen corporal, complexión, asimetrías naturales y relación entre todas las partes. No estilices, afines, adelgaces, ensanches, alargues, acortes, aumentes, reduzcas, rejuvenezcas, envejezcas ni remodeles ninguna zona por estética, por el peinado, por la ropa o por una referencia ajena. Una referencia POSE puede cambiar exclusivamente la postura y orientación, nunca la anatomía ni las proporciones. Solo se modifican los atributos corporales que el usuario haya seleccionado expresamente en Cambiador; todo lo demás permanece idéntico a BASE.",
-            "FUENTE ANATÓMICA ÚNICA — BLOQUEO TOTAL DE TODAS LAS REFERENCIAS: toda la anatomía y la apariencia física de la persona editada proceden exclusivamente de BASE. Ninguna otra fotografía puede aportar, sugerir, completar, corregir, sustituir, promediar ni contaminar rasgos anatómicos o físicos: ni forma de cabeza o cara, facciones, edad, piel, complexión, volumen, proporciones, anchuras, longitudes, musculatura, pecho, cintura, caderas, pelvis, brazos, manos, piernas, pies ni forma corporal. Esta prohibición incluye expresamente a la persona que aparezca en POSE y a cualquier persona visible en FONDO. POSE solo puede aportar la configuración espacial de la postura (orientación e inclinación y posición de las articulaciones y extremidades), trasladada a la anatomía propia de BASE; no puede aportar la forma, tamaño, volumen, longitud, anchura ni estructura de ninguna parte del cuerpo. Si FONDO se utiliza como referencia alternativa de postura por no existir POSE, se aplica exactamente la misma limitación: solo se toma la configuración espacial de la postura, nunca el cuerpo o la anatomía de la persona fotografiada. FONDO, por sí mismo, solo aporta el escenario. Las referencias de PEINADO, ROPA, CALZADO, UÑAS, MAQUILLAJE, TATUAJES y ACCESORIOS tampoco pueden aportar anatomía ni rasgos físicos. Los únicos cambios corporales permitidos son los modificadores anatómicos que el usuario haya seleccionado expresamente en Cambiador, aplicados sobre la anatomía de BASE; ninguna fotografía de referencia puede activarlos ni definir su resultado. Ante cualquier parecido o conflicto, descarta el rasgo de la referencia y conserva BASE.",
-            "FUENTE EXCLUSIVA DE LA POSTURA — SOLO CONFIGURACIÓN ESPACIAL, NUNCA LA PERSONA: cuando exista una fotografía en POSE, extrae de ella únicamente la postura corporal: orientación e inclinación del torso, posición y ángulos de las articulaciones, colocación de brazos, manos, piernas y pies, distribución del peso y orientación espacial de la cabeza. No utilices a la persona fotografiada como modelo ni copies, reproduzcas, reconstruyas o transfieras NADA DE SU APARIENCIA. Está terminantemente prohibido tomar de esa persona su identidad, cara, facciones, ojos, nariz, boca, mandíbula, expresión, mirada, edad, piel, cabello, anatomía, complexión, volumen, proporciones, longitud de extremidades, manos, pies, ropa o accesorios. La postura se adapta a la anatomía, identidad y apariencia propias de BASE; nunca se adapta BASE a la persona de POSE. Si no existe fotografía POSE y se utiliza como alternativa la postura de una persona visible en FONDO, aplica exactamente la misma extracción limitada: solo su configuración espacial de postura y absolutamente nada de la persona en sí. La persona de FONDO no es una referencia de identidad ni de apariencia. FONDO conserva su función de aportar el escenario; la persona que aparezca en él jamás debe contaminar el resultado. La cara, identidad, expresión, piel y todos los rasgos físicos de la persona editada pertenecen siempre y exclusivamente a BASE. Si la postura exige orientar la cabeza, modifica únicamente su orientación espacial y conserva intactos el rostro, la identidad, la expresión y la mirada de BASE.",
+            "AUTORIDAD DE IDENTIDAD Y ANATOMÍA: BASE aporta la identidad, la apariencia física y las proporciones de la persona editada. POSE y la persona principal de FONDO pueden aportar únicamente la configuración espacial de la postura cuando corresponda; no definen cara, piel, complexión ni anatomía. PEINADO, ROPA, CALZADO, UÑAS, MAQUILLAJE, TATUAJES y ACCESORIOS se limitan a su categoría. Los únicos cambios corporales adicionales son los modificadores seleccionados en Cambiador. Ante un rasgo ambiguo o una referencia incidental, conserva el rasgo propio de BASE.",
+            "POSTURA Y APARIENCIA — FUENTES SEPARADAS: POSE aporta la orientación del torso, articulaciones, extremidades, distribución del peso y orientación espacial de la cabeza. Si no existe POSE, puede utilizarse únicamente la configuración espacial de la persona principal de FONDO. Adapta esa postura a la anatomía e identidad de BASE. No transfieras de esas personas facciones, expresión, mirada, piel, complexión, cabello, ropa ni accesorios. FONDO mantiene su función de escenario; BASE conserva la identidad y los rasgos físicos.",
             "CONSERVACIÓN REFORZADA DE UÑAS DE BASE — SI EXISTEN Y NO SE HA PEDIDO CAMBIARLAS: si BASE muestra uñas en manos o pies y el usuario no ha solicitado expresamente modificar esa zona concreta, conserva esas uñas originales de BASE. Deben seguir presentes y mantener su aspecto visible original: cantidad, ubicación, longitud, forma, tamaño, color, acabado, curvatura, nacimiento y relación con cada dedo. No las borres, ocultes, acortes, simplifiques, sustituyas por uñas de POSE, FONDO u otra referencia, ni inventes uñas distintas. La regla se aplica aunque la postura cambie: adapta la colocación de las manos y los pies sin perder las uñas propias de BASE. Si se modifica expresamente solo UÑAS DE MANOS, conserva las uñas originales de los pies; si se modifica solo UÑAS DE PIES, conserva las originales de las manos. No fuerces la visibilidad de uñas que BASE no muestra por estar naturalmente ocultas por el encuadre, la postura o el calzado.",
             "CONSERVACIÓN DE UÑAS ORIGINALES DE BASE — CATEGORÍAS NO SELECCIONADAS: si UÑAS DE MANOS no está seleccionada y no existe referencia ni modificador específico para las manos, conserva en el resultado las uñas originales de ambas manos tal como aparecen en BASE: deben seguir presentes, visibles cuando BASE las muestra y fieles en longitud, forma, tamaño, color, acabado, curvatura, nacimiento y relación con cada dedo. No las elimines, ocultes, simplifiques, acortes, sustituyas ni inventes otras. Aplica exactamente la misma regla a UÑAS DE PIES cuando esa categoría no esté seleccionada y no tenga referencia ni modificador. Si solo se selecciona una de las dos categorías, modifica exclusivamente esa zona y conserva intactas las uñas originales de la otra. No fuerces la visibilidad de uñas que queden naturalmente ocultas por la pose, el encuadre o el calzado.",
             "ORIGEN DEL CABELLO: si no se proporciona una referencia específica de pelo y no se ha seleccionado ningún cambio capilar, reproduce fiel y exactamente el cabello de la fotografía BASE, tal como aparece en ella. Conserva todas sus características visibles sin reinterpretarlas: peinado, corte, color, longitud, forma, volumen, textura, raya, caída natural, dirección, orientación, silueta, ubicación y distribución de todos los mechones y secciones, tanto si el pelo está suelto como parcialmente recogido o totalmente recogido. Respeta cómo descansa y enmarca la cabeza, el rostro, el cuello y los hombros, incluidas sus irregularidades naturales y la forma exacta en que cae. No inventes, rediseñes, reorganices, espejes, voltees, inviertas ni desplaces ninguna parte del cabello o del peinado. No tomes el pelo de ninguna otra fotografía de referencia. Si existe una referencia específica de PEINADO, esa fotografía aporta EXCLUSIVAMENTE el cabello: extrae solo corte, forma, longitud, volumen, raya, flequillo, dirección, textura y recogido visibles. IGNORA TODO LO DEMÁS de esa fotografía: cara, identidad, edad, expresión, maquillaje, tono y textura de piel, anatomía, cuerpo, ropa, pose, accesorios y fondo. No copies ni mezcles ningún rasgo de la persona que lleva el peinado. Adapta únicamente el cabello a la cabeza BASE y comprueba que la cara y la identidad BASE permanecen intactas.",
@@ -355,8 +360,8 @@ class PromptMixin:
                 f"exactamente {mm} mm de borde libre medidos desde la punta del dedo; medida obligatoria, "
                 "no la acortes ni alargues por criterio estético. La longitud debe resultar claramente visible "
                 "en la fotografía y corresponder a la medida elegida, no a una aproximación visual. "
-                "Utiliza como referencia de escala la fotografía de uñas negras largas y puntiagudas: "
-                "esa longitud corresponde al Tamaño 6 de 20 mm. Ajusta proporcionalmente los demás tamaños "
+                "La medida se obtiene exclusivamente del selector de longitud de Cambiador; no deduzcas tamaños "
+                "a partir de fotografías no adjuntas ni de patrones visuales supuestos. "
                 "respecto a esa referencia, manteniendo siempre los milímetros exactos seleccionados. "
                 "Adapta la anchura, curvatura, grosor y dirección de cada uña a la anatomía real de su dedo de BASE)"
             )
@@ -387,19 +392,14 @@ class PromptMixin:
         if nail_mm is None:
             return ""
         return (
-            f"TAMAÑO DE UÑAS — MEDIDA Y REFERENCIA VISUAL OBLIGATORIAS: la opción seleccionada es {nail_option}; "
-            f"cada uña de las manos debe tener exactamente {nail_mm} mm de borde libre desde la punta de su dedo. "
-            "La fotografía de referencia de uñas negras, largas y puntiagudas representa el Tamaño 6 (20 mm) "
-            "y sirve como patrón visual de escala para TODA la escala: calibra proporcionalmente cada una de las "
-            "diez opciones respecto a ese patrón, sin cambiar los milímetros seleccionados. "
-            "La longitud elegida debe verse claramente en la imagen final; no la reduzcas, escondas, difumines "
-            "ni conviertas en una longitud aproximada. Comprueba individualmente cada uña visible de ambas manos "
-            "y corrige cualquier diferencia. La forma se rige por el selector de forma elegido: la referencia "
-            "muestra una forma estilete muy afinada y puntiaguda, que solo debes reproducir cuando esa sea la "
-            "forma seleccionada. Mantén uñas físicamente creíbles y unidas a cada dedo: nacimiento bajo la "
-            "cutícula, laterales continuos, curvatura natural, grosor coherente, borde libre sólido, reflejos "
-            "y sombras reales, perspectiva y tamaño consistentes con cada dedo. No deben parecer pegadas, "
-            "flotantes, planas, pintadas sobre la piel ni deformar los dedos."
+            f"TAMAÑO DE UÑAS — MEDIDA SELECCIONADA: la opción elegida es {nail_option}; "
+            f"cada uña visible de las manos debe corresponder a {nail_mm} mm de borde libre medidos desde la punta del dedo. "
+            "La medida procede solo del selector; no uses una referencia de escala que no esté adjunta ni deduzcas una forma no seleccionada. "
+            "Conserva la longitud elegida sin convertirla en otra medida. Adapta orientación, curvatura y separación al agarre real "
+            "cuando la mano sujete un frasco, pincel u otro objeto: mantén el contacto y la función del agarre, evita que las uñas "
+            "atraviesen el objeto y no deformes dedos ni desplaces herramientas para acomodarlas. "
+            "La forma se rige por el selector elegido. Mantén cada uña unida a su dedo, con nacimiento bajo la cutícula, laterales "
+            "continuos, grosor coherente, borde libre sólido, reflejos y sombras naturales y perspectiva consistente."
         )
 
     def final_generation_review_line(self):
@@ -760,9 +760,20 @@ class PromptMixin:
 
 
     def output_framing_line_es(self, base_w, base_h):
+        import math
+        divisor = math.gcd(int(base_w), int(base_h))
+        ratio = f"{int(base_w) // divisor}:{int(base_h) // divisor}"
         if self.slots["fondo"].image is not None:
-            return "Respeta exactamente el encuadre, la distancia de cámara y la proporción de fondo.jpg. Conserva toda su composición; no fuerces el recorte ni la orientación de BASE. Utiliza la máxima resolución nativa disponible sin cambiar ese encuadre."
-        return f"Conserva exactamente el encuadre y la proporción de BASE ({base_w}×{base_h} píxeles); utiliza la máxima resolución nativa disponible sin recortar ni reducir detalles."
+            return (
+                "Respeta el encuadre, la distancia de cámara y la proporción de fondo.jpg "
+                f"({ratio}). Conserva toda su composición; no fuerces el recorte ni la orientación de BASE. "
+                "Utiliza la mayor resolución nativa que permita la plataforma; no se exige una cantidad exacta de píxeles."
+            )
+        return (
+            f"Conserva el encuadre y la proporción de BASE ({ratio}). "
+            "Utiliza la mayor resolución nativa que permita la plataforma; no se exige una cantidad exacta de píxeles "
+            "ni una dimensión fija de salida. No deformes ni recortes la composición."
+        )
 
     def scene_integration_prompt(self):
         """Genera un único bloque de escena, sin instrucciones incompatibles."""
@@ -774,6 +785,9 @@ class PromptMixin:
         parts = [
             "ANÁLISIS DE LA FOTOGRAFÍA DE FONDO — ANTES DE EDITAR: examina primero fondo.jpg. Identifica a la persona principal que será sustituida por la persona BASE y distingue de ella a todas las demás personas como personas secundarias. Observa la ubicación, escala, postura, vestuario y relación espacial de cada una con los objetos cercanos. Analiza también el entorno completo, el punto de vista de cámara, la perspectiva, el encuadre y la proporción. La foto BASE es la única fuente de identidad y aspecto físico de la persona que sustituye a la principal. Las dos casillas de integración de escena determinan cómo se tratarán las personas secundarias y los detalles estéticos; sigue exactamente su estado."
         ]
+        parts.append(
+            "ANCLAJE DE IDENTIDAD EN FONDO: antes de adaptar la inclinación de cabeza, compara los rasgos estables de BASE —proporción nasal, distancia entre los ojos, forma de cejas, lunares y pecas, contorno de labios y estructura de mejillas y mandíbula—. Conserva esa geometría propia y adapta después la orientación a la perspectiva de fondo.jpg. La persona fotografiada en FONDO aporta escena y, cuando corresponda, postura; sus facciones, sonrisa, pómulos y mandíbula no se trasladan a BASE. La expresión solo cambia si se ha seleccionado una importación facial concreta."
+        )
         if use_pose:
             parts.append("MODO POSE: fondo.jpg controla únicamente el entorno, la iluminación, el encuadre de cámara, la perspectiva y la proporción. Utiliza pose.jpg para la postura corporal y los gestos de la persona, adaptándolos naturalmente al mobiliario, apoyos, acción y disposición física de fondo.jpg. No copies el fondo independiente de pose.jpg ni impongas su recorte de cámara sobre fondo.jpg.")
         else:
@@ -787,7 +801,7 @@ class PromptMixin:
         else:
             parts.append("PERSONAS ADICIONALES DE FOTO BASE — IMPORTAR DESACTIVADO: no incorpores a la escena final a las personas secundarias de mono.jpg/original.jpg. Utiliza BASE únicamente como fuente de identidad y rasgos físicos seleccionados de la persona principal; la casilla independiente de personas de fondo.jpg solo se aplica a las personas que ya estaban en la foto de escena")
         if keep_aesthetic:
-            parts.append("DETALLES ESTÉTICOS DE LA ESCENA — CONSERVAR (casilla activada): al examinar a la persona principal original y la zona que la rodea en fondo.jpg, identifica los detalles de estilismo compatibles que el usuario quiere trasladar a BASE, como complementos distintivos, elementos decorativos, estilismo superficial o capas propias de la escena. Transfiere únicamente esos detalles. No transfieras la identidad, rostro, cuerpo ni anatomía de la persona original, ni su apariencia global. La ropa seleccionada y las referencias específicas del usuario siguen siendo el diseño principal; integra los detalles compatibles sin duplicarlos ni crear conflictos.")
+            parts.append("DETALLES ESTÉTICOS DE LA ESCENA — CONSERVAR (casilla activada): conserva únicamente detalles superficiales compatibles y realmente útiles, como complementos visibles o estilismo externo que no esté cubierto por una referencia seleccionada. Esta casilla no modifica ni aporta identidad, forma facial, nariz, ojos, cejas, labios, pómulos, mandíbula, sonrisa, mirada, edad, tono o textura de piel ni anatomía. Las referencias y controles de ropa tienen prioridad sobre la ropa de la persona de FONDO. No transfieras la identidad, el rostro ni la apariencia global de la persona original.")
         else:
             parts.append("DETALLES ESTÉTICOS DE LA ESCENA — NO TRANSFERIR (casilla desactivada): No transfieras de fondo.jpg el diseño de ropa, los complementos personales, el estilismo ni la apariencia de la persona principal original a BASE; no extraigas ni traslades esos elementos. Utiliza únicamente la identidad BASE y las referencias seleccionadas por el usuario. Conserva intactos el escenario y sus objetos.")
         parts.append("Integra a la persona BASE con escala, contacto físico, iluminación, sombras, reflejos y perspectiva correctos")
@@ -921,7 +935,7 @@ class PromptMixin:
                 return False
         return True
 
-    def build_prompt(self):
+    def build_prompt(self, continuation_base=False):
         """Devuelve el mensaje con reglas comunes y mapa verificable de referencias."""
         self._save_tattoo_location()
         if self._is_persona_nail_only_request():
@@ -932,7 +946,7 @@ class PromptMixin:
         # Se conserva la variable solo para compatibilidad con configuraciones antiguas.
         if getattr(self, "prompt_style_var", None) is not None:
             self.prompt_style_var.set("Único")
-        prompt, order = self.build_prompt_detailed()
+        prompt, order = self.build_prompt_detailed(continuation_base=continuation_base)
 
         # Las reglas comunes se redactan siempre en castellano. Las instrucciones
         # propias de los estilos visuales mantienen su idioma acordado.
@@ -1031,14 +1045,11 @@ class PromptMixin:
                 )
                 person_count = int(getattr(self, "background_person_count", 0) or 0)
                 prompt += (
-                    "\n\nIDENTIFICACIÓN AUTORITATIVA DE LA PERSONA PRINCIPAL DEL FONDO — SELECCIÓN DEL USUARIO: "
-                    f"El usuario ha confirmado que fondo.jpg contiene {person_count} personas y ha marcado manualmente "
-                    f"a la persona PRINCIPAL dentro de este rectángulo normalizado (medido desde la esquina superior izquierda): {region}. "
-                    "El rectángulo solo sirve para localizarla; fondo.jpg se conserva como escena completa, sin recortar. "
-                    "Considera a la persona situada dentro de esa zona como la única persona principal que debe sustituirse por BASE. "
-                    "No confundas a ninguna otra persona de la escena con el sujeto principal. Aplica la opción de conservar/eliminar "
-                    "personas secundarias únicamente a las demás personas que quedan fuera de la zona seleccionada. Conserva la "
-                    "ubicación exacta de la persona seleccionada, su escala y su relación espacial con los objetos cercanos."
+                    "\n\nFONDO — PERSONA PRINCIPAL SELECCIONADA: "
+                    f"fondo.jpg contiene {person_count} personas; el rectángulo {region} localiza a la persona que debe sustituirse por BASE. "
+                    "El rectángulo solo identifica su ubicación: conserva fondo.jpg como escena completa, sin recortarla. "
+                    "BASE determina la identidad, el rostro y la anatomía de la persona sustituida. La ropa final se rige por las referencias y controles de ropa seleccionados. "
+                    "La opción de personas secundarias se aplica únicamente a las demás personas situadas fuera del rectángulo."
                 )
         elif pose_active:
             prompt += "\n\nREFERENCIA DE POSE: transfiere la postura corporal y los gestos de pose.jpg, conservando la identidad de la persona BASE y el conjunto seleccionado."
@@ -1047,18 +1058,10 @@ class PromptMixin:
         background = self.slots.get("fondo").image if self.slots.get("fondo") else None
         ratio_image = background or self.slots["base"].image
         ratio_source = "FONDO" if background is not None else "BASE"
-        if ratio_image is not None:
-            bw, bh = ratio_image.size
-            import math
-            divisor = math.gcd(bw, bh)
-            ratio = f"{bw // divisor}:{bh // divisor}"
-            prompt += (
-                f"\n\nRESOLUCIÓN Y PROPORCIÓN DE SALIDA — PRIORIDAD ALTA: genera la imagen final con la MÁXIMA RESOLUCIÓN NATIVA DISPONIBLE en la plataforma, con el mayor número de píxeles posible; no entregues una miniatura, vista previa reducida ni versión comprimida de baja calidad. La proporción debe coincidir EXACTAMENTE con la fotografía {ratio_source} ({bw}×{bh} píxeles; proporción {ratio}, {bw / bh:.6f}:1). Mantén esa proporción sin estirar, deformar, recortar ni añadir bandas para forzar otra relación de aspecto. Conserva los detalles finos y la textura natural; no suavices ni reduzcas la nitidez al ampliar."
-            )
-        else:
-            prompt += (
-                "\n\nRESOLUCIÓN DE SALIDA — PRIORIDAD ALTA: genera la imagen final con la MÁXIMA RESOLUCIÓN NATIVA DISPONIBLE en la plataforma, no una miniatura ni una vista previa reducida. Conserva los detalles finos y la textura natural; evita suavizado y pérdida de nitidez."
-            )
+        prompt += (
+            "\n\nRESOLUCIÓN DE SALIDA: utiliza la mayor resolución nativa que permita la herramienta y conserva el encuadre y la proporción indicados. "
+            "No exijas dimensiones exactas en píxeles que la plataforma no permita controlar. Evita miniaturas, reducción innecesaria, suavizado y pérdida de textura."
+        )
         if self.tattoos:
             prompt += (
                 "\n\nTATUAJES — APLICACIÓN LOCALIZADA: utiliza cada fotografía de tatuaje exclusivamente como referencia de su diseño e insértalo directamente sobre la piel visible de la persona de BASE, solo en el lugar elegido por el usuario. Adapta su integración de forma natural a la parte del cuerpo, su anatomía, superficie, curvatura, perspectiva e iluminación. El tatuaje debe poder apreciarse completo y con claridad, respetando fielmente el diseño, sus detalles, proporciones y orientación: no lo deformes, estires, comprimas, recortes ni lo hagas tan pequeño o tenue que resulte inapreciable. Integra la tinta de forma realista en la textura de la piel, nunca como una pegatina. La referencia aporta exclusivamente el diseño del tatuaje. No cambies la persona, pose, ropa, cuerpo, encuadre ni ningún otro elemento de BASE para mostrarlo; tampoco lo desplaces, dupliques ni alteres arbitrariamente. Si la zona elegida no está visible de forma natural, no la descubras ni reconstruyas y no apliques el tatuaje."
@@ -1066,7 +1069,7 @@ class PromptMixin:
 
         from .referencias import image_index_manifest
         base_filename = "original.jpg" if self.base_is_normal else "mono.jpg"
-        prompt += "\n\n" + image_index_manifest(base_filename, order, language=self.prompt_language())
+        prompt += "\n\n" + image_index_manifest(base_filename, order, language=self.prompt_language(), continuation_base=continuation_base)
         prompt += "\n\n" + self.final_generation_review_line()
         prompt = self.add_general_visual_rules_instruction(prompt)
         return self._clean_prompt_text(prompt), order
@@ -1342,10 +1345,11 @@ class PromptMixin:
         continuation_fixed_attachments=2,
         first_reserved_attachments=0,
         continuation_reserved_attachments=0,
+        initial_image_is_continuation=False,
     ):
         """Divide referencias contando BASE, TXT y fotos adicionales repetidas en cada envío."""
         if full_order is None:
-            _full_prompt, full_order = self.build_prompt()
+            _full_prompt, full_order = self.build_prompt(continuation_base=initial_image_is_continuation)
         first_part_capacity, continuation_capacity = attachment_reference_capacities(
             max_attachments=max_attachments,
             first_fixed_attachments=first_fixed_attachments,
@@ -1355,7 +1359,7 @@ class PromptMixin:
         )
         total = len(full_order)
         if total <= first_part_capacity:
-            prompt, order = self.build_prompt()
+            prompt, order = self.build_prompt(continuation_base=initial_image_is_continuation)
             actual_count = len(order) + first_fixed_attachments + first_reserved_attachments
             if actual_count > max_attachments:
                 raise RuntimeError(
@@ -1524,7 +1528,7 @@ class PromptMixin:
         def build_part(chunk, part_number):
             keep_names = {item["filename"] for item in chunk}
             prepare_part(keep_names, part_number)
-            prompt, order = self.build_prompt()
+            prompt, order = self.build_prompt(continuation_base=(initial_image_is_continuation or part_number > 1))
             expected = [item["filename"] for item in full_order if item["filename"] in keep_names]
             actual = [item["filename"] for item in order]
             if actual != expected:
@@ -1567,12 +1571,13 @@ class PromptMixin:
                     lines.insert(0,
                         f"TEXTO {part_number + 1} — CONTINUACIÓN DEL MISMO ENCARGO. REVISIÓN PREVIA OBLIGATORIA DE LA IMAGEN ANTERIOR: antes de aplicar cualquier cambio, examina la imagen generada en la parte {part_number - 1}. Comprueba qué se ha realizado correctamente, qué debe conservarse y si hay incoherencias reales que deban corregirse. No alteres lo que ya esté correcto. "
                         f"PARTE {part_number} — CONTINUAR SOBRE EL RESULTADO DE LA PARTE {part_number - 1}. "
-                        f"Utiliza TU PROPIA ÚLTIMA IMAGEN FINAL GENERADA EN LA PARTE {part_number - 1} de esta misma "
-                        "conversación como ÚNICA FOTO BASE. Las imágenes adjuntas en esta solicitud son solo las "
-                        "referencias adicionales de esta parte, no la FOTO BASE. Conserva la misma identidad, rostro, "
-                        "proporciones y todos los cambios correctos de las partes anteriores. Aplica únicamente las "
-                        "instrucciones y referencias de esta parte; no reconstruyas a la persona desde cero ni sustituyas "
-                        "el resultado anterior por una referencia adjunta."
+                        f"Utiliza como IMAGEN 1 el resultado real de la parte {part_number - 1}. Si sigues en la misma conversación, "
+                        "identifica el último resultado generado; si has cambiado de conversación, adjunta ese resultado "
+                        "como primera imagen de este envío. Si no está disponible, solicítalo. No lo sustituyas por "
+                        "original.jpg, mono.jpg, una copia renombrada con sufijo _2, una miniatura ni otra referencia. "
+                        "Conserva la identidad, el rostro, las proporciones y todos los cambios correctos ya resueltos. "
+                        "Las imágenes adicionales adjuntas son únicamente las referencias de esta parte. No reproduzcas "
+                        "marcas de agua, controles de interfaz ni rótulos que solo pertenezcan a una vista previa."
                     )
                     lines.append(
                         f"EJECUTA LA PARTE {part_number}: edita la imagen generada en la parte anterior utilizando "
@@ -1676,7 +1681,7 @@ class PromptMixin:
         lines.append(image_index_manifest(base_filename, order, language=self.prompt_language()))
         return "\n\n".join(lines), order;
 
-    def build_prompt_detailed(self):
+    def build_prompt_detailed(self, continuation_base=False):
         """Genera un prompt completo en español y devuelve las referencias en orden de subida."""
         adj = self.adjustment_lines()
         base = self.slots["base"].image
@@ -1685,7 +1690,7 @@ class PromptMixin:
         order = []
         lines = [
             self.image_tool_line(),
-            "TERMINOLOGÍA DE IMÁGENES — SIN AMBIGÜEDADES: BASE es exclusivamente la fotografía original cargada por el usuario y es la imagen de partida que debes editar. «Persona de BASE» significa únicamente la persona que aparece en esa fotografía; no designa otra imagen. Cada fotografía adicional se identifica por su nombre y por la categoría o descripción que aparece en su etiqueta «IMAGEN DE REFERENCIA»: PEINADO aporta peinado, ROPA aporta ropa, UÑAS aporta uñas, CALZADO aporta calzado, POSE aporta postura, etc. Utiliza cada referencia solo para la información que indica su propia etiqueta; nunca las numeres ni las llames PERSONA 1, PERSONA 2 o BASE. Si el trabajo se divide en fases, «IMAGEN INTERMEDIA» es el resultado generado en la fase anterior y pasa a ser la imagen que se continúa editando; no es una fotografía de referencia.",
+            "TERMINOLOGÍA DE IMÁGENES — SIN AMBIGÜEDADES: BASE es la fotografía de partida y la persona que aparece en ella. Cada fotografía adicional se identifica por su nombre y por la categoría de su etiqueta «IMAGEN DE REFERENCIA»: PEINADO aporta cabello, ROPA aporta prendas, UÑAS aporta uñas, CALZADO aporta calzado, POSE aporta postura y FONDO aporta escena. Utiliza cada referencia solo para la función indicada; no confundas nombres de archivo ni categorías.",
             f"PRUEBA VIRTUAL DE VESTUARIO PERSONAL: en la imagen BASE ({base_filename}) aparezco yo. Estoy utilizando Cambiador para probarme virtualmente las prendas seleccionadas y comprobar cómo me quedan, como en un probador o catálogo de moda. Edita mi propia fotografía; no generes otra persona.",
             "Conserva mi identidad reconocible, mi rostro y mis características físicas. No generes otra persona ni sustituyas mi apariencia por la de alguien que aparezca en las referencias.",
             "Utiliza las fotografías adicionales como referencias independientes: cada una aporta únicamente la información visual de la categoría que tiene asignada.",
