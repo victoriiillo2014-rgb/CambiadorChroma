@@ -109,7 +109,7 @@ class PromptPrecision185Tests(unittest.TestCase):
     def test_photorealistic_style_preserves_natural_capture_texture(self):
         source = inspect.getsource(PromptMixin.image_style_prompt_line)
         for phrase in (
-            "micrograno real si está presente",
+            "micrograno real y grano de sensor original",
             "sombras suaves",
             "de catálogo",
             "poros",
