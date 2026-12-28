@@ -29,7 +29,7 @@ class PromptPrecision185bTests(unittest.TestCase):
         manual = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
         self.assertIn("cualquier objeto que una persona sujete, agarre, sostenga, apoye o manipule", manual)
         self.assertIn("el objeto y el agarre deben adaptarse a la anatomía", manual)
-        self.assertIn("no deformarla ni acortar las uñas", manual)
+        self.assertIn("nunca deformarla ni acortar las uñas", manual)
 
     def test_partially_visible_limbs_keep_anatomical_continuity_and_occlusion(self):
         manual = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
