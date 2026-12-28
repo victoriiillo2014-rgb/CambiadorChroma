@@ -10,6 +10,22 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PromptPrecision185bTests(unittest.TestCase):
+
+    def test_multiple_references_cannot_mix_face_skin_or_body_identity(self):
+        source = inspect.getsource(PromptMixin.build_prompt_detailed)
+        self.assertIn("JERARQUÍA ESTRICTA CUANDO HAY VARIAS REFERENCIAS SIMULTÁNEAS", source)
+        self.assertIn("CONTROL DE CONTAMINACIÓN ENTRE REFERENCIAS", source)
+        self.assertIn("BASE como ancla invariable", source)
+        self.assertIn("no puede aportar ni un solo rasgo facial", source)
+        self.assertIn("no los afines ni reduzcas", source)
+
+    def test_manual_generalizes_reference_isolation_and_base_body_shape(self):
+        manual = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
+        self.assertIn("separación estricta por categoría", manual)
+        self.assertIn("No promedies ni mezcles identidades", manual)
+        self.assertIn("caderas y muslos", manual)
+        self.assertIn("cualquier número y combinación de referencias", manual)
+
     def test_selected_size_six_is_twenty_mm_for_both_hands(self):
         option = NAIL_LENGTH_OPTIONS[6]
         dummy = SimpleNamespace(nail_length_var=SimpleNamespace(get=lambda: option))
