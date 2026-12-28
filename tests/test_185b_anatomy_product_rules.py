@@ -40,9 +40,11 @@ class PromptPrecision185bTests(unittest.TestCase):
     def test_vickia_preserves_base_skin_tone_in_all_phases(self):
         manual = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
         self.assertIn("REFUERZO ESPECÍFICO PARA VICKIA", manual)
-        self.assertIn("tanto en la preparación del mono chroma como en la composición final", manual)
-        self.assertIn("reconstruye como piel natural las zonas descubiertas usando el tono de piel de la BASE", manual)
+        self.assertIn("durante todo el proceso y en todas las fases de preparación, composición, integración y revisión", manual)
+        self.assertIn("La BASE es la única autoridad para la claridad u oscuridad", manual)
         self.assertIn("sin aclarar, oscurecer, broncear, desaturar ni calentar o enfriar artificialmente su piel", manual)
+        self.assertIn("Cuando una persona de la BASE se incorpora a un escenario VickIA", manual)
+        self.assertNotIn("mono chroma", manual.lower())
 
     def test_partially_visible_limbs_keep_anatomical_continuity_and_occlusion(self):
         manual = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
