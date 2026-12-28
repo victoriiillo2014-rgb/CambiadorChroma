@@ -400,7 +400,7 @@ class PromptMixin:
             "Conserva esa longitud en todas las uñas visibles, aunque una mano esté sujetando o manipulando cualquier objeto. "
             "Si el agarre dificulta representarla, adapta primero la postura de la mano o la posición y orientación del objeto; "
             "no acortes las uñas, no deformes los dedos ni sacrifiques el contacto físico; mantén el contacto y la función del agarre. "
-            "La forma se rige por el selector elegido. Mantén cada uña unida a su dedo, con nacimiento bajo la cutícula, laterales "
+            "La forma se rige por el selector elegido. Si la referencia contiene varios colores o diseños, conserva la correspondencia, viveza y definición de cada uno en todas las uñas visibles de ambas manos; no apagues ni uniformes los colores. Mantén cada uña unida a su dedo, con nacimiento bajo la cutícula, laterales "
             "continuos, grosor coherente, borde libre sólido, reflejos y sombras naturales y perspectiva consistente."
         )
 
@@ -1716,6 +1716,7 @@ class PromptMixin:
             "CONTROL DE CONTAMINACIÓN ENTRE REFERENCIAS: interpreta cada imagen adicional como una muestra de atributo, nunca como una persona alternativa. No promedies, combines ni transfieras características entre las personas fotografiadas. No uses el rostro, pómulos, forma de ojos, sonrisa, tono de piel, complexión, cadera o muslos de una modelo de PEINADO, ROPA, CALZADO, UÑAS, ACCESORIOS o FONDO. Mantén en BASE la identidad facial, el tono de piel y la complexión corporal no seleccionada. La luz de la escena puede cambiar sombras y exposición de forma física, pero no la identidad ni el tono/subtono propio de la piel.",
             "Aplica sobre mi propia imagen las opciones y modificadores que he seleccionado en la aplicación. Por ejemplo, un cambio de pecho, cintura, caderas, figura, altura, complexión u hombros modifica mi cuerpo BASE; no describe a una persona genérica ni autoriza a copiar el cuerpo de una referencia.",
             "PRIORIDAD ANATÓMICA: conserva cada rasgo corporal de la BASE que no haya sido seleccionado expresamente para cambiar. Aplica exactamente los ajustes anatómicos elegidos por el usuario; no aplanes, reduzcas, aumentes, masculinices ni alteres espontáneamente ninguna característica no seleccionada. Adapta la ropa a la anatomía resultante, no la anatomía a la ropa.",
+            "FIDELIDAD CONSTRUCTIVA DEL CALZADO: reproduce todos los componentes visibles de la referencia de CALZADO sin simplificarlos. Conserva el número exacto de tiras, su orientación, separación, anchura, recorrido, posición y cierres laterales/traseros. Si hay tres tiras horizontales, deben seguir siendo tres, claramente separadas y definidas; no las unas, acerques ni omitas. Adapta únicamente la escala y perspectiva al pie BASE.",
             "MÓVIL DELANTE DEL ROSTRO: si un teléfono de la BASE tapa total o parcialmente la cara, retíralo y reconstruye solo la zona oculta a partir de los rasgos visibles. Si no tapa la cara, consérvalo.",
             self.output_framing_line_es(base_width, base_height),
         ]
