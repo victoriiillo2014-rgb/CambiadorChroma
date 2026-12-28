@@ -1,9 +1,9 @@
-name: Cambiador 1.85 — precisión de prompts (CANDIDATA)
+name: Cambiador 1.85b — anatomía, agarres y productos (CANDIDATA)
 
 on:
   workflow_dispatch:
   push:
-    branches: [cambiador-1.85-precision-prompts]
+    branches: [cambiador-1.85b-ajustes-anatomia]
     paths:
       - "app.py"
       - "cambiador/**"
@@ -46,6 +46,7 @@ jobs:
           tests/test_112d_split_pose_scope.py
           tests/test_112d_vickia_package_capacity.py
           tests/test_185_prompt_precision.py
+          tests/test_185b_anatomy_product_rules.py
           tests/test_generador2_modular.py
           tests/test_generador2_snapshot.py
           tests/test_generador2_selection_registry.py
@@ -65,28 +66,28 @@ jobs:
           --collect-all keyring
           --copy-metadata keyring
           app.py
-      - name: Preparar ZIP 1.85
+      - name: Preparar ZIP 1.85b
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85 precisión de prompts" | Out-Null
-          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.85 precisión de prompts/" -Recurse -Force
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85 precisión de prompts/Modelos_Prompts" | Out-Null
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85 precisión de prompts/Diseños" | Out-Null
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b precisión anatómica y de interacción" | Out-Null
+          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.85b precisión anatómica y de interacción/" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b precisión anatómica y de interacción/Modelos_Prompts" | Out-Null
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b precisión anatómica y de interacción/Diseños" | Out-Null
           @"
-          CAMBIADOR 1.85 — PRECISIÓN DE PROMPTS
+          CAMBIADOR 1.85b — PRECISIÓN ANATÓMICA Y DE INTERACCIÓN
           MODO VICKIA / MODO NORMAL
 
           Ejecuta Cambiador.exe.
-          Esta versión parte de CAMBIADOR 1.84 estable y conserva el flujo actual de generación.
-          Mejora el anclaje de identidad facial, elimina referencias de uñas inexistentes, adapta las instrucciones al número real de generaciones y separa las reglas operativas de la auditoría final.
-          La segunda parte y la composición posterior a VickIA utilizan el resultado real anterior como imagen de continuidad.
+          Esta versión parte de la candidata CAMBIADOR 1.85 y conserva el flujo actual de generación.
+          Perfecciona únicamente la longitud seleccionada de uñas, los agarres y contactos con objetos, la continuidad de extremidades parcialmente visibles y la correspondencia entre productos aplicados y acabados visibles.
+          Mantiene intactos el flujo de generación y las mejoras ya incluidas en 1.85.
           No se han reducido resolución, calidad, capacidad ni contenido del paquete.
-          "@ | Set-Content -Path "paquete/Cambiador 1.85 precisión de prompts/LEEME.txt" -Encoding utf8
-          Compress-Archive -Path "paquete/Cambiador 1.85 precisión de prompts/*" -DestinationPath "Cambiador-1.85-precision-prompts.zip" -Force
+          "@ | Set-Content -Path "paquete/Cambiador 1.85b precisión anatómica y de interacción/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete/Cambiador 1.85b precisión anatómica y de interacción/*" -DestinationPath "Cambiador-1.85b-ajustes-anatomia.zip" -Force
       - name: Publicar ZIP candidato
         uses: actions/upload-artifact@v4
         with:
-          name: Cambiador-1.85-precision-prompts
-          path: Cambiador-1.85-precision-prompts.zip
+          name: Cambiador-1.85b-ajustes-anatomia
+          path: Cambiador-1.85b-ajustes-anatomia.zip
           if-no-files-found: error

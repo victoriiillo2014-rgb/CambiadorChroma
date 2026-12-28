@@ -53,9 +53,9 @@ class PromptPrecision185Tests(unittest.TestCase):
 
     def test_selected_nail_length_respects_real_hand_grip(self):
         review = inspect.getsource(PromptMixin.nail_size_review_line)
-        self.assertIn("frasco, pincel u otro objeto", review)
+        self.assertIn("cualquier objeto", review)
         self.assertIn("mantén el contacto y la función del agarre", review)
-        self.assertIn("no deformes dedos ni desplaces herramientas", review)
+        self.assertIn("no deformes los dedos", review)
 
     def test_background_identity_anchor_uses_stable_facial_features(self):
         dummy = SimpleNamespace(
