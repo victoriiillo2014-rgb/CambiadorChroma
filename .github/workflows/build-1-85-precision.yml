@@ -1,0 +1,92 @@
+name: Cambiador 1.85 — precisión de prompts (CANDIDATA)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [cambiador-1.85-precision-prompts]
+    paths:
+      - "app.py"
+      - "cambiador/**"
+      - "tests/**"
+      - "requirements.txt"
+      - "requirements-dev.txt"
+      - "generar_icono.py"
+      - "version_info.txt"
+      - ".github/workflows/build-1-85-precision.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -r requirements-dev.txt
+      - name: Comprobar sintaxis
+        run: python -m compileall -q app.py cambiador
+      - name: Verificar BASE, referencias y regresiones vigentes
+        run: >-
+          python -m pytest -q
+          tests/test_107c_visual_styles.py
+          tests/test_108a_funko_moments.py
+          tests/test_108b_designs.py
+          tests/test_109f_scene_priority.py
+          tests/test_112d_attachment_planner.py
+          tests/test_112d_independent_config.py
+          tests/test_112d_prompt_rule_coverage.py
+          tests/test_112d_split_manual_modifiers.py
+          tests/test_112d_split_pose_scope.py
+          tests/test_112d_vickia_package_capacity.py
+          tests/test_185_prompt_precision.py
+          tests/test_generador2_modular.py
+          tests/test_generador2_snapshot.py
+          tests/test_generador2_selection_registry.py
+          tests/test_generador2_legacy_adjustments.py
+      - name: Verificar imports principales
+        run: python -c "import cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts; import app"
+      - name: Generar icono
+        run: python generar_icono.py
+      - name: Crear ejecutable
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onedir --windowed
+          --name Cambiador --icon=icono.ico --version-file version_info.txt
+          --add-data "icono.ico;."
+          --add-data "assets;assets"
+          --add-data "cambiador;cambiador"
+          --collect-all google.genai
+          --collect-all keyring
+          --copy-metadata keyring
+          app.py
+      - name: Preparar ZIP 1.85
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85 precisión de prompts" | Out-Null
+          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.85 precisión de prompts/" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85 precisión de prompts/Modelos_Prompts" | Out-Null
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85 precisión de prompts/Diseños" | Out-Null
+          @"
+          CAMBIADOR 1.85 — PRECISIÓN DE PROMPTS
+
+          Ejecuta Cambiador.exe.
+          Esta versión parte de CAMBIADOR 1.84 estable y conserva el flujo actual de generación.
+          Mejora el anclaje de identidad facial, elimina referencias de uñas inexistentes, adapta las instrucciones al número real de generaciones y separa las reglas operativas de la auditoría final.
+          La segunda parte y la composición posterior a VickIA utilizan el resultado real anterior como imagen de continuidad.
+          No se han reducido resolución, calidad, capacidad ni contenido del paquete.
+          "@ | Set-Content -Path "paquete/Cambiador 1.85 precisión de prompts/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete/Cambiador 1.85 precisión de prompts/*" -DestinationPath "Cambiador-1.85-precision-prompts.zip" -Force
+      - name: Publicar ZIP candidato
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cambiador-1.85-precision-prompts
+          path: Cambiador-1.85-precision-prompts.zip
+          if-no-files-found: error
