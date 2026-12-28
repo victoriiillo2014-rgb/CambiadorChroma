@@ -935,7 +935,7 @@ class PromptMixin:
                 return False
         return True
 
-    def build_prompt(self, continuation_base=False):
+    def build_prompt(self):
         """Devuelve el mensaje con reglas comunes y mapa verificable de referencias."""
         self._save_tattoo_location()
         if self._is_persona_nail_only_request():
@@ -946,7 +946,7 @@ class PromptMixin:
         # Se conserva la variable solo para compatibilidad con configuraciones antiguas.
         if getattr(self, "prompt_style_var", None) is not None:
             self.prompt_style_var.set("Único")
-        prompt, order = self.build_prompt_detailed(continuation_base=continuation_base)
+        prompt, order = self.build_prompt_detailed()
 
         # Las reglas comunes se redactan siempre en castellano. Las instrucciones
         # propias de los estilos visuales mantienen su idioma acordado.
@@ -1069,7 +1069,7 @@ class PromptMixin:
 
         from .referencias import image_index_manifest
         base_filename = "original.jpg" if self.base_is_normal else "mono.jpg"
-        prompt += "\n\n" + image_index_manifest(base_filename, order, language=self.prompt_language(), continuation_base=continuation_base)
+        prompt += "\n\n" + image_index_manifest(base_filename, order, language=self.prompt_language(), continuation_base=bool(getattr(self, "_prompt_continuation_base", False)))
         prompt += "\n\n" + self.final_generation_review_line()
         prompt = self.add_general_visual_rules_instruction(prompt)
         return self._clean_prompt_text(prompt), order
@@ -1348,8 +1348,20 @@ class PromptMixin:
         initial_image_is_continuation=False,
     ):
         """Divide referencias contando BASE, TXT y fotos adicionales repetidas en cada envío."""
+        def build_prompt_with_context(continuation):
+            sentinel = object()
+            previous_context = getattr(self, "_prompt_continuation_base", sentinel)
+            self._prompt_continuation_base = bool(continuation)
+            try:
+                return self.build_prompt()
+            finally:
+                if previous_context is sentinel:
+                    delattr(self, "_prompt_continuation_base")
+                else:
+                    self._prompt_continuation_base = previous_context
+
         if full_order is None:
-            _full_prompt, full_order = self.build_prompt(continuation_base=initial_image_is_continuation)
+            _full_prompt, full_order = build_prompt_with_context(initial_image_is_continuation)
         first_part_capacity, continuation_capacity = attachment_reference_capacities(
             max_attachments=max_attachments,
             first_fixed_attachments=first_fixed_attachments,
@@ -1359,7 +1371,7 @@ class PromptMixin:
         )
         total = len(full_order)
         if total <= first_part_capacity:
-            prompt, order = self.build_prompt(continuation_base=initial_image_is_continuation)
+            prompt, order = build_prompt_with_context(initial_image_is_continuation)
             actual_count = len(order) + first_fixed_attachments + first_reserved_attachments
             if actual_count > max_attachments:
                 raise RuntimeError(
@@ -1528,7 +1540,7 @@ class PromptMixin:
         def build_part(chunk, part_number):
             keep_names = {item["filename"] for item in chunk}
             prepare_part(keep_names, part_number)
-            prompt, order = self.build_prompt(continuation_base=(initial_image_is_continuation or part_number > 1))
+            prompt, order = build_prompt_with_context(initial_image_is_continuation or part_number > 1)
             expected = [item["filename"] for item in full_order if item["filename"] in keep_names]
             actual = [item["filename"] for item in order]
             if actual != expected:
@@ -1681,7 +1693,7 @@ class PromptMixin:
         lines.append(image_index_manifest(base_filename, order, language=self.prompt_language()))
         return "\n\n".join(lines), order;
 
-    def build_prompt_detailed(self, continuation_base=False):
+    def build_prompt_detailed(self):
         """Genera un prompt completo en español y devuelve las referencias en orden de subida."""
         adj = self.adjustment_lines()
         base = self.slots["base"].image
