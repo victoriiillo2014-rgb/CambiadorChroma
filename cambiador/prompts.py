@@ -362,7 +362,6 @@ class PromptMixin:
                 "en la fotografía y corresponder a la medida elegida, no a una aproximación visual. "
                 "La medida se obtiene exclusivamente del selector de longitud de Cambiador; no deduzcas tamaños "
                 "a partir de fotografías no adjuntas ni de patrones visuales supuestos. "
-                "respecto a esa referencia, manteniendo siempre los milímetros exactos seleccionados. "
                 "Adapta la anchura, curvatura, grosor y dirección de cada uña a la anatomía real de su dedo de BASE)"
             )
         return self._join_bits([
@@ -801,7 +800,7 @@ class PromptMixin:
         else:
             parts.append("PERSONAS ADICIONALES DE FOTO BASE — IMPORTAR DESACTIVADO: no incorpores a la escena final a las personas secundarias de mono.jpg/original.jpg. Utiliza BASE únicamente como fuente de identidad y rasgos físicos seleccionados de la persona principal; la casilla independiente de personas de fondo.jpg solo se aplica a las personas que ya estaban en la foto de escena")
         if keep_aesthetic:
-            parts.append("DETALLES ESTÉTICOS DE LA ESCENA — CONSERVAR (casilla activada): conserva únicamente detalles superficiales compatibles y realmente útiles, como complementos visibles o estilismo externo que no esté cubierto por una referencia seleccionada. Esta casilla no modifica ni aporta identidad, forma facial, nariz, ojos, cejas, labios, pómulos, mandíbula, sonrisa, mirada, edad, tono o textura de piel ni anatomía. Las referencias y controles de ropa tienen prioridad sobre la ropa de la persona de FONDO. No transfieras la identidad, el rostro ni la apariencia global de la persona original.")
+            parts.append("DETALLES ESTÉTICOS DE LA ESCENA — CONSERVAR (casilla activada): conserva únicamente detalles superficiales compatibles y realmente útiles, como complementos visibles o estilismo externo que no esté cubierto por una referencia seleccionada. Esta casilla no modifica ni aporta identidad, forma facial, nariz, ojos, cejas, labios, pómulos, mandíbula, sonrisa, mirada, edad, tono o textura de piel ni anatomía. Las referencias y controles de ropa tienen prioridad sobre la ropa de la persona de FONDO. No transfieras la identidad, rostro, cuerpo ni anatomía de la persona original, ni su apariencia global.")
         else:
             parts.append("DETALLES ESTÉTICOS DE LA ESCENA — NO TRANSFERIR (casilla desactivada): No transfieras de fondo.jpg el diseño de ropa, los complementos personales, el estilismo ni la apariencia de la persona principal original a BASE; no extraigas ni traslades esos elementos. Utiliza únicamente la identidad BASE y las referencias seleccionadas por el usuario. Conserva intactos el escenario y sus objetos.")
         parts.append("Integra a la persona BASE con escala, contacto físico, iluminación, sombras, reflejos y perspectiva correctos")
