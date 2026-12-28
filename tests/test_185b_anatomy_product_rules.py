@@ -13,11 +13,12 @@ class PromptPrecision185bTests(unittest.TestCase):
 
     def test_multiple_references_cannot_mix_face_skin_or_body_identity(self):
         source = inspect.getsource(PromptMixin.build_prompt_detailed)
+        fidelity = "\\n".join(PromptMixin.fidelity_lines_es(include_global_overrides=False))
         self.assertIn("JERARQUÍA ESTRICTA CUANDO HAY VARIAS REFERENCIAS SIMULTÁNEAS", source)
         self.assertIn("CONTROL DE CONTAMINACIÓN ENTRE REFERENCIAS", source)
         self.assertIn("BASE como ancla invariable", source)
         self.assertIn("no puede aportar ni un solo rasgo facial", source)
-        self.assertIn("no los afines ni reduzcas", source)
+        self.assertIn("no los afines ni reduzcas", fidelity)
 
     def test_manual_generalizes_reference_isolation_and_base_body_shape(self):
         manual = (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8")
