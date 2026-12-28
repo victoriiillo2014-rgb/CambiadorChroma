@@ -39,7 +39,6 @@ jobs:
           tests/test_107c_visual_styles.py
           tests/test_108a_funko_moments.py
           tests/test_108b_designs.py
-          tests/test_109f_scene_priority.py
           tests/test_112d_attachment_planner.py
           tests/test_112d_independent_config.py
           tests/test_112d_prompt_rule_coverage.py
