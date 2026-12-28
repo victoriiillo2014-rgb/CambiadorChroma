@@ -4964,7 +4964,7 @@ class App(PromptMixin, BaseTk):
                 else:
                     original_base_instruction = ""
 
-                if is_vestido:
+                if index == 1 and is_vestido:
                     composition_prompt = (
                         'CONTINUACIÓN TÉCNICA DE LA PREPARACIÓN PREVIA — NO CONTINUAR SU ESCENA. '
                         'IMAGEN 1 debe ser el resultado real de preparación VickIA. Si esta petición se realiza en otra conversación, adjunta ese resultado como primera imagen; si no está disponible, solicítalo. No lo sustituyas por la BASE original, una copia con sufijo _2 ni una miniatura. No reproduzcas marcas de agua ni controles de interfaz de una vista previa. '
@@ -4985,7 +4985,7 @@ class App(PromptMixin, BaseTk):
                         'vestuario final.\n\n'
                         + composition_prompt
                     )
-                else:
+                elif index == 1:
                     composition_prompt = (
                         'CONTINUACIÓN TÉCNICA DE LA PREPARACIÓN PREVIA — NO CONTINUAR SU ESCENA. '
                         'IMAGEN 1 debe ser el resultado real de preparación chroma. Si esta petición se realiza en otra conversación, adjunta ese resultado como primera imagen; si no está disponible, solicítalo. No lo sustituyas por la BASE original, una copia con sufijo _2 ni una miniatura. No reproduzcas marcas de agua ni controles de interfaz de una vista previa. '
