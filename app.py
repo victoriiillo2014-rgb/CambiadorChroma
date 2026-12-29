@@ -4437,9 +4437,9 @@ class App(PromptMixin, BaseTk):
                 Path(__file__).resolve().parent,
             ]
             scene_assets = {
-                "Vestidor": ("Vestidor_VickIA_limpio.jpeg", "asesora de vestuario"),
-                "Peluquería": ("Peluqueria_VickIA_limpio.jpeg", "peluquera"),
-                "Uñas": ("Unas_VickIA_limpio.jpeg", "manicurista"),
+                "Vestidor": ("Vestidor_VickIA.jpg", "asesora de vestuario"),
+                "Peluquería": ("Peluqueria_VickIA.jpg", "peluquera"),
+                "Uñas": ("Unas_VickIA.jpg", "manicurista"),
             }
             scene_filename, vickia_role = scene_assets[vestido_options["escenario"]]
             vestidor_source = next(
