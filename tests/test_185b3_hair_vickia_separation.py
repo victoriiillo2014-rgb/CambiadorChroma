@@ -1,0 +1,100 @@
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+from cambiador import preparador_peinado as hair
+
+
+class _Mask:
+    def __init__(self, values):
+        self._values = values
+
+    def numpy_view(self):
+        return self._values
+
+
+class _Result:
+    def __init__(self, masks):
+        self.confidence_masks = [_Mask(mask) for mask in masks]
+
+
+class _FakeImage:
+    def __init__(self, image_format, data):
+        self.image_format = image_format
+        self.data = data
+
+
+class _FakeMP:
+    class ImageFormat:
+        SRGB = "SRGB"
+
+    Image = _FakeImage
+
+
+class _FakeSegmenter:
+    def __init__(self, result):
+        self.result = result
+
+    def segment(self, _image):
+        return self.result
+
+
+def test_preparador_conserva_pelo_frontal_y_elimina_rostro(monkeypatch):
+    width = height = 256
+    source = np.zeros((height, width, 3), dtype=np.uint8)
+    source[:] = (30, 80, 140)
+
+    # Máscara de cabello: flequillo superior y mechones laterales; el centro
+    # de la cara queda fuera de la máscara.
+    hair_512 = np.zeros((512, 512), dtype=np.float32)
+    hair_512[25:155, 110:405] = 0.96
+    hair_512[120:475, 35:145] = 0.94
+    hair_512[120:475, 365:480] = 0.94
+
+    multi_hair = np.zeros((256, 256), dtype=np.float32)
+    multi_hair[12:78, 55:203] = 0.92
+    multi_hair[60:238, 18:72] = 0.90
+    multi_hair[60:238, 182:240] = 0.90
+    face = np.zeros((256, 256), dtype=np.float32)
+    face[75:175, 75:181] = 0.98
+    zero = np.zeros((256, 256), dtype=np.float32)
+
+    hair_result = _Result([1.0 - hair_512, hair_512])
+    multi_result = _Result([zero, multi_hair, zero, face, zero, zero])
+    monkeypatch.setattr(
+        hair, "_segmenters",
+        lambda: (_FakeMP, _FakeSegmenter(hair_result), _FakeSegmenter(multi_result)),
+    )
+
+    result = hair.prepare_hairstyle_reference(Image.fromarray(source))
+    pixels = np.asarray(result)
+
+    assert result.size == (width, height)
+    # Pelo frontal conservado con su color original.
+    assert tuple(pixels[35, 128]) == (30, 80, 140)
+    # Zona facial eliminada y sustituida por el gris neutro.
+    assert tuple(pixels[120, 128]) == (128, 128, 128)
+
+
+def test_falla_cerrado_si_no_encuentra_modelos(monkeypatch):
+    monkeypatch.setattr(hair, "_model_directory", lambda: (_ for _ in ()).throw(FileNotFoundError("missing")))
+    with __import__("pytest").raises(FileNotFoundError):
+        hair._segmenters.cache_clear()
+        try:
+            hair._segmenters()
+        finally:
+            hair._segmenters.cache_clear()
+
+
+def test_vickia_es_independiente_del_flujo_normal():
+    source = Path("app.py").read_text(encoding="utf-8")
+    start = source.index("def _copy_clothed_base_two_step")
+    end = source.index("@_busy_indicator\n    def _copy_instructions_single", start)
+    method = source[start:end]
+
+    assert "composition_parts = self.build_prompts_multi_phase(full_order)" in method
+    assert "initial_image_is_continuation=True" not in method
+    assert "NO adjuntes su resultado al flujo normal" in method
+    assert "Escenario_preparacion.jpg" in method
+    assert "OPERACIÓN DE SUSTITUCIÓN DE LA CLIENTA" in method
