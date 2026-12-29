@@ -3,7 +3,7 @@ name: Cambiador 1.85b4b — reparación MediaPipe portable (CANDIDATA)
 on:
   workflow_dispatch:
   push:
-    branches: [cambiador-1.85b-ajustes-anatomia, cambiador-1.85b-multiref-fidelidad, cambiador-1.85b3-vickia-identidad-peinado, cambiador-1.85b4b-mediapipe-runtime]
+    branches: [cambiador-1.85b-ajustes-anatomia, cambiador-1.85b-multiref-fidelidad, cambiador-1.85b4b-vickia-identidad-peinado, cambiador-1.85b4b-mediapipe-runtime]
     paths:
       - "app.py"
       - "cambiador/**"
@@ -101,16 +101,16 @@ jobs:
           }
           $checks.GetEnumerator() | ForEach-Object { Write-Host ($_.Key + ': ' + $_.Value) }
           if (($checks.Values | Where-Object { -not $_ }).Count -gt 0) { throw 'Faltan componentes de MediaPipe en el paquete.' }
-      - name: Preparar ZIP 1.85b3
+      - name: Preparar ZIP 1.85b4b
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b3 VickIA y PEINADO" | Out-Null
-          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.85b3 VickIA y PEINADO/" -Recurse -Force
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b3 VickIA y PEINADO/Modelos_Prompts" | Out-Null
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b3 VickIA y PEINADO/Diseños" | Out-Null
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b4b VickIA y PEINADO" | Out-Null
+          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.85b4b VickIA y PEINADO/" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b4b VickIA y PEINADO/Modelos_Prompts" | Out-Null
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b4b VickIA y PEINADO/Diseños" | Out-Null
           @"
-          CAMBIADOR 1.85b3 — VICKIA INDEPENDIENTE Y PEINADO SIN ROSTRO
+          CAMBIADOR 1.85b4b — VICKIA INDEPENDIENTE Y PEINADO SIN ROSTRO
           MODO VICKIA / MODO NORMAL
 
           Ejecuta Cambiador.exe.
@@ -118,11 +118,11 @@ jobs:
           Perfecciona la separación de identidad y atributos cuando coinciden varias referencias, la conservación del rostro, tono de piel y complexión de BASE, la fidelidad de longitud y colores de uñas, los detalles constructivos del calzado, los agarres y contactos con objetos, la continuidad anatómica y la correspondencia entre productos aplicados y acabados visibles.
           Añade segmentación local de PEINADO con dos modelos MediaPipe, sin enviar la cara de la modelo como referencia.
           No se han reducido resolución, calidad, capacidad ni contenido del paquete.
-          "@ | Set-Content -Path "paquete/Cambiador 1.85b3 VickIA y PEINADO/LEEME.txt" -Encoding utf8
-          Compress-Archive -Path "paquete/Cambiador 1.85b3 VickIA y PEINADO/*" -DestinationPath "Cambiador-1.85b3-vickia-peinado.zip" -Force
+          "@ | Set-Content -Path "paquete/Cambiador 1.85b4b VickIA y PEINADO/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete/Cambiador 1.85b4b VickIA y PEINADO/*" -DestinationPath "Cambiador-1.85b4b-vickia-peinado.zip" -Force
       - name: Publicar ZIP candidato
         uses: actions/upload-artifact@v4
         with:
-          name: Cambiador-1.85b3-vickia-peinado
-          path: Cambiador-1.85b3-vickia-peinado.zip
+          name: Cambiador-1.85b4b-vickia-peinado
+          path: Cambiador-1.85b4b-vickia-peinado.zip
           if-no-files-found: error
