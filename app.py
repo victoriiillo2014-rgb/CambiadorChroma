@@ -4437,9 +4437,9 @@ class App(PromptMixin, BaseTk):
                 Path(__file__).resolve().parent,
             ]
             scene_assets = {
-                "Vestidor": ("Vestidor_VickIA.jpg", "asesora de vestuario"),
-                "Peluquería": ("Peluqueria_VickIA.jpg", "peluquera"),
-                "Uñas": ("Unas_VickIA.jpg", "manicurista"),
+                "Vestidor": ("Vestidor_VickIA_limpio.jpeg", "asesora de vestuario"),
+                "Peluquería": ("Peluqueria_VickIA_limpio.jpeg", "peluquera"),
+                "Uñas": ("Unas_VickIA_limpio.jpeg", "manicurista"),
             }
             scene_filename, vickia_role = scene_assets[vestido_options["escenario"]]
             vestidor_source = next(
@@ -4696,52 +4696,34 @@ class App(PromptMixin, BaseTk):
                 )
             preparation_prompt = (
                 f"PASO PREVIO DE CON ROPA — ESCENARIO {scene.upper()} CON VICKIA COMO {vickia_role.upper()}. "
-                "JERARQUÍA DE IDENTIDAD INNEGOCIABLE: IMAGEN 1 = original.jpg = CLIENTA/PROTAGONISTA. "
-                "IMAGEN 2 = fotografía del escenario = VICKIA + DECORADO + DISTRIBUCIÓN DE LA ESCENA. "
-                "Son dos personas distintas y nunca deben intercambiarse ni fusionarse. "
-                "REGLA PRINCIPAL: la persona protagonista de la imagen generada TIENE QUE SER LA MISMA PERSONA "
-                "DE original.jpg. No generes una clienta nueva ni uses a VickIA/la modelo de la segunda imagen "
-                "como plantilla, sustituta o referencia física de la clienta. Si hay cualquier conflicto entre "
-                "la apariencia de ambas personas, prevalece SIEMPRE y SIN EXCEPCIONES original.jpg. "
-                "COPIA FIEL DE BASE: conserva de original.jpg, sin reinterpretar ni embellecer, su cara completa "
-                "(forma del rostro, ojos, cejas, nariz, boca, mandíbula), identidad reconocible, edad aparente, "
-                "expresión, gafas y demás rasgos; conserva también EXACTAMENTE su peinado y cabello original "
-                "en esta fase, su línea de nacimiento, color, textura, longitud y volumen. Conserva su cuerpo "
-                "real completo: constitución, silueta, anchura de hombros, pecho, cintura, caderas, brazos, "
-                "muslos, piernas, manos, pies y proporciones. Conserva el tono, subtono y color natural de la piel "
-                "en todas las zonas visibles, así como pecas, lunares, manchas, cicatrices, marcas, arrugas, "
-                "líneas de expresión, poros, textura, asimetrías e imperfecciones. Conserva también íntegramente "
-                "la anatomía de ambas manos y ambos pies, cada dedo, articulación, uñas de manos y pies, cutículas, "
-                "forma, longitud, color, acabado y estado natural de cada uña; no las embellezcas, rediseñes, "
-                "alargues, acortes ni sustituyas. No suavices, borres, aclares, oscurezcas ni sustituyas ninguno "
-                "de esos rasgos. No adelgaces, ensanches, rejuvenezcas ni remodeles el cuerpo. La clienta debe "
-                "ser reconocible como la persona de BASE incluso al comparar ambas fotos. "
-                "ALCANCE DE LA SEGUNDA IMAGEN: úsala únicamente para reproducir el decorado, los muebles, "
-                "los objetos, la iluminación ambiental, la composición espacial y la identidad/vestuario de VickIA. "
-                "OPERACIÓN AUTOMÁTICA DE SUSTITUCIÓN — IDENTIFICACIÓN POR EL MONO, NO POR LA IDENTIDAD: en IMAGEN 2 "
-                "hay dos personas distintas. NO necesitas saber quién es VickIA ni reconocer su cara. Identifica como "
-                "ÚNICO OBJETIVO DE SUSTITUCIÓN a la persona que lleva puesto el mono deportivo ajustado de una pieza "
-                "(mono chroma ceñido, de manga larga y perneras largas, o la variante corta si así aparece). Esa prenda "
-                "es la señal visual inequívoca para localizar a la persona que debe desaparecer. "
-                "ELIMINA COMPLETAMENTE A LA PERSONA DEL MONO de IMAGEN 2 y coloca en su mismo lugar a la persona de "
-                "IMAGEN 1 / original.jpg. Es el mismo procedimiento de sustitución de una persona seleccionada en una "
-                "fotografía FONDO con varias personas: la selección aquí es automática por el mono ajustado. "
-                "NO sustituyas a la otra persona. La persona que NO lleva el mono ajustado —VickIA— debe permanecer "
-                "en la escena, sin cambios de identidad, rostro, pelo, tono de piel, ropa ni posición. "
-                "No añadas una segunda clienta, no dejes restos de la persona del mono y no combines ambas personas. "
-                "Conserva exactamente el puesto que ocupaba la persona del mono: asiento, postura, escala, posición, "
-                "encuadre, perspectiva y relación con los objetos. Cambia solamente a esa persona. La cara, pelo, edad, "
-                "piel, cuerpo, silueta, proporciones y todos los rasgos físicos de quien entra deben proceder "
-                "exclusivamente de original.jpg. La ropa de mono de la persona sustituida NO se transfiere a BASE. "
-                f"Sustituye el fondo original por el escenario {scene_filename}, sin mezclar escenarios. "
+                "JERARQUÍA DE IDENTIDAD: IMAGEN 1 = original.jpg = PERSONA BASE. "
+                "IMAGEN 2 = FOTOGRAFÍA MAESTRA LIMPIA DEL ESCENARIO: VICKIA + DECORADO + ASIENTO/PUESTO VACÍO. "
+                "La imagen 2 ya está preparada sin ninguna clienta. No busques una persona que sustituir, "
+                "no identifiques a nadie por la ropa y no elimines ni reconstruyas ninguna figura. "
+                "OPERACIÓN OBLIGATORIA: INCORPORAR A LA PERSONA BASE EN EL PUESTO VACÍO. "
+                "Añade a la persona de IMAGEN 1 en el asiento o puesto vacío que aparece en IMAGEN 2. "
+                "La persona incorporada debe ser exactamente la de BASE: conserva su identidad, rostro, edad aparente, "
+                "expresión, gafas, cabello, caída natural de cada mechón, nacimiento, raya, longitud, volumen, textura, "
+                "tono y subtono de piel, complexión, silueta, proporciones, anatomía, manos, pies y uñas. "
+                "No inventes, completes, estilices ni rediseñes ningún rasgo que BASE no muestre. "
+                "No uses a VickIA como plantilla física de BASE ni mezcles rasgos entre ambas. "
+                "VICKIA ES UNA FIGURA FIJA Y DEBE PERMANECER: conserva exactamente su identidad, rostro, gafas, "
+                "flequillo, cabello, tono de piel, cuerpo, camiseta identificativa, ropa, herramientas, postura, "
+                "posición, escala y todos los detalles visibles. No la elimines, sustituyas, tapes ni rediseñes. "
+                "Conserva también el decorado, mobiliario, iluminación, objetos, perspectiva y encuadre del escenario. "
+                f"Usa como escenario la fotografía maestra limpia {scene_filename}; no mezcles escenarios. "
                 + scene_instructions
-                + "La persona restante de IMAGEN 2 que NO lleva el mono ajustado debe permanecer exactamente "
-                "en la escena, sin sustituirla ni modificar su identidad, rostro, cabello, tono de piel, cuerpo, "
-                "ropa, postura o posición. No necesitas reconocerla por su nombre ni identificar quién es: "
-                "simplemente consérvala porque NO es la persona que lleva el mono. La persona que entra desde "
-                "original.jpg ocupa exclusivamente el lugar de quien llevaba el mono. No intercambies ni mezcles "
-                "los rasgos de las dos personas. La pose y colocación de quien entra se adaptan al puesto que "
-                "ocupaba la persona del mono; la referencia del escenario no puede cambiar su identidad ni anatomía. "
+                + "COLOCACIÓN DE BASE: "
+                + (
+                    "sienta a BASE en el puf vacío junto a VickIA, con torso erguido y manos descansando sobre las piernas. "
+                    if scene == "Vestidor" else
+                    "sienta a BASE en el sillón rosa vacío de peluquería, con espalda apoyada, piernas hacia delante "
+                    "y manos descansando naturalmente en los reposabrazos. El espejo debe reflejar a esa misma persona "
+                    "BASE, con la misma pose y orientación, invirtiendo únicamente izquierda y derecha. "
+                    if scene == "Peluquería" else
+                    "sienta a BASE en la silla rosa vacía frente a VickIA, con antebrazos y manos apoyados sobre la mesa "
+                    "y el cojín de manicura, manteniendo una interacción natural con el puesto. "
+                )
                 + (
                     "En la zona superior, coloca el mensaje «Estoy a punto de conocer a VickIA» "
                     "con la misma ubicación, composición y estilo del rótulo luminoso de la fotografía original "
@@ -4758,19 +4740,17 @@ class App(PromptMixin, BaseTk):
                     "Mantén ambos textos despejados, grandes y legibles, sin tapar a las personas. "
                 )
                 + pose_instructions
-                + f"Sustituye toda la ropa de la clienta por {('un MAILLOT DEPORTIVO TÉCNICO DE COMPETICIÓN, de una sola pieza, con manga corta y corte tipo short; las perneras cortas que terminan en la parte superior del muslo y dejan las piernas al descubierto desde ese borde' if vestido_options['tipo'] == 'Corto' else 'un MONO DEPORTIVO TÉCNICO DE COMPETICIÓN LARGO, ajustado y de una sola pieza continua, con mangas hasta las muñecas y perneras hasta los tobillos; no es una camiseta y un pantalón separados')}, "
-                + f"en color {vestido_options['color'].lower()}, tejido técnico elástico, opaco, mate y de compresión. Debe quedar EXTREMADAMENTE CEÑIDO, como una segunda piel: pegado al torso, cintura, caderas, brazos y piernas, sin holguras, bolsas, pliegues ni volumen sobrante. "
-                "Es ropa deportiva funcional para entrenar y practicar deporte, no una prenda de moda ni un disfraz. El tejido se adapta a la anatomía real de BASE sin modificarla, estilizarla, adelgazarla ni cambiar sus proporciones. El color elegido pertenece exclusivamente al tejido del maillot/mono y nunca tiñe la piel. "
-                "Las manos deben quedar completamente libres y visibles desde las muñecas: las mangas terminan en las muñecas, "
-                "sin guantes ni extensiones que cubran las manos o los dedos. Los pies deben quedar completamente libres y desnudos, "
-                "sin zapatos, zapatillas, botas, sandalias, chanclas, calcetines, medias ni cubrepiés; las perneras terminan en los tobillos. "
-                "Dedos separados y uñas naturales visibles cuando el encuadre lo permita. No copies la ropa ni los accesorios de la clienta de la fotografía de referencia. "
-                "REALISMO FOTOGRÁFICO OBLIGATORIO: piel con poros y microtextura, tejido con trama, costuras y pliegues "
-                "naturales, sombras direccionales suaves, manos y pies anatómicamente correctos, sin dedos fusionados, "
-                "sin acabado CGI, sin piel plastificada ni retoque de belleza. "
-                "No realices todavía el vestido ni la composición final. Devuelve una sola imagen vertical completa, "
-                "fotorrealista, con la clienta claramente reconocible, VickIA visible y el escenario elegido fielmente reproducido. "
-                "Esta imagen pertenece únicamente al paso previo VickIA. No será BASE ni imagen de continuidad del flujo normal posterior."
+                + f"Viste a la persona BASE con {('un MAILLOT DEPORTIVO TÉCNICO DE COMPETICIÓN, de una sola pieza, con manga corta y corte tipo short; las perneras cortas terminan en la parte superior del muslo y dejan las piernas al descubierto desde ese borde' if vestido_options['tipo'] == 'Corto' else 'un MONO DEPORTIVO TÉCNICO DE COMPETICIÓN LARGO, ajustado y de una sola pieza continua, con mangas hasta las muñecas y perneras hasta los tobillos; no es una camiseta y un pantalón separados')}, "
+                + f"en color {vestido_options['color'].lower()}, tejido técnico elástico, opaco, mate y de compresión. Debe quedar EXTREMADAMENTE CEÑIDO, como una segunda piel, sin holguras ni volumen sobrante. "
+                "El mono se aplica exclusivamente a BASE y no modifica su anatomía ni su tono de piel. "
+                "Las manos deben quedar completamente libres y visibles desde las muñecas, sin guantes. "
+                "Los pies deben quedar completamente libres y desnudos, sin calzado ni calcetines. "
+                "No copies ropa ni accesorios de ninguna persona de referencia. "
+                "REALISMO FOTOGRÁFICO OBLIGATORIO: piel con poros y microtextura, tejido con trama y costuras naturales, "
+                "sombras coherentes y anatomía correcta, sin dedos fusionados, sin acabado CGI ni piel plastificada. "
+                "Devuelve una sola imagen vertical completa y fotorrealista, con VickIA intacta y BASE incorporada "
+                "en el puesto vacío correspondiente. Esta imagen pertenece únicamente al paso previo VickIA; "
+                "el flujo normal posterior comenzará de nuevo desde la BASE original."
             )
             preparation_order = [{
                 "filename": "Escenario_preparacion.jpg",
