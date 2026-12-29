@@ -1966,10 +1966,12 @@ class PromptMixin:
         category_rule("PEINADO", "peinado", hair_desc, hair_detail)
         if self.slots["peinado"].image is None and not hair_desc:
             lines.append(
-                "CABELLO BASE — FIDELIDAD ABSOLUTA SI NO SE HA PEDIDO CAMBIO: reproduce fiel y exactamente el cabello de BASE tal como aparece en la fotografía, sin reinterpretarlo. "
-                "Conserva todas sus características visibles: peinado, corte, color, longitud, forma, volumen, textura, raya, caída natural, orientación, silueta y distribución de todos los mechones. "
-                "Respeta cómo cae y cómo enmarca la cabeza, el rostro, el cuello y los hombros, tanto si está suelto como parcialmente o totalmente recogido. "
-                "No inventes, rediseñes, reorganices, espejes, voltees, inviertas ni desplaces ninguna parte del cabello. No uses ninguna otra referencia para modificarlo."
+                "CABELLO BASE — FIDELIDAD FOTOGRÁFICA TOTAL, SIN REFERENCIA DE PEINADO Y SIN CAMBIOS CAPILARES: BASE es la única fuente y autoridad del cabello. "
+                "Copia exactamente lo que realmente se ve en BASE: caída natural de cada mechón, dirección y recorrido, lado por el que cae, raya y nacimiento, silueta, forma, corte, longitud, volumen, textura, ondas, rizos, capas, flequillo y relación con la cara, orejas, cuello y hombros. "
+                "No basta con crear un peinado parecido: la distribución y caída deben corresponder a la fotografía BASE, respetando también sus asimetrías, irregularidades y mechones sueltos. "
+                "PROHIBIDO INVENTAR: no añadas mechones, flequillos, ondas, rizos, capas, volumen, longitud, raya, recogidos, extensiones ni detalles que BASE no muestre. No rellenes huecos con cabello imaginado, no completes zonas ocultas, no reconstruyas partes que no se ven y no deduzcas cómo continúa el pelo fuera del encuadre. "
+                "No estilices, embellezcas, ordenes, peines, alises, rices, rejuvenezcas ni rediseñes el cabello. No cambies su caída para que resulte más simétrico o estético. No espejes, voltees, inviertas, desplaces ni reorganices ningún mechón. "
+                "Si un detalle no se distingue con claridad o está oculto, no lo inventes: conserva la zona sin añadir detalles nuevos y respeta los límites de lo que muestra BASE. No uses ninguna otra imagen como referencia capilar."
             )
         nail_desc = self.nail_description()
         nail_detail = "Analiza la referencia de uñas y reproduce únicamente los rasgos visibles del diseño: forma, longitud, color, acabado, patrón y decoración. No copies la mano, los dedos ni el tono de piel de la referencia."
