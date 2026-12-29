@@ -3,6 +3,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from cambiador.prompts import PromptMixin
+
 from cambiador import preparador_peinado as hair
 
 
@@ -98,3 +100,19 @@ def test_vickia_es_independiente_del_flujo_normal():
     assert "NO adjuntes su resultado al flujo normal" in method
     assert "Escenario_preparacion.jpg" in method
     assert "OPERACIÓN DE SUSTITUCIÓN DE LA CLIENTA" in method
+
+
+def test_manual_normal_no_contiene_reglas_ni_menciones_vickia():
+    class _RulesOnly(PromptMixin):
+        def _integrity_rules_directory(self):
+            return Path("cambiador")
+
+    rules = _RulesOnly()
+    normal_manual = rules.general_visual_rules_text()
+    vickia_manual = rules.general_visual_rules_text(include_vickia=True)
+
+    assert "VickIA" not in normal_manual
+    assert "REFUERZO ESPECÍFICO PARA VICKIA" not in normal_manual
+    assert "REFUERZO ESPECÍFICO PARA VICKIA" in vickia_manual
+    app = Path("app.py").read_text(encoding="utf-8")
+    assert "write_general_visual_rules_files(preparation_dir, include_vickia=is_vestido)" in app
