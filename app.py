@@ -4665,40 +4665,40 @@ class App(PromptMixin, BaseTk):
                     "VickIA sostiene y presenta claramente delante de ella, en una percha, la prenda o conjunto "
                     "exacto de las fotografías de referencia de ropa. La prenda de la percha debe ser el foco de "
                     "presentación y no debe sustituirse por su chaqueta naranja ni por sus shorts habituales. "
-                    "La clienta aparece sentada en el puf, con postura relajada de presentación y pies descalzos visibles. "
+                    "La persona BASE aparece sentada en el puf, con postura relajada de presentación y pies descalzos visibles. "
                 )
-                pose_instructions = "La clienta está sentada en el puf, con torso erguido y manos descansando sobre las piernas. "
+                pose_instructions = "La persona BASE está sentada en el puf, con torso erguido y manos descansando sobre las piernas. "
             elif scene == "Peluquería":
                 scene_instructions = (
                     "Reproduce el salón de peluquería rosa y malva, el sillón de peluquería rosa, espejo iluminado, "
                     "tocador, productos, flores y carros auxiliares. VickIA aparece de pie junto al sillón como peluquera, "
                     "con camiseta negra identificativa VickIA, cinturón de herramientas de peluquería con peines y cepillos, "
                     "y un cepillo de peluquería en la mano. "
-                    "La clienta está sentada en el sillón con el mono visible y los pies descalzos. "
+                    "La persona BASE está sentada en el sillón con el mono visible y los pies descalzos. "
                 )
                 pose_instructions = (
-                    "Replica la pose de la referencia para la clienta sentada en el sillón, espalda apoyada, piernas hacia delante, "
+                    "Replica la pose de la referencia para la persona BASE sentada en el sillón, espalda apoyada, piernas hacia delante, "
                     "manos descansando naturalmente en los reposabrazos y pies descalzos visibles cerca del suelo. "
                     "REFLEJO DEL ESPEJO: el reflejo debe basarse en la pose real de la persona de original.jpg; "
-                    "muestra a esa misma clienta con la misma postura, orientación de cabeza, torso, brazos, manos y piernas, "
+                    "muestra a esa misma persona BASE con la misma postura, orientación de cabeza, torso, brazos, manos y piernas, "
                     "aplicando únicamente la inversión izquierda/derecha propia del espejo. No inventes una segunda pose, "
                     "no muestres una persona distinta y no contradigas la postura de original.jpg. "
                 )
             else:
                 scene_instructions = (
                     "Reproduce el salón de uñas rosa y malva, mesa blanca de manicura, apoyamanos, lámpara UV, esmaltes, "
-                    "herramientas y plantas junto a las ventanas. VickIA aparece sentada frente a la clienta como manicurista, "
+                    "herramientas y plantas junto a las ventanas. VickIA aparece sentada frente a la persona BASE como manicurista, "
                     "con camiseta negra identificativa VickIA, atendiendo sus uñas con un pincel fino. "
                 )
                 pose_instructions = (
-                    "Replica la pose de la referencia: clienta sentada de lado en la silla rosa, antebrazos y manos apoyados "
+                    "Replica la pose de la referencia: persona BASE sentada de lado en la silla rosa, antebrazos y manos apoyados "
                     "sobre la mesa y el cojín de manicura, mientras VickIA trabaja sobre sus uñas. "
                 )
             preparation_prompt = (
                 f"PASO PREVIO DE CON ROPA — ESCENARIO {scene.upper()} CON VICKIA COMO {vickia_role.upper()}. "
                 "JERARQUÍA DE IDENTIDAD: IMAGEN 1 = original.jpg = PERSONA BASE. "
                 "IMAGEN 2 = FOTOGRAFÍA MAESTRA LIMPIA DEL ESCENARIO: VICKIA + DECORADO + ASIENTO/PUESTO VACÍO. "
-                "La imagen 2 ya está preparada sin ninguna clienta. No busques una persona que sustituir, "
+                "La imagen 2 ya está preparada sin ninguna persona BASE. No busques una persona que sustituir, "
                 "no identifiques a nadie por la ropa y no elimines ni reconstruyas ninguna figura. "
                 "OPERACIÓN OBLIGATORIA: INCORPORAR A LA PERSONA BASE EN EL PUESTO VACÍO. "
                 "Añade a la persona de IMAGEN 1 en el asiento o puesto vacío que aparece en IMAGEN 2. "
@@ -4779,8 +4779,8 @@ class App(PromptMixin, BaseTk):
                     "Las prendas de referencia deben aparecer únicamente en la percha que VickIA sostiene y enseña; "
                     "no las conviertas en ropa aleatoria del fondo. Si hay ropa completa, muéstrala como conjunto; "
                     "si hay prenda superior o inferior, enseña exactamente esa pieza. "
-                    "NO vistas con esas prendas a VickIA ni a la clienta en esta fase. "
-                    "La clienta conserva exclusivamente el mono chroma indicado en este paso. "
+                    "NO vistas con esas prendas a VickIA ni a la persona BASE en esta fase. "
+                    "La persona BASE conserva exclusivamente el mono chroma indicado en este paso. "
                     "El resto de la ropa del fondo del vestidor es decoración aleatoria inventada y no debe "
                     "copiar ni reemplazar las prendas de referencia. No alteres la identidad de VickIA ni la "
                     "composición general del vestidor."
@@ -4799,7 +4799,7 @@ class App(PromptMixin, BaseTk):
                     "Muestra esta fotografía exacta, completa y reconocible en la pantalla de la tablet "
                     "o en una página abierta del libro de referencias del tocador, orientada hacia la cámara. "
                     "Debe verse claramente que es la referencia que VickIA está consultando. "
-                    "En esta fase NO apliques el peinado ni modifiques el cabello de la clienta: conserva "
+                    "En esta fase NO apliques el peinado ni modifiques el cabello de la persona BASE: conserva "
                     "exactamente su cabello original. La referencia se aplicará únicamente en la composición posterior."
                 )
             elif scene == "Uñas":
@@ -4812,7 +4812,7 @@ class App(PromptMixin, BaseTk):
                     "o en el libro de referencias que VickIA consulta sobre la mesa. Si hay dos referencias, "
                     "uñas de manos y uñas de pies, deben aparecer ambas en páginas contiguas o paneles "
                     "claramente diferenciados; no omitas ninguna. En esta fase NO apliques los diseños ni "
-                    "modifiques las uñas de la clienta: conserva exactamente sus uñas originales. "
+                    "modifiques las uñas de la persona BASE: conserva exactamente sus uñas originales. "
                     "Las referencias se aplicarán únicamente en la composición posterior."
                 )
             else:
