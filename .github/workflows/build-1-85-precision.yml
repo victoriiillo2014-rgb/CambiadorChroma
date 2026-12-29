@@ -1,4 +1,5 @@
 name: Cambiador 1.85b4c — reparación MediaPipe portable (CANDIDATA) # rebuild con etiquetas corregidas
+# Revalidación de reglas de cabello BASE y sustitución automática VickIA.
 
 on:
   workflow_dispatch:
