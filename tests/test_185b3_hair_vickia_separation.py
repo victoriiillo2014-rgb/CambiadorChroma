@@ -91,9 +91,14 @@ def test_falla_cerrado_si_no_encuentra_modelos(monkeypatch):
 
 def test_vickia_incorpora_base_en_escenarios_limpios():
     source = Path("app.py").read_text(encoding="utf-8")
-    assert '"Vestidor_VickIA_limpio.jpeg"' in source
-    assert '"Peluqueria_VickIA_limpio.jpeg"' in source
-    assert '"Unas_VickIA_limpio.jpeg"' in source
+    # Las fotos maestras limpias sustituyen a las originales bajo sus nombres estables.
+    assert '"Vestidor_VickIA.jpg"' in source
+    assert '"Peluqueria_VickIA.jpg"' in source
+    assert '"Unas_VickIA.jpg"' in source
+    assets = Path("assets")
+    assert (assets / "Vestidor_VickIA.jpg").is_file()
+    assert (assets / "Peluqueria_VickIA.jpg").is_file()
+    assert (assets / "Unas_VickIA.jpg").is_file()
     start = source.index("def _copy_clothed_base_two_step")
     end = source.index("    def _copy_instructions_single", start)
     method = source[start:end]
