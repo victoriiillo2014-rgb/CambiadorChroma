@@ -4,7 +4,7 @@ name: Cambiador 1.85b4c — reparación MediaPipe portable (CANDIDATA) # rebuild
 on:
   workflow_dispatch:
   push:
-    branches: [cambiador-1.85b-ajustes-anatomia, cambiador-1.85b-multiref-fidelidad, cambiador-1.85b4b-vickia-identidad-peinado, cambiador-1.85b4b-mediapipe-runtime, cambiador-1.85b4c-vickia-mono-target, cambiador-1.85b4d-vickia-bases-limpias]
+    branches: [cambiador-1.85b-ajustes-anatomia, cambiador-1.85b-multiref-fidelidad, cambiador-1.85b4b-vickia-identidad-peinado, cambiador-1.85b4b-mediapipe-runtime, cambiador-1.85b4c-vickia-mono-target]
     paths:
       - "app.py"
       - "cambiador/**"

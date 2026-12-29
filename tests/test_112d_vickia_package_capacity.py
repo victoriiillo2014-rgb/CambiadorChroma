@@ -81,7 +81,9 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         start = APP.index("    def _copy_clothed_base_two_step(")
         end = APP.index("    def _copy_instructions_single(", start)
         method = APP[start:end]
-        self.assertIn("OPERACIÓN AUTOMÁTICA DE SUSTITUCIÓN", method)
+        self.assertIn("OPERACIÓN DE INCORPORACIÓN — NO ES UNA SUSTITUCIÓN", method)
+        self.assertIn("puesto vacío", method)
+        self.assertIn("VickIA ya está presente", method)
         self.assertIn("original.jpg", method)
         self.assertIn("VickIA desaparece del proceso", method)
         self.assertIn("flujo normal es exactamente el mismo", method)
@@ -107,7 +109,7 @@ class VickiaPackageCapacityTests(unittest.TestCase):
             APP,
         )
         self.assertIn(
-            "VickIA sostiene y presenta claramente delante de ella, en una percha, la prenda o conjunto",
+            "VickIA sostiene la percha vacía",
             APP,
         )
         self.assertIn(
@@ -115,7 +117,7 @@ class VickiaPackageCapacityTests(unittest.TestCase):
             APP,
         )
         self.assertIn(
-            "La clienta conserva exclusivamente el mono chroma indicado en este paso.",
+            "La persona BASE conserva exclusivamente el mono chroma indicado en este paso.",
             APP,
         )
 

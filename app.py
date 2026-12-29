@@ -4659,8 +4659,10 @@ class App(PromptMixin, BaseTk):
                     "VickIA ya está colocada de pie como asesora, sujetando la percha VACÍA. Mantén su figura y la percha "
                     "en la misma posición; no la sustituyas ni la recrees. El puf está libre: incorpora allí a la persona "
                     "BASE sentada, junto a VickIA, con el mono chroma elegido y los pies descalzos visibles. "
-                    "La ropa de los percheros y estanterías forma parte del decorado y no debe confundirse con la ropa "
-                    "que se presentará en la percha de VickIA. "
+                    "La ropa que llena los percheros, estanterías y zonas de exposición del FONDO debe ser variada, "
+                    "aleatoria e inventada libremente para decorar el vestidor. VickIA sostiene la percha vacía "
+                    "y presenta en ella las prendas exactas de las fotografías de referencia de ropa que se adjunten. "
+                    "La persona BASE conserva exclusivamente el mono chroma indicado en este paso. "
                 )
                 pose_instructions = "La persona BASE se sienta en el puf vacío, junto a VickIA, con torso erguido y manos descansando naturalmente sobre las piernas. "
             elif scene == "Peluquería":
