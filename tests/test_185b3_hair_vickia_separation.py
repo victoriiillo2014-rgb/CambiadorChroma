@@ -118,9 +118,11 @@ def test_manual_normal_no_contiene_reglas_ni_menciones_vickia():
     assert "VickIA" not in normal_manual
     assert "REFUERZO ESPECÍFICO PARA VICKIA" not in normal_manual
     assert "REFUERZO ESPECÍFICO PARA VICKIA" in vickia_manual
-    assert "CABELLO BASE — FIDELIDAD FOTOGRÁFICA TOTAL" in normal_manual
-    assert "PROHIBIDO INVENTAR" in normal_manual
-    assert "caída natural de cada mechón" in normal_manual
-    assert "no lo inventes" in normal_manual
+    # La regla capilar pertenece al prompt de generación, no al manual visual adjunto.
+    prompt_source = Path("cambiador/prompts.py").read_text(encoding="utf-8")
+    assert "CABELLO BASE — FIDELIDAD FOTOGRÁFICA TOTAL" in prompt_source
+    assert "PROHIBIDO INVENTAR" in prompt_source
+    assert "caída natural de cada mechón" in prompt_source
+    assert "no lo inventes" in prompt_source
     app = Path("app.py").read_text(encoding="utf-8")
     assert "write_general_visual_rules_files(preparation_dir, include_vickia=is_vestido)" in app
