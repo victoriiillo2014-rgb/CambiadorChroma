@@ -81,7 +81,7 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         start = APP.index("    def _copy_clothed_base_two_step(")
         end = APP.index("    def _copy_instructions_single(", start)
         method = APP[start:end]
-        self.assertIn("OPERACIÓN DE SUSTITUCIÓN DE LA CLIENTA", method)
+        self.assertIn("OPERACIÓN AUTOMÁTICA DE SUSTITUCIÓN", method)
         self.assertIn("original.jpg", method)
         self.assertIn("VickIA desaparece del proceso", method)
         self.assertIn("flujo normal es exactamente el mismo", method)
