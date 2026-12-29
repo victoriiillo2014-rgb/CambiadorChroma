@@ -132,3 +132,20 @@ def test_manual_normal_no_contiene_reglas_ni_menciones_vickia():
     assert "no lo inventes" in prompt_source
     app = Path("app.py").read_text(encoding="utf-8")
     assert "write_general_visual_rules_files(preparation_dir, include_vickia=is_vestido)" in app
+
+
+def test_build_windows_incluye_imports_dinamicos_de_mediapipe():
+    workflow = Path(".github/workflows/build-1-85-precision.yml").read_text(encoding="utf-8")
+    assert "--collect-all mediapipe" in workflow
+    assert "--collect-submodules mediapipe.tasks" in workflow
+    assert "--hidden-import mediapipe.python._framework_bindings" in workflow
+    assert "--hidden-import mediapipe.tasks.python.vision.image_segmenter" in workflow
+    assert "--hidden-import mediapipe.tasks.python.vision.core.vision_task_running_mode" in workflow
+    assert "Probar motor MediaPipe y cargar los dos modelos" in workflow
+    assert "_segmenters()" in workflow
+
+
+def test_error_de_mediapipe_muestra_causa_real():
+    source = Path("cambiador/preparador_peinado.py").read_text(encoding="utf-8")
+    assert "({type(exc).__name__}: {exc})" in source
+    assert "No se enviará PEINADO sin preparar." in source
