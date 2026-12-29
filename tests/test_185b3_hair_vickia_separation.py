@@ -99,7 +99,11 @@ def test_vickia_es_independiente_del_flujo_normal():
     assert "initial_image_is_continuation=True" not in method
     assert "NO adjuntes su resultado al flujo normal" in method
     assert "Escenario_preparacion.jpg" in method
-    assert "OPERACIÓN DE SUSTITUCIÓN DE LA CLIENTA" in method
+    assert "OPERACIÓN AUTOMÁTICA DE SUSTITUCIÓN" in method
+    assert "ÚNICO OBJETIVO DE SUSTITUCIÓN" in method
+    assert "mono deportivo ajustado" in method
+    assert "NO necesitas saber quién es VickIA" in method
+    assert "La persona que NO lleva el mono ajustado —VickIA— debe permanecer" in method
 
 
 def test_manual_normal_no_contiene_reglas_ni_menciones_vickia():
