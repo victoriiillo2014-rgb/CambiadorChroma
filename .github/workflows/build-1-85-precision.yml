@@ -1,9 +1,9 @@
-name: Cambiador 1.85b2 — anatomía, agarres y productos (CANDIDATA)
+name: Cambiador 1.85b3 — anatomía, agarres y productos (CANDIDATA)
 
 on:
   workflow_dispatch:
   push:
-    branches: [cambiador-1.85b-ajustes-anatomia, cambiador-1.85b-multiref-fidelidad]
+    branches: [cambiador-1.85b-ajustes-anatomia, cambiador-1.85b-multiref-fidelidad, cambiador-1.85b3-vickia-identidad-peinado]
     paths:
       - "app.py"
       - "cambiador/**"
@@ -31,6 +31,15 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
           python -m pip install -r requirements-dev.txt
+      - name: Descargar modelos locales de segmentación de cabello
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path 'assets/models' | Out-Null
+          Invoke-WebRequest 'https://storage.googleapis.com/mediapipe-models/image_segmenter/hair_segmenter/float32/1/hair_segmenter.tflite' -OutFile 'assets/models/hair_segmenter.tflite'
+          Invoke-WebRequest 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/1/selfie_multiclass_256x256.tflite' -OutFile 'assets/models/selfie_multiclass_256x256.tflite'
+          if ((Get-FileHash 'assets/models/hair_segmenter.tflite' -Algorithm SHA256).Hash.ToLower() -ne '2628cf3ce5f695f604cbea2841e00befcaa3624bf80caf3664bef2656d59bf84') { throw 'SHA256 incorrecto: hair_segmenter.tflite' }
+          if ((Get-FileHash 'assets/models/selfie_multiclass_256x256.tflite' -Algorithm SHA256).Hash.ToLower() -ne 'c6748b1253a99067ef71f7e26ca71096cd449baefa8f101900ea23016507e0e0') { throw 'SHA256 incorrecto: selfie_multiclass_256x256.tflite' }
       - name: Comprobar sintaxis
         run: python -m compileall -q app.py cambiador
       - name: Verificar BASE, referencias y regresiones vigentes
@@ -66,7 +75,7 @@ jobs:
           --collect-all keyring
           --copy-metadata keyring
           app.py
-      - name: Preparar ZIP 1.85b2
+      - name: Preparar ZIP 1.85b3
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
