@@ -37,7 +37,9 @@ class PromptPrecision185Tests(unittest.TestCase):
         self.assertIn("build_prompt_with_context(initial_image_is_continuation)", source)
         self.assertIn("initial_image_is_continuation or part_number > 1", source)
         app = (ROOT / "app.py").read_text(encoding="utf-8")
-        self.assertIn("initial_image_is_continuation=True", app)
+        self.assertNotIn("initial_image_is_continuation=True", app)
+        self.assertIn("composition_parts = self.build_prompts_multi_phase(full_order)", app)
+        self.assertIn("NO adjuntes su resultado al flujo normal", app)
 
     def test_nail_size_is_not_invented_when_selector_is_automatic(self):
         dummy = SimpleNamespace(
