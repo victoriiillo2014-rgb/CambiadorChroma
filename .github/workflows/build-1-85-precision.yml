@@ -93,12 +93,12 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $root = Resolve-Path 'dist/Cambiador'
           $files = Get-ChildItem $root -Recurse -File
-          $checks = @(
+          $checks = @{
             'ImageSegmenter' = ($files | Where-Object { $_.Name -eq 'image_segmenter.py' }).Count -gt 0
             'bindings nativos MediaPipe' = ($files | Where-Object { $_.Name -like '_framework_bindings*.pyd' }).Count -gt 0
             'modelo hair_segmenter' = ($files | Where-Object { $_.Name -eq 'hair_segmenter.tflite' }).Count -gt 0
             'modelo selfie_multiclass' = ($files | Where-Object { $_.Name -eq 'selfie_multiclass_256x256.tflite' }).Count -gt 0
-          )
+          }
           $checks.GetEnumerator() | ForEach-Object { Write-Host ($_.Key + ': ' + $_.Value) }
           if (($checks.Values | Where-Object { -not $_ }).Count -gt 0) { throw 'Faltan componentes de MediaPipe en el paquete.' }
       - name: Preparar ZIP 1.85b3
