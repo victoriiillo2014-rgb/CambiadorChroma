@@ -4496,9 +4496,11 @@ class App(PromptMixin, BaseTk):
         }
         save_config(self.cfg)
 
-        # VickIA es un paso previo independiente. El generador normal se prepara
-        # desde la BASE original, con su constructor habitual y sin continuidad VickIA.
+        # VickIA es un paso previo independiente. Para construir el flujo normal,
+        # activa exactamente la misma ruta de prompts que se usa cuando VickIA no se elige.
+        original_skip_vickia = getattr(self, "_skip_vickia_preparation", True)
         try:
+            self._skip_vickia_preparation = True
             composition_parts = self.build_prompts_multi_phase(full_order)
         except Exception as e:
             getattr(self, "_close_generation_wait", lambda: None)()
@@ -4508,6 +4510,8 @@ class App(PromptMixin, BaseTk):
                 parent=self,
             )
             return
+        finally:
+            self._skip_vickia_preparation = original_skip_vickia
 
         # Listas dinámicas de rasgos que Gemini debe consultar o excluir de la BASE original.
         changed_features = []
