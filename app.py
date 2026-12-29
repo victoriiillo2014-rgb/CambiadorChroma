@@ -4635,7 +4635,14 @@ class App(PromptMixin, BaseTk):
         changed_text = ('\n'.join('- ' + x for x in changed_features)
                         if changed_features else '- Ningún rasgo físico o anatómico está seleccionado para cambiar.')
         # Paso previo: cada escenario tiene su imagen y pose de presentación propias.
-        preparation_order = []
+        preparation_order = (
+            [{
+                "filename": "Escenario_preparacion.jpg",
+                "label": f"Fotografía oficial del escenario {vestido_options['escenario']} con VickIA",
+                "image": vestidor_image,
+            }]
+            if is_vestido else []
+        )
         if is_vestido:
             scene = vestido_options["escenario"]
             if scene == "Vestidor":
