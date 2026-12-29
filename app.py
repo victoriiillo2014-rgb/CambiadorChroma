@@ -4628,7 +4628,11 @@ class App(PromptMixin, BaseTk):
         if 'sin_bulto' in changed_keys:
             preserve_features = [x for x in preserve_features if not x.startswith('anatomía genital masculina')]
         if 'cabello' not in changed_keys:
-            preserve_features.append('cabello original')
+            preserve_features.append(
+                'cabello original de BASE: caída exacta de cada mechón, dirección, recorrido, raya, nacimiento, '
+                'silueta, forma, longitud, volumen, textura y distribución visibles; no inventar, añadir, '
+                'completar, estilizar, ordenar ni rediseñar ningún detalle capilar que BASE no muestre'
+            )
         if 'sin_vello_facial' not in changed_keys:
             preserve_features.append('vello facial original')
         if 'sin_vello' not in changed_keys:
