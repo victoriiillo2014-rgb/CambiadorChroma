@@ -67,6 +67,8 @@ jobs:
           tests/test_generador2_legacy_adjustments.py
       - name: Verificar imports principales
         run: python -c "import cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts; import app"
+      - name: Verificar API de segmentación MediaPipe
+        run: python -c "from mediapipe.tasks import python; from mediapipe.tasks.python import vision; assert hasattr(vision, 'ImageSegmenter'); assert hasattr(vision, 'ImageSegmenterOptions'); print('MediaPipe ImageSegmenter OK')"
       - name: Generar icono
         run: python generar_icono.py
       - name: Crear ejecutable
@@ -78,8 +80,7 @@ jobs:
           --add-data "cambiador;cambiador"
           --collect-all google.genai
           --collect-all keyring
-          --collect-submodules mediapipe.tasks
-          --collect-data mediapipe.tasks
+          --collect-all mediapipe.tasks
           --exclude-module jax
           --exclude-module jaxlib
           --exclude-module scipy
