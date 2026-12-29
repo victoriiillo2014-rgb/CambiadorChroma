@@ -41,8 +41,8 @@ class PromptMixin:
             return bundled_directory
         return Path(__file__).resolve().parent
 
-    def general_visual_rules_text(self):
-        """Carga y valida los dos documentos de integridad visual de la rama G."""
+    def general_visual_rules_text(self, include_vickia=False):
+        """Carga el manual general; añade el refuerzo VickIA solo en su paso específico."""
         rules_directory = self._integrity_rules_directory()
         main_path = rules_directory / "texto_1_integridad_visual.txt"
         complement_path = rules_directory / "complemento_integridad_visual.txt"
@@ -53,6 +53,15 @@ class PromptMixin:
 
         main_content = main_path.read_text(encoding="utf-8")
         complement_content = complement_path.read_text(encoding="utf-8")
+        if not include_vickia:
+            vickia_marker = "7. REFUERZO ESPECÍFICO PARA VICKIA —"
+            pose_marker = "POSE es la autoridad para la postura corporal completa"
+            vickia_start = main_content.find(vickia_marker)
+            if vickia_start >= 0:
+                pose_start = main_content.find(pose_marker, vickia_start)
+                if pose_start < 0:
+                    raise ValueError("No se pudo separar el refuerzo exclusivo de VickIA del manual general.")
+                main_content = main_content[:vickia_start] + "7. " + main_content[pose_start:]
         required_main_markers = (
             "# TEXTO 1 — INTEGRIDAD VISUAL, COHERENCIA FÍSICA Y CALIDAD DE DETALLE",
             "## 34. Autoridad del orden de generación de la rama G",
@@ -86,9 +95,9 @@ class PromptMixin:
             + complement_content
         )
 
-    def write_general_visual_rules_files(self, target_dir):
-        """Escribe un único manual maestro, conservando íntegros ambos textos fuente."""
-        content = self.general_visual_rules_text()
+    def write_general_visual_rules_files(self, target_dir, include_vickia=False):
+        """Escribe el manual general; el refuerzo VickIA se incluye solo si se solicita."""
+        content = self.general_visual_rules_text(include_vickia=include_vickia)
         destination = Path(target_dir) / "Manual_PERSONA.txt"
         destination.write_text(content, encoding="utf-8")
         return (destination,)
