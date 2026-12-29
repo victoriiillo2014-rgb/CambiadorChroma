@@ -4070,13 +4070,10 @@ class App(PromptMixin, BaseTk):
             (self.base_is_normal and self.base_description.lower() == "solo peinado")
             or self._is_persona_hair_only_request()
         )
-        if (
-            self.base_is_normal
-            and self.base_description.lower() == "con ropa"
-            and not getattr(self, "_skip_vickia_preparation", False)
-            and not hand_mode
-            and not hair_mode
-        ):
+        # Si el usuario confirma «Modo VickIA», el paso previo debe ejecutarse
+        # independientemente de la etiqueta histórica de vestuario de la BASE.
+        # La ruta normal se prepara después dentro de _copy_clothed_base_two_step.
+        if not getattr(self, "_skip_vickia_preparation", False):
             return self._copy_clothed_base_two_step(references)
 
         reference_count = len(references)
@@ -4419,12 +4416,10 @@ class App(PromptMixin, BaseTk):
     @_busy_indicator
     def _copy_clothed_base_two_step(self, full_order):
         """Prepara VickIA de forma independiente y después el flujo normal desde BASE original."""
-        # Este flujo se activa para la BASE normal cuyo modo real es «Con ropa».
-        # clothing_var contiene el tipo de prenda (camiseta, vestido, etc.), no el modo de foto.
-        is_vestido = (
-            self.base_is_normal
-            and str(self.base_description).strip().lower() == "con ropa"
-        )
+        # Este método solo se invoca cuando el usuario ha confirmado Modo VickIA.
+        # Por tanto, siempre debe preparar un escenario VickIA, aunque la etiqueta
+        # histórica de la BASE ya no sea «Con ropa».
+        is_vestido = True
         vestido_options = self._ask_vestido_chroma_options() if is_vestido else None
         if is_vestido and vestido_options is None:
             return
