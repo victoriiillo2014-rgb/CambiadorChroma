@@ -184,7 +184,7 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("def _apply_persona_base_mode(self, image):", VIEWS)
         self.assertIn('("base", "1. PERSONA")', (ROOT / "cambiador" / "constantes.py").read_text(encoding="utf-8"))
         self.assertIn("Copiar PERSONA — preparación", APP)
-        self.assertIn("Copiar PERSONA — composición", APP)
+        self.assertIn("Copiar PERSONA — flujo normal (BASE original)", APP)
         self.assertNotIn("Copiar transformación con Vestidor", APP)
         self.assertNotIn("«Preparación chroma»", APP)
 
@@ -326,11 +326,11 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("UÑAS DE BASE: si BASE muestra uñas", PROMPTS)
 
     def test_1_85_version_is_consistent_across_app_and_package_metadata(self):
-        self.assertIn('APP_VERSION = "1.85b2"', VERSION_SOURCE)
-        self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.85b2")', APP)
+        self.assertIn('APP_VERSION = "1.85b3"', VERSION_SOURCE)
+        self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.85b3")', APP)
         self.assertIn("1.85", VERSION_INFO)
         self.assertIn("cambiador-1.85b-ajustes-anatomia", BUILD_WORKFLOW)
-        self.assertIn("Cambiador 1.85b2", BUILD_WORKFLOW)
+        self.assertIn("Cambiador 1.85b3", BUILD_WORKFLOW)
         self.assertNotIn("1.83f", BUILD_WORKFLOW)
         self.assertNotIn("(PRUEBA)", BUILD_WORKFLOW)
         self.assertIn("(CANDIDATA)", BUILD_WORKFLOW)
