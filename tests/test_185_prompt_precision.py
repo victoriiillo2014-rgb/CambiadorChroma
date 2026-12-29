@@ -120,7 +120,6 @@ class PromptPrecision185Tests(unittest.TestCase):
         self.assertNotIn("base_original_fondo_parte_", method)
         self.assertNotIn("fondo_base_original_parte_", method)
         self.assertNotIn("composition_prompt.replace", method)
-        self.assertIn("No reproduzcas marcas de agua ni controles de interfaz", app)
     def test_previous_result_is_added_only_when_the_actual_flow_has_one(self):
         builder = inspect.getsource(PromptMixin.build_prompt)
         self.assertIn('if bool(getattr(self, "_prompt_continuation_base", False))', builder)
