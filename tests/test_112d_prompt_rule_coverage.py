@@ -89,19 +89,18 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
     def test_header_uses_requested_branding_in_original_title_position(self):
         self.assertIn('title = ttk.Label(top, text="CAMBIADOR, by VickIA"', APP)
 
-    def test_vestidor_final_discards_vickia_scene_and_uses_selected_clothing(self):
-        start = APP.index("CONTINUACIÓN TÉCNICA DE LA PREPARACIÓN PREVIA")
-        end = APP.index("+ composition_prompt", start)
-        final_handoff = APP[start:end]
-        self.assertIn("DESAPARECER", final_handoff)
-        self.assertIn("POR COMPLETO", final_handoff)
-        self.assertIn("Elimina totalmente a VickIA", final_handoff)
-        self.assertIn("FONDO seleccionado como escenario", final_handoff)
-        self.assertIn("escenario de la fotografía BASE original", final_handoff)
-        self.assertIn("utiliza esas prendas", final_handoff)
-        self.assertIn("VESTIR", final_handoff)
-        self.assertIn("NO se aplica a esta composición final", final_handoff)
-
+    def test_vickia_preparation_is_separate_and_normal_flow_has_no_vickia(self):
+        start = APP.index("    def _copy_clothed_base_two_step(")
+        end = APP.index("    def _copy_instructions_single(", start)
+        method = APP[start:end]
+        self.assertIn("OPERACIÓN DE SUSTITUCIÓN DE LA CLIENTA", method)
+        self.assertIn("VickIA desaparece del proceso", method)
+        self.assertIn("NO adjuntes su resultado al flujo normal", method)
+        normal_start = method.index("for index, (normal_prompt, order)")
+        normal_flow = method[normal_start:]
+        self.assertNotIn("Escenario_preparacion.jpg", normal_flow)
+        self.assertNotIn("VickIA", normal_flow)
+        self.assertIn('phase_dir / "original.jpg"', normal_flow)
     def test_prompt_builder_uses_one_unified_detailed_source(self):
         start = PROMPTS.index("def build_prompt(self):")
         end = PROMPTS.index("def build_prompts_two_phase(", start)
