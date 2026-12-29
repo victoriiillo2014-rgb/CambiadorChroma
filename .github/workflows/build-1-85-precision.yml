@@ -130,3 +130,5 @@ jobs:
           if-no-files-found: error
 
 # Rebuild 1.85b4d: incorporación de BASE en escenarios VickIA limpios.
+
+# Rebuild after correcting the VickIA clean-scene regression test.
