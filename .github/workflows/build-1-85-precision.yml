@@ -1,4 +1,4 @@
-name: Cambiador 1.85b4b — reparación MediaPipe portable (CANDIDATA)
+name: Cambiador 1.85b4b — reparación MediaPipe portable (CANDIDATA) # rebuild con etiquetas corregidas
 
 on:
   workflow_dispatch:
