@@ -194,7 +194,8 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         end = APP.index("\n    def _copy_instructions_split(", start)
         generation = APP[start:end]
         self.assertIn('"Modo VickIA?"', generation)
-        self.assertIn('and not getattr(self, "_skip_vickia_preparation", False)', generation)
+        self.assertIn('if not getattr(self, "_skip_vickia_preparation", False):', generation)
+        self.assertIn('return self._copy_clothed_base_two_step(references)', generation)
         generator = PROMPTS[PROMPTS.index("def build_prompt_detailed(self):"):]
         self.assertIn('if not getattr(self, "_skip_vickia_preparation", False):', generator)
         self.assertNotIn("MODO MONO — BASE SIN MONO CHROMA", PROMPTS)
@@ -216,7 +217,9 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn('category_rule("UÑAS DE PIES", "unas_pies"', PROMPTS)
         self.assertIn("def _is_persona_hair_only_request(self):", PROMPTS)
         self.assertIn("hair_mode = (", APP)
-        self.assertIn("and not hair_mode", APP)
+        self.assertIn("if not getattr(self, \"_skip_vickia_preparation\", False):", APP)
+        self.assertIn("return self._copy_clothed_base_two_step(references)", APP)
+        self.assertNotIn("and not hair_mode", APP)
 
     def test_all_attachment_checks_use_the_single_manual_and_enforce_ten_file_limit(self):
         self.assertIn("attached_files = len(order) + (3 if index == 0 else 2)", APP)
