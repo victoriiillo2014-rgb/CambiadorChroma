@@ -1,5 +1,5 @@
-name: Cambiador 1.85b4c — reparación MediaPipe portable (CANDIDATA) # rebuild con etiquetas corregidas
-# Revalidación de reglas de cabello BASE y sustitución automática VickIA.
+name: Cambiador 1.85b4d — VickIA con bases limpias (CANDIDATA)
+# Revalidación de cabello BASE, MediaPipe y flujo VickIA por incorporación.
 
 on:
   workflow_dispatch:
@@ -103,30 +103,30 @@ jobs:
           }
           $checks.GetEnumerator() | ForEach-Object { Write-Host ($_.Key + ': ' + $_.Value) }
           if (($checks.Values | Where-Object { -not $_ }).Count -gt 0) { throw 'Faltan componentes de MediaPipe en el paquete.' }
-      - name: Preparar ZIP 1.85b4c
+      - name: Preparar ZIP 1.85b4d
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b4c VickIA y PEINADO" | Out-Null
-          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.85b4c VickIA y PEINADO/" -Recurse -Force
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b4c VickIA y PEINADO/Modelos_Prompts" | Out-Null
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b4c VickIA y PEINADO/Diseños" | Out-Null
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b4d VickIA bases limpias" | Out-Null
+          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.85b4d VickIA bases limpias/" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b4d VickIA bases limpias/Modelos_Prompts" | Out-Null
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b4d VickIA bases limpias/Diseños" | Out-Null
           @"
-          CAMBIADOR 1.85b4c — VICKIA INDEPENDIENTE Y PEINADO SIN ROSTRO
+          CAMBIADOR 1.85b4d — VICKIA CON BASES LIMPIAS
           MODO VICKIA / MODO NORMAL
 
           Ejecuta Cambiador.exe.
-          Esta versión parte de la candidata CAMBIADOR 1.85b2. El paso previo VickIA queda separado del flujo normal, que comienza de nuevo desde BASE original.
+          Esta versión incorpora la persona BASE en el puesto vacío de las tres fotografías maestras limpias de VickIA. VickIA permanece intacta. El flujo normal posterior comienza de nuevo desde BASE original.
           Perfecciona la separación de identidad y atributos cuando coinciden varias referencias, la conservación del rostro, tono de piel y complexión de BASE, la fidelidad de longitud y colores de uñas, los detalles constructivos del calzado, los agarres y contactos con objetos, la continuidad anatómica y la correspondencia entre productos aplicados y acabados visibles.
-          Añade segmentación local de PEINADO con dos modelos MediaPipe, sin enviar la cara de la modelo como referencia.
+          Mantiene segmentación local de PEINADO con dos modelos MediaPipe, sin enviar la cara de la modelo como referencia. Conserva el mono chroma y las opciones de tipo corto/largo y color.
           No se han reducido resolución, calidad, capacidad ni contenido del paquete.
-          "@ | Set-Content -Path "paquete/Cambiador 1.85b4c VickIA y PEINADO/LEEME.txt" -Encoding utf8
-          Compress-Archive -Path "paquete/Cambiador 1.85b4c VickIA y PEINADO/*" -DestinationPath "Cambiador-1.85b4c-vickia-peinado.zip" -Force
+          "@ | Set-Content -Path "paquete/Cambiador 1.85b4d VickIA bases limpias/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete/Cambiador 1.85b4d VickIA bases limpias/*" -DestinationPath "Cambiador-1.85b4d-vickia-bases-limpias.zip" -Force
       - name: Publicar ZIP candidato
         uses: actions/upload-artifact@v4
         with:
-          name: Cambiador-1.85b4c-vickia-peinado
-          path: Cambiador-1.85b4c-vickia-peinado.zip
+          name: Cambiador-1.85b4d-vickia-bases-limpias
+          path: Cambiador-1.85b4d-vickia-bases-limpias.zip
           if-no-files-found: error
 
 # Rebuild 1.85b4d: incorporación de BASE en escenarios VickIA limpios.
