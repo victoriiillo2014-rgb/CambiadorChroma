@@ -4879,7 +4879,7 @@ class App(PromptMixin, BaseTk):
             preparation_dir = package_dir / "Paso_previo_chroma"
             preparation_dir.mkdir(parents=True, exist_ok=False)
             phase_dirs.append(preparation_dir)
-            self.write_general_visual_rules_files(preparation_dir)
+            self.write_general_visual_rules_files(preparation_dir, include_vickia=is_vestido)
             self.slots["base"].image.convert("RGB").save(
                 preparation_dir / "original.jpg",
                 "JPEG", quality=100, subsampling=0, optimize=True,
