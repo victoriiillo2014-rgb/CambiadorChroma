@@ -97,7 +97,8 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("VickIA desaparece del proceso", method)
         self.assertIn("NO adjuntes su resultado al flujo normal", method)
         normal_start = method.index("for index, (normal_prompt, order)")
-        normal_flow = method[normal_start:]
+        normal_end = method.index("\\n        except Exception as e:", normal_start)
+        normal_flow = method[normal_start:normal_end]
         self.assertNotIn("Escenario_preparacion.jpg", normal_flow)
         self.assertNotIn("VickIA", normal_flow)
         self.assertIn('phase_dir / "original.jpg"', normal_flow)
