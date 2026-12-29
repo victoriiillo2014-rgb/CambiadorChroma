@@ -93,7 +93,7 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         start = APP.index("    def _copy_clothed_base_two_step(")
         end = APP.index("    def _copy_instructions_single(", start)
         method = APP[start:end]
-        self.assertIn("OPERACIÓN AUTOMÁTICA DE SUSTITUCIÓN", method)
+        self.assertIn("INCORPORAR A LA PERSONA BASE EN EL PUESTO VACÍO", method)
         self.assertIn("VickIA desaparece del proceso", method)
         self.assertIn("NO adjuntes su resultado al flujo normal", method)
         normal_start = method.index("for index, (normal_prompt, order)")
