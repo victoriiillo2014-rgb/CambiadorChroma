@@ -1,10 +1,10 @@
-name: Cambiador 1.85b4d — VickIA con bases limpias (CANDIDATA)
+name: Cambiador 1.85b4e — VickIA con bases limpias (CANDIDATA)
 # Revalidación de cabello BASE, MediaPipe y flujo VickIA por incorporación.
 
 on:
   workflow_dispatch:
   push:
-    branches: [cambiador-1.85b-ajustes-anatomia, cambiador-1.85b-multiref-fidelidad, cambiador-1.85b4b-vickia-identidad-peinado, cambiador-1.85b4b-mediapipe-runtime, cambiador-1.85b4c-vickia-mono-target, cambiador-1.85b4d-vickia-bases-limpias, cambiador-1-85b4d-fix-vickia-test]
+    branches: [cambiador-1.85b-ajustes-anatomia, cambiador-1.85b-multiref-fidelidad, cambiador-1.85b4b-vickia-identidad-peinado, cambiador-1.85b4b-mediapipe-runtime, cambiador-1.85b4c-vickia-mono-target, cambiador-1.85b4e-vickia-bases-limpias, cambiador-1-85b4e-fix-vickia-test, cambiador-1-85b4e-vickia-trigger]
     paths:
       - "app.py"
       - "assets/**"
@@ -103,16 +103,16 @@ jobs:
           }
           $checks.GetEnumerator() | ForEach-Object { Write-Host ($_.Key + ': ' + $_.Value) }
           if (($checks.Values | Where-Object { -not $_ }).Count -gt 0) { throw 'Faltan componentes de MediaPipe en el paquete.' }
-      - name: Preparar ZIP 1.85b4d
+      - name: Preparar ZIP 1.85b4e
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b4d VickIA bases limpias" | Out-Null
-          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.85b4d VickIA bases limpias/" -Recurse -Force
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b4d VickIA bases limpias/Modelos_Prompts" | Out-Null
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b4d VickIA bases limpias/Diseños" | Out-Null
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b4e VickIA bases limpias" | Out-Null
+          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.85b4e VickIA bases limpias/" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b4e VickIA bases limpias/Modelos_Prompts" | Out-Null
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b4e VickIA bases limpias/Diseños" | Out-Null
           @"
-          CAMBIADOR 1.85b4d — VICKIA CON BASES LIMPIAS
+          CAMBIADOR 1.85b4e — VICKIA CON BASES LIMPIAS
           MODO VICKIA / MODO NORMAL
 
           Ejecuta Cambiador.exe.
@@ -120,16 +120,16 @@ jobs:
           Perfecciona la separación de identidad y atributos cuando coinciden varias referencias, la conservación del rostro, tono de piel y complexión de BASE, la fidelidad de longitud y colores de uñas, los detalles constructivos del calzado, los agarres y contactos con objetos, la continuidad anatómica y la correspondencia entre productos aplicados y acabados visibles.
           Mantiene segmentación local de PEINADO con dos modelos MediaPipe, sin enviar la cara de la modelo como referencia. Conserva el mono chroma y las opciones de tipo corto/largo y color.
           No se han reducido resolución, calidad, capacidad ni contenido del paquete.
-          "@ | Set-Content -Path "paquete/Cambiador 1.85b4d VickIA bases limpias/LEEME.txt" -Encoding utf8
-          Compress-Archive -Path "paquete/Cambiador 1.85b4d VickIA bases limpias/*" -DestinationPath "Cambiador-1.85b4d-vickia-bases-limpias.zip" -Force
+          "@ | Set-Content -Path "paquete/Cambiador 1.85b4e VickIA bases limpias/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete/Cambiador 1.85b4e VickIA bases limpias/*" -DestinationPath "Cambiador-1.85b4e-vickia-bases-limpias.zip" -Force
       - name: Publicar ZIP candidato
         uses: actions/upload-artifact@v4
         with:
-          name: Cambiador-1.85b4d-vickia-bases-limpias
-          path: Cambiador-1.85b4d-vickia-bases-limpias.zip
+          name: Cambiador-1.85b4e-vickia-bases-limpias
+          path: Cambiador-1.85b4e-vickia-bases-limpias.zip
           if-no-files-found: error
 
-# Rebuild 1.85b4d: incorporación de BASE en escenarios VickIA limpios.
+# Rebuild 1.85b4e: incorporación de BASE en escenarios VickIA limpios.
 
 # Rebuild after correcting the VickIA clean-scene regression test.
 
