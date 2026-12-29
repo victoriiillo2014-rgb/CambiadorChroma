@@ -101,12 +101,12 @@ jobs:
           MODO VICKIA / MODO NORMAL
 
           Ejecuta Cambiador.exe.
-          Esta versión parte de la candidata CAMBIADOR 1.85b2. El paso previo VickIA queda separado del flujo normal, que comienza de nuevo desde BASE original.
+          Esta versión parte de la candidata CAMBIADOR 1.85b3. El paso previo VickIA queda separado del flujo normal, que comienza de nuevo desde BASE original.
           Perfecciona la separación de identidad y atributos cuando coinciden varias referencias, la conservación del rostro, tono de piel y complexión de BASE, la fidelidad de longitud y colores de uñas, los detalles constructivos del calzado, los agarres y contactos con objetos, la continuidad anatómica y la correspondencia entre productos aplicados y acabados visibles.
           Añade segmentación local de PEINADO con dos modelos MediaPipe, sin enviar la cara de la modelo como referencia.
           Se conserva la resolución y los dos modelos de segmentación. Se ha cambiado únicamente la recogida de dependencias del empaquetado para excluir módulos opcionales no usados por el flujo de segmentación.
           "@ | Set-Content -Path "paquete/Cambiador 1.85b4 optimizada VickIA y PEINADO/LEEME.txt" -Encoding utf8
-          Compress-Archive -Path "paquete/Cambiador 1.85b3 VickIA y PEINADO/*" -DestinationPath "Cambiador-1.85b4-optimizacion-mediapipe.zip" -Force
+          Compress-Archive -Path "paquete/Cambiador 1.85b4 optimizada VickIA y PEINADO/*" -DestinationPath "Cambiador-1.85b4-optimizacion-mediapipe.zip" -Force
       - name: Publicar ZIP candidato
         uses: actions/upload-artifact@v4
         with:
