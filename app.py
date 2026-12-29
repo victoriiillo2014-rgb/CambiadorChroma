@@ -4731,11 +4731,13 @@ class App(PromptMixin, BaseTk):
                 "exclusivamente de original.jpg. La ropa de mono de la persona sustituida NO se transfiere a BASE. "
                 f"Sustituye el fondo original por el escenario {scene_filename}, sin mezclar escenarios. "
                 + scene_instructions
-                + "VickIA es una SEGUNDA PERSONA, distinta de la clienta. Mantén a VickIA reconocible con sus "
-                "gafas, flequillo y cabello castaño, vestida de negro como en la referencia. La clienta es "
-                "exclusivamente la persona de original.jpg. No intercambies sus caras, cuerpos, cabellos ni ropas. "
-                "La pose y colocación de la clienta se toman de las instrucciones específicas de este escenario; "
-                "la referencia del escenario no puede cambiar su identidad ni su anatomía. "
+                + "La persona restante de IMAGEN 2 que NO lleva el mono ajustado debe permanecer exactamente "
+                "en la escena, sin sustituirla ni modificar su identidad, rostro, cabello, tono de piel, cuerpo, "
+                "ropa, postura o posición. No necesitas reconocerla por su nombre ni identificar quién es: "
+                "simplemente consérvala porque NO es la persona que lleva el mono. La persona que entra desde "
+                "original.jpg ocupa exclusivamente el lugar de quien llevaba el mono. No intercambies ni mezcles "
+                "los rasgos de las dos personas. La pose y colocación de quien entra se adaptan al puesto que "
+                "ocupaba la persona del mono; la referencia del escenario no puede cambiar su identidad ni anatomía. "
                 + (
                     "En la zona superior, coloca el mensaje «Estoy a punto de conocer a VickIA» "
                     "con la misma ubicación, composición y estilo del rótulo luminoso de la fotografía original "
