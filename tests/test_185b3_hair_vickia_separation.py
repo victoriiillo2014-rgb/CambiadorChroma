@@ -103,7 +103,7 @@ def test_vickia_es_independiente_del_flujo_normal():
     assert "ÚNICO OBJETIVO DE SUSTITUCIÓN" in method
     assert "mono deportivo ajustado" in method
     assert "NO necesitas saber quién es VickIA" in method
-    assert "La persona que NO lleva el mono ajustado —VickIA— debe permanecer" in method
+    assert "La persona restante de IMAGEN 2 que NO lleva el mono ajustado debe permanecer" in method
 
 
 def test_manual_normal_no_contiene_reglas_ni_menciones_vickia():
@@ -118,5 +118,9 @@ def test_manual_normal_no_contiene_reglas_ni_menciones_vickia():
     assert "VickIA" not in normal_manual
     assert "REFUERZO ESPECÍFICO PARA VICKIA" not in normal_manual
     assert "REFUERZO ESPECÍFICO PARA VICKIA" in vickia_manual
+    assert "CABELLO BASE — FIDELIDAD FOTOGRÁFICA TOTAL" in normal_manual
+    assert "PROHIBIDO INVENTAR" in normal_manual
+    assert "caída natural de cada mechón" in normal_manual
+    assert "no lo inventes" in normal_manual
     app = Path("app.py").read_text(encoding="utf-8")
     assert "write_general_visual_rules_files(preparation_dir, include_vickia=is_vestido)" in app
