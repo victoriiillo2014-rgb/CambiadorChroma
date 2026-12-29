@@ -89,21 +89,22 @@ def test_falla_cerrado_si_no_encuentra_modelos(monkeypatch):
             hair._segmenters.cache_clear()
 
 
-def test_vickia_es_independiente_del_flujo_normal():
+def test_vickia_incorpora_base_en_escenarios_limpios():
     source = Path("app.py").read_text(encoding="utf-8")
+    assert '"Vestidor_VickIA_limpio.jpeg"' in source
+    assert '"Peluqueria_VickIA_limpio.jpeg"' in source
+    assert '"Unas_VickIA_limpio.jpeg"' in source
     start = source.index("def _copy_clothed_base_two_step")
-    end = source.index("@_busy_indicator\n    def _copy_instructions_single", start)
+    end = source.index("@_busy_indicator\\n    def _copy_instructions_single", start)
     method = source[start:end]
-
-    assert "composition_parts = self.build_prompts_multi_phase(full_order)" in method
-    assert "initial_image_is_continuation=True" not in method
-    assert "NO adjuntes su resultado al flujo normal" in method
-    assert "Escenario_preparacion.jpg" in method
-    assert "OPERACIÓN AUTOMÁTICA DE SUSTITUCIÓN" in method
-    assert "ÚNICO OBJETIVO DE SUSTITUCIÓN" in method
-    assert "mono deportivo ajustado" in method
-    assert "NO necesitas saber quién es VickIA" in method
-    assert "La persona restante de IMAGEN 2 que NO lleva el mono ajustado debe permanecer" in method
+    assert "INCORPORAR A LA PERSONA BASE EN EL PUESTO VACÍO" in method
+    assert "IMAGEN 2 = FOTOGRAFÍA MAESTRA LIMPIA" in method
+    assert "sienta a BASE en el puf vacío" in method
+    assert "sienta a BASE en el sillón rosa vacío" in method
+    assert "sienta a BASE en la silla rosa vacía" in method
+    assert "VICKIA ES UNA FIGURA FIJA" in method
+    assert "OPERACIÓN AUTOMÁTICA DE SUSTITUCIÓN" not in method
+    assert "ÚNICO OBJETIVO DE SUSTITUCIÓN" not in method
 
 
 def test_manual_normal_no_contiene_reglas_ni_menciones_vickia():
