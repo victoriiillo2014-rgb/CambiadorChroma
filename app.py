@@ -4437,9 +4437,9 @@ class App(PromptMixin, BaseTk):
                 Path(__file__).resolve().parent,
             ]
             scene_assets = {
-                "Vestidor": ("Vestidor_VickIA_limpio.jpeg", "asesora de vestuario"),
-                "Peluquería": ("Peluqueria_VickIA_limpio.jpeg", "peluquera"),
-                "Uñas": ("Unas_VickIA_limpio.jpeg", "manicurista"),
+                "Vestidor": ("Vestidor_VickIA.jpg", "asesora de vestuario"),
+                "Peluquería": ("Peluqueria_VickIA.jpg", "peluquera"),
+                "Uñas": ("Unas_VickIA.jpg", "manicurista"),
             }
             scene_filename, vickia_role = scene_assets[vestido_options["escenario"]]
             vestidor_source = next(
@@ -4655,47 +4655,50 @@ class App(PromptMixin, BaseTk):
             scene = vestido_options["escenario"]
             if scene == "Vestidor":
                 scene_instructions = (
-                    "Conserva el vestidor de la fotografía limpia: percheros, bolsos, zapatos, tocador, iluminación, puf y decoración. "
-                    "VickIA ya está colocada de pie como asesora, sujetando la percha VACÍA. Mantén su figura y la percha "
-                    "en la misma posición; no la sustituyas ni la recrees. El puf está libre: incorpora allí a la persona "
-                    "BASE sentada, junto a VickIA, con el mono chroma elegido y los pies descalzos visibles. "
+                    "Reproduce el vestidor luminoso rosa, malva y morado, con percheros, bolsos, zapatos, tocador y puf. "
                     "La ropa que llena los percheros, estanterías y zonas de exposición del FONDO debe ser variada, "
-                    "aleatoria e inventada libremente para decorar el vestidor. VickIA sostiene la percha vacía "
-                    "y presenta en ella las prendas exactas de las fotografías de referencia de ropa que se adjunten. "
-                    "La persona BASE conserva exclusivamente el mono chroma indicado en este paso. "
+                    "aleatoria e inventada libremente para decorar el vestidor; no tiene que coincidir con ninguna "
+                    "fotografía de referencia ni con el conjunto que se va a presentar. Evita repetir siempre las "
+                    "mismas prendas o colores. "
+                    "VickIA aparece de pie como asesora de vestuario, reconocible por sus gafas, flequillo y cabello "
+                    "castaño, con su camiseta negra identificativa VickIA, pantalones vaqueros y zapatillas. "
+                    "VickIA sostiene y presenta claramente delante de ella, en una percha, la prenda o conjunto "
+                    "exacto de las fotografías de referencia de ropa. La prenda de la percha debe ser el foco de "
+                    "presentación y no debe sustituirse por su chaqueta naranja ni por sus shorts habituales. "
+                    "La clienta aparece sentada en el puf, con postura relajada de presentación y pies descalzos visibles. "
                 )
-                pose_instructions = "La persona BASE se sienta en el puf vacío, junto a VickIA, con torso erguido y manos descansando naturalmente sobre las piernas. "
+                pose_instructions = "La clienta está sentada en el puf, con torso erguido y manos descansando sobre las piernas. "
             elif scene == "Peluquería":
                 scene_instructions = (
-                    "Conserva el salón de peluquería de la fotografía limpia: sillón rosa VACÍO, espejo iluminado, tocador, productos, "
-                    "flores y carros auxiliares. VickIA ya está de pie junto al sillón como peluquera, con su camiseta negra, "
-                    "cinturón de herramientas y cepillo. Mantén a VickIA exactamente en su lugar y no la sustituyas ni recrees. "
-                    "Incorpora a la persona BASE sentada en el sillón vacío, con el mono chroma elegido y los pies descalzos. "
+                    "Reproduce el salón de peluquería rosa y malva, el sillón de peluquería rosa, espejo iluminado, "
+                    "tocador, productos, flores y carros auxiliares. VickIA aparece de pie junto al sillón como peluquera, "
+                    "con camiseta negra identificativa VickIA, cinturón de herramientas de peluquería con peines y cepillos, "
+                    "y un cepillo de peluquería en la mano. "
+                    "La clienta está sentada en el sillón con el mono visible y los pies descalzos. "
                 )
                 pose_instructions = (
-                    "La persona BASE se sienta en el sillón vacío, espalda apoyada, piernas hacia delante, manos descansando "
-                    "naturalmente en los reposabrazos y pies descalzos visibles cerca del suelo. "
-                    "REFLEJO DEL ESPEJO: el reflejo debe mostrar a la misma persona BASE con la misma postura, orientación "
-                    "de cabeza, torso, brazos, manos y piernas, aplicando únicamente la inversión izquierda/derecha del espejo. "
-                    "No inventes una segunda persona ni una pose distinta. "
+                    "Replica la pose de la referencia para la clienta sentada en el sillón, espalda apoyada, piernas hacia delante, "
+                    "manos descansando naturalmente en los reposabrazos y pies descalzos visibles cerca del suelo. "
+                    "REFLEJO DEL ESPEJO: el reflejo debe basarse en la pose real de la persona de original.jpg; "
+                    "muestra a esa misma clienta con la misma postura, orientación de cabeza, torso, brazos, manos y piernas, "
+                    "aplicando únicamente la inversión izquierda/derecha propia del espejo. No inventes una segunda pose, "
+                    "no muestres una persona distinta y no contradigas la postura de original.jpg. "
                 )
             else:
                 scene_instructions = (
-                    "Conserva el salón de uñas rosa y malva, mesa blanca de manicura, apoyamanos, lámpara UV, esmaltes, herramientas "
-                    "y plantas de la fotografía limpia. VickIA ya está sentada como manicurista en su puesto, con camiseta "
-                    "negra identificativa, y atendiendo desde su lado de la mesa. Mantén su figura, postura y posición. "
-                    "La silla rosa de la clienta está VACÍA: incorpora allí a la persona BASE, sentada frente a VickIA, "
-                    "con el mono chroma elegido y los pies descalzos. "
+                    "Reproduce el salón de uñas rosa y malva, mesa blanca de manicura, apoyamanos, lámpara UV, esmaltes, "
+                    "herramientas y plantas junto a las ventanas. VickIA aparece sentada frente a la clienta como manicurista, "
+                    "con camiseta negra identificativa VickIA, atendiendo sus uñas con un pincel fino. "
                 )
                 pose_instructions = (
-                    "La persona BASE se sienta de lado en la silla rosa vacía, frente a VickIA; antebrazos y manos apoyados "
-                    "naturalmente sobre la mesa y el cojín de manicura, mientras VickIA trabaja sobre sus uñas. "
+                    "Replica la pose de la referencia: clienta sentada de lado en la silla rosa, antebrazos y manos apoyados "
+                    "sobre la mesa y el cojín de manicura, mientras VickIA trabaja sobre sus uñas. "
                 )
             preparation_prompt = (
                 f"PASO PREVIO DE CON ROPA — ESCENARIO {scene.upper()} CON VICKIA COMO {vickia_role.upper()}. "
-                "JERARQUÍA DE IDENTIDAD INNEGOCIABLE: IMAGEN 1 = original.jpg = PERSONA BASE que se incorpora al escenario. "
-                "IMAGEN 2 = fotografía limpia del escenario = VICKIA + DECORADO + PUESTO VACÍO. "
-                "La persona BASE y VickIA son dos personas distintas; nunca intercambies ni fusiones sus identidades. "
+                "JERARQUÍA DE IDENTIDAD INNEGOCIABLE: IMAGEN 1 = original.jpg = CLIENTA/PROTAGONISTA. "
+                "IMAGEN 2 = fotografía del escenario = VICKIA + DECORADO + DISTRIBUCIÓN DE LA ESCENA. "
+                "Son dos personas distintas y nunca deben intercambiarse ni fusionarse. "
                 "REGLA PRINCIPAL: la persona protagonista de la imagen generada TIENE QUE SER LA MISMA PERSONA "
                 "DE original.jpg. No generes una clienta nueva ni uses a VickIA/la modelo de la segunda imagen "
                 "como plantilla, sustituta o referencia física de la clienta. Si hay cualquier conflicto entre "
@@ -4713,24 +4716,32 @@ class App(PromptMixin, BaseTk):
                 "alargues, acortes ni sustituyas. No suavices, borres, aclares, oscurezcas ni sustituyas ninguno "
                 "de esos rasgos. No adelgaces, ensanches, rejuvenezcas ni remodeles el cuerpo. La clienta debe "
                 "ser reconocible como la persona de BASE incluso al comparar ambas fotos. "
-                "ALCANCE DE LA SEGUNDA IMAGEN: úsala como fotografía maestra del escenario ya preparado. VickIA ya está presente "
-                "en la imagen y debe conservarse como figura fija: no la elimines, sustituyas, tapes, redibujes ni recrees. "
-                "Mantén su identidad, rostro, gafas, flequillo, cabello, tono de piel, cuerpo, camiseta, ropa, herramientas, "
-                "postura, posición y escala tal como aparecen en la fotografía. "
-                "OPERACIÓN DE INCORPORACIÓN — NO ES UNA SUSTITUCIÓN: las tres fotografías maestras están preparadas "
-                "sin clienta y con el puesto de la persona vacío. Incorpora a la persona de IMAGEN 1 / original.jpg "
-                "en ese espacio libre: en el puf del vestidor, en el sillón de peluquería o en la silla de manicura, "
-                "según el escenario seleccionado. No elimines a VickIA ni cambies a ninguna persona existente. "
-                "No inventes una segunda clienta, no dupliques a BASE y no mezcles identidades. "
-                "La cara, pelo, edad, expresión, piel, cuerpo, silueta, proporciones y todos los rasgos físicos de "
-                "la persona incorporada deben proceder exclusivamente de original.jpg. La pose se adapta al asiento "
-                "vacío y a las instrucciones del escenario; no copies ninguna identidad de la fotografía maestra. "
+                "ALCANCE DE LA SEGUNDA IMAGEN: úsala únicamente para reproducir el decorado, los muebles, "
+                "los objetos, la iluminación ambiental, la composición espacial y la identidad/vestuario de VickIA. "
+                "OPERACIÓN AUTOMÁTICA DE SUSTITUCIÓN — IDENTIFICACIÓN POR EL MONO, NO POR LA IDENTIDAD: en IMAGEN 2 "
+                "hay dos personas distintas. NO necesitas saber quién es VickIA ni reconocer su cara. Identifica como "
+                "ÚNICO OBJETIVO DE SUSTITUCIÓN a la persona que lleva puesto el mono deportivo ajustado de una pieza "
+                "(mono chroma ceñido, de manga larga y perneras largas, o la variante corta si así aparece). Esa prenda "
+                "es la señal visual inequívoca para localizar a la persona que debe desaparecer. "
+                "ELIMINA COMPLETAMENTE A LA PERSONA DEL MONO de IMAGEN 2 y coloca en su mismo lugar a la persona de "
+                "IMAGEN 1 / original.jpg. Es el mismo procedimiento de sustitución de una persona seleccionada en una "
+                "fotografía FONDO con varias personas: la selección aquí es automática por el mono ajustado. "
+                "NO sustituyas a la otra persona. La persona que NO lleva el mono ajustado —VickIA— debe permanecer "
+                "en la escena, sin cambios de identidad, rostro, pelo, tono de piel, ropa ni posición. "
+                "No añadas una segunda clienta, no dejes restos de la persona del mono y no combines ambas personas. "
+                "Conserva exactamente el puesto que ocupaba la persona del mono: asiento, postura, escala, posición, "
+                "encuadre, perspectiva y relación con los objetos. Cambia solamente a esa persona. La cara, pelo, edad, "
+                "piel, cuerpo, silueta, proporciones y todos los rasgos físicos de quien entra deben proceder "
+                "exclusivamente de original.jpg. La ropa de mono de la persona sustituida NO se transfiere a BASE. "
                 f"Sustituye el fondo original por el escenario {scene_filename}, sin mezclar escenarios. "
                 + scene_instructions
-                + "La persona BASE se incorpora únicamente al puesto vacío indicado. VickIA permanece en la misma escena, sin "
-                "sustituirla ni modificar su identidad, rostro, cabello, tono de piel, cuerpo, ropa, postura o posición. "
-                "No necesitas que el modelo vuelva a generar a VickIA: debe conservar la VickIA que ya aparece en IMAGEN 2. "
-                "No intercambies ni mezcles los rasgos de ambas personas. "
+                + "La persona restante de IMAGEN 2 que NO lleva el mono ajustado debe permanecer exactamente "
+                "en la escena, sin sustituirla ni modificar su identidad, rostro, cabello, tono de piel, cuerpo, "
+                "ropa, postura o posición. No necesitas reconocerla por su nombre ni identificar quién es: "
+                "simplemente consérvala porque NO es la persona que lleva el mono. La persona que entra desde "
+                "original.jpg ocupa exclusivamente el lugar de quien llevaba el mono. No intercambies ni mezcles "
+                "los rasgos de las dos personas. La pose y colocación de quien entra se adaptan al puesto que "
+                "ocupaba la persona del mono; la referencia del escenario no puede cambiar su identidad ni anatomía. "
                 + (
                     "En la zona superior, coloca el mensaje «Estoy a punto de conocer a VickIA» "
                     "con la misma ubicación, composición y estilo del rótulo luminoso de la fotografía original "
@@ -4747,7 +4758,7 @@ class App(PromptMixin, BaseTk):
                     "Mantén ambos textos despejados, grandes y legibles, sin tapar a las personas. "
                 )
                 + pose_instructions
-                + f"Viste a la persona BASE de {('un MAILLOT DEPORTIVO TÉCNICO DE COMPETICIÓN, de una sola pieza, con manga corta y corte tipo short; las perneras cortas que terminan en la parte superior del muslo y dejan las piernas al descubierto desde ese borde' if vestido_options['tipo'] == 'Corto' else 'un MONO DEPORTIVO TÉCNICO DE COMPETICIÓN LARGO, ajustado y de una sola pieza continua, con mangas hasta las muñecas y perneras hasta los tobillos; no es una camiseta y un pantalón separados')}, "
+                + f"Sustituye toda la ropa de la clienta por {('un MAILLOT DEPORTIVO TÉCNICO DE COMPETICIÓN, de una sola pieza, con manga corta y corte tipo short; las perneras cortas que terminan en la parte superior del muslo y dejan las piernas al descubierto desde ese borde' if vestido_options['tipo'] == 'Corto' else 'un MONO DEPORTIVO TÉCNICO DE COMPETICIÓN LARGO, ajustado y de una sola pieza continua, con mangas hasta las muñecas y perneras hasta los tobillos; no es una camiseta y un pantalón separados')}, "
                 + f"en color {vestido_options['color'].lower()}, tejido técnico elástico, opaco, mate y de compresión. Debe quedar EXTREMADAMENTE CEÑIDO, como una segunda piel: pegado al torso, cintura, caderas, brazos y piernas, sin holguras, bolsas, pliegues ni volumen sobrante. "
                 "Es ropa deportiva funcional para entrenar y practicar deporte, no una prenda de moda ni un disfraz. El tejido se adapta a la anatomía real de BASE sin modificarla, estilizarla, adelgazarla ni cambiar sus proporciones. El color elegido pertenece exclusivamente al tejido del maillot/mono y nunca tiñe la piel. "
                 "Las manos deben quedar completamente libres y visibles desde las muñecas: las mangas terminan en las muñecas, "
@@ -4758,8 +4769,7 @@ class App(PromptMixin, BaseTk):
                 "naturales, sombras direccionales suaves, manos y pies anatómicamente correctos, sin dedos fusionados, "
                 "sin acabado CGI, sin piel plastificada ni retoque de belleza. "
                 "No realices todavía el vestido ni la composición final. Devuelve una sola imagen vertical completa, "
-                "fotorrealista, con la persona BASE claramente reconocible, llevando el mono chroma elegido, VickIA "
-                "conservada en su puesto y el escenario elegido fielmente reproducido. "
+                "fotorrealista, con la clienta claramente reconocible, VickIA visible y el escenario elegido fielmente reproducido. "
                 "Esta imagen pertenece únicamente al paso previo VickIA. No será BASE ni imagen de continuidad del flujo normal posterior."
             )
             preparation_order = [{
