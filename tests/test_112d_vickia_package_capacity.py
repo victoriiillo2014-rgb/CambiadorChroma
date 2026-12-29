@@ -13,26 +13,30 @@ PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
 class VickiaPackageCapacityTests(unittest.TestCase):
     def test_independent_distribution_starts_clean_once_and_reports_1_85(self):
         self.assertIn(
-            'os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.85b2")',
+            'os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.85b3")',
             APP,
         )
         self.assertIn(
             'os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"',
             APP,
         )
-        self.assertIn('APP_VERSION = "1.85b2"', VERSION)
+        self.assertIn('APP_VERSION = "1.85b3"', VERSION)
         self.assertIn(
             'clean_independent = os.environ.get("CAMBIADOR_INDEPENDIENTE_LIMPIO") == "1"',
             CONFIGURATION,
         )
         self.assertIn('{key: False for key in CHECK_DEFAULTS}', CONFIGURATION)
 
-    def test_composition_capacity_always_reserves_original_base_for_each_vickia_block(self):
-        self.assertIn("first_fixed_attachments=2", APP)
-        self.assertIn("continuation_fixed_attachments=2", APP)
-        self.assertIn("first_reserved_attachments=1", APP)
-        self.assertIn("continuation_reserved_attachments=1", APP)
-
+    def test_vickia_preparation_is_separate_from_normal_generation(self):
+        start = APP.index("    def _copy_clothed_base_two_step(")
+        end = APP.index("    def _copy_instructions_single(", start)
+        method = APP[start:end]
+        self.assertIn("composition_parts = self.build_prompts_multi_phase(full_order)", method)
+        self.assertNotIn("initial_image_is_continuation=True", method)
+        self.assertIn('phase_dir = package_dir / f"Flujo_normal_{index}"', method)
+        self.assertIn('phase_dir / "original.jpg"', method)
+        self.assertIn("NO adjuntes su resultado al flujo normal", method)
+        self.assertNotIn("base_original_fondo_parte_", method)
     def test_prompt_splitter_accepts_bounded_first_part_capacity(self):
         self.assertIn(
             "def build_prompts_multi_phase(",
@@ -73,41 +77,26 @@ class VickiaPackageCapacityTests(unittest.TestCase):
             with self.subTest(variable=variable):
                 self.assertIn(f"('{variable}',", setting_block)
 
-    def test_vickia_identity_comes_from_generated_person_and_original_base_is_repeated(self):
+    def test_vickia_result_is_not_used_as_normal_identity_or_continuation(self):
         start = APP.index("    def _copy_clothed_base_two_step(")
         end = APP.index("    def _copy_instructions_single(", start)
         method = APP[start:end]
-        self.assertIn("use_original_base_as_primary = False", method)
-        self.assertIn("first_reserved_attachments=1", method)
-        self.assertIn("continuation_reserved_attachments=1", method)
-        loop_start = method.index(
-            "for index, (composition_prompt, order) in enumerate(composition_parts, start=1):"
-        )
-        loop_end = method.index("except Exception as e:", loop_start)
-        composition_loop = method[loop_start:loop_end]
-        self.assertIn('original_base_filename = f"base_original_fondo_parte_{index}.jpg"', composition_loop)
-        self.assertIn("'filename': original_base_filename", composition_loop)
-        self.assertIn('composition_prompt.replace("base_original_fondo.jpg", original_base_filename)', composition_loop)
-        self.assertIn('primary_base_filename = f"fondo_base_original_parte_{index}.jpg"', composition_loop)
-        self.assertIn("'filename': primary_base_filename", composition_loop)
-        self.assertIn("De la imagen recién generada, coge la persona que lleva el mono ajustado.", composition_loop)
-        self.assertIn("Esa persona es la misma que aparece en la fotografía BASE original.", composition_loop)
-        self.assertIn("no sustituye ", composition_loop)
-        self.assertIn("a esa persona como referencia de identidad.", composition_loop)
-        self.assertIn("if index == 1 else", composition_loop)
-        self.assertIn("De la imagen generada en la parte anterior", composition_loop)
-        self.assertIn("if index == 1 and is_vestido:", composition_loop)
-        self.assertIn("if use_original_base_background:", composition_loop)
-
-    def test_original_base_is_background_reference_not_vickia_identity(self):
+        self.assertIn("OPERACIÓN DE SUSTITUCIÓN DE LA CLIENTA", method)
+        self.assertIn("original.jpg", method)
+        self.assertIn("VickIA desaparece del proceso", method)
+        self.assertIn("flujo normal es exactamente el mismo", method)
+        self.assertNotIn("resultado generado en el paso previo: BASE con mono chroma", method)
+        self.assertNotIn("initial_image_is_continuation=True", method)
+    def test_normal_flow_uses_original_base_without_vickia_assets(self):
         start = APP.index("    def _copy_clothed_base_two_step(")
         end = APP.index("    def _copy_instructions_single(", start)
         method = APP[start:end]
-        self.assertIn("BASE original — referencia del fondo; no sustituye la identidad de la persona del mono", method)
-        self.assertIn("no hay una referencia FONDO seleccionada. Consulta esta fotografía para recuperar", method)
-        self.assertIn("esa fuente conserva la autoridad", method)
-        self.assertIn("La protagonista final es la misma persona identificada en la imagen recién generada", method)
-
+        normal_start = method.index("for index, (normal_prompt, order)")
+        normal_flow = method[normal_start:]
+        self.assertIn('phase_dir = package_dir / f"Flujo_normal_{index}"', normal_flow)
+        self.assertIn('phase_dir / "original.jpg"', normal_flow)
+        self.assertNotIn("Escenario_preparacion.jpg", normal_flow)
+        self.assertNotIn("base_original_fondo", normal_flow)
     def test_vestidor_clothing_references_are_presented_by_vickia_on_hanger(self):
         self.assertIn(
             "ropa que llena los percheros, estanterías y zonas de exposición del FONDO debe ser variada",
@@ -150,15 +139,16 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         self.assertIn("reference_path = phase_dir / item[\"filename\"]", copy_method)
         self.assertIn("files.append(str(reference_path))", copy_method)
 
-    def test_vickia_composition_checks_attachment_limit_and_duplicate_names(self):
+    def test_vickia_and_normal_parts_validate_duplicates_and_attachment_limits(self):
         start = APP.index("    def _copy_clothed_base_two_step(")
         end = APP.index("    def _copy_instructions_single(", start)
         method = APP[start:end]
-        self.assertIn("if len(order) > 7 or len(order) + 3 > 10:", method)
-        self.assertIn("if len(order) > 8 or len(order) + 2 > 10:", method)
         self.assertIn("if len(filenames) != len(set(filenames)):", method)
-
-
+        copy_start = APP.index("    def _copy_phase_to_clipboard(")
+        copy_end = APP.index("    def _show_multi_phase_window(", copy_start)
+        copy_method = APP[copy_start:copy_end]
+        self.assertIn("if len(files) > 10:", copy_method)
+        self.assertIn("if len(files) != len(set(files)):", copy_method)
     def test_final_photo_wait_uses_valid_tk_frame_options_and_opens_save_question(self):
         start = APP.index("    def _start_final_photo_wait(")
         end = APP.index("    def precargar_diseno(", start)
