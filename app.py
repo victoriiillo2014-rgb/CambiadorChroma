@@ -4753,7 +4753,7 @@ class App(PromptMixin, BaseTk):
                 "sin acabado CGI, sin piel plastificada ni retoque de belleza. "
                 "No realices todavía el vestido ni la composición final. Devuelve una sola imagen vertical completa, "
                 "fotorrealista, con la clienta claramente reconocible, VickIA visible y el escenario elegido fielmente reproducido. "
-                "Esta imagen será la BASE de continuidad para la composición posterior."
+                "Esta imagen pertenece únicamente al paso previo VickIA. No será BASE ni imagen de continuidad del flujo normal posterior."
             )
             preparation_order = [{
                 "filename": "Escenario_preparacion.jpg",
@@ -4862,7 +4862,7 @@ class App(PromptMixin, BaseTk):
                 "Adapta el mono a la postura y anatomía reales, sin modificar el cuerpo para ajustarlo a la prenda. "
                 "No apliques ninguna referencia de ropa ni ningún otro cambio de la composición final en esta fase. "
                 "Devuelve una única imagen completa, fotorrealista y con el mismo encuadre de la fotografía original. "
-                "Esta imagen será la BASE chroma para el siguiente bloque; no es todavía la composición final."
+                "Esta imagen es el resultado independiente del paso previo VickIA. El flujo normal posterior comenzará de nuevo desde la fotografía BASE original."
             )
 
         try:
