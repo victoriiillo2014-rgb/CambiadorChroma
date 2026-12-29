@@ -54,6 +54,11 @@ class PromptMixin:
         main_content = main_path.read_text(encoding="utf-8")
         complement_content = complement_path.read_text(encoding="utf-8")
         if not include_vickia:
+            main_content = main_content.replace(
+                "Las instrucciones exclusivas de VickIA permanecen en su apartado específico y solo se aplican cuando corresponda: "
+                "no se duplican aquí ni se convierten en reglas generales para otros modos.",
+                "",
+            )
             vickia_marker = "7. REFUERZO ESPECÍFICO PARA VICKIA —"
             pose_marker = "POSE es la autoridad para la postura corporal completa"
             vickia_start = main_content.find(vickia_marker)
