@@ -99,11 +99,15 @@ def test_vickia_es_independiente_del_flujo_normal():
     assert "initial_image_is_continuation=True" not in method
     assert "NO adjuntes su resultado al flujo normal" in method
     assert "Escenario_preparacion.jpg" in method
-    assert "OPERACIÓN AUTOMÁTICA DE SUSTITUCIÓN" in method
-    assert "ÚNICO OBJETIVO DE SUSTITUCIÓN" in method
-    assert "mono deportivo ajustado" in method
-    assert "NO necesitas saber quién es VickIA" in method
-    assert "La persona restante de IMAGEN 2 que NO lleva el mono ajustado debe permanecer" in method
+    assert "Vestidor_VickIA_limpio.jpeg" in method
+    assert "Peluqueria_VickIA_limpio.jpeg" in method
+    assert "Unas_VickIA_limpio.jpeg" in method
+    assert "OPERACIÓN DE INCORPORACIÓN — NO ES UNA SUSTITUCIÓN" in method
+    assert "puesto vacío" in method
+    assert "VickIA ya está presente" in method
+    assert "Viste a la persona BASE de" in method
+    assert "OPERACIÓN AUTOMÁTICA DE SUSTITUCIÓN" not in method
+    assert "ELIMINA COMPLETAMENTE A LA PERSONA DEL MONO" not in method
 
 
 def test_manual_normal_no_contiene_reglas_ni_menciones_vickia():
