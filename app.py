@@ -4418,7 +4418,7 @@ class App(PromptMixin, BaseTk):
 
     @_busy_indicator
     def _copy_clothed_base_two_step(self, full_order):
-        """Prepara primero una BASE chroma/Vestidor y después la composición completa."""
+        """Prepara VickIA de forma independiente y después el flujo normal desde BASE original."""
         # Este flujo se activa para la BASE normal cuyo modo real es «Con ropa».
         # clothing_var contiene el tipo de prenda (camiseta, vestido, etc.), no el modo de foto.
         is_vestido = (
@@ -4954,7 +4954,7 @@ class App(PromptMixin, BaseTk):
         except Exception:
             pass
         self.status.configure(
-            text=f"PERSONA y {len(composition_parts)} bloque(s) de composición listos: {package_dir}"
+            text=f"PERSONA: paso previo independiente + {len(composition_parts)} parte(s) del flujo normal: {package_dir}"
         )
         labels = [
             "Copiar PERSONA — paso previo VickIA" if is_vestido else "Copiar PERSONA — preparación chroma"
@@ -4983,7 +4983,7 @@ class App(PromptMixin, BaseTk):
         self._show_multi_phase_window(
             package_dir, phase_dirs, parts,
             step_labels=labels,
-            window_title="PERSONA — preparación y composición",
+            window_title="PERSONA — VickIA independiente y flujo normal",
             intro_text=intro,
         )
 
