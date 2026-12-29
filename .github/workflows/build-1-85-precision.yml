@@ -46,6 +46,10 @@ jobs:
           Invoke-WebRequest 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/1/selfie_multiclass_256x256.tflite' -OutFile 'assets/models/selfie_multiclass_256x256.tflite'
           if ((Get-FileHash 'assets/models/hair_segmenter.tflite' -Algorithm SHA256).Hash.ToLower() -ne '2628cf3ce5f695f604cbea2841e00befcaa3624bf80caf3664bef2656d59bf84') { throw 'SHA256 incorrecto: hair_segmenter.tflite' }
           if ((Get-FileHash 'assets/models/selfie_multiclass_256x256.tflite' -Algorithm SHA256).Hash.ToLower() -ne 'c6748b1253a99067ef71f7e26ca71096cd449baefa8f101900ea23016507e0e0') { throw 'SHA256 incorrecto: selfie_multiclass_256x256.tflite' }
+      - name: Probar motor MediaPipe y cargar los dos modelos
+        run: |
+          python -c "import mediapipe as mp; from mediapipe.tasks import python; from mediapipe.tasks.python import vision; from mediapipe.tasks.python.vision.image_segmenter import ImageSegmenter; print('MediaPipe', mp.__version__, 'ImageSegmenter', ImageSegmenter)"
+          python -c "from cambiador.preparador_peinado import _segmenters; mp, hair, multiclass = _segmenters(); print('Dos segmentadores cargados:', type(hair).__name__, type(multiclass).__name__)"
       - name: Comprobar sintaxis
         run: python -m compileall -q app.py cambiador
       - name: Verificar BASE, referencias y regresiones vigentes
@@ -81,6 +85,12 @@ jobs:
           --collect-all google.genai
           --collect-all keyring
           --collect-all mediapipe
+          --collect-submodules mediapipe.tasks
+          --hidden-import mediapipe.python._framework_bindings
+          --hidden-import mediapipe.tasks.python.vision.image_segmenter
+          --hidden-import mediapipe.tasks.python.core.vision_task_running_mode
+          --hidden-import mediapipe.tasks.python.components.containers.category_mask
+          --hidden-import mediapipe.tasks.python.components.containers.confidence_mask
           --exclude-module jax
           --exclude-module jaxlib
           --exclude-module scipy
