@@ -95,7 +95,7 @@ def test_vickia_incorpora_base_en_escenarios_limpios():
     assert '"Peluqueria_VickIA_limpio.jpeg"' in source
     assert '"Unas_VickIA_limpio.jpeg"' in source
     start = source.index("def _copy_clothed_base_two_step")
-    end = source.index("@_busy_indicator\\n    def _copy_instructions_single", start)
+    end = source.index("    def _copy_instructions_single", start)
     method = source[start:end]
     assert "INCORPORAR A LA PERSONA BASE EN EL PUESTO VACÍO" in method
     assert "IMAGEN 2 = FOTOGRAFÍA MAESTRA LIMPIA" in method
