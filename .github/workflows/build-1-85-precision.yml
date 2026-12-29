@@ -14,6 +14,10 @@ on:
       - "version_info.txt"
       - ".github/workflows/build-1-85-precision.yml"
 
+concurrency:
+  group: cambiador-1-85-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
