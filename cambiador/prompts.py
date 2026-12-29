@@ -1390,6 +1390,10 @@ class PromptMixin:
         # desde la primera imagen intermedia. Esto incluye pose.jpg cuando se activa
         # la pose corporal y la foto elegida para las importaciones faciales.
         priority_filenames = []
+        # PEINADO preparado debe llegar en la primera fase para que el modelo
+        # no fije antes un cabello distinto en una imagen intermedia.
+        if self.slots["peinado"].image is not None:
+            priority_filenames.append(FILE_NAMES.get("peinado"))
         if self._pose_reference_active():
             priority_filenames.append(FILE_NAMES.get("pose"))
         else:
