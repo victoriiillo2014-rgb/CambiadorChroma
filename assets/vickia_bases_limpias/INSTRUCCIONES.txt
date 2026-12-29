@@ -1,0 +1,6 @@
+Sube aquí las tres fotografías maestras editadas:
+- Vestidor_VickIA.jpg
+- Peluqueria_VickIA.jpg
+- Unas_VickIA.jpg
+
+Trabaja sobre copias. No sustituyas todavía los originales de assets/.
