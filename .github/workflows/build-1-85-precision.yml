@@ -1,9 +1,9 @@
-name: Cambiador 1.85b3 — anatomía, agarres y productos (CANDIDATA)
+name: Cambiador 1.85b4 — optimización MediaPipe (CANDIDATA)
 
 on:
   workflow_dispatch:
   push:
-    branches: [cambiador-1.85b-ajustes-anatomia, cambiador-1.85b-multiref-fidelidad, cambiador-1.85b3-vickia-identidad-peinado]
+    branches: [cambiador-1.85b-ajustes-anatomia, cambiador-1.85b-multiref-fidelidad, cambiador-1.85b3-vickia-identidad-peinado, cambiador-1.85b4-optimizacion-mediapipe]
     paths:
       - "app.py"
       - "cambiador/**"
@@ -67,6 +67,8 @@ jobs:
           tests/test_generador2_legacy_adjustments.py
       - name: Verificar imports principales
         run: python -c "import cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts; import app"
+      - name: Verificar API de segmentación MediaPipe
+        run: python -c "from mediapipe.tasks import python; from mediapipe.tasks.python import vision; assert hasattr(vision, 'ImageSegmenter'); assert hasattr(vision, 'ImageSegmenterOptions'); print('MediaPipe ImageSegmenter OK')"
       - name: Generar icono
         run: python generar_icono.py
       - name: Crear ejecutable
@@ -78,31 +80,37 @@ jobs:
           --add-data "cambiador;cambiador"
           --collect-all google.genai
           --collect-all keyring
-          --collect-all mediapipe
+          --collect-all mediapipe.tasks
+          --exclude-module jax
+          --exclude-module jaxlib
+          --exclude-module scipy
+          --exclude-module matplotlib
+          --exclude-module sounddevice
+          --exclude-module sentencepiece
           --copy-metadata keyring
           app.py
-      - name: Preparar ZIP 1.85b3
+      - name: Preparar ZIP 1.85b4
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b3 VickIA y PEINADO" | Out-Null
-          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.85b3 VickIA y PEINADO/" -Recurse -Force
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b3 VickIA y PEINADO/Modelos_Prompts" | Out-Null
-          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b3 VickIA y PEINADO/Diseños" | Out-Null
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b4 optimizada VickIA y PEINADO" | Out-Null
+          Copy-Item "dist/Cambiador/*" "paquete/Cambiador 1.85b4 optimizada VickIA y PEINADO/" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b4 optimizada VickIA y PEINADO/Modelos_Prompts" | Out-Null
+          New-Item -ItemType Directory -Force -Path "paquete/Cambiador 1.85b4 optimizada VickIA y PEINADO/Diseños" | Out-Null
           @"
-          CAMBIADOR 1.85b3 — VICKIA INDEPENDIENTE Y PEINADO SIN ROSTRO
+          CAMBIADOR 1.85b4 — VICKIA INDEPENDIENTE Y PEINADO SIN ROSTRO (EMPAQUETADO OPTIMIZADO)
           MODO VICKIA / MODO NORMAL
 
           Ejecuta Cambiador.exe.
-          Esta versión parte de la candidata CAMBIADOR 1.85b2. El paso previo VickIA queda separado del flujo normal, que comienza de nuevo desde BASE original.
+          Esta versión parte de la candidata CAMBIADOR 1.85b3. El paso previo VickIA queda separado del flujo normal, que comienza de nuevo desde BASE original.
           Perfecciona la separación de identidad y atributos cuando coinciden varias referencias, la conservación del rostro, tono de piel y complexión de BASE, la fidelidad de longitud y colores de uñas, los detalles constructivos del calzado, los agarres y contactos con objetos, la continuidad anatómica y la correspondencia entre productos aplicados y acabados visibles.
           Añade segmentación local de PEINADO con dos modelos MediaPipe, sin enviar la cara de la modelo como referencia.
-          No se han reducido resolución, calidad, capacidad ni contenido del paquete.
-          "@ | Set-Content -Path "paquete/Cambiador 1.85b3 VickIA y PEINADO/LEEME.txt" -Encoding utf8
-          Compress-Archive -Path "paquete/Cambiador 1.85b3 VickIA y PEINADO/*" -DestinationPath "Cambiador-1.85b3-vickia-peinado.zip" -Force
+          Se conserva la resolución y los dos modelos de segmentación. Se ha cambiado únicamente la recogida de dependencias del empaquetado para excluir módulos opcionales no usados por el flujo de segmentación.
+          "@ | Set-Content -Path "paquete/Cambiador 1.85b4 optimizada VickIA y PEINADO/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "paquete/Cambiador 1.85b4 optimizada VickIA y PEINADO/*" -DestinationPath "Cambiador-1.85b4-optimizacion-mediapipe.zip" -Force
       - name: Publicar ZIP candidato
         uses: actions/upload-artifact@v4
         with:
-          name: Cambiador-1.85b3-vickia-peinado
-          path: Cambiador-1.85b3-vickia-peinado.zip
+          name: Cambiador-1.85b4-optimizacion-mediapipe
+          path: Cambiador-1.85b4-optimizacion-mediapipe.zip
           if-no-files-found: error
