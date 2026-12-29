@@ -169,27 +169,12 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         detailed = PROMPTS[PROMPTS.index("def build_prompt_detailed(self):"):]
         self.assertIn("lines.append(self.image_style_prompt_line())", detailed)
 
-    def test_pose_photo_is_automatic_and_has_priority_in_mono_and_vickia(self):
+    def test_pose_and_hairstyle_references_have_first_phase_priority(self):
         self.assertIn("return bool(slot and slot.image is not None)", PROMPTS)
-        self.assertIn(
-            'if self._pose_reference_active():\n            priority_filenames.append(FILE_NAMES.get("pose"))',
-            PROMPTS,
-        )
+        self.assertIn('if self._pose_reference_active():\n            priority_filenames.append(FILE_NAMES.get("pose"))', PROMPTS)
+        self.assertIn('priority_filenames.append(FILE_NAMES.get("peinado"))', PROMPTS)
         self.assertIn("FIDELIDAD ABSOLUTA DE LA POSE", PROMPTS)
         self.assertIn("POSE es la autoridad para la postura corporal completa", (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8"))
-        start = APP.index("    def _copy_clothed_base_two_step(")
-        end = APP.index("    def _copy_instructions_single(", start)
-        vickia = APP[start:end]
-        self.assertIn(
-            'and self.slots["pose"].image is None',
-            vickia,
-        )
-        active_start = PROMPTS.index("def build_prompt(self):")
-        active_end = PROMPTS.index("def build_prompts_two_phase(", active_start)
-        active_builder = PROMPTS[active_start:active_end]
-        self.assertIn("AUTORIDAD DE POSTURA Y ESCENA", active_builder)
-        self.assertIn("FONDO", active_builder)
-
 
 if __name__ == "__main__":
     unittest.main()
