@@ -128,3 +128,5 @@ jobs:
           name: Cambiador-1.85b4c-vickia-peinado
           path: Cambiador-1.85b4c-vickia-peinado.zip
           if-no-files-found: error
+
+# Rebuild 1.85b4d: incorporación de BASE en escenarios VickIA limpios.
