@@ -40,8 +40,11 @@ def _segmenters():
         from mediapipe.tasks.python import vision
     except Exception as exc:
         raise RuntimeError(
-            "No está disponible el motor local de segmentación MediaPipe. "
-            "No se enviará PEINADO sin preparar."
+            "No está disponible el motor local de segmentación MediaPipe "
+            f"({type(exc).__name__}: {exc}). "
+            "No se enviará PEINADO sin preparar. "
+            "La compilación debe incluir mediapipe.tasks.python.vision y sus "
+            "dependencias nativas."
         ) from exc
 
     directory = _model_directory()
