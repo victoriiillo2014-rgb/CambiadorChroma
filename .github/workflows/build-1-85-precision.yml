@@ -88,7 +88,9 @@ jobs:
           --collect-submodules mediapipe.tasks
           --hidden-import mediapipe.python._framework_bindings
           --hidden-import mediapipe.tasks.python.vision.image_segmenter
-          --hidden-import mediapipe.tasks.python.core.vision_task_running_mode
+          --hidden-import mediapipe.tasks.python.vision.core.vision_task_running_mode
+          --hidden-import mediapipe.tasks.python.vision.core.base_vision_task_api
+          --hidden-import mediapipe.tasks.python.vision.core.image_processing_options
           --hidden-import mediapipe.tasks.python.components.containers.category_mask
           --hidden-import mediapipe.tasks.python.components.containers.confidence_mask
           --exclude-module jax
