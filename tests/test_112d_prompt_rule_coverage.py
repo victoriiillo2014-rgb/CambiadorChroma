@@ -168,11 +168,11 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertNotIn("lines.append(self.image_style_line_en())", nails)
 
     def test_generation_packages_attach_one_master_manual_without_embedding_it_in_message(self):
-        self.assertIn("def write_general_visual_rules_files(self, target_dir):", PROMPTS)
+        self.assertIn("def write_general_visual_rules_files(self, target_dir, include_vickia=False):", PROMPTS)
         self.assertIn('"Manual_PERSONA.txt"', PROMPTS)
         self.assertNotIn('"Complemento_Integridad_Visual.txt"', APP)
         self.assertIn("self.write_general_visual_rules_files(phase_dir)", APP)
-        self.assertIn("self.write_general_visual_rules_files(preparation_dir)", APP)
+        self.assertIn("self.write_general_visual_rules_files(preparation_dir, include_vickia=is_vestido)", APP)
         self.assertIn("self.write_general_visual_rules_files(package_dir)", APP)
         self.assertIn('phase_dir / "Manual_PERSONA.txt"', APP)
         self.assertIn('package_dir / "Manual_PERSONA.txt"', APP)
