@@ -10,7 +10,7 @@ Ejecutar: python app.py
 import json
 import os
 # Esta distribución independiente usa su propia configuración y comienza limpia una sola vez.
-os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.85b2")
+os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.85b3")
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 os.environ["CAMBIADOR_START_HIDDEN"] = "1"
 import re
@@ -4226,15 +4226,15 @@ class App(PromptMixin, BaseTk):
                 if not rules_path.is_file():
                     raise OSError("Falta Manual_PERSONA.txt en esta parte.")
                 files.append(str(rules_path))
-                if step_number == 1:
-                    base_path = next(
-                        (phase_dir / name for name in ("original.jpg", "mono.jpg")
-                         if (phase_dir / name).is_file()),
-                        None,
-                    )
-                    if base_path is None:
-                        raise OSError("Falta la fotografía BASE de la primera parte.")
+                base_path = next(
+                    (phase_dir / name for name in ("original.jpg", "mono.jpg")
+                     if (phase_dir / name).is_file()),
+                    None,
+                )
+                if base_path is not None:
                     files.append(str(base_path))
+                elif step_number == 1:
+                    raise OSError("Falta la fotografía BASE del paso inicial.")
                 for item in references:
                     reference_path = phase_dir / item["filename"]
                     if not reference_path.is_file():
@@ -4418,7 +4418,7 @@ class App(PromptMixin, BaseTk):
 
     @_busy_indicator
     def _copy_clothed_base_two_step(self, full_order):
-        """Prepara primero una BASE chroma/Vestidor y después la composición completa."""
+        """Prepara VickIA de forma independiente y después el flujo normal desde BASE original."""
         # Este flujo se activa para la BASE normal cuyo modo real es «Con ropa».
         # clothing_var contiene el tipo de prenda (camiseta, vestido, etc.), no el modo de foto.
         is_vestido = (
@@ -4496,41 +4496,22 @@ class App(PromptMixin, BaseTk):
         }
         save_config(self.cfg)
 
-        original_is_normal = self.base_is_normal
-        original_description = self.base_description
+        # VickIA es un paso previo independiente. Para construir el flujo normal,
+        # activa exactamente la misma ruta de prompts que se usa cuando VickIA no se elige.
+        original_skip_vickia = getattr(self, "_skip_vickia_preparation", True)
         try:
-            # Construye el flujo de composición exactamente como el modo Mono.
-            self.base_is_normal = False
-            self.base_description = ""
-            use_original_base_background = (
-                is_vestido
-                and self.slots["fondo"].image is None
-                and not self.background_text.get().strip()
-            )
-            # En Vickie, la identidad procede de la persona con el mono de la imagen recién generada.
-            # La BASE original se adjunta aparte para consultar su fondo, nunca como identidad principal.
-            use_original_base_as_primary = False
-            composition_parts = self.build_prompts_multi_phase(
-                full_order,
-                max_attachments=10,
-                first_fixed_attachments=2,
-                continuation_fixed_attachments=2,
-                # Se reserva exactamente un adjunto por bloque para volver a incluir la BASE original.
-                first_reserved_attachments=1,
-                continuation_reserved_attachments=1,
-                initial_image_is_continuation=True,
-            )
+            self._skip_vickia_preparation = True
+            composition_parts = self.build_prompts_multi_phase(full_order)
         except Exception as e:
             getattr(self, "_close_generation_wait", lambda: None)()
             messagebox.showerror(
-                "No se pudo preparar la composición",
-                f"No se han podido construir los bloques de composición.\n\nDetalle: {e}",
+                "No se pudo preparar el flujo normal",
+                f"No se han podido construir las partes normales de generación.\\n\\nDetalle: {e}",
                 parent=self,
             )
             return
         finally:
-            self.base_is_normal = original_is_normal
-            self.base_description = original_description
+            self._skip_vickia_preparation = original_skip_vickia
 
         # Listas dinámicas de rasgos que Gemini debe consultar o excluir de la BASE original.
         changed_features = []
@@ -4658,7 +4639,14 @@ class App(PromptMixin, BaseTk):
         changed_text = ('\n'.join('- ' + x for x in changed_features)
                         if changed_features else '- Ningún rasgo físico o anatómico está seleccionado para cambiar.')
         # Paso previo: cada escenario tiene su imagen y pose de presentación propias.
-        preparation_order = []
+        preparation_order = (
+            [{
+                "filename": "Escenario_preparacion.jpg",
+                "label": f"Fotografía oficial del escenario {vestido_options['escenario']} con VickIA",
+                "image": vestidor_image,
+            }]
+            if is_vestido else []
+        )
         if is_vestido:
             scene = vestido_options["escenario"]
             if scene == "Vestidor":
@@ -4726,9 +4714,14 @@ class App(PromptMixin, BaseTk):
                 "ser reconocible como la persona de BASE incluso al comparar ambas fotos. "
                 "ALCANCE DE LA SEGUNDA IMAGEN: úsala únicamente para reproducir el decorado, los muebles, "
                 "los objetos, la iluminación ambiental, la composición espacial y la identidad/vestuario de VickIA. "
-                "La modelo/clienta que aparezca en esa fotografía es SOLO una guía de colocación y debe ser "
-                "eliminada y reemplazada por la persona de original.jpg. NO tomes de ella la cara, pelo, edad, "
-                "piel, cuerpo, silueta, proporciones ni ningún rasgo físico de la clienta. "
+                "OPERACIÓN DE SUSTITUCIÓN DE LA CLIENTA — OBLIGATORIA: localiza a la clienta de ejemplo que ya aparece "
+                "en la fotografía del escenario (la que está sentada en el puf del Vestidor, en el sillón de Peluquería "
+                "o en el puesto de manicura de Uñas). ELIMINA A ESA PERSONA COMPLETA de la composición y coloca en ese "
+                "mismo sitio a la persona de IMAGEN 1 / original.jpg. No añadas una segunda clienta, no dejes restos de "
+                "la modelo de ejemplo y no combines ambas personas. Conserva el asiento, postura de referencia, escala, "
+                "posición, encuadre y perspectiva del puesto; cambia solamente a la persona que lo ocupa. La cara, pelo, "
+                "edad, piel, cuerpo, silueta, proporciones y todos los rasgos físicos de la clienta deben proceder "
+                "exclusivamente de original.jpg. "
                 f"Sustituye el fondo original por el escenario {scene_filename}, sin mezclar escenarios. "
                 + scene_instructions
                 + "VickIA es una SEGUNDA PERSONA, distinta de la clienta. Mantén a VickIA reconocible con sus "
@@ -4764,7 +4757,7 @@ class App(PromptMixin, BaseTk):
                 "sin acabado CGI, sin piel plastificada ni retoque de belleza. "
                 "No realices todavía el vestido ni la composición final. Devuelve una sola imagen vertical completa, "
                 "fotorrealista, con la clienta claramente reconocible, VickIA visible y el escenario elegido fielmente reproducido. "
-                "Esta imagen será la BASE de continuidad para la composición posterior."
+                "Esta imagen pertenece únicamente al paso previo VickIA. No será BASE ni imagen de continuidad del flujo normal posterior."
             )
             preparation_order = [{
                 "filename": "Escenario_preparacion.jpg",
@@ -4873,7 +4866,7 @@ class App(PromptMixin, BaseTk):
                 "Adapta el mono a la postura y anatomía reales, sin modificar el cuerpo para ajustarlo a la prenda. "
                 "No apliques ninguna referencia de ropa ni ningún otro cambio de la composición final en esta fase. "
                 "Devuelve una única imagen completa, fotorrealista y con el mismo encuadre de la fotografía original. "
-                "Esta imagen será la BASE chroma para el siguiente bloque; no es todavía la composición final."
+                "Esta imagen es el resultado independiente del paso previo VickIA. El flujo normal posterior comenzará de nuevo desde la fotografía BASE original."
             )
 
         try:
@@ -4886,7 +4879,7 @@ class App(PromptMixin, BaseTk):
             preparation_dir = package_dir / "Paso_previo_chroma"
             preparation_dir.mkdir(parents=True, exist_ok=False)
             phase_dirs.append(preparation_dir)
-            self.write_general_visual_rules_files(preparation_dir)
+            self.write_general_visual_rules_files(preparation_dir, include_vickia=is_vestido)
             self.slots["base"].image.convert("RGB").save(
                 preparation_dir / "original.jpg",
                 "JPEG", quality=100, subsampling=0, optimize=True,
@@ -4910,212 +4903,28 @@ class App(PromptMixin, BaseTk):
             )
             parts.append((preparation_prompt, preparation_order))
 
-            for index, (composition_prompt, order) in enumerate(composition_parts, start=1):
-                original_base_filename = f"base_original_fondo_parte_{index}.jpg"
-                primary_base_filename = f"fondo_base_original_parte_{index}.jpg"
-                if index == 1:
-                    # La salida del paso previo ocupa el lugar de mono.jpg/imagen 1.
-                    composition_prompt = "\n\n".join(
-                        line for line in composition_prompt.splitlines()
-                        if not line.startswith("FOTO BASE:")
-                    )
-                    composition_prompt = composition_prompt.replace(
-                        "mono.jpg", "imagen 1 (resultado generado en el paso previo: BASE con mono chroma)"
-                    ).replace(
-                        "original.jpg", "imagen 1 (resultado generado en el paso previo: BASE con mono chroma)"
-                    )
-                    if len(order) > 7 or len(order) + 3 > 10:
-                        raise RuntimeError(
-                            f"La composición {index} supera el máximo de 10 adjuntos "
-                            "o el límite de 8 referencias."
-                        )
-                    filenames = [item["filename"] for item in order]
-                    if len(filenames) != len(set(filenames)):
-                        raise RuntimeError(
-                            f"La composición {index} contiene una referencia duplicada."
-                        )
-
-                if is_vestido:
-                    # La BASE original se vuelve a adjuntar en cada bloque de composición.
-                    # Su fondo solo se utiliza cuando no hay una referencia FONDO seleccionada.
-                    original_base_number = len(order) + 2
-                    order.append({
-                        'filename': original_base_filename,
-                        'label': 'BASE original — referencia del fondo; no sustituye la identidad de la persona del mono',
-                        'image': self.slots['base'].image,
-                    })
-                    if use_original_base_background:
-                        original_base_instruction = (
-                            f'BASE ORIGINAL — IMAGEN {original_base_number} ({original_base_filename}): '
-                            'no hay una referencia FONDO seleccionada. Consulta esta fotografía para recuperar '
-                            'su escenario, fondo, objetos, distribución, perspectiva, encuadre e iluminación. '
-                            'No la utilices para sustituir la identidad de la persona identificada en la imagen '
-                            'recién generada. La postura y las demás categorías se rigen por las referencias y '
-                            'reglas específicas del flujo normal de Cambiador.\n\n'
-                        )
-                    else:
-                        original_base_instruction = (
-                            f'BASE ORIGINAL — IMAGEN {original_base_number} ({original_base_filename}): '
-                            'esta fotografía se adjunta como referencia complementaria. Si existe una referencia '
-                            'FONDO seleccionada o una instrucción textual de fondo, esa fuente conserva la autoridad '
-                            'sobre el escenario y prevalece sobre esta BASE original. No utilices esta copia para '
-                            'sustituir la identidad de la persona identificada en la imagen recién generada. '
-                            'Consúltala únicamente para los elementos visuales de la BASE original que correspondan '
-                            'según las reglas normales de Cambiador, sin contradecir ninguna referencia específica.\n\n'
-                        )
-                else:
-                    original_base_instruction = ""
-
-                if is_vestido:
-                    composition_prompt = composition_prompt.replace("base_original_fondo.jpg", original_base_filename)
-                else:
-                    composition_prompt = composition_prompt.replace("fondo_base_original.jpg", primary_base_filename)
-
-                if index == 1 and is_vestido:
-                    composition_prompt = (
-                        'CONTINUACIÓN TÉCNICA DE LA PREPARACIÓN PREVIA — NO CONTINUAR SU ESCENA. '
-                        'IMAGEN 1 debe ser el resultado real de preparación VickIA. Si esta petición se realiza en otra conversación, adjunta ese resultado como primera imagen; si no está disponible, solicítalo. No lo sustituyas por la BASE original, una copia con sufijo _2 ni una miniatura. No reproduzcas marcas de agua ni controles de interfaz de una vista previa. '
-                        'La imagen generada con VickIA es únicamente una preparación visual para obtener a la '
-                        'misma persona de la fotografía BASE original llevando el mono. La composición del '
-                        'vestidor, la peluquería o la mesa de uñas era solo una simulación y debe DESAPARECER '
-                        'POR COMPLETO en la composición definitiva. Elimina totalmente a VickIA: no debe aparecer '
-                        'como persona, asesora, peluquera, manicurista ni de ninguna otra forma. No conserves el '
-                        'vestidor, sus muebles, perchas, prendas colgadas ni ningún elemento del escenario de preparación. '
-                        'Reconstruye la composición final desde cero usando el FONDO seleccionado como escenario; '
-                        'si no se seleccionó FONDO, utiliza exclusivamente el escenario de la fotografía BASE original adjunta. '
-                        'La protagonista final es la misma persona identificada en la imagen recién generada, '
-                        'no VickIA ni la modelo de la fotografía de escenario. Si se han adjuntado referencias de '
-                        'ropa (ropa.jpg, parte_arriba.jpg o parte_abajo.jpg), utiliza esas prendas para VESTIR '
-                        'a la protagonista en el resultado final, respetando fielmente sus diseños. La instrucción '
-                        'de mostrar esas prendas colgadas en una percha solo correspondía a la simulación previa '
-                        'y NO se aplica a esta composición final. No repitas la preparación ni dejes el mono como '
-                        'vestuario final.\n\n'
-                        + composition_prompt
-                    )
-                elif index == 1:
-                    composition_prompt = (
-                        'CONTINUACIÓN TÉCNICA DE LA PREPARACIÓN PREVIA — NO CONTINUAR SU ESCENA. '
-                        'IMAGEN 1 debe ser el resultado real de preparación chroma. Si esta petición se realiza en otra conversación, adjunta ese resultado como primera imagen; si no está disponible, solicítalo. No lo sustituyas por la BASE original, una copia con sufijo _2 ni una miniatura. No reproduzcas marcas de agua ni controles de interfaz de una vista previa. '
-                        'Identifica a la protagonista que lleva el mono chroma en la imagen generada en la fase anterior. '
-                        'Esa imagen se utiliza únicamente como referencia temporal para continuar la transformación '
-                        'de ESA MISMA persona y conservar los cambios técnicos ya realizados. La composición del '
-                        'vestidor, la peluquería o la mesa de uñas era solo una simulación de preparación y debe '
-                        'DESAPARECER POR COMPLETO en esta imagen final. Elimina totalmente a VickIA: no debe aparecer '
-                        'como persona, asesora, peluquera, manicurista ni de ninguna otra forma. No conserves el '
-                        'vestidor, sus muebles, perchas, prendas colgadas ni ningún elemento del escenario de preparación. '
-                        'Reconstruye la composición final desde cero usando el FONDO seleccionado como escenario; '
-                        'si no se seleccionó FONDO, utiliza exclusivamente el escenario de la fotografía BASE original. '
-                        'La protagonista final es únicamente la persona de la BASE, con su identidad reconocible y '
-                        'los cambios seleccionados. Si se han adjuntado referencias de ropa (ropa.jpg, parte_arriba.jpg '
-                        'o parte_abajo.jpg), utiliza esas prendas para VESTIR a la protagonista en el resultado final, '
-                        'respetando fielmente sus diseños. La instrucción de mostrar esas prendas colgadas en una percha '
-                        'solo correspondía a la simulación previa y NO se aplica a esta composición final. '
-                        'No repitas la preparación chroma ni dejes el mono chroma como vestuario final.\n\n'
-                        + composition_prompt
-                    )
-                if (
-                    not is_vestido
-                    and self.slots["fondo"].image is None
-                    and self.slots["pose"].image is None
-                    and not self.background_text.get().strip()
-                    and not self.pose_text.get().strip()
-                ):
-                    composition_prompt = (
-                        'SIN REFERENCIAS FONDO NI POSE — PRIORIDAD DE LA FOTO BASE ORIGINAL: '
-                        'al no haberse seleccionado FONDO ni POSE, utiliza como referencia principal '
-                        'la fotografía BASE original adjunta como fondo_base_original.jpg: su identidad, rostro, '
-                        'encuadre, orientación, postura, posición corporal y escenario. Los rasgos físicos y '
-                        'anatómicos se rigen exclusivamente por las listas de conservación y exclusión siguientes. '
-                        'Esta BASE se adjunta de nuevo en cada parte de composición y sigue siendo la referencia '
-                        'principal de la protagonista. La imagen generada en la fase previa y las continuaciones '
-                        'solo aportan continuidad del trabajo; no sustituyen la BASE original. Aplica la exclusión '
-                        'de los rasgos seleccionados para modificación. No inventes un fondo o una pose nuevos.\n\n'
-                        + composition_prompt
-                    )
-                # La BASE original se repite en cada parte para que no se pierda su función.
-                if is_vestido:
-                    base_reference_instruction = original_base_instruction
-                elif use_original_base_as_primary:
-                    primary_reference_number = len(order) + 2
-                    order.append({
-                        'filename': primary_base_filename,
-                        'label': 'BASE original — referencia visual principal de identidad, pose y escenario',
-                        'image': self.slots['base'].image,
-                    })
-                    base_reference_instruction = (
-                        f'FOTOGRAFÍA BASE ORIGINAL — IMAGEN {primary_reference_number} '
-                        f'({primary_base_filename}): al no haberse seleccionado FONDO ni POSE, esta fotografía '
-                        'es la REFERENCIA VISUAL PRINCIPAL de la clienta en TODAS las partes de composición. '
-                        'Conserva de ella identidad reconocible, rostro, orientación, postura, posición, encuadre '
-                        'y escenario original. Los rasgos físicos y anatómicos se rigen exclusivamente por las listas '
-                        'de conservación y exclusión siguientes. La imagen generada en la fase previa y las imágenes '
-                        'generadas en partes anteriores mantienen la continuidad del trabajo, pero NO sustituyen esta '
-                        'BASE original como referencia principal de la protagonista.\n'
-                        'Conserva sin cambios únicamente los rasgos indicados aquí:\n'
-                        f'{preserve_text}\n\n'
-                        'NO recuperes de esta BASE los rasgos seleccionados para modificación; ignóralos expresamente '
-                        'y aplica en su lugar las instrucciones y referencias de Cambiador:\n'
-                        f'{changed_text}\n\n'
-                        'Si está marcada «Silueta lisa en la entrepierna (sin bulto)» («Ocultar bulto»), no reproduzcas '
-                        'el volumen genital original. Si no está marcada, conserva el volumen y la anatomía genital '
-                        'masculina de la BASE. No inventes otra pose ni otro fondo.\n\n'
-                    )
-                else:
-                    anatomical_reference_number = len(order) + 2
-                    order.append({
-                        'filename': 'base_anatomica_original.jpg',
-                        'label': 'BASE original — referencia anatómica exclusiva de rasgos que deben conservarse',
-                        'image': self.slots['base'].image,
-                    })
-                    base_reference_instruction = (
-                        f'REFERENCIA ANATÓMICA BASE — IMAGEN {anatomical_reference_number} '
-                        '(base_anatomica_original.jpg). Consulta esta fotografía EXCLUSIVAMENTE para estos '
-                        'rasgos que Cambiador ha determinado que deben conservarse sin cambios:\n'
-                        f'{preserve_text}\n\n'
-                        'NO consultes ni recuperes de la BASE original ninguna característica seleccionada para '
-                        'modificación. Ignora expresamente estos rasgos porque deben cambiarse según las instrucciones '
-                        'y referencias específicas de Cambiador:\n'
-                        f'{changed_text}\n\n'
-                        'Si está marcada la casilla «Silueta lisa en la entrepierna (sin bulto)» («Ocultar bulto»), '
-                        'no reproduzcas el volumen genital original. Si no está marcada, conserva el volumen y la anatomía genital masculina que muestra la BASE. Aplica la misma lógica a '
-                        'cada control: solo cambia lo seleccionado y conserva lo demás. La BASE original NO sustituye '
-                        'a la persona ni a la imagen generada anteriormente; es únicamente una fuente anatómica selectiva.\n\n'
-                    )
-                if is_vestido:
-                    identity_instruction = (
-                        'De la imagen recién generada, coge la persona que lleva el mono ajustado. '
-                        'Esa persona es la misma que aparece en la fotografía BASE original. Utilízala '
-                        'como referencia de identidad para la transformación definitiva. La BASE original '
-                        'se adjunta de nuevo para consultar su fondo cuando corresponda, pero no sustituye '
-                        'a esa persona como referencia de identidad.\n\n'
-                        if index == 1 else
-                        'De la imagen generada en la parte anterior, conserva a la misma persona y su identidad '
-                        'ya establecida. La fotografía BASE original vuelve a adjuntarse para consultar su fondo '
-                        'cuando corresponda, pero no sustituye a la persona que ya se está transformando.\n\n'
-                    )
-                    composition_prompt = identity_instruction + base_reference_instruction + composition_prompt
-                else:
-                    composition_prompt = base_reference_instruction + composition_prompt
-                if len(order) > 8 or len(order) + 2 > 10:
-                    raise RuntimeError(
-                        f'La composición {index} supera el máximo de 10 adjuntos al incluir el manual y la BASE anatómica.'
-                    )
-                filenames = [item['filename'] for item in order]
+            # Después del paso previo VickIA, cada parte normal arranca de BASE
+            # original. No se adjunta ni se menciona el resultado de VickIA.
+            for index, (normal_prompt, order) in enumerate(composition_parts, start=1):
+                filenames = [str(item["filename"]) for item in order]
                 if len(filenames) != len(set(filenames)):
-                    raise RuntimeError(f'La composición {index} contiene una referencia duplicada.')
-                phase_dir = package_dir / f"Composicion_{index}"
+                    raise RuntimeError(f"La parte normal {index} contiene referencias duplicadas.")
+                phase_dir = package_dir / f"Flujo_normal_{index}"
                 phase_dir.mkdir(parents=True, exist_ok=False)
                 phase_dirs.append(phase_dir)
                 self.write_general_visual_rules_files(phase_dir)
+                if index == 1:
+                    self.slots["base"].image.convert("RGB").save(
+                        phase_dir / "original.jpg",
+                        "JPEG", quality=100, subsampling=0, optimize=True,
+                    )
                 for item in order:
                     item["image"].convert("RGB").save(
                         phase_dir / item["filename"],
                         "JPEG", quality=100, subsampling=0, optimize=True,
                     )
-                (phase_dir / "mensaje.txt").write_text(
-                    composition_prompt, encoding="utf-8"
-                )
-                parts.append((composition_prompt, order))
+                (phase_dir / "mensaje.txt").write_text(normal_prompt, encoding="utf-8")
+                parts.append((normal_prompt, order))
 
         except Exception as e:
             getattr(self, "_close_generation_wait", lambda: None)()
@@ -5145,21 +4954,22 @@ class App(PromptMixin, BaseTk):
         except Exception:
             pass
         self.status.configure(
-            text=f"PERSONA y {len(composition_parts)} bloque(s) de composición listos: {package_dir}"
+            text=f"PERSONA: paso previo independiente + {len(composition_parts)} parte(s) del flujo normal: {package_dir}"
         )
         labels = [
-            "Copiar PERSONA — preparación" if is_vestido else "Copiar PERSONA — preparación chroma"
+            "Copiar PERSONA — paso previo VickIA" if is_vestido else "Copiar PERSONA — preparación chroma"
         ] + [
-            "Copiar PERSONA — composición" if index == 1 else f"Copiar PERSONA — continuación {index}"
+            "Copiar PERSONA — flujo normal (BASE original)" if index == 1
+            else f"Copiar PERSONA — continuación normal {index}"
             for index in range(1, len(composition_parts) + 1)
         ]
         if is_vestido:
             intro = (
-                "Primero copia «PERSONA — preparación» y envíala en una conversación nueva de la IA. "
-                "Cuando recibas la imagen de preparación con el mono azul, copia «PERSONA — composición». Lo recomendable es seguir en la misma conversación; "
-                "si cambias de conversación, adjunta esa imagen como primera imagen del bloque de composición (puedes llamarla resultado_preparacion_vickia.jpg). "
-                "Esa imagen es la BASE de continuidad; la BASE original y las demás referencias conservan sus funciones complementarias. "
-                "Envía las continuaciones en orden y, si cambias de conversación, adjunta siempre el último resultado como primera imagen."
+                "Primero copia «PERSONA — paso previo VickIA» y envíalo en una conversación independiente para realizar únicamente la composición previa de VickIA. "
+                "Cuando termine ese paso, VickIA desaparece del proceso: NO adjuntes su resultado al flujo normal, no lo uses como BASE ni como referencia de identidad. "
+                "Después copia «PERSONA — flujo normal (BASE original)» y comienza una generación normal nueva con la fotografía BASE original y las referencias habituales. "
+                "El flujo normal es exactamente el mismo que se utiliza cuando no se activa VickIA; no contiene personajes, escenarios, imágenes ni instrucciones de VickIA. "
+                "Si hay varias partes normales, continúa únicamente con los resultados de esas partes normales, nunca con la imagen del paso previo VickIA."
             )
         else:
             intro = (
@@ -5173,7 +4983,7 @@ class App(PromptMixin, BaseTk):
         self._show_multi_phase_window(
             package_dir, phase_dirs, parts,
             step_labels=labels,
-            window_title="PERSONA — preparación y composición",
+            window_title="PERSONA — VickIA independiente y flujo normal",
             intro_text=intro,
         )
 

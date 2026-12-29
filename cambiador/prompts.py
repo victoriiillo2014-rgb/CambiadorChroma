@@ -41,8 +41,8 @@ class PromptMixin:
             return bundled_directory
         return Path(__file__).resolve().parent
 
-    def general_visual_rules_text(self):
-        """Carga y valida los dos documentos de integridad visual de la rama G."""
+    def general_visual_rules_text(self, include_vickia=False):
+        """Carga el manual general; añade el refuerzo VickIA solo en su paso específico."""
         rules_directory = self._integrity_rules_directory()
         main_path = rules_directory / "texto_1_integridad_visual.txt"
         complement_path = rules_directory / "complemento_integridad_visual.txt"
@@ -53,6 +53,20 @@ class PromptMixin:
 
         main_content = main_path.read_text(encoding="utf-8")
         complement_content = complement_path.read_text(encoding="utf-8")
+        if not include_vickia:
+            main_content = main_content.replace(
+                "Las instrucciones exclusivas de VickIA permanecen en su apartado específico y solo se aplican cuando corresponda: "
+                "no se duplican aquí ni se convierten en reglas generales para otros modos.",
+                "",
+            )
+            vickia_marker = "7. REFUERZO ESPECÍFICO PARA VICKIA —"
+            pose_marker = "POSE es la autoridad para la postura corporal completa"
+            vickia_start = main_content.find(vickia_marker)
+            if vickia_start >= 0:
+                pose_start = main_content.find(pose_marker, vickia_start)
+                if pose_start < 0:
+                    raise ValueError("No se pudo separar el refuerzo exclusivo de VickIA del manual general.")
+                main_content = main_content[:vickia_start] + "7. " + main_content[pose_start:]
         required_main_markers = (
             "# TEXTO 1 — INTEGRIDAD VISUAL, COHERENCIA FÍSICA Y CALIDAD DE DETALLE",
             "## 34. Autoridad del orden de generación de la rama G",
@@ -86,9 +100,9 @@ class PromptMixin:
             + complement_content
         )
 
-    def write_general_visual_rules_files(self, target_dir):
-        """Escribe un único manual maestro, conservando íntegros ambos textos fuente."""
-        content = self.general_visual_rules_text()
+    def write_general_visual_rules_files(self, target_dir, include_vickia=False):
+        """Escribe el manual general; el refuerzo VickIA se incluye solo si se solicita."""
+        content = self.general_visual_rules_text(include_vickia=include_vickia)
         destination = Path(target_dir) / "Manual_PERSONA.txt"
         destination.write_text(content, encoding="utf-8")
         return (destination,)
@@ -1390,6 +1404,10 @@ class PromptMixin:
         # desde la primera imagen intermedia. Esto incluye pose.jpg cuando se activa
         # la pose corporal y la foto elegida para las importaciones faciales.
         priority_filenames = []
+        # PEINADO preparado debe llegar en la primera fase para que el modelo
+        # no fije antes un cabello distinto en una imagen intermedia.
+        if self.slots["peinado"].image is not None:
+            priority_filenames.append(FILE_NAMES.get("peinado"))
         if self._pose_reference_active():
             priority_filenames.append(FILE_NAMES.get("pose"))
         else:
@@ -1735,6 +1753,22 @@ class PromptMixin:
 
         def add_ref(filename, label, image):
             number = len(order) + 2
+            if filename == "peinado.jpg" and image is not None:
+                from .preparador_peinado import prepare_hairstyle_reference
+                image = prepare_hairstyle_reference(image)
+                label = (
+                    "PEINADO PREPARADO — cabello frontal, flequillo, mechones laterales, "
+                    "volumen y textura aislados; rostro excluido"
+                )
+                lines.append(
+                    "PREPARACIÓN AUTOMÁTICA DE PEINADO: la imagen peinado.jpg adjunta ha sido "
+                    "procesada localmente mediante dos segmentadores. Conserva exclusivamente "
+                    "los píxeles detectados del cabello sobre fondo gris neutro. Utilízala para "
+                    "corte, raya, flequillo, mechones delanteros y laterales, longitud, volumen, "
+                    "textura, ondas y rizos. La fotografía original de la persona de referencia "
+                    "no se adjunta y no debe reconstruirse su identidad facial. BASE sigue siendo "
+                    "la única fuente de identidad, rostro, piel y complexión."
+                )
             order.append({"filename": filename, "label": label, "image": image})
             lines.append(f"IMAGEN DE REFERENCIA {number}: {filename} — {label}.")
             return number

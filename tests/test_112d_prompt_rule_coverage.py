@@ -89,18 +89,19 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
     def test_header_uses_requested_branding_in_original_title_position(self):
         self.assertIn('title = ttk.Label(top, text="CAMBIADOR, by VickIA"', APP)
 
-    def test_vestidor_final_discards_vickia_scene_and_uses_selected_clothing(self):
-        start = APP.index("CONTINUACIÓN TÉCNICA DE LA PREPARACIÓN PREVIA")
-        end = APP.index("+ composition_prompt", start)
-        final_handoff = APP[start:end]
-        self.assertIn("DESAPARECER", final_handoff)
-        self.assertIn("POR COMPLETO", final_handoff)
-        self.assertIn("Elimina totalmente a VickIA", final_handoff)
-        self.assertIn("FONDO seleccionado como escenario", final_handoff)
-        self.assertIn("escenario de la fotografía BASE original", final_handoff)
-        self.assertIn("utiliza esas prendas", final_handoff)
-        self.assertIn("VESTIR", final_handoff)
-        self.assertIn("NO se aplica a esta composición final", final_handoff)
+    def test_vickia_preparation_is_separate_and_normal_flow_has_no_vickia(self):
+        start = APP.index("    def _copy_clothed_base_two_step(")
+        end = APP.index("    def _copy_instructions_single(", start)
+        method = APP[start:end]
+        self.assertIn("OPERACIÓN DE SUSTITUCIÓN DE LA CLIENTA", method)
+        self.assertIn("VickIA desaparece del proceso", method)
+        self.assertIn("NO adjuntes su resultado al flujo normal", method)
+        normal_start = method.index("for index, (normal_prompt, order)")
+        normal_end = method.index("\n        except Exception as e:", normal_start)
+        normal_flow = method[normal_start:normal_end]
+        self.assertNotIn("Escenario_preparacion.jpg", normal_flow)
+        self.assertNotIn("VickIA", normal_flow)
+        self.assertIn('phase_dir / "original.jpg"', normal_flow)
 
     def test_prompt_builder_uses_one_unified_detailed_source(self):
         start = PROMPTS.index("def build_prompt(self):")
@@ -167,11 +168,11 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertNotIn("lines.append(self.image_style_line_en())", nails)
 
     def test_generation_packages_attach_one_master_manual_without_embedding_it_in_message(self):
-        self.assertIn("def write_general_visual_rules_files(self, target_dir):", PROMPTS)
+        self.assertIn("def write_general_visual_rules_files(self, target_dir, include_vickia=False):", PROMPTS)
         self.assertIn('"Manual_PERSONA.txt"', PROMPTS)
         self.assertNotIn('"Complemento_Integridad_Visual.txt"', APP)
         self.assertIn("self.write_general_visual_rules_files(phase_dir)", APP)
-        self.assertIn("self.write_general_visual_rules_files(preparation_dir)", APP)
+        self.assertIn("self.write_general_visual_rules_files(preparation_dir, include_vickia=is_vestido)", APP)
         self.assertIn("self.write_general_visual_rules_files(package_dir)", APP)
         self.assertIn('phase_dir / "Manual_PERSONA.txt"', APP)
         self.assertIn('package_dir / "Manual_PERSONA.txt"', APP)
@@ -184,7 +185,7 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("def _apply_persona_base_mode(self, image):", VIEWS)
         self.assertIn('("base", "1. PERSONA")', (ROOT / "cambiador" / "constantes.py").read_text(encoding="utf-8"))
         self.assertIn("Copiar PERSONA — preparación", APP)
-        self.assertIn("Copiar PERSONA — composición", APP)
+        self.assertIn("Copiar PERSONA — flujo normal (BASE original)", APP)
         self.assertNotIn("Copiar transformación con Vestidor", APP)
         self.assertNotIn("«Preparación chroma»", APP)
 
@@ -326,11 +327,11 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("UÑAS DE BASE: si BASE muestra uñas", PROMPTS)
 
     def test_1_85_version_is_consistent_across_app_and_package_metadata(self):
-        self.assertIn('APP_VERSION = "1.85b2"', VERSION_SOURCE)
-        self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.85b2")', APP)
+        self.assertIn('APP_VERSION = "1.85b3"', VERSION_SOURCE)
+        self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.85b3")', APP)
         self.assertIn("1.85", VERSION_INFO)
         self.assertIn("cambiador-1.85b-ajustes-anatomia", BUILD_WORKFLOW)
-        self.assertIn("Cambiador 1.85b2", BUILD_WORKFLOW)
+        self.assertIn("Cambiador 1.85b3", BUILD_WORKFLOW)
         self.assertNotIn("1.83f", BUILD_WORKFLOW)
         self.assertNotIn("(PRUEBA)", BUILD_WORKFLOW)
         self.assertIn("(CANDIDATA)", BUILD_WORKFLOW)
