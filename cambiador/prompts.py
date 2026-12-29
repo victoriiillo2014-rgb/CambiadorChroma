@@ -1735,6 +1735,22 @@ class PromptMixin:
 
         def add_ref(filename, label, image):
             number = len(order) + 2
+            if filename == "peinado.jpg" and image is not None:
+                from .preparador_peinado import prepare_hairstyle_reference
+                image = prepare_hairstyle_reference(image)
+                label = (
+                    "PEINADO PREPARADO — cabello frontal, flequillo, mechones laterales, "
+                    "volumen y textura aislados; rostro excluido"
+                )
+                lines.append(
+                    "PREPARACIÓN AUTOMÁTICA DE PEINADO: la imagen peinado.jpg adjunta ha sido "
+                    "procesada localmente mediante dos segmentadores. Conserva exclusivamente "
+                    "los píxeles detectados del cabello sobre fondo gris neutro. Utilízala para "
+                    "corte, raya, flequillo, mechones delanteros y laterales, longitud, volumen, "
+                    "textura, ondas y rizos. La fotografía original de la persona de referencia "
+                    "no se adjunta y no debe reconstruirse su identidad facial. BASE sigue siendo "
+                    "la única fuente de identidad, rostro, piel y complexión."
+                )
             order.append({"filename": filename, "label": label, "image": image})
             lines.append(f"IMAGEN DE REFERENCIA {number}: {filename} — {label}.")
             return number
