@@ -1005,7 +1005,7 @@ class PromptMixin:
         )
 
         if has_hair_reference:
-            prompt += "\\n\\n" + self.hairstyle_identity_lock_line()
+            prompt += "\n\n" + self.hairstyle_identity_lock_line()
 
         # Análisis previo obligatorio: razonar sobre la configuración completa antes de ejecutar.
         prompt += (
