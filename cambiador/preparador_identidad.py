@@ -368,7 +368,7 @@ def analyze_base_and_hair(
             ) from exc
 
     if progress:
-        progress("Preparando la información analizada y las referencias para la generación...")
+        progress("Preparando la información analizada y las referencias para la generación…")
 
     skin_rgb = "#{:02X}{:02X}{:02X}".format(*skin["rgb"])
     hair_rgb = "#{:02X}{:02X}{:02X}".format(*hair["rgb"])
