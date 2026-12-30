@@ -235,10 +235,15 @@ def _prepare_masked_base(image: Image.Image, multiclass_result, hair_result, inc
     face_skin = _resized_mask(_confidence(multiclass_result, 3), (width, height))
     body_skin = _resized_mask(_confidence(multiclass_result, 2), (width, height))
     score = np.maximum(face_skin, body_skin)
+    hair = _resized_mask(_confidence(hair_result, 1), (width, height))
+    multi_hair = _resized_mask(_confidence(multiclass_result, 1), (width, height))
+    hair_score = np.maximum(hair * 0.94, multi_hair)
     if include_hair:
-        hair = _resized_mask(_confidence(hair_result, 1), (width, height))
-        multi_hair = _resized_mask(_confidence(multiclass_result, 1), (width, height))
-        score = np.maximum(score, np.maximum(hair * 0.94, multi_hair))
+        score = np.maximum(score, hair_score)
+    else:
+        # Al cambiar PEINADO, el área conservada de piel excluye explícitamente el cabello de BASE.
+        conflict = hair_score > 0.50
+        score[conflict] *= np.clip(1.0 - hair_score[conflict], 0.0, 1.0)
     alpha = np.clip((score - 0.18) / 0.58, 0.0, 1.0)
     alpha = alpha * alpha * (3.0 - 2.0 * alpha)
     alpha_image = Image.fromarray(np.clip(alpha * 255.0, 0, 255).astype(np.uint8), mode='L')
