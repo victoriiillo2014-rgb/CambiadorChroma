@@ -1,0 +1,86 @@
+import numpy as np
+from PIL import Image
+
+from cambiador import preparador_identidad as identity
+from cambiador import preparador_estructura as structure
+
+
+class _Mask:
+    def __init__(self, values):
+        self.values = values
+    def numpy_view(self):
+        return self.values
+
+
+class _Result:
+    def __init__(self, masks):
+        self.confidence_masks = [_Mask(mask) for mask in masks]
+
+
+def test_base_mask_keeps_skin_and_only_keeps_hair_without_hairstyle():
+    image = Image.new('RGB', (64, 64), (210, 80, 60))
+    face = np.zeros((64, 64), dtype=np.float32)
+    body = np.zeros((64, 64), dtype=np.float32)
+    hair = np.zeros((64, 64), dtype=np.float32)
+    face[20:40, 20:44] = 0.99
+    body[42:60, 12:52] = 0.99
+    hair[2:18, 18:46] = 0.99
+    multi = _Result([np.zeros_like(face), hair, body, face, np.zeros_like(face), np.zeros_like(face)])
+    hair_result = _Result([1.0 - hair, hair])
+    skin_only, _ = identity._prepare_masked_base(image, multi, hair_result, include_hair=False)
+    skin_and_hair, _ = identity._prepare_masked_base(image, multi, hair_result, include_hair=True)
+    assert skin_only.getpixel((30, 30)) == (210, 80, 60)
+    assert skin_only.getpixel((30, 8)) == (128, 128, 128)
+    assert skin_and_hair.getpixel((30, 8)) == (210, 80, 60)
+
+
+def test_anatomy_measurements_leave_hidden_landmarks_unmeasured():
+    points = [(0.5, 0.5, 1.0) for _ in range(33)]
+    values = {11:(0.35,0.25), 12:(0.65,0.25), 23:(0.42,0.55), 24:(0.58,0.55),
+              13:(0.25,0.38), 15:(0.18,0.52), 14:(0.75,0.38), 16:(0.82,0.52),
+              25:(0.42,0.78), 27:(0.42,0.96), 26:(0.58,0.78), 28:(0.58,0.96)}
+    for index, (x, y) in values.items():
+        points[index] = (x, y, 1.0)
+    points[28] = (0.58, 0.96, 0.1)
+    measurements = structure._measure_base(points)
+    assert measurements['anchura de hombros / longitud de torso'] is not None
+    assert measurements['pantorrilla der. / longitud de torso'] is None
+
+
+def test_pose_priority_is_pose_then_background_then_base(monkeypatch):
+    base = Image.new('RGB', (32, 32))
+    pose = Image.new('RGB', (32, 32))
+    background = Image.new('RGB', (32, 32))
+    detected = [(0.5, 0.5, 1.0) for _ in range(33)]
+    calls = []
+    def fake_detect(image):
+        calls.append(image)
+        if image is background:
+            return None
+        return detected
+    monkeypatch.setattr(structure, '_detect', fake_detect)
+    _map, info = structure.prepare_structure_map(base, pose_image=None, background_image=background)
+    assert info['pose_source'] == 'fotografía BASE'
+    assert calls == [base, background]
+
+
+def test_pose_reference_is_used_when_present(monkeypatch):
+    base = Image.new('RGB', (32, 32))
+    pose = Image.new('RGB', (32, 32))
+    detected = [(0.5, 0.5, 1.0) for _ in range(33)]
+    calls = []
+    def fake_detect(image):
+        calls.append(image)
+        return detected
+    monkeypatch.setattr(structure, '_detect', fake_detect)
+    _map, info = structure.prepare_structure_map(base, pose_image=pose)
+    assert info['pose_source'] == 'referencia POSE'
+    assert calls == [base, pose]
+
+
+def test_explicit_pose_without_detectable_skeleton_fails_closed(monkeypatch):
+    image = Image.new('RGB', (32, 32))
+    monkeypatch.setattr(structure, '_detect', lambda _image: None)
+    import pytest
+    with pytest.raises(RuntimeError, match='POSE está cargada'):
+        structure.prepare_structure_map(image, pose_image=image)
