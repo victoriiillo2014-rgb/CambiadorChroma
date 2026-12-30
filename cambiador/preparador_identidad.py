@@ -254,8 +254,11 @@ def analyze_base_and_hair(
     base_image: Image.Image,
     hairstyle_reference: Image.Image | None = None,
     progress=None,
+    pose_reference: Image.Image | None = None,
+    background_reference: Image.Image | None = None,
+    include_visual_maps: bool = True,
 ):
-    """Analiza BASE y, si existe, la referencia PEINADO; devuelve guía e imagen preparada."""
+    """Analiza BASE y prepara máscara de piel/cabello; mapas opcionales para flujo normal."""
     if base_image is None:
         raise PreparationError("ANÁLISIS DE BASE", "No hay fotografía BASE.")
 
@@ -389,9 +392,34 @@ def analyze_base_and_hair(
     )
     return {
         "instruction": instruction,
+    structure_map = None
+    structure_info = None
+    if include_visual_maps:
+        if progress:
+            progress("Analizando postura y proporciones observables de BASE, POSE y FONDO…")
+        try:
+            from cambiador.preparador_estructura import prepare_structure_map
+            structure_map, structure_info = prepare_structure_map(
+                base_image, pose_reference=pose_reference,
+                background_image=background_reference, progress=progress,
+            )
+        except Exception as exc:
+            raise PreparationError(
+                "MAPA DE POSE Y ANATOMÍA",
+                "No se ha podido generar el mapa estructural sin inventar zonas no visibles.",
+                exc,
+            ) from exc
+    instruction += (
+        "- La imagen BASE adjunta en este paquete es una copia técnica enmascarada: conserva los píxeles originales de toda la piel visible y, cuando no se cambia el peinado, también el cabello visible. Las zonas grises significan que no hay información visual que copiar; no deben reconstruirse como si fueran datos observados.\\n"
+        "- Se adjunta mapa_estructura.jpg: usa su esqueleto solo para la postura y sus relaciones anatómicas solo como medidas visibles de BASE. Los valores no medibles se dejan sin inferir.\\n"
+    ) if include_visual_maps else ""
+    return {
+        "instruction": instruction,
         "prepared_hairstyle_reference": prepared_reference,
         "prepared_base_image": prepared_base_image,
         "base_mask": base_mask,
+        "prepared_structure_map": structure_map,
+        "structure_info": structure_info,
         "face": face,
         "skin": skin,
         "hair": hair,
