@@ -544,7 +544,7 @@ class App(PromptMixin, BaseTk):
         if window is not None:
             window.close()
 
-    def _prepare_identity_for_generation(self, full_order, include_hairstyle=True):
+    def _prepare_identity_for_generation(self, full_order, include_hairstyle=True, include_visual_maps=True):
         """Analiza BASE y prepara PEINADO en un worker sin bloquear la interfaz."""
         from cambiador.preparador_identidad import (
             PreparationError, analyze_base_and_hair,
@@ -564,6 +564,8 @@ class App(PromptMixin, BaseTk):
         base_image = self.slots["base"].image.copy()
         selected_hairstyle = self.slots["peinado"].image if include_hairstyle else None
         hairstyle_image = selected_hairstyle.copy() if selected_hairstyle is not None else None
+        pose_image = self.slots["pose"].image.copy() if include_visual_maps and self.slots["pose"].image is not None else None
+        background_image = self.slots["fondo"].image.copy() if include_visual_maps and pose_image is None and self.slots["fondo"].image is not None else None
         messages = queue.Queue()
         outcome = {}
 
@@ -573,6 +575,9 @@ class App(PromptMixin, BaseTk):
                     base_image,
                     hairstyle_image,
                     progress=lambda message: messages.put(("progress", message)),
+                    pose_reference=pose_image,
+                    background_reference=background_image,
+                    include_visual_maps=include_visual_maps,
                 )
             except Exception as exc:
                 outcome["error"] = exc
@@ -616,6 +621,18 @@ class App(PromptMixin, BaseTk):
                 raise outcome["error"]
 
             result = outcome["result"]
+            self._prepared_base_image = result["prepared_base_image"] if include_visual_maps else None
+            if include_visual_maps:
+                structure_item = {
+                    "filename": "mapa_estructura.jpg",
+                    "label": "Mapa técnico de postura y proporciones observables de BASE",
+                    "image": result["prepared_structure_map"],
+                }
+                existing_map = next((item for item in full_order if item.get("filename") == "mapa_estructura.jpg"), None)
+                if existing_map is None:
+                    full_order.append(structure_item)
+                else:
+                    existing_map.update(structure_item)
             prepared = result["prepared_hairstyle_reference"]
             if hairstyle_image is not None:
                 matching = [
