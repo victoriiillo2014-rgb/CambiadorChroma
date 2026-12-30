@@ -624,16 +624,26 @@ class App(PromptMixin, BaseTk):
             result = outcome["result"]
             self._prepared_base_image = result["prepared_base_image"] if include_visual_maps else None
             if include_visual_maps:
-                structure_item = {
-                    "filename": "mapa_estructura.jpg",
-                    "label": "Mapa técnico de postura y proporciones observables de BASE",
-                    "image": result["prepared_structure_map"],
-                }
-                existing_map = next((item for item in full_order if item.get("filename") == "mapa_estructura.jpg"), None)
-                if existing_map is None:
-                    full_order.append(structure_item)
+                if pose_image is not None:
+                    pose_item = next((item for item in full_order if item.get("filename") == "pose.jpg"), None)
+                    if pose_item is None:
+                        raise PreparationError(
+                            "MAPA DE POSE",
+                            "Hay una referencia POSE seleccionada, pero no aparece pose.jpg en los adjuntos.",
+                        )
+                    pose_item["image"] = result["prepared_structure_map"]
+                    pose_item["label"] = "Esqueleto técnico de POSE + proporciones visibles de BASE"
                 else:
-                    existing_map.update(structure_item)
+                    structure_item = {
+                        "filename": "mapa_estructura.jpg",
+                        "label": "Mapa técnico de postura y proporciones observables de BASE",
+                        "image": result["prepared_structure_map"],
+                    }
+                    existing_map = next((item for item in full_order if item.get("filename") == "mapa_estructura.jpg"), None)
+                    if existing_map is None:
+                        full_order.append(structure_item)
+                    else:
+                        existing_map.update(structure_item)
             prepared = result["prepared_hairstyle_reference"]
             if hairstyle_image is not None:
                 matching = [
