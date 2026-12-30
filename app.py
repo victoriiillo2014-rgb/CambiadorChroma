@@ -4301,10 +4301,15 @@ class App(PromptMixin, BaseTk):
             if not self._prepare_identity_for_generation(full_order):
                 return
             parts = self.build_prompts_multi_phase(full_order)
-            parts = [
-                (prompt + self._identity_instruction(), order)
-                for prompt, order in parts
-            ]
+            refreshed_parts = []
+            for phase_index, (prompt, order) in enumerate(parts, start=1):
+                # Cada envío vuelve a ejecutar el análisis REAL de identidad sobre BASE.
+                # La referencia PEINADO se toma de nuevo de la ranura original, no de
+                # la copia preparada en la fase anterior.
+                if not self._prepare_identity_for_generation(order):
+                    return
+                refreshed_parts.append((prompt + self._identity_instruction(), order))
+            parts = refreshed_parts
             if len(parts) < 2:
                 raise RuntimeError("La generación no necesita dividirse en varias partes.")
             flattened = [item["filename"] for _prompt, order in parts for item in order]
@@ -5062,6 +5067,12 @@ class App(PromptMixin, BaseTk):
             # Después del paso previo VickIA, cada parte normal arranca de BASE
             # original. No se adjunta ni se menciona el resultado de VickIA.
             for index, (normal_prompt, order) in enumerate(composition_parts, start=1):
+                # VickIA y cada fase normal son envíos independientes: repetir el
+                # análisis facial/identidad sobre la fotografía BASE antes de cada uno.
+                if not self._prepare_identity_for_generation(order):
+                    raise RuntimeError(
+                        f"No se pudo repetir el análisis de identidad para la parte normal {index}."
+                    )
                 normal_prompt += self._identity_instruction()
                 filenames = [str(item["filename"]) for item in order]
                 if len(filenames) != len(set(filenames)):
