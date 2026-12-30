@@ -1,4 +1,4 @@
-name: Cambiador 1.86 — análisis local de identidad, piel y cabello
+name: Cambiador 1.86 — ventana de progreso no bloqueante
 
 on:
   push:
@@ -79,6 +79,7 @@ jobs:
           tests/test_185b_anatomy_product_rules.py
           tests/test_185b3_hair_vickia_separation.py
           tests/test_186_identity_preparation.py
+          tests/test_186_nonmodal_progress.py
           tests/test_generador2_modular.py
           tests/test_generador2_snapshot.py
           tests/test_generador2_selection_registry.py
@@ -140,7 +141,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $folder = 'paquete/Cambiador 1.86 Analisis identidad'
+          $folder = 'paquete/Cambiador 1.86 Ventana progreso corregida'
           New-Item -ItemType Directory -Force -Path $folder | Out-Null
           Copy-Item 'dist/Cambiador/*' $folder -Recurse -Force
           New-Item -ItemType Directory -Force -Path "$folder/Modelos_Prompts" | Out-Null
@@ -150,17 +151,18 @@ jobs:
 
           Ejecuta Cambiador.exe.
           Incorpora análisis local MediaPipe de geometría facial, tono/subtono orientativo de piel y segmentación del cabello.
+          La ventana de progreso es independiente y no modal; el análisis se ejecuta en un worker y no bloquea la interfaz ni otras aplicaciones.
           Si no se aporta referencia PEINADO, analiza el cabello de BASE y refuerza su conservación. Si se aporta, prepara el cabello de esa referencia aislándolo del rostro y lo adapta a BASE.
           La fotografía BASE continúa siendo la autoridad de identidad, rostro, anatomía y tono de piel.
           Los análisis son auxiliares y no sustituyen la inspección visual de la fotografía. Si una fase no puede completarse, Cambiador muestra el motivo y cancela el envío incompleto.
           VickIA permanece intacta; el paso previo conserva la identidad, piel y cabello original de BASE. La composición normal recibe las referencias preparadas.
           Se mantienen los recursos y dependencias del paquete portable; no se reduce calidad ni contenido.
           "@ | Set-Content -Path "$folder/LEEME.txt" -Encoding utf8
-          Compress-Archive -Path "$folder/*" -DestinationPath 'Cambiador-1.86-analisis-identidad.zip' -Force
+          Compress-Archive -Path "$folder/*" -DestinationPath 'Cambiador-1.86-ventana-progreso-corregida.zip' -Force
 
       - name: Publicar ZIP candidato
         uses: actions/upload-artifact@v4
         with:
-          name: Cambiador-1.86-analisis-identidad
+          name: Cambiador-1.86-ventana-progreso-corregida
           path: Cambiador-1.86-analisis-identidad.zip
           if-no-files-found: error
