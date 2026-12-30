@@ -72,7 +72,7 @@ def test_progress_messages_remain_visible_long_enough_to_read():
 
 def test_vickia_base_only_identity_rules_do_not_receive_normal_flow_override():
     source = _method_source("App", "_identity_instruction")
-    base_only_return = source.index('return "\\\\n\\\\n" + instruction')
+    base_only_return = source.index('return "', source.index("if base_only:"))
     normal_priority = source.index("JERARQUÍA OBLIGATORIA DE IDENTIDAD PARA EL FLUJO NORMAL")
     assert base_only_return < normal_priority
     assert "En este paso previo VickIA conserva exactamente el tono y subtono originales de BASE" in source
