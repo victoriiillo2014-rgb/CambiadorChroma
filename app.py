@@ -671,7 +671,28 @@ class App(PromptMixin, BaseTk):
                 "En este paso previo VickIA conserva exactamente el cabello original de BASE; "
                 "no se aplica todavía ninguna referencia PEINADO.\n"
             )
-        return "\n\n" + instruction
+        normal_identity_priority = (
+            "JERARQUÍA OBLIGATORIA DE IDENTIDAD PARA EL FLUJO NORMAL — "
+            "La fotografía BASE es la única fuente de identidad de la persona y tiene prioridad "
+            "sobre todas las referencias. La imagen BASE adjunta (original.jpg o mono.jpg, según "
+            "la preparación técnica) es la misma fotografía original y debe seguir siendo la "
+            "persona representada en el resultado. Conserva inequívocamente su rostro real: "
+            "forma y proporciones faciales, distancia y forma de los ojos, cejas, nariz, labios, "
+            "mandíbula, pómulos, expresión, edad aparente, gafas, pecas, lunares y demás rasgos "
+            "individuales visibles. No sustituyas, recrees como otra persona, embellezcas, "
+            "rejuvenezcas, estilices ni mezcles su cara con la de ninguna referencia. "
+            "Conserva también exactamente el tono y subtono originales de la piel de BASE "
+            "en rostro y todo el cuerpo visible: claridad u oscuridad, matiz, calidez, rosado "
+            "y variaciones naturales. La iluminación puede integrarse en la escena, pero no "
+            "puede cambiar la identidad ni aclarar, oscurecer, broncear o recolorear la piel. "
+            "Cada referencia aporta exclusivamente el atributo para el que fue seleccionada; "
+            "nunca aporta identidad, rostro ni tono de piel. Solo se permite modificar un rasgo "
+            "cuando el usuario haya seleccionado expresamente ese cambio; en tal caso cambia "
+            "únicamente ese rasgo y conserva todos los demás. Si una instrucción secundaria "
+            "parece contradecir esta jerarquía, prevalece BASE para identidad y piel. "
+            "Esta regla se aplica a todas las fases y a cada continuación del flujo normal.\\n\\n"
+        )
+        return "\\n\\n" + normal_identity_priority + instruction
     def __init__(self):
         super().__init__()
         self._start_hidden = os.environ.get("CAMBIADOR_START_HIDDEN") == "1"
