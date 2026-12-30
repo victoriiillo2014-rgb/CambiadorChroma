@@ -278,6 +278,10 @@ def analyze_base_and_hair(
         base_multi = multiclass_segmenter.segment(base_mp_image)
         skin = _analyze_skin(base_image, base_multi)
         base_hair_result = None
+        if include_visual_maps and hairstyle_reference is not None:
+            if progress:
+                progress('Segmentando el cabello original de BASE para excluirlo de la máscara facial y corporal…')
+            base_hair_result = hair_segmenter.segment(base_mp_image)
     except PreparationError:
         raise
     except Exception as exc:
