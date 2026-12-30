@@ -580,7 +580,9 @@ class App(PromptMixin, BaseTk):
                 messages.put(("finished", None))
 
         try:
-            self._set_busy_message("Iniciando el análisis local de identidad y cabello…")
+            self._set_busy_message(
+                "Analizando rostro, identidad y tono de piel de la persona BASE…"
+            )
             worker = threading.Thread(
                 target=analyze,
                 name="Cambiador-analisis-identidad",
@@ -589,18 +591,33 @@ class App(PromptMixin, BaseTk):
             worker.start()
 
             finished = tk.BooleanVar(master=self, value=False)
+            progress_state = {
+                "next_message_at": time.monotonic() + 1.5,
+                "worker_finished": False,
+            }
 
             def process_messages():
+                # Cada fase permanece visible al menos 1,5 segundos para poder leerla.
+                # El análisis sigue en segundo plano y Tk continúa atendiendo la interfaz.
+                remaining = progress_state["next_message_at"] - time.monotonic()
+                if remaining > 0:
+                    try:
+                        self.after(max(40, min(150, int(remaining * 1000)), process_messages)
+                    except tk.TclError:
+                        finished.set(True)
+                    return
+
                 try:
-                    while True:
-                        kind, payload = messages.get_nowait()
-                        if kind == "progress":
-                            self._set_busy_message(payload)
-                        elif kind == "finished":
-                            finished.set(True)
-                            return
+                    kind, payload = messages.get_nowait()
+                    if kind == "progress":
+                        self._set_busy_message(payload)
+                        progress_state["next_message_at"] = time.monotonic() + 1.5
+                    elif kind == "finished":
+                        finished.set(True)
+                        return
                 except queue.Empty:
                     pass
+
                 try:
                     self.after(80, process_messages)
                 except tk.TclError:
