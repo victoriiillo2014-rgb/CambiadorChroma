@@ -190,8 +190,12 @@ def prepare_structure_map(base_image: Image.Image, pose_image=None, background_i
             source_label = "persona detectada en FONDO"
     if source_points is None:
         if progress:
-            progress("No hay una persona detectable en FONDO; conservando la postura observable de BASE…")
+            if background_image is not None:
+                progress("No se detectó una persona fiable en FONDO; usando la postura observable de BASE…")
+            else:
+                progress("No hay referencia POSE ni FONDO; usando la postura observable de BASE…")
         source_points = base_points
+        source_image = base_image
         source_label = "fotografía BASE"
     if progress:
         progress("Midiendo proporciones anatómicas visibles de BASE; sin completar zonas ocultas…")
