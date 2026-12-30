@@ -624,16 +624,13 @@ class App(PromptMixin, BaseTk):
             result = outcome["result"]
             self._prepared_base_image = result["prepared_base_image"] if include_visual_maps else None
             if include_visual_maps:
-                if pose_image is not None:
-                    pose_item = next((item for item in full_order if item.get("filename") == "pose.jpg"), None)
-                    if pose_item is None:
-                        raise PreparationError(
-                            "MAPA DE POSE",
-                            "Hay una referencia POSE seleccionada, pero no aparece pose.jpg en los adjuntos.",
-                        )
+                pose_item = next((item for item in full_order if item.get("filename") == "pose.jpg"), None)
+                if pose_image is not None and pose_item is not None:
                     pose_item["image"] = result["prepared_structure_map"]
                     pose_item["label"] = "Esqueleto técnico de POSE + proporciones visibles de BASE"
                 else:
+                    if pose_image is not None:
+                        result["instruction"] = result["instruction"].replace("pose.jpg", "mapa_estructura.jpg")
                     structure_item = {
                         "filename": "mapa_estructura.jpg",
                         "label": "Mapa técnico de postura y proporciones observables de BASE",
