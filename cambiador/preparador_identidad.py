@@ -229,6 +229,27 @@ def _analyze_hair(image: Image.Image, hair_result, multiclass_result):
         ) from exc
 
 
+def _prepare_masked_base(image: Image.Image, multiclass_result, hair_result, include_hair: bool):
+    from PIL import ImageFilter
+    width, height = image.size
+    face_skin = _resized_mask(_confidence(multiclass_result, 3), (width, height))
+    body_skin = _resized_mask(_confidence(multiclass_result, 2), (width, height))
+    score = np.maximum(face_skin, body_skin)
+    if include_hair:
+        hair = _resized_mask(_confidence(hair_result, 1), (width, height))
+        multi_hair = _resized_mask(_confidence(multiclass_result, 1), (width, height))
+        score = np.maximum(score, np.maximum(hair * 0.94, multi_hair))
+    alpha = np.clip((score - 0.18) / 0.58, 0.0, 1.0)
+    alpha = alpha * alpha * (3.0 - 2.0 * alpha)
+    alpha_image = Image.fromarray(np.clip(alpha * 255.0, 0, 255).astype(np.uint8), mode='L')
+    alpha_image = alpha_image.filter(ImageFilter.GaussianBlur(radius=max(0.7, min(width, height) / 1600.0)))
+    coverage = float(np.asarray(alpha_image, dtype=np.uint8).mean()) / 255.0
+    if coverage < 0.008:
+        raise ValueError('La segmentación no ha encontrado suficiente piel/cabello visible en BASE.')
+    prepared = Image.new('RGB', (width, height), (128, 128, 128))
+    prepared.paste(image.convert('RGB'), (0, 0), alpha_image)
+    return prepared, alpha_image
+
 def analyze_base_and_hair(
     base_image: Image.Image,
     hairstyle_reference: Image.Image | None = None,
@@ -248,6 +269,10 @@ def analyze_base_and_hair(
         base_mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
         base_multi = multiclass_segmenter.segment(base_mp_image)
         skin = _analyze_skin(base_image, base_multi)
+        if progress:
+            progress('Segmentando toda la piel visible de BASE: cara, cuello, brazos, manos y piernas...')
+            progress('Separando el cabello original de BASE para decidir qué zonas conservar...')
+        base_hair_result = hair_segmenter.segment(base_mp_image)
     except PreparationError:
         raise
     except Exception as exc:
@@ -302,7 +327,21 @@ def analyze_base_and_hair(
             ) from exc
 
     if progress:
-        progress("Preparando la información analizada y las referencias para la generación…")
+        progress("Creando la imagen técnica de BASE con piel visible aislada y fondo neutro...")
+    try:
+        prepared_base_image, base_mask = _prepare_masked_base(
+            base_image, base_multi, base_hair_result,
+            include_hair=(hairstyle_reference is None),
+        )
+    except Exception as exc:
+        raise PreparationError(
+            "MÁSCARA DE PIEL Y CABELLO DE BASE",
+            "No se ha podido crear una máscara fiable de las zonas visibles de BASE.",
+            exc,
+        ) from exc
+
+    if progress:
+        progress("Preparando la información analizada y las referencias para la generación...")
 
     skin_rgb = "#{:02X}{:02X}{:02X}".format(*skin["rgb"])
     hair_rgb = "#{:02X}{:02X}{:02X}".format(*hair["rgb"])
@@ -351,6 +390,8 @@ def analyze_base_and_hair(
     return {
         "instruction": instruction,
         "prepared_hairstyle_reference": prepared_reference,
+        "prepared_base_image": prepared_base_image,
+        "base_mask": base_mask,
         "face": face,
         "skin": skin,
         "hair": hair,
