@@ -5067,7 +5067,7 @@ class App(PromptMixin, BaseTk):
             # Después del paso previo VickIA, cada parte normal arranca de BASE
             # original. No se adjunta ni se menciona el resultado de VickIA.
             for index, (normal_prompt, order) in enumerate(composition_parts, start=1):
-                # VickIA y cada fase normal son envíos independientes: repetir el
+                # Cada fase normal es un envío independiente: repetir el
                 # análisis facial/identidad sobre la fotografía BASE antes de cada uno.
                 if not self._prepare_identity_for_generation(order):
                     raise RuntimeError(
