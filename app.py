@@ -544,7 +544,7 @@ class App(PromptMixin, BaseTk):
         if window is not None:
             window.close()
 
-    def _prepare_identity_for_generation(self, full_order, include_hairstyle=True, include_visual_maps=True):
+    def _prepare_identity_for_generation(self, full_order, include_hairstyle=True, include_visual_maps=True, continuation=False):
         """Analiza BASE y prepara PEINADO en un worker sin bloquear la interfaz."""
         from cambiador.preparador_identidad import (
             PreparationError, analyze_base_and_hair,
@@ -561,12 +561,17 @@ class App(PromptMixin, BaseTk):
         self._identity_preparation_active = True
         self._identity_analysis = None
         self._prepared_base_image = None
+        self._identity_is_continuation = continuation
         # Las imágenes se copian en el hilo de Tk; el worker recibe copias independientes.
         base_image = self.slots["base"].image.copy()
-        selected_hairstyle = self.slots["peinado"].image if include_hairstyle else None
+        selected_hairstyle = None
+        if include_hairstyle:
+            selected_hairstyle = self.slots["peinado"].image or getattr(self, "_generation_hairstyle_reference", None)
         hairstyle_image = selected_hairstyle.copy() if selected_hairstyle is not None else None
-        pose_image = self.slots["pose"].image.copy() if include_visual_maps and self.slots["pose"].image is not None else None
-        background_image = self.slots["fondo"].image.copy() if include_visual_maps and pose_image is None and self.slots["fondo"].image is not None else None
+        selected_pose = self.slots["pose"].image or getattr(self, "_generation_pose_reference", None)
+        pose_image = selected_pose.copy() if include_visual_maps and selected_pose is not None else None
+        selected_background = self.slots["fondo"].image or getattr(self, "_generation_background_reference", None)
+        background_image = selected_background.copy() if include_visual_maps and pose_image is None and selected_background is not None else None
         messages = queue.Queue()
         outcome = {}
 
