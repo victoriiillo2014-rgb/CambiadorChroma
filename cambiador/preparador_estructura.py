@@ -57,10 +57,11 @@ def _detect(image: Image.Image):
     result = _pose_landmarker().detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb))
     if not result.pose_landmarks:
         return None
-    return [
+    points = [
         (float(p.x), float(p.y), float(getattr(p, "visibility", 1.0)))
         for p in result.pose_landmarks[0]
     ]
+    return points if sum(1 for point in points if point[2] >= 0.35) >= 6 else None
 
 
 def _distance(points, a, b):
