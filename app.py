@@ -4069,6 +4069,11 @@ class App(PromptMixin, BaseTk):
             messagebox.showwarning("Falta la foto", "Sube primero la fotografía de PERSONA.", parent=self)
             getattr(self, "_close_generation_wait", lambda: None)()
             return
+        # Copias maestras: las referencias pueden desaparecer temporalmente al dividir paquetes.
+        self._generation_hairstyle_reference = self.slots["peinado"].image.copy() if self.slots["peinado"].image is not None else None
+        self._generation_pose_reference = self.slots["pose"].image.copy() if self.slots["pose"].image is not None else None
+        self._generation_background_reference = self.slots["fondo"].image.copy() if self.slots["fondo"].image is not None else None
+        self._generation_has_hairstyle = self._generation_hairstyle_reference is not None
         self._skip_vickia_preparation = not messagebox.askyesno(
             "Modo VickIA?",
             "¿Quieres activar el protocolo de preparación VickIA antes de generar?",
