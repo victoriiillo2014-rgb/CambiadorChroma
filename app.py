@@ -4315,7 +4315,7 @@ class App(PromptMixin, BaseTk):
 
         reference_count = len(references)
         total_photo_count = reference_count + 1
-        first_capacity, continuation_capacity = attachment_reference_capacities(first_reserved_attachments=1, continuation_reserved_attachments=1)
+        first_capacity, continuation_capacity = attachment_reference_capacities(first_reserved_attachments=1, continuation_reserved_attachments=3)
         if reference_count <= first_capacity:
             return self._copy_instructions_single()
         remaining = reference_count - first_capacity
@@ -4381,7 +4381,7 @@ class App(PromptMixin, BaseTk):
             self._set_busy_message("Preparando paquete común — analizando rostro e identidad de BASE…")
             if not self._prepare_identity_for_generation(full_order, include_visual_maps=False):
                 return
-            parts = self.build_prompts_multi_phase(full_order, first_reserved_attachments=1, continuation_reserved_attachments=1)
+            parts = self.build_prompts_multi_phase(full_order, first_reserved_attachments=1, continuation_reserved_attachments=3)
             refreshed_parts = []
             for phase_index, (prompt, order) in enumerate(parts, start=1):
                 package_label = "Preparando paquete común" if phase_index == 1 else f"Preparando paquete común {phase_index}"
@@ -4755,7 +4755,7 @@ class App(PromptMixin, BaseTk):
         original_skip_vickia = getattr(self, "_skip_vickia_preparation", True)
         try:
             self._skip_vickia_preparation = True
-            composition_parts = self.build_prompts_multi_phase(full_order)
+            composition_parts = self.build_prompts_multi_phase(full_order, first_reserved_attachments=1, continuation_reserved_attachments=3)
         except Exception as e:
             getattr(self, "_close_generation_wait", lambda: None)()
             messagebox.showerror(
