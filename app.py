@@ -629,6 +629,21 @@ class App(PromptMixin, BaseTk):
             result = outcome["result"]
             self._prepared_base_image = result["prepared_base_image"] if include_visual_maps else None
             if include_visual_maps:
+                if continuation:
+                    result["instruction"] = result["instruction"].replace(
+                        "La imagen BASE adjunta en este paquete es una copia técnica enmascarada:",
+                        "Se adjunta piel_base.jpg como guía auxiliar enmascarada de identidad facial y tono de piel de BASE:"
+                    )
+                    skin_item = {
+                        "filename": "piel_base.jpg",
+                        "label": "Máscara auxiliar de piel e identidad original de BASE; no usar como composición",
+                        "image": result["prepared_base_image"],
+                    }
+                    existing_skin = next((item for item in full_order if item.get("filename") == "piel_base.jpg"), None)
+                    if existing_skin is None:
+                        full_order.append(skin_item)
+                    else:
+                        existing_skin.update(skin_item)
                 pose_item = next((item for item in full_order if item.get("filename") == "pose.jpg"), None)
                 if pose_image is not None and pose_item is not None:
                     pose_item["image"] = result["prepared_structure_map"]
@@ -650,14 +665,26 @@ class App(PromptMixin, BaseTk):
             if hairstyle_image is not None:
                 matching = [
                     item for item in full_order
-                    if "peinado" in str(item.get("filename", "")).casefold()
+                    if str(item.get("filename", "")).casefold() in ("peinado.jpg", "peinado_continuacion.jpg")
                 ]
-                if not matching:
+                if matching:
+                    matching[0]["image"] = prepared
+                elif continuation:
+                    full_order.append({
+                        "filename": "peinado_continuacion.jpg",
+                        "label": "Cabello aislado de la referencia PEINADO para conservar el cambio en la continuación",
+                        "image": prepared,
+                    })
+                else:
                     raise PreparationError(
                         "PREPARACIÓN DE LA REFERENCIA PEINADO",
                         "Hay una foto PEINADO seleccionada, pero no aparece en la lista de adjuntos.",
                     )
-                matching[0]["image"] = prepared
+                if continuation:
+                    result["instruction"] += (
+                        "\\n- peinado_continuacion.jpg contiene exclusivamente el cabello aislado de la referencia PEINADO. "
+                        "Consérvalo; no recuperes el cabello original de BASE."
+                    )
             self._identity_analysis = result
             return True
 
