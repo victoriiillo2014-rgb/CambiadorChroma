@@ -641,6 +641,14 @@ class App(PromptMixin, BaseTk):
                         "La imagen BASE adjunta en este paquete es una copia técnica enmascarada:",
                         "Se adjunta piel_base.jpg como guía auxiliar enmascarada de identidad facial y tono de piel de BASE:"
                     )
+                    result["instruction"] = result["instruction"].replace(
+                        "cuando no se cambia el peinado, también el cabello visible",
+                        "en esta continuación la guía de piel no incluye el cabello; conserva el que aparece en la imagen intermedia"
+                    )
+                    result["instruction"] = result["instruction"].replace(
+                        "No hay referencia PEINADO: conserva el cabello de BASE tal como aparece, incluida su caída natural, raya, dirección, longitud, volumen, mechones y contorno. No inventes ni rediseñes nada.",
+                        "Conserva exactamente el cabello que ya aparece en la imagen intermedia; no restaures ni rediseñes el cabello original de BASE."
+                    )
                     skin_item = {
                         "filename": "piel_base.jpg",
                         "label": "Máscara auxiliar de piel e identidad original de BASE; no usar como composición",
