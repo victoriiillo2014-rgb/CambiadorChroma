@@ -8,6 +8,8 @@ Ejecutar: python app.py
 """
 
 import json
+import queue
+import threading
 import os
 # Esta distribución independiente usa su propia configuración y comienza limpia una sola vez.
 os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.86")
@@ -161,21 +163,23 @@ def _show_cambiador_info(parent, title, message):
 
 
 class AnimatedLoadingWindow:
-    """Pantalla modal que cubre Cambiador mientras termina el último clic."""
+    """Ventana de progreso independiente y no modal; nunca bloquea Windows."""
     def __init__(self, parent, message="Estoy trabajando. Espera un momento…"):
         self.parent = parent
         palette = _main_window_palette(parent)
         self._background = palette["background"]
         self._foreground = palette["foreground"]
         self.win = tk.Toplevel(parent)
-        self.win.overrideredirect(True)
+        self.win.title("Cambiador — proceso en curso")
         self.win.configure(bg=self._background)
-        self.win.attributes("-topmost", True)
+        self.win.resizable(False, False)
         parent.update_idletasks()
-        width = max(640, parent.winfo_width())
-        height = max(420, parent.winfo_height())
-        x, y = parent.winfo_rootx(), parent.winfo_rooty()
+        width, height = 560, 340
+        x = parent.winfo_rootx() + max(0, (parent.winfo_width() - width) // 2)
+        y = parent.winfo_rooty() + max(0, (parent.winfo_height() - height) // 2)
         self.win.geometry(f"{width}x{height}+{x}+{y}")
+        # La X minimiza la ventana: el análisis continúa y puede restaurarse desde la barra.
+        self.win.protocol("WM_DELETE_WINDOW", self.win.iconify)
         self.frames = []
         self._after_id = None
         resource_root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
@@ -190,12 +194,10 @@ class AnimatedLoadingWindow:
                         frame.thumbnail((148, 148), Image.Resampling.LANCZOS)
                         self.frames.append(ImageTk.PhotoImage(frame.copy()))
             else:
-                # Animación de relleno progresivo usando el icono oficial de Cambiador.
-                import sys
                 icon_candidates = [
                     Path(getattr(sys, "_MEIPASS", app_folder())) / "icono.ico",
                     app_folder() / "icono.ico",
-                    Path(__file__).resolve().with_name("icono.ico"),
+                    Path(__file__).resolve().parent / "icono.ico",
                 ]
                 icon_path = next((candidate for candidate in icon_candidates if candidate.is_file()), None)
                 if icon_path is not None:
@@ -211,48 +213,48 @@ class AnimatedLoadingWindow:
                         self.frames.append(ImageTk.PhotoImage(frame))
         except Exception:
             self.frames = []
-        content = tk.Frame(self.win, bg=self._background)
-        content.place(relx=0.5, rely=0.5, anchor="center")
+        content = tk.Frame(self.win, bg=self._background, padx=24, pady=20)
+        content.pack(fill="both", expand=True)
         self.image_label = tk.Label(content, bg=self._background, bd=0)
-        self.image_label.pack(pady=(0, 16))
+        self.image_label.pack(pady=(4, 16))
         self.message_label = tk.Label(
             content, text=message, bg=self._background, fg=self._foreground,
-            font=("Segoe UI", 12, "bold"), wraplength=min(620, width - 80), justify="center",
+            font=("Segoe UI", 12, "bold"), wraplength=480, justify="center",
         )
-        self.message_label.pack(padx=32, pady=(0, 8))
-        self.win.update_idletasks()
-        self.win.transient(parent)
-        self.win.lift()
-        self.win.grab_set()
-        self.win.focus_force()
+        self.message_label.pack(fill="x", padx=12, pady=(0, 12))
+        ttk.Label(content, text="Puedes minimizar esta ventana y seguir usando Windows.").pack()
         self._animate(0)
+
+    def exists(self):
+        try:
+            return bool(self.win.winfo_exists())
+        except tk.TclError:
+            return False
 
     def set_message(self, message):
         try:
-            if self.win.winfo_exists():
+            if self.exists():
                 self.message_label.configure(text=message)
-                self.win.update_idletasks()
-                self.win.update()
         except tk.TclError:
             pass
 
     def _animate(self, index):
-        if not self.frames or not self.win.winfo_exists():
-            return
-        self.image_label.configure(image=self.frames[index])
-        self._after_id = self.win.after(
-            75, self._animate, (index + 1) % len(self.frames)
-        )
+        try:
+            if not self.frames or not self.exists():
+                return
+            self.image_label.configure(image=self.frames[index])
+            self._after_id = self.win.after(
+                75, self._animate, (index + 1) % len(self.frames)
+            )
+        except tk.TclError:
+            self._after_id = None
 
     def close(self):
         try:
-            if self._after_id is not None:
+            if self._after_id is not None and self.exists():
                 self.win.after_cancel(self._after_id)
-            try:
-                self.win.grab_release()
-            except tk.TclError:
-                pass
-            self.win.destroy()
+            if self.exists():
+                self.win.destroy()
         except tk.TclError:
             pass
 
@@ -519,42 +521,100 @@ class App(PromptMixin, BaseTk):
             pass
 
     def _show_busy(self):
-        # No mostrar el modal hasta que empiece el análisis: antes pueden existir
-        # diálogos legítimos (por ejemplo, las opciones del paso previo VickIA).
-        self._busy_window = None
+        # La ventana solo aparece cuando llega el primer mensaje real de progreso.
+        # No se reinicia si otra acción entra en el bucle de eventos durante el análisis.
+        if getattr(self, "_identity_preparation_active", False):
+            return
+        if not hasattr(self, "_busy_window"):
+            self._busy_window = None
 
     def _set_busy_message(self, message):
         window = getattr(self, "_busy_window", None)
-        if window is None:
+        if window is None or not window.exists():
             self._busy_window = AnimatedLoadingWindow(self, message)
-            self.attributes("-disabled", True)
-            self.update()
         else:
             window.set_message(message)
 
     def _hide_busy(self):
+        # Una acción reentrante no debe cerrar la ventana de progreso del análisis activo.
+        if getattr(self, "_identity_preparation_active", False):
+            return
         window = getattr(self, "_busy_window", None)
         self._busy_window = None
         if window is not None:
             window.close()
-        try:
-            self.attributes("-disabled", False)
-            self.update_idletasks()
-        except tk.TclError:
-            pass
 
     def _prepare_identity_for_generation(self, full_order):
-        """Analiza BASE y prepara PEINADO antes de crear los adjuntos."""
+        """Analiza BASE y prepara PEINADO en un worker sin bloquear la interfaz."""
         from cambiador.preparador_identidad import (
             PreparationError, analyze_base_and_hair,
         )
-        try:
-            base_image = self.slots["base"].image
-            hairstyle_image = self.slots["peinado"].image
-            result = analyze_base_and_hair(
-                base_image, hairstyle_image, progress=self._set_busy_message
+
+        if getattr(self, "_identity_preparation_active", False):
+            messagebox.showwarning(
+                "Análisis en curso",
+                "La preparación de identidad y cabello ya está trabajando. Espera a que termine.",
+                parent=self,
             )
-            self._identity_analysis = result
+            return False
+
+        self._identity_preparation_active = True
+        self._identity_analysis = None
+        # Las imágenes se copian en el hilo de Tk; el worker recibe copias independientes.
+        base_image = self.slots["base"].image.copy()
+        selected_hairstyle = self.slots["peinado"].image
+        hairstyle_image = selected_hairstyle.copy() if selected_hairstyle is not None else None
+        messages = queue.Queue()
+        outcome = {}
+
+        def analyze():
+            try:
+                outcome["result"] = analyze_base_and_hair(
+                    base_image,
+                    hairstyle_image,
+                    progress=lambda message: messages.put(("progress", message)),
+                )
+            except Exception as exc:
+                outcome["error"] = exc
+            finally:
+                messages.put(("finished", None))
+
+        try:
+            self._set_busy_message("Iniciando el análisis local de identidad y cabello…")
+            worker = threading.Thread(
+                target=analyze,
+                name="Cambiador-analisis-identidad",
+                daemon=True,
+            )
+            worker.start()
+
+            finished = tk.BooleanVar(master=self, value=False)
+
+            def process_messages():
+                try:
+                    while True:
+                        kind, payload = messages.get_nowait()
+                        if kind == "progress":
+                            self._set_busy_message(payload)
+                        elif kind == "finished":
+                            finished.set(True)
+                            return
+                except queue.Empty:
+                    pass
+                try:
+                    self.after(80, process_messages)
+                except tk.TclError:
+                    finished.set(True)
+
+            self.after(40, process_messages)
+            # wait_variable mantiene activo el bucle de eventos de Tk: la ventana
+            # principal y las demás aplicaciones siguen siendo accesibles.
+            self.wait_variable(finished)
+
+            if "error" in outcome:
+                raise outcome["error"]
+
+            result = outcome["result"]
             prepared = result["prepared_hairstyle_reference"]
             if hairstyle_image is not None:
                 matching = [
@@ -564,10 +624,12 @@ class App(PromptMixin, BaseTk):
                 if not matching:
                     raise PreparationError(
                         "PREPARACIÓN DE LA REFERENCIA PEINADO",
-                        "Hay una foto PEINADO seleccionada, pero no aparece en la lista de adjuntos."
+                        "Hay una foto PEINADO seleccionada, pero no aparece en la lista de adjuntos.",
                     )
                 matching[0]["image"] = prepared
+            self._identity_analysis = result
             return True
+
         except PreparationError as exc:
             self._identity_analysis = None
             messagebox.showerror(
@@ -585,6 +647,9 @@ class App(PromptMixin, BaseTk):
                 parent=self,
             )
             return False
+        finally:
+            self._identity_preparation_active = False
+
 
     def _identity_instruction(self, base_only=False):
         result = getattr(self, "_identity_analysis", None)
