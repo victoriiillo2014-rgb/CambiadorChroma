@@ -125,6 +125,23 @@ class PromptMixin:
         )
         return instruction + "\n\nINSTRUCCIONES CONCRETAS DE ESTA GENERACIÓN:\n\n" + str(prompt or "").strip()
 
+    @staticmethod
+    def hairstyle_identity_lock_line():
+        """Bloque común de identidad para PEINADO en modo normal y composición VickIA."""
+        return (
+            "BLOQUEO ABSOLUTO DE IDENTIDAD BASE CUANDO SE CAMBIA EL PEINADO — PRIORIDAD MÁXIMA Y NO NEGOCIABLE: "
+            "la persona que debe aparecer al final es exactamente la persona de la fotografía BASE, no la modelo de PEINADO ni una mezcla de ambas. "
+            "Reconstruye y conserva desde BASE el rostro completo y reconocible: forma y proporciones del cráneo y la cara, frente, sienes, pómulos, mandíbula, mentón, distancia y forma de los ojos, párpados, cejas, nariz, labios, boca, sonrisa, orejas, expresión, mirada, edad aparente, asimetrías, marcas particulares y textura, tono y subtono originales de la piel. "
+            "No basta con conservar una cara genéricamente parecida: debe seguir siendo identificable como la misma persona de BASE. "
+            "La referencia PEINADO tiene autoridad exclusiva sobre el cabello: corte, forma, raya, nacimiento solo en lo que sea necesario para adaptar el nuevo peinado, flequillo, mechones, dirección, caída, longitud, volumen, textura, ondas y rizos. "
+            "Toma de BASE la cabeza, el rostro, la piel y la identidad; toma de PEINADO únicamente el diseño capilar. No transfieras de PEINADO ningún rasgo facial, forma de cabeza, frente, cejas, ojos, nariz, labios, expresión, edad, maquillaje, piel, tono/subtono, cuerpo ni iluminación propia de su modelo. "
+            "Adapta el cabello seleccionado a la cabeza real de BASE, a su perspectiva, escala, orientación y línea facial; no adaptes ni remodeles la cara BASE para que se parezca a la modelo del peinado. "
+            "La preparación aislada del cabello es una referencia de atributo, no una persona alternativa. El fondo gris de esa preparación no forma parte del resultado. "
+            "Esta separación se aplica durante el análisis, la preparación, todas las fases intermedias y la composición final, tanto en el modo normal sin VickIA como en cualquier composición VickIA. "
+            "En VickIA, conserva la escena y la figura VickIA; inserta a la persona real de BASE en el papel correspondiente, manteniendo íntegra su identidad facial. "
+            "Si hay conflicto entre cualquier referencia, la iluminación de escena o una instrucción secundaria y la identidad facial de BASE, prevalece BASE. No embellezcas, rejuvenezcas, estilices ni regeneres la cara."
+        )
+
     def image_style_enabled(self):
         style_var = getattr(self, "image_style_var", None)
         style = style_var.get() if style_var is not None else "Fotorealista"
@@ -986,6 +1003,9 @@ class PromptMixin:
             "No lo rediseñes, reorganices, espejes, voltees, inviertas ni desplaces. Ninguna otra referencia "
             "puede influir en el cabello."
         )
+
+        if has_hair_reference:
+            prompt += "\\n\\n" + self.hairstyle_identity_lock_line()
 
         # Análisis previo obligatorio: razonar sobre la configuración completa antes de ejecutar.
         prompt += (
