@@ -147,7 +147,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path "$folder/Modelos_Prompts" | Out-Null
           New-Item -ItemType Directory -Force -Path "$folder/Diseños" | Out-Null
           @"
-          CAMBIADOR 1.86 — ANÁLISIS LOCAL DE IDENTIDAD, PIEL Y CABELLO
+          CAMBIADOR 1.86 — VENTANA DE PROGRESO CORREGIDA
 
           Ejecuta Cambiador.exe.
           Incorpora análisis local MediaPipe de geometría facial, tono/subtono orientativo de piel y segmentación del cabello.
@@ -164,5 +164,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Cambiador-1.86-ventana-progreso-corregida
-          path: Cambiador-1.86-analisis-identidad.zip
+          path: Cambiador-1.86-ventana-progreso-corregida.zip
           if-no-files-found: error
