@@ -167,3 +167,5 @@ jobs:
           name: Cambiador-1.86b-identidad-peinado
           path: Cambiador-1.86b-identidad-peinado.zip
           if-no-files-found: error
+
+# Rebuild 1.86b tras ajustar las pruebas de compatibilidad de versionado.
