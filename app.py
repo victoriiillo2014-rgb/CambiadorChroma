@@ -560,6 +560,7 @@ class App(PromptMixin, BaseTk):
 
         self._identity_preparation_active = True
         self._identity_analysis = None
+        self._prepared_base_image = None
         # Las imágenes se copian en el hilo de Tk; el worker recibe copias independientes.
         base_image = self.slots["base"].image.copy()
         selected_hairstyle = self.slots["peinado"].image if include_hairstyle else None
