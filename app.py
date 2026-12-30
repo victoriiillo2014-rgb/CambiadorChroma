@@ -590,6 +590,7 @@ class App(PromptMixin, BaseTk):
                     pose_reference=pose_image,
                     background_reference=background_image,
                     include_visual_maps=include_visual_maps,
+                    exclude_base_hair=continuation,
                 )
             except Exception as exc:
                 outcome["error"] = exc
