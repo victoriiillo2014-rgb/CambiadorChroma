@@ -83,10 +83,10 @@ class _ScenarioStateMachine(StateMachine):
     """Máquina de estados que enruta las cuatro combinaciones de referencias."""
 
     waiting = State("Esperando referencias", initial=True)
-    base_only = State("BASE sin POSE ni FONDO")
-    background_only = State("FONDO sin POSE")
-    pose_only = State("POSE sin FONDO")
-    pose_and_background = State("POSE y FONDO")
+    base_only = State("BASE sin POSE ni FONDO", final=True)
+    background_only = State("FONDO sin POSE", final=True)
+    pose_only = State("POSE sin FONDO", final=True)
+    pose_and_background = State("POSE y FONDO", final=True)
 
     select_base_only = waiting.to(base_only, cond="has_no_pose_or_background")
     select_background_only = waiting.to(background_only, cond="has_background_only")
