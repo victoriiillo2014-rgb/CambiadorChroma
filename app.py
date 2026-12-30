@@ -4318,7 +4318,7 @@ class App(PromptMixin, BaseTk):
         try:
             self._progress_package_label = "Preparando paquete común"
             self._set_busy_message("Preparando paquete común — analizando rostro e identidad de BASE…")
-            if not self._prepare_identity_for_generation(full_order):
+            if not self._prepare_identity_for_generation(full_order, include_visual_maps=False):
                 return
             parts = self.build_prompts_multi_phase(full_order)
             refreshed_parts = []
@@ -4380,7 +4380,7 @@ class App(PromptMixin, BaseTk):
                     base_filename = (
                         "original.jpg" if self.base_is_normal or self._is_persona_nail_only_request() else "mono.jpg"
                     )
-                    self.slots["base"].image.convert("RGB").save(
+                    (self._prepared_base_image if getattr(self, "_prepared_base_image", None) is not None else self.slots["base"].image).convert("RGB").save(
                         phase_dir / base_filename, "JPEG", quality=100, subsampling=0, optimize=True
                     )
                 for item in order:
@@ -4685,7 +4685,7 @@ class App(PromptMixin, BaseTk):
 
         self._progress_package_label = "Preparando paquete VickIA"
         self._set_busy_message("Preparando paquete VickIA — analizando rostro e identidad de BASE…")
-        if not self._prepare_identity_for_generation(full_order, include_hairstyle=False):
+        if not self._prepare_identity_for_generation(full_order, include_hairstyle=False, include_visual_maps=False):
             return
 
         self._set_busy_message("Preparando paquete VickIA — organizando escenario, referencias e instrucciones…")
@@ -5111,7 +5111,7 @@ class App(PromptMixin, BaseTk):
                 phase_dirs.append(phase_dir)
                 self.write_general_visual_rules_files(phase_dir)
                 if index == 1:
-                    self.slots["base"].image.convert("RGB").save(
+                    (self._prepared_base_image if getattr(self, "_prepared_base_image", None) is not None else self.slots["base"].image).convert("RGB").save(
                         phase_dir / "original.jpg",
                         "JPEG", quality=100, subsampling=0, optimize=True,
                     )
@@ -5244,7 +5244,7 @@ class App(PromptMixin, BaseTk):
             package_dir = create_model_package(self.cfg)
             self._pending_package_cleanup = package_dir
             self.write_general_visual_rules_files(package_dir)
-            self.slots["base"].image.convert("RGB").save(
+            (self._prepared_base_image if getattr(self, "_prepared_base_image", None) is not None else self.slots["base"].image).convert("RGB").save(
                 package_dir / base_filename, "JPEG", quality=100, subsampling=0, optimize=True
             )
             for item in order:
