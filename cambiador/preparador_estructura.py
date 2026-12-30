@@ -74,7 +74,10 @@ def _mean(values):
     return float(np.mean(valid)) if valid else None
 
 
-def _measure_base(points):
+def _measure_base(points, image_size=None):
+    if image_size:
+        width, height = image_size
+        points = [(x * width, y * height, visibility) for x, y, visibility in points]
     shoulder = _distance(points, 11, 12)
     hip = _distance(points, 23, 24)
     mid_shoulder = ((points[11][0] + points[12][0]) / 2, (points[11][1] + points[12][1]) / 2, min(points[11][2], points[12][2]))
@@ -98,7 +101,7 @@ def _measure_base(points):
     return output
 
 
-def _draw_map(pose_points, source_label, measurements):
+def _draw_map(pose_points, source_label, measurements, source_size=None):
     width, height = 1440, 900
     image = Image.new("RGB", (width, height), (245, 246, 248))
     draw = ImageDraw.Draw(image)
@@ -117,13 +120,18 @@ def _draw_map(pose_points, source_label, measurements):
     if pose_points:
         visible = [p for p in pose_points if p[2] >= 0.35]
         if visible:
-            min_x = min(p[0] for p in visible); max_x = max(p[0] for p in visible)
-            min_y = min(p[1] for p in visible); max_y = max(p[1] for p in visible)
-            span_x = max(max_x - min_x, 0.12); span_y = max(max_y - min_y, 0.12)
+            source_width, source_height = source_size or (1, 1)
+            pixel_points = [(p[0] * source_width, p[1] * source_height, p[2]) for p in pose_points]
+            visible_pixels = [p for p in pixel_points if p[2] >= 0.35]
+            min_x = min(p[0] for p in visible_pixels); max_x = max(p[0] for p in visible_pixels)
+            min_y = min(p[1] for p in visible_pixels); max_y = max(p[1] for p in visible_pixels)
+            span_x = max(max_x - min_x, 1.0); span_y = max(max_y - min_y, 1.0)
+            scale = min((panel_w - 110) / span_x, (panel_h - 125) / span_y)
+            offset_x = left + 55 + ((panel_w - 110) - span_x * scale) / 2
+            offset_y = top + 75 + ((panel_h - 125) - span_y * scale) / 2
             def xy(index):
-                x, y, _ = pose_points[index]
-                return (left + 55 + (x - min_x) / span_x * (panel_w - 110),
-                        top + 75 + (y - min_y) / span_y * (panel_h - 125))
+                x, y, _ = pixel_points[index]
+                return (offset_x + (x - min_x) * scale, offset_y + (y - min_y) * scale)
             for a, b in POSE_CONNECTIONS:
                 if pose_points[a][2] >= 0.35 and pose_points[b][2] >= 0.35:
                     draw.line((xy(a), xy(b)), fill=(35, 105, 165), width=7)
@@ -154,11 +162,13 @@ def prepare_structure_map(base_image: Image.Image, pose_image=None, background_i
         progress("Analizando articulaciones y visibilidad corporal de la fotografía BASE…")
     base_points = _detect(base_image)
     source_points = None
+    source_image = base_image
     source_label = "fotografía BASE"
     if pose_image is not None:
         if progress:
             progress("Extrayendo el esqueleto de la referencia POSE…")
         source_points = _detect(pose_image)
+        source_image = pose_image
         source_label = "referencia POSE"
         if source_points is None:
             raise RuntimeError("La referencia POSE está cargada, pero no se ha detectado un esqueleto fiable.")
@@ -167,6 +177,7 @@ def prepare_structure_map(base_image: Image.Image, pose_image=None, background_i
             progress("Buscando una persona y su esqueleto en la fotografía FONDO…")
         source_points = _detect(background_image)
         if source_points is not None:
+            source_image = background_image
             source_label = "persona detectada en FONDO"
     if source_points is None:
         if progress:
@@ -175,7 +186,7 @@ def prepare_structure_map(base_image: Image.Image, pose_image=None, background_i
         source_label = "fotografía BASE"
     if progress:
         progress("Midiendo proporciones anatómicas visibles de BASE; sin completar zonas ocultas…")
-    measurements = _measure_base(base_points) if base_points is not None else {
+    measurements = _measure_base(base_points, base_image.size) if base_points is not None else {
         "anchura de hombros / longitud de torso": None,
         "anchura de caderas / anchura de hombros": None,
         "brazos y antebrazos": None,
@@ -183,7 +194,7 @@ def prepare_structure_map(base_image: Image.Image, pose_image=None, background_i
     }
     if progress:
         progress("Dibujando el mapa de esqueleto y la rejilla proporcional…")
-    return _draw_map(source_points, source_label, measurements), {
+    return _draw_map(source_points, source_label, measurements, source_image.size), {
         "pose_source": source_label,
         "base_proportions": measurements,
         "base_pose_detected": base_points is not None,
