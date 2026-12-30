@@ -313,8 +313,6 @@ def analyze_base_and_hair(
         if progress:
             progress("Observando longitud, color y caída del pelo de la persona BASE…")
         try:
-            if progress:
-                progress('Observando longitud, color y caída del pelo de la persona BASE…')
             base_hair_result = hair_segmenter.segment(base_mp_image)
             hair = _analyze_hair(base_image, base_hair_result, base_multi)
             prepared_reference = None
