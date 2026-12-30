@@ -85,6 +85,7 @@ jobs:
           --collect-all google.genai
           --collect-all keyring
           --collect-all mediapipe
+          --collect-all matplotlib
           --collect-submodules mediapipe.tasks
           --hidden-import mediapipe.python._framework_bindings
           --hidden-import mediapipe.tasks.python.vision.image_segmenter
@@ -96,7 +97,6 @@ jobs:
           --exclude-module jax
           --exclude-module jaxlib
           --exclude-module scipy
-          --exclude-module matplotlib
           --exclude-module sounddevice
           --exclude-module sentencepiece
           --copy-metadata keyring
@@ -109,6 +109,7 @@ jobs:
           $files = Get-ChildItem $root -Recurse -File
           $checks = @{
             'ImageSegmenter' = ($files | Where-Object { $_.Name -eq 'image_segmenter.py' }).Count -gt 0
+            'matplotlib' = ($files | Where-Object { $_.Name -like 'matplotlib*.py' -or $_.DirectoryName -match 'matplotlib' }).Count -gt 0
             'bindings nativos MediaPipe' = ($files | Where-Object { $_.Name -like '_framework_bindings*.pyd' }).Count -gt 0
             'modelo hair_segmenter' = ($files | Where-Object { $_.Name -eq 'hair_segmenter.tflite' }).Count -gt 0
             'modelo selfie_multiclass' = ($files | Where-Object { $_.Name -eq 'selfie_multiclass_256x256.tflite' }).Count -gt 0
