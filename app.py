@@ -718,11 +718,11 @@ class App(PromptMixin, BaseTk):
             if getattr(self, "_identity_is_continuation", False):
                 prefix = (
                     "CONTINUACIÓN: IMAGEN 1 ES EL RESULTADO INTERMEDIO DE LA PARTE ANTERIOR y es la base de composición que debes continuar. "
-                    "piel_base.jpg es únicamente una guía auxiliar de identidad facial y tono de piel original de BASE; no la uses como lienzo ni sustituyas con ella la imagen intermedia.\\n\\n"
+                    "piel_base.jpg es únicamente una guía auxiliar de identidad facial y tono de piel original de BASE; no la uses como lienzo ni sustituyas con ella la imagen intermedia.\n\n"
                 )
             else:
                 prefix = (
-                    "IMPORTANTE: IMAGEN 1 / BASE NO ES LA FOTOGRAFÍA COMPLETA ORIGINAL. Es una copia técnica enmascarada que sustituye a BASE en este flujo normal: conserva los píxeles originales de la cara y de toda la piel visible y, si no se ha seleccionado PEINADO, también el cabello. Las zonas grises no contienen datos visuales y no deben inventarse. La fotografía completa original no se adjunta a Google.\\n\\n"
+                    "IMPORTANTE: IMAGEN 1 / BASE NO ES LA FOTOGRAFÍA COMPLETA ORIGINAL. Es una copia técnica enmascarada que sustituye a BASE en este flujo normal: conserva los píxeles originales de la cara y de toda la piel visible y, si no se ha seleccionado PEINADO, también el cabello. Las zonas grises no contienen datos visuales y no deben inventarse. La fotografía completa original no se adjunta a Google.\n\n"
                 )
             instruction = prefix + instruction
         if base_only:
