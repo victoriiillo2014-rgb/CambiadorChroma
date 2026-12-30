@@ -97,3 +97,14 @@ def test_continuation_repeats_skin_pose_and_hairstyle_guides_without_replacing_i
     assert 'continuation_reserved_attachments=3' in app
     assert 'IMAGEN 1 ES EL RESULTADO INTERMEDIO' in app
     assert 'exclude_base_hair=continuation' in app
+
+
+def test_face_oval_mask_preserves_face_pixels_even_if_skin_classes_miss_them():
+    image = Image.new('RGB', (64, 64), (180, 110, 90))
+    zero = np.zeros((64, 64), dtype=np.float32)
+    multi = _Result([zero, zero, zero, zero, zero, zero])
+    hair = _Result([zero, zero])
+    face = {'face_outline': [(0.25, 0.25), (0.75, 0.25), (0.75, 0.75), (0.25, 0.75)]}
+    prepared, _ = identity._prepare_masked_base(image, multi, hair, include_hair=False, face_measurements=face)
+    assert prepared.getpixel((32, 32)) == (180, 110, 90)
+    assert prepared.getpixel((4, 4)) == (128, 128, 128)
