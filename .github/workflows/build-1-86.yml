@@ -1,4 +1,4 @@
-name: Cambiador 1.86d2 — máscaras, pose y anatomía
+name: Cambiador 1.86e — gestor inteligente de escenarios
 
 on:
   push:
@@ -94,6 +94,7 @@ jobs:
           tests/test_185b3_hair_vickia_separation.py
           tests/test_186_identity_preparation.py
           tests/test_186d_masks_pose_anatomy.py
+          tests/test_186e_scenario_router.py
           tests/test_186b_hair_identity_lock.py
           tests/test_186_nonmodal_progress.py
           tests/test_generador2_modular.py
@@ -116,6 +117,7 @@ jobs:
           --add-data "cambiador;cambiador"
           --collect-all google.genai
           --collect-all keyring
+          --collect-all statemachine
           --collect-all mediapipe
           --collect-all matplotlib
           --collect-submodules mediapipe.tasks
@@ -156,17 +158,17 @@ jobs:
           $checks.GetEnumerator() | ForEach-Object { Write-Host ($_.Key + ': ' + $_.Value) }
           if (($checks.Values | Where-Object { -not $_ }).Count -gt 0) { throw 'Faltan componentes de MediaPipe en el paquete portable.' }
 
-      - name: Preparar ZIP Cambiador 1.86d2
+      - name: Preparar ZIP Cambiador 1.86e
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $folder = 'paquete/Cambiador 1.86d2 Mascaras pose anatomia'
+          $folder = 'paquete/Cambiador 1.86e Gestor inteligente de escenarios'
           New-Item -ItemType Directory -Force -Path $folder | Out-Null
           Copy-Item 'dist/Cambiador/*' $folder -Recurse -Force
           New-Item -ItemType Directory -Force -Path "$folder/Modelos_Prompts" | Out-Null
           New-Item -ItemType Directory -Force -Path "$folder/Diseños" | Out-Null
           @"
-          CAMBIADOR 1.86d2 — MÁSCARAS, POSE Y ANATOMÍA
+          CAMBIADOR 1.86e — MÁSCARAS, POSE Y ANATOMÍA
 
           Ejecuta Cambiador.exe.
           Incorpora análisis local MediaPipe de rostro, piel visible, cabello y Pose Landmarker Lite.
@@ -177,13 +179,13 @@ jobs:
           VickIA permanece intacta; su paso previo conserva la fotografía original de BASE.
           Se mantienen los recursos y dependencias del paquete portable; no se reduce calidad ni contenido.
           "@ | Set-Content -Path "$folder/LEEME.txt" -Encoding utf8
-          Compress-Archive -Path "$folder/*" -DestinationPath 'Cambiador-1.86d2-mascaras-pose-anatomia.zip' -Force
+          Compress-Archive -Path "$folder/*" -DestinationPath 'Cambiador-1.86e-mascaras-pose-anatomia.zip' -Force
 
       - name: Publicar ZIP candidato
         uses: actions/upload-artifact@v4
         with:
-          name: Cambiador-1.86d2-mascaras-pose-anatomia
-          path: Cambiador-1.86d2-mascaras-pose-anatomia.zip
+          name: Cambiador-1.86e-mascaras-pose-anatomia
+          path: Cambiador-1.86e-mascaras-pose-anatomia.zip
           if-no-files-found: error
 
-# Build 1.86d2: máscaras de piel/cabello, esqueleto de pose y proporciones observables.
+# Build 1.86e: máscaras de piel/cabello, esqueleto de pose y proporciones observables.

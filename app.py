@@ -577,7 +577,16 @@ class App(PromptMixin, BaseTk):
         selected_background = getattr(self, "_generation_background_reference", None)
         if selected_background is None:
             selected_background = self.slots["fondo"].image
-        background_image = selected_background.copy() if include_visual_maps and pose_image is None and selected_background is not None else None
+        from cambiador.preparador_escenarios import build_scenario_plan
+        scenario_plan = build_scenario_plan(
+            has_pose=pose_image is not None,
+            has_background=include_visual_maps and selected_background is not None,
+        )
+        background_image = (
+            selected_background.copy()
+            if include_visual_maps and scenario_plan.use_background_reference and selected_background is not None
+            else None
+        )
         messages = queue.Queue()
         outcome = {}
 

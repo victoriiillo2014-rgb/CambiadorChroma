@@ -416,6 +416,13 @@ def analyze_base_and_hair(
             "natural, raya, dirección, longitud, volumen, mechones y contorno. No inventes ni rediseñes nada.\n"
         )
     )
+    from cambiador.preparador_escenarios import build_scenario_plan
+    scenario_plan = build_scenario_plan(
+        has_pose=pose_reference is not None,
+        has_background=background_reference is not None,
+    )
+    instruction += scenario_plan.generation_guidance
+
     structure_map = None
     structure_info = None
     if include_visual_maps:
@@ -444,6 +451,7 @@ def analyze_base_and_hair(
         "base_mask": base_mask,
         "prepared_structure_map": structure_map,
         "structure_info": structure_info,
+        "scenario_plan": scenario_plan.as_dict(),
         "face": face,
         "skin": skin,
         "hair": hair,
