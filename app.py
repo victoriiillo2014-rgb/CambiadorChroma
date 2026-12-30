@@ -595,7 +595,8 @@ class App(PromptMixin, BaseTk):
                     while True:
                         kind, payload = messages.get_nowait()
                         if kind == "progress":
-                            self._set_busy_message(payload)
+                            stage = getattr(self, "_progress_package_label", "Preparando generación")
+                            self._set_busy_message(f"{stage} — {payload}")
                         elif kind == "finished":
                             finished.set(True)
                             return
@@ -4298,13 +4299,15 @@ class App(PromptMixin, BaseTk):
         save_config(self.cfg)
 
         try:
+            self._progress_package_label = "Preparando paquete común"
             self._set_busy_message("Preparando paquete común — analizando rostro e identidad de BASE…")
             if not self._prepare_identity_for_generation(full_order):
                 return
             parts = self.build_prompts_multi_phase(full_order)
             refreshed_parts = []
             for phase_index, (prompt, order) in enumerate(parts, start=1):
-                package_label = "paquete común" if phase_index == 1 else f"paquete común {phase_index}"
+                package_label = "Preparando paquete común" if phase_index == 1 else f"Preparando paquete común {phase_index}"
+                self._progress_package_label = package_label
                 self._set_busy_message(f"Preparando {package_label} — repitiendo el análisis facial y las máscaras necesarias…")
                 # Cada envío vuelve a ejecutar el análisis REAL de identidad sobre BASE.
                 # La referencia PEINADO se toma de nuevo de la ranura original, no de
@@ -4663,6 +4666,7 @@ class App(PromptMixin, BaseTk):
         }
         save_config(self.cfg)
 
+        self._progress_package_label = "Preparando paquete VickIA"
         self._set_busy_message("Preparando paquete VickIA — analizando rostro e identidad de BASE…")
         if not self._prepare_identity_for_generation(full_order):
             return
@@ -5072,7 +5076,8 @@ class App(PromptMixin, BaseTk):
             # Después del paso previo VickIA, cada parte normal arranca de BASE
             # original. No se adjunta ni se menciona el resultado de VickIA.
             for index, (normal_prompt, order) in enumerate(composition_parts, start=1):
-                package_label = "paquete común" if index == 1 else f"paquete común {index}"
+                package_label = "Preparando paquete común" if index == 1 else f"Preparando paquete común {index}"
+                self._progress_package_label = package_label
                 self._set_busy_message(f"Preparando {package_label} — analizando de nuevo rostro, identidad y referencias…")
                 # Cada fase normal es un envío independiente: repetir el
                 # análisis facial/identidad sobre la fotografía BASE antes de cada uno.
@@ -5204,6 +5209,7 @@ class App(PromptMixin, BaseTk):
         }
         save_config(self.cfg)
         prompt, order = self.build_prompt()
+        self._progress_package_label = "Preparando paquete común"
         self._set_busy_message("Preparando paquete común — analizando rostro e identidad de BASE…")
         if not self._prepare_identity_for_generation(order):
             return
