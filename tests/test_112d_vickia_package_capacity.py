@@ -13,7 +13,7 @@ PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
 class VickiaPackageCapacityTests(unittest.TestCase):
     def test_independent_distribution_starts_clean_once_and_reports_1_86(self):
         self.assertIn(
-            'os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.86")',
+            'os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.86d")',
             APP,
         )
         self.assertIn(
@@ -31,7 +31,7 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         start = APP.index("    def _copy_clothed_base_two_step(")
         end = APP.index("    def _copy_instructions_single(", start)
         method = APP[start:end]
-        self.assertIn("composition_parts = self.build_prompts_multi_phase(full_order)", method)
+        self.assertIn("composition_parts = self.build_prompts_multi_phase(full_order, first_reserved_attachments=1, continuation_reserved_attachments=3)", method)
         self.assertNotIn("initial_image_is_continuation=True", method)
         self.assertIn('phase_dir = package_dir / f"Flujo_normal_{index}"', method)
         self.assertIn('phase_dir / "original.jpg"', method)
