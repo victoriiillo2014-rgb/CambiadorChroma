@@ -1,0 +1,190 @@
+"""Mapas estructurales auxiliares: esqueleto de pose y proporciones observables de BASE.
+
+No reconstruye partes ocultas. Cada medida exige landmarks visibles con confianza suficiente.
+"""
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+import sys
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+POSE_MODEL = "pose_landmarker_lite.task"
+POSE_CONNECTIONS = (
+    (11, 12), (11, 13), (13, 15), (15, 17), (15, 19), (15, 21),
+    (12, 14), (14, 16), (16, 18), (16, 20), (16, 22),
+    (11, 23), (12, 24), (23, 24), (23, 25), (25, 27), (27, 29),
+    (29, 31), (27, 31), (24, 26), (26, 28), (28, 30), (30, 32),
+    (28, 32), (0, 11), (0, 12),
+)
+
+
+def _model_path() -> Path:
+    roots = []
+    if getattr(sys, "frozen", False):
+        roots.append(Path(sys._MEIPASS))
+    roots.extend((Path(__file__).resolve().parent.parent, Path.cwd()))
+    for root in roots:
+        candidate = root / "assets" / "models" / POSE_MODEL
+        if candidate.is_file():
+            return candidate
+    raise FileNotFoundError(
+        f"No se encuentra assets/models/{POSE_MODEL}; no se puede generar el mapa de pose."
+    )
+
+
+@lru_cache(maxsize=1)
+def _pose_landmarker():
+    from mediapipe.tasks import python
+    from mediapipe.tasks.python import vision
+    options = vision.PoseLandmarkerOptions(
+        base_options=python.BaseOptions(model_asset_path=str(_model_path())),
+        running_mode=vision.RunningMode.IMAGE,
+        num_poses=1,
+        min_pose_detection_confidence=0.5,
+        min_pose_presence_confidence=0.5,
+        min_tracking_confidence=0.5,
+        output_segmentation_masks=False,
+    )
+    return vision.PoseLandmarker.create_from_options(options)
+
+
+def _detect(image: Image.Image):
+    import mediapipe as mp
+    rgb = np.ascontiguousarray(np.asarray(image.convert("RGB"), dtype=np.uint8))
+    result = _pose_landmarker().detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb))
+    if not result.pose_landmarks:
+        return None
+    return [
+        (float(p.x), float(p.y), float(getattr(p, "visibility", 1.0)))
+        for p in result.pose_landmarks[0]
+    ]
+
+
+def _distance(points, a, b):
+    if points[a][2] < 0.55 or points[b][2] < 0.55:
+        return None
+    return float(np.hypot(points[a][0] - points[b][0], points[a][1] - points[b][1]))
+
+
+def _mean(values):
+    valid = [v for v in values if v is not None]
+    return float(np.mean(valid)) if valid else None
+
+
+def _measure_base(points):
+    shoulder = _distance(points, 11, 12)
+    hip = _distance(points, 23, 24)
+    mid_shoulder = ((points[11][0] + points[12][0]) / 2, (points[11][1] + points[12][1]) / 2, min(points[11][2], points[12][2]))
+    mid_hip = ((points[23][0] + points[24][0]) / 2, (points[23][1] + points[24][1]) / 2, min(points[23][2], points[24][2]))
+    torso = _distance((mid_shoulder, mid_hip), 0, 1)
+    pairs = {
+        "anchura de hombros / longitud de torso": (shoulder, torso),
+        "anchura de caderas / anchura de hombros": (hip, shoulder),
+        "brazo superior izq. / anchura de hombros": (_distance(points, 11, 13), shoulder),
+        "antebrazo izq. / anchura de hombros": (_distance(points, 13, 15), shoulder),
+        "brazo superior der. / anchura de hombros": (_distance(points, 12, 14), shoulder),
+        "antebrazo der. / anchura de hombros": (_distance(points, 14, 16), shoulder),
+        "muslo izq. / longitud de torso": (_distance(points, 23, 25), torso),
+        "pantorrilla izq. / longitud de torso": (_distance(points, 25, 27), torso),
+        "muslo der. / longitud de torso": (_distance(points, 24, 26), torso),
+        "pantorrilla der. / longitud de torso": (_distance(points, 26, 28), torso),
+    }
+    output = {}
+    for label, (numerator, denominator) in pairs.items():
+        output[label] = round(numerator / denominator, 3) if numerator is not None and denominator and denominator > 1e-5 else None
+    return output
+
+
+def _draw_map(pose_points, source_label, measurements):
+    width, height = 1440, 900
+    image = Image.new("RGB", (width, height), (245, 246, 248))
+    draw = ImageDraw.Draw(image)
+    try:
+        font = ImageFont.truetype("arial.ttf", 22)
+        small = ImageFont.truetype("arial.ttf", 17)
+        heading = ImageFont.truetype("arial.ttf", 30)
+    except OSError:
+        font = small = heading = ImageFont.load_default()
+    draw.text((40, 28), "MAPA ESTRUCTURAL · SOLO INFORMACIÓN OBSERVABLE", fill=(20, 28, 38), font=heading)
+    draw.text((42, 78), f"Esqueleto extraído de: {source_label}", fill=(35, 45, 58), font=font)
+    # Panel de esqueleto: landmarks normalizados de la fuente de pose.
+    left, top, panel_w, panel_h = 40, 135, 620, 710
+    draw.rounded_rectangle((left, top, left + panel_w, top + panel_h), radius=18, fill=(255, 255, 255), outline=(190, 198, 208), width=2)
+    draw.text((left + 20, top + 18), "POSTURA", fill=(25, 35, 48), font=font)
+    if pose_points:
+        visible = [p for p in pose_points if p[2] >= 0.35]
+        if visible:
+            min_x = min(p[0] for p in visible); max_x = max(p[0] for p in visible)
+            min_y = min(p[1] for p in visible); max_y = max(p[1] for p in visible)
+            span_x = max(max_x - min_x, 0.12); span_y = max(max_y - min_y, 0.12)
+            def xy(index):
+                x, y, _ = pose_points[index]
+                return (left + 55 + (x - min_x) / span_x * (panel_w - 110),
+                        top + 75 + (y - min_y) / span_y * (panel_h - 125))
+            for a, b in POSE_CONNECTIONS:
+                if pose_points[a][2] >= 0.35 and pose_points[b][2] >= 0.35:
+                    draw.line((xy(a), xy(b)), fill=(35, 105, 165), width=7)
+            for i, p in enumerate(pose_points):
+                if p[2] >= 0.35:
+                    x, y = xy(i)
+                    draw.ellipse((x - 6, y - 6, x + 6, y + 6), fill=(220, 92, 70))
+    else:
+        draw.text((left + 25, top + 120), "No hay esqueleto fiable.", fill=(150, 45, 45), font=font)
+    # Panel anatómico: ratios medidos solo si todos los puntos necesarios son visibles.
+    right, right_w = 700, 700
+    draw.rounded_rectangle((right, top, right + right_w, top + panel_h), radius=18, fill=(255, 255, 255), outline=(190, 198, 208), width=2)
+    draw.text((right + 24, top + 18), "PROPORCIONES OBSERVADAS EN BASE", fill=(25, 35, 48), font=font)
+    draw.text((right + 24, top + 62), "Relaciones normalizadas; no son medidas físicas.", fill=(80, 90, 102), font=small)
+    y = top + 112
+    for label, value in measurements.items():
+        shown = f"{value:.3f}" if value is not None else "NO MEDIBLE (oculto / fuera de foto)"
+        draw.text((right + 24, y), label, fill=(35, 45, 58), font=small)
+        draw.text((right + 24, y + 25), shown, fill=(20, 105, 75) if value is not None else (145, 75, 55), font=small)
+        y += 56
+    draw.text((right + 24, top + panel_h - 48), "No se estiman ni completan zonas que BASE no muestra.", fill=(120, 55, 45), font=small)
+    return image
+
+
+def prepare_structure_map(base_image: Image.Image, pose_image=None, background_image=None, progress=None):
+    """Pose: POSE explícita > persona de FONDO > BASE. Anatomía: solo landmarks visibles de BASE."""
+    if progress:
+        progress("Analizando articulaciones y visibilidad corporal de la fotografía BASE…")
+    base_points = _detect(base_image)
+    source_points = None
+    source_label = "fotografía BASE"
+    if pose_image is not None:
+        if progress:
+            progress("Extrayendo el esqueleto de la referencia POSE…")
+        source_points = _detect(pose_image)
+        source_label = "referencia POSE"
+        if source_points is None:
+            raise RuntimeError("La referencia POSE está cargada, pero no se ha detectado un esqueleto fiable.")
+    elif background_image is not None:
+        if progress:
+            progress("Buscando una persona y su esqueleto en la fotografía FONDO…")
+        source_points = _detect(background_image)
+        if source_points is not None:
+            source_label = "persona detectada en FONDO"
+    if source_points is None:
+        if progress:
+            progress("No hay una persona detectable en FONDO; conservando la postura observable de BASE…")
+        source_points = base_points
+        source_label = "fotografía BASE"
+    if progress:
+        progress("Midiendo proporciones anatómicas visibles de BASE; sin completar zonas ocultas…")
+    measurements = _measure_base(base_points) if base_points is not None else {
+        "anchura de hombros / longitud de torso": None,
+        "anchura de caderas / anchura de hombros": None,
+        "brazos y antebrazos": None,
+        "muslos y pantorrillas": None,
+    }
+    if progress:
+        progress("Dibujando el mapa de esqueleto y la rejilla proporcional…")
+    return _draw_map(source_points, source_label, measurements), {
+        "pose_source": source_label,
+        "base_proportions": measurements,
+        "base_pose_detected": base_points is not None,
+    }
