@@ -1,0 +1,341 @@
+"""Análisis local de identidad, piel y cabello para Cambiador 1.86.
+
+Los modelos solo extraen medidas auxiliares de la fotografía. La autoridad visual
+sigue siendo la fotografía BASE; las estimaciones nunca autorizan embellecer,
+recolorear ni reconstruir rasgos.
+"""
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+import sys
+
+import numpy as np
+from PIL import Image
+
+FACE_MODEL = "face_landmarker.task"
+
+
+class PreparationError(RuntimeError):
+    """Fallo de una fase de análisis, conservando el error original."""
+
+    def __init__(self, phase: str, message: str, cause: Exception | None = None):
+        self.phase = phase
+        self.original_type = type(cause).__name__ if cause is not None else "Error"
+        self.original_message = str(cause) if cause is not None else message
+        super().__init__(f"{phase}: {message}" + (
+            f" ({self.original_type}: {self.original_message})" if cause is not None else ""
+        ))
+
+
+def _model_path() -> Path:
+    roots = []
+    if getattr(sys, "frozen", False):
+        roots.append(Path(sys._MEIPASS))
+    roots.extend((Path(__file__).resolve().parent.parent, Path.cwd()))
+    for root in roots:
+        candidate = root / "assets" / "models" / FACE_MODEL
+        if candidate.is_file():
+            return candidate
+    raise FileNotFoundError(
+        f"No se encuentra assets/models/{FACE_MODEL}. "
+        "La compilación portable debe incluir el modelo Face Landmarker."
+    )
+
+
+@lru_cache(maxsize=1)
+def _face_landmarker():
+    try:
+        from mediapipe.tasks import python
+        from mediapipe.tasks.python import vision
+    except Exception as exc:
+        raise PreparationError(
+            "ANÁLISIS DEL ROSTRO",
+            "No se ha podido cargar MediaPipe Face Landmarker.",
+            exc,
+        ) from exc
+    try:
+        model = _model_path()
+        options = vision.FaceLandmarkerOptions(
+            base_options=python.BaseOptions(model_asset_path=str(model)),
+            running_mode=vision.RunningMode.IMAGE,
+            num_faces=1,
+            min_face_detection_confidence=0.5,
+            min_face_presence_confidence=0.5,
+            min_tracking_confidence=0.5,
+        )
+        return vision.FaceLandmarker.create_from_options(options)
+    except Exception as exc:
+        raise PreparationError(
+            "ANÁLISIS DEL ROSTRO",
+            "No se ha podido inicializar Face Landmarker o abrir su modelo.",
+            exc,
+        ) from exc
+
+
+def _segmenters():
+    try:
+        from cambiador.preparador_peinado import _segmenters as get_segmenters
+        return get_segmenters()
+    except Exception as exc:
+        raise PreparationError(
+            "ANÁLISIS DE PIEL Y CABELLO",
+            "No se han podido cargar los segmentadores MediaPipe.",
+            exc,
+        ) from exc
+
+
+def _confidence(result, index: int) -> np.ndarray:
+    masks = result.confidence_masks or []
+    if index >= len(masks):
+        raise RuntimeError(f"MediaPipe no ha devuelto la máscara de clase {index}.")
+    return np.asarray(masks[index].numpy_view(), dtype=np.float32)
+
+
+def _resized_mask(mask: np.ndarray, size: tuple[int, int]) -> np.ndarray:
+    from PIL import Image
+    image = Image.fromarray(
+        np.clip(mask * 255.0, 0, 255).astype(np.uint8), mode="L"
+    )
+    return np.asarray(image.resize(size, Image.Resampling.BILINEAR), dtype=np.float32) / 255.0
+
+
+def _rgb_lab(rgb: np.ndarray) -> tuple[float, float, float]:
+    pixel = Image.new("RGB", (1, 1), tuple(int(v) for v in rgb))
+    lab = pixel.convert("LAB").getpixel((0, 0))
+    return (
+        round(lab[0] * 100.0 / 255.0, 1),
+        round(float(lab[1]) - 128.0, 1),
+        round(float(lab[2]) - 128.0, 1),
+    )
+
+
+def _sample_color(image: Image.Image, mask: np.ndarray, threshold: float = 0.42):
+    rgb = np.asarray(image.convert("RGB"), dtype=np.uint8)
+    selected = rgb[mask >= threshold]
+    if len(selected) < 80:
+        raise ValueError("La máscara contiene muy pocos píxeles fiables para estimar el color.")
+    luminance = (
+        selected[:, 0].astype(np.float32) * 0.2126
+        + selected[:, 1].astype(np.float32) * 0.7152
+        + selected[:, 2].astype(np.float32) * 0.0722
+    )
+    low, high = np.percentile(luminance, (10, 90))
+    robust = selected[(luminance >= low) & (luminance <= high)]
+    if len(robust) < 40:
+        robust = selected
+    median = np.median(robust, axis=0).astype(int)
+    return tuple(int(v) for v in median), _rgb_lab(median)
+
+
+def _face_measurements(landmarks):
+    points = np.asarray([(p.x, p.y) for p in landmarks], dtype=np.float32)
+
+    def distance(a, b):
+        return float(np.linalg.norm(points[a] - points[b]))
+
+    face_width = max(distance(234, 454), 1e-6)
+    face_height = max(abs(float(points[10, 1] - points[152, 1])), 1e-6)
+    eye_distance = max(distance(33, 263), 1e-6)
+    return {
+        "face_width_height": round(face_width / face_height, 3),
+        "eye_distance_face_width": round(eye_distance / face_width, 3),
+        "nose_width_eye_distance": round(distance(98, 327) / eye_distance, 3),
+        "mouth_width_eye_distance": round(distance(61, 291) / eye_distance, 3),
+        "nose_length_face_height": round(distance(168, 2) / face_height, 3),
+        "face_box": [
+            round(float(points[:, 0].min()), 3),
+            round(float(points[:, 1].min()), 3),
+            round(float(points[:, 0].max()), 3),
+            round(float(points[:, 1].max()), 3),
+        ],
+    }
+
+
+def _detect_face(image: Image.Image):
+    try:
+        import mediapipe as mp
+        rgb = np.ascontiguousarray(np.asarray(image.convert("RGB"), dtype=np.uint8))
+        result = _face_landmarker().detect(
+            mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
+        )
+        if not result.face_landmarks:
+            raise ValueError(
+                "Face Landmarker no ha detectado un rostro con tamaño y visibilidad suficientes."
+            )
+        return _face_measurements(result.face_landmarks[0])
+    except PreparationError:
+        raise
+    except Exception as exc:
+        raise PreparationError(
+            "ANÁLISIS DEL ROSTRO",
+            "No se han podido detectar o medir los rasgos faciales de la persona BASE.",
+            exc,
+        ) from exc
+
+
+def _analyze_skin(image: Image.Image, multiclass_result):
+    try:
+        width, height = image.size
+        face_skin = _resized_mask(_confidence(multiclass_result, 3), (width, height))
+        body_skin = _resized_mask(_confidence(multiclass_result, 2), (width, height))
+        combined = np.maximum(face_skin, body_skin)
+        rgb, lab = _sample_color(image, combined, threshold=0.48)
+        # Estimación orientativa, nunca una corrección automática del color.
+        a_star, b_star = lab[1], lab[2]
+        if b_star - a_star >= 5:
+            undertone = "cálido (estimación orientativa)"
+        elif a_star - b_star >= 5:
+            undertone = "frío/rosado (estimación orientativa)"
+        else:
+            undertone = "neutro o mixto (estimación orientativa)"
+        return {"rgb": rgb, "lab": lab, "undertone": undertone}
+    except Exception as exc:
+        raise PreparationError(
+            "ANÁLISIS DEL TONO DE PIEL",
+            "No se ha podido estimar el color y subtono de las zonas de piel visibles de BASE.",
+            exc,
+        ) from exc
+
+
+def _analyze_hair(image: Image.Image, hair_result, multiclass_result):
+    try:
+        width, height = image.size
+        specialized = _resized_mask(_confidence(hair_result, 1), (width, height))
+        multi_hair = _resized_mask(_confidence(multiclass_result, 1), (width, height))
+        face_skin = _resized_mask(_confidence(multiclass_result, 3), (width, height))
+        score = np.maximum(specialized * 0.94, multi_hair)
+        score[(face_skin > 0.52) & (specialized < 0.62)] *= 0.2
+        selected = score >= 0.48
+        ys, xs = np.where(selected)
+        if len(xs) < 80:
+            raise ValueError("La segmentación no ha encontrado suficiente cabello visible.")
+        rgb, lab = _sample_color(image, score, threshold=0.48)
+        bbox = (
+            int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
+        )
+        return {
+            "rgb": rgb,
+            "lab": lab,
+            "coverage": round(float(selected.mean()), 4),
+            "bbox": bbox,
+        }
+    except Exception as exc:
+        raise PreparationError(
+            "ANÁLISIS DEL CABELLO",
+            "No se ha podido segmentar o caracterizar el cabello con fiabilidad.",
+            exc,
+        ) from exc
+
+
+def analyze_base_and_hair(
+    base_image: Image.Image,
+    hairstyle_reference: Image.Image | None = None,
+    progress=None,
+):
+    """Analiza BASE y, si existe, la referencia PEINADO; devuelve guía e imagen preparada."""
+    if base_image is None:
+        raise PreparationError("ANÁLISIS DE BASE", "No hay fotografía BASE.")
+
+    if progress:
+        progress("Analizando rostro, identidad y tono de piel de la persona BASE…")
+
+    face = _detect_face(base_image)
+    try:
+        mp, hair_segmenter, multiclass_segmenter = _segmenters()
+        rgb = np.ascontiguousarray(np.asarray(base_image.convert("RGB"), dtype=np.uint8))
+        base_mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
+        base_multi = multiclass_segmenter.segment(base_mp_image)
+        skin = _analyze_skin(base_image, base_multi)
+    except PreparationError:
+        raise
+    except Exception as exc:
+        raise PreparationError(
+            "ANÁLISIS DEL TONO DE PIEL",
+            "No se ha podido ejecutar la segmentación de piel de la persona BASE.",
+            exc,
+        ) from exc
+
+    if hairstyle_reference is not None:
+        if progress:
+            progress("Observando longitud, color y caída del pelo de la referencia PEINADO…")
+        try:
+            from cambiador.preparador_peinado import prepare_hairstyle_reference
+            ref_rgb = np.ascontiguousarray(
+                np.asarray(hairstyle_reference.convert("RGB"), dtype=np.uint8)
+            )
+            ref_mp = mp.Image(image_format=mp.ImageFormat.SRGB, data=ref_rgb)
+            ref_hair = hair_segmenter.segment(ref_mp)
+            ref_multi = multiclass_segmenter.segment(ref_mp)
+            hair = _analyze_hair(hairstyle_reference, ref_hair, ref_multi)
+            prepared_reference = prepare_hairstyle_reference(hairstyle_reference)
+            hair_source = "referencia PEINADO"
+        except PreparationError:
+            raise
+        except Exception as exc:
+            raise PreparationError(
+                "PREPARACIÓN DE LA REFERENCIA PEINADO",
+                "No se ha podido observar o separar el cabello de la referencia PEINADO.",
+                exc,
+            ) from exc
+    else:
+        if progress:
+            progress("Observando longitud, color y caída del pelo de la persona BASE…")
+        try:
+            base_hair = hair_segmenter.segment(base_mp_image)
+            hair = _analyze_hair(base_image, base_hair, base_multi)
+            prepared_reference = None
+            hair_source = "persona BASE"
+        except PreparationError:
+            raise
+        except Exception as exc:
+            raise PreparationError(
+                "ANÁLISIS DEL CABELLO DE BASE",
+                "No se ha podido observar o segmentar el cabello original de BASE.",
+                exc,
+            ) from exc
+
+    if progress:
+        progress("Preparando la información analizada y las referencias para la generación…")
+
+    skin_rgb = "#{:02X}{:02X}{:02X}".format(*skin["rgb"])
+    hair_rgb = "#{:02X}{:02X}{:02X}".format(*hair["rgb"])
+    x1, y1, x2, y2 = hair["bbox"]
+    hair_height = max(1, y2 - y1)
+    face_height_px = max(1, int((face["face_box"][3] - face["face_box"][1]) * base_image.height))
+    hair_face_ratio = round(hair_height / face_height_px, 2)
+
+    instruction = (
+        "ANÁLISIS LOCAL AUXILIAR DE LA PERSONA BASE (MediaPipe; no sustituye la fotografía):\n"
+        f"- Geometría facial medida: anchura/altura facial {face['face_width_height']}; "
+        f"distancia entre ojos/anchura facial {face['eye_distance_face_width']}; "
+        f"anchura nasal/distancia entre ojos {face['nose_width_eye_distance']}; "
+        f"anchura de boca/distancia entre ojos {face['mouth_width_eye_distance']}; "
+        f"longitud nasal/altura facial {face['nose_length_face_height']}.\n"
+        f"- Piel BASE: mediana visual aproximada {skin_rgb}; Lab L*a*b*={skin['lab']}; "
+        f"subtono {skin['undertone']}. Son medidas orientativas afectadas por luz, cámara y maquillaje. "
+        "La fotografía BASE sigue siendo la autoridad absoluta: conserva exactamente su tono y subtono "
+        "visibles en rostro, cuello, cuerpo, brazos, manos y piernas; no los igualas a ninguna referencia "
+        "ni los aclares, oscurezcas, calientes, enfríes o neutralices.\n"
+        f"- Cabello analizado en {hair_source}: color mediano aproximado {hair_rgb}, "
+        f"Lab L*a*b*={hair['lab']}, cobertura segmentada {hair['coverage']}, "
+        f"extensión vertical de máscara/altura facial {hair_face_ratio}.\n"
+        "Examina visualmente en la fotografía correspondiente la longitud real, raya, nacimiento, "
+        "dirección, caída de los mechones, flequillo, volumen, textura y contorno. Las medidas de máscara "
+        "no determinan por sí solas el peinado ni autorizan inventar detalles.\n"
+        + (
+            "La referencia PEINADO aporta exclusivamente el cabello aislado que se adjunta ya preparado. "
+            "Adáptalo a la cabeza, rostro, perspectiva y nacimiento capilar de BASE; no transfieras cara, "
+            "piel, maquillaje, edad ni identidad de la persona de referencia.\n"
+            if hairstyle_reference is not None else
+            "No hay referencia PEINADO: conserva el cabello de BASE tal como aparece, incluida su caída "
+            "natural, raya, dirección, longitud, volumen, mechones y contorno. No inventes ni rediseñes nada.\n"
+        )
+    )
+    return {
+        "instruction": instruction,
+        "prepared_hairstyle_reference": prepared_reference,
+        "face": face,
+        "skin": skin,
+        "hair": hair,
+    }
