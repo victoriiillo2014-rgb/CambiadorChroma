@@ -710,7 +710,7 @@ class App(PromptMixin, BaseTk):
             "parece contradecir esta jerarquía, prevalece BASE para identidad y piel. "
             "Esta regla se aplica a todas las fases y a cada continuación del flujo normal.\n\n"
         )
-        return "\\n\\n" + normal_identity_priority + instruction
+        return "\n\n" + normal_identity_priority + instruction
     def __init__(self):
         super().__init__()
         self._start_hidden = os.environ.get("CAMBIADOR_START_HIDDEN") == "1"
