@@ -5634,4 +5634,4 @@ if __name__ == "__main__":
     except Exception:
         _report_startup_error(*__import__("sys").exc_info())
 
-# Build 1.82a: flujo único PERSONA y manual maestro único.
+# Build 1.87: fidelidad de PEINADO, referencias actuales y barra superior reorganizada.
