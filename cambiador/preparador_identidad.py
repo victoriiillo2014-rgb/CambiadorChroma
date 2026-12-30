@@ -219,6 +219,7 @@ def _analyze_hair(image: Image.Image, hair_result, multiclass_result):
             "lab": lab,
             "coverage": round(float(selected.mean()), 4),
             "bbox": bbox,
+            "height_fraction": round((bbox[3] - bbox[1]) / float(height), 4),
         }
     except Exception as exc:
         raise PreparationError(
@@ -303,7 +304,11 @@ def analyze_base_and_hair(
     x1, y1, x2, y2 = hair["bbox"]
     hair_height = max(1, y2 - y1)
     face_height_px = max(1, int((face["face_box"][3] - face["face_box"][1]) * base_image.height))
-    hair_face_ratio = round(hair_height / face_height_px, 2)
+    hair_face_ratio = (
+        round(hair_height / face_height_px, 2)
+        if hairstyle_reference is None
+        else hair["height_fraction"]
+    )
 
     instruction = (
         "ANÁLISIS LOCAL AUXILIAR DE LA PERSONA BASE (MediaPipe; no sustituye la fotografía):\n"
