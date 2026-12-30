@@ -38,7 +38,7 @@ class PromptPrecision185Tests(unittest.TestCase):
         self.assertIn("initial_image_is_continuation or part_number > 1", source)
         app = (ROOT / "app.py").read_text(encoding="utf-8")
         self.assertNotIn("initial_image_is_continuation=True", app)
-        self.assertIn("composition_parts = self.build_prompts_multi_phase(full_order)", app)
+        self.assertIn("composition_parts = self.build_prompts_multi_phase(full_order, first_reserved_attachments=1, continuation_reserved_attachments=3)", app)
         self.assertIn("self._skip_vickia_preparation = True", app)
         self.assertIn("self._skip_vickia_preparation = original_skip_vickia", app)
         self.assertIn("NO adjuntes su resultado al flujo normal", app)
