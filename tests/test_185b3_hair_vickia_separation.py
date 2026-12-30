@@ -149,3 +149,10 @@ def test_error_de_mediapipe_muestra_causa_real():
     source = Path("cambiador/preparador_peinado.py").read_text(encoding="utf-8")
     assert "({type(exc).__name__}: {exc})" in source
     assert "No se enviará PEINADO sin preparar." in source
+
+
+def test_build_windows_no_excluye_matplotlib_requerido_por_mediapipe():
+    workflow = Path(".github/workflows/build-1-85-precision.yml").read_text(encoding="utf-8")
+    assert "--collect-all matplotlib" in workflow
+    assert "--exclude-module matplotlib" not in workflow
+    assert "'matplotlib' =" in workflow
