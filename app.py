@@ -544,7 +544,7 @@ class App(PromptMixin, BaseTk):
         if window is not None:
             window.close()
 
-    def _prepare_identity_for_generation(self, full_order):
+    def _prepare_identity_for_generation(self, full_order, include_hairstyle=True):
         """Analiza BASE y prepara PEINADO en un worker sin bloquear la interfaz."""
         from cambiador.preparador_identidad import (
             PreparationError, analyze_base_and_hair,
@@ -562,7 +562,7 @@ class App(PromptMixin, BaseTk):
         self._identity_analysis = None
         # Las imágenes se copian en el hilo de Tk; el worker recibe copias independientes.
         base_image = self.slots["base"].image.copy()
-        selected_hairstyle = self.slots["peinado"].image
+        selected_hairstyle = self.slots["peinado"].image if include_hairstyle else None
         hairstyle_image = selected_hairstyle.copy() if selected_hairstyle is not None else None
         messages = queue.Queue()
         outcome = {}
@@ -4668,7 +4668,7 @@ class App(PromptMixin, BaseTk):
 
         self._progress_package_label = "Preparando paquete VickIA"
         self._set_busy_message("Preparando paquete VickIA — analizando rostro e identidad de BASE…")
-        if not self._prepare_identity_for_generation(full_order):
+        if not self._prepare_identity_for_generation(full_order, include_hairstyle=False):
             return
 
         self._set_busy_message("Preparando paquete VickIA — organizando escenario, referencias e instrucciones…")
