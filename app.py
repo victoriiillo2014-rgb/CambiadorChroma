@@ -676,7 +676,7 @@ class App(PromptMixin, BaseTk):
         instruction = result["instruction"]
         if not base_only and result.get("prepared_base_image") is not None:
             instruction = (
-                "IMPORTANTE: IMAGEN 1 / BASE NO ES LA FOTOGRAFÍA COMPLETA ORIGINAL. Es una copia técnica enmascarada que sustituye a BASE en este flujo normal: conserva los píxeles originales de la cara y de toda la piel visible y, si no se ha seleccionado PEINADO, también el cabello. Las zonas grises no contienen datos visuales y no deben inventarse. La fotografía completa original no se adjunta a Google.\\n\\n"
+                "IMPORTANTE: IMAGEN 1 / BASE NO ES LA FOTOGRAFÍA COMPLETA ORIGINAL. Es una copia técnica enmascarada que sustituye a BASE en este flujo normal: conserva los píxeles originales de la cara y de toda la piel visible y, si no se ha seleccionado PEINADO, también el cabello. Las zonas grises no contienen datos visuales y no deben inventarse. La fotografía completa original no se adjunta a Google.\n\n"
                 + instruction
             )
         if base_only:
