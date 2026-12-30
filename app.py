@@ -3985,9 +3985,14 @@ class App(PromptMixin, BaseTk):
         frame.pack(fill="both", expand=True)
         image_label = ttk.Label(frame)
         image_label.pack(pady=(0, 10))
+        progress_message = (
+            "Cambiador está preparando el flujo normal y sus mapas técnicos..."
+            if getattr(self, "_skip_vickia_preparation", True)
+            else "Cambiador está preparando el paso previo VickIA..."
+        )
         ttk.Label(
             frame,
-            text="VickIA está preparando la generación. Enseguida tendrás las instrucciones listas…",
+            text=progress_message,
             wraplength=420, justify="center",
             font=("Segoe UI", 10, "bold"),
         ).pack(fill="x")
