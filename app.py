@@ -602,7 +602,7 @@ class App(PromptMixin, BaseTk):
                 remaining = progress_state["next_message_at"] - time.monotonic()
                 if remaining > 0:
                     try:
-                        self.after(max(40, min(150, int(remaining * 1000)), process_messages)
+                        self.after(max(40, min(150, int(remaining * 1000))), process_messages)
                     except tk.TclError:
                         finished.set(True)
                     return
