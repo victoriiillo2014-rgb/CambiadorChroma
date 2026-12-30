@@ -564,19 +564,19 @@ class App(PromptMixin, BaseTk):
         self._identity_is_continuation = continuation
         # Las imágenes se copian en el hilo de Tk; el worker recibe copias independientes.
         base_image = getattr(self, "_generation_base_image", self.slots["base"].image).copy()
-        selected_hairstyle = self.slots["peinado"].image
-        if selected_hairstyle is None and include_hairstyle:
-            selected_hairstyle = getattr(self, "_generation_hairstyle_reference", None)
+        selected_hairstyle = getattr(self, "_generation_hairstyle_reference", None)
+        if selected_hairstyle is None:
+            selected_hairstyle = self.slots["peinado"].image
         if not include_hairstyle:
             selected_hairstyle = None
         hairstyle_image = selected_hairstyle.copy() if selected_hairstyle is not None else None
-        selected_pose = self.slots["pose"].image
+        selected_pose = getattr(self, "_generation_pose_reference", None)
         if selected_pose is None:
-            selected_pose = getattr(self, "_generation_pose_reference", None)
+            selected_pose = self.slots["pose"].image
         pose_image = selected_pose.copy() if include_visual_maps and selected_pose is not None else None
-        selected_background = self.slots["fondo"].image
+        selected_background = getattr(self, "_generation_background_reference", None)
         if selected_background is None:
-            selected_background = getattr(self, "_generation_background_reference", None)
+            selected_background = self.slots["fondo"].image
         background_image = selected_background.copy() if include_visual_maps and pose_image is None and selected_background is not None else None
         messages = queue.Queue()
         outcome = {}
