@@ -1004,6 +1004,9 @@ class PromptMixin:
             "puede influir en el cabello."
         )
 
+        # Inicializar antes del primer uso: build_prompt puede llegar aquí
+        # antes del bloque posterior que calcula el resto de referencias.
+        has_hair_reference = self.slots["peinado"].image is not None
         if has_hair_reference:
             prompt += "\n\n" + self.hairstyle_identity_lock_line()
 
@@ -1041,7 +1044,6 @@ class PromptMixin:
                 + continuity_note
             )
         has_head_accessory = any(item.get("kind") == "Complementos de cabeza" for item in self.accessories)
-        has_hair_reference = self.slots["peinado"].image is not None
         has_facial_makeup = bool(self.makeup_references)
         if has_head_accessory and has_hair_reference and has_facial_makeup:
             prompt += (
