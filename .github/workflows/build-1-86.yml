@@ -186,7 +186,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Cambiador-1.86e2-deteccion-facial-base-original
-          path: Cambiador-1.86e-mascaras-pose-anatomia.zip
+          path: Cambiador-1.86e2-deteccion-facial-base-original.zip
           if-no-files-found: error
 
 # Build 1.86e2: detección facial progresiva con BASE original como referencia geométrica absoluta.
