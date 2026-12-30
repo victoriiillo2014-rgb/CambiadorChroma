@@ -1,0 +1,56 @@
+name: Incorporar modelos MediaPipe (1.86)
+
+on:
+  push:
+    branches:
+      - cambiador-1-86-progreso-peinado
+    paths:
+      - .github/workflows/incorporar-modelos-1-86.yml
+
+permissions:
+  contents: write
+
+jobs:
+  incorporar-modelos:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+        with:
+          ref: cambiador-1-86-progreso-peinado
+          fetch-depth: 0
+
+      - name: Descargar y verificar modelos oficiales
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets/models
+          curl --fail --location --retry 5 --retry-all-errors \
+            "https://storage.googleapis.com/mediapipe-models/image_segmenter/hair_segmenter/float16/1/hair_segmenter.tflite" \
+            -o assets/models/hair_segmenter.tflite
+          curl --fail --location --retry 5 --retry-all-errors \
+            "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/1/selfie_multiclass_256x256.tflite" \
+            -o assets/models/selfie_multiclass_256x256.tflite
+          curl --fail --location --retry 5 --retry-all-errors \
+            "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task" \
+            -o assets/models/face_landmarker.task
+
+          echo "2628cf3ce5f695f604cbea2841e00befcaa3624bf80caf3664bef2656d59bf84  assets/models/hair_segmenter.tflite" | sha256sum --check -
+          echo "c6748b1253a99067ef71f7e26ca71096cd449baefa8f101900ea23016507e0e0  assets/models/selfie_multiclass_256x256.tflite" | sha256sum --check -
+          echo "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff  assets/models/face_landmarker.task" | sha256sum --check -
+
+      - name: Incorporar modelos a la rama 1.86
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/models/*.tflite assets/models/*.task
+          if git diff --cached --quiet; then
+            echo "Los modelos ya están incorporados; no hay cambios."
+            exit 0
+          fi
+          git commit -m "Añadir modelos locales MediaPipe para 1.86"
+          git push origin HEAD:cambiador-1-86-progreso-peinado
