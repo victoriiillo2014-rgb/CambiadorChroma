@@ -659,6 +659,10 @@ class App(PromptMixin, BaseTk):
                         full_order.append(skin_item)
                     else:
                         existing_skin.update(skin_item)
+                    result["instruction"] += (
+                        "\\n- En esta continuación, el cabello que aparece en IMAGEN 1 es la autoridad y debe conservarse exactamente. "
+                        "No vuelvas al peinado original de BASE ni rediseñes el cabello ya generado."
+                    )
                 pose_item = next((item for item in full_order if item.get("filename") == "pose.jpg"), None)
                 if pose_image is not None and pose_item is not None:
                     pose_item["image"] = result["prepared_structure_map"]
