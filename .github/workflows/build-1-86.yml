@@ -147,6 +147,7 @@ jobs:
           $checks = @{
             'ImageSegmenter' = ($files | Where-Object { $_.Name -eq 'image_segmenter.py' }).Count -gt 0
             'FaceLandmarker' = ($files | Where-Object { $_.Name -eq 'face_landmarker.py' }).Count -gt 0
+            'StateMachine' = ($files | Where-Object { $_.FullName -match 'statemachine' }).Count -gt 0
             'matplotlib' = ($files | Where-Object { $_.Name -like 'matplotlib*.py' -or $_.DirectoryName -match 'matplotlib' }).Count -gt 0
             'bindings nativos MediaPipe' = ($files | Where-Object { $_.Name -like '_framework_bindings*.pyd' }).Count -gt 0
             'hair_segmenter' = ($files | Where-Object { $_.Name -eq 'hair_segmenter.tflite' }).Count -gt 0
@@ -174,7 +175,7 @@ jobs:
           Incorpora análisis local MediaPipe de rostro, piel visible, cabello y Pose Landmarker Lite.
           La ventana de progreso es independiente y no modal; el análisis se ejecuta en un worker y no bloquea la interfaz ni otras aplicaciones.
           Si no se aporta referencia PEINADO, analiza el cabello de BASE y refuerza su conservación. Si se aporta, prepara el cabello de esa referencia aislándolo del rostro y lo adapta a BASE.
-          En el flujo normal, la fotografía BASE adjunta se sustituye por una copia técnica enmascarada que conserva los píxeles originales de la piel visible y, cuando no se cambia el peinado, también el cabello visible. Las zonas grises no contienen información y no deben inventarse. Se adjunta un mapa estructural: POSE tiene prioridad; si no existe, se analiza FONDO; si tampoco hay persona detectable, se usa BASE. La rejilla solo informa de proporciones que pueden medirse en BASE; las partes ocultas o fuera de encuadre quedan sin estimar.
+          La fotografía BASE completa y original se conserva como referencia principal de composición, escena y postura. Se adjunta piel_base.jpg por separado como guía técnica auxiliar enmascarada de identidad facial y piel; nunca sustituye a BASE ni se usa como lienzo. Si no hay POSE ni FONDO, BASE aporta también la postura y el escenario observables. POSE tiene prioridad para el esqueleto; si no existe, se extrae de la persona de FONDO. Cuando hay FONDO, primero se extrae la postura del original y después se anonimiza la persona en una copia: desenfoque localizado si solo hay FONDO, o silueta neutra si también hay POSE. Cambiador no reconstruye ni regenera fondos; la IA generativa externa completa el área que queda oculta. La rejilla solo informa de proporciones medibles en BASE; las partes ocultas o fuera de encuadre quedan sin estimar.
           Los análisis son auxiliares y no sustituyen la inspección visual de la fotografía. Si una fase no puede completarse, Cambiador muestra el motivo y cancela el envío incompleto.
           VickIA permanece intacta; su paso previo conserva la fotografía original de BASE.
           Se mantienen los recursos y dependencias del paquete portable; no se reduce calidad ni contenido.
@@ -188,4 +189,4 @@ jobs:
           path: Cambiador-1.86e-mascaras-pose-anatomia.zip
           if-no-files-found: error
 
-# Build 1.86e: máscaras de piel/cabello, esqueleto de pose y proporciones observables.
+# Build 1.86e: gestor de escenarios, BASE original + guía de identidad, anonimización de FONDO y mapas de pose.
