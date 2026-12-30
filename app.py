@@ -519,17 +519,17 @@ class App(PromptMixin, BaseTk):
             pass
 
     def _show_busy(self):
-        if getattr(self, "_busy_window", None) is not None:
-            return
-        self._busy_window = AnimatedLoadingWindow(
-            self, "Analizando rostro, identidad y tono de piel de la persona BASE…"
-        )
-        self.attributes("-disabled", True)
-        self.update()
+        # No mostrar el modal hasta que empiece el análisis: antes pueden existir
+        # diálogos legítimos (por ejemplo, las opciones del paso previo VickIA).
+        self._busy_window = None
 
     def _set_busy_message(self, message):
         window = getattr(self, "_busy_window", None)
-        if window is not None:
+        if window is None:
+            self._busy_window = AnimatedLoadingWindow(self, message)
+            self.attributes("-disabled", True)
+            self.update()
+        else:
             window.set_message(message)
 
     def _hide_busy(self):
