@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - cambiador-1-86-progreso-peinado
+      - cambiador-1-86-flujo-normal-identidad
     paths:
       - app.py
       - assets/**
