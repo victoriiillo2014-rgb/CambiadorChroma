@@ -272,10 +272,7 @@ def analyze_base_and_hair(
         base_mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
         base_multi = multiclass_segmenter.segment(base_mp_image)
         skin = _analyze_skin(base_image, base_multi)
-        if progress:
-            progress('Segmentando toda la piel visible de BASE: cara, cuello, brazos, manos y piernas...')
-            progress('Separando el cabello original de BASE para decidir qué zonas conservar...')
-        base_hair_result = hair_segmenter.segment(base_mp_image)
+        base_hair_result = None
     except PreparationError:
         raise
     except Exception as exc:
@@ -316,8 +313,10 @@ def analyze_base_and_hair(
         if progress:
             progress("Observando longitud, color y caída del pelo de la persona BASE…")
         try:
-            base_hair = hair_segmenter.segment(base_mp_image)
-            hair = _analyze_hair(base_image, base_hair, base_multi)
+            if progress:
+                progress('Observando longitud, color y caída del pelo de la persona BASE…')
+            base_hair_result = hair_segmenter.segment(base_mp_image)
+            hair = _analyze_hair(base_image, base_hair_result, base_multi)
             prepared_reference = None
             hair_source = "persona BASE"
         except PreparationError:
@@ -329,19 +328,23 @@ def analyze_base_and_hair(
                 exc,
             ) from exc
 
-    if progress:
-        progress("Creando la imagen técnica de BASE con piel visible aislada y fondo neutro...")
-    try:
-        prepared_base_image, base_mask = _prepare_masked_base(
-            base_image, base_multi, base_hair_result,
-            include_hair=(hairstyle_reference is None),
-        )
-    except Exception as exc:
-        raise PreparationError(
-            "MÁSCARA DE PIEL Y CABELLO DE BASE",
-            "No se ha podido crear una máscara fiable de las zonas visibles de BASE.",
-            exc,
-        ) from exc
+    prepared_base_image = None
+    base_mask = None
+    if include_visual_maps:
+        if progress:
+            progress("Segmentando toda la piel visible de BASE: cara, cuello, brazos, manos y piernas…")
+            progress("Creando la imagen técnica enmascarada; el cabello se conserva solo si no se ha seleccionado PEINADO…")
+        try:
+            prepared_base_image, base_mask = _prepare_masked_base(
+                base_image, base_multi, base_hair_result,
+                include_hair=(hairstyle_reference is None),
+            )
+        except Exception as exc:
+            raise PreparationError(
+                "MÁSCARA DE PIEL Y CABELLO DE BASE",
+                "No se ha podido crear una máscara fiable de las zonas visibles de BASE.",
+                exc,
+            ) from exc
 
     if progress:
         progress("Preparando la información analizada y las referencias para la generación...")
