@@ -424,7 +424,7 @@ def analyze_base_and_hair(
         try:
             from cambiador.preparador_estructura import prepare_structure_map
             structure_map, structure_info = prepare_structure_map(
-                base_image, pose_reference=pose_reference,
+                base_image, pose_image=pose_reference,
                 background_image=background_reference, progress=progress,
             )
         except Exception as exc:
