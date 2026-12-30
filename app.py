@@ -215,16 +215,26 @@ class AnimatedLoadingWindow:
         content.place(relx=0.5, rely=0.5, anchor="center")
         self.image_label = tk.Label(content, bg=self._background, bd=0)
         self.image_label.pack(pady=(0, 16))
-        tk.Label(
+        self.message_label = tk.Label(
             content, text=message, bg=self._background, fg=self._foreground,
             font=("Segoe UI", 12, "bold"), wraplength=min(620, width - 80), justify="center",
-        ).pack(padx=32, pady=(0, 8))
+        )
+        self.message_label.pack(padx=32, pady=(0, 8))
         self.win.update_idletasks()
         self.win.transient(parent)
         self.win.lift()
         self.win.grab_set()
         self.win.focus_force()
         self._animate(0)
+
+    def set_message(self, message):
+        try:
+            if self.win.winfo_exists():
+                self.message_label.configure(text=message)
+                self.win.update_idletasks()
+                self.win.update()
+        except tk.TclError:
+            pass
 
     def _animate(self, index):
         if not self.frames or not self.win.winfo_exists():
@@ -509,11 +519,87 @@ class App(PromptMixin, BaseTk):
             pass
 
     def _show_busy(self):
+        if getattr(self, "_busy_window", None) is not None:
+            return
+        self._busy_window = AnimatedLoadingWindow(
+            self, "Analizando rostro, identidad y tono de piel de la persona BASE…"
+        )
         self.attributes("-disabled", True)
-        self.update_idletasks()
+        self.update()
+
+    def _set_busy_message(self, message):
+        window = getattr(self, "_busy_window", None)
+        if window is not None:
+            window.set_message(message)
+
     def _hide_busy(self):
-        self.attributes("-disabled", False)
-        self.update_idletasks()
+        window = getattr(self, "_busy_window", None)
+        self._busy_window = None
+        if window is not None:
+            window.close()
+        try:
+            self.attributes("-disabled", False)
+            self.update_idletasks()
+        except tk.TclError:
+            pass
+
+    def _prepare_identity_for_generation(self, full_order):
+        """Analiza BASE y prepara PEINADO antes de crear los adjuntos."""
+        from cambiador.preparador_identidad import (
+            PreparationError, analyze_base_and_hair,
+        )
+        try:
+            base_image = self.slots["base"].image
+            hairstyle_image = self.slots["peinado"].image
+            result = analyze_base_and_hair(
+                base_image, hairstyle_image, progress=self._set_busy_message
+            )
+            self._identity_analysis = result
+            prepared = result["prepared_hairstyle_reference"]
+            if hairstyle_image is not None:
+                matching = [
+                    item for item in full_order
+                    if "peinado" in str(item.get("filename", "")).casefold()
+                ]
+                if not matching:
+                    raise PreparationError(
+                        "PREPARACIÓN DE LA REFERENCIA PEINADO",
+                        "Hay una foto PEINADO seleccionada, pero no aparece en la lista de adjuntos."
+                    )
+                matching[0]["image"] = prepared
+            return True
+        except PreparationError as exc:
+            self._identity_analysis = None
+            messagebox.showerror(
+                "No se pudo analizar la persona BASE",
+                f"{exc}\n\nNo se enviará el paquete para evitar una preparación incompleta.",
+                parent=self,
+            )
+            return False
+        except Exception as exc:
+            self._identity_analysis = None
+            messagebox.showerror(
+                "Error durante el análisis de la persona BASE",
+                f"Fallo inesperado ({type(exc).__name__}): {exc}\n\n"
+                "No se enviará el paquete para evitar una preparación incompleta.",
+                parent=self,
+            )
+            return False
+
+    def _identity_instruction(self, base_only=False):
+        result = getattr(self, "_identity_analysis", None)
+        if not result:
+            return ""
+        instruction = result["instruction"]
+        if base_only:
+            marker = "- Cabello analizado en "
+            if marker in instruction:
+                instruction = instruction.split(marker, 1)[0]
+            instruction += (
+                "En este paso previo VickIA conserva exactamente el cabello original de BASE; "
+                "no se aplica todavía ninguna referencia PEINADO.\n"
+            )
+        return "\n\n" + instruction
     def __init__(self):
         super().__init__()
         self._start_hidden = os.environ.get("CAMBIADOR_START_HIDDEN") == "1"
@@ -4140,7 +4226,13 @@ class App(PromptMixin, BaseTk):
         save_config(self.cfg)
 
         try:
+            if not self._prepare_identity_for_generation(full_order):
+                return
             parts = self.build_prompts_multi_phase(full_order)
+            parts = [
+                (prompt + self._identity_instruction(), order)
+                for prompt, order in parts
+            ]
             if len(parts) < 2:
                 raise RuntimeError("La generación no necesita dividirse en varias partes.")
             flattened = [item["filename"] for _prompt, order in parts for item in order]
@@ -4490,6 +4582,9 @@ class App(PromptMixin, BaseTk):
             **{key: var.get() for key, var in self.check_vars.items()},
         }
         save_config(self.cfg)
+
+        if not self._prepare_identity_for_generation(full_order):
+            return
 
         # VickIA es un paso previo independiente. Para construir el flujo normal,
         # activa exactamente la misma ruta de prompts que se usa cuando VickIA no se elige.
@@ -4859,6 +4954,7 @@ class App(PromptMixin, BaseTk):
 
         try:
             preparation_prompt = self.add_general_visual_rules_instruction(preparation_prompt)
+            preparation_prompt += self._identity_instruction(base_only=True)
             package_dir = create_model_package(self.cfg)
             self._pending_package_cleanup = package_dir
             phase_dirs = []
@@ -4894,6 +4990,7 @@ class App(PromptMixin, BaseTk):
             # Después del paso previo VickIA, cada parte normal arranca de BASE
             # original. No se adjunta ni se menciona el resultado de VickIA.
             for index, (normal_prompt, order) in enumerate(composition_parts, start=1):
+                normal_prompt += self._identity_instruction()
                 filenames = [str(item["filename"]) for item in order]
                 if len(filenames) != len(set(filenames)):
                     raise RuntimeError(f"La parte normal {index} contiene referencias duplicadas.")
@@ -5017,6 +5114,9 @@ class App(PromptMixin, BaseTk):
         }
         save_config(self.cfg)
         prompt, order = self.build_prompt()
+        if not self._prepare_identity_for_generation(order):
+            return
+        prompt += self._identity_instruction()
         if len(order) + 3 > 10:
             raise RuntimeError("El paquete único supera el máximo de 10 archivos contando Manual_PERSONA.txt, mensaje.txt y la foto BASE.")
         base_filename = "original.jpg" if self.base_is_normal or self._is_persona_nail_only_request() else "mono.jpg"
