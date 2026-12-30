@@ -262,7 +262,7 @@ def _prepare_masked_base(image: Image.Image, multiclass_result, hair_result, inc
     alpha_image = Image.fromarray(np.clip(alpha * 255.0, 0, 255).astype(np.uint8), mode='L')
     alpha_image = alpha_image.filter(ImageFilter.GaussianBlur(radius=max(0.7, min(width, height) / 1600.0)))
     coverage = float(np.asarray(alpha_image, dtype=np.uint8).mean()) / 255.0
-    if coverage < 0.008:
+    if coverage < 0.0001:
         raise ValueError('La segmentación no ha encontrado suficiente piel/cabello visible en BASE.')
     prepared = Image.new('RGB', (width, height), (128, 128, 128))
     prepared.paste(image.convert('RGB'), (0, 0), alpha_image)
