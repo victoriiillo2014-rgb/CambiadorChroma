@@ -4390,7 +4390,7 @@ class App(PromptMixin, BaseTk):
                 # Cada envío vuelve a ejecutar el análisis REAL de identidad sobre BASE.
                 # La referencia PEINADO se toma de nuevo de la ranura original, no de
                 # la copia preparada en la fase anterior.
-                if not self._prepare_identity_for_generation(order):
+                if not self._prepare_identity_for_generation(order, continuation=(phase_index > 1)):
                     return
                 refreshed_parts.append((prompt + self._identity_instruction(), order))
             parts = refreshed_parts
@@ -5159,7 +5159,7 @@ class App(PromptMixin, BaseTk):
                 self._set_busy_message(f"{package_label} — analizando de nuevo rostro, identidad y referencias…")
                 # Cada fase normal es un envío independiente: repetir el
                 # análisis facial/identidad sobre la fotografía BASE antes de cada uno.
-                if not self._prepare_identity_for_generation(order):
+                if not self._prepare_identity_for_generation(order, continuation=(index > 1)):
                     raise RuntimeError(
                         f"No se pudo repetir el análisis de identidad para la parte normal {index}."
                     )
