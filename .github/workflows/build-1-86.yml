@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: cambiador-1-86-\${{ github.ref }}
+  group: cambiador-1-86-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
