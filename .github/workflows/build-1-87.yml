@@ -14,7 +14,7 @@ on:
       - requirements.txt
       - requirements-dev.txt
       - version_info.txt
-      - .github/workflows/build-1-86.yml
+      - .github/workflows/build-1-87.yml
   workflow_dispatch:
 
 concurrency:
@@ -162,7 +162,7 @@ jobs:
           $checks.GetEnumerator() | ForEach-Object { Write-Host ($_.Key + ': ' + $_.Value) }
           if (($checks.Values | Where-Object { -not $_ }).Count -gt 0) { throw 'Faltan componentes de MediaPipe en el paquete portable.' }
 
-      - name: Preparar ZIP Cambiador 1.86e2
+      - name: Preparar ZIP Cambiador 1.87
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -181,6 +181,8 @@ jobs:
           La fotografía BASE completa y original se conserva como referencia principal de composición, escena y postura. Se adjunta piel_base.jpg por separado como guía técnica auxiliar enmascarada de identidad facial y piel; nunca sustituye a BASE ni se usa como lienzo. Si no hay POSE ni FONDO, BASE aporta también la postura y el escenario observables. POSE tiene prioridad para el esqueleto; si no existe, se extrae de la persona de FONDO. Cuando hay FONDO, primero se extrae la postura del original y después se anonimiza la persona en una copia: desenfoque localizado si solo hay FONDO, o silueta neutra si también hay POSE. Cambiador no reconstruye ni regenera fondos; la IA generativa externa completa el área que queda oculta. La rejilla solo informa de proporciones medibles en BASE; las partes ocultas o fuera de encuadre quedan sin estimar.
           Face Landmarker busca el rostro primero en la fotografía BASE original; si no lo localiza, utiliza Pose Landmarker para delimitar una región auxiliar de cabeza, la amplía y reintenta a varias resoluciones. Si aún falla, recorre ventanas solapadas de la BASE original. Cada intento se muestra en el progreso. Los recortes solo sirven para detectar: las coordenadas faciales se proyectan de vuelta a la BASE original y las máscaras de piel/cabello se calculan sobre la imagen BASE completa. Nunca se sustituye BASE por un recorte. Si no se obtiene una detección fiable tras todas las estrategias, se informa del fallo y no se inventan landmarks.
           VickIA permanece intacta; su paso previo conserva la fotografía original de BASE.
+          PEINADO sustituye el corte, la longitud, la silueta, la raya y la caída según su referencia, sin alterar la identidad ni el tono de piel de BASE.
+          La barra conserva el tamaño y el estilo destacado actual de Generar; incluye Nuevo diseño con protección de cambios sin guardar, Referencias actuales con copia directa al portapapeles y vinculación de Recortadora Convertible.exe.
           Se mantienen los recursos y dependencias del paquete portable; no se reduce calidad ni contenido.
           "@ | Set-Content -Path "$folder/LEEME.txt" -Encoding utf8
           Compress-Archive -Path "$folder/*" -DestinationPath 'Cambiador-1.87.zip' -Force
@@ -189,7 +191,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Cambiador-1.87
-          path: Cambiador-1.86e2-deteccion-facial-base-original.zip
+          path: Cambiador-1.87.zip
           if-no-files-found: error
 
 # Build 1.87: fidelidad estricta de PEINADO y nueva barra de herramientas, sobre la base 1.86e2.
