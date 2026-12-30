@@ -19,7 +19,7 @@ VSVersionInfo(
           StringStruct('FileDescription', 'Cambiador'),
           StringStruct('ProductName', 'Cambiador versión 1.86'),
           StringStruct('FileVersion', '1.86'),
-          StringStruct('ProductVersion', '1.85b4'),
+          StringStruct('ProductVersion', '1.86'),
           StringStruct('OriginalFilename', 'Cambiador.exe'),
           StringStruct('InternalName', 'Cambiador'),
           StringStruct('LegalCopyright', 'Creado por Victor Ortiz con ayuda de varias IAs'),
