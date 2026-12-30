@@ -3,7 +3,7 @@ name: Cambiador 1.86d — máscaras, pose y anatomía
 on:
   push:
     branches:
-      - cambiador-1-86-progreso-peinado
+      - cambiador-siguiente-mascaras-pose-anatomia
     paths:
       - app.py
       - assets/**
@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: cambiador-1-86-${{ github.ref }}
+  group: cambiador-1-86d-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -172,7 +172,7 @@ jobs:
           Incorpora análisis local MediaPipe de rostro, piel visible, cabello y Pose Landmarker Lite.
           La ventana de progreso es independiente y no modal; el análisis se ejecuta en un worker y no bloquea la interfaz ni otras aplicaciones.
           Si no se aporta referencia PEINADO, analiza el cabello de BASE y refuerza su conservación. Si se aporta, prepara el cabello de esa referencia aislándolo del rostro y lo adapta a BASE.
-          La fotografía BASE continúa siendo la autoridad de identidad, rostro, anatomía y tono de piel.
+          En el flujo normal, la fotografía BASE adjunta se sustituye por una copia técnica enmascarada que conserva los píxeles originales de la piel visible y, cuando no se cambia el peinado, también el cabello visible. Las zonas grises no contienen información y no deben inventarse. Se adjunta un mapa estructural: POSE tiene prioridad; si no existe, se analiza FONDO; si tampoco hay persona detectable, se usa BASE. La rejilla solo informa de proporciones que pueden medirse en BASE; las partes ocultas o fuera de encuadre quedan sin estimar.
           Los análisis son auxiliares y no sustituyen la inspección visual de la fotografía. Si una fase no puede completarse, Cambiador muestra el motivo y cancela el envío incompleto.
           VickIA permanece intacta; su paso previo conserva la fotografía original de BASE.
           Se mantienen los recursos y dependencias del paquete portable; no se reduce calidad ni contenido.
@@ -183,7 +183,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Cambiador-1.86d-mascaras-pose-anatomia
-          path: Cambiador-1.86c-identidad-peinado.zip
+          path: Cambiador-1.86d-mascaras-pose-anatomia.zip
           if-no-files-found: error
 
-# Rebuild 1.86c tras ajustar las pruebas de compatibilidad de versionado.
+# Build 1.86d: máscaras de piel/cabello, esqueleto de pose y proporciones observables.
