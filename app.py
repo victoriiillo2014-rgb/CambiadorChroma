@@ -657,31 +657,24 @@ class App(PromptMixin, BaseTk):
                             "Escenario FONDO con la persona original anonimizada; "
                             "la IA generativa externa reconstruirá la zona oculta"
                         )
+                skin_item = {
+                    "filename": "piel_base.jpg",
+                    "label": "Guía técnica auxiliar enmascarada de identidad facial y piel original de BASE; no usar como composición",
+                    "image": result["prepared_base_image"],
+                }
+                existing_skin = next((item for item in full_order if item.get("filename") == "piel_base.jpg"), None)
+                if existing_skin is None:
+                    full_order.append(skin_item)
+                else:
+                    existing_skin.update(skin_item)
                 if continuation:
-                    result["instruction"] = result["instruction"].replace(
-                        "La imagen BASE adjunta en este paquete es una copia técnica enmascarada:",
-                        "Se adjunta piel_base.jpg como guía auxiliar enmascarada de identidad facial y tono de piel de BASE:"
-                    )
-                    result["instruction"] = result["instruction"].replace(
-                        "cuando no se cambia el peinado, también el cabello visible",
-                        "en esta continuación la guía de piel no incluye el cabello; conserva el que aparece en la imagen intermedia"
-                    )
                     result["instruction"] = result["instruction"].replace(
                         "No hay referencia PEINADO: conserva el cabello de BASE tal como aparece, incluida su caída natural, raya, dirección, longitud, volumen, mechones y contorno. No inventes ni rediseñes nada.",
                         "Conserva exactamente el cabello que ya aparece en la imagen intermedia; no restaures ni rediseñes el cabello original de BASE."
                     )
-                    skin_item = {
-                        "filename": "piel_base.jpg",
-                        "label": "Máscara auxiliar de piel e identidad original de BASE; no usar como composición",
-                        "image": result["prepared_base_image"],
-                    }
-                    existing_skin = next((item for item in full_order if item.get("filename") == "piel_base.jpg"), None)
-                    if existing_skin is None:
-                        full_order.append(skin_item)
-                    else:
-                        existing_skin.update(skin_item)
                     result["instruction"] += (
-                        "\n- En esta continuación, el cabello que aparece en IMAGEN 1 es la autoridad y debe conservarse exactamente. "
+                        "\n- piel_base.jpg es una guía auxiliar de rostro y piel; en esta continuación no incluye el cabello. "
+                        "El cabello que aparece en IMAGEN 1 es la autoridad y debe conservarse exactamente. "
                         "No vuelvas al peinado original de BASE ni rediseñes el cabello ya generado."
                     )
                 pose_item = next((item for item in full_order if item.get("filename") == "pose.jpg"), None)
@@ -762,7 +755,7 @@ class App(PromptMixin, BaseTk):
                 )
             else:
                 prefix = (
-                    "IMPORTANTE: IMAGEN 1 / BASE NO ES LA FOTOGRAFÍA COMPLETA ORIGINAL. Es una copia técnica enmascarada que sustituye a BASE en este flujo normal: conserva los píxeles originales de la cara y de toda la piel visible y, si no se ha seleccionado PEINADO, también el cabello. Las zonas grises no contienen datos visuales y no deben inventarse. La fotografía completa original no se adjunta a Google.\n\n"
+                    "IMPORTANTE: original.jpg / mono.jpg es la fotografía BASE completa y original. Es la autoridad de composición, escena, postura y contexto visual cuando no hay otras referencias. piel_base.jpg es únicamente una guía técnica auxiliar enmascarada para reforzar identidad facial y piel; no sustituye a BASE, no es un lienzo y sus zonas grises no contienen información.\n\n"
                 )
             instruction = prefix + instruction
         if base_only:
@@ -4356,7 +4349,7 @@ class App(PromptMixin, BaseTk):
 
         reference_count = len(references)
         total_photo_count = reference_count + 1
-        first_capacity, continuation_capacity = attachment_reference_capacities(first_reserved_attachments=1, continuation_reserved_attachments=3)
+        first_capacity, continuation_capacity = attachment_reference_capacities(first_reserved_attachments=2, continuation_reserved_attachments=3)
         if reference_count <= first_capacity:
             return self._copy_instructions_single()
         remaining = reference_count - first_capacity
@@ -4422,7 +4415,7 @@ class App(PromptMixin, BaseTk):
             self._set_busy_message("Preparando paquete común — analizando rostro e identidad de BASE…")
             if not self._prepare_identity_for_generation(full_order, include_visual_maps=False):
                 return
-            parts = self.build_prompts_multi_phase(full_order, first_reserved_attachments=1, continuation_reserved_attachments=3)
+            parts = self.build_prompts_multi_phase(full_order, first_reserved_attachments=2, continuation_reserved_attachments=3)
             refreshed_parts = []
             for phase_index, (prompt, order) in enumerate(parts, start=1):
                 package_label = "Preparando paquete común" if phase_index == 1 else f"Preparando paquete común {phase_index}"
@@ -4482,7 +4475,7 @@ class App(PromptMixin, BaseTk):
                     base_filename = (
                         "original.jpg" if self.base_is_normal or self._is_persona_nail_only_request() else "mono.jpg"
                     )
-                    (self._prepared_base_image if getattr(self, "_prepared_base_image", None) is not None else self.slots["base"].image).convert("RGB").save(
+                    self.slots["base"].image.convert("RGB").save(
                         phase_dir / base_filename, "JPEG", quality=100, subsampling=0, optimize=True
                     )
                 for item in order:
@@ -4796,7 +4789,7 @@ class App(PromptMixin, BaseTk):
         original_skip_vickia = getattr(self, "_skip_vickia_preparation", True)
         try:
             self._skip_vickia_preparation = True
-            composition_parts = self.build_prompts_multi_phase(full_order, first_reserved_attachments=1, continuation_reserved_attachments=3)
+            composition_parts = self.build_prompts_multi_phase(full_order, first_reserved_attachments=2, continuation_reserved_attachments=3)
         except Exception as e:
             getattr(self, "_close_generation_wait", lambda: None)()
             messagebox.showerror(
@@ -5213,7 +5206,7 @@ class App(PromptMixin, BaseTk):
                 phase_dirs.append(phase_dir)
                 self.write_general_visual_rules_files(phase_dir)
                 if index == 1:
-                    (self._prepared_base_image if getattr(self, "_prepared_base_image", None) is not None else self.slots["base"].image).convert("RGB").save(
+                    self.slots["base"].image.convert("RGB").save(
                         phase_dir / "original.jpg",
                         "JPEG", quality=100, subsampling=0, optimize=True,
                     )
@@ -5258,7 +5251,7 @@ class App(PromptMixin, BaseTk):
         labels = [
             "Copiar PERSONA — paso previo VickIA" if is_vestido else "Copiar PERSONA — preparación chroma"
         ] + [
-            "Copiar PERSONA — flujo normal (BASE enmascarada)" if index == 1
+            "Copiar PERSONA — flujo normal (BASE completa)" if index == 1
             else f"Copiar PERSONA — continuación normal {index}"
             for index in range(1, len(composition_parts) + 1)
         ]
@@ -5266,7 +5259,7 @@ class App(PromptMixin, BaseTk):
             intro = (
                 "Primero copia «PERSONA — paso previo VickIA» y envíalo en una conversación independiente para realizar únicamente la composición previa de VickIA. "
                 "Cuando termine ese paso, VickIA desaparece del proceso: NO adjuntes su resultado al flujo normal, no lo uses como BASE ni como referencia de identidad. "
-                "Después copia «PERSONA — flujo normal (BASE enmascarada)» y comienza una generación normal nueva con la BASE técnica enmascarada que prepara Cambiador y las referencias habituales. La fotografía completa original no se adjunta a Google en este flujo. "
+                "Después copia «PERSONA — flujo normal (BASE enmascarada)» y comienza una generación normal nueva con la fotografía BASE completa original y las referencias habituales. Cambiador adjunta piel_base.jpg como guía auxiliar enmascarada de identidad y piel, sin sustituir la fotografía original. "
                 "El flujo normal es exactamente el mismo que se utiliza cuando no se activa VickIA; no contiene personajes, escenarios, imágenes ni instrucciones de VickIA. "
                 "Si hay varias partes normales, continúa únicamente con los resultados de esas partes normales, nunca con la imagen del paso previo VickIA."
             )
@@ -5338,7 +5331,7 @@ class App(PromptMixin, BaseTk):
         base_filename = "original.jpg" if self.base_is_normal or self._is_persona_nail_only_request() else "mono.jpg"
         listing = "\n".join(
             ["  1. Manual_PERSONA.txt — reglas generales y ocho capas de inspección",
-             f"  2. {base_filename} — BASE técnica enmascarada (piel visible y, si procede, cabello)"]
+             f"  2. {base_filename} — fotografía BASE completa original"]
             + [f'  {i}. {item["filename"]} — {item["label"]}' for i, item in enumerate(order, 3)]
             + [f"  {len(order) + 3}. mensaje.txt — encargo concreto de esta generación"]
         )
@@ -5346,7 +5339,7 @@ class App(PromptMixin, BaseTk):
             package_dir = create_model_package(self.cfg)
             self._pending_package_cleanup = package_dir
             self.write_general_visual_rules_files(package_dir)
-            (self._prepared_base_image if getattr(self, "_prepared_base_image", None) is not None else self.slots["base"].image).convert("RGB").save(
+            self.slots["base"].image.convert("RGB").save(
                 package_dir / base_filename, "JPEG", quality=100, subsampling=0, optimize=True
             )
             for item in order:
