@@ -149,6 +149,12 @@ def _face_measurements(landmarks):
             round(float(points[:, 0].max()), 3),
             round(float(points[:, 1].max()), 3),
         ],
+        "face_outline": [
+            (round(float(points[index, 0]), 5), round(float(points[index, 1]), 5))
+            for index in (10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288,
+                          397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136,
+                          172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109)
+        ],
     }
 
 
@@ -229,12 +235,19 @@ def _analyze_hair(image: Image.Image, hair_result, multiclass_result):
         ) from exc
 
 
-def _prepare_masked_base(image: Image.Image, multiclass_result, hair_result, include_hair: bool):
+def _prepare_masked_base(image: Image.Image, multiclass_result, hair_result, include_hair: bool, face_measurements=None):
     from PIL import ImageFilter
     width, height = image.size
     face_skin = _resized_mask(_confidence(multiclass_result, 3), (width, height))
     body_skin = _resized_mask(_confidence(multiclass_result, 2), (width, height))
     score = np.maximum(face_skin, body_skin)
+    if face_measurements and face_measurements.get('face_outline'):
+        from PIL import ImageDraw
+        face_mask_image = Image.new('L', (width, height), 0)
+        polygon = [(int(x * width), int(y * height)) for x, y in face_measurements['face_outline']]
+        ImageDraw.Draw(face_mask_image).polygon(polygon, fill=255)
+        face_mask = np.asarray(face_mask_image, dtype=np.float32) / 255.0
+        score = np.maximum(score, face_mask)
     hair = _resized_mask(_confidence(hair_result, 1), (width, height))
     multi_hair = _resized_mask(_confidence(multiclass_result, 1), (width, height))
     hair_score = np.maximum(hair * 0.94, multi_hair)
@@ -345,6 +358,7 @@ def analyze_base_and_hair(
             prepared_base_image, base_mask = _prepare_masked_base(
                 base_image, base_multi, base_hair_result,
                 include_hair=(hairstyle_reference is None),
+                face_measurements=face,
             )
         except Exception as exc:
             raise PreparationError(
