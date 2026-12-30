@@ -4298,11 +4298,14 @@ class App(PromptMixin, BaseTk):
         save_config(self.cfg)
 
         try:
+            self._set_busy_message("Preparando paquete común — analizando rostro e identidad de BASE…")
             if not self._prepare_identity_for_generation(full_order):
                 return
             parts = self.build_prompts_multi_phase(full_order)
             refreshed_parts = []
             for phase_index, (prompt, order) in enumerate(parts, start=1):
+                package_label = "paquete común" if phase_index == 1 else f"paquete común {phase_index}"
+                self._set_busy_message(f"Preparando {package_label} — repitiendo el análisis facial y las máscaras necesarias…")
                 # Cada envío vuelve a ejecutar el análisis REAL de identidad sobre BASE.
                 # La referencia PEINADO se toma de nuevo de la ranura original, no de
                 # la copia preparada en la fase anterior.
@@ -4660,9 +4663,11 @@ class App(PromptMixin, BaseTk):
         }
         save_config(self.cfg)
 
+        self._set_busy_message("Preparando paquete VickIA — analizando rostro e identidad de BASE…")
         if not self._prepare_identity_for_generation(full_order):
             return
 
+        self._set_busy_message("Preparando paquete VickIA — organizando escenario, referencias e instrucciones…")
         # VickIA es un paso previo independiente. Para construir el flujo normal,
         # activa exactamente la misma ruta de prompts que se usa cuando VickIA no se elige.
         original_skip_vickia = getattr(self, "_skip_vickia_preparation", True)
@@ -5067,6 +5072,8 @@ class App(PromptMixin, BaseTk):
             # Después del paso previo VickIA, cada parte normal arranca de BASE
             # original. No se adjunta ni se menciona el resultado de VickIA.
             for index, (normal_prompt, order) in enumerate(composition_parts, start=1):
+                package_label = "paquete común" if index == 1 else f"paquete común {index}"
+                self._set_busy_message(f"Preparando {package_label} — analizando de nuevo rostro, identidad y referencias…")
                 # Cada fase normal es un envío independiente: repetir el
                 # análisis facial/identidad sobre la fotografía BASE antes de cada uno.
                 if not self._prepare_identity_for_generation(order):
@@ -5197,6 +5204,7 @@ class App(PromptMixin, BaseTk):
         }
         save_config(self.cfg)
         prompt, order = self.build_prompt()
+        self._set_busy_message("Preparando paquete común — analizando rostro e identidad de BASE…")
         if not self._prepare_identity_for_generation(order):
             return
         prompt += self._identity_instruction()
