@@ -114,20 +114,14 @@ class _ScenarioStateMachine(StateMachine):
 def build_scenario_plan(*, has_pose: bool, has_background: bool) -> ScenarioPlan:
     """Clasifica las referencias y devuelve un plan inmutable para el pipeline."""
     machine = _ScenarioStateMachine(has_pose=has_pose, has_background=has_background)
-    transitions = (
-        "select_pose_and_background",
-        "select_pose_only",
-        "select_background_only",
-        "select_base_only",
-    )
-    for transition in transitions:
-        if machine.allowed_events and transition in machine.allowed_events:
-            machine.run(transition)
-            break
+    if has_pose and has_background:
+        machine.select_pose_and_background()
+    elif has_pose:
+        machine.select_pose_only()
+    elif has_background:
+        machine.select_background_only()
     else:
-        raise RuntimeError(
-            "El gestor de escenarios no ha podido clasificar la combinación de referencias."
-        )
+        machine.select_base_only()
 
     kind = ScenarioKind(machine.current_state.id)
     mapping = {
