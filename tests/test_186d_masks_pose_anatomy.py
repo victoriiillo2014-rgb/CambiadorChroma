@@ -84,3 +84,16 @@ def test_explicit_pose_without_detectable_skeleton_fails_closed(monkeypatch):
     import pytest
     with pytest.raises(RuntimeError, match='POSE está cargada'):
         structure.prepare_structure_map(image, pose_image=image)
+
+
+def test_continuation_repeats_skin_pose_and_hairstyle_guides_without_replacing_intermediate():
+    from pathlib import Path
+    app = Path('app.py').read_text(encoding='utf-8')
+    assert 'continuation=(phase_index > 1)' in app
+    assert 'continuation=(index > 1)' in app
+    assert '"filename": "piel_base.jpg"' in app
+    assert '"filename": "mapa_estructura.jpg"' in app
+    assert '"filename": "peinado_continuacion.jpg"' in app
+    assert 'continuation_reserved_attachments=3' in app
+    assert 'IMAGEN 1 ES EL RESULTADO INTERMEDIO' in app
+    assert 'exclude_base_hair=continuation' in app
