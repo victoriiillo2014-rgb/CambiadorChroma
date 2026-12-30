@@ -1,5 +1,7 @@
 name: Cambiador 1.86e2 — detección facial progresiva sobre BASE original
 
+# Trigger 1.86e2 rebuild after ZIP artifact path correction.
+
 on:
   push:
     branches:
