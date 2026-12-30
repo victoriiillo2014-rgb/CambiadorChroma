@@ -435,7 +435,7 @@ def analyze_base_and_hair(
             ) from exc
     instruction += (
         "- La imagen BASE adjunta en este paquete es una copia técnica enmascarada: conserva los píxeles originales de toda la piel visible y, cuando no se cambia el peinado, también el cabello visible. Las zonas grises significan que no hay información visual que copiar; no deben reconstruirse como si fueran datos observados.\\n"
-        "- Se adjunta mapa_estructura.jpg: usa su esqueleto solo para la postura y sus relaciones anatómicas solo como medidas visibles de BASE. Los valores no medibles se dejan sin inferir.\\n"
+        f"- Se adjunta {'pose.jpg' if pose_reference is not None else 'mapa_estructura.jpg'}: usa su esqueleto solo para la postura y sus relaciones anatómicas solo como medidas visibles de BASE. Los valores no medibles se dejan sin inferir.\\n"
     ) if include_visual_maps else ""
     return {
         "instruction": instruction,
