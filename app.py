@@ -10,9 +10,11 @@ Ejecutar: python app.py
 import json
 import queue
 import threading
+import hashlib
+import subprocess
 import os
 # Esta distribución independiente usa su propia configuración y comienza limpia una sola vez.
-os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.86e")
+os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.87")
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 os.environ["CAMBIADOR_START_HIDDEN"] = "1"
 import re
@@ -890,31 +892,34 @@ class App(PromptMixin, BaseTk):
         title.grid(row=0, column=0, sticky="w", pady=(0, 8))
         bar = ttk.Frame(top)
         bar.grid(row=1, column=0, sticky="ew")
+        # Orden de trabajo: empezar, recuperar, generar y guardar; después, accesos auxiliares.
+        ttk.Button(bar, text="✨ Nuevo diseño", style="Top.TButton", command=self.clear_all).pack(side="left", padx=(0, 3))
+        ttk.Button(bar, text="🧩 Precargar", style="Top.TButton", command=self.precargar_diseno).pack(side="left", padx=(0, 3))
         self.btn = ttk.Button(
             bar, text="📋 Generar", style="Big.TButton",
             command=self.copy_instructions,
         )
         self.btn.pack(side="left", padx=(0, 10))
-        ttk.Button(bar, text="🎨 Estilo", style="Top.TButton", command=self.open_image_style_dialog).pack(side="left", padx=(0, 3))
-        ttk.Button(bar, text="🌐 Gemini", style="Top.TButton",
-                   command=lambda: __import__("webbrowser").open_new_tab("https://gemini.google.com/")).pack(side="left", padx=(0, 6))
+        ttk.Button(bar, text="💾 Guardar diseño", style="Top.TButton", command=self.save_design_as).pack(side="left", padx=(0, 3))
         ttk.Button(bar, text="Abrir Google IA", style="Top.TButton",
                    command=lambda: __import__("webbrowser").open_new_tab("https://www.google.com/webhp?hl=es")).pack(side="left", padx=(0, 6))
-        ttk.Button(bar, text="🤖 ChatGPT", style="Top.TButton",
-                   command=lambda: __import__("webbrowser").open_new_tab("https://chatgpt.com/")).pack(side="left", padx=(0, 6))
-        ttk.Button(bar, text="👁 Vista previa", style="Top.TButton", command=self.preview_prompt).pack(side="left", padx=(0, 3))
-        ttk.Button(bar, text="✨ Nuevo diseño", style="Top.TButton", command=self.clear_all).pack(side="left", padx=(0, 3))
-        # Todos los accesos superiores permanecen en una única fila compacta.
-        ttk.Button(bar, text="⚙ Ajustes", style="Top.TButton", command=self.open_initial_settings).pack(side="left", padx=(0, 3))
+        ttk.Button(bar, text="🎨 Estilo", style="Top.TButton", command=self.open_image_style_dialog).pack(side="left", padx=(0, 3))
+        ttk.Button(bar, text="🖼 Referencias actuales", style="Top.TButton",
+                   command=self.open_current_references).pack(side="left", padx=(0, 3))
         self.catalogador_button = ttk.Button(
             bar,
             text="Catalogador OK" if self.cfg.get("catalogador_exe") and Path(self.cfg.get("catalogador_exe", "")).is_file() else "Catalogador",
             style="Top.TButton", command=self.configure_catalogador,
         )
         self.catalogador_button.pack(side="left", padx=(0, 3))
-        ttk.Button(bar, text="🧩 Precargar", style="Top.TButton", command=self.precargar_diseno).pack(side="left", padx=(0, 3))
-        ttk.Button(bar, text="💾 Guardar diseño", style="Top.TButton", command=self.save_design_as).pack(side="left", padx=(0, 3))
-        # El espacio flexible separa los grupos y lleva Bitácora al extremo derecho.
+        self.recortadora_button = ttk.Button(
+            bar,
+            text="Recortadora OK" if self.cfg.get("recortadora_exe") and Path(self.cfg.get("recortadora_exe", "")).is_file() else "Recortadora",
+            style="Top.TButton", command=self.configure_recortadora,
+        )
+        self.recortadora_button.pack(side="left", padx=(0, 3))
+        ttk.Button(bar, text="⚙ Ajustes", style="Top.TButton", command=self.open_initial_settings).pack(side="left", padx=(0, 3))
+        # Bitácora permanece en el extremo derecho.
         ttk.Frame(bar).pack(side="left", fill="x", expand=True)
         ttk.Button(bar, text="📖 Bitácora", style="Top.TButton", command=self.open_bitacora).pack(side="right")
 
@@ -1395,6 +1400,8 @@ class App(PromptMixin, BaseTk):
         self.update_photo_mode_ui()
         self.update_bare_legs_option()
         self.update_scene_controls()
+        # El estado inicial limpio sirve de referencia para detectar cambios sin guardar.
+        self._saved_design_fingerprint = self._design_fingerprint()
         # La ventana principal solo aparece cuando la preparación ha terminado
         # y se han cumplido al menos 3 segundos desde que se mostró la precarga.
         if self._start_hidden:
@@ -1801,6 +1808,160 @@ class App(PromptMixin, BaseTk):
         self.catalogador_button.configure(text="Catalogador OK")
         self.status.configure(text="Catalogador vinculado correctamente.")
 
+    def configure_recortadora(self):
+        """Vincula Recortadora Convertible.exe o abre directamente la aplicación ya vinculada."""
+        current = self.cfg.get("recortadora_exe", "")
+        if current and Path(current).is_file() and Path(current).name.casefold() == "recortadora convertible.exe":
+            try:
+                subprocess.Popen([str(Path(current).resolve())], cwd=str(Path(current).resolve().parent))
+                self.status.configure(text="Recortadora Convertible abierta. Cambiador sigue disponible.")
+            except Exception as exc:
+                messagebox.showerror("No se pudo abrir Recortadora", str(exc), parent=self)
+            return
+
+        installed = messagebox.askyesno(
+            "Recortadora",
+            "¿Tienes instalada Recortadora Convertible?",
+            parent=self, default="no",
+        )
+        if not installed:
+            self.cfg["recortadora_instalada"] = False
+            self.cfg.pop("recortadora_exe", None)
+            if save_config(self.cfg):
+                self.recortadora_button.configure(text="Recortadora")
+                self.status.configure(text="Recortadora: no vinculada.")
+            return
+
+        selected = filedialog.askopenfilename(
+            parent=self,
+            title="Selecciona Recortadora Convertible.exe",
+            initialdir=str(Path(current).parent) if current and Path(current).parent.is_dir() else str(Path.home()),
+            filetypes=[("Recortadora Convertible", "Recortadora Convertible.exe"), ("Ejecutables", "*.exe")],
+        )
+        if not selected:
+            return
+        exe = Path(selected).resolve()
+        if not exe.is_file() or exe.name.casefold() != "recortadora convertible.exe":
+            messagebox.showerror(
+                "No se pudo vincular Recortadora",
+                "Selecciona el archivo exacto «Recortadora Convertible.exe».",
+                parent=self,
+            )
+            return
+        self.cfg["recortadora_instalada"] = True
+        self.cfg["recortadora_exe"] = str(exe)
+        if not save_config(self.cfg):
+            messagebox.showerror("Recortadora", "No se pudo guardar la vinculación.", parent=self)
+            return
+        self.recortadora_button.configure(text="Recortadora OK")
+        self.status.configure(text="Recortadora vinculada. Pulsa «Recortadora OK» para abrirla.")
+        messagebox.showinfo(
+            "Recortadora vinculada",
+            "Recortadora Convertible se ha vinculado correctamente.",
+            parent=self,
+        )
+
+    def _current_reference_items(self):
+        """Devuelve exclusivamente las imágenes que están cargadas en el diseño actual."""
+        items = []
+        for key, slot in self.slots.items():
+            if key in ("tatuajes", "maquillaje"):
+                continue
+            image = getattr(slot, "image", None)
+            if image is not None:
+                title = dict(SLOTS).get(key, key.replace("_", " ").title())
+                items.append((title, image))
+        if self.skin_reference_image is not None:
+            items.append(("Referencia auxiliar de piel", self.skin_reference_image))
+        for index, item in enumerate(self.accessories, 1):
+            if item.get("image") is not None:
+                label = item.get("label") or item.get("kind") or f"Accesorio {index}"
+                items.append((f"Accesorio · {label}", item["image"]))
+        for index, item in enumerate(self.tattoos, 1):
+            if item.get("image") is not None:
+                label = item.get("detail") or item.get("location") or f"Tatuaje {index}"
+                items.append((f"Tatuaje · {label}", item["image"]))
+        for index, item in enumerate(self.makeup_references, 1):
+            if item.get("image") is not None:
+                label = item.get("label") or f"Maquillaje {index}"
+                items.append((f"Maquillaje · {label}", item["image"]))
+        return items
+
+    def _copy_current_reference(self, image, label):
+        """Copia la imagen de referencia como imagen de Windows, lista para pegar."""
+        try:
+            from cambiador.portapapeles import publish_image_to_clipboard
+            publish_image_to_clipboard(image)
+            self.status.configure(text=f"Referencia copiada: {label}. Ya puedes pegarla en Google IA.")
+        except Exception as exc:
+            messagebox.showerror("No se pudo copiar la referencia", str(exc), parent=self)
+
+    def open_current_references(self):
+        """Muestra en una ventana compacta únicamente las referencias cargadas."""
+        items = self._current_reference_items()
+        win = tk.Toplevel(self)
+        win.title("Referencias actuales")
+        win.transient(self)
+        win.minsize(430, 300)
+        win.geometry("500x470")
+        win.columnconfigure(0, weight=1)
+        win.rowconfigure(1, weight=1)
+
+        ttk.Label(
+            win,
+            text="Aquí tienes las fotos por si Google necesita ayuda",
+            font=("Segoe UI", 10, "bold"),
+            anchor="center",
+            wraplength=460,
+        ).grid(row=0, column=0, sticky="ew", padx=12, pady=(12, 8))
+
+        body = ttk.Frame(win, padding=(10, 0, 10, 4))
+        body.grid(row=1, column=0, sticky="nsew")
+        body.columnconfigure(0, weight=1)
+        body.rowconfigure(0, weight=1)
+        canvas = tk.Canvas(body, highlightthickness=0, borderwidth=0)
+        scrollbar = ttk.Scrollbar(body, orient="vertical", command=canvas.yview)
+        canvas.configure(yscrollcommand=scrollbar.set)
+        canvas.grid(row=0, column=0, sticky="nsew")
+        scrollbar.grid(row=0, column=1, sticky="ns")
+        grid = ttk.Frame(canvas)
+        window_id = canvas.create_window((0, 0), window=grid, anchor="nw")
+
+        def sync_grid(_event=None):
+            canvas.itemconfigure(window_id, width=canvas.winfo_width())
+            canvas.configure(scrollregion=canvas.bbox("all"))
+
+        grid.bind("<Configure>", sync_grid)
+        canvas.bind("<Configure>", sync_grid)
+
+        if not items:
+            ttk.Label(grid, text="No hay referencias subidas en este diseño.").grid(
+                row=0, column=0, padx=12, pady=18, sticky="w"
+            )
+        else:
+            for index, (label, image) in enumerate(items):
+                row, column = divmod(index, 3)
+                card = ttk.LabelFrame(grid, text=label, padding=5)
+                card.grid(row=row, column=column, padx=4, pady=4, sticky="nsew")
+                thumbnail = image.copy().convert("RGB")
+                thumbnail.thumbnail((132, 96), Image.Resampling.LANCZOS)
+                photo = ImageTk.PhotoImage(thumbnail, master=win)
+                preview = ttk.Label(card, image=photo, anchor="center")
+                preview.image = photo
+                preview.pack(fill="both", expand=True, pady=(0, 4))
+                ttk.Button(
+                    card, text="Copiar",
+                    command=lambda ref_image=image, ref_label=label: self._copy_current_reference(ref_image, ref_label),
+                ).pack(fill="x")
+            for column in range(3):
+                grid.columnconfigure(column, weight=1, uniform="reference_cards")
+
+        footer = ttk.Frame(win, padding=(10, 6, 10, 10))
+        footer.grid(row=2, column=0, sticky="ew")
+        ttk.Button(footer, text="Volver", command=win.destroy).pack(anchor="center")
+        win.bind("<Escape>", lambda _event: win.destroy())
+        self._center_window(win, self)
+
     def _catalogador_destination(self, exe_value=None):
         """Obtiene la carpeta de destino correspondiente en Catalogador."""
         exe_value = exe_value or self.cfg.get("catalogador_exe", "")
@@ -2014,24 +2175,46 @@ class App(PromptMixin, BaseTk):
             "images": sorted(images),
         }, images
 
+    def _design_fingerprint(self):
+        """Calcula una huella estable del contenido editable y de todas sus imágenes."""
+        state, images = self._design_state()
+        digest = hashlib.sha256(
+            json.dumps(state, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")
+        )
+        for name in sorted(images):
+            digest.update(name.encode("utf-8"))
+            digest.update(images[name])
+        return digest.hexdigest()
+
+    def _has_unsaved_design_changes(self):
+        """Compara el diseño visible con el último estado guardado o precargado."""
+        saved = getattr(self, "_saved_design_fingerprint", None)
+        if saved is None:
+            return True
+        try:
+            return self._design_fingerprint() != saved
+        except Exception:
+            # Ante cualquier duda se protege el trabajo y se pregunta antes de borrarlo.
+            return True
+
     def save_design_as(self):
         """Guarda el diseño actual con un nombre elegido por el usuario."""
         from cambiador.disenos import write_design_archive
         root_value = self.cfg.get("directorios", {}).get("disenos", str(app_folder() / "Diseños"))
         if not root_value:
             messagebox.showerror("Guardar diseño", "No hay una carpeta de Diseños configurada.", parent=self)
-            return
+            return False
         name = _CambiadorQueryString(
             "Guardar diseño",
             "Escribe un nombre para este diseño:",
             parent=self,
         ).result
         if name is None:
-            return
+            return False
         name = re.sub(r'[<>:"/\\|?*]+', "_", name).strip(" ._")
         if not name:
             messagebox.showwarning("Nombre no válido", "Escribe un nombre de diseño válido.", parent=self)
-            return
+            return False
         root = Path(root_value).expanduser()
         root.mkdir(parents=True, exist_ok=True)
         path = root / f"{name}.cdesign"
@@ -2040,18 +2223,21 @@ class App(PromptMixin, BaseTk):
             f"Ya existe «{name}». ¿Quieres reemplazarlo?",
             parent=self, default="no",
         ):
-            return
+            return False
         state, images = self._design_state()
         try:
             write_design_archive(path, state, images)
+            self._saved_design_fingerprint = self._design_fingerprint()
             self.status.configure(text=f"Diseño guardado: {path.name}")
             messagebox.showinfo(
                 "Diseño guardado",
                 "Diseño guardado.",
                 parent=self,
             )
+            return True
         except Exception as exc:
             messagebox.showerror("No se pudo guardar el diseño", str(exc), parent=self)
+            return False
 
     def save_current_design(self):
         """Guarda una única receta completa antes de preparar paquetes o partes."""
@@ -2662,6 +2848,7 @@ class App(PromptMixin, BaseTk):
             self.update_crop_mode_ui()
             self.update_reduction_checkbox()
             self._undo_snapshot = None
+            self._saved_design_fingerprint = self._design_fingerprint()
             self.status.configure(text=f"Diseño precargado: {Path(selected).name}. Puedes editarlo y generar uno nuevo.")
         except Exception as exc:
             messagebox.showerror("No se pudo precargar el diseño", f"El archivo no se ha aplicado.\n\nDetalle: {exc}", parent=self)
@@ -3731,14 +3918,20 @@ class App(PromptMixin, BaseTk):
         win.bind("<Escape>", lambda _event: close_settings())
 
     def clear_all(self):
-        """Comienza un diseño nuevo, tras confirmar la operación."""
-        if not messagebox.askyesno(
-            "Nuevo diseño",
-            "¿Seguro que quieres empezar un diseño nuevo?\n\nSe borrará el trabajo actual.",
-            parent=self,
-            default="no",
-        ):
-            return
+        """Comienza un diseño nuevo y protege los cambios que aún no se han guardado."""
+        if self._has_unsaved_design_changes():
+            choice = messagebox.askyesnocancel(
+                "Cambios sin guardar",
+                "Hay cambios sin guardar. ¿Quieres guardar el diseño actual antes de empezar uno nuevo?",
+                parent=self,
+                default="yes",
+            )
+            if choice is None:
+                return
+            if choice and not self.save_design_as():
+                # Si el usuario cancela el guardado o este falla, se conserva el diseño actual.
+                return
+        # Si no hay cambios pendientes, se inicia el diseño nuevo sin un aviso innecesario.
         # Leer el JSON en este momento para respetar los ajustes iniciales
         # que el usuario haya editado manualmente desde el último inicio.
         try:
@@ -3842,6 +4035,7 @@ class App(PromptMixin, BaseTk):
         self.active_slot = None
         self.save_scene_settings()
         self.status.configure(text="Diseño nuevo iniciado.")
+        self._saved_design_fingerprint = self._design_fingerprint()
 
     def save_scene_settings(self):
         """Guarda inmediatamente las opciones de integración de escena."""
