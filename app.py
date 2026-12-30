@@ -12,7 +12,7 @@ import queue
 import threading
 import os
 # Esta distribución independiente usa su propia configuración y comienza limpia una sola vez.
-os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.86d2")
+os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.86e")
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 os.environ["CAMBIADOR_START_HIDDEN"] = "1"
 import re
@@ -5259,7 +5259,7 @@ class App(PromptMixin, BaseTk):
             intro = (
                 "Primero copia «PERSONA — paso previo VickIA» y envíalo en una conversación independiente para realizar únicamente la composición previa de VickIA. "
                 "Cuando termine ese paso, VickIA desaparece del proceso: NO adjuntes su resultado al flujo normal, no lo uses como BASE ni como referencia de identidad. "
-                "Después copia «PERSONA — flujo normal (BASE enmascarada)» y comienza una generación normal nueva con la fotografía BASE completa original y las referencias habituales. Cambiador adjunta piel_base.jpg como guía auxiliar enmascarada de identidad y piel, sin sustituir la fotografía original. "
+                "Después copia «PERSONA — flujo normal (BASE completa)» y comienza una generación normal nueva con la fotografía BASE completa original y las referencias habituales. Cambiador adjunta piel_base.jpg como guía auxiliar enmascarada de identidad y piel, sin sustituir la fotografía original. "
                 "El flujo normal es exactamente el mismo que se utiliza cuando no se activa VickIA; no contiene personajes, escenarios, imágenes ni instrucciones de VickIA. "
                 "Si hay varias partes normales, continúa únicamente con los resultados de esas partes normales, nunca con la imagen del paso previo VickIA."
             )
