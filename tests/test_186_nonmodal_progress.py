@@ -62,3 +62,17 @@ def test_workflow_uploads_the_zip_that_it_creates():
     upload_line = next(line for line in WORKFLOW_SOURCE.splitlines() if line.strip().startswith("path:"))
     upload_path = upload_line.split(":", 1)[1].strip()
     assert destination == upload_path
+
+def test_progress_messages_remain_visible_long_enough_to_read():
+    source = _method_source("App", "_prepare_identity_for_generation")
+    assert '"next_message_at": time.monotonic() + 1.5' in source
+    assert 'time.monotonic() + 1.5' in source
+    assert "Cada fase permanece visible al menos 1,5 segundos" in source
+
+
+def test_vickia_base_only_identity_rules_do_not_receive_normal_flow_override():
+    source = _method_source("App", "_identity_instruction")
+    base_only_return = source.index('return "\\\\n\\\\n" + instruction')
+    normal_priority = source.index("JERARQUÍA OBLIGATORIA DE IDENTIDAD PARA EL FLUJO NORMAL")
+    assert base_only_return < normal_priority
+    assert "En este paso previo VickIA conserva exactamente el tono y subtono originales de BASE" in source
