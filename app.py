@@ -595,6 +595,13 @@ class App(PromptMixin, BaseTk):
             marker = "- Cabello analizado en "
             if marker in instruction:
                 instruction = instruction.split(marker, 1)[0]
+            instruction = instruction.replace(
+                "Consérvalos exactamente salvo que el usuario haya seleccionado "
+                "expresamente un cambio de tono/subtono; en ese caso aplica solo ese cambio y no copies el tono "
+                "de ninguna otra persona o referencia.",
+                "En este paso previo VickIA conserva exactamente el tono y subtono originales de BASE; "
+                "cualquier cambio de piel seleccionado se aplica únicamente en el flujo normal posterior."
+            )
             instruction += (
                 "En este paso previo VickIA conserva exactamente el cabello original de BASE; "
                 "no se aplica todavía ninguna referencia PEINADO.\n"
