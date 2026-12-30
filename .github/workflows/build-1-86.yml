@@ -79,6 +79,7 @@ jobs:
           tests/test_185b_anatomy_product_rules.py
           tests/test_185b3_hair_vickia_separation.py
           tests/test_186_identity_preparation.py
+          tests/test_186b_hair_identity_lock.py
           tests/test_186_nonmodal_progress.py
           tests/test_generador2_modular.py
           tests/test_generador2_snapshot.py
