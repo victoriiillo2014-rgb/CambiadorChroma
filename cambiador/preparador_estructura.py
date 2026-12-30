@@ -146,12 +146,20 @@ def _draw_map(pose_points, source_label, measurements, source_size=None):
     draw.rounded_rectangle((right, top, right + right_w, top + panel_h), radius=18, fill=(255, 255, 255), outline=(190, 198, 208), width=2)
     draw.text((right + 24, top + 18), "PROPORCIONES OBSERVADAS EN BASE", fill=(25, 35, 48), font=font)
     draw.text((right + 24, top + 62), "Relaciones normalizadas; no son medidas físicas.", fill=(80, 90, 102), font=small)
-    y = top + 112
+    y = top + 108
     for label, value in measurements.items():
-        shown = f"{value:.3f}" if value is not None else "NO MEDIBLE (oculto / fuera de foto)"
-        draw.text((right + 24, y), label, fill=(35, 45, 58), font=small)
-        draw.text((right + 24, y + 25), shown, fill=(20, 105, 75) if value is not None else (145, 75, 55), font=small)
-        y += 56
+        draw.rounded_rectangle((right + 18, y, right + right_w - 18, y + 49), radius=7, fill=(242, 245, 248), outline=(218, 224, 231), width=1)
+        draw.text((right + 30, y + 5), label, fill=(35, 45, 58), font=small)
+        shown = f"{value:.3f}" if value is not None else "NO MEDIBLE"
+        draw.text((right + 525, y + 5), shown, fill=(20, 105, 75) if value is not None else (145, 75, 55), font=small)
+        if value is not None:
+            bar_width = int(min(value, 1.5) / 1.5 * 125)
+            draw.rounded_rectangle((right + 30, y + 31, right + 155, y + 40), radius=4, fill=(220, 226, 232))
+            if bar_width:
+                draw.rounded_rectangle((right + 30, y + 31, right + 30 + bar_width, y + 40), radius=4, fill=(55, 125, 160))
+        else:
+            draw.text((right + 30, y + 29), "oculto o fuera de encuadre; no se estima", fill=(145, 75, 55), font=small)
+        y += 55
     draw.text((right + 24, top + panel_h - 48), "No se estiman ni completan zonas que BASE no muestra.", fill=(120, 55, 45), font=small)
     return image
 
