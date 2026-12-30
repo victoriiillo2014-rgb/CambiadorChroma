@@ -62,3 +62,47 @@ def test_workflow_uploads_the_zip_that_it_creates():
     upload_line = next(line for line in WORKFLOW_SOURCE.splitlines() if line.strip().startswith("path:"))
     upload_path = upload_line.split(":", 1)[1].strip()
     assert destination == upload_path
+
+
+def test_face_detection_progress_reports_attempts_and_base_original_authority():
+    assert "Face Landmarker · intento" in PREPARER_SOURCE
+    assert "fotografía BASE original completa" in PREPARER_SOURCE
+    assert "_map_face_measurements_to_original" in PREPARER_SOURCE
+    assert "_fallback_face_tiles(image)" in PREPARER_SOURCE
+    assert "_detect_face(base_image, progress=progress)" in PREPARER_SOURCE
+
+
+def test_face_crop_coordinates_are_mapped_back_to_original_base():
+    import ast
+    import numpy as np
+    from cambiador.preparador_identidad import _map_face_measurements_to_original
+
+    measurements = {
+        "face_box": [0.25, 0.20, 0.75, 0.80],
+        "face_outline": [(0.5, 0.5), (0.25, 0.2)],
+        "eye_distance_face_width": 0.5,
+    }
+    mapped = _map_face_measurements_to_original(
+        measurements, (200, 100, 600, 500), (1000, 1000)
+    )
+    assert np.allclose(mapped["face_box"], [0.3, 0.18, 0.5, 0.42])
+    assert np.allclose(mapped["face_outline"][0], [0.4, 0.3])
+    assert mapped["eye_distance_face_width"] == 0.5
+
+
+def test_head_crop_is_derived_from_pose_landmarks():
+    from cambiador.preparador_identidad import _head_crop_box_from_pose
+
+    points = [(0.5, 0.5, 0.0) for _ in range(33)]
+    points[0] = (0.50, 0.20, 0.95)
+    points[2] = (0.47, 0.18, 0.95)
+    points[5] = (0.53, 0.18, 0.95)
+    points[7] = (0.44, 0.19, 0.80)
+    points[8] = (0.56, 0.19, 0.80)
+    box = _head_crop_box_from_pose(points, (1000, 1500))
+    assert box is not None
+    left, top, right, bottom = box
+    assert left < 500 < right
+    assert top < 300 < bottom
+    assert right - left == bottom - top
+    assert right - left < 500
