@@ -688,6 +688,7 @@ class App(PromptMixin, BaseTk):
                 "En este paso previo VickIA conserva exactamente el cabello original de BASE; "
                 "no se aplica todavía ninguna referencia PEINADO.\n"
             )
+            return "\\n\\n" + instruction
         normal_identity_priority = (
             "JERARQUÍA OBLIGATORIA DE IDENTIDAD PARA EL FLUJO NORMAL — "
             "La fotografía BASE es la única fuente de identidad de la persona y tiene prioridad "
