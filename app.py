@@ -688,7 +688,7 @@ class App(PromptMixin, BaseTk):
                     )
                 if continuation:
                     result["instruction"] += (
-                        "\\n- peinado_continuacion.jpg contiene exclusivamente el cabello aislado de la referencia PEINADO. "
+                        "\n- peinado_continuacion.jpg contiene exclusivamente el cabello aislado de la referencia PEINADO. "
                         "Consérvalo; no recuperes el cabello original de BASE."
                     )
             self._identity_analysis = result
