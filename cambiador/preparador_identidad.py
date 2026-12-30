@@ -259,7 +259,7 @@ def analyze_base_and_hair(
 
     if hairstyle_reference is not None:
         if progress:
-            progress("Analizando la referencia PEINADO: longitud, color, caída y zonas de cabello…")
+            progress("Observando longitud, color y caída del pelo de la referencia PEINADO…")
             progress("Segmentando el cabello de la referencia y calculando la máscara…")
         try:
             from cambiador.preparador_peinado import prepare_hairstyle_reference
