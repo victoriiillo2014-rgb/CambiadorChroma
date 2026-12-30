@@ -122,3 +122,24 @@ def test_background_removal_creates_neutral_hole_for_external_ai_only(monkeypatc
     )
     assert prepared.getpixel((64, 64)) == (128, 128, 128)
     assert prepared.getpixel((4, 4)) == original.getpixel((4, 4))
+
+
+def test_base_original_is_kept_and_identity_mask_is_a_separate_guide():
+    from pathlib import Path
+
+    app = Path("app.py").read_text(encoding="utf-8")
+    identity = Path("cambiador/preparador_identidad.py").read_text(encoding="utf-8")
+    assert 'self.slots["base"].image.convert("RGB").save(' in app
+    assert '"filename": "piel_base.jpg"' in app
+    assert "original.jpg / mono.jpg es la fotografía BASE completa y original" in app
+    assert "first_reserved_attachments=2" in app
+    assert "BASE enmascarada" not in app
+    assert "Se adjunta piel_base.jpg como guía técnica auxiliar" in identity
+
+
+def test_background_pose_is_extracted_before_background_person_is_anonymized():
+    from pathlib import Path
+
+    identity = Path("cambiador/preparador_identidad.py").read_text(encoding="utf-8")
+    assert identity.index("prepare_structure_map(") < identity.index("prepare_background_reference(")
+    assert "No se enviará FONDO original" in identity
