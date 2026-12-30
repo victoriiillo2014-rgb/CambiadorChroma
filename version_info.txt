@@ -1,7 +1,7 @@
 # UTF-8 version resource for PyInstaller / Windows file properties.
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(1, 85, 4, 0),
+    filevers=(1, 86, 0, 0),
     prodvers=(1, 85, 4, 0),
     mask=0x3f,
     flags=0x0,
