@@ -275,6 +275,7 @@ def analyze_base_and_hair(
     pose_reference: Image.Image | None = None,
     background_reference: Image.Image | None = None,
     include_visual_maps: bool = True,
+    exclude_base_hair: bool = False,
 ):
     """Analiza BASE y prepara máscara de piel/cabello; mapas opcionales para flujo normal."""
     if base_image is None:
@@ -291,7 +292,7 @@ def analyze_base_and_hair(
         base_multi = multiclass_segmenter.segment(base_mp_image)
         skin = _analyze_skin(base_image, base_multi)
         base_hair_result = None
-        if include_visual_maps and hairstyle_reference is not None:
+        if include_visual_maps and (hairstyle_reference is not None or exclude_base_hair):
             if progress:
                 progress('Segmentando el cabello original de BASE para excluirlo de la máscara facial y corporal…')
             base_hair_result = hair_segmenter.segment(base_mp_image)
@@ -335,7 +336,8 @@ def analyze_base_and_hair(
         if progress:
             progress("Observando longitud, color y caída del pelo de la persona BASE…")
         try:
-            base_hair_result = hair_segmenter.segment(base_mp_image)
+            if base_hair_result is None:
+                base_hair_result = hair_segmenter.segment(base_mp_image)
             hair = _analyze_hair(base_image, base_hair_result, base_multi)
             prepared_reference = None
             hair_source = "persona BASE"
@@ -357,7 +359,7 @@ def analyze_base_and_hair(
         try:
             prepared_base_image, base_mask = _prepare_masked_base(
                 base_image, base_multi, base_hair_result,
-                include_hair=(hairstyle_reference is None),
+                include_hair=(hairstyle_reference is None and not exclude_base_hair),
                 face_measurements=face,
             )
         except Exception as exc:
