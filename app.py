@@ -674,6 +674,11 @@ class App(PromptMixin, BaseTk):
         if not result:
             return ""
         instruction = result["instruction"]
+        if not base_only and result.get("prepared_base_image") is not None:
+            instruction = (
+                "IMPORTANTE: IMAGEN 1 / BASE NO ES LA FOTOGRAFÍA COMPLETA ORIGINAL. Es una copia técnica enmascarada que sustituye a BASE en este flujo normal: conserva los píxeles originales de la cara y de toda la piel visible y, si no se ha seleccionado PEINADO, también el cabello. Las zonas grises no contienen datos visuales y no deben inventarse. La fotografía completa original no se adjunta a Google.\\n\\n"
+                + instruction
+            )
         if base_only:
             marker = "- Cabello analizado en "
             if marker in instruction:
@@ -5161,7 +5166,7 @@ class App(PromptMixin, BaseTk):
         labels = [
             "Copiar PERSONA — paso previo VickIA" if is_vestido else "Copiar PERSONA — preparación chroma"
         ] + [
-            "Copiar PERSONA — flujo normal (BASE original)" if index == 1
+            "Copiar PERSONA — flujo normal (BASE enmascarada)" if index == 1
             else f"Copiar PERSONA — continuación normal {index}"
             for index in range(1, len(composition_parts) + 1)
         ]
@@ -5169,7 +5174,7 @@ class App(PromptMixin, BaseTk):
             intro = (
                 "Primero copia «PERSONA — paso previo VickIA» y envíalo en una conversación independiente para realizar únicamente la composición previa de VickIA. "
                 "Cuando termine ese paso, VickIA desaparece del proceso: NO adjuntes su resultado al flujo normal, no lo uses como BASE ni como referencia de identidad. "
-                "Después copia «PERSONA — flujo normal (BASE original)» y comienza una generación normal nueva con la fotografía BASE original y las referencias habituales. "
+                "Después copia «PERSONA — flujo normal (BASE enmascarada)» y comienza una generación normal nueva con la BASE técnica enmascarada que prepara Cambiador y las referencias habituales. La fotografía completa original no se adjunta a Google en este flujo. "
                 "El flujo normal es exactamente el mismo que se utiliza cuando no se activa VickIA; no contiene personajes, escenarios, imágenes ni instrucciones de VickIA. "
                 "Si hay varias partes normales, continúa únicamente con los resultados de esas partes normales, nunca con la imagen del paso previo VickIA."
             )
@@ -5241,7 +5246,7 @@ class App(PromptMixin, BaseTk):
         base_filename = "original.jpg" if self.base_is_normal or self._is_persona_nail_only_request() else "mono.jpg"
         listing = "\n".join(
             ["  1. Manual_PERSONA.txt — reglas generales y ocho capas de inspección",
-             f"  2. {base_filename} — foto BASE original"]
+             f"  2. {base_filename} — BASE técnica enmascarada (piel visible y, si procede, cabello)"]
             + [f'  {i}. {item["filename"]} — {item["label"]}' for i, item in enumerate(order, 3)]
             + [f"  {len(order) + 3}. mensaje.txt — encargo concreto de esta generación"]
         )
