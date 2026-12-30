@@ -207,6 +207,10 @@ def prepare_structure_map(base_image: Image.Image, pose_image=None, background_i
     }
     if progress:
         progress("Dibujando el mapa de esqueleto y la rejilla proporcional…")
+        if pose_image is not None:
+            progress("Preparando pose.jpg solo con el esqueleto, sin cara, piel ni cuerpo de la referencia…")
+        else:
+            progress("Preparando mapa_estructura.jpg con postura y proporciones observables…")
     return _draw_map(source_points, source_label, measurements, source_image.size), {
         "pose_source": source_label,
         "base_proportions": measurements,
