@@ -1,4 +1,4 @@
-name: Cambiador 1.86c — ventana de progreso no bloqueante
+name: Cambiador 1.86d — máscaras, pose y anatomía
 
 on:
   push:
@@ -39,7 +39,19 @@ jobs:
           python -m pip install -r requirements.txt
           python -m pip install -r requirements-dev.txt
 
-      - name: Verificar los tres modelos y sus SHA-256
+      - name: Descargar y verificar modelo Pose Landmarker Lite
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path 'assets/models' | Out-Null
+          $model = 'assets/models/pose_landmarker_lite.task'
+          Invoke-WebRequest -Uri 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task' -OutFile $model
+          $actual = (Get-FileHash $model -Algorithm SHA256).Hash.ToLower()
+          $expected = '59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a'
+          if ($actual -ne $expected) { throw "SHA256 incorrecto en pose_landmarker_lite.task: $actual" }
+          Write-Host 'Pose Landmarker Lite: OK'
+
+      - name: Verificar los cuatro modelos y sus SHA-256
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -47,6 +59,7 @@ jobs:
             'assets/models/hair_segmenter.tflite' = '2628cf3ce5f695f604cbea2841e00befcaa3624bf80caf3664bef2656d59bf84'
             'assets/models/selfie_multiclass_256x256.tflite' = 'c6748b1253a99067ef71f7e26ca71096cd449baefa8f101900ea23016507e0e0'
             'assets/models/face_landmarker.task' = '64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff'
+            'assets/models/pose_landmarker_lite.task' = '59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a'
           }
           foreach ($entry in $models.GetEnumerator()) {
             if (-not (Test-Path $entry.Key)) { throw "Falta el modelo $($entry.Key)" }
@@ -58,6 +71,7 @@ jobs:
       - name: Comprobar carga real de Face Landmarker y segmentadores
         run: |
           python -c "from cambiador.preparador_identidad import _face_landmarker; detector = _face_landmarker(); print('Face Landmarker cargado:', type(detector).__name__)"
+          python -c "from cambiador.preparador_estructura import _pose_landmarker; detector = _pose_landmarker(); print('Pose Landmarker cargado:', type(detector).__name__)"
           python -c "from cambiador.preparador_peinado import _segmenters; mp, hair, multiclass = _segmenters(); print('Segmentadores cargados:', type(hair).__name__, type(multiclass).__name__)"
 
       - name: Comprobar sintaxis
@@ -79,6 +93,7 @@ jobs:
           tests/test_185b_anatomy_product_rules.py
           tests/test_185b3_hair_vickia_separation.py
           tests/test_186_identity_preparation.py
+          tests/test_186d_masks_pose_anatomy.py
           tests/test_186b_hair_identity_lock.py
           tests/test_186_nonmodal_progress.py
           tests/test_generador2_modular.py
@@ -107,6 +122,7 @@ jobs:
           --hidden-import mediapipe.python._framework_bindings
           --hidden-import mediapipe.tasks.python.vision.image_segmenter
           --hidden-import mediapipe.tasks.python.vision.face_landmarker
+          --hidden-import mediapipe.tasks.python.vision.pose_landmarker
           --hidden-import mediapipe.tasks.python.vision.core.vision_task_running_mode
           --hidden-import mediapipe.tasks.python.vision.core.base_vision_task_api
           --hidden-import mediapipe.tasks.python.vision.core.image_processing_options
@@ -134,37 +150,39 @@ jobs:
             'hair_segmenter' = ($files | Where-Object { $_.Name -eq 'hair_segmenter.tflite' }).Count -gt 0
             'selfie_multiclass' = ($files | Where-Object { $_.Name -eq 'selfie_multiclass_256x256.tflite' }).Count -gt 0
             'face_landmarker.task' = ($files | Where-Object { $_.Name -eq 'face_landmarker.task' }).Count -gt 0
+            'pose_landmarker_lite.task' = ($files | Where-Object { $_.Name -eq 'pose_landmarker_lite.task' }).Count -gt 0
+            'PoseLandmarker' = ($files | Where-Object { $_.Name -eq 'pose_landmarker.py' }).Count -gt 0
           }
           $checks.GetEnumerator() | ForEach-Object { Write-Host ($_.Key + ': ' + $_.Value) }
           if (($checks.Values | Where-Object { -not $_ }).Count -gt 0) { throw 'Faltan componentes de MediaPipe en el paquete portable.' }
 
-      - name: Preparar ZIP Cambiador 1.86c
+      - name: Preparar ZIP Cambiador 1.86d
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $folder = 'paquete/Cambiador 1.86c Ventana progreso corregida'
+          $folder = 'paquete/Cambiador 1.86d Mascaras pose anatomia'
           New-Item -ItemType Directory -Force -Path $folder | Out-Null
           Copy-Item 'dist/Cambiador/*' $folder -Recurse -Force
           New-Item -ItemType Directory -Force -Path "$folder/Modelos_Prompts" | Out-Null
           New-Item -ItemType Directory -Force -Path "$folder/Diseños" | Out-Null
           @"
-          CAMBIADOR 1.86 — VENTANA DE PROGRESO CORREGIDA
+          CAMBIADOR 1.86d — MÁSCARAS, POSE Y ANATOMÍA
 
           Ejecuta Cambiador.exe.
-          Incorpora análisis local MediaPipe de geometría facial, tono/subtono orientativo de piel y segmentación del cabello.
+          Incorpora análisis local MediaPipe de rostro, piel visible, cabello y Pose Landmarker Lite.
           La ventana de progreso es independiente y no modal; el análisis se ejecuta en un worker y no bloquea la interfaz ni otras aplicaciones.
           Si no se aporta referencia PEINADO, analiza el cabello de BASE y refuerza su conservación. Si se aporta, prepara el cabello de esa referencia aislándolo del rostro y lo adapta a BASE.
           La fotografía BASE continúa siendo la autoridad de identidad, rostro, anatomía y tono de piel.
           Los análisis son auxiliares y no sustituyen la inspección visual de la fotografía. Si una fase no puede completarse, Cambiador muestra el motivo y cancela el envío incompleto.
-          VickIA permanece intacta; el paso previo conserva la identidad, piel y cabello original de BASE. La composición normal recibe las referencias preparadas.
+          VickIA permanece intacta; su paso previo conserva la fotografía original de BASE.
           Se mantienen los recursos y dependencias del paquete portable; no se reduce calidad ni contenido.
           "@ | Set-Content -Path "$folder/LEEME.txt" -Encoding utf8
-          Compress-Archive -Path "$folder/*" -DestinationPath 'Cambiador-1.86c-identidad-peinado.zip' -Force
+          Compress-Archive -Path "$folder/*" -DestinationPath 'Cambiador-1.86d-mascaras-pose-anatomia.zip' -Force
 
       - name: Publicar ZIP candidato
         uses: actions/upload-artifact@v4
         with:
-          name: Cambiador-1.86c-identidad-peinado
+          name: Cambiador-1.86d-mascaras-pose-anatomia
           path: Cambiador-1.86c-identidad-peinado.zip
           if-no-files-found: error
 
