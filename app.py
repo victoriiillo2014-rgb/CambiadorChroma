@@ -563,14 +563,20 @@ class App(PromptMixin, BaseTk):
         self._prepared_base_image = None
         self._identity_is_continuation = continuation
         # Las imágenes se copian en el hilo de Tk; el worker recibe copias independientes.
-        base_image = self.slots["base"].image.copy()
-        selected_hairstyle = None
-        if include_hairstyle:
-            selected_hairstyle = self.slots["peinado"].image or getattr(self, "_generation_hairstyle_reference", None)
+        base_image = getattr(self, "_generation_base_image", self.slots["base"].image).copy()
+        selected_hairstyle = self.slots["peinado"].image
+        if selected_hairstyle is None and include_hairstyle:
+            selected_hairstyle = getattr(self, "_generation_hairstyle_reference", None)
+        if not include_hairstyle:
+            selected_hairstyle = None
         hairstyle_image = selected_hairstyle.copy() if selected_hairstyle is not None else None
-        selected_pose = self.slots["pose"].image or getattr(self, "_generation_pose_reference", None)
+        selected_pose = self.slots["pose"].image
+        if selected_pose is None:
+            selected_pose = getattr(self, "_generation_pose_reference", None)
         pose_image = selected_pose.copy() if include_visual_maps and selected_pose is not None else None
-        selected_background = self.slots["fondo"].image or getattr(self, "_generation_background_reference", None)
+        selected_background = self.slots["fondo"].image
+        if selected_background is None:
+            selected_background = getattr(self, "_generation_background_reference", None)
         background_image = selected_background.copy() if include_visual_maps and pose_image is None and selected_background is not None else None
         messages = queue.Queue()
         outcome = {}
@@ -4108,6 +4114,7 @@ class App(PromptMixin, BaseTk):
             getattr(self, "_close_generation_wait", lambda: None)()
             return
         # Copias maestras: las referencias pueden desaparecer temporalmente al dividir paquetes.
+        self._generation_base_image = self.slots["base"].image.copy()
         self._generation_hairstyle_reference = self.slots["peinado"].image.copy() if self.slots["peinado"].image is not None else None
         self._generation_pose_reference = self.slots["pose"].image.copy() if self.slots["pose"].image is not None else None
         self._generation_background_reference = self.slots["fondo"].image.copy() if self.slots["fondo"].image is not None else None
