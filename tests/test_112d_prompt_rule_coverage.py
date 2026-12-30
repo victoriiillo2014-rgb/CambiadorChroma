@@ -11,6 +11,7 @@ PROMPTS += "\n" + GENERATOR2
 APP = (ROOT / "app.py").read_text(encoding="utf-8")
 VIEWS = (ROOT / "cambiador" / "vistas_imagen.py").read_text(encoding="utf-8")
 BUILD_WORKFLOW = (ROOT / ".github" / "workflows" / "build-1-85-precision.yml").read_text(encoding="utf-8")
+BUILD_WORKFLOW_186 = (ROOT / ".github" / "workflows" / "build-1-86.yml").read_text(encoding="utf-8")
 VERSION_SOURCE = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
 VERSION_INFO = (ROOT / "version_info.txt").read_text(encoding="utf-8")
 
@@ -329,15 +330,14 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
                 self.assertIn(phrase, rules)
         self.assertIn("UÑAS DE BASE: si BASE muestra uñas", PROMPTS)
 
-    def test_1_85_version_is_consistent_across_app_and_package_metadata(self):
-        self.assertIn('APP_VERSION = "1.85b4"', VERSION_SOURCE)
-        self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.85b4")', APP)
-        self.assertIn("1.85", VERSION_INFO)
-        self.assertIn("cambiador-1.85b-ajustes-anatomia", BUILD_WORKFLOW)
-        self.assertIn("Cambiador 1.85b4", BUILD_WORKFLOW)
-        self.assertNotIn("1.83f", BUILD_WORKFLOW)
-        self.assertNotIn("(PRUEBA)", BUILD_WORKFLOW)
-        self.assertIn("(CANDIDATA)", BUILD_WORKFLOW)
+    def test_1_86_version_is_consistent_across_app_and_package_metadata(self):
+        self.assertIn('APP_VERSION = "1.86"', VERSION_SOURCE)
+        self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.86")', APP)
+        self.assertIn("1.86", VERSION_INFO)
+        self.assertIn("cambiador-1-86-progreso-peinado", BUILD_WORKFLOW_186)
+        self.assertIn("Cambiador 1.86", BUILD_WORKFLOW_186)
+        self.assertNotIn("1.83f", BUILD_WORKFLOW_186)
+        self.assertNotIn("(PRUEBA)", BUILD_WORKFLOW_186)
 
 
     def test_nail_specific_prompt_is_internal_and_not_a_base_photo_mode(self):
