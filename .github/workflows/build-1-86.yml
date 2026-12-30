@@ -1,4 +1,4 @@
-name: Cambiador 1.86 — ventana de progreso no bloqueante
+name: Cambiador 1.86b — ventana de progreso no bloqueante
 
 on:
   push:
@@ -137,11 +137,11 @@ jobs:
           $checks.GetEnumerator() | ForEach-Object { Write-Host ($_.Key + ': ' + $_.Value) }
           if (($checks.Values | Where-Object { -not $_ }).Count -gt 0) { throw 'Faltan componentes de MediaPipe en el paquete portable.' }
 
-      - name: Preparar ZIP Cambiador 1.86
+      - name: Preparar ZIP Cambiador 1.86b
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $folder = 'paquete/Cambiador 1.86 Ventana progreso corregida'
+          $folder = 'paquete/Cambiador 1.86b Ventana progreso corregida'
           New-Item -ItemType Directory -Force -Path $folder | Out-Null
           Copy-Item 'dist/Cambiador/*' $folder -Recurse -Force
           New-Item -ItemType Directory -Force -Path "$folder/Modelos_Prompts" | Out-Null
@@ -158,11 +158,11 @@ jobs:
           VickIA permanece intacta; el paso previo conserva la identidad, piel y cabello original de BASE. La composición normal recibe las referencias preparadas.
           Se mantienen los recursos y dependencias del paquete portable; no se reduce calidad ni contenido.
           "@ | Set-Content -Path "$folder/LEEME.txt" -Encoding utf8
-          Compress-Archive -Path "$folder/*" -DestinationPath 'Cambiador-1.86-ventana-progreso-corregida.zip' -Force
+          Compress-Archive -Path "$folder/*" -DestinationPath 'Cambiador-1.86b-identidad-peinado.zip' -Force
 
       - name: Publicar ZIP candidato
         uses: actions/upload-artifact@v4
         with:
-          name: Cambiador-1.86-ventana-progreso-corregida
-          path: Cambiador-1.86-ventana-progreso-corregida.zip
+          name: Cambiador-1.86b-identidad-peinado
+          path: Cambiador-1.86b-identidad-peinado.zip
           if-no-files-found: error
