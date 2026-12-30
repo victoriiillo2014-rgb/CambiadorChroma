@@ -310,6 +310,11 @@ def analyze_base_and_hair(
         else hair["height_fraction"]
     )
 
+    hair_extent_label = (
+        "extensión vertical de máscara/altura facial"
+        if hairstyle_reference is None
+        else "extensión vertical de máscara/altura de imagen"
+    )
     instruction = (
         "ANÁLISIS LOCAL AUXILIAR DE LA PERSONA BASE (MediaPipe; no sustituye la fotografía):\n"
         f"- Geometría facial medida: anchura/altura facial {face['face_width_height']}; "
@@ -325,7 +330,7 @@ def analyze_base_and_hair(
         "de ninguna otra persona o referencia.\n"
         f"- Cabello analizado en {hair_source}: color mediano aproximado {hair_rgb}, "
         f"Lab L*a*b*={hair['lab']}, cobertura segmentada {hair['coverage']}, "
-        f"extensión vertical de máscara/altura facial {hair_face_ratio}.\n"
+        f"{hair_extent_label} {hair_face_ratio}.\n"
         "Examina visualmente en la fotografía correspondiente la longitud real, raya, nacimiento, "
         "dirección, caída de los mechones, flequillo, volumen, textura y contorno. Las medidas de máscara "
         "no determinan por sí solas el peinado ni autorizan inventar detalles.\n"
