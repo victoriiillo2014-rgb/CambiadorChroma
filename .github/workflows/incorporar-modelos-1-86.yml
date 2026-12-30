@@ -26,7 +26,7 @@ jobs:
           set -euo pipefail
           mkdir -p assets/models
           curl --fail --location --retry 5 --retry-all-errors \
-            "https://storage.googleapis.com/mediapipe-models/image_segmenter/hair_segmenter/float16/1/hair_segmenter.tflite" \
+            "https://storage.googleapis.com/mediapipe-models/image_segmenter/hair_segmenter/float32/1/hair_segmenter.tflite" \
             -o assets/models/hair_segmenter.tflite
           curl --fail --location --retry 5 --retry-all-errors \
             "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/1/selfie_multiclass_256x256.tflite" \
