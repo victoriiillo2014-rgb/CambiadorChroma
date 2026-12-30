@@ -4308,7 +4308,7 @@ class App(PromptMixin, BaseTk):
             for phase_index, (prompt, order) in enumerate(parts, start=1):
                 package_label = "Preparando paquete común" if phase_index == 1 else f"Preparando paquete común {phase_index}"
                 self._progress_package_label = package_label
-                self._set_busy_message(f"Preparando {package_label} — repitiendo el análisis facial y las máscaras necesarias…")
+                self._set_busy_message(f"{package_label} — repitiendo el análisis facial y las máscaras necesarias…")
                 # Cada envío vuelve a ejecutar el análisis REAL de identidad sobre BASE.
                 # La referencia PEINADO se toma de nuevo de la ranura original, no de
                 # la copia preparada en la fase anterior.
@@ -5078,7 +5078,7 @@ class App(PromptMixin, BaseTk):
             for index, (normal_prompt, order) in enumerate(composition_parts, start=1):
                 package_label = "Preparando paquete común" if index == 1 else f"Preparando paquete común {index}"
                 self._progress_package_label = package_label
-                self._set_busy_message(f"Preparando {package_label} — analizando de nuevo rostro, identidad y referencias…")
+                self._set_busy_message(f"{package_label} — analizando de nuevo rostro, identidad y referencias…")
                 # Cada fase normal es un envío independiente: repetir el
                 # análisis facial/identidad sobre la fotografía BASE antes de cada uno.
                 if not self._prepare_identity_for_generation(order):
