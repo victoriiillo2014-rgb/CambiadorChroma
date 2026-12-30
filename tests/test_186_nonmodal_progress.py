@@ -1,5 +1,4 @@
 import ast
-import re
 from pathlib import Path
 
 APP_SOURCE = Path("app.py").read_text(encoding="utf-8")
@@ -58,10 +57,8 @@ def test_identity_analysis_keeps_all_four_progress_phases():
     assert all(message in PREPARER_SOURCE for message in expected)
 
 def test_workflow_uploads_the_zip_that_it_creates():
-    destination = re.search(
-        r"-DestinationPath\\s+'([^']+)'", WORKFLOW_SOURCE
-    ).group(1)
-    upload_path = re.search(
-        r"^\\s*path:\\s*(\\S+)", WORKFLOW_SOURCE, re.MULTILINE
-    ).group(1)
+    archive_line = next(line for line in WORKFLOW_SOURCE.splitlines() if "Compress-Archive" in line)
+    destination = archive_line.split("-DestinationPath ", 1)[1].split()[0].strip("'")
+    upload_line = next(line for line in WORKFLOW_SOURCE.splitlines() if line.strip().startswith("path:"))
+    upload_path = upload_line.split(":", 1)[1].strip()
     assert destination == upload_path
