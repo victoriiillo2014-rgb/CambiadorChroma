@@ -259,7 +259,8 @@ def analyze_base_and_hair(
 
     if hairstyle_reference is not None:
         if progress:
-            progress("Observando longitud, color y caída del pelo de la referencia PEINADO…")
+            progress("Analizando la referencia PEINADO: longitud, color, caída y zonas de cabello…")
+            progress("Segmentando el cabello de la referencia y calculando la máscara…")
         try:
             from cambiador.preparador_peinado import prepare_hairstyle_reference
             ref_rgb = np.ascontiguousarray(
@@ -269,7 +270,11 @@ def analyze_base_and_hair(
             ref_hair = hair_segmenter.segment(ref_mp)
             ref_multi = multiclass_segmenter.segment(ref_mp)
             hair = _analyze_hair(hairstyle_reference, ref_hair, ref_multi)
+            if progress:
+                progress("Aplicando la máscara para aislar el cabello y excluir rostro y piel…")
             prepared_reference = prepare_hairstyle_reference(hairstyle_reference)
+            if progress:
+                progress("Máscara de cabello aplicada; referencia aislada y lista para el paquete…")
             hair_source = "referencia PEINADO"
         except PreparationError:
             raise
