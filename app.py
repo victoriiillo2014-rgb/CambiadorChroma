@@ -614,7 +614,7 @@ class App(PromptMixin, BaseTk):
                         kind, payload = messages.get_nowait()
                         if kind == "progress":
                             stage = getattr(self, "_progress_package_label", "Preparando generación")
-                            self._set_busy_message(f"{stage} — {payload}")
+                            self._set_busy_message(f"Cambiador — {stage} — {payload}")
                         elif kind == "finished":
                             finished.set(True)
                             return
