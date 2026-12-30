@@ -414,8 +414,6 @@ def analyze_base_and_hair(
             "natural, raya, dirección, longitud, volumen, mechones y contorno. No inventes ni rediseñes nada.\n"
         )
     )
-    return {
-        "instruction": instruction,
     structure_map = None
     structure_info = None
     if include_visual_maps:
