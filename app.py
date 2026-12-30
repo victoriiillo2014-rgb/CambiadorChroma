@@ -4396,7 +4396,7 @@ class App(PromptMixin, BaseTk):
             parts = refreshed_parts
             if len(parts) < 2:
                 raise RuntimeError("La generación no necesita dividirse en varias partes.")
-            flattened = [item["filename"] for _prompt, order in parts for item in order if item.get("filename") != "mapa_estructura.jpg"]
+            flattened = [item["filename"] for _prompt, order in parts for item in order if item.get("filename") not in {"mapa_estructura.jpg", "piel_base.jpg", "peinado_continuacion.jpg"}]
             expected = [item["filename"] for item in full_order]
             # La referencia pose.jpg puede adelantarse deliberadamente a la parte 1.
             # Validamos que se conserven todas las referencias, sin exigir el orden previo.
