@@ -645,6 +645,22 @@ class App(PromptMixin, BaseTk):
             result = outcome["result"]
             self._prepared_base_image = result["prepared_base_image"] if include_visual_maps else None
             if include_visual_maps:
+                prepared_background = result.get("prepared_background_reference")
+                if prepared_background is not None:
+                    background_item = next(
+                        (item for item in full_order if item.get("filename") == "fondo.jpg"),
+                        None,
+                    )
+                    if background_item is None:
+                        raise PreparationError(
+                            "PREPARACIÓN DE FONDO",
+                            "Hay una fotografía FONDO seleccionada, pero no aparece en el paquete. No se enviará sin anonimizar.",
+                        )
+                    background_item["image"] = prepared_background
+                    background_item["label"] = (
+                        "Escenario FONDO con la persona original anonimizada; "
+                        "la IA generativa externa reconstruirá la zona oculta"
+                    )
                 if continuation:
                     result["instruction"] = result["instruction"].replace(
                         "La imagen BASE adjunta en este paquete es una copia técnica enmascarada:",

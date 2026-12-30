@@ -38,3 +38,87 @@ def test_pose_and_background_delegates_scene_completion_to_external_ai():
     assert plan.background_person_action == "remove_person_for_external_inpainting"
     assert plan.background_reconstruction_owner == "IA generativa externa"
     assert "no regenera" in plan.generation_guidance.lower()
+
+
+class _FakeMask:
+    def __init__(self, values):
+        self.values = values
+
+    def numpy_view(self):
+        return self.values
+
+
+class _FakeSegmentResult:
+    def __init__(self, masks):
+        self.confidence_masks = [_FakeMask(mask) for mask in masks]
+
+
+def test_background_preparation_blurs_person_without_modifying_original(monkeypatch):
+    import numpy as np
+    from PIL import Image
+    from cambiador import preparador_peinado, preparador_escenarios
+
+    class FakeMPImage:
+        def __init__(self, image_format, data):
+            self.data = data
+
+    class FakeMP:
+        ImageFormat = type("ImageFormat", (), {"SRGB": 1})
+        Image = FakeMPImage
+
+    class FakeSegmenter:
+        def segment(self, _image):
+            masks = [np.zeros((16, 16), dtype=np.float32) for _ in range(6)]
+            for index in (1, 2, 3, 4):
+                masks[index][4:12, 5:11] = 0.95
+            return _FakeSegmentResult(masks)
+
+    monkeypatch.setattr(
+        preparador_peinado,
+        "_segmenters",
+        lambda: (FakeMP, object(), FakeSegmenter()),
+    )
+    original = Image.new("RGB", (128, 128), (220, 30, 30))
+    for y in range(32, 96):
+        for x in range(40, 88):
+            original.putpixel((x, y), (0, 0, 0))
+    before = original.copy()
+    prepared = preparador_escenarios.prepare_background_reference(
+        original, action="blur_person_after_pose_extraction"
+    )
+    assert original.tobytes() == before.tobytes()
+    assert prepared.getpixel((64, 64)) != original.getpixel((64, 64))
+    assert prepared.getpixel((4, 4)) == original.getpixel((4, 4))
+
+
+def test_background_removal_creates_neutral_hole_for_external_ai_only(monkeypatch):
+    import numpy as np
+    from PIL import Image
+    from cambiador import preparador_peinado, preparador_escenarios
+
+    class FakeMPImage:
+        def __init__(self, image_format, data):
+            self.data = data
+
+    class FakeMP:
+        ImageFormat = type("ImageFormat", (), {"SRGB": 1})
+        Image = FakeMPImage
+
+    class FakeSegmenter:
+        def segment(self, _image):
+            masks = [np.zeros((16, 16), dtype=np.float32) for _ in range(6)]
+            for index in (1, 2, 3, 4):
+                masks[index][4:12, 5:11] = 0.95
+            return _FakeSegmentResult(masks)
+
+    monkeypatch.setattr(
+        preparador_peinado,
+        "_segmenters",
+        lambda: (FakeMP, object(), FakeSegmenter()),
+    )
+    original = Image.new("RGB", (128, 128), (220, 30, 30))
+    prepared = preparador_escenarios.prepare_background_reference(
+        original, action="remove_person_for_external_inpainting"
+    )
+    assert prepared.getpixel((64, 64)) == (128, 128, 128)
+    assert prepared.getpixel((4, 4)) == original.getpixel((4, 4))

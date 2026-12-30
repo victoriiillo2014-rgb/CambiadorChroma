@@ -440,6 +440,28 @@ def analyze_base_and_hair(
                 "No se ha podido generar el mapa estructural sin inventar zonas no visibles.",
                 exc,
             ) from exc
+    prepared_background_reference = None
+    if include_visual_maps and scenario_plan.anonymize_background_person:
+        if background_reference is None:
+            raise PreparationError(
+                "PREPARACIÓN DE FONDO",
+                "El escenario requiere FONDO, pero no se ha recibido su fotografía original.",
+            )
+        if progress:
+            progress("Postura extraída; ahora se anonimiza la persona de FONDO sin regenerar el escenario…")
+        try:
+            from cambiador.preparador_escenarios import prepare_background_reference
+            prepared_background_reference = prepare_background_reference(
+                background_reference,
+                action=scenario_plan.background_person_action,
+            )
+        except Exception as exc:
+            raise PreparationError(
+                "ANONIMIZACIÓN DE FONDO",
+                "No se ha podido separar de forma fiable a la persona del escenario. No se enviará FONDO original.",
+                exc,
+            ) from exc
+
     instruction += (
         "- La imagen BASE adjunta en este paquete es una copia técnica enmascarada: conserva los píxeles originales de toda la piel visible y, cuando no se cambia el peinado, también el cabello visible. Las zonas grises significan que no hay información visual que copiar; no deben reconstruirse como si fueran datos observados.\\n"
         f"- Se adjunta {'pose.jpg' if pose_reference is not None else 'mapa_estructura.jpg'}: usa su esqueleto solo para la postura y sus relaciones anatómicas solo como medidas visibles de BASE. Los valores no medibles se dejan sin inferir.\\n"
@@ -452,6 +474,7 @@ def analyze_base_and_hair(
         "prepared_structure_map": structure_map,
         "structure_info": structure_info,
         "scenario_plan": scenario_plan.as_dict(),
+        "prepared_background_reference": prepared_background_reference,
         "face": face,
         "skin": skin,
         "hair": hair,

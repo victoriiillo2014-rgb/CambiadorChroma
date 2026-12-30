@@ -150,3 +150,81 @@ def build_scenario_plan(*, has_pose: bool, has_background: bool) -> ScenarioPlan
         background_person_action=action,
         extract_pose_before_anonymizing=extract_first,
     )
+
+
+def prepare_background_reference(image, *, action: str):
+    """Anonimiza a la persona de FONDO sin reconstruir el escenario.
+
+    action='blur_person_after_pose_extraction' aplica desenfoque localizado.
+    action='remove_person_for_external_inpainting' sustituye solo la silueta por
+    un área neutra para que la IA externa complete el escenario.
+    La imagen de entrada nunca se modifica.
+    """
+    if image is None:
+        raise ValueError("No hay fotografía FONDO para preparar.")
+    if action not in {
+        "blur_person_after_pose_extraction",
+        "remove_person_for_external_inpainting",
+    }:
+        raise ValueError(f"Acción de anonimización de FONDO no reconocida: {action}")
+
+    import numpy as np
+    from PIL import Image, ImageFilter
+
+    from cambiador.preparador_peinado import _segmenters
+
+    original = image.convert("RGB")
+    width, height = original.size
+    if width < 64 or height < 64:
+        raise RuntimeError("La fotografía FONDO es demasiado pequeña para segmentar a la persona con seguridad.")
+
+    mp, _hair_segmenter, multiclass_segmenter = _segmenters()
+    rgb = np.ascontiguousarray(np.asarray(original, dtype=np.uint8))
+    mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
+    result = multiclass_segmenter.segment(mp_image)
+    masks = result.confidence_masks or []
+    # Selfie Multiclass: hair, body-skin, face-skin and clothes.
+    # No se usa la clase background ni se aplica una máscara a toda la escena.
+    person_classes = (1,  2, 3, 4)
+    resized = []
+    for index in person_classes:
+        if index >= len(masks):
+            raise RuntimeError(f"El segmentador de FONDO no devolvió la clase de persona {index}.")
+        values = np.asarray(masks[index].numpy_view(), dtype=np.float32)
+        mask_image = Image.fromarray(
+            np.clip(values * 255.0, 0, 255).astype(np.uint8), mode="L"
+        ).resize((width, height), Image.Resampling.BILINEAR)
+        resized.append(np.asarray(mask_image, dtype=np.float32) / 255.0)
+
+    person_score = np.maximum.reduce(resized)
+    binary = person_score >= 0.28
+    coverage = float(binary.mean())
+    if coverage < 0.002:
+        raise RuntimeError(
+            "No se ha podido localizar con suficiente fiabilidad a la persona de FONDO. "
+            "No se enviará la fotografía original para evitar transferir una segunda identidad."
+        )
+    if coverage > 0.88:
+        raise RuntimeError(
+            "La segmentación ha cubierto casi toda la fotografía FONDO; no es seguro separar persona y escenario."
+        )
+
+    # Ampliar ligeramente la silueta para cubrir bordes de pelo, ropa y extremidades.
+    kernel = max(5, min(41, int(min(width, height) / 85)))
+    if kernel % 2 == 0:
+        kernel += 1
+    mask = Image.fromarray((binary.astype(np.uint8) * 255), mode="L")
+    mask = mask.filter(ImageFilter.MaxFilter(kernel))
+    mask = mask.filter(ImageFilter.GaussianBlur(radius=max(1.0, min(width, height) / 220.0)))
+
+    if action == "blur_person_after_pose_extraction":
+        radius = max(10.0, min(width, height) * 0.045)
+        replacement = original.filter(ImageFilter.GaussianBlur(radius=radius))
+    else:
+        # Zona neutra deliberada: no es inpainting. La IA externa reconstruirá
+        # el escenario detrás de la persona al generar la composición final.
+        replacement = Image.new("RGB", (width, height), (128, 128, 128))
+
+    prepared = original.copy()
+    prepared.paste(replacement, (0, 0), mask)
+    return prepared
