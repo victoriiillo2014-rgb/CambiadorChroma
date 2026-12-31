@@ -79,7 +79,7 @@ jobs:
       - name: Comprobar sintaxis
         run: python -m compileall -q app.py cambiador
 
-      - name: Ejecutar pruebas de regresión y análisis 1.87
+      - name: Ejecutar pruebas de regresión y análisis 1.87b
         run: >-
           python -m pytest -q
           tests/test_107c_visual_styles.py
@@ -172,7 +172,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path "$folder/Modelos_Prompts" | Out-Null
           New-Item -ItemType Directory -Force -Path "$folder/Diseños" | Out-Null
           @"
-          CAMBIADOR 1.87b — FIDELIDAD DE PEINADO Y NUEVA BARRA
+          CAMBIADOR 1.87b — CONTINUIDAD CROMÁTICA DEL TONO DE PIEL
 
           Ejecuta Cambiador.exe.
           Incorpora análisis local MediaPipe de rostro, piel visible, cabello y Pose Landmarker Lite.
@@ -185,13 +185,13 @@ jobs:
           La barra conserva el tamaño y el estilo destacado actual de Generar; incluye Nuevo diseño con protección de cambios sin guardar, Referencias actuales con copia directa al portapapeles y vinculación de Recortadora Convertible.exe.
           Se mantienen los recursos y dependencias del paquete portable; no se reduce calidad ni contenido.
           "@ | Set-Content -Path "$folder/LEEME.txt" -Encoding utf8
-          Compress-Archive -Path "$folder/*" -DestinationPath 'Cambiador-1.87bb.zip' -Force
+          Compress-Archive -Path "$folder/*" -DestinationPath 'Cambiador-1.87b.zip' -Force
 
       - name: Publicar ZIP candidato
         uses: actions/upload-artifact@v4
         with:
           name: Cambiador-1.87b
-          path: Cambiador-1.87bb.zip
+          path: Cambiador-1.87b.zip
           if-no-files-found: error
 
-# Build 1.87b: continuidad cromática de piel BASE, sobre la base Cambiador 1.87, sobre la base 1.86e2.
+# Build 1.87b: refuerzo exclusivo del tono y subtono de piel BASE, sobre Cambiador 1.87.
