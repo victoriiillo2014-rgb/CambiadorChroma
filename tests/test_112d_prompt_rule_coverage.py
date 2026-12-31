@@ -334,17 +334,17 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
     def test_base_skin_tone_is_extrapolated_across_all_visible_skin_without_lighting_tint(self):
         rules = "\\n".join(PromptMixin.fidelity_lines_es(include_global_overrides=False))
         required = (
-            "LA FOTOGRAFÍA BASE ES LA REFERENCIA CROMÁTICA DIRECTA Y EXCLUSIVA",
-            "piel que se ve en la propia fotografía BASE",
+            "piel_base.jpg ES LA GUÍA CROMÁTICA AUXILIAR DIRECTA",
+            "piel visible en la máscara piel_base.jpg",
             "no debe redefinir el tono ni el subtono de la piel",
-            "CONTINUIDAD CROMÁTICA TOTAL DE BASE",
-            "rostro y los brazos visibles de BASE",
-            "extrapola su pigmentación a partir del rostro y los brazos",
-            "DISTINGUE PIGMENTACIÓN DE ILUMINACIÓN",
-            "iluminación cálida la vuelva anaranjada",
-            "no cambia el color propio de la piel",
-            "aplanando la iluminación",
-            "compara visualmente toda la piel visible",
+            "la máscara refuerza la información de piel de BASE",
+            "rostro, cuello y brazos",
+            "Extiende la misma pigmentación natural de BASE a TODAS las zonas de piel",
+            "DISTINGUE COLOR PROPIO E ILUMINACIÓN",
+            "luz cálida la convierta en dorada, naranja",
+            "no aplanar la iluminación",
+            "comprueba específicamente que el color de la piel",
+            "Ninguna referencia secundaria",
         )
         for phrase in required:
             with self.subTest(phrase=phrase):
