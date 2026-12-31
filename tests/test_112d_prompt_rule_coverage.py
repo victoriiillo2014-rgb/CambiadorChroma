@@ -331,13 +331,13 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("UÑAS DE BASE: si BASE muestra uñas", PROMPTS)
 
     def test_1_87_version_is_consistent_across_app_and_package_metadata(self):
-        self.assertRegex(VERSION_SOURCE, r'APP_VERSION = "1\.86(?:[a-zA-Z0-9._-]*)"')
+        self.assertRegex(VERSION_SOURCE, r'APP_VERSION = "1\.87(?:[a-zA-Z0-9._-]*)"')
         self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.87")', APP)
         self.assertIn("1.87", VERSION_INFO)
         self.assertIn("cambiador-1.87", BUILD_WORKFLOW_187)
         self.assertIn("Cambiador 1.87", BUILD_WORKFLOW_187)
-        self.assertNotIn("1.83f", BUILD_WORKFLOW_186)
-        self.assertNotIn("(PRUEBA)", BUILD_WORKFLOW_186)
+        self.assertNotIn("1.83f", BUILD_WORKFLOW_187)
+        self.assertNotIn("(PRUEBA)", BUILD_WORKFLOW_187)
 
 
     def test_nail_specific_prompt_is_internal_and_not_a_base_photo_mode(self):
