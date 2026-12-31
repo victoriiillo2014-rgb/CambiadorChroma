@@ -11,9 +11,9 @@ PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
 
 
 class VickiaPackageCapacityTests(unittest.TestCase):
-    def test_independent_distribution_starts_clean_once_and_reports_1_87(self):
+    def test_independent_distribution_starts_clean_once_and_reports_1_87b(self):
         self.assertIn(
-            'os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.87")',
+            'os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.87b")',
             APP,
         )
         self.assertIn(
