@@ -65,10 +65,15 @@ def test_hairstyle_reference_controls_actual_cut_length_and_silhouette():
 def test_new_design_asks_to_save_only_when_the_current_design_is_dirty():
     source = _method(APP, "clear_all")
     assert "self._has_unsaved_design_changes()" in source
-    assert "messagebox.askyesnocancel(" in source
+    assert "self._confirm_unsaved_design_before_new()" in source
+    assert 'choice == "save"' in source
+    assert 'choice == "cancel"' in source
     assert "self.save_design_as()" in source
-    assert "if choice is None:" in source
     assert "Si el usuario cancela el guardado o este falla" in source
+    dialog = _method(APP, "_confirm_unsaved_design_before_new")
+    assert 'text="Guardar y empezar nuevo"' in dialog
+    assert 'text="Empezar sin guardar"' in dialog
+    assert 'text="Cancelar"' in dialog
     fingerprint = _method(APP, "_design_fingerprint")
     assert "hashlib.sha256" in fingerprint
     assert "self._design_state()" in fingerprint
