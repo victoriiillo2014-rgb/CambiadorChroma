@@ -11,7 +11,7 @@ PROMPTS += "\n" + GENERATOR2
 APP = (ROOT / "app.py").read_text(encoding="utf-8")
 VIEWS = (ROOT / "cambiador" / "vistas_imagen.py").read_text(encoding="utf-8")
 BUILD_WORKFLOW = (ROOT / ".github" / "workflows" / "build-1-85-precision.yml").read_text(encoding="utf-8")
-BUILD_WORKFLOW_186 = (ROOT / ".github" / "workflows" / "build-1-86.yml").read_text(encoding="utf-8")
+BUILD_WORKFLOW_187 = (ROOT / ".github" / "workflows" / "build-1-87.yml").read_text(encoding="utf-8")
 VERSION_SOURCE = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
 VERSION_INFO = (ROOT / "version_info.txt").read_text(encoding="utf-8")
 
@@ -330,12 +330,12 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
                 self.assertIn(phrase, rules)
         self.assertIn("UÑAS DE BASE: si BASE muestra uñas", PROMPTS)
 
-    def test_1_86_version_is_consistent_across_app_and_package_metadata(self):
+    def test_1_87_version_is_consistent_across_app_and_package_metadata(self):
         self.assertRegex(VERSION_SOURCE, r'APP_VERSION = "1\.86(?:[a-zA-Z0-9._-]*)"')
-        self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.86e")', APP)
-        self.assertIn("1.86", VERSION_INFO)
-        self.assertIn("cambiador-siguiente-mascaras-pose-anatomia", BUILD_WORKFLOW_186)
-        self.assertIn("Cambiador 1.86", BUILD_WORKFLOW_186)
+        self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.87")', APP)
+        self.assertIn("1.87", VERSION_INFO)
+        self.assertIn("cambiador-1.87", BUILD_WORKFLOW_187)
+        self.assertIn("Cambiador 1.87", BUILD_WORKFLOW_187)
         self.assertNotIn("1.83f", BUILD_WORKFLOW_186)
         self.assertNotIn("(PRUEBA)", BUILD_WORKFLOW_186)
 
