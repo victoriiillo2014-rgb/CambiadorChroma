@@ -11,7 +11,7 @@ PROMPTS += "\n" + GENERATOR2
 APP = (ROOT / "app.py").read_text(encoding="utf-8")
 VIEWS = (ROOT / "cambiador" / "vistas_imagen.py").read_text(encoding="utf-8")
 BUILD_WORKFLOW = (ROOT / ".github" / "workflows" / "build-1-85-precision.yml").read_text(encoding="utf-8")
-BUILD_WORKFLOW_187 = (ROOT / ".github" / "workflows" / "build-1-87b.yml").read_text(encoding="utf-8")
+BUILD_WORKFLOW_187 = (ROOT / ".github" / "workflows" / "build-1-87c.yml").read_text(encoding="utf-8")
 VERSION_SOURCE = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
 VERSION_INFO = (ROOT / "version_info.txt").read_text(encoding="utf-8")
 
@@ -334,6 +334,9 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
     def test_base_skin_tone_is_extrapolated_across_all_visible_skin_without_lighting_tint(self):
         rules = "\\n".join(PromptMixin.fidelity_lines_es(include_global_overrides=False))
         required = (
+            "LA FOTOGRAFÍA BASE ES LA REFERENCIA CROMÁTICA DIRECTA Y EXCLUSIVA",
+            "piel que se ve en la propia fotografía BASE",
+            "no debe redefinir el tono ni el subtono de la piel",
             "CONTINUIDAD CROMÁTICA TOTAL DE BASE",
             "rostro y los brazos visibles de BASE",
             "extrapola su pigmentación a partir del rostro y los brazos",
@@ -349,10 +352,10 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
 
     def test_1_87b_version_is_consistent_across_app_and_package_metadata(self):
         self.assertRegex(VERSION_SOURCE, r'APP_VERSION = "1\.87(?:[a-zA-Z0-9._-]*)"')
-        self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.87b")', APP)
-        self.assertIn("1.87b", VERSION_INFO)
-        self.assertIn("cambiador-1.87b", BUILD_WORKFLOW_187)
-        self.assertIn("Cambiador 1.87b", BUILD_WORKFLOW_187)
+        self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.87c")', APP)
+        self.assertIn("1.87c", VERSION_INFO)
+        self.assertIn("cambiador-1.87c", BUILD_WORKFLOW_187)
+        self.assertIn("Cambiador 1.87c", BUILD_WORKFLOW_187)
         self.assertNotIn("1.83f", BUILD_WORKFLOW_187)
         self.assertNotIn("(PRUEBA)", BUILD_WORKFLOW_187)
 
