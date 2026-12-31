@@ -350,7 +350,7 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
     def test_1_87b_version_is_consistent_across_app_and_package_metadata(self):
         self.assertRegex(VERSION_SOURCE, r'APP_VERSION = "1\.87(?:[a-zA-Z0-9._-]*)"')
         self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.87b")', APP)
-        self.assertIn("1.87", VERSION_INFO)
+        self.assertIn("1.87b", VERSION_INFO)
         self.assertIn("cambiador-1.87b", BUILD_WORKFLOW_187)
         self.assertIn("Cambiador 1.87b", BUILD_WORKFLOW_187)
         self.assertNotIn("1.83f", BUILD_WORKFLOW_187)
