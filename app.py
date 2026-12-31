@@ -3923,18 +3923,55 @@ class App(PromptMixin, BaseTk):
         win.protocol("WM_DELETE_WINDOW", close_settings)
         win.bind("<Escape>", lambda _event: close_settings())
 
+    def _confirm_unsaved_design_before_new(self):
+        """Presenta acciones explícitas para guardar, descartar o cancelar."""
+        win = tk.Toplevel(self)
+        win.title("Cambios sin guardar")
+        win.transient(self)
+        win.resizable(False, False)
+        result = tk.StringVar(master=win, value="cancel")
+        frame = ttk.Frame(win, padding=16)
+        frame.pack(fill="both", expand=True)
+        ttk.Label(
+            frame,
+            text="Hay cambios sin guardar. ¿Quieres guardar el diseño actual antes de empezar uno nuevo?",
+            wraplength=390,
+            justify="center",
+        ).pack(fill="x", pady=(0, 14))
+
+        buttons = ttk.Frame(frame)
+        buttons.pack(fill="x")
+
+        def finish(choice):
+            result.set(choice)
+            win.destroy()
+
+        ttk.Button(
+            buttons, text="Guardar y empezar nuevo",
+            command=lambda: finish("save"),
+        ).pack(fill="x", pady=2)
+        ttk.Button(
+            buttons, text="Empezar sin guardar",
+            command=lambda: finish("discard"),
+        ).pack(fill="x", pady=2)
+        ttk.Button(
+            buttons, text="Cancelar",
+            command=lambda: finish("cancel"),
+        ).pack(fill="x", pady=(6, 0))
+        win.protocol("WM_DELETE_WINDOW", lambda: finish("cancel"))
+        win.bind("<Escape>", lambda _event: finish("cancel"))
+        self._center_window(win, self)
+        win.grab_set()
+        self.wait_variable(result)
+        return result.get()
+
     def clear_all(self):
         """Comienza un diseño nuevo y protege los cambios que aún no se han guardado."""
         if self._has_unsaved_design_changes():
-            choice = messagebox.askyesnocancel(
-                "Cambios sin guardar",
-                "Hay cambios sin guardar. ¿Quieres guardar el diseño actual antes de empezar uno nuevo?",
-                parent=self,
-                default="yes",
-            )
-            if choice is None:
+            choice = self._confirm_unsaved_design_before_new()
+            if choice == "cancel":
                 return
-            if choice and not self.save_design_as():
+            if choice == "save" and not self.save_design_as():
                 # Si el usuario cancela el guardado o este falla, se conserva el diseño actual.
                 return
         # Si no hay cambios pendientes, se inicia el diseño nuevo sin un aviso innecesario.
