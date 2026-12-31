@@ -1902,8 +1902,10 @@ class App(PromptMixin, BaseTk):
         win = tk.Toplevel(self)
         win.title("Referencias actuales")
         win.transient(self)
-        win.minsize(430, 300)
-        win.geometry("500x470")
+        rows_needed = max(1, (len(items) + 2) // 3)
+        window_height = max(240, min(520, 150 + rows_needed * 145))
+        win.minsize(430, 240)
+        win.geometry(f"500x{window_height}")
         win.columnconfigure(0, weight=1)
         win.rowconfigure(1, weight=1)
 
