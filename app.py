@@ -2216,7 +2216,11 @@ class App(PromptMixin, BaseTk):
             messagebox.showwarning("Nombre no válido", "Escribe un nombre de diseño válido.", parent=self)
             return False
         root = Path(root_value).expanduser()
-        root.mkdir(parents=True, exist_ok=True)
+        try:
+            root.mkdir(parents=True, exist_ok=True)
+        except Exception as exc:
+            messagebox.showerror("No se pudo guardar el diseño", str(exc), parent=self)
+            return False
         path = root / f"{name}.cdesign"
         if path.exists() and not messagebox.askyesno(
             "Sobrescribir diseño",
