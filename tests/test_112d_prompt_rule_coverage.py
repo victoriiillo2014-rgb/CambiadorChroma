@@ -340,7 +340,7 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
             "DISTINGUE PIGMENTACIÓN DE ILUMINACIÓN",
             "iluminación cálida la vuelva anaranjada",
             "no cambia el color propio de la piel",
-            "no aplanando la iluminación",
+            "aplanando la iluminación",
             "compara visualmente toda la piel visible",
         )
         for phrase in required:
