@@ -11,7 +11,7 @@ PROMPTS += "\n" + GENERATOR2
 APP = (ROOT / "app.py").read_text(encoding="utf-8")
 VIEWS = (ROOT / "cambiador" / "vistas_imagen.py").read_text(encoding="utf-8")
 BUILD_WORKFLOW = (ROOT / ".github" / "workflows" / "build-1-85-precision.yml").read_text(encoding="utf-8")
-BUILD_WORKFLOW_187 = (ROOT / ".github" / "workflows" / "build-1-87.yml").read_text(encoding="utf-8")
+BUILD_WORKFLOW_187 = (ROOT / ".github" / "workflows" / "build-1-87b.yml").read_text(encoding="utf-8")
 VERSION_SOURCE = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
 VERSION_INFO = (ROOT / "version_info.txt").read_text(encoding="utf-8")
 
@@ -330,12 +330,29 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
                 self.assertIn(phrase, rules)
         self.assertIn("UÑAS DE BASE: si BASE muestra uñas", PROMPTS)
 
-    def test_1_87_version_is_consistent_across_app_and_package_metadata(self):
+
+    def test_base_skin_tone_is_extrapolated_across_all_visible_skin_without_lighting_tint(self):
+        rules = "\\n".join(PromptMixin.fidelity_lines_es(include_global_overrides=False))
+        required = (
+            "CONTINUIDAD CROMÁTICA TOTAL DE BASE",
+            "rostro y los brazos visibles de BASE",
+            "extrapola su pigmentación a partir del rostro y los brazos",
+            "DISTINGUE PIGMENTACIÓN DE ILUMINACIÓN",
+            "iluminación cálida la vuelva anaranjada",
+            "no cambia el color propio de la piel",
+            "no aplanando la iluminación",
+            "compara visualmente toda la piel visible",
+        )
+        for phrase in required:
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, rules)
+
+    def test_1_87b_version_is_consistent_across_app_and_package_metadata(self):
         self.assertRegex(VERSION_SOURCE, r'APP_VERSION = "1\.87(?:[a-zA-Z0-9._-]*)"')
-        self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.87")', APP)
+        self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.87b")', APP)
         self.assertIn("1.87", VERSION_INFO)
-        self.assertIn("cambiador-1.87", BUILD_WORKFLOW_187)
-        self.assertIn("Cambiador 1.87", BUILD_WORKFLOW_187)
+        self.assertIn("cambiador-1.87b", BUILD_WORKFLOW_187)
+        self.assertIn("Cambiador 1.87b", BUILD_WORKFLOW_187)
         self.assertNotIn("1.83f", BUILD_WORKFLOW_187)
         self.assertNotIn("(PRUEBA)", BUILD_WORKFLOW_187)
 
