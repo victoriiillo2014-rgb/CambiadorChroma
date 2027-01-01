@@ -629,8 +629,17 @@ def analyze_base_and_hair(
 
     instruction += (
         "- Se adjunta piel_base.jpg como guía técnica auxiliar enmascarada de identidad facial y piel de BASE; cuando no se cambia el peinado también conserva el cabello visible. No sustituye a la fotografía BASE completa original, no es un lienzo y sus zonas grises no contienen información visual que pueda considerarse observada.\\n"
-        f"- Se adjunta {'pose.jpg' if pose_reference is not None else 'mapa_estructura.jpg'}: usa su esqueleto solo para la postura y sus relaciones anatómicas solo como medidas visibles de BASE. Los valores no medibles se dejan sin inferir.\\n"
     ) if include_visual_maps else ""
+    if include_visual_maps and pose_reference is not None:
+        instruction += (
+            "- Se adjunta pose.jpg como mapa técnico de esqueleto extraído de POSE: utiliza sus puntos y líneas para localizar con precisión articulaciones, rodillas, caderas, hombros, codos, muñecas y extremidades; no lo interpretes como una fotografía ni como una postura aproximada.\\n"
+            "- Se adjunta pose_visual.jpg como versión visual desaturada y anonimizada de la misma fotografía POSE. Interprétala conjuntamente con pose.jpg: aporta volumen, profundidad, perspectiva, silueta, orientación de cabeza y relación espacial entre torso, brazos, manos y cabello. La fotografía y el esqueleto representan exactamente la misma postura.\\n"
+            "Transfiere a BASE la estructura postural real de POSE, no una variante parecida. No conviertas una postura arrodillada, en cuclillas o flexionada en una persona sentada o de pie. La fotografía visual es solo una guía espacial: no copies de ella identidad, rostro, rasgos, tono/subtono de piel, cabello, ropa, accesorios, objetos ni fondo. Conserva esos atributos desde BASE o desde sus referencias específicas seleccionadas.\\n"
+        )
+    elif include_visual_maps:
+        instruction += (
+            "- Se adjunta mapa_estructura.jpg: usa su esqueleto solo para la postura y sus relaciones anatómicas solo como medidas visibles de BASE. Los valores no medibles se dejan sin inferir.\\n"
+        )
     return {
         "instruction": instruction,
         "prepared_hairstyle_reference": prepared_reference,
