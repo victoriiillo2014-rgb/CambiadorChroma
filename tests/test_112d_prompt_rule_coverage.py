@@ -332,7 +332,7 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
 
 
 
-    def test_skin_chromatic_identity_is_global_and_pose_only_edits_do_not_darkening(self):
+    def test_skin_chromatic_identity_is_global_and_pose_only_edits_do_not_darkens(self):
         rules = "\\n".join(PromptMixin.fidelity_lines_es(include_global_overrides=False))
         for phrase in (
             "CONSERVACIÓN CROMÁTICA DE LA PIEL — PRIORIDAD PERMANENTE EN TODAS LAS GENERACIONES",
