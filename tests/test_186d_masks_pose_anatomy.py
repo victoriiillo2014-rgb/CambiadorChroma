@@ -181,6 +181,7 @@ def test_pose_skeleton_is_detected_from_original_before_visual_anonymization(mon
     assert visual.size == pose.size
     assert visual.tobytes() != pose.tobytes()
 
+    from pathlib import Path
     app = Path("app.py").read_text(encoding="utf-8")
     start = app.index("    def _prepare_identity_for_generation(")
     end = app.index("\n    def ", start + 10)
