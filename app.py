@@ -683,6 +683,22 @@ class App(PromptMixin, BaseTk):
                 if pose_image is not None and pose_item is not None:
                     pose_item["image"] = result["prepared_structure_map"]
                     pose_item["label"] = "Esqueleto técnico de POSE + proporciones visibles de BASE"
+                    # La fotografía original también se adjunta, desaturada y
+                    # anonimizada, para aportar volumen, profundidad y perspectiva.
+                    from cambiador.preparador_estructura import prepare_pose_visual_reference
+                    visual_pose_item = {
+                        "filename": "pose_visual.jpg",
+                        "label": "Guía visual desaturada y anonimizada de la misma referencia POSE",
+                        "image": prepare_pose_visual_reference(pose_image),
+                    }
+                    existing_visual_pose = next(
+                        (item for item in full_order if item.get("filename") == "pose_visual.jpg"),
+                        None,
+                    )
+                    if existing_visual_pose is None:
+                        full_order.append(visual_pose_item)
+                    else:
+                        existing_visual_pose.update(visual_pose_item)
                 else:
                     if pose_image is not None:
                         result["instruction"] = result["instruction"].replace("pose.jpg", "mapa_estructura.jpg")
@@ -4586,7 +4602,11 @@ class App(PromptMixin, BaseTk):
 
         reference_count = len(references)
         total_photo_count = reference_count + 1
-        first_capacity, continuation_capacity = attachment_reference_capacities(first_reserved_attachments=2, continuation_reserved_attachments=3)
+        pose_visual_reserve = 1 if pose_expected else 0
+        first_capacity, continuation_capacity = attachment_reference_capacities(
+            first_reserved_attachments=2 + pose_visual_reserve,
+            continuation_reserved_attachments=3 + pose_visual_reserve,
+        )
         if reference_count <= first_capacity:
             return self._copy_instructions_single()
         remaining = reference_count - first_capacity
@@ -4652,7 +4672,12 @@ class App(PromptMixin, BaseTk):
             self._set_busy_message("Preparando paquete común — analizando rostro e identidad de BASE…")
             if not self._prepare_identity_for_generation(full_order, include_visual_maps=False):
                 return
-            parts = self.build_prompts_multi_phase(full_order, first_reserved_attachments=2, continuation_reserved_attachments=3)
+            pose_visual_reserve = 1 if pose_expected else 0
+            parts = self.build_prompts_multi_phase(
+                full_order,
+                first_reserved_attachments=2 + pose_visual_reserve,
+                continuation_reserved_attachments=3 + pose_visual_reserve,
+            )
             refreshed_parts = []
             for phase_index, (prompt, order) in enumerate(parts, start=1):
                 package_label = "Preparando paquete común" if phase_index == 1 else f"Preparando paquete común {phase_index}"
@@ -4667,7 +4692,7 @@ class App(PromptMixin, BaseTk):
             parts = refreshed_parts
             if len(parts) < 2:
                 raise RuntimeError("La generación no necesita dividirse en varias partes.")
-            flattened = [item["filename"] for _prompt, order in parts for item in order if item.get("filename") not in {"mapa_estructura.jpg", "piel_base.jpg", "peinado_continuacion.jpg"}]
+            flattened = [item["filename"] for _prompt, order in parts for item in order if item.get("filename") not in {"mapa_estructura.jpg", "piel_base.jpg", "peinado_continuacion.jpg", "pose_visual.jpg"}]
             expected = [item["filename"] for item in full_order]
             # La referencia pose.jpg puede adelantarse deliberadamente a la parte 1.
             # Validamos que se conserven todas las referencias, sin exigir el orden previo.
@@ -4687,7 +4712,10 @@ class App(PromptMixin, BaseTk):
                     "La referencia de pose está activada, pero pose.jpg no se conserva exactamente "
                     "una vez al repartir las fotografías entre las partes."
                 )
-            first_capacity, continuation_capacity = attachment_reference_capacities()
+            first_capacity, continuation_capacity = attachment_reference_capacities(
+                first_reserved_attachments=2 + (1 if pose_expected else 0),
+                continuation_reserved_attachments=3 + (1 if pose_expected else 0),
+            )
             for index, (_prompt, order) in enumerate(parts):
                 reference_limit = first_capacity if index == 0 else continuation_capacity
                 if len(order) > reference_limit:
@@ -5026,7 +5054,12 @@ class App(PromptMixin, BaseTk):
         original_skip_vickia = getattr(self, "_skip_vickia_preparation", True)
         try:
             self._skip_vickia_preparation = True
-            composition_parts = self.build_prompts_multi_phase(full_order, first_reserved_attachments=2, continuation_reserved_attachments=3)
+            pose_visual_reserve = 1 if any(item.get("filename") == "pose.jpg" for item in full_order) else 0
+            composition_parts = self.build_prompts_multi_phase(
+                full_order,
+                first_reserved_attachments=2 + pose_visual_reserve,
+                continuation_reserved_attachments=3 + pose_visual_reserve,
+            )
         except Exception as e:
             getattr(self, "_close_generation_wait", lambda: None)()
             messagebox.showerror(
