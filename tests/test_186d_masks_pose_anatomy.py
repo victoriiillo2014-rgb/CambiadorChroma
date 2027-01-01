@@ -177,7 +177,8 @@ def test_pose_skeleton_is_detected_from_original_before_visual_anonymization(mon
     # La tercera solo localiza la cabeza para anonimizar otra copia del original.
     assert calls == [base, pose, pose]
     assert calls[1] is pose
-    assert calls[2] is pose
+    assert calls[2] is not pose  # convert('RGB') crea una copia intacta para anonimizar.
+    assert calls[2].tobytes() == pose.tobytes()
     assert visual.size == pose.size
     assert visual.tobytes() != pose.tobytes()
 
