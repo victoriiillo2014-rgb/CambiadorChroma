@@ -31,7 +31,9 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         start = APP.index("    def _copy_clothed_base_two_step(")
         end = APP.index("    def _copy_instructions_single(", start)
         method = APP[start:end]
-        self.assertIn("composition_parts = self.build_prompts_multi_phase(full_order, first_reserved_attachments=2, continuation_reserved_attachments=3)", method)
+        self.assertIn("pose_visual_reserve = 1 if any(item.get(\"filename\") == \"pose.jpg\" for item in full_order) else 0", method)
+        self.assertIn("first_reserved_attachments=2 + pose_visual_reserve", method)
+        self.assertIn("continuation_reserved_attachments=3 + pose_visual_reserve", method)
         self.assertNotIn("initial_image_is_continuation=True", method)
         self.assertIn('phase_dir = package_dir / f"Flujo_normal_{index}"', method)
         self.assertIn('phase_dir / "original.jpg"', method)
