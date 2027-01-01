@@ -136,7 +136,7 @@ def build_scenario_plan(*, has_pose: bool, has_background: bool) -> ScenarioPlan
             "POSE", "BASE", False, False, "none", False,
         ),
         ScenarioKind.POSE_AND_BACKGROUND: (
-            "POSE", "FONDO", True, True, "diffuse_person_for_pose_priority", True,
+            "POSE", "FONDO", True, True, "remove_person_for_external_inpainting", True,
         ),
     }
     (
@@ -157,10 +157,9 @@ def prepare_background_reference(image, *, action: str):
     """Anonimiza a la persona de FONDO sin reconstruir el escenario.
 
     action='blur_person_after_pose_extraction' aplica desenfoque localizado.
-    action='diffuse_person_for_pose_priority' aplica desenfoque muy intenso y
-    una máscara más amplia cuando POSE + FONDO están activos. La acción de
-    desenfoque localizado conserva sus parámetros anteriores cuando solo hay FONDO.
-    action='remove_person_for_external_inpainting' mantiene la opción de área neutra.
+    Con POSE + FONDO se utiliza remove_person_for_external_inpainting:
+    elimina la persona con una máscara de segmentación sin expansión artificial
+    y sustituye su zona por un área neutra. Sin POSE se mantiene el desenfoque localizado.
     La imagen de entrada nunca se modifica.
     """
     if image is None:
