@@ -147,7 +147,7 @@ def test_pose_package_keeps_skeleton_and_adds_anonymized_visual_reference():
     split_end = app.index("\n    def _copy_phase_to_clipboard(", split_start)
     split = app[split_start:split_end]
     assert "first_reserved_attachments=0" in split
-    assert "continuation_reserved_attachments=0" in split
+    assert "continuation_reserved_attachments=3" in split
     assert "attached_files = len(order) + (3 if index == 0 else 2)" in split
     assert "if attached_files > 10" in split
 
@@ -163,6 +163,8 @@ def test_split_generation_prepares_visual_pose_and_skeleton_together():
     split = app[split_start:split_end]
     assert "_prepare_identity_for_generation(full_order, include_visual_maps=True)" in split
     assert 'priority_filenames.append("pose_visual.jpg")' in prompts
+    assert 'for technical_filename in ("piel_base.jpg", "mapa_estructura.jpg")' in prompts
+    assert 'continuation_reserved_attachments=3' in split
     assert 'selected_pose = None if continuation else getattr(self, "_generation_pose_reference", None)' in app
     assert 'generated_reference_names = {"mapa_estructura.jpg", "piel_base.jpg", "peinado_continuacion.jpg", "pose_visual.jpg"}' in split
     assert "for item in chunk:" in prompts
