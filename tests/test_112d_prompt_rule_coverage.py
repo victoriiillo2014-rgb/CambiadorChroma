@@ -11,7 +11,7 @@ PROMPTS += "\n" + GENERATOR2
 APP = (ROOT / "app.py").read_text(encoding="utf-8")
 VIEWS = (ROOT / "cambiador" / "vistas_imagen.py").read_text(encoding="utf-8")
 BUILD_WORKFLOW = (ROOT / ".github" / "workflows" / "build-1-85-precision.yml").read_text(encoding="utf-8")
-BUILD_WORKFLOW_187 = (ROOT / ".github" / "workflows" / "build-1-87c2.yml").read_text(encoding="utf-8")
+BUILD_WORKFLOW_187 = (ROOT / ".github" / "workflows" / "build-1-87c.yml").read_text(encoding="utf-8")
 VERSION_SOURCE = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
 VERSION_INFO = (ROOT / "version_info.txt").read_text(encoding="utf-8")
 
