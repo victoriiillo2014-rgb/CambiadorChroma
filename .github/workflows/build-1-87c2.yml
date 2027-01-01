@@ -15,6 +15,7 @@ on:
       - requirements-dev.txt
       - version_info.txt
       - .github/workflows/build-1-87c.yml
+      - .github/workflows/build-1-87c2.yml
   workflow_dispatch:
 
 concurrency:
