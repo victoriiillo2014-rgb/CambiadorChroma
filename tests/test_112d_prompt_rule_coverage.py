@@ -348,19 +348,30 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
     def test_base_skin_tone_is_extrapolated_across_all_visible_skin_without_lighting_tint(self):
         rules = "\\n".join(PromptMixin.fidelity_lines_es(include_global_overrides=False))
         required = (
-            "piel_base.jpg ES LA GUÍA CROMÁTICA AUXILIAR DIRECTA",
-            "piel visible en la máscara piel_base.jpg",
-            "no debe redefinir el tono ni el subtono de la piel",
-            "La máscara refuerza la información de piel de BASE",
-            "rostro, cuello y brazos",
-            "Extiende la misma pigmentación natural de BASE a TODAS las zonas de piel",
-            "DISTINGUE COLOR PROPIO E ILUMINACIÓN",
-            "luz cálida la convierta en dorada, naranja",
-            "no aplanar la iluminación",
-            "comprueba específicamente que el color de la piel",
-            "Ninguna referencia secundaria",
+            "REGLA GLOBAL DE CONSERVACIÓN CROMÁTICA DE LA PIEL",
+            "BASE original es la autoridad exclusiva del tono, subtono y nivel de pigmentación",
+            "piel_base.jpg refuerza esa misma información cromática",
+            "Extiende esa misma pigmentación a TODAS las zonas de piel",
+            "SEPARACIÓN ENTRE PIGMENTACIÓN E ILUMINACIÓN",
+            "no puede cambiar la pigmentación ni desplazar el tono medio de la piel",
+            "comprueba especialmente que no haya una desviación global",
+            "Ninguna referencia secundaria ni condición ambiental",
         )
         for phrase in required:
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, rules)
+
+    def test_background_expansion_keeps_base_lighting_without_importing_background_skin_tint(self):
+        rules = "\\n".join(PromptMixin.fidelity_lines_es(include_global_overrides=False))
+        for phrase in (
+            "REGLA ESPECÍFICA DE FONDO Y CONTINUIDAD DE ILUMINACIÓN",
+            "Si FONDO se utiliza para ampliar el encuadre de BASE dentro de la misma escena",
+            "conserva la iluminación, la exposición y el balance de blancos neutros de BASE",
+            "no transfieras automáticamente su dominante cálida",
+            "sin importar su identidad ni su pigmentación",
+            "Si FONDO representa expresamente otra escena",
+            "conserva siempre el tono y subtono naturales de la piel de BASE",
+        ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, rules)
 
