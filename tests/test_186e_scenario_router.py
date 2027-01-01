@@ -35,7 +35,7 @@ def test_background_scenarios_extract_pose_before_anonymizing():
 
 def test_pose_and_background_delegates_scene_completion_to_external_ai():
     plan = build_scenario_plan(has_pose=True, has_background=True)
-    assert plan.background_person_action == "remove_person_for_external_inpainting"
+    assert plan.background_person_action == "blur_person_after_pose_extraction"
     assert plan.background_reconstruction_owner == "IA generativa externa"
     assert "no regenera" in plan.generation_guidance.lower()
 

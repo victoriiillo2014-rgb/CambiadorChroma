@@ -66,7 +66,7 @@ class ScenarioPlan:
             detail = (
                 "- ESCENARIO POSE + FONDO: POSE aporta exclusivamente esqueleto y "
                 "colocación corporal. POSE es la única fuente de postura. FONDO aporta exclusivamente el escenario; su persona principal no aporta postura ni gestos. "
-                "persona principal debe quedar anonimizada/eliminada en la copia que "
+                "persona principal debe quedar intensamente desenfocada en la copia, conservando solo una silueta difusa sin postura reconocible. "
                 "se prepare para el paquete. La IA generativa externa reconstruirá "
                 "de forma coherente el área que esa persona ocultaba y colocará allí "
                 "a la persona BASE siguiendo POSE. No reconstruyas el fondo en Python.\n"
@@ -135,7 +135,7 @@ def build_scenario_plan(*, has_pose: bool, has_background: bool) -> ScenarioPlan
             "POSE", "BASE", False, False, "none", False,
         ),
         ScenarioKind.POSE_AND_BACKGROUND: (
-            "POSE", "FONDO", True, True, "remove_person_for_external_inpainting", True,
+            "POSE", "FONDO", True, True, "blur_person_after_pose_extraction", True,
         ),
     }
     (
@@ -157,7 +157,9 @@ def prepare_background_reference(image, *, action: str):
 
     action='blur_person_after_pose_extraction' aplica desenfoque localizado.
     action='remove_person_for_external_inpainting' sustituye solo la silueta por
-    un área neutra para que la IA externa complete el escenario.
+    un área neutra para que la IA externa complete el escenario. En POSE + FONDO
+    se usa desenfoque intenso para que se intuya una presencia humana sin filtrar
+    su postura, ropa ni detalles anatómicos.
     La imagen de entrada nunca se modifica.
     """
     if image is None:
@@ -197,7 +199,7 @@ def prepare_background_reference(image, *, action: str):
         resized.append(np.asarray(mask_image, dtype=np.float32) / 255.0)
 
     person_score = np.maximum.reduce(resized)
-    binary = person_score >= 0.28
+    binary = person_score >= 0.22
     coverage = float(binary.mean())
     if coverage < 0.002:
         raise RuntimeError(
@@ -210,15 +212,15 @@ def prepare_background_reference(image, *, action: str):
         )
 
     # Ampliar ligeramente la silueta para cubrir bordes de pelo, ropa y extremidades.
-    kernel = max(5, min(41, int(min(width, height) / 85)))
+    kernel = max(7, min(61, int(min(width, height) / 48)))
     if kernel % 2 == 0:
         kernel += 1
     mask = Image.fromarray((binary.astype(np.uint8) * 255), mode="L")
     mask = mask.filter(ImageFilter.MaxFilter(kernel))
-    mask = mask.filter(ImageFilter.GaussianBlur(radius=max(1.0, min(width, height) / 220.0)))
+    mask = mask.filter(ImageFilter.GaussianBlur(radius=max(2.0, min(width, height) / 42.0)))
 
     if action == "blur_person_after_pose_extraction":
-        radius = max(10.0, min(width, height) * 0.045)
+        radius = max(18.0, min(width, height) * 0.11)
         replacement = original.filter(ImageFilter.GaussianBlur(radius=radius))
     else:
         # Zona neutra deliberada: no es inpainting. La IA externa reconstruirá
