@@ -572,8 +572,8 @@ class App(PromptMixin, BaseTk):
         if not include_hairstyle:
             selected_hairstyle = None
         hairstyle_image = selected_hairstyle.copy() if selected_hairstyle is not None else None
-        selected_pose = getattr(self, "_generation_pose_reference", None)
-        if selected_pose is None:
+        selected_pose = None if continuation else getattr(self, "_generation_pose_reference", None)
+        if selected_pose is None and not continuation:
             selected_pose = self.slots["pose"].image
         pose_image = selected_pose.copy() if include_visual_maps and selected_pose is not None else None
         selected_background = getattr(self, "_generation_background_reference", None)
@@ -4671,7 +4671,7 @@ class App(PromptMixin, BaseTk):
         try:
             self._progress_package_label = "Preparando paquete común"
             self._set_busy_message("Preparando paquete común — analizando rostro e identidad de BASE…")
-            if not self._prepare_identity_for_generation(full_order, include_visual_maps=False):
+            if not self._prepare_identity_for_generation(full_order, include_visual_maps=True):
                 return
             pose_visual_reserve = 1 if pose_expected else 0
             parts = self.build_prompts_multi_phase(
@@ -4694,7 +4694,8 @@ class App(PromptMixin, BaseTk):
             if len(parts) < 2:
                 raise RuntimeError("La generación no necesita dividirse en varias partes.")
             flattened = [item["filename"] for _prompt, order in parts for item in order if item.get("filename") not in {"mapa_estructura.jpg", "piel_base.jpg", "peinado_continuacion.jpg", "pose_visual.jpg"}]
-            expected = [item["filename"] for item in full_order]
+            generated_reference_names = {"mapa_estructura.jpg", "piel_base.jpg", "peinado_continuacion.jpg", "pose_visual.jpg"}
+            expected = [item["filename"] for item in full_order if item.get("filename") not in generated_reference_names]
             # La referencia pose.jpg puede adelantarse deliberadamente a la parte 1.
             # Validamos que se conserven todas las referencias, sin exigir el orden previo.
             if sorted(flattened) != sorted(expected):
