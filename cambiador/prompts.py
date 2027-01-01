@@ -1593,6 +1593,29 @@ class PromptMixin:
             prepare_part(keep_names, part_number)
             prompt, order = build_prompt_with_context(initial_image_is_continuation or part_number > 1)
             expected = [item["filename"] for item in full_order if item["filename"] in keep_names]
+
+            # Las referencias técnicas generadas durante el preprocesamiento no
+            # proceden de una casilla de la interfaz. Al reconstruir cada fase con
+            # build_prompt(), esas imágenes (por ejemplo pose_visual.jpg) no vuelven
+            # a aparecer automáticamente. Recuperarlas desde el paquete maestro
+            # evita perderlas y mantiene el orden original de adjuntos.
+            generated_reference_names = {
+                "mapa_estructura.jpg",
+                "piel_base.jpg",
+                "peinado_continuacion.jpg",
+                "pose_visual.jpg",
+            }
+            order_by_name = {item["filename"]: item for item in order}
+            for item in chunk:
+                filename = item.get("filename")
+                if filename in generated_reference_names and filename not in order_by_name:
+                    order_by_name[filename] = item
+            order = [
+                order_by_name[filename]
+                for filename in expected
+                if filename in order_by_name
+            ]
+
             actual = [item["filename"] for item in order]
             if actual != expected:
                 raise RuntimeError(
