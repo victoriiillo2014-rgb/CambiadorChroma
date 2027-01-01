@@ -5,7 +5,7 @@ name: Cambiador 1.87c2 — continuidad cromática del tono de piel
 on:
   push:
     branches:
-      - cambiador-1.87c22
+      - cambiador-1.87c2
     paths:
       - app.py
       - assets/**
