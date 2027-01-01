@@ -1,11 +1,11 @@
-name: Cambiador 1.87c2 — continuidad cromática del tono de piel
+name: Cambiador 1.87c3 — continuidad cromática del tono de piel
 
-# Cambiador 1.87c2: continuidad del tono de piel BASE, conservando el resto de Cambiador 1.87.
+# Cambiador 1.87c3: continuidad del tono de piel BASE, conservando el resto de Cambiador 1.87.
 
 on:
   push:
     branches:
-      - cambiador-1.87c2
+      - cambiador-1.87c3
     paths:
       - app.py
       - assets/**
@@ -15,7 +15,7 @@ on:
       - requirements-dev.txt
       - version_info.txt
       - .github/workflows/build-1-87c.yml
-      - .github/workflows/build-1-87c2.yml
+      - .github/workflows/build-1-87c3.yml
   workflow_dispatch:
 
 concurrency:
@@ -97,6 +97,7 @@ jobs:
           tests/test_185b3_hair_vickia_separation.py
           tests/test_186_identity_preparation.py
           tests/test_186d_masks_pose_anatomy.py
+          tests/test_187c3_pose_visual_reference.py
           tests/test_186e_scenario_router.py
           tests/test_186b_hair_identity_lock.py
           tests/test_186_nonmodal_progress.py
@@ -163,11 +164,11 @@ jobs:
           $checks.GetEnumerator() | ForEach-Object { Write-Host ($_.Key + ': ' + $_.Value) }
           if (($checks.Values | Where-Object { -not $_ }).Count -gt 0) { throw 'Faltan componentes de MediaPipe en el paquete portable.' }
 
-      - name: Preparar ZIP Cambiador 1.87c2
+      - name: Preparar ZIP Cambiador 1.87c3
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $folder = 'paquete/Cambiador 1.87c2'
+          $folder = 'paquete/Cambiador 1.87c3'
           New-Item -ItemType Directory -Force -Path $folder | Out-Null
           Copy-Item 'dist/Cambiador/*' $folder -Recurse -Force
           New-Item -ItemType Directory -Force -Path "$folder/Modelos_Prompts" | Out-Null
@@ -186,13 +187,13 @@ jobs:
           La barra conserva el tamaño y el estilo destacado actual de Generar; incluye Nuevo diseño con protección de cambios sin guardar, Referencias actuales con copia directa al portapapeles y vinculación de Recortadora Convertible.exe.
           Se mantienen los recursos y dependencias del paquete portable; no se reduce calidad ni contenido.
           "@ | Set-Content -Path "$folder/LEEME.txt" -Encoding utf8
-          Compress-Archive -Path "$folder/*" -DestinationPath 'Cambiador-1.87c2.zip' -Force
+          Compress-Archive -Path "$folder/*" -DestinationPath 'Cambiador-1.87c3.zip' -Force
 
       - name: Publicar ZIP candidato
         uses: actions/upload-artifact@v4
         with:
           name: Cambiador-1.87c2
-          path: Cambiador-1.87c2.zip
+          path: Cambiador-1.87c3.zip
           if-no-files-found: error
 
 # Build 1.87c2: refuerzo exclusivo del tono y subtono de piel BASE, sobre Cambiador 1.87.
