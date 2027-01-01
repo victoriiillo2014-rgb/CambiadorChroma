@@ -4681,7 +4681,11 @@ class App(PromptMixin, BaseTk):
             parts = self.build_prompts_multi_phase(
                 full_order,
                 first_reserved_attachments=0,
-                continuation_reserved_attachments=0,
+                # Cada continuación vuelve a preparar piel_base.jpg,
+                # mapa_estructura.jpg y, si procede, peinado_continuacion.jpg.
+                # Reservar esos tres huecos antes de dividir evita que el
+                # segundo análisis haga crecer una parte por encima del límite.
+                continuation_reserved_attachments=3,
             )
             refreshed_parts = []
             for phase_index, (prompt, order) in enumerate(parts, start=1):
