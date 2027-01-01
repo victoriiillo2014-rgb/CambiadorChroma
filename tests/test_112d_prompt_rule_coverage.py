@@ -11,7 +11,7 @@ PROMPTS += "\n" + GENERATOR2
 APP = (ROOT / "app.py").read_text(encoding="utf-8")
 VIEWS = (ROOT / "cambiador" / "vistas_imagen.py").read_text(encoding="utf-8")
 BUILD_WORKFLOW = (ROOT / ".github" / "workflows" / "build-1-85-precision.yml").read_text(encoding="utf-8")
-BUILD_WORKFLOW_187 = (ROOT / ".github" / "workflows" / "build-1-87c.yml").read_text(encoding="utf-8")
+BUILD_WORKFLOW_187 = (ROOT / ".github" / "workflows" / "build-1-87c2.yml").read_text(encoding="utf-8")
 VERSION_SOURCE = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
 VERSION_INFO = (ROOT / "version_info.txt").read_text(encoding="utf-8")
 
@@ -331,6 +331,20 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("UÑAS DE BASE: si BASE muestra uñas", PROMPTS)
 
 
+
+    def test_skin_chromatic_identity_is_global_and_pose_only_edits_do_not_darkening(self):
+        rules = "\\n".join(PromptMixin.fidelity_lines_es(include_global_overrides=False))
+        for phrase in (
+            "CONSERVACIÓN CROMÁTICA DE LA PIEL — PRIORIDAD PERMANENTE EN TODAS LAS GENERACIONES",
+            "cambiar pose, encuadre, fondo, iluminación, ropa",
+            "oscurecimiento global",
+            "nivel tonal medio reconocible",
+            "no debe utilizarse para justificar que toda la piel quede más oscura",
+            "Si la edición solo cambia pose, postura, encuadre o escena",
+            "aunque sea pequeña",
+        ):
+            self.assertIn(phrase, rules)
+
     def test_base_skin_tone_is_extrapolated_across_all_visible_skin_without_lighting_tint(self):
         rules = "\\n".join(PromptMixin.fidelity_lines_es(include_global_overrides=False))
         required = (
@@ -352,10 +366,10 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
 
     def test_1_87b_version_is_consistent_across_app_and_package_metadata(self):
         self.assertRegex(VERSION_SOURCE, r'APP_VERSION = "1\.87(?:[a-zA-Z0-9._-]*)"')
-        self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.87c")', APP)
-        self.assertIn("1.87c", VERSION_INFO)
-        self.assertIn("cambiador-1.87c", BUILD_WORKFLOW_187)
-        self.assertIn("Cambiador 1.87c", BUILD_WORKFLOW_187)
+        self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.87c2")', APP)
+        self.assertIn("1.87c2", VERSION_INFO)
+        self.assertIn("cambiador-1.87c2", BUILD_WORKFLOW_187)
+        self.assertIn("Cambiador 1.87c2", BUILD_WORKFLOW_187)
         self.assertNotIn("1.83f", BUILD_WORKFLOW_187)
         self.assertNotIn("(PRUEBA)", BUILD_WORKFLOW_187)
 
