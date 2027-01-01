@@ -46,6 +46,18 @@ class AttachmentPlannerTests(unittest.TestCase):
         self.assertCountEqual(flattened, [item["filename"] for item in self.refs(25)])
         self.assertEqual(len(flattened), len(set(flattened)))
 
+    def test_continuation_capacity_reserves_three_identity_guides(self):
+        chunks, first_capacity, continuation_capacity = plan_reference_chunks(
+            self.refs(18),
+            continuation_reserved_attachments=3,
+        )
+        self.assertEqual((first_capacity, continuation_capacity), (7, 5))
+        self.assertEqual([len(chunk) for chunk in chunks], [7, 5, 5, 1])
+        self.assertTrue(all(
+            len(chunk) + (3 if index == 0 else 2) + (0 if index == 0 else 3) <= 10
+            for index, chunk in enumerate(chunks)
+        ))
+
     def test_priority_reference_is_reserved_in_first_part(self):
         refs = self.refs(12)
         chunks, _, _ = plan_reference_chunks(
