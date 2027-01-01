@@ -9,7 +9,7 @@ from pathlib import Path
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 
 POSE_MODEL = "pose_landmarker_lite.task"
 POSE_CONNECTIONS = (
@@ -164,6 +164,60 @@ def _draw_map(pose_points, source_label, measurements, source_size=None):
     draw.text((right + 24, top + panel_h - 48), "No se estiman ni completan zonas que BASE no muestra.", fill=(120, 55, 45), font=small)
     return image
 
+
+
+def prepare_pose_visual_reference(pose_image: Image.Image) -> Image.Image:
+    """Prepara una guía visual de POSE desaturada y anonimizada sin borrar su silueta."""
+    if pose_image is None:
+        raise ValueError("Se necesita la fotografía original de POSE.")
+
+    source = pose_image.convert("RGB")
+    width, height = source.size
+    longest = max(width, height, 1)
+
+    # La desaturación evita que el color de piel, ropa o iluminación de POSE
+    # actúe como referencia cromática. El desenfoque global conserva volumen,
+    # profundidad y contornos generales; el esqueleto adjunto aporta las
+    # coordenadas precisas de las articulaciones.
+    visual = ImageOps.grayscale(source)
+    global_radius = max(2, min(10, round(longest * 0.008)))
+    visual = visual.filter(ImageFilter.GaussianBlur(radius=global_radius))
+
+    # Anonimiza con más intensidad la zona de la cabeza cuando Pose Landmarker
+    # puede localizarla. No se altera ni recorta el encuadre completo.
+    try:
+        points = _detect(source)
+    except Exception:
+        points = None
+    if points is not None and len(points) > 12:
+        nose = points[0]
+        left_ear = points[7]
+        right_ear = points[8]
+        left_shoulder = points[11]
+        right_shoulder = points[12]
+        if nose[2] >= 0.25 and left_shoulder[2] >= 0.25 and right_shoulder[2] >= 0.25:
+            shoulder_width = abs(right_shoulder[0] - left_shoulder[0]) * width
+            ear_width = (
+                abs(right_ear[0] - left_ear[0]) * width
+                if left_ear[2] >= 0.2 and right_ear[2] >= 0.2
+                else 0
+            )
+            head_width = max(ear_width, shoulder_width * 0.42, longest * 0.055)
+            center_x = nose[0] * width
+            center_y = nose[1] * height
+            box = (
+                max(0, round(center_x - head_width * 0.85)),
+                max(0, round(center_y - head_width * 1.0)),
+                min(width, round(center_x + head_width * 0.85)),
+                min(height, round(center_y + head_width * 0.8)),
+            )
+            if box[2] > box[0] and box[3] > box[1]:
+                head = source.crop(box).convert("L")
+                head_radius = max(global_radius, min(36, round(longest * 0.028)))
+                head = head.filter(ImageFilter.GaussianBlur(radius=head_radius))
+                visual.paste(head, box)
+
+    return visual.convert("RGB")
 
 def prepare_structure_map(base_image: Image.Image, pose_image=None, background_image=None, progress=None):
     """Pose: POSE explícita > persona de FONDO > BASE. Anatomía: solo landmarks visibles de BASE."""
