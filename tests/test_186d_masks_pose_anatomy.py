@@ -108,3 +108,34 @@ def test_face_oval_mask_preserves_face_pixels_even_if_skin_classes_miss_them():
     prepared, _ = identity._prepare_masked_base(image, multi, hair, include_hair=False, face_measurements=face)
     assert prepared.getpixel((32, 32)) == (180, 110, 90)
     assert prepared.getpixel((4, 4)) == (128, 128, 128)
+
+
+
+def test_pose_visual_reference_is_desaturated_blurred_and_keeps_full_frame(monkeypatch):
+    from PIL import ImageDraw
+
+    image = Image.new("RGB", (120, 90), (210, 80, 45))
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((30, 12, 88, 82), fill=(20, 170, 230))
+    monkeypatch.setattr(structure, "_detect", lambda _image: None)
+
+    visual = structure.prepare_pose_visual_reference(image)
+
+    assert visual.size == image.size
+    assert visual.mode == "RGB"
+    assert visual.getpixel((60, 45))[0] == visual.getpixel((60, 45))[1] == visual.getpixel((60, 45))[2]
+    assert visual.tobytes() != image.tobytes()
+
+
+def test_pose_package_keeps_skeleton_and_adds_anonymized_visual_reference():
+    from pathlib import Path
+
+    app = Path("app.py").read_text(encoding="utf-8")
+    identity = Path("cambiador/preparador_identidad.py").read_text(encoding="utf-8")
+    assert '"filename": "pose_visual.jpg"' in app
+    assert "prepare_pose_visual_reference(pose_image)" in app
+    assert "pose_visual.jpg" in identity
+    assert "pose.jpg como mapa técnico de esqueleto" in identity
+    assert "pose_visual.jpg como versión visual desaturada y anonimizada" in identity
+    assert 'first_reserved_attachments=2 + (1 if pose_expected else 0)' in app
+    assert 'continuation_reserved_attachments=3 + (1 if pose_expected else 0)' in app
