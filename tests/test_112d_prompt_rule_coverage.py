@@ -337,7 +337,7 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
             "piel_base.jpg ES LA GUÍA CROMÁTICA AUXILIAR DIRECTA",
             "piel visible en la máscara piel_base.jpg",
             "no debe redefinir el tono ni el subtono de la piel",
-            "la máscara refuerza la información de piel de BASE",
+            "La máscara refuerza la información de piel de BASE",
             "rostro, cuello y brazos",
             "Extiende la misma pigmentación natural de BASE a TODAS las zonas de piel",
             "DISTINGUE COLOR PROPIO E ILUMINACIÓN",
