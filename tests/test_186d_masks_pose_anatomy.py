@@ -144,7 +144,7 @@ def test_pose_package_keeps_skeleton_and_adds_anonymized_visual_reference():
 
     # Después del preprocesamiento ya están dentro de full_order: no se descuentan otra vez.
     split_start = app.index("    def _copy_instructions_split(")
-    split_end = app.index("\\n    def _copy_phase_to_clipboard(", split_start)
+    split_end = app.index("\n    def _copy_phase_to_clipboard(", split_start)
     split = app[split_start:split_end]
     assert "first_reserved_attachments=0" in split
     assert "continuation_reserved_attachments=0" in split
