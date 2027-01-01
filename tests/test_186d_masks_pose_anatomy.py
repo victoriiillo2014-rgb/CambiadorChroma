@@ -151,6 +151,6 @@ def test_split_generation_prepares_visual_pose_and_skeleton_together():
     split_end = app.index("\n    def _copy_phase_to_clipboard(", split_start)
     split = app[split_start:split_end]
     assert "_prepare_identity_for_generation(full_order, include_visual_maps=True)" in split
-    assert '"pose_visual.jpg"' in prompts[prompts.index("def build_prompts_multi_phase"):prompts.index("def ", prompts.index("def build_prompts_multi_phase") + 5)]
+    assert 'priority_filenames.append("pose_visual.jpg")' in prompts
     assert 'selected_pose = None if continuation else getattr(self, "_generation_pose_reference", None)' in app
     assert 'generated_reference_names = {"mapa_estructura.jpg", "piel_base.jpg", "peinado_continuacion.jpg", "pose_visual.jpg"}' in split
