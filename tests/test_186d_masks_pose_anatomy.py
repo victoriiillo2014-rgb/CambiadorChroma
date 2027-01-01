@@ -137,8 +137,19 @@ def test_pose_package_keeps_skeleton_and_adds_anonymized_visual_reference():
     assert "pose_visual.jpg" in identity
     assert "pose.jpg como mapa técnico de esqueleto" in identity
     assert "pose_visual.jpg como versión visual desaturada y anonimizada" in identity
-    assert 'first_reserved_attachments=2 + (1 if pose_expected else 0)' in app
-    assert 'continuation_reserved_attachments=3 + (1 if pose_expected else 0)' in app
+    # Antes del preprocesamiento se reservan los archivos técnicos que aún no existen.
+    assert "pose_visual_reserve = 1 if pose_expected else 0" in app
+    assert "first_reserved_attachments=2 + pose_visual_reserve" in app
+    assert "continuation_reserved_attachments=3 + pose_visual_reserve" in app
+
+    # Después del preprocesamiento ya están dentro de full_order: no se descuentan otra vez.
+    split_start = app.index("    def _copy_instructions_split(")
+    split_end = app.index("\\n    def _copy_phase_to_clipboard(", split_start)
+    split = app[split_start:split_end]
+    assert "first_reserved_attachments=0" in split
+    assert "continuation_reserved_attachments=0" in split
+    assert "attached_files = len(order) + (3 if index == 0 else 2)" in split
+    assert "if attached_files > 10" in split
 
 
 
