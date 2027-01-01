@@ -1451,6 +1451,14 @@ class PromptMixin:
                 ) or moments_uses_background_pose)
             ):
                 priority_filenames.append(FILE_NAMES.get("fondo"))
+        # Las guías técnicas que se vuelven a consultar al reconstruir la
+        # primera fase deben estar ya dentro de ella. Si quedan en una fase
+        # posterior, el análisis de identidad las añade después del reparto
+        # y puede superar la capacidad calculada.
+        for technical_filename in ("piel_base.jpg", "mapa_estructura.jpg"):
+            if any(item.get("filename") == technical_filename for item in full_order):
+                priority_filenames.append(technical_filename)
+
         if self.selected_expression_imports():
             expression_source = self.expression_reference_key()
             expression_filename = FILE_NAMES.get(expression_source) if expression_source else None
