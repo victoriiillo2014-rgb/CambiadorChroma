@@ -1435,6 +1435,8 @@ class PromptMixin:
             priority_filenames.append(FILE_NAMES.get("peinado"))
         if self._pose_reference_active():
             priority_filenames.append(FILE_NAMES.get("pose"))
+            # La guía visual anonimizada debe acompañar al esqueleto en la primera fase.
+            priority_filenames.append("pose_visual.jpg")
         else:
             moments_uses_background_pose = (
                 self.selected_image_style() == "Funko"
