@@ -154,10 +154,10 @@ def test_split_generation_prepares_visual_pose_and_skeleton_together():
     assert 'priority_filenames.append("pose_visual.jpg")' in prompts
     assert 'selected_pose = None if continuation else getattr(self, "_generation_pose_reference", None)' in app
     assert 'generated_reference_names = {"mapa_estructura.jpg", "piel_base.jpg", "peinado_continuacion.jpg", "pose_visual.jpg"}' in split
-    assert "for item in chunk:" in split
-    assert "if filename in generated_reference_names and filename not in order_by_name:" in split
-    assert "order_by_name[filename] = item" in split
-    assert "for filename in expected" in split
+    assert "for item in chunk:" in prompts
+    assert "if filename in generated_reference_names and filename not in order_by_name:" in prompts
+    assert "order_by_name[filename] = item" in prompts
+    assert "for filename in expected" in prompts
 
 
 
