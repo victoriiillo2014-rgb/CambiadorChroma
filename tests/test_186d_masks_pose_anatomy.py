@@ -139,3 +139,18 @@ def test_pose_package_keeps_skeleton_and_adds_anonymized_visual_reference():
     assert "pose_visual.jpg como versión visual desaturada y anonimizada" in identity
     assert 'first_reserved_attachments=2 + (1 if pose_expected else 0)' in app
     assert 'continuation_reserved_attachments=3 + (1 if pose_expected else 0)' in app
+
+
+
+def test_split_generation_prepares_visual_pose_and_skeleton_together():
+    from pathlib import Path
+
+    app = Path("app.py").read_text(encoding="utf-8")
+    prompts = Path("cambiador/prompts.py").read_text(encoding="utf-8")
+    split_start = app.index("    def _copy_instructions_split(")
+    split_end = app.index("\n    def _copy_phase_to_clipboard(", split_start)
+    split = app[split_start:split_end]
+    assert "_prepare_identity_for_generation(full_order, include_visual_maps=True)" in split
+    assert '"pose_visual.jpg"' in prompts[prompts.index("def build_prompts_multi_phase"):prompts.index("def ", prompts.index("def build_prompts_multi_phase") + 5)]
+    assert 'selected_pose = None if continuation else getattr(self, "_generation_pose_reference", None)' in app
+    assert 'generated_reference_names = {"mapa_estructura.jpg", "piel_base.jpg", "peinado_continuacion.jpg", "pose_visual.jpg"}' in split
