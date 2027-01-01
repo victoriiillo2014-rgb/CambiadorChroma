@@ -349,7 +349,7 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         rules = "\\n".join(PromptMixin.fidelity_lines_es(include_global_overrides=False))
         required = (
             "REGLA GLOBAL DE CONSERVACIÓN CROMÁTICA DE LA PIEL",
-            "BASE original es la autoridad exclusiva del tono, subtono y nivel de pigmentación",
+            "la fotografía BASE original es la autoridad exclusiva del tono, subtono y nivel de pigmentación",
             "piel_base.jpg refuerza esa misma información cromática",
             "Extiende esa misma pigmentación a TODAS las zonas de piel",
             "SEPARACIÓN ENTRE PIGMENTACIÓN E ILUMINACIÓN",
@@ -374,6 +374,19 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, rules)
+
+    def test_background_prompt_ignores_warm_anonymized_placeholder_and_preserves_base_light(self):
+        for phrase in (
+            "NO las transfieras automáticamente a la persona BASE",
+            "misma escena o del mismo lugar",
+            "conserva la iluminación, exposición y balance de blancos de BASE",
+            "no copies su dominante cálida, oscura o coloreada",
+            "La zona difuminada o anonimizada que cubre a la persona original es un recurso técnico artificial",
+            "ignora por completo su color, dominante, luminosidad y textura",
+            "nunca la utilices como referencia cromática, de iluminación ni de piel",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, PROMPTS)
 
     def test_1_87b_version_is_consistent_across_app_and_package_metadata(self):
         self.assertRegex(VERSION_SOURCE, r'APP_VERSION = "1\.87(?:[a-zA-Z0-9._-]*)"')
