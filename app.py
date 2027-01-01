@@ -4674,10 +4674,14 @@ class App(PromptMixin, BaseTk):
             if not self._prepare_identity_for_generation(full_order, include_visual_maps=True):
                 return
             pose_visual_reserve = 1 if pose_expected else 0
+            # En este punto las referencias técnicas generadas (mapa, piel y
+            # pose_visual.jpg) ya están incorporadas a full_order. Se cuentan
+            # como referencias normales; volver a reservarlas reduce la capacidad
+            # dos veces y provoca un falso exceso al validar las partes.
             parts = self.build_prompts_multi_phase(
                 full_order,
-                first_reserved_attachments=2 + pose_visual_reserve,
-                continuation_reserved_attachments=3 + pose_visual_reserve,
+                first_reserved_attachments=0,
+                continuation_reserved_attachments=0,
             )
             refreshed_parts = []
             for phase_index, (prompt, order) in enumerate(parts, start=1):
@@ -4714,9 +4718,11 @@ class App(PromptMixin, BaseTk):
                     "La referencia de pose está activada, pero pose.jpg no se conserva exactamente "
                     "una vez al repartir las fotografías entre las partes."
                 )
+            # Igual que en el planificador: las referencias técnicas ya forman
+            # parte de cada order y no deben descontarse de nuevo como reservas.
             first_capacity, continuation_capacity = attachment_reference_capacities(
-                first_reserved_attachments=2 + (1 if pose_expected else 0),
-                continuation_reserved_attachments=3 + (1 if pose_expected else 0),
+                first_reserved_attachments=0,
+                continuation_reserved_attachments=0,
             )
             for index, (_prompt, order) in enumerate(parts):
                 reference_limit = first_capacity if index == 0 else continuation_capacity
