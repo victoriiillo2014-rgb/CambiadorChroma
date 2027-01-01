@@ -66,7 +66,7 @@ class ScenarioPlan:
             detail = (
                 "- ESCENARIO POSE + FONDO: POSE aporta exclusivamente esqueleto y "
                 "colocación corporal. POSE es la única fuente de postura. FONDO aporta exclusivamente el escenario; su persona principal no aporta postura ni gestos. "
-                "persona principal debe quedar intensamente desenfocada en la copia, conservando solo una silueta difusa sin postura reconocible. "
+                "persona principal debe quedar intensamente desenfocada en la copia, conservando solo una presencia humana difusa sin postura reconocible. "
                 "se prepare para el paquete. La IA generativa externa reconstruirá "
                 "de forma coherente el área que esa persona ocultaba y colocará allí "
                 "a la persona BASE siguiendo POSE. No reconstruyas el fondo en Python.\n"
@@ -135,7 +135,7 @@ def build_scenario_plan(*, has_pose: bool, has_background: bool) -> ScenarioPlan
             "POSE", "BASE", False, False, "none", False,
         ),
         ScenarioKind.POSE_AND_BACKGROUND: (
-            "POSE", "FONDO", True, True, "blur_person_after_pose_extraction", True,
+            "POSE", "FONDO", True, True, "diffuse_person_for_pose_priority", True,
         ),
     }
     (
@@ -156,16 +156,17 @@ def prepare_background_reference(image, *, action: str):
     """Anonimiza a la persona de FONDO sin reconstruir el escenario.
 
     action='blur_person_after_pose_extraction' aplica desenfoque localizado.
-    action='remove_person_for_external_inpainting' sustituye solo la silueta por
-    un área neutra para que la IA externa complete el escenario. En POSE + FONDO
-    se usa desenfoque intenso para que se intuya una presencia humana sin filtrar
-    su postura, ropa ni detalles anatómicos.
+    action='diffuse_person_for_pose_priority' aplica desenfoque muy intenso y
+    una máscara más amplia cuando POSE + FONDO están activos. La acción de
+    desenfoque localizado conserva sus parámetros anteriores cuando solo hay FONDO.
+    action='remove_person_for_external_inpainting' mantiene la opción de área neutra.
     La imagen de entrada nunca se modifica.
     """
     if image is None:
         raise ValueError("No hay fotografía FONDO para preparar.")
     if action not in {
         "blur_person_after_pose_extraction",
+        "diffuse_person_for_pose_priority",
         "remove_person_for_external_inpainting",
     }:
         raise ValueError(f"Acción de anonimización de FONDO no reconocida: {action}")
@@ -199,7 +200,7 @@ def prepare_background_reference(image, *, action: str):
         resized.append(np.asarray(mask_image, dtype=np.float32) / 255.0)
 
     person_score = np.maximum.reduce(resized)
-    binary = person_score >= 0.22
+    binary = person_score >= (0.22 if action == "diffuse_person_for_pose_priority" else 0.28)
     coverage = float(binary.mean())
     if coverage < 0.002:
         raise RuntimeError(
@@ -212,15 +213,25 @@ def prepare_background_reference(image, *, action: str):
         )
 
     # Ampliar ligeramente la silueta para cubrir bordes de pelo, ropa y extremidades.
-    kernel = max(7, min(61, int(min(width, height) / 48)))
+    kernel = (
+        max(7, min(61, int(min(width, height) / 48)))
+        if action == "diffuse_person_for_pose_priority"
+        else max(5, min(41, int(min(width, height) / 85)))
+    )
     if kernel % 2 == 0:
         kernel += 1
     mask = Image.fromarray((binary.astype(np.uint8) * 255), mode="L")
     mask = mask.filter(ImageFilter.MaxFilter(kernel))
-    mask = mask.filter(ImageFilter.GaussianBlur(radius=max(2.0, min(width, height) / 42.0)))
+    feather = (
+        max(2.0, min(width, height) / 42.0)
+        if action == "diffuse_person_for_pose_priority"
+        else max(1.0, min(width, height) / 220.0)
+    )
+    mask = mask.filter(ImageFilter.GaussianBlur(radius=feather))
 
-    if action == "blur_person_after_pose_extraction":
-        radius = max(18.0, min(width, height) * 0.11)
+    if action in {"blur_person_after_pose_extraction", "diffuse_person_for_pose_priority"}:
+        blur_fraction = 0.11 if action == "diffuse_person_for_pose_priority" else 0.045
+        radius = max(10.0, min(width, height) * blur_fraction)
         replacement = original.filter(ImageFilter.GaussianBlur(radius=radius))
     else:
         # Zona neutra deliberada: no es inpainting. La IA externa reconstruirá
