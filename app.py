@@ -683,8 +683,22 @@ class App(PromptMixin, BaseTk):
                 if pose_image is not None and pose_item is not None:
                     pose_item["image"] = result["prepared_structure_map"]
                     pose_item["label"] = "Esqueleto técnico de POSE + proporciones visibles de BASE"
-                    # La fotografía original también se adjunta, desaturada y
-                    # anonimizada, para aportar volumen, profundidad y perspectiva.
+                else:
+                    if pose_image is not None:
+                        result["instruction"] = result["instruction"].replace("pose.jpg", "mapa_estructura.jpg")
+                    structure_item = {
+                        "filename": "mapa_estructura.jpg",
+                        "label": "Mapa técnico de postura y proporciones observables de BASE",
+                        "image": result["prepared_structure_map"],
+                    }
+                    existing_map = next((item for item in full_order if item.get("filename") == "mapa_estructura.jpg"), None)
+                    if existing_map is None:
+                        full_order.append(structure_item)
+                    else:
+                        existing_map.update(structure_item)
+                if pose_image is not None:
+                    # También se repite en continuaciones: ambas fuentes deben
+                    # estar disponibles siempre que el encargo mencione POSE.
                     from cambiador.preparador_estructura import prepare_pose_visual_reference
                     visual_pose_item = {
                         "filename": "pose_visual.jpg",
@@ -699,19 +713,6 @@ class App(PromptMixin, BaseTk):
                         full_order.append(visual_pose_item)
                     else:
                         existing_visual_pose.update(visual_pose_item)
-                else:
-                    if pose_image is not None:
-                        result["instruction"] = result["instruction"].replace("pose.jpg", "mapa_estructura.jpg")
-                    structure_item = {
-                        "filename": "mapa_estructura.jpg",
-                        "label": "Mapa técnico de postura y proporciones observables de BASE",
-                        "image": result["prepared_structure_map"],
-                    }
-                    existing_map = next((item for item in full_order if item.get("filename") == "mapa_estructura.jpg"), None)
-                    if existing_map is None:
-                        full_order.append(structure_item)
-                    else:
-                        existing_map.update(structure_item)
             prepared = result["prepared_hairstyle_reference"]
             if hairstyle_image is not None:
                 matching = [
