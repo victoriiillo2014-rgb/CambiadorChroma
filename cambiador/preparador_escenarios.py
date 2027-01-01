@@ -65,7 +65,7 @@ class ScenarioPlan:
         else:
             detail = (
                 "- ESCENARIO POSE + FONDO: POSE aporta exclusivamente esqueleto y "
-                "colocación corporal. FONDO aporta exclusivamente el escenario; su "
+                "colocación corporal. POSE es la única fuente de postura. FONDO aporta exclusivamente el escenario; su persona principal no aporta postura ni gestos. "
                 "persona principal debe quedar anonimizada/eliminada en la copia que "
                 "se prepare para el paquete. La IA generativa externa reconstruirá "
                 "de forma coherente el área que esa persona ocultaba y colocará allí "
