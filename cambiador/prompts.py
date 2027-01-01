@@ -1415,77 +1415,49 @@ class PromptMixin:
             first_reserved_attachments=first_reserved_attachments,
             continuation_reserved_attachments=continuation_reserved_attachments,
         )
-        total = len(full_order)
-        if total <= first_part_capacity:
-            prompt, order = build_prompt_with_context(initial_image_is_continuation)
-            actual_count = len(order) + first_fixed_attachments + first_reserved_attachments
-            if actual_count > max_attachments:
-                raise RuntimeError(
-                    f"El envío único necesitaría {actual_count} adjuntos; el máximo es {max_attachments}."
-                )
-            return [(prompt, order)]
-
-        # La capacidad se calcula descontando archivos fijos y referencias repetidas.
-        # Las referencias que dirigen postura o expresión deben estar disponibles
-        # desde la primera imagen intermedia. Esto incluye pose.jpg cuando se activa
-        # la pose corporal y la foto elegida para las importaciones faciales.
-        priority_filenames = []
-        # PEINADO preparado debe llegar en la primera fase para que el modelo
-        # no fije antes un cabello distinto en una imagen intermedia.
-        if self.slots["peinado"].image is not None:
-            priority_filenames.append(FILE_NAMES.get("peinado"))
-        if self._pose_reference_active():
-            priority_filenames.append(FILE_NAMES.get("pose"))
-            # La guía visual anonimizada debe acompañar al esqueleto en la primera fase.
-            priority_filenames.append("pose_visual.jpg")
-        else:
-            moments_uses_background_pose = (
-                self.selected_image_style() == "Funko"
-                and getattr(self, "funko_edition", "Normal") == "Funko Pop! Moments"
-                and bool(getattr(self, "funko_moments_respect_background_pose", True))
-            )
-            if (
-                self.slots["fondo"].image is not None
-                and (not (
-                    self.selected_image_style() == "Funko"
-                    and getattr(self, "funko_edition", "Normal") == "Funko Pop! Moments"
-                ) or moments_uses_background_pose)
-            ):
-                priority_filenames.append(FILE_NAMES.get("fondo"))
-        # Las guías técnicas que se vuelven a consultar al reconstruir la
-        # primera fase deben estar ya dentro de ella. Si quedan en una fase
-        # posterior, el análisis de identidad las añade después del reparto
-        # y puede superar la capacidad calculada.
-        for technical_filename in ("piel_base.jpg", "mapa_estructura.jpg"):
-            if any(item.get("filename") == technical_filename for item in full_order):
-                priority_filenames.append(technical_filename)
-
-        if self.selected_expression_imports():
-            expression_source = self.expression_reference_key()
-            expression_filename = FILE_NAMES.get(expression_source) if expression_source else None
-            if expression_filename:
-                priority_filenames.append(expression_filename)
-
-        chunks, first_part_capacity, continuation_capacity = plan_reference_chunks(
-            full_order,
-            max_attachments=max_attachments,
-            first_fixed_attachments=first_fixed_attachments,
-            continuation_fixed_attachments=continuation_fixed_attachments,
-            first_reserved_attachments=first_reserved_attachments,
-            continuation_reserved_attachments=continuation_reserved_attachments,
-            priority_filenames=priority_filenames,
+        # Tres fases funcionales fijas: PERSONA, VESTUARIO y DETALLES.
+        # Las referencias técnicas de identidad/pose/fondo/peinado pertenecen
+        # siempre a PERSONA; nunca se reparten por capacidad entre fases.
+        persona_tokens = (
+            "pose", "fondo", "peinado", "piel_base", "mapa_estructura",
+            "pose_visual", "expresion", "expresión", "mirada", "sonrisa",
+            "cejas", "ojos", "mejillas", "inclinacion", "inclinación",
+            "tono_piel",
         )
-        first_part_names = {item["filename"] for item in chunks[0]}
-        missing_priority = [
-            filename for filename in dict.fromkeys(priority_filenames)
-            if filename and any(item.get("filename") == filename for item in full_order)
-            and filename not in first_part_names
-        ]
-        if missing_priority:
-            raise RuntimeError(
-                "No se pudieron incluir en la primera parte las referencias necesarias: "
-                + ", ".join(missing_priority)
-            )
+        vestuario_tokens = (
+            "ropa", "parte_arriba", "parte_abajo", "calzado", "zapato",
+            "footwear", "vestuario",
+        )
+
+        def phase_for(item):
+            filename = str(item.get("filename", "")).casefold()
+            label = str(item.get("label", "")).casefold()
+            combined = filename + " " + label
+            if any(token in combined for token in persona_tokens):
+                return 0
+            if any(token in combined for token in vestuario_tokens):
+                return 1
+            # UÑAS, accesorios, tatuajes, maquillaje y cualquier otro extra
+            # seleccionado pertenecen a DETALLES.
+            return 2
+
+        grouped = [[], [], []]
+        for item in full_order:
+            grouped[phase_for(item)].append(item)
+        chunks = [chunk for chunk in grouped if chunk]
+
+        if not chunks:
+            raise RuntimeError("No hay referencias seleccionadas para preparar las fases.")
+        for index, chunk in enumerate(chunks):
+            fixed = first_fixed_attachments if index == 0 else continuation_fixed_attachments
+            reserved = first_reserved_attachments if index == 0 else continuation_reserved_attachments
+            if len(chunk) + fixed + reserved > max_attachments:
+                phase_name = ("PERSONA", "VESTUARIO", "DETALLES")[index]
+                raise RuntimeError(
+                    f"La parte {phase_name} necesitaría {len(chunk) + fixed + reserved} adjuntos; "
+                    f"el máximo permitido es {max_attachments}. No se dividirá una fase funcional."
+                )
+
         all_names = {item["filename"] for item in full_order}
         saved_slot_images = {key: slot.image for key, slot in self.slots.items()}
         saved_makeup = self.makeup_references
