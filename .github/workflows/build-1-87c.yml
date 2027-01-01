@@ -1,6 +1,6 @@
 name: Cambiador 1.87c5 — referencia visual y esqueleto POSE
 
-# Cambiador 1.87c5: añade la fotografía POSE anonimizada junto al esqueleto, sin alterar FONDO ni PEINADO.
+# Cambiador 1.87c5: prioriza POSE y neutraliza visualmente la persona de FONDO mediante desenfoque difuso.
 
 on:
   push:
