@@ -66,8 +66,9 @@ class ScenarioPlan:
             detail = (
                 "- ESCENARIO POSE + FONDO: POSE aporta exclusivamente esqueleto y "
                 "colocación corporal. POSE es la única fuente de postura. FONDO aporta exclusivamente el escenario; su persona principal no aporta postura ni gestos. "
-                "persona principal debe quedar intensamente desenfocada en la copia, conservando solo una presencia humana difusa sin postura reconocible. "
-                "se prepare para el paquete. La IA generativa externa reconstruirá "
+                "la persona de FONDO debe desaparecer por completo de la copia preparada: no debe quedar silueta, "
+                "volumen humano ni postura difusa. La zona ocupada se sustituye por un área neutra para que la IA "
+                "generativa reconstruya el escenario oculto. No se amplía artificialmente la máscara. La IA generativa externa reconstruirá "
                 "de forma coherente el área que esa persona ocultaba y colocará allí "
                 "a la persona BASE siguiendo POSE. No reconstruyas el fondo en Python.\n"
             )
@@ -200,7 +201,7 @@ def prepare_background_reference(image, *, action: str):
         resized.append(np.asarray(mask_image, dtype=np.float32) / 255.0)
 
     person_score = np.maximum.reduce(resized)
-    binary = person_score >= (0.22 if action == "diffuse_person_for_pose_priority" else 0.28)
+    binary = person_score >= (0.18 if action in {"diffuse_person_for_pose_priority", "remove_person_for_external_inpainting"} else 0.28)
     coverage = float(binary.mean())
     if coverage < 0.002:
         raise RuntimeError(
@@ -212,30 +213,18 @@ def prepare_background_reference(image, *, action: str):
             "La segmentación ha cubierto casi toda la fotografía FONDO; no es seguro separar persona y escenario."
         )
 
-    # Ampliar ligeramente la silueta para cubrir bordes de pelo, ropa y extremidades.
-    kernel = (
-        max(7, min(61, int(min(width, height) / 48)))
-        if action == "diffuse_person_for_pose_priority"
-        else max(5, min(41, int(min(width, height) / 85)))
-    )
-    if kernel % 2 == 0:
-        kernel += 1
+    # Usar el contorno real de segmentación. No expandir la silueta con MaxFilter:
+    # la expansión excesiva borra mobiliario y deja una mancha humana difusa.
     mask = Image.fromarray((binary.astype(np.uint8) * 255), mode="L")
-    mask = mask.filter(ImageFilter.MaxFilter(kernel))
-    feather = (
-        max(2.0, min(width, height) / 42.0)
-        if action == "diffuse_person_for_pose_priority"
-        else max(1.0, min(width, height) / 220.0)
-    )
-    mask = mask.filter(ImageFilter.GaussianBlur(radius=feather))
+    # Solo suavizado subpíxel/mínimo para evitar un borde artificialmente duro.
+    mask = mask.filter(ImageFilter.GaussianBlur(radius=0.8))
 
-    if action in {"blur_person_after_pose_extraction", "diffuse_person_for_pose_priority"}:
-        blur_fraction = 0.11 if action == "diffuse_person_for_pose_priority" else 0.045
-        radius = max(10.0, min(width, height) * blur_fraction)
+    if action == "blur_person_after_pose_extraction":
+        radius = max(10.0, min(width, height) * 0.045)
         replacement = original.filter(ImageFilter.GaussianBlur(radius=radius))
     else:
-        # Zona neutra deliberada: no es inpainting. La IA externa reconstruirá
-        # el escenario detrás de la persona al generar la composición final.
+        # Con POSE + FONDO se elimina la persona, no se conserva una silueta
+        # borrosa. La IA generativa externa reconstruirá lo que queda oculto.
         replacement = Image.new("RGB", (width, height), (128, 128, 128))
 
     prepared = original.copy()
