@@ -154,3 +154,37 @@ def test_split_generation_prepares_visual_pose_and_skeleton_together():
     assert 'priority_filenames.append("pose_visual.jpg")' in prompts
     assert 'selected_pose = None if continuation else getattr(self, "_generation_pose_reference", None)' in app
     assert 'generated_reference_names = {"mapa_estructura.jpg", "piel_base.jpg", "peinado_continuacion.jpg", "pose_visual.jpg"}' in split
+
+
+
+def test_pose_skeleton_is_detected_from_original_before_visual_anonymization(monkeypatch):
+    """El mapa se calcula con la foto POSE intacta; el desenfoque es una copia posterior."""
+    base = Image.new("RGB", (64, 64), (100, 120, 140))
+    pose = Image.new("RGB", (64, 64), (210, 80, 45))
+    detected = [(0.5, 0.5, 1.0) for _ in range(33)]
+    calls = []
+
+    def fake_detect(image):
+        calls.append(image)
+        return detected
+
+    monkeypatch.setattr(structure, "_detect", fake_detect)
+
+    structure.prepare_structure_map(base, pose_image=pose)
+    visual = structure.prepare_pose_visual_reference(pose)
+
+    # La segunda llamada es la detección del esqueleto: recibe el original.
+    # La tercera solo localiza la cabeza para anonimizar otra copia del original.
+    assert calls == [base, pose, pose]
+    assert calls[1] is pose
+    assert calls[2] is pose
+    assert visual.size == pose.size
+    assert visual.tobytes() != pose.tobytes()
+
+    app = Path("app.py").read_text(encoding="utf-8")
+    start = app.index("    def _prepare_identity_for_generation(")
+    end = app.index("\n    def ", start + 10)
+    preparation = app[start:end]
+    assert preparation.index("analyze_base_and_hair(") < preparation.index(
+        "prepare_pose_visual_reference(pose_image)"
+    )
