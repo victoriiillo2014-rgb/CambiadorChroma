@@ -67,3 +67,33 @@ def test_background_blur_retirement_does_not_load_mediapipe():
     source = inspect.getsource(preparador_escenarios.prepare_background_reference)
     assert "_segmenters" not in source
     assert "mediapipe" not in source.lower()
+
+def test_background_pose_failure_never_falls_back_to_base(monkeypatch):
+    from cambiador import preparador_estructura
+
+    calls = []
+
+    def fake_detect(image):
+        calls.append(image)
+        return None
+
+    monkeypatch.setattr(preparador_estructura, "_detect", fake_detect)
+    base = Image.new("RGB", (200, 300), "white")
+    background = Image.new("RGB", (200, 300), "black")
+    with pytest.raises(RuntimeError, match="FONDO es la fuente obligatoria"):
+        preparador_estructura.prepare_structure_map(
+            base, pose_image=None, background_image=background
+        )
+    assert calls == [base, background]
+
+
+def test_no_pose_and_no_background_keeps_base_as_pose_source(monkeypatch):
+    from cambiador import preparador_estructura
+
+    monkeypatch.setattr(
+        preparador_estructura, "_detect",
+        lambda image: {"left_shoulder": (40, 50, 0.9)} if image is not None else None,
+    )
+    base = Image.new("RGB", (200, 300), "white")
+    _map, info = preparador_estructura.prepare_structure_map(base)
+    assert info["pose_source"] == "fotografía BASE"
