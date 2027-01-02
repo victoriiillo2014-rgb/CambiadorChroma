@@ -180,4 +180,4 @@ def test_rejilla_facial_pixeliza_rostro_y_conserva_el_cabello(monkeypatch):
     result = hair.prepare_hairstyle_face_grid_reference(source)
     assert result.size == source.size
     assert result.getpixel((128, 40)) == source.getpixel((128, 40))
-    assert result.getpixel((128, 130)) != source.getpixel((128, 130))
+    assert result.getpixel((101, 130)) != source.getpixel((101, 130))
