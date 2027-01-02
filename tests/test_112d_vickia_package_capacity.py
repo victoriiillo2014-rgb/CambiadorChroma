@@ -31,15 +31,16 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         start = APP.index("    def _copy_clothed_base_two_step(")
         end = APP.index("    def _copy_instructions_single(", start)
         method = APP[start:end]
-        self.assertIn("(0 if has_scene_references else 2)", method)
-        self.assertIn("(2 if has_hairstyle_reference else 0)", method)
-        self.assertIn("continuation_identity_reserve = 2 + (3 if has_hairstyle_reference else 0)", method)
-        self.assertIn("dos guías de PEINADO", method)
-        self.assertIn("peinado_continuacion, peinado_cabello y la rejilla", method)
-        self.assertIn("first_reserved_attachments=first_identity_reserve", method)
-        self.assertIn("continuation_reserved_attachments=continuation_identity_reserve", method)
-        self.assertIn("La preparación inicial ya incorpora piel_base/mapa_estructura", method)
-        self.assertIn("POSE no se repite", method)
+        self.assertIn(
+            "full_order, include_hairstyle=True, include_visual_maps=True",
+            method,
+        )
+        self.assertIn("first_reserved_attachments=0", method)
+        self.assertIn("continuation_reserved_attachments=0", method)
+        self.assertNotIn("first_identity_reserve", method)
+        self.assertNotIn("continuation_identity_reserve", method)
+        self.assertNotIn("include_hairstyle=False", method)
+        self.assertNotIn("has_scene_references", method)
         self.assertNotIn("initial_image_is_continuation=True", method)
         self.assertIn('phase_dir = package_dir / f"Flujo_normal_{index}"', method)
         self.assertIn('phase_dir / "original.jpg"', method)
