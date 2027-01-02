@@ -4907,13 +4907,13 @@ class App(PromptMixin, BaseTk):
             step_labels.append(f"Copiar PARTE {index + 1}: {phase_name} ({detail})")
         self._show_multi_phase_window(package_dir, phase_dirs, parts, step_labels=step_labels)
 
-    def _copy_phase_to_clipboard(self, phase_dir, prompt, references, step_number, manual_step_number=1):
+    def _copy_phase_to_clipboard(self, phase_dir, prompt, references, step_number, manual_step_numbers=(1,)):
         """Copia el prompt y las fotografías de una parte en el orden exacto del mensaje."""
         try:
             if os.name == "nt":
                 files = []
                 rules_path = phase_dir / "Manual_PERSONA.txt"
-                if step_number == manual_step_number:
+                if step_number in manual_step_numbers:
                     if not rules_path.is_file():
                         raise OSError("Falta Manual_PERSONA.txt en la primera parte del flujo normal.")
                     files.append(str(rules_path))
@@ -4926,7 +4926,7 @@ class App(PromptMixin, BaseTk):
                 )
                 if base_path is not None:
                     files.append(str(base_path))
-                elif step_number == manual_step_number:
+                elif step_number in manual_step_numbers:
                     raise OSError("Falta la fotografía BASE del paso inicial.")
                 for item in references:
                     reference_path = phase_dir / item["filename"]
@@ -4968,7 +4968,7 @@ class App(PromptMixin, BaseTk):
 
     def _show_multi_phase_window(
         self, package_dir, phase_dirs, parts, step_labels=None,
-        window_title=None, intro_text=None, manual_step_number=1,
+        window_title=None, intro_text=None, manual_step_numbers=(1,),
     ):
         """Ventana con un botón por fase y continuación secuencial hasta la última."""
         self._multi_phase_total_parts = len(parts)
@@ -5027,7 +5027,7 @@ class App(PromptMixin, BaseTk):
                 text=(step_labels[index] if step_labels and index < len(step_labels) else f"Copiar parte {index + 1}"),
                 command=lambda i=index: self._copy_phase_to_clipboard(
                     phase_dirs[i], parts[i][0], parts[i][1], i + 1,
-                    manual_step_number=manual_step_number,
+                    manual_step_numbers=manual_step_numbers,
                 ),
             ).pack(fill="x", pady=3)
             copy_label = ttk.Label(buttons_frame, text="", anchor="center", justify="center")
@@ -5742,7 +5742,7 @@ class App(PromptMixin, BaseTk):
             step_labels=labels,
             window_title="PERSONA — VickIA independiente y flujo normal",
             intro_text=intro,
-            manual_step_number=2,
+            manual_step_numbers=(1, 2),
         )
 
     @_busy_indicator
