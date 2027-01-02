@@ -1548,6 +1548,33 @@ class PromptMixin:
         if grouped[2] or phase3_modifiers_selected:
             active_phases.append(("DETALLES", grouped[2]))
 
+        # Construir los bloques de adjuntos por fase, sin mezclar referencias
+        # entre PERSONA, VESTUARIO y DETALLES. Cada bloque posterior cuenta
+        # también los archivos fijos/reservados de una continuación.
+        chunks = []
+        chunk_phase_names = []
+        for phase_name, phase_references in active_phases:
+            is_first_chunk = not chunks
+            phase_chunks, _first_capacity, _continuation_capacity = plan_reference_chunks(
+                phase_references,
+                max_attachments=max_attachments,
+                first_fixed_attachments=(
+                    first_fixed_attachments if is_first_chunk
+                    else continuation_fixed_attachments
+                ),
+                continuation_fixed_attachments=continuation_fixed_attachments,
+                first_reserved_attachments=(
+                    first_reserved_attachments if is_first_chunk
+                    else continuation_reserved_attachments
+                ),
+                continuation_reserved_attachments=continuation_reserved_attachments,
+                priority_filenames=(
+                    tuple(persona_priority.keys()) if phase_name == "PERSONA" else ()
+                ),
+            )
+            chunks.extend(phase_chunks)
+            chunk_phase_names.extend([phase_name] * len(phase_chunks))
+
         all_names = {item["filename"] for item in full_order}
         saved_slot_images = {key: slot.image for key, slot in self.slots.items()}
         saved_makeup = self.makeup_references
@@ -1684,7 +1711,7 @@ class PromptMixin:
                     and not line.startswith("SECONDARY INSPIRATION:")
                     and not line.startswith("INSPIRACIÓN SECUNDARIA:")
                 ]
-                phase_name = self._last_multi_phase_names[part_number - 1]
+                phase_name = chunk_phase_names[part_number - 1]
                 chunk_names = " ".join(
                     str(item.get("filename", "")) + " " + str(item.get("label", ""))
                     for item in chunk
