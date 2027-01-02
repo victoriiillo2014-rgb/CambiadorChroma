@@ -104,23 +104,32 @@ def test_legacy_background_action_now_blurs_instead_of_creating_a_neutral_hole(m
         ImageFormat = type("ImageFormat", (), {"SRGB": 1})
         Image = FakeMPImage
 
+    class FakeMask:
+        def __init__(self, values):
+            self.values = values
+
+        def numpy_view(self):
+            return self.values
+
     class FakeSegmenter:
         def segment(self, _image):
             masks = [np.zeros((16, 16), dtype=np.float32) for _ in range(6)]
             for index in (1, 2, 3, 4):
                 masks[index][4:12, 5:11] = 0.95
-            return _FakeSegmentResult(masks)
+            return _FakeSegmentResult([FakeMask(mask) for mask in masks])
 
     monkeypatch.setattr(
         preparador_peinado,
         "_segmenters",
         lambda: (FakeMP, object(), FakeSegmenter()),
     )
-    original = Image.new("RGB", (128, 128), (220, 30, 30))
+    rng = np.random.default_rng(42)
+    pixels = rng.integers(0, 256, size=(128, 128, 3), dtype=np.uint8)
+    original = Image.fromarray(pixels, mode="RGB")
     prepared = preparador_escenarios.prepare_background_reference(
         original, action="remove_person_for_external_inpainting"
     )
-    assert prepared.getpixel((64, 64)) == (128, 128, 128)
+    assert prepared.getpixel((64, 64)) != original.getpixel((64, 64))
     assert prepared.getpixel((4, 4)) == original.getpixel((4, 4))
 
 
