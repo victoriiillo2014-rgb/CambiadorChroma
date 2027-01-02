@@ -91,7 +91,7 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
             "línea de hombros",
             "orientación de pelvis",
             "orientación de palmas y dedos",
-            "no deduzcas la postura de ropa, peinado, accesorios o fondo",
+            "ni deduzcas la postura de ropa, peinado, accesorios o fondo",
         ):
             self.assertIn(phrase, rules)
 
