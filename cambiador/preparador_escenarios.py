@@ -149,7 +149,7 @@ def build_scenario_plan(*, has_pose: bool, has_background: bool) -> ScenarioPlan
             "POSE", "BASE", False, False, "none", False,
         ),
         ScenarioKind.POSE_AND_BACKGROUND: (
-            "POSE", "FONDO", True, True, "ask_user_before_sending_unblurred_background", True,
+            "POSE", "FONDO", True, True, "blur_person_after_pose_extraction", True,
         ),
     }
     (
@@ -227,7 +227,7 @@ def prepare_background_reference(image, *, action: str):
     coverage = np.asarray(mask_image, dtype=np.uint8)
     ratio = float(np.count_nonzero(coverage)) / float(work_size[0] * work_size[1])
     if ratio < 0.008 or ratio > 0.78:
-        raise RuntimeError("La máscara de persona no supera los controles de cobertura; se conserva FONDO original bajo confirmación.")
+        raise RuntimeError("La máscara de persona no supera los controles de cobertura. No se enviará la fotografía original sin confirmación.")
 
     # Bordes suaves para evitar un halo duro. El desenfoque fuerte oculta
     # rostro, ropa y postura sin borrar el resto del escenario.
