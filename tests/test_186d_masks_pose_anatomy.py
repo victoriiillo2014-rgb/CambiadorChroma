@@ -47,9 +47,9 @@ def test_anatomy_measurements_leave_hidden_landmarks_unmeasured():
     assert measurements['pantorrilla der. / longitud de torso'] is None
 
 
-def test_pose_priority_is_pose_then_background_then_base(monkeypatch):
+def test_background_pose_is_mandatory_when_no_explicit_pose_exists(monkeypatch):
+    import pytest
     base = Image.new('RGB', (32, 32))
-    pose = Image.new('RGB', (32, 32))
     background = Image.new('RGB', (32, 32))
     detected = [(0.5, 0.5, 1.0) for _ in range(33)]
     calls = []
@@ -59,8 +59,8 @@ def test_pose_priority_is_pose_then_background_then_base(monkeypatch):
             return None
         return detected
     monkeypatch.setattr(structure, '_detect', fake_detect)
-    _map, info = structure.prepare_structure_map(base, pose_image=None, background_image=background)
-    assert info['pose_source'] == 'fotografía BASE'
+    with pytest.raises(RuntimeError, match='FONDO.*postura fiable'):
+        structure.prepare_structure_map(base, pose_image=None, background_image=background)
     assert calls == [base, background]
 
 
