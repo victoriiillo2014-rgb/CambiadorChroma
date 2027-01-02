@@ -605,6 +605,9 @@ def analyze_base_and_hair(
                 "No se ha podido generar el mapa estructural sin inventar zonas no visibles.",
                 exc,
             ) from exc
+    # El desenfoque automático anterior queda retirado: no se presenta una
+    # máscara incompleta como si la persona de FONDO estuviera anonimizada.
+    # La interfaz solicitará autorización explícita para continuar con el original.
     prepared_background_reference = None
     if include_visual_maps and scenario_plan.anonymize_background_person:
         if background_reference is None:
@@ -613,19 +616,10 @@ def analyze_base_and_hair(
                 "El escenario requiere FONDO, pero no se ha recibido su fotografía original.",
             )
         if progress:
-            progress("Postura extraída; ahora se anonimiza la persona de FONDO sin regenerar el escenario…")
-        try:
-            from cambiador.preparador_escenarios import prepare_background_reference
-            prepared_background_reference = prepare_background_reference(
-                background_reference,
-                action=scenario_plan.background_person_action,
+            progress(
+                "FONDO localizado. El desenfoque automático anterior está retirado; "
+                "se comprobará la decisión antes de adjuntar la fotografía original."
             )
-        except Exception as exc:
-            raise PreparationError(
-                "ANONIMIZACIÓN DE FONDO",
-                "No se ha podido separar de forma fiable a la persona del escenario. No se enviará FONDO original.",
-                exc,
-            ) from exc
 
     instruction += (
         "- Se adjunta piel_base.jpg como guía técnica auxiliar enmascarada de identidad facial y piel de BASE; cuando no se cambia el peinado también conserva el cabello visible. No sustituye a la fotografía BASE completa original, no es un lienzo y sus zonas grises no contienen información visual que pueda considerarse observada.\\n"
