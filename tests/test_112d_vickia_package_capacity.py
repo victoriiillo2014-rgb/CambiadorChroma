@@ -38,7 +38,7 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         self.assertIn("peinado_continuacion, peinado_cabello y la rejilla", method)
         self.assertIn("first_reserved_attachments=first_identity_reserve", method)
         self.assertIn("continuation_reserved_attachments=continuation_identity_reserve", method)
-        self.assertIn("La primera preparación ya incorpora piel_base/mapa_estructura", method)
+        self.assertIn("La preparación inicial ya incorpora piel_base/mapa_estructura", method)
         self.assertIn("POSE no se repite", method)
         self.assertNotIn("initial_image_is_continuation=True", method)
         self.assertIn('phase_dir = package_dir / f"Flujo_normal_{index}"', method)
