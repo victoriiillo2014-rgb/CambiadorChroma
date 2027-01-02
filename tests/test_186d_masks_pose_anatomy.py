@@ -89,12 +89,14 @@ def test_explicit_pose_without_detectable_skeleton_fails_closed(monkeypatch):
 def test_continuation_repeats_skin_pose_and_hairstyle_guides_without_replacing_intermediate():
     from pathlib import Path
     app = Path('app.py').read_text(encoding='utf-8')
-    assert 'continuation=(phase_index > 1)' in app
+    assert 'continuation=(phase_index > 1)' not in app
+    assert 'CONTINUIDAD DE REALITY RULES' in app
     assert 'continuation=(index > 1)' in app
     assert '"filename": "piel_base.jpg"' in app
     assert '"filename": "mapa_estructura.jpg"' in app
+    assert '"filename": "pose_esqueleto.jpg"' in app
     assert '"filename": "peinado_continuacion.jpg"' in app
-    assert 'continuation_reserved_attachments=3' in app
+    assert 'continuation_reserved_attachments=0' in app
     assert 'IMAGEN 1 ES EL RESULTADO INTERMEDIO' in app
     assert 'exclude_base_hair=continuation' in app
 
@@ -163,10 +165,11 @@ def test_split_generation_prepares_visual_pose_and_skeleton_together():
     split = app[split_start:split_end]
     assert "_prepare_identity_for_generation(full_order, include_visual_maps=True)" in split
     assert 'priority_filenames.append("pose_visual.jpg")' in prompts
-    assert 'for technical_filename in ("piel_base.jpg", "mapa_estructura.jpg")' in prompts
-    assert 'continuation_reserved_attachments=3' in split
+    assert 'for technical_filename in ("piel_base.jpg", "mapa_estructura.jpg", "pose_esqueleto.jpg")' in prompts
+    assert 'continuation_reserved_attachments=0' in split
     assert 'selected_pose = None if continuation else getattr(self, "_generation_pose_reference", None)' in app
-    assert 'generated_reference_names = {"mapa_estructura.jpg", "piel_base.jpg", "peinado_continuacion.jpg", "pose_visual.jpg"}' in split
+    assert '"pose_esqueleto.jpg"' in split
+    assert 'generated_reference_names = {"mapa_estructura.jpg", "pose_esqueleto.jpg", "piel_base.jpg", "peinado_continuacion.jpg", "pose_visual.jpg"}' in split
     assert "for item in chunk:" in prompts
     assert "if filename in generated_reference_names and filename not in order_by_name:" in prompts
     assert "order_by_name[filename] = item" in prompts
