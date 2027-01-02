@@ -19,7 +19,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: cambiador-1-87-release-${{ github.ref }}
+  group: cambiador-1-90-release-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -80,7 +80,7 @@ jobs:
       - name: Comprobar sintaxis
         run: python -m compileall -q app.py cambiador
 
-      - name: Ejecutar pruebas de regresión y análisis 1.87c2
+      - name: Ejecutar pruebas de regresión y análisis 1.90
         run: >-
           python -m pytest -q
           tests/test_107c_visual_styles.py
