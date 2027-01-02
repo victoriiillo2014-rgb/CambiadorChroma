@@ -11,6 +11,7 @@ PROMPTS += "\n" + GENERATOR2
 APP = (ROOT / "app.py").read_text(encoding="utf-8")
 VIEWS = (ROOT / "cambiador" / "vistas_imagen.py").read_text(encoding="utf-8")
 BUILD_WORKFLOW = (ROOT / ".github" / "workflows" / "build-1-85-precision.yml").read_text(encoding="utf-8")
+BUILD_WORKFLOW_187 = (ROOT / ".github" / "workflows" / "build-1-87c.yml").read_text(encoding="utf-8")
 VERSION_SOURCE = (ROOT / "cambiador" / "version.py").read_text(encoding="utf-8")
 VERSION_INFO = (ROOT / "version_info.txt").read_text(encoding="utf-8")
 
@@ -54,6 +55,23 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         ):
             self.assertIn(phrase, rules)
 
+    def test_first_generation_hair_reference_maps_each_visible_front_and_back_lock(self):
+        start = PROMPTS.index('hair_detail = "REFERENCIA PEINADO')
+        end = PROMPTS.index('\n        if hair_color ==', start)
+        first_hair_instruction = PROMPTS[start:end]
+        for phrase in (
+            "MAPA OBLIGATORIO DE CAÍDA Y SUPERPOSICIÓN DESDE ESTA PRIMERA GENERACIÓN",
+            "qué mechones pasan por delante de cada hombro",
+            "cuáles quedan por detrás de los hombros",
+            "qué mechones finos o cortos enmarcan cada sien y mejilla",
+            "un mechón que pasa por delante no puede recolocarse detrás del hombro",
+            "No fuerces que el cabello caiga por delante de ambos hombros ni por detrás",
+            "La pose de BASE solo determina cómo adaptar la unión del cabello",
+            "las guías aisladas de cabello son complementarias",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, first_hair_instruction)
+
     def test_hair_reference_keeps_exact_spatial_trajectory_of_tied_styles(self):
         rules = "\\n".join(PromptMixin.fidelity_lines_es())
         for phrase in (
@@ -69,11 +87,11 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
     def test_pose_reference_is_checked_by_individual_anatomical_anchors(self):
         rules = "\\n".join(PromptMixin.fidelity_lines_es())
         for phrase in (
-            "VERIFICACIÓN DE POSE POR PUNTOS ANATÓMICOS",
+            "VERIFICACIÓN CONJUNTA DE POSE Y ESQUEMA ANATÓMICO",
             "línea de hombros",
-            "orientación de la pelvis",
-            "orientación de las palmas y los dedos",
-            "no deduzcas la pose a partir de ropa, peinado, accesorios o fondo",
+            "orientación de pelvis",
+            "orientación de palmas y dedos",
+            "ni deduzcas la postura de ropa, peinado, accesorios o fondo",
         ):
             self.assertIn(phrase, rules)
 
@@ -185,7 +203,8 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         self.assertIn("def _apply_persona_base_mode(self, image):", VIEWS)
         self.assertIn('("base", "1. PERSONA")', (ROOT / "cambiador" / "constantes.py").read_text(encoding="utf-8"))
         self.assertIn("Copiar PERSONA — preparación", APP)
-        self.assertIn("Copiar PERSONA — flujo normal (BASE original)", APP)
+        self.assertIn("Copiar PERSONA — preparación chroma (", APP)
+        self.assertIn("Copiar PERSONA — paso previo VickIA (", APP)
         self.assertNotIn("Copiar transformación con Vestidor", APP)
         self.assertNotIn("«Preparación chroma»", APP)
 
@@ -329,15 +348,73 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
                 self.assertIn(phrase, rules)
         self.assertIn("UÑAS DE BASE: si BASE muestra uñas", PROMPTS)
 
-    def test_1_85_version_is_consistent_across_app_and_package_metadata(self):
-        self.assertIn('APP_VERSION = "1.85b4"', VERSION_SOURCE)
-        self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.85b4")', APP)
-        self.assertIn("1.85", VERSION_INFO)
-        self.assertIn("cambiador-1.85b-ajustes-anatomia", BUILD_WORKFLOW)
-        self.assertIn("Cambiador 1.85b4", BUILD_WORKFLOW)
-        self.assertNotIn("1.83f", BUILD_WORKFLOW)
-        self.assertNotIn("(PRUEBA)", BUILD_WORKFLOW)
-        self.assertIn("(CANDIDATA)", BUILD_WORKFLOW)
+
+
+    def test_skin_chromatic_identity_is_global_and_pose_only_edits_do_not_darkens(self):
+        rules = "\\n".join(PromptMixin.fidelity_lines_es(include_global_overrides=False))
+        for phrase in (
+            "CONSERVACIÓN CROMÁTICA DE LA PIEL — PRIORIDAD PERMANENTE EN TODAS LAS GENERACIONES",
+            "cambiar pose, encuadre, fondo, iluminación, ropa",
+            "oscurecimiento global",
+            "nivel tonal medio reconocible",
+            "no debe utilizarse para justificar que toda la piel quede más oscura",
+            "Si la edición solo cambia pose, postura, encuadre o escena",
+            "aunque sea pequeña",
+        ):
+            self.assertIn(phrase, rules)
+
+    def test_base_skin_tone_is_extrapolated_across_all_visible_skin_without_lighting_tint(self):
+        rules = "\\n".join(PromptMixin.fidelity_lines_es(include_global_overrides=False))
+        required = (
+            "REGLA GLOBAL DE CONSERVACIÓN CROMÁTICA DE LA PIEL",
+            "la fotografía BASE original es la autoridad exclusiva del tono, subtono y nivel de pigmentación",
+            "piel_base.jpg refuerza esa misma información cromática",
+            "Extiende esa misma pigmentación a TODAS las zonas de piel",
+            "SEPARACIÓN ENTRE PIGMENTACIÓN E ILUMINACIÓN",
+            "no puede cambiar la pigmentación ni desplazar el tono medio de la piel",
+            "comprueba especialmente que no haya una desviación global",
+            "Ninguna referencia secundaria ni condición ambiental",
+        )
+        for phrase in required:
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, rules)
+
+    def test_background_expansion_keeps_base_lighting_without_importing_background_skin_tint(self):
+        rules = "\\n".join(PromptMixin.fidelity_lines_es(include_global_overrides=False))
+        for phrase in (
+            "REGLA ESPECÍFICA DE FONDO Y CONTINUIDAD DE ILUMINACIÓN",
+            "Si FONDO se utiliza para ampliar el encuadre de BASE dentro de la misma escena",
+            "conserva la iluminación, la exposición y el balance de blancos neutros de BASE",
+            "ni transfieras automáticamente su dominante cálida, oscura o coloreada",
+            "sin importar su identidad ni su pigmentación",
+            "Si FONDO representa expresamente otra escena",
+            "conserva siempre el tono y subtono naturales de la piel de BASE",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, rules)
+
+    def test_background_prompt_ignores_warm_anonymized_placeholder_and_preserves_base_light(self):
+        for phrase in (
+            "NO las transfieras automáticamente a la persona BASE",
+            "misma escena o del mismo lugar",
+            "conserva la iluminación, exposición y balance de blancos de BASE",
+            "ni copies su dominante cálida, oscura o coloreada, ni su tipo o dirección de luz",
+            "La zona difuminada o anonimizada que cubre a la persona original es un recurso técnico artificial",
+            "ignora por completo su color, dominante, luminosidad y textura",
+            "nunca la utilices como referencia cromática, de iluminación ni de piel",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, PROMPTS)
+
+    def test_1_90_version_is_consistent_across_app_and_package_metadata(self):
+        self.assertRegex(VERSION_SOURCE, r'APP_VERSION = "1\.90c"')
+        self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.90c")', APP)
+        self.assertIn("1.90c", VERSION_INFO)
+        self.assertIn("prodvers=(1, 90, 3, 0)", VERSION_INFO)
+        self.assertIn("cambiador-1.90", BUILD_WORKFLOW_187)
+        self.assertIn("Cambiador 1.90", BUILD_WORKFLOW_187)
+        self.assertNotIn("1.83f", BUILD_WORKFLOW_187)
+        self.assertNotIn("(PRUEBA)", BUILD_WORKFLOW_187)
 
 
     def test_nail_specific_prompt_is_internal_and_not_a_base_photo_mode(self):

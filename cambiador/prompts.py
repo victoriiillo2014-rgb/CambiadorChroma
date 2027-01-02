@@ -125,6 +125,24 @@ class PromptMixin:
         )
         return instruction + "\n\nINSTRUCCIONES CONCRETAS DE ESTA GENERACIÓN:\n\n" + str(prompt or "").strip()
 
+    @staticmethod
+    def hairstyle_identity_lock_line():
+        """Bloque común de identidad para PEINADO en modo normal y composición VickIA."""
+        return (
+            "BLOQUEO ABSOLUTO DE IDENTIDAD BASE CUANDO SE CAMBIA EL PEINADO — PRIORIDAD MÁXIMA Y NO NEGOCIABLE: "
+            "la persona que debe aparecer al final es exactamente la persona de la fotografía BASE, no la modelo de PEINADO ni una mezcla de ambas. "
+            "Reconstruye y conserva desde BASE el rostro completo y reconocible: forma y proporciones del cráneo y la cara, frente, sienes, pómulos, mandíbula, mentón, distancia y forma de los ojos, párpados, cejas, nariz, labios, boca, sonrisa, orejas, expresión, mirada, edad aparente, asimetrías, marcas particulares y textura, tono y subtono originales de la piel. "
+            "No basta con conservar una cara genéricamente parecida: debe seguir siendo identificable como la misma persona de BASE. "
+            "La referencia PEINADO tiene autoridad exclusiva sobre el cabello: corte, forma, raya, nacimiento solo en lo que sea necesario para adaptar el nuevo peinado, flequillo, mechones, dirección, caída, longitud, volumen, textura, ondas y rizos. "
+            "SUSTITUCIÓN REAL DEL DISEÑO CAPILAR — NO CONSERVAR POR INERCIA EL PEINADO BASE: la referencia PEINADO reemplaza el cabello anterior de BASE en todos los atributos que muestra, incluida de forma obligatoria la longitud total y la silueta. No promedies ambas longitudes, no mantengas el largo de BASE como solución intermedia y no limites el cambio a recolocar mechones. Antes de generar, identifica en PEINADO el punto de nacimiento, el contorno exterior, las capas y el extremo inferior de cada sección visible. Determina dónde termina el cabello respecto a referencias anatómicas visibles —mandíbula, cuello, hombros, clavículas, pecho, espalda o cintura— y reproduce esa misma longitud relativa en la persona BASE. Si PEINADO muestra un corte corto y BASE tiene el pelo largo, elimina el excedente hasta reproducir el corte de PEINADO; si PEINADO muestra pelo más largo que BASE, añade la longitud necesaria hasta alcanzar el extremo mostrado. No inventes una longitud distinta ni la adaptes por preferencia estética. La silueta exterior, el volumen, las capas, los mechones delanteros y traseros y la distribución por ambos lados deben corresponder a PEINADO, no a BASE. La adaptación a la cabeza BASE solo puede cambiar la escala y la unión anatómica imprescindibles; nunca puede cambiar el corte, la longitud, la dirección o la caída elegidos. Si la referencia no permite ver un extremo, no inventes la parte oculta, pero conserva fielmente toda la longitud y geometría que sí se ve. "
+            "Toma de BASE la cabeza, el rostro, la piel y la identidad; toma de PEINADO únicamente el diseño capilar. No transfieras de PEINADO ningún rasgo facial, forma de cabeza, frente, cejas, ojos, nariz, labios, expresión, edad, maquillaje, piel, tono/subtono, cuerpo ni iluminación propia de su modelo. "
+            "Adapta el cabello seleccionado a la cabeza real de BASE, a su perspectiva, escala, orientación y línea facial; no adaptes ni remodeles la cara BASE para que se parezca a la modelo del peinado. Si existe POSE, esta determina el giro e inclinación de la cabeza; PEINADO determina la raya, la distribución y la trayectoria de cada mechón en relación con el cuero cabelludo. Traslada el diseño capilar al sistema de orientación de la cabeza marcada por POSE: conserva qué lado de la cabeza ocupa cada sección y cómo cae respecto a la persona, sin espejar, invertir, recentrar la raya ni cambiar el hombro por el que cae. No gires la cabeza para acomodarla al cabello ni uses la orientación de la modelo PEINADO para sustituir la de POSE. "
+            "La preparación aislada del cabello es una referencia de atributo, no una persona alternativa. El fondo gris de esa preparación no forma parte del resultado. "
+            "Esta separación se aplica durante el análisis, la preparación, todas las fases intermedias y la composición final, tanto en el modo normal sin VickIA como en cualquier composición VickIA. "
+            "En VickIA, conserva la escena y la figura VickIA; inserta a la persona real de BASE en el papel correspondiente, manteniendo íntegra su identidad facial. "
+            "Si hay conflicto entre cualquier referencia, la iluminación de escena o una instrucción secundaria y la identidad facial de BASE, prevalece BASE. No embellezcas, rejuvenezcas, estilices ni regeneres la cara."
+        )
+
     def image_style_enabled(self):
         style_var = getattr(self, "image_style_var", None)
         style = style_var.get() if style_var is not None else "Fotorealista"
@@ -151,7 +169,7 @@ class PromptMixin:
         edition = getattr(self, "funko_edition", "Normal")
         units = max(1, int(getattr(self, "funko_units", 1000) or 1000))
         if edition == "Funko Pop! Moments":
-            respect_pose = bool(getattr(self, "funko_moments_respect_background_pose", True))
+            respect_pose = bool(getattr(self, "funko_moments_respect_background_pose", True)) and not self._pose_reference_active()
             pose = (
                 "Reproduce la postura corporal completa de la persona principal de FONDO, incluidos torso, hombros, brazos, manos, piernas, pies, dirección de la cabeza y distribución del peso. No copies su identidad, rostro, anatomía, complexión ni ropa. "
                 if respect_pose else
@@ -298,21 +316,22 @@ class PromptMixin:
     def fidelity_lines_es(include_global_overrides=True):
         lines = [
             "ANCLAJE DE IDENTIDAD FACIAL Y TEXTURA: BASE determina la identidad, la geometría facial, los ojos, la nariz, los labios, la mandíbula, la expresión y las gafas. Conserva también su tono y subtono natural de piel, pecas, lunares, manchas, cicatrices, arrugas, líneas de expresión, poros, textura, irregularidades y asimetrías. Cuando cambie la inclinación o perspectiva de la cabeza, compara primero proporción nasal, distancia entre los ojos, forma de cejas, lunares y pecas, contorno de labios y estructura de mejillas y mandíbula; adapta después la orientación a la escena sin cambiar esos rasgos. La expresión y la mirada siguen siendo las de BASE salvo que el usuario haya seleccionado expresamente importarlas. El maquillaje y las mascarillas son capas superficiales adaptadas al rostro BASE, no fuentes de identidad. Conserva las gafas de BASE cuando existan.",
-            "REGLA PRIORITARIA DEL TONO DE PIEL — BASE POR DEFECTO: conserva siempre el tono y subtono originales de BASE en cara, cuello, cuerpo, manos y pies. Ninguna referencia de ropa, pelo, uñas, pose, fondo, accesorios, maquillaje ni escenario puede aportar, modificar, aclarar, oscurecer, calentar, enfriar o promediar el tono de piel. Solo puede cambiarse cuando el usuario lo solicite de forma expresa mediante un ajuste o instrucción inequívoca de cambio/importación de tono. Si no hay esa petición expresa, BASE prevalece sin excepciones. Si se solicita importar tono y hay varias fuentes posibles sin una fuente concreta señalada, no elijas ninguna al azar: conserva BASE y pide una fuente inequívoca.",
+            "REGLA GLOBAL DE CONSERVACIÓN CROMÁTICA DE LA PIEL — PRIORIDAD PERMANENTE EN TODAS LAS GENERACIONES: la fotografía BASE original es la autoridad exclusiva del tono, subtono y nivel de pigmentación de la persona. La máscara auxiliar piel_base.jpg refuerza esa misma información cromática y debe examinarse directamente, pero nunca sustituye a BASE ni aporta una pigmentación distinta. Esta regla se aplica a cualquier tipo de edición y a cualquier combinación de referencias: cambiar pose, encuadre, fondo, iluminación, ropa, calzado, peinado, accesorios o cualquier otro atributo NO autoriza a reinterpretar, regenerar, oscurecer, aclarar, broncear ni cambiar el subtono de la piel. Conserva en la piel visible de BASE su identidad cromática y su nivel tonal medio reconocible; no apliques como efecto secundario un oscurecimiento global, una reducción de luminosidad media, un aumento de calidez ni un cambio de saturación de toda la piel. Examina directamente rostro, cuello, escote y brazos de BASE, reforzados por piel_base.jpg, y conserva su matiz, subtono y pigmentación reales, sin sustituirlos por una descripción genérica. Extiende esa misma pigmentación a TODAS las zonas de piel que aparezcan en el resultado, incluidas piernas, muslos, espalda, hombros, abdomen, manos y pies, también cuando no sean visibles en BASE. En las zonas nuevas extrapola la pigmentación de BASE de forma coherente, sin inventar bronceados ni diferencias de tono. SEPARACIÓN ENTRE PIGMENTACIÓN E ILUMINACIÓN: la luz puede producir variaciones locales y físicamente coherentes de luminosidad, sombras, luces altas y reflejos, pero no puede cambiar la pigmentación ni desplazar el tono medio de la piel. Una sombra puede verse más oscura por la iluminación real, pero no debe utilizarse para justificar que toda la piel quede más oscura; una luz cálida o fría puede afectar la luz reflejada, pero no convertir la piel en amarilla, naranja, roja, azulada o gris. No blanquees la piel con luces intensas. Conserva textura, poros, volumen y sombras naturales; no igualar todas las zonas a un color plano ni eliminar la iluminación real. Si la edición solo cambia pose, postura, encuadre o escena, modifica únicamente esos elementos y conserva la apariencia cromática de la piel de BASE sin recalcularla. Antes de finalizar, compara las zonas de piel equivalentes con BASE y piel_base.jpg: comprueba especialmente que no haya una desviación global, aunque sea pequeña, hacia un tono más oscuro, claro, cálido o frío. Si detectas una desviación cromática artificial, corrige únicamente la piel y solo lo necesario para recuperar la pigmentación original, sin alterar cabello, ropa, fondo, anatomía ni otros elementos. Ninguna referencia secundaria ni condición ambiental puede aportar, mezclar, promediar o sustituir el color propio de la piel de BASE. El tono solo puede cambiar si el usuario solicita expresamente ese cambio mediante un ajuste o instrucción inequívoca; en cualquier otro caso, conservarlo es obligatorio en todas las generaciones.",
+            "REGLA ESPECÍFICA DE FONDO Y CONTINUIDAD DE ILUMINACIÓN: FONDO aporta el escenario, el espacio, los objetos, la pared, el suelo, el encuadre y la configuración espacial de la persona necesarios para completar la composición. Si FONDO se utiliza para ampliar el encuadre de BASE dentro de la misma escena, conserva la iluminación, la exposición y el balance de blancos neutros de BASE; no interpretes la fotografía como un lugar distinto ni transfieras automáticamente su dominante cálida, oscura o coloreada. Si existe una referencia POSE, la persona de FONDO no aporta en absoluto postura, orientación corporal ni gestos: utiliza exclusivamente POSE para esos atributos y FONDO solo para el escenario y la composición espacial. Solo cuando NO exista POSE puede utilizarse la postura de la persona principal de FONDO como alternativa. sin importar su identidad ni su pigmentación. En ningún caso se transfiere su identidad ni su pigmentación. Si FONDO representa expresamente otra escena, adapta la iluminación ambiental al nuevo escenario, pero conserva siempre el tono y subtono naturales de la piel de BASE: la integración lumínica no autoriza a teñirla, broncearla ni oscurecerla."
             "ANATOMÍA DE MANOS Y PIES: cuando sean visibles, cada mano y cada pie deben tener exactamente cinco dedos, colocados de forma natural, claramente separados y con proporciones y articulaciones correctas. No añadas, omitas, fusiones, dupliques ni deformes dedos.",
             "ANATOMÍA CORPORAL DE BASE — INALTERABLE SALVO CAMBIO EXPRESO: conserva la anatomía real de BASE y sus proporciones exactas: forma y volumen de la cabeza y el cuello, anchura y estructura de hombros, torso, pecho, cintura, abdomen, caderas, pelvis, brazos, antebrazos, muñecas, manos, dedos, muslos, rodillas, pantorrillas y pies. Respeta longitudes, anchuras, articulaciones, volumen corporal, complexión, asimetrías naturales y relación entre todas las partes. No estilices, afines, adelgaces, ensanches, alargues, acortes, aumentes, reduzcas, rejuvenezcas, envejezcas ni remodeles ninguna zona por estética, por el peinado, por la ropa o por una referencia ajena. Una referencia POSE puede cambiar exclusivamente la postura y orientación, nunca la anatomía ni las proporciones. En particular, conserva la anchura y el volumen reales de caderas y muslos: no los afines ni reduzcas por influencia de la modelo del espejo, peinado, ropa o cualquier referencia secundaria. Solo se modifican los atributos corporales que el usuario haya seleccionado expresamente en Cambiador; todo lo demás permanece idéntico a BASE.",
-            "AUTORIDAD DE IDENTIDAD Y ANATOMÍA: BASE aporta la identidad, la apariencia física y las proporciones de la persona editada. POSE y la persona principal de FONDO pueden aportar únicamente la configuración espacial de la postura cuando corresponda; no definen cara, piel, complexión ni anatomía. PEINADO, ROPA, CALZADO, UÑAS, MAQUILLAJE, TATUAJES y ACCESORIOS se limitan a su categoría. Los únicos cambios corporales adicionales son los modificadores seleccionados en Cambiador. Ante un rasgo ambiguo o una referencia incidental, conserva el rasgo propio de BASE.",
+            "AUTORIDAD DE IDENTIDAD Y ANATOMÍA: BASE aporta la identidad, la apariencia física y las proporciones de la persona editada. POSE y la persona principal de FONDO pueden aportar únicamente la configuración espacial, con la prioridad exclusiva de POSE cuando esa referencia exista. Si existe POSE, únicamente POSE aporta la configuración espacial de la postura; FONDO nunca aporta postura ni gestos en ese caso y se limita al escenario. Solo en ausencia de POSE puede utilizarse la postura de la persona principal de FONDO. POSE y FONDO no definen cara, piel, complexión ni anatomía. PEINADO, ROPA, CALZADO, UÑAS, MAQUILLAJE, TATUAJES y ACCESORIOS se limitan a su categoría. Los únicos cambios corporales adicionales son los modificadores seleccionados en Cambiador. Ante un rasgo ambiguo o una referencia incidental, conserva el rasgo propio de BASE.",
             "POSTURA Y APARIENCIA — FUENTES SEPARADAS: POSE aporta la orientación del torso, articulaciones, extremidades, distribución del peso y orientación espacial de la cabeza. Si no existe POSE, puede utilizarse únicamente la configuración espacial de la persona principal de FONDO. Adapta esa postura a la anatomía e identidad de BASE. No transfieras de esas personas facciones, expresión, mirada, piel, complexión, cabello, ropa ni accesorios. FONDO mantiene su función de escenario; BASE conserva la identidad y los rasgos físicos.",
             "CONSERVACIÓN REFORZADA DE UÑAS DE BASE — SI EXISTEN Y NO SE HA PEDIDO CAMBIARLAS: si BASE muestra uñas en manos o pies y el usuario no ha solicitado expresamente modificar esa zona concreta, conserva esas uñas originales de BASE. Deben seguir presentes y mantener su aspecto visible original: cantidad, ubicación, longitud, forma, tamaño, color, acabado, curvatura, nacimiento y relación con cada dedo. No las borres, ocultes, acortes, simplifiques, sustituyas por uñas de POSE, FONDO u otra referencia, ni inventes uñas distintas. La regla se aplica aunque la postura cambie: adapta la colocación de las manos y los pies sin perder las uñas propias de BASE. Si se modifica expresamente solo UÑAS DE MANOS, conserva las uñas originales de los pies; si se modifica solo UÑAS DE PIES, conserva las originales de las manos. No fuerces la visibilidad de uñas que BASE no muestra por estar naturalmente ocultas por el encuadre, la postura o el calzado.",
             "CONSERVACIÓN DE UÑAS ORIGINALES DE BASE — CATEGORÍAS NO SELECCIONADAS: si UÑAS DE MANOS no está seleccionada y no existe referencia ni modificador específico para las manos, conserva en el resultado las uñas originales de ambas manos tal como aparecen en BASE: deben seguir presentes, visibles cuando BASE las muestra y fieles en longitud, forma, tamaño, color, acabado, curvatura, nacimiento y relación con cada dedo. No las elimines, ocultes, simplifiques, acortes, sustituyas ni inventes otras. Aplica exactamente la misma regla a UÑAS DE PIES cuando esa categoría no esté seleccionada y no tenga referencia ni modificador. Si solo se selecciona una de las dos categorías, modifica exclusivamente esa zona y conserva intactas las uñas originales de la otra. No fuerces la visibilidad de uñas que queden naturalmente ocultas por la pose, el encuadre o el calzado.",
             "ORIGEN DEL CABELLO: si no se proporciona una referencia específica de pelo y no se ha seleccionado ningún cambio capilar, reproduce fiel y exactamente el cabello de la fotografía BASE, tal como aparece en ella. Conserva todas sus características visibles sin reinterpretarlas: peinado, corte, color, longitud, forma, volumen, textura, raya, caída natural, dirección, orientación, silueta, ubicación y distribución de todos los mechones y secciones, tanto si el pelo está suelto como parcialmente recogido o totalmente recogido. Respeta cómo descansa y enmarca la cabeza, el rostro, el cuello y los hombros, incluidas sus irregularidades naturales y la forma exacta en que cae. No inventes, rediseñes, reorganices, espejes, voltees, inviertas ni desplaces ninguna parte del cabello o del peinado. No tomes el pelo de ninguna otra fotografía de referencia. Si existe una referencia específica de PEINADO, esa fotografía aporta EXCLUSIVAMENTE el cabello: extrae solo corte, forma, longitud, volumen, raya, flequillo, dirección, textura y recogido visibles. IGNORA TODO LO DEMÁS de esa fotografía: cara, identidad, edad, expresión, maquillaje, tono y textura de piel, anatomía, cuerpo, ropa, pose, accesorios y fondo. No copies ni mezcles ningún rasgo de la persona que lleva el peinado. Adapta únicamente el cabello a la cabeza BASE y comprueba que la cara y la identidad BASE permanecen intactas.",
             "TRAYECTORIA ESPACIAL DEL PEINADO — REFERENCIA OBLIGATORIA: cuando PEINADO muestre una coleta, trenza, moño, coletas dobles u otro recogido, reproduce su geometría visible con precisión. Identifica el punto exacto donde nace o se sujeta el recogido sobre el cuero cabelludo; el punto por el que sale de la cabeza; la dirección inicial y el recorrido completo; el lado anatómico por el que pasa; su altura, inclinación, curvatura, volumen y longitud; si cae por delante o por detrás de cada hombro; los cruces y solapamientos con cuello, espalda y ropa; y el punto donde termina. Conserva la dirección bidimensional que muestra la fotografía y su relación con la orientación de la cabeza. Izquierda y derecha corresponden siempre a la persona que lleva el peinado, no al observador. No espejes, inviertas, gires, recentres, cambies de hombro, endereces ni redirijas la coleta o la trenza para hacerla más estética. Adapta únicamente la unión del cabello a la cabeza BASE; no alteres la trayectoria, la silueta ni la caída de la referencia. Antes de entregar, compara de nuevo la raíz, el recorrido, el lado, los hombros y el extremo final con la fotografía PEINADO y corrige cualquier desviación.",
-            "VERIFICACIÓN DE POSE POR PUNTOS ANATÓMICOS — REFERENCIA POSE: cuando exista una fotografía en la casilla POSE, úsala como autoridad directa y obligatoria de la postura completa. Comprueba por separado la inclinación y orientación del torso, la línea de hombros, la orientación de la pelvis, la posición de cada brazo y codo, la rotación de cada muñeca, la orientación de las palmas y los dedos, la flexión y cruce de cada pierna, la posición de cada rodilla, la orientación de cada pie y los puntos de apoyo. Conserva la relación entre las extremidades y la distribución del peso que se ve en esa fotografía. No inventes una postura alternativa, no recuperes la pose de BASE y no deduzcas la pose a partir de ropa, peinado, accesorios o fondo cuando existe una referencia POSE. La referencia de POSE aporta postura, no identidad, anatomía, ropa, cabello, accesorios ni escenario. Al terminar, compara la postura generada con la fotografía POSE y verifica que coincidan los puntos anatómicos principales y la lateralidad.",
+            "VERIFICACIÓN CONJUNTA DE POSE Y ESQUEMA ANATÓMICO — cuando exista POSE, utiliza SIEMPRE las dos imágenes disponibles: (1) pose.jpg, fotografía original y AUTORIDAD VISUAL PRINCIPAL de la postura completa; (2) pose_esqueleto.jpg, esquema anatómico extraído de esa misma fotografía, como GUÍA COMPLEMENTARIA para aclarar articulaciones, orientación y conexiones cuando haya dudas. Primero interpreta la postura mirando pose.jpg; consulta después el esquema para comprobar hombros, codos, muñecas, pelvis, caderas, rodillas, tobillos, pies y continuidad de cada extremidad. El esquema NO sustituye a la fotografía ni puede imponer una postura distinta: si parece discrepar, vuelve a observar pose.jpg y utiliza el esquema solo para resolver la duda anatómica, sin alterar la postura realmente fotografiada. Comprueba por separado inclinación y orientación del torso, línea de hombros, orientación de pelvis, posición de cada brazo y codo, rotación de muñecas, orientación de palmas y dedos, flexión y cruce de piernas, posición de rodillas, orientación de pies, apoyos y distribución del peso. Atención especial a posturas en cuclillas: conserva la profundidad real de la flexión de caderas y rodillas, la inclinación del torso, la separación y orientación de piernas, la planta y dirección de cada pie y los puntos de apoyo; no la conviertas en sentada, arrodillada ni de pie. No inventes una variante, no recuperes la pose de BASE ni deduzcas la postura de ropa, peinado, accesorios o fondo. POSE y su esquema aportan exclusivamente postura, nunca identidad, rostro, tono de piel, anatomía corporal, ropa, cabello, accesorios ni escenario. Al terminar, compara la postura con pose.jpg y utiliza pose_esqueleto.jpg como comprobación anatómica auxiliar.",
             "LATERALIDAD DE LA POSE: nunca espejes ni voltees horizontalmente una referencia de pose. Conserva los lados anatómicos izquierdo y derecho de la persona y la asignación y posición exactas de cada extremidad levantada, extendida, flexionada, adelantada o doblada. Si se solicita cambiar una sola extremidad, modifica únicamente esa extremidad y conserva el resto de la pose.",
             "CONSERVACIÓN DE LA POSE BASE — SOLO COMO OPCIÓN PREDETERMINADA: conserva exactamente la postura de BASE únicamente cuando no exista una referencia POSE propia y FONDO no contenga ninguna persona principal pertinente. Si se proporciona POSE, esa referencia controla por completo la postura corporal. Si no hay POSE pero FONDO contiene a la persona principal seleccionada, utiliza su postura para BASE sin copiar identidad, rostro, anatomía, ropa ni piel. Nunca tomes la postura de referencias de pelo, ropa, uñas, calzado ni de ninguna otra categoría. Conserva fielmente la colocación de las extremidades, puntos de apoyo y distribución del peso; no inventes gestos ni recoloces extremidades por motivos estéticos. BASE sigue siendo la única fuente de identidad y anatomía.",
             "FIDELIDAD ABSOLUTA DEL FONDO: cuando se proporcione una referencia de FONDO, reproduce esa escena y ese fondo con la máxima fidelidad. Conserva el entorno, objetos, posición de los objetos, arquitectura, colores, perspectiva, punto de vista de cámara, iluminación, encuadre y detalles visibles. No sustituyas, reinterpretes, rediseñes, simplifiques, inventes ni cambies el fondo por otro.",
-            "FIDELIDAD ABSOLUTA DE LA REFERENCIA FOTOGRÁFICA POSE: si el usuario ha subido una fotografía en el apartado POSE, esa fotografía queda activa automáticamente, sin casillas ni confirmaciones adicionales. Es la autoridad exclusiva para la POSTURA CORPORAL: orientación e inclinación del torso, hombros y caderas, posición de ambos brazos, codos, manos y dedos, piernas, rodillas, pies, cabeza y distribución del peso. POSE no controla el fondo, escenario, entorno, punto de vista de cámara, encuadre general, recorte, escala ni distancia de cámara cuando existe una referencia FONDO. En ese caso, FONDO es la autoridad absoluta para todo el escenario y su composición; adapta únicamente la postura corporal de POSE a ese escenario. No copies ninguna parte del fondo de pose.jpg. No conserves la postura original de BASE ni la sustituyas por una postura de FONDO cuando existe POSE. No copies de POSE la cara, identidad, edad, piel, anatomía, proporciones, ropa, cabello ni accesorios. BASE sigue siendo la única persona; POSE aporta únicamente la postura. Si no se ha subido fotografía POSE, aplica la regla alternativa: persona de FONDO si existe y contiene una persona pertinente; en caso contrario, postura de BASE. Comprueba expresamente que el resultado sigue la postura de POSE y mantiene íntegro el escenario de FONDO.",
-            "EXCLUSIVIDAD ABSOLUTA DE CADA REFERENCIA: cada fotografía aporta únicamente la característica de la categoría para la que se seleccionó. ROPA aporta solo la prenda o prendas visibles: excluye bolsos, carteras, mochilas, collares, gargantillas, pendientes, pulseras, anillos, relojes, cinturones, gafas y cualquier otro complemento o rasgo incidental de la persona fotografiada. PARTE DE ARRIBA y PARTE DE ABAJO aportan exclusivamente la prenda de su zona. PEINADO aporta únicamente el cabello visible, sin adornos capilares ni rasgos de quien lo lleva. POSE aporta únicamente la postura corporal completa, sin identidad, rostro, anatomía, cuerpo, piel, cabello, ropa, accesorios ni fondo. FONDO aporta únicamente el escenario y los elementos de la escena, nunca la persona que aparezca en él ni su identidad, rostro, anatomía, ropa, cabello o accesorios. CALZADO, UÑAS, MAQUILLAJE, TATUAJES y ACCESORIOS aportan solo el atributo concreto seleccionado. No transfieras características entre categorías ni incorpores elementos incidentales. Si un detalle no se distingue o no está autorizado, no lo inventes.",
+            "FIDELIDAD ABSOLUTA DE LA REFERENCIA FOTOGRÁFICA POSE: si el usuario ha subido una fotografía en el apartado POSE, esa fotografía queda activa automáticamente, sin casillas ni confirmaciones adicionales. pose.jpg es la autoridad visual principal para la POSTURA CORPORAL y pose_esqueleto.jpg es su guía anatómica complementaria para resolver dudas, nunca para sustituir ni contradecir la fotografía. Ambas deben consultarse conjuntamente: orientación e inclinación del torso, hombros y caderas, posición de ambos brazos, codos, manos y dedos, piernas, rodillas, pies, cabeza y distribución del peso. POSE no controla el fondo, escenario, entorno, punto de vista de cámara, encuadre general, recorte, escala ni distancia de cámara cuando existe una referencia FONDO. En ese caso, FONDO es la autoridad absoluta para todo el escenario y su composición; adapta únicamente la postura corporal de POSE a ese escenario. No copies ninguna parte del fondo de pose.jpg. No conserves la postura original de BASE ni la sustituyas por una postura de FONDO cuando existe POSE. No copies de POSE la cara, identidad, edad, piel, anatomía, proporciones, ropa, cabello ni accesorios. BASE sigue siendo la única persona; POSE aporta únicamente la postura. Si no se ha subido fotografía POSE, aplica la regla alternativa: persona de FONDO si existe y contiene una persona pertinente; en caso contrario, postura de BASE. Comprueba expresamente que el resultado sigue la postura de POSE y mantiene íntegro el escenario de FONDO.",
+            "EXCLUSIVIDAD ABSOLUTA DE CADA REFERENCIA: cada fotografía aporta únicamente la característica de la categoría para la que se seleccionó. ROPA aporta solo la prenda o prendas visibles: excluye bolsos, carteras, mochilas, collares, gargantillas, pendientes, pulseras, anillos, relojes, cinturones, gafas y cualquier otro complemento o rasgo incidental de la persona fotografiada. PARTE DE ARRIBA y PARTE DE ABAJO aportan exclusivamente la prenda de su zona. PEINADO aporta únicamente el cabello visible, sin adornos capilares ni rasgos de quien lo lleva. POSE aporta únicamente la postura corporal completa, sin identidad, rostro, anatomía, cuerpo, piel, cabello, ropa, accesorios ni fondo. FONDO aporta el escenario y los elementos de la escena, nunca la identidad, rostro, expresión, piel, anatomía, ropa, cabello ni accesorios de la persona que aparezca en él. EXCEPCIÓN ÚNICA DE POSTURA: si no existe una referencia POSE, puede utilizarse exclusivamente la configuración espacial y postura corporal de la persona principal de FONDO; si POSE existe, FONDO no aporta postura ni gestos. CALZADO, UÑAS, MAQUILLAJE, TATUAJES y ACCESORIOS aportan solo el atributo concreto seleccionado. No transfieras características entre categorías ni incorpores elementos incidentales. Si un detalle no se distingue o no está autorizado, no lo inventes.",
             "VERIFICACIÓN INDIVIDUAL DE CADA MODIFICADOR — OBLIGATORIA: revisa por separado cada control seleccionado y compara el resultado generado con su valor exacto, no solo con el nombre de la categoría. Comprueba los ajustes corporales (pecho, figura, altura, complexión e intensidad), tono de piel, color/estilo/flequillo/longitud del cabello, cada atributo de uñas (longitud, forma y acabado, en la zona correcta de manos o pies), tipo/longitud/mangas de prendas, calzado, maquillaje, complementos y sus posiciones seleccionadas, tatuajes, controles de expresión y todas las casillas activadas. Confirma que cada valor elegido se vea aplicado únicamente en su característica, que esa característica haya quedado excluida de BASE como fuente y que el resto permanezca fiel a BASE. Si falta un modificador, es demasiado débil, se mezcla con el original o aparece en una zona equivocada, corrige únicamente ese defecto y vuelve a comprobarlo antes de entregar la imagen.",
             "FUSIÓN DE COMPLEMENTO / PEINADO / MAQUILLAJE: cuando se seleccionen a la vez un complemento de cabeza, una referencia de peinado y maquillaje o mascarilla facial, intégralos como tres capas separadas y no conflictivas sobre la persona BASE. El rostro BASE permanece como ancla de identidad; el maquillaje es una capa superficial; el cabello sigue únicamente su referencia capilar; el complemento se extrae únicamente de su propia referencia. Resuelve los solapamientos de forma natural sin fusionar el complemento con una mascarilla facial ni tomar el rostro de otra persona.",
             "PRENDA SUPERIOR — CROP SIN REDISEÑAR ESCOTE NI HOMBROS: cuando exista una referencia de prenda superior, conserva exactamente su escote original, corte de hombros, construcción de mangas, tirantes y cobertura. Si está activado el MODO CROP, acorta ÚNICAMENTE el bajo de la prenda para que termine por encima de la cintura. Nunca elimines mangas o tirantes, descubras hombros que estaban cubiertos ni conviertas la prenda en palabra de honor, bandeau o camiseta de tirantes para imitar la referencia de pose. La referencia de ropa controla el diseño de la prenda; la referencia de pose controla únicamente la postura.",
@@ -768,7 +787,8 @@ class PromptMixin:
 
     def _pose_reference_active(self):
         """Una fotografía subida en POSE queda activa automáticamente."""
-        slot = self.slots.get("pose")
+        slots = getattr(self, "slots", {}) or {}
+        slot = slots.get("pose") if hasattr(slots, "get") else None
         return bool(slot and slot.image is not None)
 
     def _scene_option(self, name):
@@ -802,10 +822,10 @@ class PromptMixin:
         keep_people = self._scene_option("scene_keep_people_var")
         keep_aesthetic = self._scene_option("scene_keep_aesthetic_var")
         parts = [
-            "ANÁLISIS DE LA FOTOGRAFÍA DE FONDO — ANTES DE EDITAR: examina primero fondo.jpg. Identifica a la persona principal que será sustituida por la persona BASE y distingue de ella a todas las demás personas como personas secundarias. Observa la ubicación, escala, postura, vestuario y relación espacial de cada una con los objetos cercanos. Analiza también el entorno completo, el punto de vista de cámara, la perspectiva, el encuadre y la proporción. La foto BASE es la única fuente de identidad y aspecto físico de la persona que sustituye a la principal. Las dos casillas de integración de escena determinan cómo se tratarán las personas secundarias y los detalles estéticos; sigue exactamente su estado."
+            "ANÁLISIS DE LA FOTOGRAFÍA DE FONDO — ANTES DE EDITAR: examina primero fondo.jpg. Identifica a la persona principal que será sustituida por la persona BASE y distingue de ella a todas las demás personas como personas secundarias. Observa la ubicación, escala y relación espacial de cada una con los objetos cercanos. Solo analiza la postura de la persona de FONDO si no existe una referencia POSE activa. Analiza también el entorno completo, el punto de vista de cámara, la perspectiva, el encuadre y la proporción. La foto BASE es la única fuente de identidad y aspecto físico de la persona que sustituye a la principal. Las dos casillas de integración de escena determinan cómo se tratarán las personas secundarias y los detalles estéticos; sigue exactamente su estado."
         ]
         parts.append(
-            "ANCLAJE DE IDENTIDAD EN FONDO: antes de adaptar la inclinación de cabeza, compara los rasgos estables de BASE —proporción nasal, distancia entre los ojos, forma de cejas, lunares y pecas, contorno de labios y estructura de mejillas y mandíbula—. Conserva esa geometría propia y adapta después la orientación a la perspectiva de fondo.jpg. La persona fotografiada en FONDO aporta escena y, cuando corresponda, postura; sus facciones, sonrisa, pómulos y mandíbula no se trasladan a BASE. La expresión solo cambia si se ha seleccionado una importación facial concreta."
+            "ANCLAJE DE IDENTIDAD EN FONDO: antes de adaptar la inclinación de cabeza, compara los rasgos estables de BASE —proporción nasal, distancia entre los ojos, forma de cejas, lunares y pecas, contorno de labios y estructura de mejillas y mandíbula—. Conserva esa geometría propia y adapta después la orientación a la perspectiva de fondo.jpg. La persona fotografiada en FONDO aporta únicamente escena y ubicación. Solo si no existe una referencia POSE activa puede aportar postura; cuando POSE está activa, queda completamente excluida como fuente de postura. Sus facciones, sonrisa, pómulos y mandíbula no se trasladan a BASE. La expresión solo cambia si se ha seleccionado una importación facial concreta."
         )
         if use_pose:
             parts.append("MODO POSE: fondo.jpg controla únicamente el entorno, la iluminación, el encuadre de cámara, la perspectiva y la proporción. Utiliza pose.jpg para la postura corporal y los gestos de la persona, adaptándolos naturalmente al mobiliario, apoyos, acción y disposición física de fondo.jpg. No copies el fondo independiente de pose.jpg ni impongas su recorte de cámara sobre fondo.jpg.")
@@ -987,6 +1007,12 @@ class PromptMixin:
             "puede influir en el cabello."
         )
 
+        # Inicializar antes del primer uso: build_prompt puede llegar aquí
+        # antes del bloque posterior que calcula el resto de referencias.
+        has_hair_reference = self.slots["peinado"].image is not None
+        if has_hair_reference:
+            prompt += "\n\n" + self.hairstyle_identity_lock_line()
+
         # Análisis previo obligatorio: razonar sobre la configuración completa antes de ejecutar.
         prompt += (
             "\n\nANÁLISIS PREVIO DE CONFIGURACIÓN — OBLIGATORIO: antes de editar, examina conjuntamente "
@@ -1021,7 +1047,6 @@ class PromptMixin:
                 + continuity_note
             )
         has_head_accessory = any(item.get("kind") == "Complementos de cabeza" for item in self.accessories)
-        has_hair_reference = self.slots["peinado"].image is not None
         has_facial_makeup = bool(self.makeup_references)
         if has_head_accessory and has_hair_reference and has_facial_makeup:
             prompt += (
@@ -1390,67 +1415,58 @@ class PromptMixin:
             first_reserved_attachments=first_reserved_attachments,
             continuation_reserved_attachments=continuation_reserved_attachments,
         )
-        total = len(full_order)
-        if total <= first_part_capacity:
-            prompt, order = build_prompt_with_context(initial_image_is_continuation)
-            actual_count = len(order) + first_fixed_attachments + first_reserved_attachments
-            if actual_count > max_attachments:
-                raise RuntimeError(
-                    f"El envío único necesitaría {actual_count} adjuntos; el máximo es {max_attachments}."
-                )
-            return [(prompt, order)]
-
-        # La capacidad se calcula descontando archivos fijos y referencias repetidas.
-        # Las referencias que dirigen postura o expresión deben estar disponibles
-        # desde la primera imagen intermedia. Esto incluye pose.jpg cuando se activa
-        # la pose corporal y la foto elegida para las importaciones faciales.
-        priority_filenames = []
-        # PEINADO preparado debe llegar en la primera fase para que el modelo
-        # no fije antes un cabello distinto en una imagen intermedia.
-        if self.slots["peinado"].image is not None:
-            priority_filenames.append(FILE_NAMES.get("peinado"))
-        if self._pose_reference_active():
-            priority_filenames.append(FILE_NAMES.get("pose"))
-        else:
-            moments_uses_background_pose = (
-                self.selected_image_style() == "Funko"
-                and getattr(self, "funko_edition", "Normal") == "Funko Pop! Moments"
-                and bool(getattr(self, "funko_moments_respect_background_pose", True))
-            )
-            if (
-                self.slots["fondo"].image is not None
-                and (not (
-                    self.selected_image_style() == "Funko"
-                    and getattr(self, "funko_edition", "Normal") == "Funko Pop! Moments"
-                ) or moments_uses_background_pose)
-            ):
-                priority_filenames.append(FILE_NAMES.get("fondo"))
-        if self.selected_expression_imports():
-            expression_source = self.expression_reference_key()
-            expression_filename = FILE_NAMES.get(expression_source) if expression_source else None
-            if expression_filename:
-                priority_filenames.append(expression_filename)
-
-        chunks, first_part_capacity, continuation_capacity = plan_reference_chunks(
-            full_order,
-            max_attachments=max_attachments,
-            first_fixed_attachments=first_fixed_attachments,
-            continuation_fixed_attachments=continuation_fixed_attachments,
-            first_reserved_attachments=first_reserved_attachments,
-            continuation_reserved_attachments=continuation_reserved_attachments,
-            priority_filenames=priority_filenames,
+        # Tres fases funcionales fijas: PERSONA, VESTUARIO y DETALLES.
+        # Las referencias técnicas de identidad/pose/fondo/peinado pertenecen
+        # siempre a PERSONA; nunca se reparten por capacidad entre fases.
+        persona_tokens = (
+            "pose", "fondo", "peinado", "piel_base", "mapa_estructura",
+            "expresion", "expresión", "mirada", "sonrisa",
+            "cejas", "ojos", "mejillas", "inclinacion", "inclinación",
+            "tono_piel",
         )
-        first_part_names = {item["filename"] for item in chunks[0]}
-        missing_priority = [
-            filename for filename in dict.fromkeys(priority_filenames)
-            if filename and any(item.get("filename") == filename for item in full_order)
-            and filename not in first_part_names
-        ]
-        if missing_priority:
-            raise RuntimeError(
-                "No se pudieron incluir en la primera parte las referencias necesarias: "
-                + ", ".join(missing_priority)
-            )
+        vestuario_tokens = (
+            "ropa", "parte_arriba", "parte_abajo", "calzado", "zapato",
+            "footwear", "vestuario",
+        )
+
+        def phase_for(item):
+            filename = str(item.get("filename", "")).casefold()
+            label = str(item.get("label", "")).casefold()
+            combined = filename + " " + label
+            if any(token in combined for token in persona_tokens):
+                return 0
+            if any(token in combined for token in vestuario_tokens):
+                return 1
+            # UÑAS, accesorios, tatuajes, maquillaje y cualquier otro extra
+            # seleccionado pertenecen a DETALLES.
+            return 2
+
+        phase_names = ("PERSONA", "VESTUARIO", "DETALLES")
+        grouped = [[], [], []]
+        for item in full_order:
+            grouped[phase_for(item)].append(item)
+        # PERSONA siempre inicia la cadena porque necesita BASE y el manual,
+        # aunque no haya una referencia adicional de pose/fondo/peinado.
+        active_phases = [("PERSONA", grouped[0])]
+        active_phases.extend(
+            (phase_names[index], grouped[index])
+            for index in (1, 2)
+            if grouped[index]
+        )
+        chunks = [chunk for _name, chunk in active_phases]
+        self._last_multi_phase_names = [name for name, _chunk in active_phases]
+
+        if not chunks:
+            raise RuntimeError("No hay referencias seleccionadas para preparar las fases.")
+        for index, (phase_name, chunk) in enumerate(active_phases):
+            fixed = first_fixed_attachments if index == 0 else continuation_fixed_attachments
+            reserved = first_reserved_attachments if index == 0 else continuation_reserved_attachments
+            if len(chunk) + fixed + reserved > max_attachments:
+                raise RuntimeError(
+                    f"La parte {phase_name} necesitaría {len(chunk) + fixed + reserved} adjuntos; "
+                    f"el máximo permitido es {max_attachments}. No se dividirá una fase funcional."
+                )
+
         all_names = {item["filename"] for item in full_order}
         saved_slot_images = {key: slot.image for key, slot in self.slots.items()}
         saved_makeup = self.makeup_references
@@ -1566,7 +1582,36 @@ class PromptMixin:
             keep_names = {item["filename"] for item in chunk}
             prepare_part(keep_names, part_number)
             prompt, order = build_prompt_with_context(initial_image_is_continuation or part_number > 1)
+            if part_number > 1 and "INSTRUCCIONES CONCRETAS DE ESTA GENERACIÓN:" in prompt:
+                # El manual se adjunta únicamente en PERSONA. Las continuaciones
+                # no deben pedir un archivo que deliberadamente no se adjunta.
+                prompt = prompt.split("INSTRUCCIONES CONCRETAS DE ESTA GENERACIÓN:", 1)[1].lstrip()
             expected = [item["filename"] for item in full_order if item["filename"] in keep_names]
+
+            # Las referencias técnicas generadas durante el preprocesamiento no
+            # proceden de una casilla de la interfaz. Al reconstruir cada fase con
+            # build_prompt(), esas imágenes (por ejemplo pose_esqueleto.jpg o peinado_cabello.jpg) no vuelven
+            # a aparecer automáticamente. Recuperarlas desde el paquete maestro
+            # evita perderlas y mantiene el orden original de adjuntos.
+            generated_reference_names = {
+                "mapa_estructura.jpg",
+                "pose_esqueleto.jpg",
+                "piel_base.jpg",
+                "peinado_continuacion.jpg",
+                "peinado_cabello.jpg",
+                "peinado_rostro_rejilla.jpg",
+            }
+            order_by_name = {item["filename"]: item for item in order}
+            for item in chunk:
+                filename = item.get("filename")
+                if filename in generated_reference_names and filename not in order_by_name:
+                    order_by_name[filename] = item
+            order = [
+                order_by_name[filename]
+                for filename in expected
+                if filename in order_by_name
+            ]
+
             actual = [item["filename"] for item in order]
             if actual != expected:
                 raise RuntimeError(
@@ -1588,6 +1633,35 @@ class PromptMixin:
                     and not line.startswith("SECONDARY INSPIRATION:")
                     and not line.startswith("INSPIRACIÓN SECUNDARIA:")
                 ]
+                phase_name = self._last_multi_phase_names[part_number - 1]
+                chunk_names = " ".join(
+                    str(item.get("filename", "")) + " " + str(item.get("label", ""))
+                    for item in chunk
+                ).casefold()
+                if phase_name == "PERSONA":
+                    phase_categories = ["BASE"]
+                    for token, label in (("pose", "POSE"), ("fondo", "FONDO"), ("peinado", "PEINADO"),
+                                         ("expres", "EXPRESIÓN"), ("tono_piel", "TONO DE PIEL")):
+                        if token in chunk_names and label not in phase_categories:
+                            phase_categories.append(label)
+                elif phase_name == "VESTUARIO":
+                    phase_categories = []
+                    if any(token in chunk_names for token in ("ropa", "prenda", "vestuario")):
+                        phase_categories.append("ROPA")
+                    if any(token in chunk_names for token in ("calzado", "zapato", "footwear")):
+                        phase_categories.append("CALZADO")
+                else:
+                    phase_categories = []
+                    if any(token in chunk_names for token in ("uñas", "unas_", "nail")):
+                        phase_categories.append("UÑAS")
+                    if any(token in chunk_names for token in ("accesorio", "complemento", "gafas", "collar", "pulsera", "anillo", "bolso")):
+                        phase_categories.append("ACCESORIOS")
+                    if any(token in chunk_names for token in ("tatuaje", "maquillaje", "extra")):
+                        phase_categories.append("EXTRAS")
+                    if not phase_categories:
+                        phase_categories.append("EXTRAS")
+                phase_detail = " y ".join(phase_categories)
+                lines.insert(0, f"PARTE {part_number}: {phase_name} ({phase_detail}). Aplica solo las categorías incluidas en esta fase.")
                 if "pose.jpg" not in keep_names and part_number > 1:
                     lines = [line for line in lines if not line.startswith("POSE NATURAL:") and not line.startswith("POSE CORPORAL")]
                 if part_number == 1:
@@ -1927,7 +2001,7 @@ class PromptMixin:
                 if fantasy_tone and fantasy_tone != "Seleccionar tono"
                 else "un color fantasía adecuado, elegido libremente y sin tono preseleccionado"
             )
-        hair_detail = "REFERENCIA PEINADO — SOLO CABELLO, NADA MÁS: examina esta fotografía exclusivamente para fijarte en el peinado. No analices ni utilices el resto de la imagen. Extrae únicamente el cabello realmente visible: corte, forma, longitud, volumen, raya y su dirección, flequillo, mechones delanteros, asimetría, capas, textura, ondas, rizos, recogido y caída. Conserva exactamente el lado de la raya y la dirección en que cae el pelo; no espejes, inviertas, cambies de lado, centres la raya ni lo rediseñes. Está PROHIBIDO copiar o imitar cualquier rasgo de la persona que lleva ese peinado. La persona final debe seguir siendo inequívocamente BASE. Conserva con fidelidad sus rasgos faciales concretos: contorno y forma de la cara, proporciones y distancias entre los ojos, forma de ojos y párpados, cejas, nariz, labios, pómulos, mandíbula, mentón y orejas; respeta también su edad aparente, asimetrías naturales, textura y tono de piel, pecas, lunares, marcas, cicatrices y gafas. No afines, ensanches, embellezcas, rejuvenezcas, envejezcas, suavices ni remodeles el rostro. Mantén la expresión de BASE salvo que el usuario haya seleccionado expresamente un cambio de expresión. Conserva igualmente el cuerpo y sus proporciones anatómicas exactas de BASE, sin estilizarlo ni modificarlo por adaptar el peinado. La referencia PEINADO aporta exclusivamente el cabello. Adapta solo el cabello a la cabeza BASE. Repite esta instrucción durante el análisis y la generación y verifica al final que únicamente se ha transferido el peinado. No inventes detalles que no sean visibles. El color del cabello es independiente de su estructura: cambiar el color jamás debe cambiar corte, forma, longitud, volumen, capas, raya, dirección ni distribución del peinado."
+        hair_detail = "REFERENCIA PEINADO — SOLO CABELLO, NADA MÁS: examina esta fotografía exclusivamente para fijarte en el peinado. No analices ni utilices el resto de la imagen. Extrae únicamente el cabello realmente visible: corte, forma, longitud, volumen, raya y su dirección, flequillo, mechones delanteros, asimetría, capas, textura, ondas, rizos, recogido y caída. Conserva exactamente el lado de la raya y la dirección en que cae el pelo; no espejes, inviertas, cambies de lado, centres la raya ni lo rediseñes. Está PROHIBIDO copiar o imitar cualquier rasgo de la persona que lleva ese peinado. La persona final debe seguir siendo inequívocamente BASE. Conserva con fidelidad sus rasgos faciales concretos: contorno y forma de la cara, proporciones y distancias entre los ojos, forma de ojos y párpados, cejas, nariz, labios, pómulos, mandíbula, mentón y orejas; respeta también su edad aparente, asimetrías naturales, textura y tono de piel, pecas, lunares, marcas, cicatrices y gafas. No afines, ensanches, embellezcas, rejuvenezcas, envejezcas, suavices ni remodeles el rostro. Mantén la expresión de BASE salvo que el usuario haya seleccionado expresamente un cambio de expresión. Conserva igualmente el cuerpo y sus proporciones anatómicas exactas de BASE, sin estilizarlo ni modificarlo por adaptar el peinado. La referencia PEINADO aporta exclusivamente el cabello. Adapta solo el cabello a la cabeza BASE. Repite esta instrucción durante el análisis y la generación y verifica al final que únicamente se ha transferido el peinado. No inventes detalles que no sean visibles. MAPA OBLIGATORIO DE CAÍDA Y SUPERPOSICIÓN DESDE ESTA PRIMERA GENERACIÓN: antes de generar, lee la fotografía PEINADO completa y determina a partir de lo que realmente se ve, sin asumir un peinado concreto: qué secciones caen a cada lado anatómico de la persona; qué mechones pasan por delante de cada hombro y continúan sobre clavículas o pecho; cuáles quedan por detrás de los hombros, cuello o espalda; qué mechones finos o cortos enmarcan cada sien y mejilla; cómo se distribuyen flequillo, raya, coronilla y recogidos; y dónde termina cada sección visible. Conserva exactamente la trayectoria, la asimetría y las capas de superposición de la referencia: un mechón que pasa por delante no puede recolocarse detrás del hombro, y uno que queda detrás no debe adelantarse. La referencia también tiene autoridad absoluta sobre la PRESENCIA O AUSENCIA DE FLEQUILLO: si la frente aparece despejada y no hay flequillo en PEINADO, elimina el flequillo de BASE; no conserves, reconstruyas ni añadas flequillo por inercia. Si PEINADO sí muestra flequillo, reproduce su forma, longitud, densidad y dirección exactas. No confundas mechones laterales o cortos de enmarcado con un flequillo. Solo conserva una zona si realmente está oculta o no puede determinarse en la referencia. Izquierda y derecha se interpretan desde el cuerpo de quien lleva el peinado, no desde el observador. No fuerces que el cabello caiga por delante de ambos hombros ni por detrás: reproduce en cada lado la colocación concreta que muestra PEINADO. La pose de BASE solo determina cómo adaptar la unión del cabello a la cabeza y perspectiva; no autoriza a cambiar el recorrido ni a recuperar la caída original de BASE cuando se ha seleccionado un PEINADO nuevo. Usa la foto completa como autoridad espacial de caída y distribución; las guías aisladas de cabello son complementarias y no sustituyen ese contexto. Si un tramo está oculto o fuera de encuadre en PEINADO, no inventes su recorrido. Comprueba en el resultado, desde la raíz hasta los extremos visibles, cada lado, cada mechón frontal y posterior y cada cruce con los hombros. El color del cabello es independiente de su estructura: cambiar el color jamás debe cambiar corte, forma, longitud, volumen, capas, raya, dirección ni distribución del peinado."
         if hair_color == "Fantasía sin tono seleccionado":
             hair_detail += " Se ha seleccionado Fantasía, pero no un tono concreto. No inventes ni elijas un color: conserva el color de pelo de la BASE."
         elif hair_color != "Automático":
@@ -2018,7 +2092,7 @@ class PromptMixin:
         else:
             category_rule(
                 "FONDO", "fondo", self.background_text.get(),
-                "Analiza fondo.jpg y extrae el escenario completo: ubicación/interior, paredes, suelo, muebles, objetos, distribución, paleta de color, perspectiva, punto de vista de cámara y tipo/dirección de luz. Identifica por separado a la persona principal y a las personas secundarias; no decidas por tu cuenta si deben conservarse o eliminarse. La persona principal será sustituida por BASE. La casilla «Conservar personas de la escena» determina si las personas secundarias permanecen o se eliminan; la casilla «Conservar detalles estéticos de la escena» determina si se extraen detalles compatibles de estilismo de la persona principal. Reproduce el escenario con máxima fidelidad: conserva la distribución espacial, posición de objetos, líneas arquitectónicas, perspectiva, punto de vista, iluminación, encuadre y detalles visibles. No rediseñes ni inventes otro escenario. Si también hay texto descriptivo, intégralo. Ajusta la integración de BASE mediante escala, perspectiva, iluminación, sombras y reflejos. No copies la identidad de ninguna persona del fondo."
+                "Analiza fondo.jpg y extrae el escenario completo: ubicación/interior, paredes, suelo, muebles, objetos, distribución, perspectiva, punto de vista de cámara y encuadre. Registra la paleta y la iluminación ambientales como características del escenario, pero NO las transfieras automáticamente a la persona BASE. Si FONDO se utiliza para ampliar el encuadre de BASE dentro de la misma escena o del mismo lugar, conserva la iluminación, exposición y balance de blancos de BASE: no interpretes la imagen como un lugar distinto ni copies su dominante cálida, oscura o coloreada, ni su tipo o dirección de luz. Solo si se indica expresamente que FONDO representa otra escena, adapta la iluminación ambiental al nuevo escenario de forma coherente, sin alterar el tono ni el subtono natural de la piel de BASE. La persona principal de FONDO será sustituida por BASE. Identifica por separado a las personas secundarias; la casilla «Conservar personas de la escena» determina si permanecen o se eliminan; la casilla «Conservar detalles estéticos de la escena» determina si se extraen detalles compatibles de estilismo de la persona principal. Reproduce el escenario con máxima fidelidad: conserva la distribución espacial, posición de objetos, líneas arquitectónicas, perspectiva, punto de vista, encuadre y detalles visibles. No rediseñes ni inventes otro escenario. Si también hay texto descriptivo, intégralo. Ajusta la integración de BASE mediante escala, perspectiva, sombras y reflejos físicamente coherentes, sin recalcular ni teñir la pigmentación de su piel. La zona difuminada o anonimizada que cubre a la persona original es un recurso técnico artificial: ignora por completo su color, dominante, luminosidad y textura; nunca la utilices como referencia cromática, de iluminación ni de piel. No copies la identidad de ninguna persona del fondo."
             )
             if (
                 not moments_mode

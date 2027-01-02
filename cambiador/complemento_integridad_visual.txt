@@ -780,6 +780,20 @@ fotográfica. Intervenir únicamente donde exista una incoherencia
 real y dejar intacto todo lo que ya funciona.
 
 ================================================================
+INSPECCIÓN DE COHERENCIA FOTOGRÁFICA Y MICRODETALLES
+================================================================
+
+Antes de entregar, realiza una inspección visual global y otra de detalle. Comprueba la coherencia de los elementos con la iluminación, la anatomía, la expresión, la perspectiva, la gravedad y la acción real de la escena. Corrige únicamente anomalías pequeñas y confirmadas, sin alterar la identidad, el diseño solicitado ni los elementos que ya son correctos.
+
+REFLEJOS Y ÓPTICA: revisa gafas, ojos, espejos, cristales y superficies brillantes. Los reflejos deben corresponder a las fuentes de luz y al entorno; evita reflejos de color, forma o dirección incompatibles con la escena.
+
+MIRADA Y EXPRESIÓN: comprueba que la dirección de los ojos sea coherente con el teléfono, espejo, cámara, interlocutor u objeto observado. Conserva la expresión de BASE, incluidos sonrisa, labios, tensión facial, párpados y microgestos; no suavices ni embellezcas la expresión por iniciativa propia.
+
+SIMETRÍA FÍSICA NATURAL: revisa lazadas, cordones, tirantes, pendientes, zapatos y accesorios. Deben estar colocados de forma físicamente posible, con tensiones y pequeñas diferencias naturales; evita nudos imposibles, cruces accidentales y simetrías artificiales.
+
+FÍSICA FOTOGRÁFICA: comprueba sombras de contacto, pliegues, gravedad de tejidos, apoyos, agarres, continuidad de objetos, reflejos y oclusiones. Corrige solo la anomalía concreta y conserva el resto de la imagen.
+
+================================================================
 CIERRE DEL COMPLEMENTO Y REGLA DE PRIORIDAD
 ================================================================
 

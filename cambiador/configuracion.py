@@ -125,6 +125,8 @@ def load_config():
             "funko_moments_respect_background_pose": bool(data.get("funko_moments_respect_background_pose", True)),
             "catalogador_instalado": bool(data.get("catalogador_instalado", False)),
             "catalogador_exe": data.get("catalogador_exe", ""),
+            "recortadora_instalada": bool(data.get("recortadora_instalada", False)),
+            "recortadora_exe": data.get("recortadora_exe", ""),
             "vestido_tipo_mono": data.get("vestido_tipo_mono", "Largo"),
             "vestido_color_chroma": data.get("vestido_color_chroma", "Verde chroma"),
             "vestido_escenario": data.get("vestido_escenario", "Vestidor"),
@@ -152,6 +154,8 @@ def load_config():
             "funko_edition": "Normal",
             "funko_units": 1000,
             "funko_moments_respect_background_pose": True,
+            "recortadora_instalada": False,
+            "recortadora_exe": "",
         }
         if clean_independent:
             clean["independiente_memoria_limpia_v2"] = True
@@ -197,6 +201,8 @@ def save_config(cfg):
             "funko_moments_respect_background_pose": bool(cfg.get("funko_moments_respect_background_pose", True)),
             "catalogador_instalado": bool(cfg.get("catalogador_instalado", False)),
             "catalogador_exe": cfg.get("catalogador_exe", ""),
+            "recortadora_instalada": bool(cfg.get("recortadora_instalada", False)),
+            "recortadora_exe": cfg.get("recortadora_exe", ""),
             "vestido_tipo_mono": cfg.get("vestido_tipo_mono", "Largo"),
             "vestido_color_chroma": cfg.get("vestido_color_chroma", "Verde chroma"),
             "vestido_escenario": cfg.get("vestido_escenario", "Vestidor"),

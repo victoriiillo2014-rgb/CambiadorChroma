@@ -1,0 +1,199 @@
+name: Cambiador 1.90b — prioridad POSE/FONDO y consentimiento de FONDO
+
+# Cambiador 1.90b: PERSONA → VESTUARIO → DETALLES; POSE original + guía esquelética; FONDO con autorización explícita si sigue visible.
+
+on:
+  push:
+    branches:
+      - cambiador-1.90
+    paths:
+      - app.py
+      - assets/**
+      - cambiador/**
+      - tests/**
+      - requirements.txt
+      - requirements-dev.txt
+      - version_info.txt
+      - .github/workflows/build-1-87c.yml
+      - .github/workflows/build-1-87c3.yml
+  workflow_dispatch:
+
+concurrency:
+  group: cambiador-1-90-release-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -r requirements-dev.txt
+
+      - name: Descargar y verificar modelo Pose Landmarker Lite
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path 'assets/models' | Out-Null
+          $model = 'assets/models/pose_landmarker_lite.task'
+          Invoke-WebRequest -Uri 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/latest/pose_landmarker_lite.task' -OutFile $model
+          $actual = (Get-FileHash $model -Algorithm SHA256).Hash.ToLower()
+          $expected = '59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a'
+          if ($actual -ne $expected) { throw "SHA256 incorrecto en pose_landmarker_lite.task: $actual" }
+          Write-Host 'Pose Landmarker Lite: OK'
+
+      - name: Verificar los cuatro modelos y sus SHA-256
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $models = @{
+            'assets/models/hair_segmenter.tflite' = '2628cf3ce5f695f604cbea2841e00befcaa3624bf80caf3664bef2656d59bf84'
+            'assets/models/selfie_multiclass_256x256.tflite' = 'c6748b1253a99067ef71f7e26ca71096cd449baefa8f101900ea23016507e0e0'
+            'assets/models/face_landmarker.task' = '64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff'
+            'assets/models/pose_landmarker_lite.task' = '59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a'
+          }
+          foreach ($entry in $models.GetEnumerator()) {
+            if (-not (Test-Path $entry.Key)) { throw "Falta el modelo $($entry.Key)" }
+            $actual = (Get-FileHash $entry.Key -Algorithm SHA256).Hash.ToLower()
+            if ($actual -ne $entry.Value) { throw "SHA256 incorrecto en $($entry.Key): $actual" }
+            Write-Host "$($entry.Key): OK"
+          }
+
+      - name: Comprobar carga real de Face Landmarker y segmentadores
+        run: |
+          python -c "from cambiador.preparador_identidad import _face_landmarker; detector = _face_landmarker(); print('Face Landmarker cargado:', type(detector).__name__)"
+          python -c "from cambiador.preparador_estructura import _pose_landmarker; detector = _pose_landmarker(); print('Pose Landmarker cargado:', type(detector).__name__)"
+          python -c "from cambiador.preparador_peinado import _segmenters; mp, hair, multiclass = _segmenters(); print('Segmentadores cargados:', type(hair).__name__, type(multiclass).__name__)"
+
+      - name: Comprobar sintaxis
+        run: python -m compileall -q app.py cambiador
+
+      - name: Ejecutar pruebas de regresión y análisis 1.90b
+        run: >-
+          python -m pytest -q
+          tests/test_107c_visual_styles.py
+          tests/test_108a_funko_moments.py
+          tests/test_108b_designs.py
+          tests/test_112d_attachment_planner.py
+          tests/test_112d_independent_config.py
+          tests/test_112d_prompt_rule_coverage.py
+          tests/test_112d_split_manual_modifiers.py
+          tests/test_112d_split_pose_scope.py
+          tests/test_112d_vickia_package_capacity.py
+          tests/test_185_prompt_precision.py
+          tests/test_185b_anatomy_product_rules.py
+          tests/test_185b3_hair_vickia_separation.py
+          tests/test_186_identity_preparation.py
+          tests/test_186d_masks_pose_anatomy.py
+          tests/test_186e_scenario_router.py
+          tests/test_190_pose_background_priority.py
+          tests/test_186b_hair_identity_lock.py
+          tests/test_186_nonmodal_progress.py
+          tests/test_187_toolbar_references.py
+          tests/test_generador2_modular.py
+          tests/test_generador2_snapshot.py
+          tests/test_generador2_selection_registry.py
+          tests/test_generador2_legacy_adjustments.py
+
+      - name: Verificar imports principales
+        run: python -c "import cambiador.constantes, cambiador.configuracion, cambiador.vistas_imagen, cambiador.prompts; import cambiador.preparador_identidad; import app"
+
+      - name: Generar icono
+        run: python generar_icono.py
+
+      - name: Crear ejecutable portable
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onedir --windowed
+          --name Cambiador --icon=icono.ico --version-file version_info.txt
+          --add-data "icono.ico;."
+          --add-data "assets;assets"
+          --add-data "cambiador;cambiador"
+          --collect-all google.genai
+          --collect-all keyring
+          --collect-all statemachine
+          --collect-all mediapipe
+          --collect-all matplotlib
+          --collect-submodules mediapipe.tasks
+          --hidden-import mediapipe.python._framework_bindings
+          --hidden-import mediapipe.tasks.python.vision.image_segmenter
+          --hidden-import mediapipe.tasks.python.vision.face_landmarker
+          --hidden-import mediapipe.tasks.python.vision.pose_landmarker
+          --hidden-import mediapipe.tasks.python.vision.core.vision_task_running_mode
+          --hidden-import mediapipe.tasks.python.vision.core.base_vision_task_api
+          --hidden-import mediapipe.tasks.python.vision.core.image_processing_options
+          --hidden-import mediapipe.tasks.python.components.containers.category_mask
+          --hidden-import mediapipe.tasks.python.components.containers.confidence_mask
+          --exclude-module jax
+          --exclude-module jaxlib
+          --exclude-module scipy
+          --exclude-module sounddevice
+          --exclude-module sentencepiece
+          --copy-metadata keyring
+          app.py
+
+      - name: Verificar dependencias y modelos dentro del portable
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Resolve-Path 'dist/Cambiador'
+          $files = Get-ChildItem $root -Recurse -File
+          $checks = @{
+            'ImageSegmenter' = ($files | Where-Object { $_.Name -eq 'image_segmenter.py' }).Count -gt 0
+            'FaceLandmarker' = ($files | Where-Object { $_.Name -eq 'face_landmarker.py' }).Count -gt 0
+            'StateMachine' = ($files | Where-Object { $_.FullName -match 'statemachine' }).Count -gt 0
+            'matplotlib' = ($files | Where-Object { $_.Name -like 'matplotlib*.py' -or $_.DirectoryName -match 'matplotlib' }).Count -gt 0
+            'bindings nativos MediaPipe' = ($files | Where-Object { $_.Name -like '_framework_bindings*.pyd' }).Count -gt 0
+            'hair_segmenter' = ($files | Where-Object { $_.Name -eq 'hair_segmenter.tflite' }).Count -gt 0
+            'selfie_multiclass' = ($files | Where-Object { $_.Name -eq 'selfie_multiclass_256x256.tflite' }).Count -gt 0
+            'face_landmarker.task' = ($files | Where-Object { $_.Name -eq 'face_landmarker.task' }).Count -gt 0
+            'pose_landmarker_lite.task' = ($files | Where-Object { $_.Name -eq 'pose_landmarker_lite.task' }).Count -gt 0
+            'PoseLandmarker' = ($files | Where-Object { $_.Name -eq 'pose_landmarker.py' }).Count -gt 0
+          }
+          $checks.GetEnumerator() | ForEach-Object { Write-Host ($_.Key + ': ' + $_.Value) }
+          if (($checks.Values | Where-Object { -not $_ }).Count -gt 0) { throw 'Faltan componentes de MediaPipe en el paquete portable.' }
+
+      - name: Preparar ZIP Cambiador 1.90b
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $folder = 'paquete/Cambiador 1.90b'
+          New-Item -ItemType Directory -Force -Path $folder | Out-Null
+          Copy-Item 'dist/Cambiador/*' $folder -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "$folder/Modelos_Prompts" | Out-Null
+          New-Item -ItemType Directory -Force -Path "$folder/Diseños" | Out-Null
+          @"
+          CAMBIADOR 1.90b — PRIORIDAD DE POSTURA Y FONDO
+
+          Ejecuta Cambiador.exe.
+          Incorpora análisis local MediaPipe de rostro, piel visible, cabello y Pose Landmarker Lite.
+          La ventana de progreso es independiente y no modal; el análisis se ejecuta en un worker y no bloquea la interfaz ni otras aplicaciones.
+          Si no se aporta referencia PEINADO, analiza el cabello de BASE y refuerza su conservación. Si se aporta, prepara el cabello de esa referencia aislándolo del rostro y lo adapta a BASE.
+          La fotografía BASE completa y original se conserva como referencia principal de composición, escena y postura. Se adjunta piel_base.jpg por separado como guía técnica auxiliar enmascarada de identidad facial y piel; nunca sustituye a BASE ni se usa como lienzo. Si no hay POSE ni FONDO, BASE aporta también la postura y el escenario observables. POSE tiene prioridad para el esqueleto; si no existe, se extrae de la persona de FONDO. Cuando hay POSE y FONDO, la postura se extrae exclusivamente de POSE y FONDO aporta solo el escenario. Si hay FONDO sin POSE, la postura se extrae de la persona de FONDO. El desenfoque automático anterior se ha retirado: si la persona sigue visible, Cambiador pregunta antes de adjuntar el original nítido; el usuario puede CONTINUAR con aviso de posible retoque manual o CANCELAR. La POSE original y pose_esqueleto.jpg son fuentes obligatorias y concordantes; el esquema fija y verifica articulaciones y orientación. Cambiador no reconstruye ni regenera fondos; la IA generativa externa completa el área que queda oculta. La rejilla solo informa de proporciones medibles en BASE; las partes ocultas o fuera de encuadre quedan sin estimar.
+          Face Landmarker busca el rostro primero en la fotografía BASE original; si no lo localiza, utiliza Pose Landmarker para delimitar una región auxiliar de cabeza, la amplía y reintenta a varias resoluciones. Si aún falla, recorre ventanas solapadas de la BASE original. Cada intento se muestra en el progreso. Los recortes solo sirven para detectar: las coordenadas faciales se proyectan de vuelta a la BASE original y las máscaras de piel/cabello se calculan sobre la imagen BASE completa. Nunca se sustituye BASE por un recorte. Si no se obtiene una detección fiable tras todas las estrategias, se informa del fallo y no se inventan landmarks.
+          VickIA conserva la fotografía original de BASE y, si hay referencias POSE o FONDO, respeta la misma jerarquía obligatoria de postura y el consentimiento antes de adjuntar FONDO sin anonimizar.
+          PEINADO mantiene su preparación aislada. Si el usuario autoriza continuar con FONDO sin anonimizar, se adjunta la fotografía original nítida y se advierte que puede requerir retoque manual; el resto del escenario permanece intacto y no se reconstruye en Python. La fotografía original POSE y pose_esqueleto.jpg son referencias obligatorias de postura; el esquema se utiliza para fijar y verificar articulaciones y orientación. La generación se organiza en tres fases secuenciales: PARTE 1 PERSONA (Manual_PERSONA y REALITY RULES), PARTE 2 VESTUARIO y PARTE 3 DETALLES. El manual solo se adjunta en la primera; las siguientes ordenan mantener las mismas REALITY RULES y usar la imagen generada en la fase anterior como nueva BASE. La continuidad del tono y subtono de piel de BASE se conserva.
+          La barra conserva el tamaño y el estilo destacado actual de Generar; incluye Nuevo diseño con protección de cambios sin guardar, Referencias actuales con copia directa al portapapeles y vinculación de Recortadora Convertible.exe.
+          Se mantienen los recursos y dependencias del paquete portable; no se reduce calidad ni contenido.
+          "@ | Set-Content -Path "$folder/LEEME.txt" -Encoding utf8
+          Compress-Archive -Path "$folder/*" -DestinationPath 'Cambiador-1.90b.zip' -Force
+
+      - name: Publicar ZIP candidato
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cambiador-1.90b
+          path: Cambiador-1.90b.zip
+          if-no-files-found: error
+
+# Build 1.90b: postura POSE > FONDO > BASE; FONDO sin anonimizar requiere consentimiento explícito. REALITY RULES y manual general alineados con esa jerarquía.

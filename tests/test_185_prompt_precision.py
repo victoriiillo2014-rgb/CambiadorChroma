@@ -38,7 +38,12 @@ class PromptPrecision185Tests(unittest.TestCase):
         self.assertIn("initial_image_is_continuation or part_number > 1", source)
         app = (ROOT / "app.py").read_text(encoding="utf-8")
         self.assertNotIn("initial_image_is_continuation=True", app)
-        self.assertIn("composition_parts = self.build_prompts_multi_phase(full_order)", app)
+        # Los mapas y guías ya incorporados a full_order se cuentan una sola vez.
+        self.assertIn("include_hairstyle=True, include_visual_maps=True", app)
+        self.assertIn("first_reserved_attachments=0", app)
+        self.assertIn("continuation_reserved_attachments=0", app)
+        self.assertNotIn("first_reserved_attachments=first_identity_reserve", app)
+        self.assertNotIn("continuation_reserved_attachments=continuation_identity_reserve", app)
         self.assertIn("self._skip_vickia_preparation = True", app)
         self.assertIn("self._skip_vickia_preparation = original_skip_vickia", app)
         self.assertIn("NO adjuntes su resultado al flujo normal", app)

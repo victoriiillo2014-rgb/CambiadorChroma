@@ -8,9 +8,14 @@ Ejecutar: python app.py
 """
 
 import json
+import queue
+import threading
+import hashlib
+import subprocess
 import os
 # Esta distribución independiente usa su propia configuración y comienza limpia una sola vez.
-os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.85b4")
+os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.90c")
+# Candidato Cambiador 1.90c: mapa espacial de caída de PEINADO desde la primera generación.
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 os.environ["CAMBIADOR_START_HIDDEN"] = "1"
 import re
@@ -161,21 +166,23 @@ def _show_cambiador_info(parent, title, message):
 
 
 class AnimatedLoadingWindow:
-    """Pantalla modal que cubre Cambiador mientras termina el último clic."""
+    """Ventana de progreso independiente y no modal; nunca bloquea Windows."""
     def __init__(self, parent, message="Estoy trabajando. Espera un momento…"):
         self.parent = parent
         palette = _main_window_palette(parent)
         self._background = palette["background"]
         self._foreground = palette["foreground"]
         self.win = tk.Toplevel(parent)
-        self.win.overrideredirect(True)
+        self.win.title("Cambiador — proceso en curso")
         self.win.configure(bg=self._background)
-        self.win.attributes("-topmost", True)
+        self.win.resizable(False, False)
         parent.update_idletasks()
-        width = max(640, parent.winfo_width())
-        height = max(420, parent.winfo_height())
-        x, y = parent.winfo_rootx(), parent.winfo_rooty()
+        width, height = 560, 340
+        x = parent.winfo_rootx() + max(0, (parent.winfo_width() - width) // 2)
+        y = parent.winfo_rooty() + max(0, (parent.winfo_height() - height) // 2)
         self.win.geometry(f"{width}x{height}+{x}+{y}")
+        # La X minimiza la ventana: el análisis continúa y puede restaurarse desde la barra.
+        self.win.protocol("WM_DELETE_WINDOW", self.win.iconify)
         self.frames = []
         self._after_id = None
         resource_root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
@@ -190,12 +197,10 @@ class AnimatedLoadingWindow:
                         frame.thumbnail((148, 148), Image.Resampling.LANCZOS)
                         self.frames.append(ImageTk.PhotoImage(frame.copy()))
             else:
-                # Animación de relleno progresivo usando el icono oficial de Cambiador.
-                import sys
                 icon_candidates = [
                     Path(getattr(sys, "_MEIPASS", app_folder())) / "icono.ico",
                     app_folder() / "icono.ico",
-                    Path(__file__).resolve().with_name("icono.ico"),
+                    Path(__file__).resolve().parent / "icono.ico",
                 ]
                 icon_path = next((candidate for candidate in icon_candidates if candidate.is_file()), None)
                 if icon_path is not None:
@@ -211,38 +216,48 @@ class AnimatedLoadingWindow:
                         self.frames.append(ImageTk.PhotoImage(frame))
         except Exception:
             self.frames = []
-        content = tk.Frame(self.win, bg=self._background)
-        content.place(relx=0.5, rely=0.5, anchor="center")
+        content = tk.Frame(self.win, bg=self._background, padx=24, pady=20)
+        content.pack(fill="both", expand=True)
         self.image_label = tk.Label(content, bg=self._background, bd=0)
-        self.image_label.pack(pady=(0, 16))
-        tk.Label(
+        self.image_label.pack(pady=(4, 16))
+        self.message_label = tk.Label(
             content, text=message, bg=self._background, fg=self._foreground,
-            font=("Segoe UI", 12, "bold"), wraplength=min(620, width - 80), justify="center",
-        ).pack(padx=32, pady=(0, 8))
-        self.win.update_idletasks()
-        self.win.transient(parent)
-        self.win.lift()
-        self.win.grab_set()
-        self.win.focus_force()
+            font=("Segoe UI", 12, "bold"), wraplength=480, justify="center",
+        )
+        self.message_label.pack(fill="x", padx=12, pady=(0, 12))
+        ttk.Label(content, text="Puedes minimizar esta ventana y seguir usando Windows.").pack()
         self._animate(0)
 
+    def exists(self):
+        try:
+            return bool(self.win.winfo_exists())
+        except tk.TclError:
+            return False
+
+    def set_message(self, message):
+        try:
+            if self.exists():
+                self.message_label.configure(text=message)
+        except tk.TclError:
+            pass
+
     def _animate(self, index):
-        if not self.frames or not self.win.winfo_exists():
-            return
-        self.image_label.configure(image=self.frames[index])
-        self._after_id = self.win.after(
-            75, self._animate, (index + 1) % len(self.frames)
-        )
+        try:
+            if not self.frames or not self.exists():
+                return
+            self.image_label.configure(image=self.frames[index])
+            self._after_id = self.win.after(
+                75, self._animate, (index + 1) % len(self.frames)
+            )
+        except tk.TclError:
+            self._after_id = None
 
     def close(self):
         try:
-            if self._after_id is not None:
+            if self._after_id is not None and self.exists():
                 self.win.after_cancel(self._after_id)
-            try:
-                self.win.grab_release()
-            except tk.TclError:
-                pass
-            self.win.destroy()
+            if self.exists():
+                self.win.destroy()
         except tk.TclError:
             pass
 
@@ -509,11 +524,344 @@ class App(PromptMixin, BaseTk):
             pass
 
     def _show_busy(self):
-        self.attributes("-disabled", True)
-        self.update_idletasks()
+        # La ventana solo aparece cuando llega el primer mensaje real de progreso.
+        # No se reinicia si otra acción entra en el bucle de eventos durante el análisis.
+        if getattr(self, "_identity_preparation_active", False):
+            return
+        if not hasattr(self, "_busy_window"):
+            self._busy_window = None
+
+    def _set_busy_message(self, message):
+        window = getattr(self, "_busy_window", None)
+        if window is None or not window.exists():
+            self._busy_window = AnimatedLoadingWindow(self, message)
+        else:
+            window.set_message(message)
+
     def _hide_busy(self):
-        self.attributes("-disabled", False)
-        self.update_idletasks()
+        # Una acción reentrante no debe cerrar la ventana de progreso del análisis activo.
+        if getattr(self, "_identity_preparation_active", False):
+            return
+        window = getattr(self, "_busy_window", None)
+        self._busy_window = None
+        if window is not None:
+            window.close()
+
+    def _prepare_identity_for_generation(self, full_order, include_hairstyle=True, include_visual_maps=True, continuation=False):
+        """Analiza BASE y prepara PEINADO en un worker sin bloquear la interfaz."""
+        from cambiador.preparador_identidad import (
+            PreparationError, analyze_base_and_hair,
+        )
+
+        if getattr(self, "_identity_preparation_active", False):
+            messagebox.showwarning(
+                "Análisis en curso",
+                "La preparación de identidad y cabello ya está trabajando. Espera a que termine.",
+                parent=self,
+            )
+            return False
+
+        self._identity_preparation_active = True
+        self._identity_analysis = None
+        self._prepared_base_image = None
+        self._identity_is_continuation = continuation
+        # Las imágenes se copian en el hilo de Tk; el worker recibe copias independientes.
+        base_image = getattr(self, "_generation_base_image", self.slots["base"].image).copy()
+        selected_hairstyle = getattr(self, "_generation_hairstyle_reference", None)
+        if selected_hairstyle is None:
+            selected_hairstyle = self.slots["peinado"].image
+        if not include_hairstyle:
+            selected_hairstyle = None
+        hairstyle_image = selected_hairstyle.copy() if selected_hairstyle is not None else None
+        selected_pose = None if continuation else getattr(self, "_generation_pose_reference", None)
+        if selected_pose is None and not continuation:
+            selected_pose = self.slots["pose"].image
+        pose_image = selected_pose.copy() if include_visual_maps and selected_pose is not None else None
+        selected_background = getattr(self, "_generation_background_reference", None)
+        if selected_background is None:
+            selected_background = self.slots["fondo"].image
+        from cambiador.preparador_escenarios import build_scenario_plan
+        scenario_plan = build_scenario_plan(
+            has_pose=pose_image is not None,
+            has_background=include_visual_maps and selected_background is not None,
+        )
+        background_image = (
+            selected_background.copy()
+            if include_visual_maps and scenario_plan.use_background_reference and selected_background is not None
+            else None
+        )
+        messages = queue.Queue()
+        outcome = {}
+
+        def analyze():
+            try:
+                outcome["result"] = analyze_base_and_hair(
+                    base_image,
+                    hairstyle_image,
+                    progress=lambda message: messages.put(("progress", message)),
+                    pose_reference=pose_image,
+                    background_reference=background_image,
+                    include_visual_maps=include_visual_maps,
+                    exclude_base_hair=continuation,
+                )
+            except Exception as exc:
+                outcome["error"] = exc
+            finally:
+                messages.put(("finished", None))
+
+        try:
+            self._set_busy_message("Iniciando el análisis local de identidad y cabello…")
+            worker = threading.Thread(
+                target=analyze,
+                name="Cambiador-analisis-identidad",
+                daemon=True,
+            )
+            worker.start()
+
+            finished = tk.BooleanVar(master=self, value=False)
+
+            def process_messages():
+                try:
+                    while True:
+                        kind, payload = messages.get_nowait()
+                        if kind == "progress":
+                            stage = getattr(self, "_progress_package_label", "Preparando generación")
+                            self._set_busy_message(f"Cambiador — {stage} — {payload}")
+                        elif kind == "finished":
+                            finished.set(True)
+                            return
+                except queue.Empty:
+                    pass
+                try:
+                    self.after(80, process_messages)
+                except tk.TclError:
+                    finished.set(True)
+
+            self.after(40, process_messages)
+            # wait_variable mantiene activo el bucle de eventos de Tk: la ventana
+            # principal y las demás aplicaciones siguen siendo accesibles.
+            self.wait_variable(finished)
+
+            if "error" in outcome:
+                raise outcome["error"]
+
+            result = outcome["result"]
+            # Si hay FONDO, nunca se adjunta su original nítido sin consentimiento.
+            # POSE manda sobre FONDO cuando ambas existen; sin POSE, FONDO sigue
+            # siendo la fuente de postura y solo se excluye su identidad facial.
+            if include_visual_maps and scenario_plan.anonymize_background_person:
+                prepared_background = result.get("prepared_background_reference")
+                if prepared_background is None:
+                    has_pose = pose_image is not None
+                    if has_pose:
+                        warning = (
+                            "Cambiador no ha podido validar la segmentación de la persona de FONDO. "
+                            "Si continúas, se adjuntará la fotografía original nítida. "
+                            "Gemini deberá ignorar por completo a esa persona como fuente "
+                            "humana: la postura saldrá exclusivamente de POSE y "
+                            "pose_esqueleto.jpg; FONDO servirá solo como escenario. "
+                            "Puede ser necesario retocar manualmente la zona después."
+                        )
+                    else:
+                        warning = (
+                            "Cambiador no dispone de un método fiable para anonimizar a la persona de FONDO. "
+                            "Si continúas, se adjuntará la fotografía original nítida. "
+                            "Como no hay POSE, Gemini deberá tomar de esa persona "
+                            "únicamente la postura corporal; ignorará su identidad, "
+                            "rostro, rasgos y tono/subtono de piel. FONDO también aporta "
+                            "el escenario. Puede ser necesario retocar manualmente la zona después."
+                        )
+                    proceed = messagebox.askyesno(
+                        "La persona de FONDO sigue visible",
+                        warning + "\n\n¿Quieres CONTINUAR con el paquete completo (Sí) o CANCELAR para corregir FONDO manualmente (No)?",
+                        parent=self,
+                        icon="warning",
+                    )
+                    if not proceed:
+                        self._identity_analysis = None
+                        return False
+                    result["instruction"] += (
+                        "\n\nAVISO IMPORTANTE SOBRE FONDO SIN DESENFOCAR: "
+                        "La fotografía fondo.jpg se adjunta ORIGINAL y nítida porque "
+                        "Cambiador no ha podido anonimizar a la persona. No afirmes que "
+                        "está desenfocada ni intentes reconstruir esa zona como si lo estuviera. "
+                        + (
+                            "Como existe POSE, ignora por completo a la persona de FONDO "
+                            "como referencia humana: no copies su postura, gestos, orientación "
+                            "ni colocación corporal. Usa exclusivamente pose.jpg y "
+                            "pose_esqueleto.jpg para la postura. FONDO es solo escenario. "
+                            if has_pose else
+                            "Al no existir POSE, extrae de la persona de FONDO únicamente "
+                            "la postura corporal; descarta por completo su identidad, cara, "
+                            "rasgos, expresión y tono/subtono de piel. BASE conserva la identidad. "
+                        )
+                        + "La persona visible puede requerir retoque manual posterior."
+                    )
+            self._prepared_base_image = result["prepared_base_image"] if include_visual_maps else None
+            if include_visual_maps:
+                prepared_background = result.get("prepared_background_reference")
+                if prepared_background is not None:
+                    background_item = next(
+                        (item for item in full_order if item.get("filename") == "fondo.jpg"),
+                        None,
+                    )
+                    if background_item is not None:
+                        background_item["image"] = prepared_background
+                        background_item["label"] = (
+                            "Escenario FONDO con la persona original anonimizada; "
+                            "la IA generativa externa reconstruirá la zona oculta"
+                        )
+                skin_item = {
+                    "filename": "piel_base.jpg",
+                    "label": "Guía técnica auxiliar enmascarada de identidad facial y piel original de BASE; no usar como composición",
+                    "image": result["prepared_base_image"],
+                }
+                existing_skin = next((item for item in full_order if item.get("filename") == "piel_base.jpg"), None)
+                if existing_skin is None:
+                    full_order.append(skin_item)
+                else:
+                    existing_skin.update(skin_item)
+                if continuation:
+                    result["instruction"] = result["instruction"].replace(
+                        "No hay referencia PEINADO: conserva el cabello de BASE tal como aparece, incluida su caída natural, raya, dirección, longitud, volumen, mechones y contorno. No inventes ni rediseñes nada.",
+                        "Conserva exactamente el cabello que ya aparece en la imagen intermedia; no restaures ni rediseñes el cabello original de BASE."
+                    )
+                    result["instruction"] += (
+                        "\n- piel_base.jpg es una guía auxiliar de rostro y piel; en esta continuación no incluye el cabello. "
+                        "El cabello que aparece en IMAGEN 1 es la autoridad y debe conservarse exactamente. "
+                        "No vuelvas al peinado original de BASE ni rediseñes el cabello ya generado."
+                    )
+                pose_item = next((item for item in full_order if item.get("filename") == "pose.jpg"), None)
+                if pose_image is not None and pose_item is not None:
+                    # pose.jpg conserva la fotografía original: es la autoridad
+                    # visual de la postura. El esqueleto se adjunta por separado.
+                    pose_item["image"] = pose_image.copy()
+                    pose_item["label"] = "Fotografía original POSE — autoridad exclusiva para la postura corporal"
+                    structure_item = {
+                        "filename": "pose_esqueleto.jpg",
+                        "label": "Esqueleto técnico extraído exclusivamente de la fotografía POSE",
+                        "image": result["prepared_structure_map"],
+                    }
+                    existing_map = next((item for item in full_order if item.get("filename") == "pose_esqueleto.jpg"), None)
+                    if existing_map is None:
+                        full_order.append(structure_item)
+                    else:
+                        existing_map.update(structure_item)
+                else:
+                    structure_item = {
+                        "filename": "mapa_estructura.jpg",
+                        "label": "Mapa técnico de postura y proporciones observables de BASE",
+                        "image": result["prepared_structure_map"],
+                    }
+                    existing_map = next((item for item in full_order if item.get("filename") == "mapa_estructura.jpg"), None)
+                    if existing_map is None:
+                        full_order.append(structure_item)
+                    else:
+                        existing_map.update(structure_item)
+            prepared = result["prepared_hairstyle_reference"]
+            if hairstyle_image is not None:
+                matching = [
+                    item for item in full_order
+                    if str(item.get("filename", "")).casefold() in ("peinado.jpg", "peinado_continuacion.jpg")
+                ]
+                if matching:
+                    # No sustituir la foto completa: conserva el contexto de caída
+                    # y añade dos guías complementarias con funciones separadas.
+                    matching[0]["image"] = hairstyle_image.copy()
+                    matching[0]["label"] = "Fotografía original PEINADO — contexto completo de caída y distribución del cabello"
+                elif continuation:
+                    full_order.append({
+                        "filename": "peinado_continuacion.jpg",
+                        "label": "Fotografía original completa PEINADO para continuidad",
+                        "image": hairstyle_image.copy(),
+                    })
+                else:
+                    raise PreparationError(
+                        "PREPARACIÓN DE LA REFERENCIA PEINADO",
+                        "Hay una foto PEINADO seleccionada, pero no aparece en la lista de adjuntos.",
+                    )
+                from cambiador.preparador_peinado import prepare_hairstyle_face_grid_reference
+                generated_face = {
+                    "filename": "peinado_rostro_rejilla.jpg",
+                    "label": "Guía PEINADO: rostro pixelizado con cuadrícula regular no identificativa; el cabello permanece intacto",
+                    "image": prepare_hairstyle_face_grid_reference(hairstyle_image),
+                }
+                for generated in (generated_face,):
+                    existing = next(
+                        (item for item in full_order if item.get("filename") == generated["filename"]),
+                        None,
+                    )
+                    if existing is None:
+                        full_order.append(generated)
+                    else:
+                        existing.update(generated)
+                result["instruction"] += (
+                    "\n- peinado.jpg conserva la fotografía original completa y aporta el contexto de caída y distribución. "
+                    "peinado_cabello.jpg es la guía principal del diseño capilar, aislada y nítida. "
+                    "peinado_rostro_rejilla.jpg muestra la estructura facial solo mediante una cuadrícula pixelizada no identificativa; "
+                    "sirve para adaptar el cabello a la orientación y geometría aproximada de la cabeza, nunca para copiar la cara. "
+                    "La cuadrícula no afecta al pelo ni a la línea de nacimiento."
+                )
+                if continuation:
+                    result["instruction"] += (
+                        " Conserva el cabello ya generado en la imagen intermedia; no recuperes el cabello original de BASE."
+                    )
+            self._identity_analysis = result
+            return True
+
+        except PreparationError as exc:
+            self._identity_analysis = None
+            messagebox.showerror(
+                "No se pudo analizar la persona BASE",
+                f"{exc}\n\nNo se enviará el paquete para evitar una preparación incompleta.",
+                parent=self,
+            )
+            return False
+        except Exception as exc:
+            self._identity_analysis = None
+            messagebox.showerror(
+                "Error durante el análisis de la persona BASE",
+                f"Fallo inesperado ({type(exc).__name__}): {exc}\n\n"
+                "No se enviará el paquete para evitar una preparación incompleta.",
+                parent=self,
+            )
+            return False
+        finally:
+            self._identity_preparation_active = False
+
+
+    def _identity_instruction(self, base_only=False):
+        result = getattr(self, "_identity_analysis", None)
+        if not result:
+            return ""
+        instruction = result["instruction"]
+        if not base_only and result.get("prepared_base_image") is not None:
+            if getattr(self, "_identity_is_continuation", False):
+                prefix = (
+                    "CONTINUACIÓN: IMAGEN 1 ES EL RESULTADO INTERMEDIO DE LA PARTE ANTERIOR y es la base de composición que debes continuar. "
+                    "piel_base.jpg es únicamente una guía auxiliar de identidad facial y tono de piel original de BASE; no la uses como lienzo ni sustituyas con ella la imagen intermedia.\n\n"
+                )
+            else:
+                prefix = (
+                    "IMPORTANTE: original.jpg / mono.jpg es la fotografía BASE completa y original. Es la autoridad de composición, escena, postura y contexto visual cuando no hay otras referencias. piel_base.jpg es únicamente una guía técnica auxiliar enmascarada para reforzar identidad facial y piel; no sustituye a BASE, no es un lienzo y sus zonas grises no contienen información.\n\n"
+                )
+            instruction = prefix + instruction
+        if base_only:
+            marker = "- Cabello analizado en "
+            if marker in instruction:
+                instruction = instruction.split(marker, 1)[0]
+            instruction = instruction.replace(
+                "Consérvalos exactamente salvo que el usuario haya seleccionado "
+                "expresamente un cambio de tono/subtono; en ese caso aplica solo ese cambio y no copies el tono "
+                "de ninguna otra persona o referencia.",
+                "En este paso previo VickIA conserva exactamente el tono y subtono originales de BASE; "
+                "cualquier cambio de piel seleccionado se aplica únicamente en el flujo normal posterior."
+            )
+            instruction += (
+                "En este paso previo VickIA conserva exactamente el cabello original de BASE; "
+                "no se aplica todavía ninguna referencia PEINADO.\n"
+            )
+        return "\n\n" + instruction
     def __init__(self):
         super().__init__()
         self._start_hidden = os.environ.get("CAMBIADOR_START_HIDDEN") == "1"
@@ -630,31 +978,34 @@ class App(PromptMixin, BaseTk):
         title.grid(row=0, column=0, sticky="w", pady=(0, 8))
         bar = ttk.Frame(top)
         bar.grid(row=1, column=0, sticky="ew")
+        # Orden de trabajo: empezar, recuperar, generar y guardar; después, accesos auxiliares.
+        ttk.Button(bar, text="✨ Nuevo diseño", style="Top.TButton", command=self.clear_all).pack(side="left", padx=(0, 3))
+        ttk.Button(bar, text="🧩 Precargar", style="Top.TButton", command=self.precargar_diseno).pack(side="left", padx=(0, 3))
         self.btn = ttk.Button(
             bar, text="📋 Generar", style="Big.TButton",
             command=self.copy_instructions,
         )
         self.btn.pack(side="left", padx=(0, 10))
-        ttk.Button(bar, text="🎨 Estilo", style="Top.TButton", command=self.open_image_style_dialog).pack(side="left", padx=(0, 3))
-        ttk.Button(bar, text="🌐 Gemini", style="Top.TButton",
-                   command=lambda: __import__("webbrowser").open_new_tab("https://gemini.google.com/")).pack(side="left", padx=(0, 6))
+        ttk.Button(bar, text="💾 Guardar diseño", style="Top.TButton", command=self.save_design_as).pack(side="left", padx=(0, 3))
         ttk.Button(bar, text="Abrir Google IA", style="Top.TButton",
                    command=lambda: __import__("webbrowser").open_new_tab("https://www.google.com/webhp?hl=es")).pack(side="left", padx=(0, 6))
-        ttk.Button(bar, text="🤖 ChatGPT", style="Top.TButton",
-                   command=lambda: __import__("webbrowser").open_new_tab("https://chatgpt.com/")).pack(side="left", padx=(0, 6))
-        ttk.Button(bar, text="👁 Vista previa", style="Top.TButton", command=self.preview_prompt).pack(side="left", padx=(0, 3))
-        ttk.Button(bar, text="✨ Nuevo diseño", style="Top.TButton", command=self.clear_all).pack(side="left", padx=(0, 3))
-        # Todos los accesos superiores permanecen en una única fila compacta.
-        ttk.Button(bar, text="⚙ Ajustes", style="Top.TButton", command=self.open_initial_settings).pack(side="left", padx=(0, 3))
+        ttk.Button(bar, text="🎨 Estilo", style="Top.TButton", command=self.open_image_style_dialog).pack(side="left", padx=(0, 3))
+        ttk.Button(bar, text="🖼 Referencias actuales", style="Top.TButton",
+                   command=self.open_current_references).pack(side="left", padx=(0, 3))
         self.catalogador_button = ttk.Button(
             bar,
             text="Catalogador OK" if self.cfg.get("catalogador_exe") and Path(self.cfg.get("catalogador_exe", "")).is_file() else "Catalogador",
             style="Top.TButton", command=self.configure_catalogador,
         )
         self.catalogador_button.pack(side="left", padx=(0, 3))
-        ttk.Button(bar, text="🧩 Precargar", style="Top.TButton", command=self.precargar_diseno).pack(side="left", padx=(0, 3))
-        ttk.Button(bar, text="💾 Guardar diseño", style="Top.TButton", command=self.save_design_as).pack(side="left", padx=(0, 3))
-        # El espacio flexible separa los grupos y lleva Bitácora al extremo derecho.
+        self.recortadora_button = ttk.Button(
+            bar,
+            text="Recortadora OK" if self.cfg.get("recortadora_exe") and Path(self.cfg.get("recortadora_exe", "")).is_file() else "Recortadora",
+            style="Top.TButton", command=self.configure_recortadora,
+        )
+        self.recortadora_button.pack(side="left", padx=(0, 3))
+        ttk.Button(bar, text="⚙ Ajustes", style="Top.TButton", command=self.open_initial_settings).pack(side="left", padx=(0, 3))
+        # Bitácora permanece en el extremo derecho.
         ttk.Frame(bar).pack(side="left", fill="x", expand=True)
         ttk.Button(bar, text="📖 Bitácora", style="Top.TButton", command=self.open_bitacora).pack(side="right")
 
@@ -1135,6 +1486,8 @@ class App(PromptMixin, BaseTk):
         self.update_photo_mode_ui()
         self.update_bare_legs_option()
         self.update_scene_controls()
+        # El estado inicial limpio sirve de referencia para detectar cambios sin guardar.
+        self._saved_design_fingerprint = self._design_fingerprint()
         # La ventana principal solo aparece cuando la preparación ha terminado
         # y se han cumplido al menos 3 segundos desde que se mostró la precarga.
         if self._start_hidden:
@@ -1541,6 +1894,162 @@ class App(PromptMixin, BaseTk):
         self.catalogador_button.configure(text="Catalogador OK")
         self.status.configure(text="Catalogador vinculado correctamente.")
 
+    def configure_recortadora(self):
+        """Vincula Recortadora Convertible.exe o abre directamente la aplicación ya vinculada."""
+        current = self.cfg.get("recortadora_exe", "")
+        if current and Path(current).is_file() and Path(current).name.casefold() == "recortadora convertible.exe":
+            try:
+                subprocess.Popen([str(Path(current).resolve())], cwd=str(Path(current).resolve().parent))
+                self.status.configure(text="Recortadora Convertible abierta. Cambiador sigue disponible.")
+            except Exception as exc:
+                messagebox.showerror("No se pudo abrir Recortadora", str(exc), parent=self)
+            return
+
+        installed = messagebox.askyesno(
+            "Recortadora",
+            "¿Tienes instalada Recortadora Convertible?",
+            parent=self, default="no",
+        )
+        if not installed:
+            self.cfg["recortadora_instalada"] = False
+            self.cfg.pop("recortadora_exe", None)
+            if save_config(self.cfg):
+                self.recortadora_button.configure(text="Recortadora")
+                self.status.configure(text="Recortadora: no vinculada.")
+            return
+
+        selected = filedialog.askopenfilename(
+            parent=self,
+            title="Selecciona Recortadora Convertible.exe",
+            initialdir=str(Path(current).parent) if current and Path(current).parent.is_dir() else str(Path.home()),
+            filetypes=[("Recortadora Convertible", "Recortadora Convertible.exe"), ("Ejecutables", "*.exe")],
+        )
+        if not selected:
+            return
+        exe = Path(selected).resolve()
+        if not exe.is_file() or exe.name.casefold() != "recortadora convertible.exe":
+            messagebox.showerror(
+                "No se pudo vincular Recortadora",
+                "Selecciona el archivo exacto «Recortadora Convertible.exe».",
+                parent=self,
+            )
+            return
+        self.cfg["recortadora_instalada"] = True
+        self.cfg["recortadora_exe"] = str(exe)
+        if not save_config(self.cfg):
+            messagebox.showerror("Recortadora", "No se pudo guardar la vinculación.", parent=self)
+            return
+        self.recortadora_button.configure(text="Recortadora OK")
+        self.status.configure(text="Recortadora vinculada. Pulsa «Recortadora OK» para abrirla.")
+        messagebox.showinfo(
+            "Recortadora vinculada",
+            "Recortadora Convertible se ha vinculado correctamente.",
+            parent=self,
+        )
+
+    def _current_reference_items(self):
+        """Devuelve exclusivamente las imágenes que están cargadas en el diseño actual."""
+        items = []
+        for key, slot in self.slots.items():
+            if key in ("tatuajes", "maquillaje"):
+                continue
+            image = getattr(slot, "image", None)
+            if image is not None:
+                title = dict(SLOTS).get(key, key.replace("_", " ").title())
+                items.append((title, image))
+        if self.skin_reference_image is not None:
+            items.append(("Referencia auxiliar de piel", self.skin_reference_image))
+        for index, item in enumerate(self.accessories, 1):
+            if item.get("image") is not None:
+                label = item.get("label") or item.get("kind") or f"Accesorio {index}"
+                items.append((f"Accesorio · {label}", item["image"]))
+        for index, item in enumerate(self.tattoos, 1):
+            if item.get("image") is not None:
+                label = item.get("detail") or item.get("location") or f"Tatuaje {index}"
+                items.append((f"Tatuaje · {label}", item["image"]))
+        for index, item in enumerate(self.makeup_references, 1):
+            if item.get("image") is not None:
+                label = item.get("label") or f"Maquillaje {index}"
+                items.append((f"Maquillaje · {label}", item["image"]))
+        return items
+
+    def _copy_current_reference(self, image, label):
+        """Copia la imagen de referencia como imagen de Windows, lista para pegar."""
+        try:
+            from cambiador.portapapeles import publish_image_to_clipboard
+            publish_image_to_clipboard(image)
+            self.status.configure(text=f"Referencia copiada: {label}. Ya puedes pegarla en Google IA.")
+        except Exception as exc:
+            messagebox.showerror("No se pudo copiar la referencia", str(exc), parent=self)
+
+    def open_current_references(self):
+        """Muestra en una ventana compacta únicamente las referencias cargadas."""
+        items = self._current_reference_items()
+        win = tk.Toplevel(self)
+        win.title("Referencias actuales")
+        win.transient(self)
+        rows_needed = max(1, (len(items) + 2) // 3)
+        window_height = max(240, min(520, 150 + rows_needed * 145))
+        win.minsize(430, 240)
+        win.geometry(f"500x{window_height}")
+        win.columnconfigure(0, weight=1)
+        win.rowconfigure(1, weight=1)
+
+        ttk.Label(
+            win,
+            text="Aquí tienes las fotos por si Google necesita ayuda",
+            font=("Segoe UI", 10, "bold"),
+            anchor="center",
+            wraplength=460,
+        ).grid(row=0, column=0, sticky="ew", padx=12, pady=(12, 8))
+
+        body = ttk.Frame(win, padding=(10, 0, 10, 4))
+        body.grid(row=1, column=0, sticky="nsew")
+        body.columnconfigure(0, weight=1)
+        body.rowconfigure(0, weight=1)
+        canvas = tk.Canvas(body, highlightthickness=0, borderwidth=0)
+        scrollbar = ttk.Scrollbar(body, orient="vertical", command=canvas.yview)
+        canvas.configure(yscrollcommand=scrollbar.set)
+        canvas.grid(row=0, column=0, sticky="nsew")
+        scrollbar.grid(row=0, column=1, sticky="ns")
+        grid = ttk.Frame(canvas)
+        window_id = canvas.create_window((0, 0), window=grid, anchor="nw")
+
+        def sync_grid(_event=None):
+            canvas.itemconfigure(window_id, width=canvas.winfo_width())
+            canvas.configure(scrollregion=canvas.bbox("all"))
+
+        grid.bind("<Configure>", sync_grid)
+        canvas.bind("<Configure>", sync_grid)
+
+        if not items:
+            ttk.Label(grid, text="No hay referencias subidas en este diseño.").grid(
+                row=0, column=0, padx=12, pady=18, sticky="w"
+            )
+        else:
+            for index, (label, image) in enumerate(items):
+                row, column = divmod(index, 3)
+                card = ttk.LabelFrame(grid, text=label, padding=5)
+                card.grid(row=row, column=column, padx=4, pady=4, sticky="nsew")
+                thumbnail = image.copy().convert("RGB")
+                thumbnail.thumbnail((132, 96), Image.Resampling.LANCZOS)
+                photo = ImageTk.PhotoImage(thumbnail, master=win)
+                preview = ttk.Label(card, image=photo, anchor="center")
+                preview.image = photo
+                preview.pack(fill="both", expand=True, pady=(0, 4))
+                ttk.Button(
+                    card, text="Copiar",
+                    command=lambda ref_image=image, ref_label=label: self._copy_current_reference(ref_image, ref_label),
+                ).pack(fill="x")
+            for column in range(3):
+                grid.columnconfigure(column, weight=1, uniform="reference_cards")
+
+        footer = ttk.Frame(win, padding=(10, 6, 10, 10))
+        footer.grid(row=2, column=0, sticky="ew")
+        ttk.Button(footer, text="Volver", command=win.destroy).pack(anchor="center")
+        win.bind("<Escape>", lambda _event: win.destroy())
+        self._center_window(win, self)
+
     def _catalogador_destination(self, exe_value=None):
         """Obtiene la carpeta de destino correspondiente en Catalogador."""
         exe_value = exe_value or self.cfg.get("catalogador_exe", "")
@@ -1754,44 +2263,73 @@ class App(PromptMixin, BaseTk):
             "images": sorted(images),
         }, images
 
+    def _design_fingerprint(self):
+        """Calcula una huella estable del contenido editable y de todas sus imágenes."""
+        state, images = self._design_state()
+        digest = hashlib.sha256(
+            json.dumps(state, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")
+        )
+        for name in sorted(images):
+            digest.update(name.encode("utf-8"))
+            digest.update(images[name])
+        return digest.hexdigest()
+
+    def _has_unsaved_design_changes(self):
+        """Compara el diseño visible con el último estado guardado o precargado."""
+        saved = getattr(self, "_saved_design_fingerprint", None)
+        if saved is None:
+            return True
+        try:
+            return self._design_fingerprint() != saved
+        except Exception:
+            # Ante cualquier duda se protege el trabajo y se pregunta antes de borrarlo.
+            return True
+
     def save_design_as(self):
         """Guarda el diseño actual con un nombre elegido por el usuario."""
         from cambiador.disenos import write_design_archive
         root_value = self.cfg.get("directorios", {}).get("disenos", str(app_folder() / "Diseños"))
         if not root_value:
             messagebox.showerror("Guardar diseño", "No hay una carpeta de Diseños configurada.", parent=self)
-            return
+            return False
         name = _CambiadorQueryString(
             "Guardar diseño",
             "Escribe un nombre para este diseño:",
             parent=self,
         ).result
         if name is None:
-            return
+            return False
         name = re.sub(r'[<>:"/\\|?*]+', "_", name).strip(" ._")
         if not name:
             messagebox.showwarning("Nombre no válido", "Escribe un nombre de diseño válido.", parent=self)
-            return
+            return False
         root = Path(root_value).expanduser()
-        root.mkdir(parents=True, exist_ok=True)
+        try:
+            root.mkdir(parents=True, exist_ok=True)
+        except Exception as exc:
+            messagebox.showerror("No se pudo guardar el diseño", str(exc), parent=self)
+            return False
         path = root / f"{name}.cdesign"
         if path.exists() and not messagebox.askyesno(
             "Sobrescribir diseño",
             f"Ya existe «{name}». ¿Quieres reemplazarlo?",
             parent=self, default="no",
         ):
-            return
+            return False
         state, images = self._design_state()
         try:
             write_design_archive(path, state, images)
+            self._saved_design_fingerprint = self._design_fingerprint()
             self.status.configure(text=f"Diseño guardado: {path.name}")
             messagebox.showinfo(
                 "Diseño guardado",
                 "Diseño guardado.",
                 parent=self,
             )
+            return True
         except Exception as exc:
             messagebox.showerror("No se pudo guardar el diseño", str(exc), parent=self)
+            return False
 
     def save_current_design(self):
         """Guarda una única receta completa antes de preparar paquetes o partes."""
@@ -2068,7 +2606,7 @@ class App(PromptMixin, BaseTk):
                 messagebox.showerror(
                     "No se pudo guardar el diseño",
                     "No se ha podido crear el archivo del diseño. El paquete de fotografías "
-                    "se conservará para que no pierdas el trabajo.\\n\\n"
+                    "se conservará para que no pierdas el trabajo.\n\n"
                     f"Detalle: {exc}",
                     parent=win,
                 )
@@ -2183,7 +2721,7 @@ class App(PromptMixin, BaseTk):
                     except Exception as exc:
                         messagebox.showerror(
                             "No se pudo cambiar el nombre",
-                            f"El diseño sigue guardado con su nombre automático.\\n\\n{exc}",
+                            f"El diseño sigue guardado con su nombre automático.\n\n{exc}",
                             parent=win,
                         )
                         return
@@ -2195,7 +2733,7 @@ class App(PromptMixin, BaseTk):
                     except Exception as exc:
                         messagebox.showerror(
                             "No se pudo adjuntar la fotografía",
-                            f"El diseño se ha conservado, pero no se pudo adjuntar la foto.\\n\\n{exc}",
+                            f"El diseño se ha conservado, pero no se pudo adjuntar la foto.\n\n{exc}",
                             parent=win,
                         )
                         return
@@ -2402,6 +2940,7 @@ class App(PromptMixin, BaseTk):
             self.update_crop_mode_ui()
             self.update_reduction_checkbox()
             self._undo_snapshot = None
+            self._saved_design_fingerprint = self._design_fingerprint()
             self.status.configure(text=f"Diseño precargado: {Path(selected).name}. Puedes editarlo y generar uno nuevo.")
         except Exception as exc:
             messagebox.showerror("No se pudo precargar el diseño", f"El archivo no se ha aplicado.\n\nDetalle: {exc}", parent=self)
@@ -3470,15 +4009,58 @@ class App(PromptMixin, BaseTk):
         win.protocol("WM_DELETE_WINDOW", close_settings)
         win.bind("<Escape>", lambda _event: close_settings())
 
+    def _confirm_unsaved_design_before_new(self):
+        """Presenta acciones explícitas para guardar, descartar o cancelar."""
+        win = tk.Toplevel(self)
+        win.title("Cambios sin guardar")
+        win.transient(self)
+        win.resizable(False, False)
+        result = tk.StringVar(master=win, value="cancel")
+        frame = ttk.Frame(win, padding=16)
+        frame.pack(fill="both", expand=True)
+        ttk.Label(
+            frame,
+            text="Hay cambios sin guardar. ¿Quieres guardar el diseño actual antes de empezar uno nuevo?",
+            wraplength=390,
+            justify="center",
+        ).pack(fill="x", pady=(0, 14))
+
+        buttons = ttk.Frame(frame)
+        buttons.pack(fill="x")
+
+        def finish(choice):
+            result.set(choice)
+            win.destroy()
+
+        ttk.Button(
+            buttons, text="Guardar y empezar nuevo",
+            command=lambda: finish("save"),
+        ).pack(fill="x", pady=2)
+        ttk.Button(
+            buttons, text="Empezar sin guardar",
+            command=lambda: finish("discard"),
+        ).pack(fill="x", pady=2)
+        ttk.Button(
+            buttons, text="Cancelar",
+            command=lambda: finish("cancel"),
+        ).pack(fill="x", pady=(6, 0))
+        win.protocol("WM_DELETE_WINDOW", lambda: finish("cancel"))
+        win.bind("<Escape>", lambda _event: finish("cancel"))
+        self._center_window(win, self)
+        win.grab_set()
+        self.wait_variable(result)
+        return result.get()
+
     def clear_all(self):
-        """Comienza un diseño nuevo, tras confirmar la operación."""
-        if not messagebox.askyesno(
-            "Nuevo diseño",
-            "¿Seguro que quieres empezar un diseño nuevo?\n\nSe borrará el trabajo actual.",
-            parent=self,
-            default="no",
-        ):
-            return
+        """Comienza un diseño nuevo y protege los cambios que aún no se han guardado."""
+        if self._has_unsaved_design_changes():
+            choice = self._confirm_unsaved_design_before_new()
+            if choice == "cancel":
+                return
+            if choice == "save" and not self.save_design_as():
+                # Si el usuario cancela el guardado o este falla, se conserva el diseño actual.
+                return
+        # Si no hay cambios pendientes, se inicia el diseño nuevo sin un aviso innecesario.
         # Leer el JSON en este momento para respetar los ajustes iniciales
         # que el usuario haya editado manualmente desde el último inicio.
         try:
@@ -3582,6 +4164,7 @@ class App(PromptMixin, BaseTk):
         self.active_slot = None
         self.save_scene_settings()
         self.status.configure(text="Diseño nuevo iniciado.")
+        self._saved_design_fingerprint = self._design_fingerprint()
 
     def save_scene_settings(self):
         """Guarda inmediatamente las opciones de integración de escena."""
@@ -3809,9 +4392,14 @@ class App(PromptMixin, BaseTk):
         frame.pack(fill="both", expand=True)
         image_label = ttk.Label(frame)
         image_label.pack(pady=(0, 10))
+        progress_message = (
+            "Cambiador está preparando el flujo normal y sus mapas técnicos..."
+            if getattr(self, "_skip_vickia_preparation", True)
+            else "Cambiador está preparando el paso previo VickIA..."
+        )
         ttk.Label(
             frame,
-            text="VickIA está preparando la generación. Enseguida tendrás las instrucciones listas…",
+            text=progress_message,
             wraplength=420, justify="center",
             font=("Segoe UI", 10, "bold"),
         ).pack(fill="x")
@@ -3875,6 +4463,12 @@ class App(PromptMixin, BaseTk):
             messagebox.showwarning("Falta la foto", "Sube primero la fotografía de PERSONA.", parent=self)
             getattr(self, "_close_generation_wait", lambda: None)()
             return
+        # Copias maestras: las referencias pueden desaparecer temporalmente al dividir paquetes.
+        self._generation_base_image = self.slots["base"].image.copy()
+        self._generation_hairstyle_reference = self.slots["peinado"].image.copy() if self.slots["peinado"].image is not None else None
+        self._generation_pose_reference = self.slots["pose"].image.copy() if self.slots["pose"].image is not None else None
+        self._generation_background_reference = self.slots["fondo"].image.copy() if self.slots["fondo"].image is not None else None
+        self._generation_has_hairstyle = self._generation_hairstyle_reference is not None
         self._skip_vickia_preparation = not messagebox.askyesno(
             "Modo VickIA?",
             "¿Quieres activar el protocolo de preparación VickIA antes de generar?",
@@ -4078,8 +4672,28 @@ class App(PromptMixin, BaseTk):
 
         reference_count = len(references)
         total_photo_count = reference_count + 1
-        first_capacity, continuation_capacity = attachment_reference_capacities()
-        if reference_count <= first_capacity:
+        pose_visual_reserve = 0
+        first_capacity, continuation_capacity = attachment_reference_capacities(
+            first_reserved_attachments=2 + pose_visual_reserve,
+            continuation_reserved_attachments=0,
+        )
+        # Si hay ropa/calzado o detalles seleccionados, mantener la cadena
+        # funcional aunque quepa todo en un único envío. La capacidad solo
+        # decide si hay que dividir adjuntos dentro de una fase; nunca mezcla
+        # PERSONA, VESTUARIO y DETALLES en una sola generación.
+        reference_descriptors = " ".join(
+            str(item.get("filename", "")) + " " + str(item.get("label", ""))
+            for item in references
+        ).casefold()
+        has_later_phase_references = any(
+            token in reference_descriptors
+            for token in (
+                "ropa", "prenda", "vestuario", "calzado", "zapato",
+                "uñas", "unas_", "nail", "accesorio", "complemento",
+                "tatuaje", "maquillaje", "extra",
+            )
+        )
+        if reference_count <= first_capacity and not has_later_phase_references:
             return self._copy_instructions_single()
         remaining = reference_count - first_capacity
         part_count = 1 + (remaining + continuation_capacity - 1) // continuation_capacity
@@ -4140,11 +4754,49 @@ class App(PromptMixin, BaseTk):
         save_config(self.cfg)
 
         try:
-            parts = self.build_prompts_multi_phase(full_order)
+            self._progress_package_label = "Preparando paquete común"
+            self._set_busy_message("Preparando paquete común — analizando rostro e identidad de BASE…")
+            if not self._prepare_identity_for_generation(full_order, include_visual_maps=True):
+                return
+            pose_visual_reserve = 1 if pose_expected else 0
+            # En este punto las referencias técnicas generadas (mapa, piel y
+            # pose_visual.jpg) ya están incorporadas a full_order. Se cuentan
+            # como referencias normales; volver a reservarlas reduce la capacidad
+            # dos veces y provoca un falso exceso al validar las partes.
+            parts = self.build_prompts_multi_phase(
+                full_order,
+                first_reserved_attachments=0,
+                # Cada continuación vuelve a preparar piel_base.jpg,
+                # mapa_estructura.jpg y, si procede, peinado_continuacion.jpg.
+                # Reservar esos tres huecos antes de dividir evita que el
+                # segundo análisis haga crecer una parte por encima del límite.
+                continuation_reserved_attachments=0,
+            )
+            refreshed_parts = []
+            for phase_index, (prompt, order) in enumerate(parts, start=1):
+                if phase_index == 1:
+                    # El análisis facial, la máscara de piel BASE y las REALITY
+                    # RULES se preparan una sola vez y se adjuntan en PERSONA.
+                    prompt = prompt + self._identity_instruction()
+                else:
+                    # La imagen 1 de cada continuación es el resultado REAL de la
+                    # fase anterior. No volver a analizar BASE ni reintroducir sus
+                    # mapas: eso rompería la continuidad visual.
+                    prompt += (
+                        "\n\nCONTINUIDAD DE REALITY RULES: sigue aplicando íntegramente "
+                        "todas las REALITY RULES y reglas de fidelidad recibidas en la parte 1: PERSONA. "
+                        "No las sustituyas ni las relajes. Conserva identidad, rostro, tono y subtono "
+                        "de piel, anatomía, proporciones, pose y escena ya resueltos en la imagen 1. "
+                        "Edita únicamente las categorías seleccionadas en esta parte y conserva "
+                        "todo lo demás sin cambios."
+                    )
+                refreshed_parts.append((prompt, order))
+            parts = refreshed_parts
             if len(parts) < 2:
                 raise RuntimeError("La generación no necesita dividirse en varias partes.")
-            flattened = [item["filename"] for _prompt, order in parts for item in order]
-            expected = [item["filename"] for item in full_order]
+            flattened = [item["filename"] for _prompt, order in parts for item in order if item.get("filename") not in {"mapa_estructura.jpg", "pose_esqueleto.jpg", "piel_base.jpg", "peinado_continuacion.jpg", "peinado_cabello.jpg", "peinado_rostro_rejilla.jpg"}]
+            generated_reference_names = {"mapa_estructura.jpg", "pose_esqueleto.jpg", "piel_base.jpg", "peinado_continuacion.jpg", "peinado_cabello.jpg", "peinado_rostro_rejilla.jpg"}
+            expected = [item["filename"] for item in full_order if item.get("filename") not in generated_reference_names]
             # La referencia pose.jpg puede adelantarse deliberadamente a la parte 1.
             # Validamos que se conserven todas las referencias, sin exigir el orden previo.
             if sorted(flattened) != sorted(expected):
@@ -4163,7 +4815,12 @@ class App(PromptMixin, BaseTk):
                     "La referencia de pose está activada, pero pose.jpg no se conserva exactamente "
                     "una vez al repartir las fotografías entre las partes."
                 )
-            first_capacity, continuation_capacity = attachment_reference_capacities()
+            # Igual que en el planificador: las referencias técnicas ya forman
+            # parte de cada order y no deben descontarse de nuevo como reservas.
+            first_capacity, continuation_capacity = attachment_reference_capacities(
+                first_reserved_attachments=0,
+                continuation_reserved_attachments=0,
+            )
             for index, (_prompt, order) in enumerate(parts):
                 reference_limit = first_capacity if index == 0 else continuation_capacity
                 if len(order) > reference_limit:
@@ -4183,7 +4840,8 @@ class App(PromptMixin, BaseTk):
                 phase_dir = package_dir / f"Parte_{part_number}"
                 phase_dir.mkdir(parents=True, exist_ok=False)
                 phase_dirs.append(phase_dir)
-                self.write_general_visual_rules_files(phase_dir)
+                if part_number == 1:
+                    self.write_general_visual_rules_files(phase_dir)
                 if part_number == 1:
                     base_filename = (
                         "original.jpg" if self.base_is_normal or self._is_persona_nail_only_request() else "mono.jpg"
@@ -4212,17 +4870,55 @@ class App(PromptMixin, BaseTk):
         except Exception:
             pass
         self.status.configure(text=f"{len(parts)} partes preparadas en: {package_dir}")
-        self._show_multi_phase_window(package_dir, phase_dirs, parts)
+        phase_names = getattr(self, "_last_multi_phase_names", [])
+        step_labels = []
+        for index, (_prompt, order) in enumerate(parts):
+            phase_name = phase_names[index] if index < len(phase_names) else f"PARTE {index + 1}"
+            names = [str(item.get("filename", "")).casefold() for item in order]
+            labels = [str(item.get("label", "")).casefold() for item in order]
+            joined = " ".join(names + labels)
+            if phase_name == "PERSONA":
+                categories = ["BASE"]
+                for token, label in (
+                    ("pose", "POSE"), ("fondo", "FONDO"), ("peinado", "PEINADO"),
+                    ("expres", "EXPRESIÓN"),
+                ):
+                    if token in joined and label not in categories:
+                        categories.append(label)
+            elif phase_name == "VESTUARIO":
+                categories = []
+                if any(token in joined for token in ("ropa", "prenda", "vestuario")):
+                    categories.append("ROPA")
+                if any(token in joined for token in ("calzado", "zapato", "footwear")):
+                    categories.append("CALZADO")
+                if not categories:
+                    categories = ["ROPA y CALZADO"]
+            else:
+                categories = []
+                if any(token in joined for token in ("uñas", "unas_", "nail")):
+                    categories.append("UÑAS")
+                if any(token in joined for token in ("accesorio", "complemento", "gafas", "collar", "pulsera", "anillo", "bolso")):
+                    categories.append("ACCESORIOS")
+                if any(token in joined for token in ("tatuaje", "maquillaje", "extra")):
+                    categories.append("EXTRAS")
+                if not categories:
+                    categories = ["EXTRAS"]
+            detail = ", ".join(categories)
+            step_labels.append(f"Copiar PARTE {index + 1}: {phase_name} ({detail})")
+        self._show_multi_phase_window(package_dir, phase_dirs, parts, step_labels=step_labels)
 
-    def _copy_phase_to_clipboard(self, phase_dir, prompt, references, step_number):
+    def _copy_phase_to_clipboard(self, phase_dir, prompt, references, step_number, manual_step_numbers=(1,)):
         """Copia el prompt y las fotografías de una parte en el orden exacto del mensaje."""
         try:
             if os.name == "nt":
                 files = []
                 rules_path = phase_dir / "Manual_PERSONA.txt"
-                if not rules_path.is_file():
-                    raise OSError("Falta Manual_PERSONA.txt en esta parte.")
-                files.append(str(rules_path))
+                if step_number in manual_step_numbers:
+                    if not rules_path.is_file():
+                        raise OSError("Falta Manual_PERSONA.txt en la primera parte del flujo normal.")
+                    files.append(str(rules_path))
+                elif rules_path.is_file():
+                    raise OSError("Las partes 2 y 3 no deben repetir Manual_PERSONA.txt.")
                 base_path = next(
                     (phase_dir / name for name in ("original.jpg", "mono.jpg")
                      if (phase_dir / name).is_file()),
@@ -4230,7 +4926,7 @@ class App(PromptMixin, BaseTk):
                 )
                 if base_path is not None:
                     files.append(str(base_path))
-                elif step_number == 1:
+                elif step_number in manual_step_numbers:
                     raise OSError("Falta la fotografía BASE del paso inicial.")
                 for item in references:
                     reference_path = phase_dir / item["filename"]
@@ -4272,7 +4968,7 @@ class App(PromptMixin, BaseTk):
 
     def _show_multi_phase_window(
         self, package_dir, phase_dirs, parts, step_labels=None,
-        window_title=None, intro_text=None,
+        window_title=None, intro_text=None, manual_step_numbers=(1,),
     ):
         """Ventana con un botón por fase y continuación secuencial hasta la última."""
         self._multi_phase_total_parts = len(parts)
@@ -4293,10 +4989,9 @@ class App(PromptMixin, BaseTk):
         ttk.Label(
             win,
             text=(intro_text or (
-                "Cada parte incluye el Manual PERSONA completo y las instrucciones específicas que corresponden a esa fase. "
-                "Copia y envía la parte 1 en la conversación de la IA. Cuando recibas la imagen intermedia, copia y envía "
-                "la siguiente parte en esa conversación o, si cambias de conversación, adjunta primero el resultado real de la fase anterior. "
-                "No adjuntes la BASE original como sustituto del resultado anterior: la IA debe continuar desde la imagen correcta."
+                "La parte 1: PERSONA incluye el Manual PERSONA completo y las REALITY RULES. Las partes 2: VESTUARIO y 3: DETALLES no repiten el manual: ordenan mantener esas mismas reglas durante las generaciones siguientes. "
+                "Envía cada parte en orden y continúa en la misma conversación. Si cambias de conversación, adjunta como primera imagen el resultado real de la fase anterior. "
+                "No uses la BASE original como sustituto de la imagen intermedia: cada fase posterior debe continuar desde el resultado anterior."
             )),
             wraplength=455, justify="center",
         ).pack(padx=18, pady=(0, 12))
@@ -4331,7 +5026,8 @@ class App(PromptMixin, BaseTk):
                 buttons_frame,
                 text=(step_labels[index] if step_labels and index < len(step_labels) else f"Copiar parte {index + 1}"),
                 command=lambda i=index: self._copy_phase_to_clipboard(
-                    phase_dirs[i], parts[i][0], parts[i][1], i + 1
+                    phase_dirs[i], parts[i][0], parts[i][1], i + 1,
+                    manual_step_numbers=manual_step_numbers,
                 ),
             ).pack(fill="x", pady=3)
             copy_label = ttk.Label(buttons_frame, text="", anchor="center", justify="center")
@@ -4491,17 +5187,33 @@ class App(PromptMixin, BaseTk):
         }
         save_config(self.cfg)
 
-        # VickIA es un paso previo independiente. Para construir el flujo normal,
-        # activa exactamente la misma ruta de prompts que se usa cuando VickIA no se elige.
+        self._progress_package_label = "Preparando paquete VickIA"
+        self._set_busy_message("Preparando paquete VickIA — analizando rostro e identidad de BASE…")
+        # Preparar identidad, mapas técnicos y guías de PEINADO exactamente
+        # igual que en el flujo normal. Estas referencias se incorporan a
+        # full_order y el planificador las cuenta como adjuntos reales: no se
+        # deben volver a reservar huecos artificiales.
+        if not self._prepare_identity_for_generation(
+            full_order, include_hairstyle=True, include_visual_maps=True
+        ):
+            return
+
+        self._set_busy_message("Preparando paquete VickIA — organizando escenario, referencias e instrucciones…")
+        # VickIA es un paso previo independiente. El flujo normal posterior
+        # reutiliza el mismo plan de adjuntos que ya funciona sin VickIA.
         original_skip_vickia = getattr(self, "_skip_vickia_preparation", True)
         try:
             self._skip_vickia_preparation = True
-            composition_parts = self.build_prompts_multi_phase(full_order)
+            composition_parts = self.build_prompts_multi_phase(
+                full_order,
+                first_reserved_attachments=0,
+                continuation_reserved_attachments=0,
+            )
         except Exception as e:
             getattr(self, "_close_generation_wait", lambda: None)()
             messagebox.showerror(
                 "No se pudo preparar el flujo normal",
-                f"No se han podido construir las partes normales de generación.\\n\\nDetalle: {e}",
+                f"No se han podido construir las partes normales de generación.\n\nDetalle: {e}",
                 parent=self,
             )
             return
@@ -4859,6 +5571,7 @@ class App(PromptMixin, BaseTk):
 
         try:
             preparation_prompt = self.add_general_visual_rules_instruction(preparation_prompt)
+            preparation_prompt += self._identity_instruction(base_only=True)
             package_dir = create_model_package(self.cfg)
             self._pending_package_cleanup = package_dir
             phase_dirs = []
@@ -4894,14 +5607,27 @@ class App(PromptMixin, BaseTk):
             # Después del paso previo VickIA, cada parte normal arranca de BASE
             # original. No se adjunta ni se menciona el resultado de VickIA.
             for index, (normal_prompt, order) in enumerate(composition_parts, start=1):
+                package_label = "Preparando paquete común" if index == 1 else f"Preparando paquete común {index}"
+                self._progress_package_label = package_label
+                self._set_busy_message(f"{package_label} — analizando de nuevo rostro, identidad y referencias…")
+                # Cada fase normal es un envío independiente: repetir el
+                # análisis facial/identidad sobre la fotografía BASE antes de cada uno.
+                if not self._prepare_identity_for_generation(order, continuation=(index > 1)):
+                    raise RuntimeError(
+                        f"No se pudo repetir el análisis de identidad para la parte normal {index}."
+                    )
+                normal_prompt += self._identity_instruction()
                 filenames = [str(item["filename"]) for item in order]
                 if len(filenames) != len(set(filenames)):
                     raise RuntimeError(f"La parte normal {index} contiene referencias duplicadas.")
                 phase_dir = package_dir / f"Flujo_normal_{index}"
                 phase_dir.mkdir(parents=True, exist_ok=False)
                 phase_dirs.append(phase_dir)
-                self.write_general_visual_rules_files(phase_dir)
+                # REALITY RULES y Manual_PERSONA se adjuntan una sola vez,
+                # en la primera parte del flujo normal. Las continuaciones los
+                # heredan mediante las instrucciones explícitas de continuidad.
                 if index == 1:
+                    self.write_general_visual_rules_files(phase_dir)
                     self.slots["base"].image.convert("RGB").save(
                         phase_dir / "original.jpg",
                         "JPEG", quality=100, subsampling=0, optimize=True,
@@ -4925,12 +5651,12 @@ class App(PromptMixin, BaseTk):
             # Conservar el paquete parcial para no perder los archivos que sí se guardaron.
             package_note = ""
             if "package_dir" in locals() and package_dir.exists():
-                package_note = f"\\n\\nSe conserva el paquete parcial en:\\n{package_dir}"
-            log_note = f"\\n\\nRegistro técnico completo:\\n{log_path}" if log_path else ""
+                package_note = f"\n\nSe conserva el paquete parcial en:\n{package_dir}"
+            log_note = f"\n\nRegistro técnico completo:\n{log_path}" if log_path else ""
             messagebox.showerror(
                 "No se pudo preparar PERSONA",
                 "No se han podido guardar la preparación y la composición completa. "
-                "El error se ha registrado para localizar la operación que falla.\\n\\n"
+                "El error se ha registrado para localizar la operación que falla.\n\n"
                 f"Detalle: {e}" + package_note + log_note,
                 parent=self,
             )
@@ -4944,20 +5670,63 @@ class App(PromptMixin, BaseTk):
         self.status.configure(
             text=f"PERSONA: paso previo independiente + {len(composition_parts)} parte(s) del flujo normal: {package_dir}"
         )
+        # En VickIA se reutiliza el mismo criterio descriptivo que en el modo normal:
+        # cada botón enumera las categorías reales incluidas en sus adjuntos.
+        first_categories = ["BASE"]
+        if is_vestido:
+            first_categories.append("ESCENARIO VICKIA")
+            if preparation_clothing_refs:
+                first_categories.append("ROPA")
+            if presentation_references:
+                first_categories.append("PEINADO" if scene == "Peluquería" else "UÑAS")
+        else:
+            first_categories.append("PREPARACIÓN CHROMA")
         labels = [
-            "Copiar PERSONA — paso previo VickIA" if is_vestido else "Copiar PERSONA — preparación chroma"
-        ] + [
-            "Copiar PERSONA — flujo normal (BASE original)" if index == 1
-            else f"Copiar PERSONA — continuación normal {index}"
-            for index in range(1, len(composition_parts) + 1)
+            "Copiar PERSONA — paso previo VickIA (" + ", ".join(first_categories) + ")"
+            if is_vestido else
+            "Copiar PERSONA — preparación chroma (" + ", ".join(first_categories) + ")"
         ]
+        phase_names = getattr(self, "_last_multi_phase_names", [])
+        for index, (_prompt, order) in enumerate(composition_parts):
+            phase_name = phase_names[index] if index < len(phase_names) else f"PARTE {index + 1}"
+            names = [str(item.get("filename", "")).casefold() for item in order]
+            item_labels = [str(item.get("label", "")).casefold() for item in order]
+            joined = " ".join(names + item_labels)
+            if phase_name == "PERSONA":
+                categories = ["BASE"]
+                for token, label in (
+                    ("pose", "POSE"), ("fondo", "FONDO"), ("peinado", "PEINADO"),
+                    ("expres", "EXPRESIÓN"),
+                ):
+                    if token in joined and label not in categories:
+                        categories.append(label)
+            elif phase_name == "VESTUARIO":
+                categories = []
+                if any(token in joined for token in ("ropa", "prenda", "vestuario")):
+                    categories.append("ROPA")
+                if any(token in joined for token in ("calzado", "zapato", "footwear")):
+                    categories.append("CALZADO")
+                if not categories:
+                    categories = ["ROPA y CALZADO"]
+            else:
+                categories = []
+                if any(token in joined for token in ("uñas", "unas_", "nail")):
+                    categories.append("UÑAS")
+                if any(token in joined for token in ("accesorio", "complemento", "gafas", "collar", "pulsera", "anillo", "bolso")):
+                    categories.append("ACCESORIOS")
+                if any(token in joined for token in ("tatuaje", "maquillaje", "extra")):
+                    categories.append("EXTRAS")
+                if not categories:
+                    categories = ["EXTRAS"]
+            detail = ", ".join(categories)
+            labels.append(f"Copiar PARTE {index + 1}: {phase_name} ({detail})")
         if is_vestido:
             intro = (
                 "Primero copia «PERSONA — paso previo VickIA» y envíalo en una conversación independiente para realizar únicamente la composición previa de VickIA. "
                 "Cuando termine ese paso, VickIA desaparece del proceso: NO adjuntes su resultado al flujo normal, no lo uses como BASE ni como referencia de identidad. "
-                "Después copia «PERSONA — flujo normal (BASE original)» y comienza una generación normal nueva con la fotografía BASE original y las referencias habituales. "
+                "Después utiliza los botones descriptivos de las partes del flujo normal, que indican las referencias que contiene cada envío (BASE, POSE, FONDO, PEINADO, ROPA, CALZADO, UÑAS y demás categorías seleccionadas), y comienza una generación nueva con la fotografía BASE completa original. Cambiador adjunta piel_base.jpg como guía auxiliar enmascarada de identidad y piel, sin sustituir la fotografía original. "
                 "El flujo normal es exactamente el mismo que se utiliza cuando no se activa VickIA; no contiene personajes, escenarios, imágenes ni instrucciones de VickIA. "
-                "Si hay varias partes normales, continúa únicamente con los resultados de esas partes normales, nunca con la imagen del paso previo VickIA."
+                "Los botones de las partes normales reutilizan el mismo criterio descriptivo que el modo normal; continúa únicamente con los resultados de esas partes normales, nunca con la imagen del paso previo VickIA."
             )
         else:
             intro = (
@@ -4973,6 +5742,7 @@ class App(PromptMixin, BaseTk):
             step_labels=labels,
             window_title="PERSONA — VickIA independiente y flujo normal",
             intro_text=intro,
+            manual_step_numbers=(1, 2),
         )
 
     @_busy_indicator
@@ -5017,12 +5787,17 @@ class App(PromptMixin, BaseTk):
         }
         save_config(self.cfg)
         prompt, order = self.build_prompt()
+        self._progress_package_label = "Preparando paquete común"
+        self._set_busy_message("Preparando paquete común — analizando rostro e identidad de BASE…")
+        if not self._prepare_identity_for_generation(order):
+            return
+        prompt += self._identity_instruction()
         if len(order) + 3 > 10:
             raise RuntimeError("El paquete único supera el máximo de 10 archivos contando Manual_PERSONA.txt, mensaje.txt y la foto BASE.")
         base_filename = "original.jpg" if self.base_is_normal or self._is_persona_nail_only_request() else "mono.jpg"
         listing = "\n".join(
             ["  1. Manual_PERSONA.txt — reglas generales y ocho capas de inspección",
-             f"  2. {base_filename} — foto BASE original"]
+             f"  2. {base_filename} — fotografía BASE completa original"]
             + [f'  {i}. {item["filename"]} — {item["label"]}' for i, item in enumerate(order, 3)]
             + [f"  {len(order) + 3}. mensaje.txt — encargo concreto de esta generación"]
         )
@@ -5131,4 +5906,4 @@ if __name__ == "__main__":
     except Exception:
         _report_startup_error(*__import__("sys").exc_info())
 
-# Build 1.82a: flujo único PERSONA y manual maestro único.
+# Build 1.87: fidelidad de PEINADO, referencias actuales y barra superior reorganizada.

@@ -11,16 +11,16 @@ PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
 
 
 class VickiaPackageCapacityTests(unittest.TestCase):
-    def test_independent_distribution_starts_clean_once_and_reports_1_85(self):
+    def test_independent_distribution_starts_clean_once_and_reports_1_90c(self):
         self.assertIn(
-            'os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.85b4")',
+            'os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.90c")',
             APP,
         )
         self.assertIn(
             'os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"',
             APP,
         )
-        self.assertIn('APP_VERSION = "1.85b4"', VERSION)
+        self.assertRegex(VERSION, r'APP_VERSION = "1\.90c"')
         self.assertIn(
             'clean_independent = os.environ.get("CAMBIADOR_INDEPENDIENTE_LIMPIO") == "1"',
             CONFIGURATION,
@@ -31,7 +31,16 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         start = APP.index("    def _copy_clothed_base_two_step(")
         end = APP.index("    def _copy_instructions_single(", start)
         method = APP[start:end]
-        self.assertIn("composition_parts = self.build_prompts_multi_phase(full_order)", method)
+        self.assertIn(
+            "full_order, include_hairstyle=True, include_visual_maps=True",
+            method,
+        )
+        self.assertIn("first_reserved_attachments=0", method)
+        self.assertIn("continuation_reserved_attachments=0", method)
+        self.assertNotIn("first_identity_reserve", method)
+        self.assertNotIn("continuation_identity_reserve", method)
+        self.assertNotIn("include_hairstyle=False", method)
+        self.assertNotIn("has_scene_references", method)
         self.assertNotIn("initial_image_is_continuation=True", method)
         self.assertIn('phase_dir = package_dir / f"Flujo_normal_{index}"', method)
         self.assertIn('phase_dir / "original.jpg"', method)
@@ -149,6 +158,58 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         copy_method = APP[copy_start:copy_end]
         self.assertIn("if len(files) > 10:", copy_method)
         self.assertIn("if len(files) != len(set(files)):", copy_method)
+
+    def test_hairstyle_is_not_sent_twice_and_pose_uses_photo_plus_supplementary_skeleton(self):
+        identity_start = APP.index('prepared = result["prepared_hairstyle_reference"]')
+        identity_end = APP.index("self._identity_analysis = result", identity_start)
+        identity = APP[identity_start:identity_end]
+        self.assertNotIn('"filename": "peinado_cabello.jpg"', identity)
+        self.assertNotIn('"filename": "peinado_cabello.jpg"', identity)
+        self.assertIn('"filename": "peinado_rostro_rejilla.jpg"', identity)
+
+        prep = (ROOT / "cambiador" / "preparador_identidad.py").read_text(encoding="utf-8")
+        self.assertIn("pose.jpg es la AUTORIDAD VISUAL PRINCIPAL", prep)
+        self.assertIn("pose_esqueleto.jpg es una ayuda para resolver dudas anatómicas", prep)
+        self.assertIn("En cuclillas, conserva profundidad de flexión", prep)
+        self.assertIn("PRESENCIA O AUSENCIA DE FLEQUILLO", PROMPTS)
+        self.assertIn("elimina el flequillo de BASE", PROMPTS)
+        self.assertIn("pose_esqueleto.jpg es su guía anatómica complementaria", PROMPTS)
+
+    def test_vickia_copy_uses_first_normal_phase_for_manual_and_descriptive_labels(self):
+        copy_start = APP.index("    def _copy_phase_to_clipboard(")
+        window_start = APP.index("    def _show_multi_phase_window(", copy_start)
+        copy_method = APP[copy_start:window_start]
+        self.assertIn("manual_step_numbers=(1,)", copy_method)
+        self.assertIn("step_number in manual_step_numbers", copy_method)
+        window_start = APP.index("    def _show_multi_phase_window(")
+        window_end = APP.index("    def _ask_vestido_chroma_options(", window_start)
+        window_method = APP[window_start:window_end]
+        self.assertIn("manual_step_numbers=manual_step_numbers", window_method)
+
+        start = APP.index("    def _copy_clothed_base_two_step(")
+        end = APP.index("    def _copy_instructions_single(", start)
+        method = APP[start:end]
+        self.assertIn("manual_step_numbers=(1, 2)", method)
+        self.assertIn("Copiar PARTE {index + 1}: {phase_name} ({detail})", method)
+        self.assertIn("Copiar PERSONA — paso previo VickIA (", method)
+        self.assertIn('("pose", "POSE"), ("fondo", "FONDO"), ("peinado", "PEINADO")', method)
+
+    def test_vickia_labels_reuse_normal_phase_reference_descriptions(self):
+        start = APP.index("        # En VickIA se reutiliza el mismo criterio descriptivo")
+        end = APP.index("            intro = (", APP.index("        if is_vestido:", start))
+        labels = APP[start:end]
+        self.assertIn("Copiar PARTE {index + 1}: {phase_name} ({detail})", labels)
+        for category in ("POSE", "FONDO", "PEINADO", "ROPA", "CALZADO", "UÑAS"):
+            self.assertIn(f'"{category}"', labels)
+        self.assertIn("manual_step_numbers=(1, 2)", APP)
+
+    def test_normal_copy_still_uses_first_button_for_manual(self):
+        window_start = APP.index("    def _show_multi_phase_window(")
+        window_end = APP.index("    def _ask_vestido_chroma_options(", window_start)
+        method = APP[window_start:window_end]
+        self.assertIn("manual_step_numbers=(1,)", method)
+        self.assertIn("manual_step_numbers=manual_step_numbers", method)
+
     def test_final_photo_wait_uses_valid_tk_frame_options_and_opens_save_question(self):
         start = APP.index("    def _start_final_photo_wait(")
         end = APP.index("    def precargar_diseno(", start)
@@ -171,8 +232,10 @@ class VickiaPackageCapacityTests(unittest.TestCase):
 
     def test_pose_and_hairstyle_references_have_first_phase_priority(self):
         self.assertIn("return bool(slot and slot.image is not None)", PROMPTS)
-        self.assertIn('if self._pose_reference_active():\n            priority_filenames.append(FILE_NAMES.get("pose"))', PROMPTS)
-        self.assertIn('priority_filenames.append(FILE_NAMES.get("peinado"))', PROMPTS)
+        self.assertIn('phase_names = ("PERSONA", "VESTUARIO", "DETALLES")', PROMPTS)
+        self.assertIn('persona_tokens = (', PROMPTS)
+        self.assertIn('"pose", "fondo", "peinado"', PROMPTS)
+        self.assertIn('active_phases = [("PERSONA", grouped[0])]', PROMPTS)
         self.assertIn("FIDELIDAD ABSOLUTA DE LA POSE", PROMPTS)
         self.assertIn("POSE es la autoridad para la postura corporal completa", (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8"))
 

@@ -85,6 +85,8 @@ def _reference_role_es(label):
             "caderas, brazos, manos, dedos, piernas, pies, orientación de las extremidades, puntos "
             "de apoyo y distribución del peso"
         )
+    if "rejilla" in value or "cuadrícula facial" in value or "cuadricula facial" in value:
+        return "únicamente la orientación y geometría facial aproximada no identificativa para adaptar el cabello; no aporta identidad, rasgos reconocibles ni tono de piel"
     if "peinado" in value or "cabello" in value or "pelo" in value:
         return "únicamente el peinado: corte, forma, longitud, raya, flequillo, volumen, textura y dirección"
     if "uñas de manos" in value:
@@ -151,6 +153,8 @@ def _reference_role_en(label):
         return "the complete scene and background only: environment, architecture, furniture, objects, layout, perspective, camera viewpoint, framing, aspect ratio and lighting"
     if "pose" in value or "postura" in value:
         return "the complete body posture only: torso and head orientation, shoulders, hips, arms, hands, fingers, legs, feet, limb orientation, support points and weight distribution"
+    if "rejilla" in value or "facial grid" in value:
+        return "only non-identifying approximate facial orientation and geometry for hairstyle adaptation; no identity, recognizable facial details or skin tone"
     if any(word in value for word in ("peinado", "cabello", "pelo", "hairstyle")):
         return "the hairstyle only: cut, shape, length, parting, fringe, volume, texture and direction"
     if "uñas de manos" in value or "fingernail" in value:
