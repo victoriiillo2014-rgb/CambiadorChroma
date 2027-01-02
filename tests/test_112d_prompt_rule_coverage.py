@@ -55,6 +55,23 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
         ):
             self.assertIn(phrase, rules)
 
+    def test_first_generation_hair_reference_maps_each_visible_front_and_back_lock(self):
+        start = PROMPTS.index('hair_detail = "REFERENCIA PEINADO')
+        end = PROMPTS.index('\n        if hair_color ==', start)
+        first_hair_instruction = PROMPTS[start:end]
+        for phrase in (
+            "MAPA OBLIGATORIO DE CAÍDA Y SUPERPOSICIÓN DESDE ESTA PRIMERA GENERACIÓN",
+            "qué mechones pasan por delante de cada hombro",
+            "cuáles quedan por detrás de los hombros",
+            "qué mechones finos o cortos enmarcan cada sien y mejilla",
+            "un mechón que pasa por delante no puede recolocarse detrás del hombro",
+            "No fuerces que el cabello caiga por delante de ambos hombros ni por detrás",
+            "La pose de BASE solo determina cómo adaptar la unión del cabello",
+            "las guías aisladas de cabello son complementarias",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, first_hair_instruction)
+
     def test_hair_reference_keeps_exact_spatial_trajectory_of_tied_styles(self):
         rules = "\\n".join(PromptMixin.fidelity_lines_es())
         for phrase in (
