@@ -159,6 +159,21 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         self.assertIn("if len(files) > 10:", copy_method)
         self.assertIn("if len(files) != len(set(files)):", copy_method)
 
+    def test_hairstyle_is_not_sent_twice_and_pose_uses_photo_plus_supplementary_skeleton(self):
+        identity_start = APP.index('prepared = result["prepared_hairstyle_reference"]')
+        identity_end = APP.index("self._identity_analysis = result", identity_start)
+        identity = APP[identity_start:identity_end]
+        self.assertNotIn('"filename": "peinado_cabello.jpg"', identity)
+        self.assertIn("no se vuelve a adjuntar una segunda variante", identity.lower())
+
+        prep = (ROOT / "cambiador" / "preparador_identidad.py").read_text(encoding="utf-8")
+        self.assertIn("pose.jpg es la AUTORIDAD VISUAL PRINCIPAL", prep)
+        self.assertIn("pose_esqueleto.jpg es una ayuda para resolver dudas anatómicas", prep)
+        self.assertIn("En cuclillas, conserva profundidad de flexión", prep)
+        self.assertIn("PRESENCIA O AUSENCIA DE FLEQUILLO", PROMPTS)
+        self.assertIn("elimina el flequillo de BASE", PROMPTS)
+        self.assertIn("pose_esqueleto.jpg es su guía anatómica complementaria", PROMPTS)
+
     def test_vickia_copy_uses_first_normal_phase_for_manual_and_descriptive_labels(self):
         copy_start = APP.index("    def _copy_phase_to_clipboard(")
         window_start = APP.index("    def _show_multi_phase_window(", copy_start)
