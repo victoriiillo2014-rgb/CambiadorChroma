@@ -615,7 +615,7 @@ def analyze_base_and_hair(
                 "El escenario POSE + FONDO requiere la fotografía original de FONDO.",
             )
         if progress:
-            progress("Localizando y difuminando la persona de FONDO con visión clásica (HOG + GrabCut)…")
+            progress("Localizando y difuminando la persona de FONDO con el segmentador local ya incluido…")
         try:
             from cambiador.preparador_escenarios import prepare_background_reference
             prepared_background_reference = prepare_background_reference(
