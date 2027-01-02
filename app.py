@@ -681,11 +681,21 @@ class App(PromptMixin, BaseTk):
                     )
                 pose_item = next((item for item in full_order if item.get("filename") == "pose.jpg"), None)
                 if pose_image is not None and pose_item is not None:
-                    pose_item["image"] = result["prepared_structure_map"]
-                    pose_item["label"] = "Esqueleto técnico de POSE + proporciones visibles de BASE"
+                    # pose.jpg conserva la fotografía original: es la autoridad
+                    # visual de la postura. El esqueleto se adjunta por separado.
+                    pose_item["image"] = pose_image.copy()
+                    pose_item["label"] = "Fotografía original POSE — autoridad exclusiva para la postura corporal"
+                    structure_item = {
+                        "filename": "pose_esqueleto.jpg",
+                        "label": "Esqueleto técnico extraído exclusivamente de la fotografía POSE",
+                        "image": result["prepared_structure_map"],
+                    }
+                    existing_map = next((item for item in full_order if item.get("filename") == "pose_esqueleto.jpg"), None)
+                    if existing_map is None:
+                        full_order.append(structure_item)
+                    else:
+                        existing_map.update(structure_item)
                 else:
-                    if pose_image is not None:
-                        result["instruction"] = result["instruction"].replace("pose.jpg", "mapa_estructura.jpg")
                     structure_item = {
                         "filename": "mapa_estructura.jpg",
                         "label": "Mapa técnico de postura y proporciones observables de BASE",
@@ -4685,7 +4695,7 @@ class App(PromptMixin, BaseTk):
                 # mapa_estructura.jpg y, si procede, peinado_continuacion.jpg.
                 # Reservar esos tres huecos antes de dividir evita que el
                 # segundo análisis haga crecer una parte por encima del límite.
-                continuation_reserved_attachments=3,
+                continuation_reserved_attachments=0,
             )
             refreshed_parts = []
             for phase_index, (prompt, order) in enumerate(parts, start=1):
@@ -4709,8 +4719,8 @@ class App(PromptMixin, BaseTk):
             parts = refreshed_parts
             if len(parts) < 2:
                 raise RuntimeError("La generación no necesita dividirse en varias partes.")
-            flattened = [item["filename"] for _prompt, order in parts for item in order if item.get("filename") not in {"mapa_estructura.jpg", "piel_base.jpg", "peinado_continuacion.jpg", "pose_visual.jpg"}]
-            generated_reference_names = {"mapa_estructura.jpg", "piel_base.jpg", "peinado_continuacion.jpg", "pose_visual.jpg"}
+            flattened = [item["filename"] for _prompt, order in parts for item in order if item.get("filename") not in {"mapa_estructura.jpg", "pose_esqueleto.jpg", "piel_base.jpg", "peinado_continuacion.jpg", "pose_visual.jpg"}]
+            generated_reference_names = {"mapa_estructura.jpg", "pose_esqueleto.jpg", "piel_base.jpg", "peinado_continuacion.jpg", "pose_visual.jpg"}
             expected = [item["filename"] for item in full_order if item.get("filename") not in generated_reference_names]
             # La referencia pose.jpg puede adelantarse deliberadamente a la parte 1.
             # Validamos que se conserven todas las referencias, sin exigir el orden previo.
