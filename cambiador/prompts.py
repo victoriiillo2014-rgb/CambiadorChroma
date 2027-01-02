@@ -1441,18 +1441,24 @@ class PromptMixin:
             # seleccionado pertenecen a DETALLES.
             return 2
 
+        phase_names = ("PERSONA", "VESTUARIO", "DETALLES")
         grouped = [[], [], []]
         for item in full_order:
             grouped[phase_for(item)].append(item)
-        chunks = [chunk for chunk in grouped if chunk]
+        active_phases = [
+            (phase_names[index], chunk)
+            for index, chunk in enumerate(grouped)
+            if chunk
+        ]
+        chunks = [chunk for _name, chunk in active_phases]
+        self._last_multi_phase_names = [name for name, _chunk in active_phases]
 
         if not chunks:
             raise RuntimeError("No hay referencias seleccionadas para preparar las fases.")
-        for index, chunk in enumerate(chunks):
+        for index, (phase_name, chunk) in enumerate(active_phases):
             fixed = first_fixed_attachments if index == 0 else continuation_fixed_attachments
             reserved = first_reserved_attachments if index == 0 else continuation_reserved_attachments
             if len(chunk) + fixed + reserved > max_attachments:
-                phase_name = ("PERSONA", "VESTUARIO", "DETALLES")[index]
                 raise RuntimeError(
                     f"La parte {phase_name} necesitaría {len(chunk) + fixed + reserved} adjuntos; "
                     f"el máximo permitido es {max_attachments}. No se dividirá una fase funcional."
