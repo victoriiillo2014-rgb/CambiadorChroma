@@ -13,7 +13,7 @@ PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
 class VickiaPackageCapacityTests(unittest.TestCase):
     def test_independent_distribution_starts_clean_once_and_reports_1_90b(self):
         self.assertIn(
-            'os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.90b")',
+            'os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.90c")',
             APP,
         )
         self.assertIn(
@@ -158,6 +158,30 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         copy_method = APP[copy_start:copy_end]
         self.assertIn("if len(files) > 10:", copy_method)
         self.assertIn("if len(files) != len(set(files)):", copy_method)
+
+    def test_vickia_copy_uses_first_normal_phase_for_manual_and_descriptive_labels(self):
+        copy_start = APP.index("    def _copy_phase_to_clipboard(")
+        window_start = APP.index("    def _show_multi_phase_window(", copy_start)
+        copy_method = APP[copy_start:window_start]
+        self.assertIn("manual_step_number=1", copy_method)
+        self.assertIn("step_number == manual_step_number", copy_method)
+        self.assertIn("manual_step_number=manual_step_number", copy_method)
+
+        start = APP.index("    def _copy_clothed_base_two_step(")
+        end = APP.index("    def _copy_instructions_single(", start)
+        method = APP[start:end]
+        self.assertIn("manual_step_number=2", method)
+        self.assertIn("Copiar PARTE {index + 1}: {phase_name} ({detail})", method)
+        self.assertIn("Copiar PERSONA — paso previo VickIA (", method)
+        self.assertIn('("pose", "POSE"), ("fondo", "FONDO"), ("peinado", "PEINADO")', method)
+
+    def test_normal_copy_still_uses_first_button_for_manual(self):
+        window_start = APP.index("    def _show_multi_phase_window(")
+        window_end = APP.index("    def _ask_vestido_chroma_options(", window_start)
+        method = APP[window_start:window_end]
+        self.assertIn("manual_step_number=1", method)
+        self.assertIn("manual_step_number=manual_step_number", method)
+
     def test_final_photo_wait_uses_valid_tk_frame_options_and_opens_save_question(self):
         start = APP.index("    def _start_final_photo_wait(")
         end = APP.index("    def precargar_diseno(", start)
