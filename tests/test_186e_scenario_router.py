@@ -35,7 +35,7 @@ def test_background_scenarios_extract_pose_before_anonymizing():
 
 def test_pose_and_background_delegates_scene_completion_to_external_ai():
     plan = build_scenario_plan(has_pose=True, has_background=True)
-    assert plan.background_person_action == "diffuse_person_for_pose_priority"
+    assert plan.background_person_action == "remove_person_for_external_inpainting"
     assert plan.background_reconstruction_owner == "IA generativa externa"
     assert "no regenera" in plan.generation_guidance.lower()
 
@@ -53,7 +53,7 @@ class _FakeSegmentResult:
         self.confidence_masks = [_FakeMask(mask) for mask in masks]
 
 
-def test_background_preparation_blurs_person_without_modifying_original(monkeypatch):
+def test_background_preparation_blurs_person_without_modifying_original_when_pose_is_absent(monkeypatch):
     import numpy as np
     from PIL import Image
     from cambiador import preparador_peinado, preparador_escenarios
