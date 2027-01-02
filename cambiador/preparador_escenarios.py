@@ -143,7 +143,7 @@ def build_scenario_plan(*, has_pose: bool, has_background: bool) -> ScenarioPlan
             "BASE", "BASE", False, False, "none", False,
         ),
         ScenarioKind.BACKGROUND_ONLY: (
-            "FONDO", "FONDO", True, True, "ask_user_before_sending_unblurred_background", True,
+            "FONDO", "FONDO", True, False, "preserve_background_as_pose_source", False,
         ),
         ScenarioKind.POSE_ONLY: (
             "POSE", "BASE", False, False, "none", False,
