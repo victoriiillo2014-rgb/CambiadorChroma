@@ -196,4 +196,4 @@ jobs:
           path: Cambiador-1.90.zip
           if-no-files-found: error
 
-# Build 1.90: fotografía visual anonimizada + esqueleto técnico de POSE, sobre Cambiador 1.87c2.
+# Build 1.90: prioridad de postura POSE > FONDO > BASE y consentimiento explícito para FONDO sin anonimizar.
