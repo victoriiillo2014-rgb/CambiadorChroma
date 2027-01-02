@@ -5209,11 +5209,18 @@ class App(PromptMixin, BaseTk):
         original_skip_vickia = getattr(self, "_skip_vickia_preparation", True)
         try:
             self._skip_vickia_preparation = True
-            pose_visual_reserve = 1 if any(item.get("filename") == "pose.jpg" for item in full_order) else 0
+            # La primera preparación ya incorpora piel_base/mapa_estructura y,
+            # si existe POSE, pose_esqueleto cuando hay referencias de escena.
+            # Solo hay que reservar las dos guías de identidad si esa preparación
+            # inicial no las incluyó; reservarlas otra vez falsea el límite de PERSONA.
+            first_identity_reserve = 0 if has_scene_references else 2
+            # Cada continuación vuelve a preparar piel_base + mapa_estructura y,
+            # únicamente si hay PEINADO, peinado_continuacion. POSE no se repite.
+            continuation_identity_reserve = 2 + int(self.slots["peinado"].image is not None)
             composition_parts = self.build_prompts_multi_phase(
                 full_order,
-                first_reserved_attachments=2 + pose_visual_reserve,
-                continuation_reserved_attachments=3 + pose_visual_reserve,
+                first_reserved_attachments=first_identity_reserve,
+                continuation_reserved_attachments=continuation_identity_reserve,
             )
         except Exception as e:
             getattr(self, "_close_generation_wait", lambda: None)()
