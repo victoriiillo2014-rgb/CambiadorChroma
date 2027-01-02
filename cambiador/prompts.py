@@ -1420,7 +1420,7 @@ class PromptMixin:
         # siempre a PERSONA; nunca se reparten por capacidad entre fases.
         persona_tokens = (
             "pose", "fondo", "peinado", "piel_base", "mapa_estructura",
-            "pose_visual", "expresion", "expresión", "mirada", "sonrisa",
+            "expresion", "expresión", "mirada", "sonrisa",
             "cejas", "ojos", "mejillas", "inclinacion", "inclinación",
             "tono_piel",
         )
@@ -1594,7 +1594,6 @@ class PromptMixin:
                 "pose_esqueleto.jpg",
                 "piel_base.jpg",
                 "peinado_continuacion.jpg",
-                "pose_visual.jpg",
             }
             order_by_name = {item["filename"]: item for item in order}
             for item in chunk:
