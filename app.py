@@ -654,7 +654,7 @@ class App(PromptMixin, BaseTk):
                     has_pose = pose_image is not None
                     if has_pose:
                         warning = (
-                            "No se ha conseguido anonimizar a la persona de FONDO. "
+                            "Cambiador no dispone de un método fiable para anonimizar a la persona de FONDO. "
                             "Si continúas, se adjuntará la fotografía original nítida. "
                             "Gemini deberá ignorar por completo a esa persona como fuente "
                             "humana: la postura saldrá exclusivamente de POSE y "
@@ -663,7 +663,7 @@ class App(PromptMixin, BaseTk):
                         )
                     else:
                         warning = (
-                            "No se ha conseguido anonimizar a la persona de FONDO. "
+                            "Cambiador no dispone de un método fiable para anonimizar a la persona de FONDO. "
                             "Si continúas, se adjuntará la fotografía original nítida. "
                             "Como no hay POSE, Gemini deberá tomar de esa persona "
                             "únicamente la postura corporal; ignorará su identidad, "
