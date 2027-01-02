@@ -5724,9 +5724,9 @@ class App(PromptMixin, BaseTk):
             intro = (
                 "Primero copia «PERSONA — paso previo VickIA» y envíalo en una conversación independiente para realizar únicamente la composición previa de VickIA. "
                 "Cuando termine ese paso, VickIA desaparece del proceso: NO adjuntes su resultado al flujo normal, no lo uses como BASE ni como referencia de identidad. "
-                "Después copia «PERSONA — flujo normal (BASE completa)» y comienza una generación normal nueva con la fotografía BASE completa original y las referencias habituales. Cambiador adjunta piel_base.jpg como guía auxiliar enmascarada de identidad y piel, sin sustituir la fotografía original. "
+                "Después utiliza los botones descriptivos de las partes del flujo normal, que indican las referencias que contiene cada envío (BASE, POSE, FONDO, PEINADO, ROPA, CALZADO, UÑAS y demás categorías seleccionadas), y comienza una generación nueva con la fotografía BASE completa original. Cambiador adjunta piel_base.jpg como guía auxiliar enmascarada de identidad y piel, sin sustituir la fotografía original. "
                 "El flujo normal es exactamente el mismo que se utiliza cuando no se activa VickIA; no contiene personajes, escenarios, imágenes ni instrucciones de VickIA. "
-                "Si hay varias partes normales, continúa únicamente con los resultados de esas partes normales, nunca con la imagen del paso previo VickIA."
+                "Los botones de las partes normales reutilizan el mismo criterio descriptivo que el modo normal; continúa únicamente con los resultados de esas partes normales, nunca con la imagen del paso previo VickIA."
             )
         else:
             intro = (
