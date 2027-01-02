@@ -1591,6 +1591,7 @@ class PromptMixin:
             # evita perderlas y mantiene el orden original de adjuntos.
             generated_reference_names = {
                 "mapa_estructura.jpg",
+                "pose_esqueleto.jpg",
                 "piel_base.jpg",
                 "peinado_continuacion.jpg",
                 "pose_visual.jpg",
