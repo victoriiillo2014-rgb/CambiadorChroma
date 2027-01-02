@@ -4785,7 +4785,42 @@ class App(PromptMixin, BaseTk):
         except Exception:
             pass
         self.status.configure(text=f"{len(parts)} partes preparadas en: {package_dir}")
-        self._show_multi_phase_window(package_dir, phase_dirs, parts)
+        phase_names = getattr(self, "_last_multi_phase_names", [])
+        step_labels = []
+        for index, (_prompt, order) in enumerate(parts):
+            phase_name = phase_names[index] if index < len(phase_names) else f"PARTE {index + 1}"
+            names = [str(item.get("filename", "")).casefold() for item in order]
+            labels = [str(item.get("label", "")).casefold() for item in order]
+            joined = " ".join(names + labels)
+            if phase_name == "PERSONA":
+                categories = ["BASE"]
+                for token, label in (
+                    ("pose", "POSE"), ("fondo", "FONDO"), ("peinado", "PEINADO"),
+                    ("expres", "EXPRESIÓN"),
+                ):
+                    if token in joined and label not in categories:
+                        categories.append(label)
+            elif phase_name == "VESTUARIO":
+                categories = []
+                if any(token in joined for token in ("ropa", "prenda", "vestuario")):
+                    categories.append("ROPA")
+                if any(token in joined for token in ("calzado", "zapato", "footwear")):
+                    categories.append("CALZADO")
+                if not categories:
+                    categories = ["ROPA y CALZADO"]
+            else:
+                categories = []
+                if any(token in joined for token in ("uñas", "unas_", "nail")):
+                    categories.append("UÑAS")
+                if any(token in joined for token in ("accesorio", "complemento", "gafas", "collar", "pulsera", "anillo", "bolso")):
+                    categories.append("ACCESORIOS")
+                if any(token in joined for token in ("tatuaje", "maquillaje", "extra")):
+                    categories.append("EXTRAS")
+                if not categories:
+                    categories = ["EXTRAS"]
+            detail = ", ".join(categories)
+            step_labels.append(f"Copiar PARTE {index + 1}: {phase_name} ({detail})")
+        self._show_multi_phase_window(package_dir, phase_dirs, parts, step_labels=step_labels)
 
     def _copy_phase_to_clipboard(self, phase_dir, prompt, references, step_number):
         """Copia el prompt y las fotografías de una parte en el orden exacto del mensaje."""
