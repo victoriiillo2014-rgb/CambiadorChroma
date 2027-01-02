@@ -190,6 +190,15 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         self.assertIn("Copiar PERSONA — paso previo VickIA (", method)
         self.assertIn('("pose", "POSE"), ("fondo", "FONDO"), ("peinado", "PEINADO")', method)
 
+    def test_vickia_labels_reuse_normal_phase_reference_descriptions(self):
+        start = APP.index("        # En VickIA se reutiliza el mismo criterio descriptivo")
+        end = APP.index("        if is_vestido:", start)
+        labels = APP[start:end]
+        self.assertIn("Copiar PARTE {index + 1}: {phase_name} ({detail})", labels)
+        for category in ("POSE", "FONDO", "PEINADO", "ROPA", "CALZADO", "UÑAS"):
+            self.assertIn(f'"{category}"', labels)
+        self.assertIn("manual_step_number=2", APP)
+
     def test_normal_copy_still_uses_first_button_for_manual(self):
         window_start = APP.index("    def _show_multi_phase_window(")
         window_end = APP.index("    def _ask_vestido_chroma_options(", window_start)
