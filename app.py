@@ -5627,12 +5627,13 @@ class App(PromptMixin, BaseTk):
             )
             parts.append((preparation_prompt, preparation_order))
 
-            # Después del paso previo VickIA, cada parte normal arranca de BASE
-            # original. No se adjunta ni se menciona el resultado de VickIA.
+            # Después del paso previo VickIA, el flujo normal comienza una sola vez
+            # desde BASE original; las partes siguientes continúan sobre el resultado
+            # generado y nunca utilizan la imagen del paso previo VickIA.
             for index, (normal_prompt, order) in enumerate(composition_parts, start=1):
                 package_label = "Preparando paquete común" if index == 1 else f"Preparando paquete común {index}"
                 self._progress_package_label = package_label
-                self._set_busy_message(f"{package_label} — analizando de nuevo rostro, identidad y referencias…")
+                self._set_busy_message(f"{package_label} — preparando las referencias de esta parte…")
                 # La identidad y las dos referencias de PEINADO se preparan y adjuntan
                 # una sola vez en PERSONA. Las partes siguientes continúan sobre la imagen
                 # generada y no vuelven a analizar ni adjuntar PEINADO, su rejilla o piel_base.
@@ -5653,9 +5654,9 @@ class App(PromptMixin, BaseTk):
                 phase_dir = package_dir / f"Flujo_normal_{index}"
                 phase_dir.mkdir(parents=True, exist_ok=False)
                 phase_dirs.append(phase_dir)
-                # REALITY RULES y Manual_PERSONA se adjuntan una sola vez,
-                # en la primera parte del flujo normal. Las continuaciones los
-                # heredan mediante las instrucciones explícitas de continuidad.
+                # Los dos TXT de reglas se adjuntan al paso previo VickIA y al
+                # primer envío PERSONA del flujo normal. Las continuaciones heredan
+                # las reglas mediante instrucciones explícitas, sin volver a adjuntarlos.
                 if index == 1:
                     self.write_general_visual_rules_files(phase_dir)
                     self.slots["base"].image.convert("RGB").save(
