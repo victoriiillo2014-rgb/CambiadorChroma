@@ -5629,8 +5629,11 @@ class App(PromptMixin, BaseTk):
                 phase_dir = package_dir / f"Flujo_normal_{index}"
                 phase_dir.mkdir(parents=True, exist_ok=False)
                 phase_dirs.append(phase_dir)
-                self.write_general_visual_rules_files(phase_dir)
+                # REALITY RULES y Manual_PERSONA se adjuntan una sola vez,
+                # en la primera parte del flujo normal. Las continuaciones los
+                # heredan mediante las instrucciones explícitas de continuidad.
                 if index == 1:
+                    self.write_general_visual_rules_files(phase_dir)
                     self.slots["base"].image.convert("RGB").save(
                         phase_dir / "original.jpg",
                         "JPEG", quality=100, subsampling=0, optimize=True,
