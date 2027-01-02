@@ -51,22 +51,15 @@ def test_base_is_posture_source_when_pose_and_background_are_absent():
     assert "postura real de BASE" in plan.generation_guidance
 
 
-def test_retired_background_blur_never_claims_to_anonymize():
-    original = Image.new("RGB", (256, 256), (120, 140, 160))
-    with pytest.raises(RuntimeError, match="desenfoque automático de FONDO se ha retirado"):
-        prepare_background_reference(
-            original, action="blur_person_after_pose_extraction"
-        )
-    assert original.getpixel((128, 128)) == (120, 140, 160)
-
-
-def test_background_blur_retirement_does_not_load_mediapipe():
+def test_background_blur_uses_existing_mediapipe_segmenter(monkeypatch):
     import inspect
     from cambiador import preparador_escenarios
 
     source = inspect.getsource(preparador_escenarios.prepare_background_reference)
-    assert "_segmenters" not in source
-    assert "mediapipe" not in source.lower()
+    assert "_segmenters" in source
+    assert "mediapipe" in source.lower()
+    assert "cv2" not in source.lower()
+
 
 def test_background_pose_failure_never_falls_back_to_base(monkeypatch):
     from cambiador import preparador_estructura
