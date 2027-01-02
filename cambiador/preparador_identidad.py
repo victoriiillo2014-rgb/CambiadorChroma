@@ -631,14 +631,8 @@ def analyze_base_and_hair(
     ) if include_visual_maps else ""
     if include_visual_maps and pose_reference is not None:
         instruction += (
-            "- Se adjunta pose.jpg como fotografía original de POSE y autoridad visual principal para reproducir exclusivamente la postura corporal completa. No copies de ella identidad, rostro, rasgos, tono/subtono de piel, cabello, ropa, accesorios ni fondo.\n"
-            "- Se adjunta pose_esqueleto.jpg, extraído de la misma fotografía POSE. Consúltalo SIEMPRE junto con pose.jpg como guía anatómica complementaria para aclarar articulaciones, orientación y continuidad de hombros, codos, muñecas, caderas, rodillas, tobillos y extremidades.\\n"
-            "- Jerarquía obligatoria: pose.jpg es la AUTORIDAD VISUAL PRINCIPAL y determina la postura real; pose_esqueleto.jpg es una ayuda para resolver dudas anatómicas, nunca sustituye la fotografía ni impone una postura distinta. Si parecen discrepar, vuelve a observar pose.jpg y usa el esquema solo para interpretar la anatomía sin cambiar lo que realmente muestra la foto.\\n"
-            "Transfiere a BASE la postura exacta de POSE. En cuclillas, conserva profundidad de flexión de caderas y rodillas, inclinación del torso, separación y orientación de piernas, dirección de cada pie, apoyos y distribución del peso; no conviertas la postura en sentada, arrodillada ni de pie. POSE y su esquema aportan exclusivamente postura; identidad, rostro, piel, anatomía y proporciones proceden de BASE. Si también hay FONDO, ignora por completo la postura y los gestos de la persona emborronada en FONDO.\\n"
-        )
-    elif include_visual_maps:
-        instruction += (
-            "- Se adjunta mapa_estructura.jpg: usa su esqueleto solo para la postura y sus relaciones anatómicas solo como medidas visibles de BASE. Los valores no medibles se dejan sin inferir.\\n"
+            "- Se adjunta pose.jpg como única fotografía de referencia para reproducir exclusivamente la postura corporal completa. No se adjunta ningún esqueleto ni mapa auxiliar.\n"
+            "Transfiere a BASE la postura exacta de POSE. En cuclillas, conserva la profundidad de flexión de caderas y rodillas, la inclinación del torso, la separación y orientación de piernas, la dirección de cada pie, los apoyos y la distribución del peso. No conviertas la postura en sentada, arrodillada ni de pie. Si también hay FONDO, adapta el escenario y su perspectiva a la postura: modifica o reconstruye el suelo, escalones, muebles u obstáculos que entren en conflicto, sin cambiar la postura para encajarla en ellos. POSE aporta únicamente postura; BASE conserva identidad, rostro, piel, anatomía y proporciones.\n"
         )
     return {
         "instruction": instruction,

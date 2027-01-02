@@ -14,8 +14,8 @@ import hashlib
 import subprocess
 import os
 # Esta distribución independiente usa su propia configuración y comienza limpia una sola vez.
-os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.90c")
-# Candidato Cambiador 1.90c: mapa espacial de caída de PEINADO desde la primera generación.
+os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.90d")
+# Cambiador 1.90d: tres envíos secuenciales con referencias y modificadores en su fase correspondiente.
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 os.environ["CAMBIADOR_START_HIDDEN"] = "1"
 import re
@@ -659,7 +659,7 @@ class App(PromptMixin, BaseTk):
                             "Si continúas, se adjuntará la fotografía original nítida. "
                             "Gemini deberá ignorar por completo a esa persona como fuente "
                             "humana: la postura saldrá exclusivamente de POSE y "
-                            "pose_esqueleto.jpg; FONDO servirá solo como escenario. "
+                            "FONDO servirá solo como escenario y se adaptará a la postura de POSE. "
                             "Puede ser necesario retocar manualmente la zona después."
                         )
                     else:
@@ -688,8 +688,8 @@ class App(PromptMixin, BaseTk):
                         + (
                             "Como existe POSE, ignora por completo a la persona de FONDO "
                             "como referencia humana: no copies su postura, gestos, orientación "
-                            "ni colocación corporal. Usa exclusivamente pose.jpg y "
-                            "pose_esqueleto.jpg para la postura. FONDO es solo escenario. "
+                            "ni colocación corporal. Usa exclusivamente pose.jpg para la postura. "
+                            "FONDO se adapta a ella como escenario. "
                             if has_pose else
                             "Al no existir POSE, extrae de la persona de FONDO únicamente "
                             "la postura corporal; descarta por completo su identidad, cara, "
@@ -733,31 +733,9 @@ class App(PromptMixin, BaseTk):
                     )
                 pose_item = next((item for item in full_order if item.get("filename") == "pose.jpg"), None)
                 if pose_image is not None and pose_item is not None:
-                    # pose.jpg conserva la fotografía original: es la autoridad
-                    # visual de la postura. El esqueleto se adjunta por separado.
+                    # La fotografía POSE es la única referencia de postura que se adjunta.
                     pose_item["image"] = pose_image.copy()
                     pose_item["label"] = "Fotografía original POSE — autoridad exclusiva para la postura corporal"
-                    structure_item = {
-                        "filename": "pose_esqueleto.jpg",
-                        "label": "Esqueleto técnico extraído exclusivamente de la fotografía POSE",
-                        "image": result["prepared_structure_map"],
-                    }
-                    existing_map = next((item for item in full_order if item.get("filename") == "pose_esqueleto.jpg"), None)
-                    if existing_map is None:
-                        full_order.append(structure_item)
-                    else:
-                        existing_map.update(structure_item)
-                else:
-                    structure_item = {
-                        "filename": "mapa_estructura.jpg",
-                        "label": "Mapa técnico de postura y proporciones observables de BASE",
-                        "image": result["prepared_structure_map"],
-                    }
-                    existing_map = next((item for item in full_order if item.get("filename") == "mapa_estructura.jpg"), None)
-                    if existing_map is None:
-                        full_order.append(structure_item)
-                    else:
-                        existing_map.update(structure_item)
             prepared = result["prepared_hairstyle_reference"]
             if hairstyle_image is not None:
                 matching = [
@@ -796,11 +774,9 @@ class App(PromptMixin, BaseTk):
                     else:
                         existing.update(generated)
                 result["instruction"] += (
-                    "\n- peinado.jpg conserva la fotografía original completa y aporta el contexto de caída y distribución. "
-                    "peinado_cabello.jpg es la guía principal del diseño capilar, aislada y nítida. "
-                    "peinado_rostro_rejilla.jpg muestra la estructura facial solo mediante una cuadrícula pixelizada no identificativa; "
-                    "sirve para adaptar el cabello a la orientación y geometría aproximada de la cabeza, nunca para copiar la cara. "
-                    "La cuadrícula no afecta al pelo ni a la línea de nacimiento."
+                    "\n- peinado.jpg es la referencia principal y conserva la fotografía original completa, con todo el contexto de caída y distribución. "
+                    "peinado_rostro_rejilla.jpg es el apoyo facial pixelizado para adaptar el cabello a la orientación y geometría aproximada de la cabeza; "
+                    "no aporta identidad ni autoriza a copiar rasgos de la persona de PEINADO. La cuadrícula no afecta al pelo ni a la línea de nacimiento."
                 )
                 if continuation:
                     result["instruction"] += (
@@ -1102,7 +1078,7 @@ class App(PromptMixin, BaseTk):
         self.scene_pose_check.grid(row=0, column=0, sticky="w")
         self.scene_pose_help = ttk.Label(
             scene_frame,
-            text="La fotografía del apartado POSE dirige siempre la postura. Si también hay FONDO, la postura se adapta al mobiliario y a la perspectiva de esa escena.",
+            text="POSE determina la postura completa. Si también hay FONDO, el escenario y su perspectiva se adaptan a POSE; nunca se modifica la postura para encajarla en muebles, escalones u obstáculos.",
             wraplength=430, justify="left",
         )
         self.scene_pose_help.grid(row=1, column=0, sticky="nw", pady=(0, 4))
@@ -4671,16 +4647,14 @@ class App(PromptMixin, BaseTk):
             return self._copy_clothed_base_two_step(references)
 
         reference_count = len(references)
-        total_photo_count = reference_count + 1
-        pose_visual_reserve = 0
+        generated_identity_references = 1 + int(self.slots["peinado"].image is not None)
+        total_photo_count = reference_count + generated_identity_references + 1
         first_capacity, continuation_capacity = attachment_reference_capacities(
-            first_reserved_attachments=2 + pose_visual_reserve,
+            first_fixed_attachments=3,
+            first_reserved_attachments=0,
+            continuation_fixed_attachments=1,
             continuation_reserved_attachments=0,
         )
-        # Si hay ropa/calzado o detalles seleccionados, mantener la cadena
-        # funcional aunque quepa todo en un único envío. La capacidad solo
-        # decide si hay que dividir adjuntos dentro de una fase; nunca mezcla
-        # PERSONA, VESTUARIO y DETALLES en una sola generación.
         reference_descriptors = " ".join(
             str(item.get("filename", "")) + " " + str(item.get("label", ""))
             for item in references
@@ -4689,24 +4663,54 @@ class App(PromptMixin, BaseTk):
             token in reference_descriptors
             for token in (
                 "ropa", "prenda", "vestuario", "calzado", "zapato",
-                "uñas", "unas_", "nail", "accesorio", "complemento",
+                "uñas", "unas_", "nail", "tono_piel", "accesorio", "complemento",
                 "tatuaje", "maquillaje", "extra",
             )
         )
-        if reference_count <= first_capacity and not has_later_phase_references:
+        phase2_defaults = {
+            "chest_var": (CHEST_OPTIONS[0],),
+            "figure_var": (FIGURE_OPTIONS[0],),
+            "height_var": (HEIGHT_OPTIONS[0],),
+            "build_var": (BUILD_OPTIONS[0],),
+            "skin_tone_var": (SKIN_OPTIONS[0],),
+            "clothing_var": ("Otros",),
+            "upper_clothing_var": (UPPER_CLOTHING_TYPES[0],),
+            "lower_clothing_var": (LOWER_CLOTHING_TYPES[0],),
+            "garment_length_var": (AUTO,),
+            "sleeves_var": (AUTO,),
+        }
+        has_phase2_modifiers = any(
+            hasattr(self, name) and getattr(self, name).get() not in defaults
+            for name, defaults in phase2_defaults.items()
+        ) or bool(
+            self.nail_description()
+            or self.bare_legs_var.get()
+            or self.avoid_cleavage_var.get()
+            or self.crop_mode_var.get()
+            or any(
+                self.check_vars.get(key) is not None and self.check_vars[key].get()
+                for key in ("sin_bulto", "sin_vello", "sin_vello_facial", "piel_suave", "reducir_falda_shorts")
+            )
+        )
+        extra_widget = getattr(self, "extra", None)
+        has_phase3_modifiers = bool(
+            (self.check_vars.get("maquillaje_natural") is not None and self.check_vars["maquillaje_natural"].get())
+            or (extra_widget is not None and extra_widget.get("1.0", "end").strip())
+        )
+        requires_multi_phase = has_later_phase_references or has_phase2_modifiers or has_phase3_modifiers
+        if total_photo_count <= first_capacity and not requires_multi_phase:
             return self._copy_instructions_single()
-        remaining = reference_count - first_capacity
-        part_count = 1 + (remaining + continuation_capacity - 1) // continuation_capacity
         accepted = messagebox.askokcancel(
             "Generación en varias partes",
-            f"Hay {total_photo_count} fotografías contando la foto BASE. Cambiador lo dividirá en {part_count} partes.\n\n"
-            "Cada envío se calcula con un máximo de 10 adjuntos, contando Manual_PERSONA.txt, mensaje.txt, la BASE cuando corresponda "
-            "y todas las fotografías adicionales que esa fase necesite. "
-            f"La parte 1 admite hasta {first_capacity} referencias; las continuaciones, hasta {continuation_capacity}. "
-            "Copia las partes en orden. Puedes seguir en la misma conversación; si cambias de conversación, adjunta como primera imagen "
-            "el resultado real de la parte anterior. No vuelvas a usar la BASE original como si fuera ese resultado.\n\n"
+            f"Hay {total_photo_count} fotografías contando BASE y las referencias auxiliares de identidad. "
+            "Cambiador organizará los envíos en las fases que correspondan: PERSONA, VESTUARIO Y UÑAS "
+            "y DETALLES VARIOS, sin superar el máximo de 10 archivos por envío.\n\n"
+            "El primer envío incluye Texto_1_Reglas_generales.txt, Complemento_Integridad_Visual.txt, "
+            "mensaje.txt, BASE y las referencias de PERSONA. Los siguientes continúan sobre la imagen generada "
+            "y adjuntan únicamente las referencias y ajustes de su fase.\n\n"
             "FORMATO DE IMAGEN: Gemini genera normalmente las imágenes en WEBP y Google IA en JPG. "
-            "Ambos formatos están contemplados, así que puedes continuar con la herramienta elegida sin convertir manualmente la imagen.\n\n¿Quieres preparar las partes?",
+            "Ambos formatos están contemplados, así que puedes continuar con la herramienta elegida sin convertir manualmente la imagen.\n\n"
+            "¿Quieres preparar los envíos?",
             parent=self,
         )
         if not accepted:
@@ -4758,30 +4762,25 @@ class App(PromptMixin, BaseTk):
             self._set_busy_message("Preparando paquete común — analizando rostro e identidad de BASE…")
             if not self._prepare_identity_for_generation(full_order, include_visual_maps=True):
                 return
-            pose_visual_reserve = 1 if pose_expected else 0
-            # En este punto las referencias técnicas generadas (mapa, piel y
-            # pose_visual.jpg) ya están incorporadas a full_order. Se cuentan
-            # como referencias normales; volver a reservarlas reduce la capacidad
-            # dos veces y provoca un falso exceso al validar las partes.
+            # piel_base.jpg y peinado_rostro_rejilla.jpg se incorporan una sola vez
+            # en PERSONA. No se generan ni adjuntan mapas o esqueletos de postura.
             parts = self.build_prompts_multi_phase(
                 full_order,
                 first_reserved_attachments=0,
-                # Cada continuación vuelve a preparar piel_base.jpg,
-                # mapa_estructura.jpg y, si procede, peinado_continuacion.jpg.
-                # Reservar esos tres huecos antes de dividir evita que el
-                # segundo análisis haga crecer una parte por encima del límite.
+                # Las continuaciones usan la imagen intermedia y no repiten
+                # PEINADO, su rejilla, POSE, FONDO ni piel_base.jpg.
                 continuation_reserved_attachments=0,
             )
             refreshed_parts = []
             for phase_index, (prompt, order) in enumerate(parts, start=1):
                 if phase_index == 1:
-                    # El análisis facial, la máscara de piel BASE y las REALITY
-                    # RULES se preparan una sola vez y se adjuntan en PERSONA.
+                    # El análisis facial, piel_base.jpg y las REALITY RULES se
+                    # preparan una sola vez y se adjuntan en PERSONA.
                     prompt = prompt + self._identity_instruction()
                 else:
                     # La imagen 1 de cada continuación es el resultado REAL de la
                     # fase anterior. No volver a analizar BASE ni reintroducir sus
-                    # mapas: eso rompería la continuidad visual.
+                    # referencias auxiliares: eso rompería la continuidad visual.
                     prompt += (
                         "\n\nCONTINUIDAD DE REALITY RULES: sigue aplicando íntegramente "
                         "todas las REALITY RULES y reglas de fidelidad recibidas en la parte 1: PERSONA. "
@@ -4794,8 +4793,8 @@ class App(PromptMixin, BaseTk):
             parts = refreshed_parts
             if len(parts) < 2:
                 raise RuntimeError("La generación no necesita dividirse en varias partes.")
-            flattened = [item["filename"] for _prompt, order in parts for item in order if item.get("filename") not in {"mapa_estructura.jpg", "pose_esqueleto.jpg", "piel_base.jpg", "peinado_continuacion.jpg", "peinado_cabello.jpg", "peinado_rostro_rejilla.jpg"}]
-            generated_reference_names = {"mapa_estructura.jpg", "pose_esqueleto.jpg", "piel_base.jpg", "peinado_continuacion.jpg", "peinado_cabello.jpg", "peinado_rostro_rejilla.jpg"}
+            flattened = [item["filename"] for _prompt, order in parts for item in order if item.get("filename") not in {"piel_base.jpg", "peinado_continuacion.jpg", "peinado_rostro_rejilla.jpg"}]
+            generated_reference_names = {"piel_base.jpg", "peinado_continuacion.jpg", "peinado_rostro_rejilla.jpg"}
             expected = [item["filename"] for item in full_order if item.get("filename") not in generated_reference_names]
             # La referencia pose.jpg puede adelantarse deliberadamente a la parte 1.
             # Validamos que se conserven todas las referencias, sin exigir el orden previo.
@@ -4827,7 +4826,7 @@ class App(PromptMixin, BaseTk):
                     raise RuntimeError(
                         f"La parte {index + 1} supera su capacidad calculada de {reference_limit} referencias."
                     )
-                attached_files = len(order) + (3 if index == 0 else 2)
+                attached_files = len(order) + (4 if index == 0 else 2)
                 if attached_files > 10:
                     raise RuntimeError(
                         f"La parte {index + 1} necesitaría {attached_files} archivos; el máximo permitido es 10."
@@ -4879,10 +4878,13 @@ class App(PromptMixin, BaseTk):
             joined = " ".join(names + labels)
             if phase_name == "PERSONA":
                 categories = ["BASE"]
-                for token, label in (
-                    ("pose", "POSE"), ("fondo", "FONDO"), ("peinado", "PEINADO"),
-                    ("expres", "EXPRESIÓN"),
-                ):
+                if "piel_base.jpg" in joined:
+                    categories.append("PIEL BASE")
+                if "peinado" in joined:
+                    categories.append("PEINADO")
+                if "peinado_rostro_rejilla.jpg" in joined:
+                    categories.append("REJILLA PEINADO")
+                for token, label in (("pose", "POSE"), ("fondo", "FONDO"), ("expres", "EXPRESIÓN")):
                     if token in joined and label not in categories:
                         categories.append(label)
             elif phase_name == "VESTUARIO":
@@ -4891,20 +4893,34 @@ class App(PromptMixin, BaseTk):
                     categories.append("ROPA")
                 if any(token in joined for token in ("calzado", "zapato", "footwear")):
                     categories.append("CALZADO")
+                if any(token in joined for token in ("uñas", "unas_", "nail")) or self.nail_description():
+                    categories.append("UÑAS")
+                if any(token in joined for token in ("complementos de pelo", "complementos_pelo", "accesorio_cabello")):
+                    categories.append("COMPLEMENTOS DE PELO")
                 if not categories:
-                    categories = ["ROPA y CALZADO"]
+                    categories = ["MODIFICADORES CORPORALES"]
             else:
                 categories = []
-                if any(token in joined for token in ("uñas", "unas_", "nail")):
-                    categories.append("UÑAS")
                 if any(token in joined for token in ("accesorio", "complemento", "gafas", "collar", "pulsera", "anillo", "bolso")):
                     categories.append("ACCESORIOS")
-                if any(token in joined for token in ("tatuaje", "maquillaje", "extra")):
-                    categories.append("EXTRAS")
+                if (
+                    any(token in joined for token in ("maquillaje", "makeup"))
+                    or (self.check_vars.get("maquillaje_natural") is not None and self.check_vars["maquillaje_natural"].get())
+                ):
+                    categories.append("MAQUILLAJE")
+                if any(token in joined for token in ("tatuaje", "tattoo")):
+                    categories.append("TATUAJES")
+                if any(token in joined for token in ("extra",)):
+                    categories.append("OTROS EXTRAS")
                 if not categories:
-                    categories = ["EXTRAS"]
+                    categories = ["OTROS EXTRAS"]
             detail = ", ".join(categories)
-            step_labels.append(f"Copiar PARTE {index + 1}: {phase_name} ({detail})")
+            display_phase_name = {
+                "PERSONA": "PERSONA",
+                "VESTUARIO": "VESTUARIO Y UÑAS",
+                "DETALLES": "DETALLES VARIOS",
+            }.get(phase_name, phase_name)
+            step_labels.append(f"Copiar PARTE {index + 1}: {display_phase_name} ({detail})")
         self._show_multi_phase_window(package_dir, phase_dirs, parts, step_labels=step_labels)
 
     def _copy_phase_to_clipboard(self, phase_dir, prompt, references, step_number, manual_step_numbers=(1,)):
@@ -4912,13 +4928,22 @@ class App(PromptMixin, BaseTk):
         try:
             if os.name == "nt":
                 files = []
-                rules_path = phase_dir / "Manual_PERSONA.txt"
+                rules_paths = (
+                    phase_dir / "Texto_1_Reglas_generales.txt",
+                    phase_dir / "Complemento_Integridad_Visual.txt",
+                )
                 if step_number in manual_step_numbers:
-                    if not rules_path.is_file():
-                        raise OSError("Falta Manual_PERSONA.txt en la primera parte del flujo normal.")
-                    files.append(str(rules_path))
-                elif rules_path.is_file():
-                    raise OSError("Las partes 2 y 3 no deben repetir Manual_PERSONA.txt.")
+                    for rules_path in rules_paths:
+                        if not rules_path.is_file():
+                            raise OSError(f"Falta el documento obligatorio {rules_path.name} en PERSONA.")
+                        files.append(str(rules_path))
+                elif any(rules_path.is_file() for rules_path in rules_paths):
+                    raise OSError("Las partes 2 y 3 no deben repetir los TXT de reglas de PERSONA.")
+                message_path = phase_dir / "mensaje.txt"
+                if not message_path.is_file():
+                    raise OSError("Falta mensaje.txt en esta parte.")
+                if step_number in manual_step_numbers:
+                    files.append(str(message_path))
                 base_path = next(
                     (phase_dir / name for name in ("original.jpg", "mono.jpg")
                      if (phase_dir / name).is_file()),
@@ -4935,10 +4960,8 @@ class App(PromptMixin, BaseTk):
                     if str(reference_path) in files:
                         raise OSError(f"La fotografía {item['filename']} aparece duplicada en el envío.")
                     files.append(str(reference_path))
-                message_path = phase_dir / "mensaje.txt"
-                if not message_path.is_file():
-                    raise OSError("Falta mensaje.txt en esta parte.")
-                files.append(str(message_path))
+                if step_number not in manual_step_numbers:
+                    files.append(str(message_path))
                 if len(files) > 10:
                     raise OSError(
                         f"Esta parte contiene {len(files)} adjuntos; el máximo permitido es 10. "
@@ -4989,7 +5012,7 @@ class App(PromptMixin, BaseTk):
         ttk.Label(
             win,
             text=(intro_text or (
-                "La parte 1: PERSONA incluye el Manual PERSONA completo y las REALITY RULES. Las partes 2: VESTUARIO y 3: DETALLES no repiten el manual: ordenan mantener esas mismas reglas durante las generaciones siguientes. "
+                "La parte 1: PERSONA incluye Texto_1_Reglas_generales.txt y Complemento_Integridad_Visual.txt. La parte 2: VESTUARIO Y UÑAS aplica modificadores corporales, ropa, calzado, uñas y complementos de pelo. La parte 3: DETALLES VARIOS aplica accesorios, maquillaje, tatuajes y otros extras. Las partes posteriores no repiten los dos TXT de reglas y mantienen su cumplimiento. "
                 "Envía cada parte en orden y continúa en la misma conversación. Si cambias de conversación, adjunta como primera imagen el resultado real de la fase anterior. "
                 "No uses la BASE original como sustituto de la imagen intermedia: cada fase posterior debe continuar desde el resultado anterior."
             )),
@@ -5792,14 +5815,17 @@ class App(PromptMixin, BaseTk):
         if not self._prepare_identity_for_generation(order):
             return
         prompt += self._identity_instruction()
-        if len(order) + 3 > 10:
-            raise RuntimeError("El paquete único supera el máximo de 10 archivos contando Manual_PERSONA.txt, mensaje.txt y la foto BASE.")
+        if len(order) + 4 > 10:
+            raise RuntimeError("El paquete único supera el máximo de 10 archivos contando los dos TXT de reglas, mensaje.txt y la foto BASE.")
         base_filename = "original.jpg" if self.base_is_normal or self._is_persona_nail_only_request() else "mono.jpg"
         listing = "\n".join(
-            ["  1. Manual_PERSONA.txt — reglas generales y ocho capas de inspección",
-             f"  2. {base_filename} — fotografía BASE completa original"]
-            + [f'  {i}. {item["filename"]} — {item["label"]}' for i, item in enumerate(order, 3)]
-            + [f"  {len(order) + 3}. mensaje.txt — encargo concreto de esta generación"]
+            [
+                "  1. Texto_1_Reglas_generales.txt — reglas generales",
+                "  2. Complemento_Integridad_Visual.txt — complemento de integridad visual",
+                "  3. mensaje.txt — encargo concreto de esta generación",
+                f"  4. {base_filename} — fotografía BASE completa original",
+            ]
+            + [f'  {i}. {item["filename"]} — {item["label"]}' for i, item in enumerate(order, 5)]
         )
         try:
             package_dir = create_model_package(self.cfg)
@@ -5824,7 +5850,11 @@ class App(PromptMixin, BaseTk):
             return
         try:
             if os.name == "nt":
-                files = [str(package_dir / "Manual_PERSONA.txt")]
+                files = [
+                    str(package_dir / "Texto_1_Reglas_generales.txt"),
+                    str(package_dir / "Complemento_Integridad_Visual.txt"),
+                    str(package_dir / "mensaje.txt"),
+                ]
                 base_path = package_dir / base_filename
                 files.append(str(base_path))
                 scene_path = package_dir / "Escenario_preparacion.jpg"
@@ -5834,8 +5864,6 @@ class App(PromptMixin, BaseTk):
                     reference_path = package_dir / item["filename"]
                     if str(reference_path) not in files:
                         files.append(str(reference_path))
-                message_path = package_dir / "mensaje.txt"
-                files.append(str(message_path))
                 if len(files) > 10:
                     raise RuntimeError(
                         f"El envío contiene {len(files)} adjuntos, incluido el escenario de preparación; "
@@ -5862,8 +5890,8 @@ class App(PromptMixin, BaseTk):
         _show_cambiador_info(
             self,
             "Paquete preparado",
-            "Se ha generado y copiado el paquete con Manual_PERSONA.txt, las fotografías y mensaje.txt (encargo concreto).\n\n"
-            "IMPORTANTE: comprueba que Manual_PERSONA.txt y las fotografías aparecen como archivos adjuntos en el chat de la IA. Después pega el encargo de mensaje.txt. Pegar solo el texto NO envía el manual ni las fotografías.\n\n"
+            "Se ha generado y copiado el paquete con Texto_1_Reglas_generales.txt, Complemento_Integridad_Visual.txt, las fotografías y mensaje.txt (encargo concreto).\n\n"
+            "IMPORTANTE: comprueba que los dos TXT de reglas y las fotografías aparecen como archivos adjuntos en el chat de la IA. Después pega el encargo de mensaje.txt. Pegar solo el texto NO envía los documentos ni las fotografías.\n\n"
             f"Carpeta: {package_dir}\n\n"
             f"Contenido: {listing}",
         )
