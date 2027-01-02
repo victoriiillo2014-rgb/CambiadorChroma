@@ -1586,7 +1586,7 @@ class PromptMixin:
 
             # Las referencias técnicas generadas durante el preprocesamiento no
             # proceden de una casilla de la interfaz. Al reconstruir cada fase con
-            # build_prompt(), esas imágenes (por ejemplo pose_visual.jpg) no vuelven
+            # build_prompt(), esas imágenes (por ejemplo pose_esqueleto.jpg o peinado_cabello.jpg) no vuelven
             # a aparecer automáticamente. Recuperarlas desde el paquete maestro
             # evita perderlas y mantiene el orden original de adjuntos.
             generated_reference_names = {
@@ -1630,11 +1630,33 @@ class PromptMixin:
                     and not line.startswith("INSPIRACIÓN SECUNDARIA:")
                 ]
                 phase_name = self._last_multi_phase_names[part_number - 1]
-                phase_detail = {
-                    "PERSONA": "BASE, POSE, FONDO y PEINADO",
-                    "VESTUARIO": "ROPA y CALZADO",
-                    "DETALLES": "UÑAS, ACCESORIOS y EXTRAS",
-                }[phase_name]
+                chunk_names = " ".join(
+                    str(item.get("filename", "")) + " " + str(item.get("label", ""))
+                    for item in chunk
+                ).casefold()
+                if phase_name == "PERSONA":
+                    phase_categories = ["BASE"]
+                    for token, label in (("pose", "POSE"), ("fondo", "FONDO"), ("peinado", "PEINADO"),
+                                         ("expres", "EXPRESIÓN"), ("tono_piel", "TONO DE PIEL")):
+                        if token in chunk_names and label not in phase_categories:
+                            phase_categories.append(label)
+                elif phase_name == "VESTUARIO":
+                    phase_categories = []
+                    if any(token in chunk_names for token in ("ropa", "prenda", "vestuario")):
+                        phase_categories.append("ROPA")
+                    if any(token in chunk_names for token in ("calzado", "zapato", "footwear")):
+                        phase_categories.append("CALZADO")
+                else:
+                    phase_categories = []
+                    if any(token in chunk_names for token in ("uñas", "unas_", "nail")):
+                        phase_categories.append("UÑAS")
+                    if any(token in chunk_names for token in ("accesorio", "complemento", "gafas", "collar", "pulsera", "anillo", "bolso")):
+                        phase_categories.append("ACCESORIOS")
+                    if any(token in chunk_names for token in ("tatuaje", "maquillaje", "extra")):
+                        phase_categories.append("EXTRAS")
+                    if not phase_categories:
+                        phase_categories.append("EXTRAS")
+                phase_detail = " y ".join(phase_categories)
                 lines.insert(0, f"PARTE {part_number}: {phase_name} ({phase_detail}). Aplica solo las categorías incluidas en esta fase.")
                 if "pose.jpg" not in keep_names and part_number > 1:
                     lines = [line for line in lines if not line.startswith("POSE NATURAL:") and not line.startswith("POSE CORPORAL")]
