@@ -1445,11 +1445,14 @@ class PromptMixin:
         grouped = [[], [], []]
         for item in full_order:
             grouped[phase_for(item)].append(item)
-        active_phases = [
-            (phase_names[index], chunk)
-            for index, chunk in enumerate(grouped)
-            if chunk
-        ]
+        # PERSONA siempre inicia la cadena porque necesita BASE y el manual,
+        # aunque no haya una referencia adicional de pose/fondo/peinado.
+        active_phases = [("PERSONA", grouped[0])]
+        active_phases.extend(
+            (phase_names[index], grouped[index])
+            for index in (1, 2)
+            if grouped[index]
+        )
         chunks = [chunk for _name, chunk in active_phases]
         self._last_multi_phase_names = [name for name, _chunk in active_phases]
 
@@ -1624,6 +1627,13 @@ class PromptMixin:
                     and not line.startswith("SECONDARY INSPIRATION:")
                     and not line.startswith("INSPIRACIÓN SECUNDARIA:")
                 ]
+                phase_name = self._last_multi_phase_names[part_number - 1]
+                phase_detail = {
+                    "PERSONA": "BASE, POSE, FONDO y PEINADO",
+                    "VESTUARIO": "ROPA y CALZADO",
+                    "DETALLES": "UÑAS, ACCESORIOS y EXTRAS",
+                }[phase_name]
+                lines.insert(0, f"PARTE {part_number}: {phase_name} ({phase_detail}). Aplica solo las categorías incluidas en esta fase.")
                 if "pose.jpg" not in keep_names and part_number > 1:
                     lines = [line for line in lines if not line.startswith("POSE NATURAL:") and not line.startswith("POSE CORPORAL")]
                 if part_number == 1:
