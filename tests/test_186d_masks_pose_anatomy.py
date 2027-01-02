@@ -166,7 +166,7 @@ def test_split_generation_keeps_original_pose_and_skeleton_together():
     split = app[split_start:split_end]
     assert "_prepare_identity_for_generation(full_order, include_visual_maps=True)" in split
     assert 'priority_filenames.append("pose_visual.jpg")' not in prompts
-    assert 'for technical_filename in ("piel_base.jpg", "mapa_estructura.jpg", "pose_esqueleto.jpg")' in prompts
+    assert '"pose_esqueleto.jpg"' in prompts
     assert 'continuation_reserved_attachments=0' in split
     assert 'selected_pose = None if continuation else getattr(self, "_generation_pose_reference", None)' in app
     assert '"pose_esqueleto.jpg"' in split
@@ -178,8 +178,8 @@ def test_split_generation_keeps_original_pose_and_skeleton_together():
 
 
 
-def test_pose_skeleton_is_detected_from_original_before_visual_anonymization(monkeypatch):
-    """El mapa se calcula con la foto POSE intacta; el desenfoque es una copia posterior."""
+def test_pose_skeleton_is_detected_from_original_pose_photo(monkeypatch):
+    """El esqueleto se calcula directamente desde la foto POSE original."""
     base = Image.new("RGB", (64, 64), (100, 120, 140))
     pose = Image.new("RGB", (64, 64), (210, 80, 45))
     detected = [(0.5, 0.5, 1.0) for _ in range(33)]
@@ -190,24 +190,12 @@ def test_pose_skeleton_is_detected_from_original_before_visual_anonymization(mon
         return detected
 
     monkeypatch.setattr(structure, "_detect", fake_detect)
-
     structure.prepare_structure_map(base, pose_image=pose)
-    visual = structure.prepare_pose_visual_reference(pose)
-
-    # La segunda llamada es la detección del esqueleto: recibe el original.
-    # La tercera solo localiza la cabeza para anonimizar otra copia del original.
-    assert calls == [base, pose, pose]
+    assert calls == [base, pose]
     assert calls[1] is pose
-    assert calls[2] is not pose  # convert('RGB') crea una copia intacta para anonimizar.
-    assert calls[2].tobytes() == pose.tobytes()
-    assert visual.size == pose.size
-    assert visual.tobytes() != pose.tobytes()
 
     from pathlib import Path
     app = Path("app.py").read_text(encoding="utf-8")
-    start = app.index("    def _prepare_identity_for_generation(")
-    end = app.index("\n    def ", start + 10)
-    preparation = app[start:end]
-    assert preparation.index("analyze_base_and_hair(") < preparation.index(
-        "prepare_pose_visual_reference(pose_image)"
-    )
+    assert 'pose_item["image"] = pose_image.copy()' in app
+    assert '"filename": "pose_esqueleto.jpg"' in app
+    assert "prepare_pose_visual_reference(pose_image)" not in app
