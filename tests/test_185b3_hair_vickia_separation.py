@@ -156,3 +156,28 @@ def test_build_windows_no_excluye_matplotlib_requerido_por_mediapipe():
     assert "--collect-all matplotlib" in workflow
     assert "--exclude-module matplotlib" not in workflow
     assert "'matplotlib' =" in workflow
+
+
+
+def test_rejilla_facial_pixeliza_rostro_y_conserva_el_cabello(monkeypatch):
+    width = height = 256
+    zero = np.zeros((256, 256), dtype=np.float32)
+    face = np.zeros((256, 256), dtype=np.float32)
+    face[72:190, 78:180] = 0.98
+    hair_mask = np.zeros((256, 256), dtype=np.float32)
+    hair_mask[12:80, 55:205] = 0.96
+    hair_result = _Result([1.0 - hair_mask, hair_mask])
+    multi_result = _Result([zero, hair_mask, zero, face, zero, zero])
+    monkeypatch.setattr(
+        hair, "_segmenters",
+        lambda: (_FakeMP, _FakeSegmenter(hair_result), _FakeSegmenter(multi_result)),
+    )
+    source = Image.new("RGB", (width, height), (40, 100, 160))
+    # Patrón fino en la zona facial para comprobar que se anonimiza.
+    from PIL import ImageDraw
+    draw = ImageDraw.Draw(source)
+    draw.ellipse((100, 110, 150, 165), fill=(220, 80, 70))
+    result = hair.prepare_hairstyle_face_grid_reference(source)
+    assert result.size == source.size
+    assert result.getpixel((128, 40)) == source.getpixel((128, 40))
+    assert result.getpixel((128, 130)) != source.getpixel((128, 130))
