@@ -77,7 +77,7 @@ class ScenarioPlan:
                 "la posición y orientación de hombros, codos, muñecas, caderas, rodillas, "
                 "tobillos y extremidades. La postura final debe coincidir con ambas; "
                 "no aceptes una interpretación que contradiga el esquema. "
-                "FONDO aporta exclusivamente el escenario. No deduzcas de su persona "
+                "FONDO aporta exclusivamente el escenario. La persona de FONDO debe quedar extremadamente desenfocada mediante la máscara local. No deduzcas de su persona "
                 "postura, gestos, orientación, posición de brazos o piernas ni ninguna "
                 "colocación corporal. No la uses como segunda referencia humana. Si la "
                 "persona permanece nítida porque el usuario autorizó continuar sin "
