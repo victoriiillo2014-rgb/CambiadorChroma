@@ -26,11 +26,15 @@ def test_routes_all_four_reference_combinations(
     assert plan.keep_base_identity_guide
 
 
-def test_background_scenarios_extract_pose_before_anonymizing():
-    for pose, background in ((False, True), (True, True)):
-        plan = build_scenario_plan(has_pose=pose, has_background=background)
-        assert plan.anonymize_background_person
-        assert plan.extract_pose_before_anonymizing
+def test_only_pose_and_background_anonymizes_background_after_pose_extraction():
+    background_only = build_scenario_plan(has_pose=False, has_background=True)
+    assert not background_only.anonymize_background_person
+    assert not background_only.extract_pose_before_anonymizing
+    assert background_only.background_person_action == "preserve_background_as_pose_source"
+
+    pose_and_background = build_scenario_plan(has_pose=True, has_background=True)
+    assert pose_and_background.anonymize_background_person
+    assert pose_and_background.extract_pose_before_anonymizing
 
 
 def test_pose_and_background_delegates_scene_completion_to_external_ai():
@@ -53,7 +57,7 @@ class _FakeSegmentResult:
         self.confidence_masks = [_FakeMask(mask) for mask in masks]
 
 
-def test_background_preparation_blurs_person_without_modifying_original_when_pose_is_absent(monkeypatch):
+def test_background_preparation_blurs_person_only_when_pose_is_present(monkeypatch):
     import numpy as np
     from PIL import Image
     from cambiador import preparador_peinado, preparador_escenarios
@@ -78,59 +82,25 @@ def test_background_preparation_blurs_person_without_modifying_original_when_pos
         "_segmenters",
         lambda: (FakeMP, object(), FakeSegmenter()),
     )
-    original = Image.new("RGB", (128, 128), (220, 30, 30))
-    for y in range(32, 96):
-        for x in range(40, 88):
+    original = Image.new("RGB", (256, 256), (220, 30, 30))
+    for y in range(64, 192):
+        for x in range(80, 176):
             original.putpixel((x, y), (0, 0, 0))
     before = original.copy()
     prepared = preparador_escenarios.prepare_background_reference(
-        original, action="blur_person_after_pose_extraction"
+        original, action="blur_person"
     )
     assert original.tobytes() == before.tobytes()
-    assert prepared.getpixel((42, 64)) != original.getpixel((42, 64))
-    assert prepared.getpixel((4, 4)) == original.getpixel((4, 4))
+    assert prepared.getpixel((84, 128)) != original.getpixel((84, 128))
+    assert prepared.getpixel((8, 8)) == original.getpixel((8, 8))
 
 
-def test_legacy_background_action_now_blurs_instead_of_creating_a_neutral_hole(monkeypatch):
-    import numpy as np
-    from PIL import Image
-    from cambiador import preparador_peinado, preparador_escenarios
-
-    class FakeMPImage:
-        def __init__(self, image_format, data):
-            self.data = data
-
-    class FakeMP:
-        ImageFormat = type("ImageFormat", (), {"SRGB": 1})
-        Image = FakeMPImage
-
-    class FakeMask:
-        def __init__(self, values):
-            self.values = values
-
-        def numpy_view(self):
-            return self.values
-
-    class FakeSegmenter:
-        def segment(self, _image):
-            masks = [np.zeros((16, 16), dtype=np.float32) for _ in range(6)]
-            for index in (1, 2, 3, 4):
-                masks[index][4:12, 5:11] = 0.95
-            return _FakeSegmentResult(masks)
-
-    monkeypatch.setattr(
-        preparador_peinado,
-        "_segmenters",
-        lambda: (FakeMP, object(), FakeSegmenter()),
-    )
-    rng = np.random.default_rng(42)
-    pixels = rng.integers(0, 256, size=(128, 128, 3), dtype=np.uint8)
-    original = Image.fromarray(pixels, mode="RGB")
-    prepared = preparador_escenarios.prepare_background_reference(
-        original, action="remove_person_for_external_inpainting"
-    )
-    assert prepared.getpixel((64, 64)) != original.getpixel((64, 64))
-    assert prepared.getpixel((4, 4)) == original.getpixel((4, 4))
+def test_background_only_keeps_person_sharp_as_pose_source():
+    plan = build_scenario_plan(has_pose=False, has_background=True)
+    assert plan.pose_source == "FONDO"
+    assert plan.use_background_reference
+    assert not plan.anonymize_background_person
+    assert plan.background_person_action == "preserve_background_as_pose_source"
 
 
 def test_base_original_is_kept_and_identity_mask_is_a_separate_guide():
