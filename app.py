@@ -4630,7 +4630,23 @@ class App(PromptMixin, BaseTk):
             first_reserved_attachments=2 + pose_visual_reserve,
             continuation_reserved_attachments=0,
         )
-        if reference_count <= first_capacity:
+        # Si hay ropa/calzado o detalles seleccionados, mantener la cadena
+        # funcional aunque quepa todo en un único envío. La capacidad solo
+        # decide si hay que dividir adjuntos dentro de una fase; nunca mezcla
+        # PERSONA, VESTUARIO y DETALLES en una sola generación.
+        reference_descriptors = " ".join(
+            str(item.get("filename", "")) + " " + str(item.get("label", ""))
+            for item in references
+        ).casefold()
+        has_later_phase_references = any(
+            token in reference_descriptors
+            for token in (
+                "ropa", "prenda", "vestuario", "calzado", "zapato",
+                "uñas", "unas_", "nail", "accesorio", "complemento",
+                "tatuaje", "maquillaje", "extra",
+            )
+        )
+        if reference_count <= first_capacity and not has_later_phase_references:
             return self._copy_instructions_single()
         remaining = reference_count - first_capacity
         part_count = 1 + (remaining + continuation_capacity - 1) // continuation_capacity
