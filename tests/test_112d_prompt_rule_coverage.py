@@ -87,11 +87,11 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
     def test_pose_reference_is_checked_by_individual_anatomical_anchors(self):
         rules = "\\n".join(PromptMixin.fidelity_lines_es())
         for phrase in (
-            "VERIFICACIÓN DE POSE POR PUNTOS ANATÓMICOS",
+            "VERIFICACIÓN CONJUNTA DE POSE Y ESQUEMA ANATÓMICO",
             "línea de hombros",
-            "orientación de la pelvis",
-            "orientación de las palmas y los dedos",
-            "no deduzcas la pose a partir de ropa, peinado, accesorios o fondo",
+            "orientación de pelvis",
+            "orientación de palmas y dedos",
+            "no deduzcas la postura de ropa, peinado, accesorios o fondo",
         ):
             self.assertIn(phrase, rules)
 
