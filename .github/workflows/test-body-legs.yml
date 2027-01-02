@@ -2,7 +2,7 @@ name: Validar Cambiador 1.90c — PEINADO, POSE y VickIA
 
 on:
   push:
-    branches: [cambiador-1.90c, mejora-body-piernas-descubiertas, actualizador-modular, version-1.04-clean-install]
+    branches: [cambiador-1.90c, cambiador-1.90d, mejora-body-piernas-descubiertas, actualizador-modular, version-1.04-clean-install]
   pull_request:
     branches: [actualizador-modular, main]
     paths:
