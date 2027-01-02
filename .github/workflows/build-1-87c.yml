@@ -97,7 +97,8 @@ jobs:
           tests/test_185b3_hair_vickia_separation.py
           tests/test_186_identity_preparation.py
           tests/test_186d_masks_pose_anatomy.py
-          tests/test_186e_scenario_router.py\n          tests/test_187c6_background_blur_pose.py
+          tests/test_186e_scenario_router.py
+          tests/test_187c6_background_blur_pose.py
           tests/test_186b_hair_identity_lock.py
           tests/test_186_nonmodal_progress.py
           tests/test_187_toolbar_references.py
