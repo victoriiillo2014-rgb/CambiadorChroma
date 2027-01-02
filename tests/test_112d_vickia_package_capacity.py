@@ -178,14 +178,14 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         copy_start = APP.index("    def _copy_phase_to_clipboard(")
         window_start = APP.index("    def _show_multi_phase_window(", copy_start)
         copy_method = APP[copy_start:window_start]
-        self.assertIn("manual_step_number=1", copy_method)
+        self.assertIn("manual_step_numbers=(1,)", copy_method)
         self.assertIn("step_number == manual_step_number", copy_method)
-        self.assertIn("manual_step_number=manual_step_number", copy_method)
+        self.assertIn("manual_step_numbers=manual_step_numbers", copy_method)
 
         start = APP.index("    def _copy_clothed_base_two_step(")
         end = APP.index("    def _copy_instructions_single(", start)
         method = APP[start:end]
-        self.assertIn("manual_step_number=2", method)
+        self.assertIn("manual_step_numbers=(1, 2)", method)
         self.assertIn("Copiar PARTE {index + 1}: {phase_name} ({detail})", method)
         self.assertIn("Copiar PERSONA — paso previo VickIA (", method)
         self.assertIn('("pose", "POSE"), ("fondo", "FONDO"), ("peinado", "PEINADO")', method)
@@ -197,13 +197,13 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         self.assertIn("Copiar PARTE {index + 1}: {phase_name} ({detail})", labels)
         for category in ("POSE", "FONDO", "PEINADO", "ROPA", "CALZADO", "UÑAS"):
             self.assertIn(f'"{category}"', labels)
-        self.assertIn("manual_step_number=2", APP)
+        self.assertIn("manual_step_numbers=(1, 2)", APP)
 
     def test_normal_copy_still_uses_first_button_for_manual(self):
         window_start = APP.index("    def _show_multi_phase_window(")
         window_end = APP.index("    def _ask_vestido_chroma_options(", window_start)
         method = APP[window_start:window_end]
-        self.assertIn("manual_step_number=1", method)
+        self.assertIn("manual_step_numbers=(1,)", method)
         self.assertIn("manual_step_number=manual_step_number", method)
 
     def test_final_photo_wait_uses_valid_tk_frame_options_and_opens_save_question(self):
