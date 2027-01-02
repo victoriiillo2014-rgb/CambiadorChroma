@@ -164,7 +164,8 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         identity_end = APP.index("self._identity_analysis = result", identity_start)
         identity = APP[identity_start:identity_end]
         self.assertNotIn('"filename": "peinado_cabello.jpg"', identity)
-        self.assertIn("no se vuelve a adjuntar una segunda variante", identity.lower())
+        self.assertNotIn('"filename": "peinado_cabello.jpg"', identity)
+        self.assertIn('"filename": "peinado_rostro_rejilla.jpg"', identity)
 
         prep = (ROOT / "cambiador" / "preparador_identidad.py").read_text(encoding="utf-8")
         self.assertIn("pose.jpg es la AUTORIDAD VISUAL PRINCIPAL", prep)
@@ -192,7 +193,7 @@ class VickiaPackageCapacityTests(unittest.TestCase):
 
     def test_vickia_labels_reuse_normal_phase_reference_descriptions(self):
         start = APP.index("        # En VickIA se reutiliza el mismo criterio descriptivo")
-        end = APP.index("        if is_vestido:", start)
+        end = APP.index("            intro = (", APP.index("        if is_vestido:", start))
         labels = APP[start:end]
         self.assertIn("Copiar PARTE {index + 1}: {phase_name} ({detail})", labels)
         for category in ("POSE", "FONDO", "PEINADO", "ROPA", "CALZADO", "UÑAS"):
