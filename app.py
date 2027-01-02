@@ -4616,7 +4616,7 @@ class App(PromptMixin, BaseTk):
         pose_visual_reserve = 1 if pose_expected else 0
         first_capacity, continuation_capacity = attachment_reference_capacities(
             first_reserved_attachments=2 + pose_visual_reserve,
-            continuation_reserved_attachments=3 + pose_visual_reserve,
+            continuation_reserved_attachments=0,
         )
         if reference_count <= first_capacity:
             return self._copy_instructions_single()
