@@ -139,7 +139,7 @@ def test_pose_package_keeps_original_photo_and_adds_skeleton_guide():
     assert "pose_visual.jpg" not in identity
     assert "pose.jpg como fotografía original de POSE" in identity
     assert '"filename": "pose_esqueleto.jpg"' in app
-    assert "pose_esqueleto.jpg como guía técnica complementaria" in identity
+    assert "pose_esqueleto.jpg aporta la guía estructural obligatoria" in identity
     # La fase inicial reserva la guía de identidad y el mapa estructural.
     assert "pose_visual_reserve = 0" in app
     assert "first_reserved_attachments=2 + pose_visual_reserve" in app
