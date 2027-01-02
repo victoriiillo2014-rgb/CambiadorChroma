@@ -5,7 +5,7 @@ name: Cambiador 1.90d — prioridad POSE/FONDO y consentimiento de FONDO
 on:
   push:
     branches:
-      - cambiador-1.90d
+      - cambiador-1.90d-limpia
     paths:
       - app.py
       - assets/**
