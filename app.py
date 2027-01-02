@@ -672,7 +672,7 @@ class App(PromptMixin, BaseTk):
                         )
                     proceed = messagebox.askyesno(
                         "La persona de FONDO sigue visible",
-                        warning + "\n\n¿Quieres CONTINUAR con el paquete completo o CANCELAR para corregir FONDO manualmente?",
+                        warning + "\n\n¿Quieres CONTINUAR con el paquete completo (Sí) o CANCELAR para corregir FONDO manualmente (No)?",
                         parent=self,
                         icon="warning",
                     )
