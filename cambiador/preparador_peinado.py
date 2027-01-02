@@ -1,5 +1,72 @@
 """Preparación local de referencias PEINADO sin transferir la identidad facial.
 
+def prepare_hairstyle_face_grid_reference(image: Image.Image) -> Image.Image:
+    """Pixeliza la cara visible de PEINADO con una cuadrícula regular y deja el pelo intacto.
+
+    Conserva la posición aproximada de ojos, nariz, boca y contorno, pero elimina
+    detalle identificativo. Si la referencia no muestra rostro detectable, devuelve
+    una copia intacta: por ejemplo, una vista posterior del cabello.
+    """
+    if image is None:
+        raise ValueError("No hay fotografía PEINADO para preparar.")
+
+    original = image.convert("RGB")
+    width, height = original.size
+    mp, hair_segmenter, multi_segmenter = _segmenters()
+    rgb = np.ascontiguousarray(np.asarray(original, dtype=np.uint8))
+    mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
+    hair_result = hair_segmenter.segment(mp_image)
+    multi_result = multi_segmenter.segment(mp_image)
+
+    face_values = _confidence_array(multi_result, 3)
+    hair_values = _confidence_array(hair_result, 1)
+
+    def resized(values):
+        mask = Image.fromarray(
+            np.clip(values * 255.0, 0, 255).astype(np.uint8), mode="L"
+        ).resize((width, height), Image.Resampling.BILINEAR)
+        return np.asarray(mask, dtype=np.float32) / 255.0
+
+    face_score = resized(face_values)
+    hair_score = resized(hair_values)
+    # La segmentación facial determina qué píxeles se anonimizan; el pelo
+    # siempre queda fuera de esta máscara, incluida la línea de nacimiento.
+    face_mask = (face_score >= 0.30) & (hair_score < 0.42)
+    coverage = float(face_mask.mean())
+    if coverage < 0.001:
+        return original.copy()
+
+    ys, xs = np.where(face_mask)
+    left, right = int(xs.min()), int(xs.max()) + 1
+    top, bottom = int(ys.min()), int(ys.max()) + 1
+    if right - left < 12 or bottom - top < 12:
+        return original.copy()
+
+    crop = original.crop((left, top, right, bottom))
+    cell = max(12, round(max(width, height) / 70.0))
+    small_size = (max(1, (crop.width + cell - 1) // cell),
+                  max(1, (crop.height + cell - 1) // cell))
+    pixelated = crop.resize(small_size, Image.Resampling.BOX).resize(
+        crop.size, Image.Resampling.NEAREST
+    )
+
+    # Rejilla regular visible sobre la cara pixelizada: permite leer la
+    # geometría general y la ubicación de rasgos, no sus detalles individuales.
+    from PIL import ImageDraw
+    grid = pixelated.copy()
+    draw = ImageDraw.Draw(grid)
+    grid_color = (205, 205, 205)
+    for x in range(cell, crop.width, cell):
+        draw.line((x, 0, x, crop.height), fill=grid_color, width=1)
+    for y in range(cell, crop.height, cell):
+        draw.line((0, y, crop.width, y), fill=grid_color, width=1)
+
+    prepared = original.copy()
+    face_alpha = Image.fromarray((face_mask.astype(np.uint8) * 255), mode="L")
+    prepared.paste(grid, (left, top), face_alpha.crop((left, top, right, bottom)))
+    return prepared
+
+
 La imagen original nunca se modifica. Se crea una copia RGB a resolución original
 con el cabello aislado sobre un fondo gris neutro. Los modelos oficiales MediaPipe
 se distribuyen dentro de assets/models en el paquete portable.
