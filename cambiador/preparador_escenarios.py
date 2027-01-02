@@ -64,13 +64,18 @@ class ScenarioPlan:
             )
         else:
             detail = (
-                "- ESCENARIO POSE + FONDO: POSE aporta exclusivamente esqueleto y "
-                "colocación corporal. POSE es la única fuente de postura. FONDO aporta exclusivamente el escenario; su persona principal no aporta postura ni gestos. "
-                "la persona de FONDO debe desaparecer por completo de la copia preparada: no debe quedar silueta, "
-                "volumen humano ni postura difusa. La zona ocupada se sustituye por un área neutra para que la IA "
-                "generativa reconstruya el escenario oculto. No se amplía artificialmente la máscara. La IA generativa externa reconstruirá "
-                "de forma coherente el área que esa persona ocultaba y colocará allí "
-                "a la persona BASE siguiendo POSE. No reconstruyas el fondo en Python.\n"
+                "- ESCENARIO POSE + FONDO: POSE original y pose_esqueleto.jpg son "
+                "las dos referencias obligatorias de postura. Usa la fotografía POSE "
+                "para la lectura visual y el esquema para fijar y comprobar explícitamente "
+                "la posición y orientación de hombros, codos, muñecas, caderas, rodillas, "
+                "tobillos y extremidades. La postura final debe coincidir con ambas; "
+                "no aceptes una interpretación que contradiga el esquema. "
+                "FONDO aporta exclusivamente el escenario. La persona que aparece en "
+                "FONDO está extremadamente desenfocada en la copia preparada: no deduzcas "
+                "de ella postura, gestos, orientación, posición de brazos o piernas ni "
+                "ninguna colocación corporal. No la uses como segunda referencia humana. "
+                "Mantén intacto el resto del escenario. BASE aporta identidad, rostro, "
+                "piel, anatomía y proporciones. No reconstruyas ni rellenes el fondo en Python.\\n"
             )
         return common + detail
 
@@ -136,7 +141,7 @@ def build_scenario_plan(*, has_pose: bool, has_background: bool) -> ScenarioPlan
             "POSE", "BASE", False, False, "none", False,
         ),
         ScenarioKind.POSE_AND_BACKGROUND: (
-            "POSE", "FONDO", True, True, "remove_person_for_external_inpainting", True,
+            "POSE", "FONDO", True, True, "blur_person_after_pose_extraction", True,
         ),
     }
     (
@@ -214,8 +219,8 @@ def prepare_background_reference(image, *, action: str):
     # Usar el contorno real de segmentación. No expandir la silueta con MaxFilter:
     # la expansión excesiva borra mobiliario y deja una mancha humana difusa.
     mask = Image.fromarray((binary.astype(np.uint8) * 255), mode="L")
-    # Suavizado moderado del borde para que la máscara no deje un recorte
-    # humano nítido. No se expande la silueta ni se altera el resto del escenario.
+    # Suavizado del borde para evitar halos. El desenfoque intenso se mantiene
+    # dentro de la silueta segmentada; no se dilata la máscara ni se altera el resto.
     feather = max(1.2, min(width, height) * 0.012)
     mask = mask.filter(ImageFilter.GaussianBlur(radius=feather))
 
