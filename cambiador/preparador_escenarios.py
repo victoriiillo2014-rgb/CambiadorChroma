@@ -167,16 +167,90 @@ def build_scenario_plan(*, has_pose: bool, has_background: bool) -> ScenarioPlan
 
 
 def prepare_background_reference(image, *, action: str):
-    """Compatibilidad explícita: el desenfoque automático anterior queda retirado.
+    """Anonimiza la persona de FONDO con visión clásica; falla de forma segura.
 
-    No se ejecutan modelos de IA ni se aplica una máscara incompleta que pueda
-    aparentar que la persona de FONDO está anonimizada cuando sigue reconocible.
-    La interfaz debe pedir autorización para continuar con el FONDO original.
+    HOG localiza una persona completa y GrabCut refina su silueta. No usa
+    redes neuronales, servicios externos ni reconstrucción generativa.
     """
     if image is None:
         raise ValueError("No hay fotografía FONDO para preparar.")
-    raise RuntimeError(
-        "El antiguo desenfoque automático de FONDO se ha retirado porque no "
-        "anonimizaba de forma fiable a la persona. Es necesaria una decisión "
-        "explícita del usuario antes de adjuntar la fotografía original."
+    try:
+        import cv2
+        import numpy as np
+        from PIL import Image, ImageFilter
+    except Exception as exc:
+        raise RuntimeError("No está disponible OpenCV para anonimizar FONDO.") from exc
+
+    rgb = np.asarray(image.convert("RGB"), dtype=np.uint8)
+    height, width = rgb.shape[:2]
+    if min(width, height) < 160:
+        raise RuntimeError("La fotografía FONDO tiene poca resolución para detectar la silueta.")
+
+    # Reducir tamaño de trabajo para limitar memoria y tiempo en equipos modestos.
+    scale = min(1.0, 960.0 / max(width, height))
+    work = cv2.resize(rgb, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA) if scale < 1 else rgb.copy()
+    h, w = work.shape[:2]
+    bgr = cv2.cvtColor(work, cv2.COLOR_RGB2BGR)
+
+    hog = cv2.HOGDescriptor()
+    hog.setSVMDetector(cv2.HOGDescriptor_getDefaultPeopleDetector())
+    boxes, weights = hog.detectMultiScale(
+        bgr, hitThreshold=0.15, winStride=(8, 8), padding=(8, 8), scale=1.04
     )
+    candidates = []
+    for (x, y, bw, bh), score in zip(boxes, weights):
+        confidence = float(np.asarray(score).reshape(-1)[0])
+        if bh < h * 0.24 or bw < w * 0.055:
+            continue
+        if bw > w * 0.92 or bh > h * 0.98:
+            continue
+        candidates.append((confidence, int(x), int(y), int(bw), int(bh)))
+    if not candidates:
+        raise RuntimeError("HOG no ha localizado una persona completa con confianza suficiente.")
+
+    # Escoger detección más sólida; si hay varias casi igual de probables,
+    # no adivinar cuál es la persona que debe ocultarse.
+    candidates.sort(reverse=True)
+    if len(candidates) > 1 and candidates[0][0] - candidates[1][0] < 0.08:
+        raise RuntimeError("Se han detectado varias personas posibles; no se puede elegir una silueta con seguridad.")
+    _, x, y, bw, bh = candidates[0]
+
+    # Margen pequeño para incluir pelo, manos y calzado, sin engullir todo el fondo.
+    pad_x = max(6, int(bw * 0.10))
+    pad_y = max(6, int(bh * 0.06))
+    left, top = max(0, x - pad_x), max(0, y - pad_y)
+    right, bottom = min(w, x + bw + pad_x), min(h, y + bh + pad_y)
+    if (right-left) * (bottom-top) > w*h*0.78:
+        raise RuntimeError("La detección ocupa demasiado escenario; se rechaza para evitar difuminar media fotografía.")
+
+    mask = np.zeros((h, w), np.uint8)
+    bg_model = np.zeros((1, 65), np.float64)
+    fg_model = np.zeros((1, 65), np.float64)
+    try:
+        cv2.grabCut(bgr, mask, (left, top, right-left, bottom-top),
+                    bg_model, fg_model, 3, cv2.GC_INIT_WITH_RECT)
+    except Exception as exc:
+        raise RuntimeError("GrabCut no ha podido refinar la silueta de la persona.") from exc
+
+    person = np.where((mask == cv2.GC_FGD) | (mask == cv2.GC_PR_FGD), 255, 0).astype(np.uint8)
+    person[:top, :] = 0
+    person[bottom:, :] = 0
+    person[:, :left] = 0
+    person[:, right:] = 0
+    coverage = float(np.count_nonzero(person)) / float(w*h)
+    rect_coverage = float(np.count_nonzero(person[top:bottom, left:right])) / max(1, (bottom-top)*(right-left))
+    if coverage < 0.012 or coverage > 0.62 or rect_coverage < 0.08:
+        raise RuntimeError("La máscara de persona no supera los controles de cobertura; se conserva el FONDO original bajo confirmación.")
+
+    # Dilatar ligeramente para cubrir bordes y aplicar transición suave.
+    dilate = max(3, int(round(min(w, h) * 0.012)))
+    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (dilate*2+1, dilate*2+1))
+    person = cv2.dilate(person, kernel, iterations=1)
+    sigma = max(2.0, min(w, h) * 0.006)
+    alpha = cv2.GaussianBlur(person, (0, 0), sigmaX=sigma, sigmaY=sigma).astype(np.float32) / 255.0
+    blur_sigma = max(16.0, min(w, h) * 0.045)
+    blurred = cv2.GaussianBlur(work, (0, 0), sigmaX=blur_sigma, sigmaY=blur_sigma)
+    output = (work.astype(np.float32) * (1.0-alpha[..., None]) + blurred.astype(np.float32) * alpha[..., None]).clip(0,255).astype(np.uint8)
+    if scale < 1.0:
+        output = cv2.resize(output, (width, height), interpolation=cv2.INTER_CUBIC)
+    return Image.fromarray(output, mode="RGB")
