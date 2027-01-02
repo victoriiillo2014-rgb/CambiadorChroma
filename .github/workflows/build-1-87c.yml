@@ -196,4 +196,4 @@ jobs:
           path: Cambiador-1.90.zip
           if-no-files-found: error
 
-# Build 1.90: postura POSE > FONDO > BASE; FONDO sin anonimizar requiere consentimiento explícito. REALITY RULES ampliadas con inspección fotográfica.
+# Build 1.90: postura POSE > FONDO > BASE; FONDO sin anonimizar requiere consentimiento explícito. REALITY RULES y manual general alineados con esa jerarquía.
