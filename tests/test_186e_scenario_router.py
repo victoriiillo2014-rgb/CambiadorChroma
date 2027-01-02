@@ -116,9 +116,13 @@ def test_base_original_is_kept_and_identity_mask_is_a_separate_guide():
     assert "Se adjunta piel_base.jpg como guía técnica auxiliar" in identity
 
 
-def test_background_pose_is_extracted_before_background_person_is_anonymized():
+def test_background_pose_is_extracted_before_blur_and_failure_requires_user_consent():
     from pathlib import Path
 
     identity = Path("cambiador/preparador_identidad.py").read_text(encoding="utf-8")
+    app = Path("app.py").read_text(encoding="utf-8")
     assert identity.index("prepare_structure_map(") < identity.index("prepare_background_reference(")
-    assert "No se enviará FONDO original" in identity
+    assert "prepared_background_reference" in identity
+    assert "No se enviará el paquete para evitar una preparación incompleta." in app
+    assert "Si continúas, se adjuntará la fotografía original nítida." in app
+    assert "CONTINUAR con el paquete completo" in app
