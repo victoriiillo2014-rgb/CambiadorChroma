@@ -13,7 +13,7 @@ PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
 class VickiaPackageCapacityTests(unittest.TestCase):
     def test_independent_distribution_starts_clean_once_and_reports_1_87b(self):
         self.assertIn(
-            'os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.87c3")',
+            'os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.87c5")',
             APP,
         )
         self.assertIn(
@@ -173,8 +173,10 @@ class VickiaPackageCapacityTests(unittest.TestCase):
 
     def test_pose_and_hairstyle_references_have_first_phase_priority(self):
         self.assertIn("return bool(slot and slot.image is not None)", PROMPTS)
-        self.assertIn('if self._pose_reference_active():\n            priority_filenames.append(FILE_NAMES.get("pose"))', PROMPTS)
-        self.assertIn('priority_filenames.append(FILE_NAMES.get("peinado"))', PROMPTS)
+        self.assertIn('phase_names = ("PERSONA", "VESTUARIO", "DETALLES")', PROMPTS)
+        self.assertIn('persona_tokens = (', PROMPTS)
+        self.assertIn('"pose", "fondo", "peinado"', PROMPTS)
+        self.assertIn('active_phases = [("PERSONA", grouped[0])]', PROMPTS)
         self.assertIn("FIDELIDAD ABSOLUTA DE LA POSE", PROMPTS)
         self.assertIn("POSE es la autoridad para la postura corporal completa", (ROOT / "cambiador" / "texto_1_integridad_visual.txt").read_text(encoding="utf-8"))
 
