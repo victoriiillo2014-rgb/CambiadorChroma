@@ -5193,41 +5193,25 @@ class App(PromptMixin, BaseTk):
 
         self._progress_package_label = "Preparando paquete VickIA"
         self._set_busy_message("Preparando paquete VickIA — analizando rostro e identidad de BASE…")
-        has_scene_references = (
-            getattr(self, "_generation_pose_reference", None) is not None
-            or getattr(self, "_generation_background_reference", None) is not None
-            or self.slots["pose"].image is not None
-            or self.slots["fondo"].image is not None
-        )
+        # Preparar identidad, mapas técnicos y guías de PEINADO exactamente
+        # igual que en el flujo normal. Estas referencias se incorporan a
+        # full_order y el planificador las cuenta como adjuntos reales: no se
+        # deben volver a reservar huecos artificiales.
         if not self._prepare_identity_for_generation(
-            full_order, include_hairstyle=False, include_visual_maps=has_scene_references
+            full_order, include_hairstyle=True, include_visual_maps=True
         ):
             return
 
         self._set_busy_message("Preparando paquete VickIA — organizando escenario, referencias e instrucciones…")
-        # VickIA es un paso previo independiente. Para construir el flujo normal,
-        # activa exactamente la misma ruta de prompts que se usa cuando VickIA no se elige.
+        # VickIA es un paso previo independiente. El flujo normal posterior
+        # reutiliza el mismo plan de adjuntos que ya funciona sin VickIA.
         original_skip_vickia = getattr(self, "_skip_vickia_preparation", True)
         try:
             self._skip_vickia_preparation = True
-            has_hairstyle_reference = self.slots["peinado"].image is not None
-            # La preparación inicial ya incorpora piel_base/mapa_estructura y,
-            # si existe POSE, pose_esqueleto cuando hay referencias de escena.
-            # Si no las hay, la preparación de cada parte las añadirá después.
-            # La preparación normal de PERSONA añade además dos guías de PEINADO
-            # (cabello aislado y rostro en rejilla) que VickIA aún no había creado.
-            first_identity_reserve = (
-                (0 if has_scene_references else 2)
-                + (2 if has_hairstyle_reference else 0)
-            )
-            # Cada continuación vuelve a preparar piel_base + mapa_estructura.
-            # Con PEINADO añade peinado_continuacion, peinado_cabello y la rejilla.
-            # POSE no se repite en las continuaciones.
-            continuation_identity_reserve = 2 + (3 if has_hairstyle_reference else 0)
             composition_parts = self.build_prompts_multi_phase(
                 full_order,
-                first_reserved_attachments=first_identity_reserve,
-                continuation_reserved_attachments=continuation_identity_reserve,
+                first_reserved_attachments=0,
+                continuation_reserved_attachments=0,
             )
         except Exception as e:
             getattr(self, "_close_generation_wait", lambda: None)()
