@@ -1582,6 +1582,10 @@ class PromptMixin:
             keep_names = {item["filename"] for item in chunk}
             prepare_part(keep_names, part_number)
             prompt, order = build_prompt_with_context(initial_image_is_continuation or part_number > 1)
+            if part_number > 1 and "INSTRUCCIONES CONCRETAS DE ESTA GENERACIÓN:" in prompt:
+                # El manual se adjunta únicamente en PERSONA. Las continuaciones
+                # no deben pedir un archivo que deliberadamente no se adjunta.
+                prompt = prompt.split("INSTRUCCIONES CONCRETAS DE ESTA GENERACIÓN:", 1)[1].lstrip()
             expected = [item["filename"] for item in full_order if item["filename"] in keep_names]
 
             # Las referencias técnicas generadas durante el preprocesamiento no
