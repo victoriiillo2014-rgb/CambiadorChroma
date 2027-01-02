@@ -781,17 +781,12 @@ class App(PromptMixin, BaseTk):
                         "Hay una foto PEINADO seleccionada, pero no aparece en la lista de adjuntos.",
                     )
                 from cambiador.preparador_peinado import prepare_hairstyle_face_grid_reference
-                generated_hair = {
-                    "filename": "peinado_cabello.jpg",
-                    "label": "Guía PEINADO: cabello aislado, nítido y con caída real",
-                    "image": prepared,
-                }
                 generated_face = {
                     "filename": "peinado_rostro_rejilla.jpg",
                     "label": "Guía PEINADO: rostro pixelizado con cuadrícula regular no identificativa; el cabello permanece intacto",
                     "image": prepare_hairstyle_face_grid_reference(hairstyle_image),
                 }
-                for generated in (generated_hair, generated_face):
+                for generated in (generated_face,):
                     existing = next(
                         (item for item in full_order if item.get("filename") == generated["filename"]),
                         None,
