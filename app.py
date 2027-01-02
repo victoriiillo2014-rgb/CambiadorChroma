@@ -4747,7 +4747,8 @@ class App(PromptMixin, BaseTk):
                 phase_dir = package_dir / f"Parte_{part_number}"
                 phase_dir.mkdir(parents=True, exist_ok=False)
                 phase_dirs.append(phase_dir)
-                self.write_general_visual_rules_files(phase_dir)
+                if part_number == 1:
+                    self.write_general_visual_rules_files(phase_dir)
                 if part_number == 1:
                     base_filename = (
                         "original.jpg" if self.base_is_normal or self._is_persona_nail_only_request() else "mono.jpg"
@@ -4784,9 +4785,12 @@ class App(PromptMixin, BaseTk):
             if os.name == "nt":
                 files = []
                 rules_path = phase_dir / "Manual_PERSONA.txt"
-                if not rules_path.is_file():
-                    raise OSError("Falta Manual_PERSONA.txt en esta parte.")
-                files.append(str(rules_path))
+                if step_number == 1:
+                    if not rules_path.is_file():
+                        raise OSError("Falta Manual_PERSONA.txt en la parte 1: PERSONA.")
+                    files.append(str(rules_path))
+                elif rules_path.is_file():
+                    raise OSError("Las partes 2 y 3 no deben repetir Manual_PERSONA.txt.")
                 base_path = next(
                     (phase_dir / name for name in ("original.jpg", "mono.jpg")
                      if (phase_dir / name).is_file()),
@@ -4857,10 +4861,9 @@ class App(PromptMixin, BaseTk):
         ttk.Label(
             win,
             text=(intro_text or (
-                "Cada parte incluye el Manual PERSONA completo y las instrucciones específicas que corresponden a esa fase. "
-                "Copia y envía la parte 1 en la conversación de la IA. Cuando recibas la imagen intermedia, copia y envía "
-                "la siguiente parte en esa conversación o, si cambias de conversación, adjunta primero el resultado real de la fase anterior. "
-                "No adjuntes la BASE original como sustituto del resultado anterior: la IA debe continuar desde la imagen correcta."
+                "La parte 1: PERSONA incluye el Manual PERSONA completo y las REALITY RULES. Las partes 2: VESTUARIO y 3: DETALLES no repiten el manual: ordenan mantener esas mismas reglas durante las generaciones siguientes. "
+                "Envía cada parte en orden y continúa en la misma conversación. Si cambias de conversación, adjunta como primera imagen el resultado real de la fase anterior. "
+                "No uses la BASE original como sustituto de la imagen intermedia: cada fase posterior debe continuar desde el resultado anterior."
             )),
             wraplength=455, justify="center",
         ).pack(padx=18, pady=(0, 12))
