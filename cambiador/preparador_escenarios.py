@@ -75,7 +75,7 @@ class ScenarioPlan:
                 "de ella postura, gestos, orientación, posición de brazos o piernas ni "
                 "ninguna colocación corporal. No la uses como segunda referencia humana. "
                 "Mantén intacto el resto del escenario. BASE aporta identidad, rostro, "
-                "piel, anatomía y proporciones. No reconstruyas ni rellenes el fondo en Python.\\n"
+                "piel, anatomía y proporciones. No reconstruyas ni rellenes el fondo en Python.\n"
             )
         return common + detail
 
