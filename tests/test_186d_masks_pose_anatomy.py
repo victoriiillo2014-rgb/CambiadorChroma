@@ -134,21 +134,21 @@ def test_pose_package_keeps_original_photo_and_adds_skeleton_guide():
 
     app = Path("app.py").read_text(encoding="utf-8")
     identity = Path("cambiador/preparador_identidad.py").read_text(encoding="utf-8")
-    assert '"filename": "pose_visual.jpg"' in app
-    assert "prepare_pose_visual_reference(pose_image)" in app
-    assert "pose_visual.jpg" in identity
+    assert '"filename": "pose_visual.jpg"' not in app
+    assert "prepare_pose_visual_reference(pose_image)" not in app
+    assert "pose_visual.jpg" not in identity
     assert "pose.jpg como fotografía original de POSE" in identity
     assert '"filename": "pose_esqueleto.jpg"' in app
-    assert "pose_visual.jpg como versión visual desaturada y anonimizada" in identity
-    # Antes del preprocesamiento se reservan los archivos técnicos que aún no existen.
-    assert "pose_visual_reserve = 1 if pose_expected else 0" in app
+    assert "pose_esqueleto.jpg como guía técnica complementaria" in identity
+    # La fase inicial reserva la guía de identidad y el mapa estructural.
+    assert "pose_visual_reserve = 0" in app
     assert "first_reserved_attachments=2 + pose_visual_reserve" in app
-    assert "continuation_reserved_attachments=3 + pose_visual_reserve" not in split
 
-    # Después del preprocesamiento ya están dentro de full_order: no se descuentan otra vez.
+    # Después del preprocesamiento, los mapas están dentro de full_order.
     split_start = app.index("    def _copy_instructions_split(")
     split_end = app.index("\n    def _copy_phase_to_clipboard(", split_start)
     split = app[split_start:split_end]
+    assert "continuation_reserved_attachments=0" in split
     assert "first_reserved_attachments=0" in split
     assert "continuation_reserved_attachments=0" in split
     assert "attached_files = len(order) + (3 if index == 0 else 2)" in split
