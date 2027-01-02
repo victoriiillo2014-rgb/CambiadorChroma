@@ -645,6 +645,57 @@ class App(PromptMixin, BaseTk):
                 raise outcome["error"]
 
             result = outcome["result"]
+            # Si hay FONDO, nunca se adjunta su original nítido sin consentimiento.
+            # POSE manda sobre FONDO cuando ambas existen; sin POSE, FONDO sigue
+            # siendo la fuente de postura y solo se excluye su identidad facial.
+            if include_visual_maps and scenario_plan.anonymize_background_person:
+                prepared_background = result.get("prepared_background_reference")
+                if prepared_background is None:
+                    has_pose = pose_image is not None
+                    if has_pose:
+                        warning = (
+                            "No se ha conseguido anonimizar a la persona de FONDO. "
+                            "Si continúas, se adjuntará la fotografía original nítida. "
+                            "Gemini deberá ignorar por completo a esa persona como fuente "
+                            "humana: la postura saldrá exclusivamente de POSE y "
+                            "pose_esqueleto.jpg; FONDO servirá solo como escenario. "
+                            "Puede ser necesario retocar manualmente la zona después."
+                        )
+                    else:
+                        warning = (
+                            "No se ha conseguido anonimizar a la persona de FONDO. "
+                            "Si continúas, se adjuntará la fotografía original nítida. "
+                            "Como no hay POSE, Gemini deberá tomar de esa persona "
+                            "únicamente la postura corporal; ignorará su identidad, "
+                            "rostro, rasgos y tono/subtono de piel. FONDO también aporta "
+                            "el escenario. Puede ser necesario retocar manualmente la zona después."
+                        )
+                    proceed = messagebox.askyesno(
+                        "La persona de FONDO sigue visible",
+                        warning + "\\n\\n¿Quieres CONTINUAR con el paquete completo o CANCELAR para corregir FONDO manualmente?",
+                        parent=self,
+                        icon="warning",
+                    )
+                    if not proceed:
+                        self._identity_analysis = None
+                        return False
+                    result["instruction"] += (
+                        "\\n\\nAVISO IMPORTANTE SOBRE FONDO SIN DESENFOCAR: "
+                        "La fotografía fondo.jpg se adjunta ORIGINAL y nítida porque "
+                        "Cambiador no ha podido anonimizar a la persona. No afirmes que "
+                        "está desenfocada ni intentes reconstruir esa zona como si lo estuviera. "
+                        + (
+                            "Como existe POSE, ignora por completo a la persona de FONDO "
+                            "como referencia humana: no copies su postura, gestos, orientación "
+                            "ni colocación corporal. Usa exclusivamente pose.jpg y "
+                            "pose_esqueleto.jpg para la postura. FONDO es solo escenario. "
+                            if has_pose else
+                            "Al no existir POSE, extrae de la persona de FONDO únicamente "
+                            "la postura corporal; descarta por completo su identidad, cara, "
+                            "rasgos, expresión y tono/subtono de piel. BASE conserva la identidad. "
+                        )
+                        + "La persona visible puede requerir retoque manual posterior."
+                    )
             self._prepared_base_image = result["prepared_base_image"] if include_visual_maps else None
             if include_visual_maps:
                 prepared_background = result.get("prepared_background_reference")
@@ -5141,7 +5192,15 @@ class App(PromptMixin, BaseTk):
 
         self._progress_package_label = "Preparando paquete VickIA"
         self._set_busy_message("Preparando paquete VickIA — analizando rostro e identidad de BASE…")
-        if not self._prepare_identity_for_generation(full_order, include_hairstyle=False, include_visual_maps=False):
+        has_scene_references = (
+            getattr(self, "_generation_pose_reference", None) is not None
+            or getattr(self, "_generation_background_reference", None) is not None
+            or self.slots["pose"].image is not None
+            or self.slots["fondo"].image is not None
+        )
+        if not self._prepare_identity_for_generation(
+            full_order, include_hairstyle=False, include_visual_maps=has_scene_references
+        ):
             return
 
         self._set_busy_message("Preparando paquete VickIA — organizando escenario, referencias e instrucciones…")
