@@ -15,6 +15,7 @@ import subprocess
 import os
 # Esta distribución independiente usa su propia configuración y comienza limpia una sola vez.
 os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.90b")
+# Candidato Cambiador 1.90b: mapa espacial de caída de PEINADO desde la primera generación.
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 os.environ["CAMBIADOR_START_HIDDEN"] = "1"
 import re
