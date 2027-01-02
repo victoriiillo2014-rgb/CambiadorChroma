@@ -116,7 +116,7 @@ def test_legacy_background_action_now_blurs_instead_of_creating_a_neutral_hole(m
             masks = [np.zeros((16, 16), dtype=np.float32) for _ in range(6)]
             for index in (1, 2, 3, 4):
                 masks[index][4:12, 5:11] = 0.95
-            return _FakeSegmentResult([FakeMask(mask) for mask in masks])
+            return _FakeSegmentResult(masks)
 
     monkeypatch.setattr(
         preparador_peinado,
