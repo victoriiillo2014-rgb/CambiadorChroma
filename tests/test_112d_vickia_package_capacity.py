@@ -11,7 +11,7 @@ PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
 
 
 class VickiaPackageCapacityTests(unittest.TestCase):
-    def test_independent_distribution_starts_clean_once_and_reports_1_90b(self):
+    def test_independent_distribution_starts_clean_once_and_reports_1_90c(self):
         self.assertIn(
             'os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.90c")',
             APP,
@@ -20,7 +20,7 @@ class VickiaPackageCapacityTests(unittest.TestCase):
             'os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"',
             APP,
         )
-        self.assertRegex(VERSION, r'APP_VERSION = "1\.90b"')
+        self.assertRegex(VERSION, r'APP_VERSION = "1\.90c"')
         self.assertIn(
             'clean_independent = os.environ.get("CAMBIADOR_INDEPENDIENTE_LIMPIO") == "1"',
             CONFIGURATION,
@@ -179,7 +179,7 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         window_start = APP.index("    def _show_multi_phase_window(", copy_start)
         copy_method = APP[copy_start:window_start]
         self.assertIn("manual_step_numbers=(1,)", copy_method)
-        self.assertIn("step_number == manual_step_number", copy_method)
+        self.assertIn("step_number in manual_step_numbers", copy_method)
         self.assertIn("manual_step_numbers=manual_step_numbers", copy_method)
 
         start = APP.index("    def _copy_clothed_base_two_step(")
@@ -204,7 +204,7 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         window_end = APP.index("    def _ask_vestido_chroma_options(", window_start)
         method = APP[window_start:window_end]
         self.assertIn("manual_step_numbers=(1,)", method)
-        self.assertIn("manual_step_number=manual_step_number", method)
+        self.assertIn("manual_step_numbers=manual_step_numbers", method)
 
     def test_final_photo_wait_uses_valid_tk_frame_options_and_opens_save_question(self):
         start = APP.index("    def _start_final_photo_wait(")
