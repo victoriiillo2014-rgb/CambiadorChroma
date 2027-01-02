@@ -1594,6 +1594,8 @@ class PromptMixin:
                 "pose_esqueleto.jpg",
                 "piel_base.jpg",
                 "peinado_continuacion.jpg",
+                "peinado_cabello.jpg",
+                "peinado_rostro_rejilla.jpg",
             }
             order_by_name = {item["filename"]: item for item in order}
             for item in chunk:
