@@ -5212,10 +5212,9 @@ class App(PromptMixin, BaseTk):
 
         self._progress_package_label = "Preparando paquete VickIA"
         self._set_busy_message("Preparando paquete VickIA — analizando rostro e identidad de BASE…")
-        # Preparar identidad, mapas técnicos y guías de PEINADO exactamente
-        # igual que en el flujo normal. Estas referencias se incorporan a
-        # full_order y el planificador las cuenta como adjuntos reales: no se
-        # deben volver a reservar huecos artificiales.
+        # Preparar identidad y guías de PEINADO igual que en el flujo normal.
+        # Solo piel_base.jpg y peinado_rostro_rejilla.jpg se incorporan a full_order;
+        # no se adjuntan mapas de estructura ni esqueletos de postura.
         if not self._prepare_identity_for_generation(
             full_order, include_hairstyle=True, include_visual_maps=True
         ):
@@ -5959,4 +5958,4 @@ if __name__ == "__main__":
     except Exception:
         _report_startup_error(*__import__("sys").exc_info())
 
-# Build 1.87: fidelidad de PEINADO, referencias actuales y barra superior reorganizada.
+# Build 1.90d: tres envíos secuenciales, continuidad y referencias sin duplicados.
