@@ -181,7 +181,10 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         copy_method = APP[copy_start:window_start]
         self.assertIn("manual_step_numbers=(1,)", copy_method)
         self.assertIn("step_number in manual_step_numbers", copy_method)
-        self.assertIn("manual_step_numbers=manual_step_numbers", copy_method)
+        window_start = APP.index("    def _show_multi_phase_window(")
+        window_end = APP.index("    def _ask_vestido_chroma_options(", window_start)
+        window_method = APP[window_start:window_end]
+        self.assertIn("manual_step_numbers=manual_step_numbers", window_method)
 
         start = APP.index("    def _copy_clothed_base_two_step(")
         end = APP.index("    def _copy_instructions_single(", start)
