@@ -4912,15 +4912,15 @@ class App(PromptMixin, BaseTk):
             step_labels.append(f"Copiar PARTE {index + 1}: {phase_name} ({detail})")
         self._show_multi_phase_window(package_dir, phase_dirs, parts, step_labels=step_labels)
 
-    def _copy_phase_to_clipboard(self, phase_dir, prompt, references, step_number):
+    def _copy_phase_to_clipboard(self, phase_dir, prompt, references, step_number, manual_step_number=1):
         """Copia el prompt y las fotografías de una parte en el orden exacto del mensaje."""
         try:
             if os.name == "nt":
                 files = []
                 rules_path = phase_dir / "Manual_PERSONA.txt"
-                if step_number == 1:
+                if step_number == manual_step_number:
                     if not rules_path.is_file():
-                        raise OSError("Falta Manual_PERSONA.txt en la parte 1: PERSONA.")
+                        raise OSError("Falta Manual_PERSONA.txt en la primera parte del flujo normal.")
                     files.append(str(rules_path))
                 elif rules_path.is_file():
                     raise OSError("Las partes 2 y 3 no deben repetir Manual_PERSONA.txt.")
@@ -4931,7 +4931,7 @@ class App(PromptMixin, BaseTk):
                 )
                 if base_path is not None:
                     files.append(str(base_path))
-                elif step_number == 1:
+                elif step_number == manual_step_number:
                     raise OSError("Falta la fotografía BASE del paso inicial.")
                 for item in references:
                     reference_path = phase_dir / item["filename"]
@@ -4973,7 +4973,7 @@ class App(PromptMixin, BaseTk):
 
     def _show_multi_phase_window(
         self, package_dir, phase_dirs, parts, step_labels=None,
-        window_title=None, intro_text=None,
+        window_title=None, intro_text=None, manual_step_number=1,
     ):
         """Ventana con un botón por fase y continuación secuencial hasta la última."""
         self._multi_phase_total_parts = len(parts)
@@ -5031,7 +5031,8 @@ class App(PromptMixin, BaseTk):
                 buttons_frame,
                 text=(step_labels[index] if step_labels and index < len(step_labels) else f"Copiar parte {index + 1}"),
                 command=lambda i=index: self._copy_phase_to_clipboard(
-                    phase_dirs[i], parts[i][0], parts[i][1], i + 1
+                    phase_dirs[i], parts[i][0], parts[i][1], i + 1,
+                    manual_step_number=manual_step_number,
                 ),
             ).pack(fill="x", pady=3)
             copy_label = ttk.Label(buttons_frame, text="", anchor="center", justify="center")
@@ -5674,13 +5675,56 @@ class App(PromptMixin, BaseTk):
         self.status.configure(
             text=f"PERSONA: paso previo independiente + {len(composition_parts)} parte(s) del flujo normal: {package_dir}"
         )
+        # En VickIA se reutiliza el mismo criterio descriptivo que en el modo normal:
+        # cada botón enumera las categorías reales incluidas en sus adjuntos.
+        first_categories = ["BASE"]
+        if is_vestido:
+            first_categories.append("ESCENARIO VICKIA")
+            if preparation_clothing_refs:
+                first_categories.append("ROPA")
+            if presentation_references:
+                first_categories.append("PEINADO" if scene == "Peluquería" else "UÑAS")
+        else:
+            first_categories.append("PREPARACIÓN CHROMA")
         labels = [
-            "Copiar PERSONA — paso previo VickIA" if is_vestido else "Copiar PERSONA — preparación chroma"
-        ] + [
-            "Copiar PERSONA — flujo normal (BASE completa)" if index == 1
-            else f"Copiar PERSONA — continuación normal {index}"
-            for index in range(1, len(composition_parts) + 1)
+            "Copiar PERSONA — paso previo VickIA (" + ", ".join(first_categories) + ")"
+            if is_vestido else
+            "Copiar PERSONA — preparación chroma (" + ", ".join(first_categories) + ")"
         ]
+        phase_names = getattr(self, "_last_multi_phase_names", [])
+        for index, (_prompt, order) in enumerate(composition_parts):
+            phase_name = phase_names[index] if index < len(phase_names) else f"PARTE {index + 1}"
+            names = [str(item.get("filename", "")).casefold() for item in order]
+            item_labels = [str(item.get("label", "")).casefold() for item in order]
+            joined = " ".join(names + item_labels)
+            if phase_name == "PERSONA":
+                categories = ["BASE"]
+                for token, label in (
+                    ("pose", "POSE"), ("fondo", "FONDO"), ("peinado", "PEINADO"),
+                    ("expres", "EXPRESIÓN"),
+                ):
+                    if token in joined and label not in categories:
+                        categories.append(label)
+            elif phase_name == "VESTUARIO":
+                categories = []
+                if any(token in joined for token in ("ropa", "prenda", "vestuario")):
+                    categories.append("ROPA")
+                if any(token in joined for token in ("calzado", "zapato", "footwear")):
+                    categories.append("CALZADO")
+                if not categories:
+                    categories = ["ROPA y CALZADO"]
+            else:
+                categories = []
+                if any(token in joined for token in ("uñas", "unas_", "nail")):
+                    categories.append("UÑAS")
+                if any(token in joined for token in ("accesorio", "complemento", "gafas", "collar", "pulsera", "anillo", "bolso")):
+                    categories.append("ACCESORIOS")
+                if any(token in joined for token in ("tatuaje", "maquillaje", "extra")):
+                    categories.append("EXTRAS")
+                if not categories:
+                    categories = ["EXTRAS"]
+            detail = ", ".join(categories)
+            labels.append(f"Copiar PARTE {index + 1}: {phase_name} ({detail})")
         if is_vestido:
             intro = (
                 "Primero copia «PERSONA — paso previo VickIA» y envíalo en una conversación independiente para realizar únicamente la composición previa de VickIA. "
@@ -5703,6 +5747,7 @@ class App(PromptMixin, BaseTk):
             step_labels=labels,
             window_title="PERSONA — VickIA independiente y flujo normal",
             intro_text=intro,
+            manual_step_number=2,
         )
 
     @_busy_indicator
