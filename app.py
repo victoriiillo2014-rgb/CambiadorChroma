@@ -14,7 +14,7 @@ import hashlib
 import subprocess
 import os
 # Esta distribución independiente usa su propia configuración y comienza limpia una sola vez.
-os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.87c6")
+os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.90")
 os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"
 os.environ["CAMBIADOR_START_HIDDEN"] = "1"
 import re
@@ -672,7 +672,7 @@ class App(PromptMixin, BaseTk):
                         )
                     proceed = messagebox.askyesno(
                         "La persona de FONDO sigue visible",
-                        warning + "\\n\\n¿Quieres CONTINUAR con el paquete completo o CANCELAR para corregir FONDO manualmente?",
+                        warning + "\n\n¿Quieres CONTINUAR con el paquete completo o CANCELAR para corregir FONDO manualmente?",
                         parent=self,
                         icon="warning",
                     )
@@ -680,7 +680,7 @@ class App(PromptMixin, BaseTk):
                         self._identity_analysis = None
                         return False
                     result["instruction"] += (
-                        "\\n\\nAVISO IMPORTANTE SOBRE FONDO SIN DESENFOCAR: "
+                        "\n\nAVISO IMPORTANTE SOBRE FONDO SIN DESENFOCAR: "
                         "La fotografía fondo.jpg se adjunta ORIGINAL y nítida porque "
                         "Cambiador no ha podido anonimizar a la persona. No afirmes que "
                         "está desenfocada ni intentes reconstruir esa zona como si lo estuviera. "
@@ -2610,7 +2610,7 @@ class App(PromptMixin, BaseTk):
                 messagebox.showerror(
                     "No se pudo guardar el diseño",
                     "No se ha podido crear el archivo del diseño. El paquete de fotografías "
-                    "se conservará para que no pierdas el trabajo.\\n\\n"
+                    "se conservará para que no pierdas el trabajo.\n\n"
                     f"Detalle: {exc}",
                     parent=win,
                 )
@@ -2725,7 +2725,7 @@ class App(PromptMixin, BaseTk):
                     except Exception as exc:
                         messagebox.showerror(
                             "No se pudo cambiar el nombre",
-                            f"El diseño sigue guardado con su nombre automático.\\n\\n{exc}",
+                            f"El diseño sigue guardado con su nombre automático.\n\n{exc}",
                             parent=win,
                         )
                         return
@@ -2737,7 +2737,7 @@ class App(PromptMixin, BaseTk):
                     except Exception as exc:
                         messagebox.showerror(
                             "No se pudo adjuntar la fotografía",
-                            f"El diseño se ha conservado, pero no se pudo adjuntar la foto.\\n\\n{exc}",
+                            f"El diseño se ha conservado, pero no se pudo adjuntar la foto.\n\n{exc}",
                             parent=win,
                         )
                         return
@@ -5219,7 +5219,7 @@ class App(PromptMixin, BaseTk):
             getattr(self, "_close_generation_wait", lambda: None)()
             messagebox.showerror(
                 "No se pudo preparar el flujo normal",
-                f"No se han podido construir las partes normales de generación.\\n\\nDetalle: {e}",
+                f"No se han podido construir las partes normales de generación.\n\nDetalle: {e}",
                 parent=self,
             )
             return
@@ -5654,12 +5654,12 @@ class App(PromptMixin, BaseTk):
             # Conservar el paquete parcial para no perder los archivos que sí se guardaron.
             package_note = ""
             if "package_dir" in locals() and package_dir.exists():
-                package_note = f"\\n\\nSe conserva el paquete parcial en:\\n{package_dir}"
-            log_note = f"\\n\\nRegistro técnico completo:\\n{log_path}" if log_path else ""
+                package_note = f"\n\nSe conserva el paquete parcial en:\n{package_dir}"
+            log_note = f"\n\nRegistro técnico completo:\n{log_path}" if log_path else ""
             messagebox.showerror(
                 "No se pudo preparar PERSONA",
                 "No se han podido guardar la preparación y la composición completa. "
-                "El error se ha registrado para localizar la operación que falla.\\n\\n"
+                "El error se ha registrado para localizar la operación que falla.\n\n"
                 f"Detalle: {e}" + package_note + log_note,
                 parent=self,
             )
