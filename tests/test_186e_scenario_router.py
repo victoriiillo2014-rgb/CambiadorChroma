@@ -35,7 +35,7 @@ def test_background_scenarios_extract_pose_before_anonymizing():
 
 def test_pose_and_background_delegates_scene_completion_to_external_ai():
     plan = build_scenario_plan(has_pose=True, has_background=True)
-    assert plan.background_person_action == "remove_person_for_external_inpainting"
+    assert plan.background_person_action == "blur_person_after_pose_extraction"
     assert plan.background_reconstruction_owner == "IA generativa externa"
     assert "no regenera" in plan.generation_guidance.lower()
 
@@ -91,7 +91,7 @@ def test_background_preparation_blurs_person_without_modifying_original_when_pos
     assert prepared.getpixel((4, 4)) == original.getpixel((4, 4))
 
 
-def test_background_removal_creates_neutral_hole_for_external_ai_only(monkeypatch):
+def test_legacy_background_action_now_blurs_instead_of_creating_a_neutral_hole(monkeypatch):
     import numpy as np
     from PIL import Image
     from cambiador import preparador_peinado, preparador_escenarios
