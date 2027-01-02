@@ -31,8 +31,11 @@ class VickiaPackageCapacityTests(unittest.TestCase):
         start = APP.index("    def _copy_clothed_base_two_step(")
         end = APP.index("    def _copy_instructions_single(", start)
         method = APP[start:end]
-        self.assertIn("first_identity_reserve = 0 if has_scene_references else 2", method)
-        self.assertIn("continuation_identity_reserve = 2 + int(self.slots[\"peinado\"].image is not None)", method)
+        self.assertIn("(0 if has_scene_references else 2)", method)
+        self.assertIn("(2 if has_hairstyle_reference else 0)", method)
+        self.assertIn("continuation_identity_reserve = 2 + (3 if has_hairstyle_reference else 0)", method)
+        self.assertIn("dos guías de PEINADO", method)
+        self.assertIn("peinado_continuacion, peinado_cabello y la rejilla", method)
         self.assertIn("first_reserved_attachments=first_identity_reserve", method)
         self.assertIn("continuation_reserved_attachments=continuation_identity_reserve", method)
         self.assertIn("La primera preparación ya incorpora piel_base/mapa_estructura", method)
