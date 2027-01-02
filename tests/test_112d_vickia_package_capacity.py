@@ -11,16 +11,16 @@ PROMPTS = (ROOT / "cambiador" / "prompts.py").read_text(encoding="utf-8")
 
 
 class VickiaPackageCapacityTests(unittest.TestCase):
-    def test_independent_distribution_starts_clean_once_and_reports_1_87b(self):
+    def test_independent_distribution_starts_clean_once_and_reports_1_90(self):
         self.assertIn(
-            'os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.87c6")',
+            'os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.90")',
             APP,
         )
         self.assertIn(
             'os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"',
             APP,
         )
-        self.assertRegex(VERSION, r'APP_VERSION = "1\.87(?:[a-zA-Z0-9._-]*)"')
+        self.assertRegex(VERSION, r'APP_VERSION = "1\.90"')
         self.assertIn(
             'clean_independent = os.environ.get("CAMBIADOR_INDEPENDIENTE_LIMPIO") == "1"',
             CONFIGURATION,
