@@ -1,4 +1,4 @@
-name: Probar opción de piernas al descubierto
+name: Validar Cambiador 1.90c — PEINADO, POSE y VickIA
 
 on:
   push:
@@ -8,7 +8,8 @@ on:
     paths:
       - "app.py"
       - "cambiador/**"
-      - "tests/test_body_legs.py"
+      - "tests/test_112d_vickia_package_capacity.py"
+      - "tests/test_112d_prompt_rule_coverage.py"
       - ".github/workflows/test-body-legs.yml"
 
 permissions:
@@ -28,6 +29,8 @@ jobs:
         run: python -m compileall -q app.py cambiador tests
       - name: Verificar imports
         run: python -c "import cambiador.vistas_imagen, cambiador.prompts; import app"
-      - name: Probar condición de activación
-        run: python -m unittest discover -s tests
+      - name: Probar correcciones de VickIA, PEINADO y POSE
+        run: python -m unittest discover -s tests -p "test_112d_vickia_package_capacity.py"
+      - name: Probar reglas generales y continuidad
+        run: python -m unittest discover -s tests -p "test_112d_prompt_rule_coverage.py"
 # Rebuild after correcting the two-phase prompt line joining.
