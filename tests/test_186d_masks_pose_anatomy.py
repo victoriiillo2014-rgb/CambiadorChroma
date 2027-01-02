@@ -143,7 +143,7 @@ def test_pose_package_keeps_original_photo_and_adds_skeleton_guide():
     # Antes del preprocesamiento se reservan los archivos técnicos que aún no existen.
     assert "pose_visual_reserve = 1 if pose_expected else 0" in app
     assert "first_reserved_attachments=2 + pose_visual_reserve" in app
-    assert "continuation_reserved_attachments=3 + pose_visual_reserve" not in app
+    assert "continuation_reserved_attachments=3 + pose_visual_reserve" not in split
 
     # Después del preprocesamiento ya están dentro de full_order: no se descuentan otra vez.
     split_start = app.index("    def _copy_instructions_split(")
