@@ -20,7 +20,7 @@ class VickiaPackageCapacityTests(unittest.TestCase):
             'os.environ["CAMBIADOR_INDEPENDIENTE_LIMPIO"] = "1"',
             APP,
         )
-        self.assertRegex(VERSION, r'APP_VERSION = "1\.90"')
+        self.assertRegex(VERSION, r'APP_VERSION = "1\.90b"')
         self.assertIn(
             'clean_independent = os.environ.get("CAMBIADOR_INDEPENDIENTE_LIMPIO") == "1"',
             CONFIGURATION,
