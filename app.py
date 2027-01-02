@@ -5633,13 +5633,11 @@ class App(PromptMixin, BaseTk):
                 package_label = "Preparando paquete común" if index == 1 else f"Preparando paquete común {index}"
                 self._progress_package_label = package_label
                 self._set_busy_message(f"{package_label} — analizando de nuevo rostro, identidad y referencias…")
-                # Cada fase normal es un envío independiente: repetir el
-                # análisis facial/identidad sobre la fotografía BASE antes de cada uno.
-                if not self._prepare_identity_for_generation(order, continuation=(index > 1)):
-                    raise RuntimeError(
-                        f"No se pudo repetir el análisis de identidad para la parte normal {index}."
-                    )
-                normal_prompt += self._identity_instruction()
+                # La identidad y las dos referencias de PEINADO se preparan y adjuntan
+                # una sola vez en PERSONA. Las partes siguientes continúan sobre la imagen
+                # generada y no vuelven a analizar ni adjuntar PEINADO, su rejilla o piel_base.
+                if index == 1:
+                    normal_prompt += self._identity_instruction()
                 filenames = [str(item["filename"]) for item in order]
                 if len(filenames) != len(set(filenames)):
                     raise RuntimeError(f"La parte normal {index} contiene referencias duplicadas.")
@@ -5717,10 +5715,13 @@ class App(PromptMixin, BaseTk):
             joined = " ".join(names + item_labels)
             if phase_name == "PERSONA":
                 categories = ["BASE"]
-                for token, label in (
-                    ("pose", "POSE"), ("fondo", "FONDO"), ("peinado", "PEINADO"),
-                    ("expres", "EXPRESIÓN"),
-                ):
+                if "piel_base.jpg" in joined:
+                    categories.append("PIEL BASE")
+                if "peinado" in joined:
+                    categories.append("PEINADO")
+                if "peinado_rostro_rejilla.jpg" in joined:
+                    categories.append("REJILLA PEINADO")
+                for token, label in (("pose", "POSE"), ("fondo", "FONDO"), ("expres", "EXPRESIÓN")):
                     if token in joined and label not in categories:
                         categories.append(label)
             elif phase_name == "VESTUARIO":
@@ -5729,25 +5730,39 @@ class App(PromptMixin, BaseTk):
                     categories.append("ROPA")
                 if any(token in joined for token in ("calzado", "zapato", "footwear")):
                     categories.append("CALZADO")
+                if any(token in joined for token in ("uñas", "unas_", "nail")) or self.nail_description():
+                    categories.append("UÑAS")
+                if any(token in joined for token in ("complementos de pelo", "complementos_pelo", "accesorio_cabello")):
+                    categories.append("COMPLEMENTOS DE PELO")
                 if not categories:
-                    categories = ["ROPA y CALZADO"]
+                    categories = ["MODIFICADORES CORPORALES"]
             else:
                 categories = []
-                if any(token in joined for token in ("uñas", "unas_", "nail")):
-                    categories.append("UÑAS")
                 if any(token in joined for token in ("accesorio", "complemento", "gafas", "collar", "pulsera", "anillo", "bolso")):
                     categories.append("ACCESORIOS")
-                if any(token in joined for token in ("tatuaje", "maquillaje", "extra")):
-                    categories.append("EXTRAS")
+                if (
+                    any(token in joined for token in ("maquillaje", "makeup"))
+                    or (self.check_vars.get("maquillaje_natural") is not None and self.check_vars["maquillaje_natural"].get())
+                ):
+                    categories.append("MAQUILLAJE")
+                if any(token in joined for token in ("tatuaje", "tattoo")):
+                    categories.append("TATUAJES")
+                if any(token in joined for token in ("extra",)):
+                    categories.append("OTROS EXTRAS")
                 if not categories:
-                    categories = ["EXTRAS"]
+                    categories = ["OTROS EXTRAS"]
             detail = ", ".join(categories)
-            labels.append(f"Copiar PARTE {index + 1}: {phase_name} ({detail})")
+            display_phase_name = {
+                "PERSONA": "PERSONA",
+                "VESTUARIO": "VESTUARIO Y UÑAS",
+                "DETALLES": "DETALLES VARIOS",
+            }.get(phase_name, phase_name)
+            labels.append(f"Copiar PARTE {index + 1}: {display_phase_name} ({detail})")
         if is_vestido:
             intro = (
                 "Primero copia «PERSONA — paso previo VickIA» y envíalo en una conversación independiente para realizar únicamente la composición previa de VickIA. "
                 "Cuando termine ese paso, VickIA desaparece del proceso: NO adjuntes su resultado al flujo normal, no lo uses como BASE ni como referencia de identidad. "
-                "Después utiliza los botones descriptivos de las partes del flujo normal, que indican las referencias que contiene cada envío (BASE, POSE, FONDO, PEINADO, ROPA, CALZADO, UÑAS y demás categorías seleccionadas), y comienza una generación nueva con la fotografía BASE completa original. Cambiador adjunta piel_base.jpg como guía auxiliar enmascarada de identidad y piel, sin sustituir la fotografía original. "
+                "Después utiliza los botones descriptivos de las tres partes del flujo normal: PERSONA (BASE, PIEL BASE, PEINADO, rejilla, POSE y FONDO), VESTUARIO Y UÑAS (modificadores, ROPA, CALZADO, uñas y complementos de pelo) y DETALLES VARIOS (ACCESORIOS, MAQUILLAJE, TATUAJES y otros extras). Comienza una generación nueva con la fotografía BASE completa original. Cambiador adjunta piel_base.jpg como guía auxiliar enmascarada de identidad y piel, sin sustituir la fotografía original. "
                 "El flujo normal es exactamente el mismo que se utiliza cuando no se activa VickIA; no contiene personajes, escenarios, imágenes ni instrucciones de VickIA. "
                 "Los botones de las partes normales reutilizan el mismo criterio descriptivo que el modo normal; continúa únicamente con los resultados de esas partes normales, nunca con la imagen del paso previo VickIA."
             )
