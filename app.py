@@ -4689,15 +4689,23 @@ class App(PromptMixin, BaseTk):
             )
             refreshed_parts = []
             for phase_index, (prompt, order) in enumerate(parts, start=1):
-                package_label = "Preparando paquete común" if phase_index == 1 else f"Preparando paquete común {phase_index}"
-                self._progress_package_label = package_label
-                self._set_busy_message(f"{package_label} — repitiendo el análisis facial y las máscaras necesarias…")
-                # Cada envío vuelve a ejecutar el análisis REAL de identidad sobre BASE.
-                # La referencia PEINADO se toma de nuevo de la ranura original, no de
-                # la copia preparada en la fase anterior.
-                if not self._prepare_identity_for_generation(order, continuation=(phase_index > 1)):
-                    return
-                refreshed_parts.append((prompt + self._identity_instruction(), order))
+                if phase_index == 1:
+                    # El análisis facial, la máscara de piel BASE y las REALITY
+                    # RULES se preparan una sola vez y se adjuntan en PERSONA.
+                    prompt = prompt + self._identity_instruction()
+                else:
+                    # La imagen 1 de cada continuación es el resultado REAL de la
+                    # fase anterior. No volver a analizar BASE ni reintroducir sus
+                    # mapas: eso rompería la continuidad visual.
+                    prompt += (
+                        "\n\nCONTINUIDAD DE REALITY RULES: sigue aplicando íntegramente "
+                        "todas las REALITY RULES y reglas de fidelidad recibidas en la parte 1: PERSONA. "
+                        "No las sustituyas ni las relajes. Conserva identidad, rostro, tono y subtono "
+                        "de piel, anatomía, proporciones, pose y escena ya resueltos en la imagen 1. "
+                        "Edita únicamente las categorías seleccionadas en esta parte y conserva "
+                        "todo lo demás sin cambios."
+                    )
+                refreshed_parts.append((prompt, order))
             parts = refreshed_parts
             if len(parts) < 2:
                 raise RuntimeError("La generación no necesita dividirse en varias partes.")
