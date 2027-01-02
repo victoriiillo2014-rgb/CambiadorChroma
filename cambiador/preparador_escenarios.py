@@ -156,10 +156,9 @@ def build_scenario_plan(*, has_pose: bool, has_background: bool) -> ScenarioPlan
 def prepare_background_reference(image, *, action: str):
     """Anonimiza a la persona de FONDO sin reconstruir el escenario.
 
-    action='blur_person_after_pose_extraction' aplica desenfoque localizado.
-    Con POSE + FONDO se utiliza remove_person_for_external_inpainting:
-    elimina la persona con una máscara de segmentación sin expansión artificial
-    y sustituye su zona por un área neutra. Sin POSE se mantiene el desenfoque localizado.
+    Con o sin POSE aplica desenfoque gaussiano muy intenso dentro de la máscara
+    segmentada de la persona. Con POSE, esta es la única fuente de postura.
+    No se reconstruye ni se rellena el escenario.
     La imagen de entrada nunca se modifica.
     """
     if image is None:
@@ -200,7 +199,7 @@ def prepare_background_reference(image, *, action: str):
         resized.append(np.asarray(mask_image, dtype=np.float32) / 255.0)
 
     person_score = np.maximum.reduce(resized)
-    binary = person_score >= (0.18 if action in {"diffuse_person_for_pose_priority", "remove_person_for_external_inpainting"} else 0.28)
+    binary = person_score >= (0.18 if action in {"diffuse_person_for_pose_priority", "remove_person_for_external_inpainting", "blur_person_after_pose_extraction"} else 0.28)
     coverage = float(binary.mean())
     if coverage < 0.002:
         raise RuntimeError(
@@ -215,16 +214,17 @@ def prepare_background_reference(image, *, action: str):
     # Usar el contorno real de segmentación. No expandir la silueta con MaxFilter:
     # la expansión excesiva borra mobiliario y deja una mancha humana difusa.
     mask = Image.fromarray((binary.astype(np.uint8) * 255), mode="L")
-    # Solo suavizado subpíxel/mínimo para evitar un borde artificialmente duro.
-    mask = mask.filter(ImageFilter.GaussianBlur(radius=0.8))
+    # Suavizado moderado del borde para que la máscara no deje un recorte
+    # humano nítido. No se expande la silueta ni se altera el resto del escenario.
+    feather = max(1.2, min(width, height) * 0.012)
+    mask = mask.filter(ImageFilter.GaussianBlur(radius=feather))
 
-    if action == "blur_person_after_pose_extraction":
-        radius = max(10.0, min(width, height) * 0.045)
-        replacement = original.filter(ImageFilter.GaussianBlur(radius=radius))
-    else:
-        # Con POSE + FONDO se elimina la persona, no se conserva una silueta
-        # borrosa. La IA generativa externa reconstruirá lo que queda oculto.
-        replacement = Image.new("RGB", (width, height), (128, 128, 128))
+    # Desenfoque deliberadamente extremo: la persona no debe conservar rasgos,
+    # articulaciones, dirección de extremidades ni una postura interpretable.
+    # Se difumina la imagen completa como fuente, pero solo se mezcla dentro de
+    # la máscara segmentada; el resto del FONDO permanece píxel a píxel intacto.
+    radius = max(32.0, min(width, height) * 0.16)
+    replacement = original.filter(ImageFilter.GaussianBlur(radius=radius))
 
     prepared = original.copy()
     prepared.paste(replacement, (0, 0), mask)
