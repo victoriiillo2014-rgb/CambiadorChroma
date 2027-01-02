@@ -167,90 +167,76 @@ def build_scenario_plan(*, has_pose: bool, has_background: bool) -> ScenarioPlan
 
 
 def prepare_background_reference(image, *, action: str):
-    """Anonimiza la persona de FONDO con visión clásica; falla de forma segura.
+    """Difumina la persona de FONDO con el segmentador MediaPipe ya incluido.
 
-    HOG localiza una persona completa y GrabCut refina su silueta. No usa
-    redes neuronales, servicios externos ni reconstrucción generativa.
+    Reutiliza el Selfie Multiclass que Cambiador ya necesita para piel/cabello:
+    clases 1-4 (cabello, piel corporal, piel facial y ropa/otros elementos de
+    persona). No añade motores, modelos ni dependencias nuevos. Solo se llama
+    en POSE + FONDO; si la máscara no es fiable, falla cerrado.
     """
     if image is None:
         raise ValueError("No hay fotografía FONDO para preparar.")
     try:
-        import cv2
+        import mediapipe as mp
         import numpy as np
         from PIL import Image, ImageFilter
+        from cambiador.preparador_peinado import _segmenters
     except Exception as exc:
-        raise RuntimeError("No está disponible OpenCV para anonimizar FONDO.") from exc
+        raise RuntimeError("No está disponible el segmentador local de Cambiador para anonimizar FONDO.") from exc
 
-    rgb = np.asarray(image.convert("RGB"), dtype=np.uint8)
-    height, width = rgb.shape[:2]
+    original = image.convert("RGB")
+    width, height = original.size
     if min(width, height) < 160:
-        raise RuntimeError("La fotografía FONDO tiene poca resolución para detectar la silueta.")
+        raise RuntimeError("La fotografía FONDO tiene poca resolución para segmentar a la persona.")
 
-    # Reducir tamaño de trabajo para limitar memoria y tiempo en equipos modestos.
+    # Trabajar a un máximo de 960 px: la segmentación MediaPipe es de baja
+    # resolución y el desenfoque no necesita procesar millones de píxeles.
     scale = min(1.0, 960.0 / max(width, height))
-    work = cv2.resize(rgb, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA) if scale < 1 else rgb.copy()
-    h, w = work.shape[:2]
-    bgr = cv2.cvtColor(work, cv2.COLOR_RGB2BGR)
+    work_size = (max(1, round(width * scale)), max(1, round(height * scale)))
+    work = original.resize(work_size, Image.Resampling.LANCZOS) if scale < 1.0 else original.copy()
+    rgb = np.ascontiguousarray(np.asarray(work, dtype=np.uint8))
 
-    hog = cv2.HOGDescriptor()
-    hog.setSVMDetector(cv2.HOGDescriptor_getDefaultPeopleDetector())
-    boxes, weights = hog.detectMultiScale(
-        bgr, hitThreshold=0.15, winStride=(8, 8), padding=(8, 8), scale=1.04
-    )
-    candidates = []
-    for (x, y, bw, bh), score in zip(boxes, weights):
-        confidence = float(np.asarray(score).reshape(-1)[0])
-        if bh < h * 0.24 or bw < w * 0.055:
-            continue
-        if bw > w * 0.92 or bh > h * 0.98:
-            continue
-        candidates.append((confidence, int(x), int(y), int(bw), int(bh)))
-    if not candidates:
-        raise RuntimeError("HOG no ha localizado una persona completa con confianza suficiente.")
-
-    # Escoger detección más sólida; si hay varias casi igual de probables,
-    # no adivinar cuál es la persona que debe ocultarse.
-    candidates.sort(reverse=True)
-    if len(candidates) > 1 and candidates[0][0] - candidates[1][0] < 0.08:
-        raise RuntimeError("Se han detectado varias personas posibles; no se puede elegir una silueta con seguridad.")
-    _, x, y, bw, bh = candidates[0]
-
-    # Margen pequeño para incluir pelo, manos y calzado, sin engullir todo el fondo.
-    pad_x = max(6, int(bw * 0.10))
-    pad_y = max(6, int(bh * 0.06))
-    left, top = max(0, x - pad_x), max(0, y - pad_y)
-    right, bottom = min(w, x + bw + pad_x), min(h, y + bh + pad_y)
-    if (right-left) * (bottom-top) > w*h*0.78:
-        raise RuntimeError("La detección ocupa demasiado escenario; se rechaza para evitar difuminar media fotografía.")
-
-    mask = np.zeros((h, w), np.uint8)
-    bg_model = np.zeros((1, 65), np.float64)
-    fg_model = np.zeros((1, 65), np.float64)
     try:
-        cv2.grabCut(bgr, mask, (left, top, right-left, bottom-top),
-                    bg_model, fg_model, 3, cv2.GC_INIT_WITH_RECT)
+        mp_module, _hair_segmenter, multiclass_segmenter = _segmenters()
+        result = multiclass_segmenter.segment(
+            mp_module.Image(image_format=mp_module.ImageFormat.SRGB, data=rgb)
+        )
+        masks = result.confidence_masks or []
+        if len(masks) < 5:
+            raise RuntimeError("MediaPipe no ha devuelto las clases necesarias para segmentar a la persona.")
+        # Selfie Multiclass: 0 fondo, 1 cabello, 2 piel corporal,
+        # 3 piel facial, 4 ropa, 5 otros. La unión 1-4 cubre la silueta.
+        confidence = np.maximum.reduce([
+            np.asarray(masks[index].numpy_view(), dtype=np.float32)
+            for index in (1, 2, 3, 4)
+        ])
     except Exception as exc:
-        raise RuntimeError("GrabCut no ha podido refinar la silueta de la persona.") from exc
+        raise RuntimeError("No se ha podido segmentar la persona de FONDO con MediaPipe.") from exc
 
-    person = np.where((mask == cv2.GC_FGD) | (mask == cv2.GC_PR_FGD), 255, 0).astype(np.uint8)
-    person[:top, :] = 0
-    person[bottom:, :] = 0
-    person[:, :left] = 0
-    person[:, right:] = 0
-    coverage = float(np.count_nonzero(person)) / float(w*h)
-    rect_coverage = float(np.count_nonzero(person[top:bottom, left:right])) / max(1, (bottom-top)*(right-left))
-    if coverage < 0.012 or coverage > 0.62 or rect_coverage < 0.08:
-        raise RuntimeError("La máscara de persona no supera los controles de cobertura; se conserva el FONDO original bajo confirmación.")
+    mask_image = Image.fromarray(
+        np.clip(confidence * 255.0, 0, 255).astype(np.uint8), mode="L"
+    ).resize(work_size, Image.Resampling.BILINEAR)
 
-    # Dilatar ligeramente para cubrir bordes y aplicar transición suave.
-    dilate = max(3, int(round(min(w, h) * 0.012)))
-    kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (dilate*2+1, dilate*2+1))
-    person = cv2.dilate(person, kernel, iterations=1)
-    sigma = max(2.0, min(w, h) * 0.006)
-    alpha = cv2.GaussianBlur(person, (0, 0), sigmaX=sigma, sigmaY=sigma).astype(np.float32) / 255.0
-    blur_sigma = max(16.0, min(w, h) * 0.045)
-    blurred = cv2.GaussianBlur(work, (0, 0), sigmaX=blur_sigma, sigmaY=blur_sigma)
-    output = (work.astype(np.float32) * (1.0-alpha[..., None]) + blurred.astype(np.float32) * alpha[..., None]).clip(0,255).astype(np.uint8)
+    # Umbral moderado + expansión pequeña para cubrir contornos, pelo y ropa.
+    mask_image = mask_image.point(lambda value: 255 if value >= 46 else 0)
+    expand = max(3, int(round(min(work_size) * 0.012)))
+    expand = min(expand, 31)
+    if expand % 2 == 0:
+        expand += 1
+    mask_image = mask_image.filter(ImageFilter.MaxFilter(expand))
+    coverage = np.asarray(mask_image, dtype=np.uint8)
+    ratio = float(np.count_nonzero(coverage)) / float(work_size[0] * work_size[1])
+    if ratio < 0.008 or ratio > 0.78:
+        raise RuntimeError("La máscara de persona no supera los controles de cobertura; se conserva FONDO original bajo confirmación.")
+
+    # Bordes suaves para evitar un halo duro. El desenfoque fuerte oculta
+    # rostro, ropa y postura sin borrar el resto del escenario.
+    feather = max(1.0, min(work_size) * 0.006)
+    alpha = mask_image.filter(ImageFilter.GaussianBlur(radius=feather))
+    blur_radius = max(12.0, min(work_size) * 0.16)
+    blurred = work.filter(ImageFilter.GaussianBlur(radius=blur_radius))
+    output = Image.composite(blurred, work, alpha)
+
     if scale < 1.0:
-        output = cv2.resize(output, (width, height), interpolation=cv2.INTER_CUBIC)
-    return Image.fromarray(output, mode="RGB")
+        output = output.resize((width, height), Image.Resampling.LANCZOS)
+    return output
