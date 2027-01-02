@@ -196,4 +196,4 @@ jobs:
           path: Cambiador-1.90.zip
           if-no-files-found: error
 
-# Build 1.90: prioridad de postura POSE > FONDO > BASE y consentimiento explícito para FONDO sin anonimizar.
+# Build 1.90: postura POSE > FONDO > BASE; FONDO sin anonimizar requiere consentimiento explícito. REALITY RULES ampliadas con inspección fotográfica.
