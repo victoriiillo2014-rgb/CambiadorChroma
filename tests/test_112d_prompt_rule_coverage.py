@@ -407,7 +407,7 @@ class PromptModeRuleCoverageTests(unittest.TestCase):
                 self.assertIn(phrase, PROMPTS)
 
     def test_1_90_version_is_consistent_across_app_and_package_metadata(self):
-        self.assertRegex(VERSION_SOURCE, r'APP_VERSION = "1\.90c"')
+        self.assertRegex(VERSION_SOURCE, r'APP_VERSION = "1\.90d"')
         self.assertIn('os.environ.setdefault("CAMBIADOR_APP_VERSION", "1.90d")', APP)
         self.assertIn("1.90d", VERSION_INFO)
         self.assertIn("prodvers=(1, 90, 4, 0)", VERSION_INFO)
