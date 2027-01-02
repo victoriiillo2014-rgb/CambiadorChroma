@@ -706,23 +706,6 @@ class App(PromptMixin, BaseTk):
                         full_order.append(structure_item)
                     else:
                         existing_map.update(structure_item)
-                if pose_image is not None:
-                    # También se repite en continuaciones: ambas fuentes deben
-                    # estar disponibles siempre que el encargo mencione POSE.
-                    from cambiador.preparador_estructura import prepare_pose_visual_reference
-                    visual_pose_item = {
-                        "filename": "pose_visual.jpg",
-                        "label": "Guía visual desaturada y anonimizada de la misma referencia POSE",
-                        "image": prepare_pose_visual_reference(pose_image),
-                    }
-                    existing_visual_pose = next(
-                        (item for item in full_order if item.get("filename") == "pose_visual.jpg"),
-                        None,
-                    )
-                    if existing_visual_pose is None:
-                        full_order.append(visual_pose_item)
-                    else:
-                        existing_visual_pose.update(visual_pose_item)
             prepared = result["prepared_hairstyle_reference"]
             if hairstyle_image is not None:
                 matching = [
@@ -4642,7 +4625,7 @@ class App(PromptMixin, BaseTk):
 
         reference_count = len(references)
         total_photo_count = reference_count + 1
-        pose_visual_reserve = 1 if pose_expected else 0
+        pose_visual_reserve = 0
         first_capacity, continuation_capacity = attachment_reference_capacities(
             first_reserved_attachments=2 + pose_visual_reserve,
             continuation_reserved_attachments=0,
