@@ -730,22 +730,51 @@ class App(PromptMixin, BaseTk):
                     if str(item.get("filename", "")).casefold() in ("peinado.jpg", "peinado_continuacion.jpg")
                 ]
                 if matching:
-                    matching[0]["image"] = prepared
+                    # No sustituir la foto completa: conserva el contexto de caída
+                    # y añade dos guías complementarias con funciones separadas.
+                    matching[0]["image"] = hairstyle_image.copy()
+                    matching[0]["label"] = "Fotografía original PEINADO — contexto completo de caída y distribución del cabello"
                 elif continuation:
                     full_order.append({
                         "filename": "peinado_continuacion.jpg",
-                        "label": "Cabello aislado de la referencia PEINADO para conservar el cambio en la continuación",
-                        "image": prepared,
+                        "label": "Fotografía original completa PEINADO para continuidad",
+                        "image": hairstyle_image.copy(),
                     })
                 else:
                     raise PreparationError(
                         "PREPARACIÓN DE LA REFERENCIA PEINADO",
                         "Hay una foto PEINADO seleccionada, pero no aparece en la lista de adjuntos.",
                     )
+                from cambiador.preparador_peinado import prepare_hairstyle_face_grid_reference
+                generated_hair = {
+                    "filename": "peinado_cabello.jpg",
+                    "label": "Guía PEINADO: cabello aislado, nítido y con caída real",
+                    "image": prepared,
+                }
+                generated_face = {
+                    "filename": "peinado_rostro_rejilla.jpg",
+                    "label": "Guía PEINADO: rostro pixelizado con cuadrícula regular no identificativa; el cabello permanece intacto",
+                    "image": prepare_hairstyle_face_grid_reference(hairstyle_image),
+                }
+                for generated in (generated_hair, generated_face):
+                    existing = next(
+                        (item for item in full_order if item.get("filename") == generated["filename"]),
+                        None,
+                    )
+                    if existing is None:
+                        full_order.append(generated)
+                    else:
+                        existing.update(generated)
+                result["instruction"] += (
+                    "\n- peinado.jpg conserva la fotografía original completa y aporta el contexto de caída y distribución. "
+                    "peinado_cabello.jpg es la guía principal del diseño capilar, aislada y nítida. "
+                    "peinado_rostro_rejilla.jpg muestra la estructura facial solo mediante una cuadrícula pixelizada no identificativa; "
+                    "sirve para adaptar el cabello a la orientación y geometría aproximada de la cabeza, nunca para copiar la cara. "
+                    "La cuadrícula no afecta al pelo ni a la línea de nacimiento."
+                )
                 if continuation:
                     result["instruction"] += (
-                        "\n- peinado_continuacion.jpg contiene exclusivamente el cabello aislado de la referencia PEINADO. "
-                        "Consérvalo; no recuperes el cabello original de BASE."
+                        " Conserva el cabello ya generado en la imagen intermedia; no recuperes el cabello original de BASE."
                     )
             self._identity_analysis = result
             return True
@@ -4719,8 +4748,8 @@ class App(PromptMixin, BaseTk):
             parts = refreshed_parts
             if len(parts) < 2:
                 raise RuntimeError("La generación no necesita dividirse en varias partes.")
-            flattened = [item["filename"] for _prompt, order in parts for item in order if item.get("filename") not in {"mapa_estructura.jpg", "pose_esqueleto.jpg", "piel_base.jpg", "peinado_continuacion.jpg", "pose_visual.jpg"}]
-            generated_reference_names = {"mapa_estructura.jpg", "pose_esqueleto.jpg", "piel_base.jpg", "peinado_continuacion.jpg", "pose_visual.jpg"}
+            flattened = [item["filename"] for _prompt, order in parts for item in order if item.get("filename") not in {"mapa_estructura.jpg", "pose_esqueleto.jpg", "piel_base.jpg", "peinado_continuacion.jpg", "peinado_cabello.jpg", "peinado_rostro_rejilla.jpg"}]
+            generated_reference_names = {"mapa_estructura.jpg", "pose_esqueleto.jpg", "piel_base.jpg", "peinado_continuacion.jpg", "peinado_cabello.jpg", "peinado_rostro_rejilla.jpg"}
             expected = [item["filename"] for item in full_order if item.get("filename") not in generated_reference_names]
             # La referencia pose.jpg puede adelantarse deliberadamente a la parte 1.
             # Validamos que se conserven todas las referencias, sin exigir el orden previo.
