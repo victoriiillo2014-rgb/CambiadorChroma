@@ -56,11 +56,12 @@ class ScenarioPlan:
             )
         elif self.kind is ScenarioKind.BACKGROUND_ONLY:
             detail = (
-                "- ESCENARIO FONDO: FONDO aporta la escena y únicamente la postura "
-                "extraída de su persona. Nunca copies su cara, identidad ni piel. "
-                "Cambiador debe preparar una copia anonimizada de esa persona después "
-                "de extraer el mapa; la IA externa completa cualquier zona que quede "
-                "oculta. BASE aporta la identidad y anatomía.\n"
+                "- ESCENARIO FONDO SIN POSE: FONDO aporta el escenario y es la única "
+                "fuente disponible para extraer la postura corporal de su persona. "
+                "No copies de ella cara, identidad, expresión ni tono/subtono de piel; "
+                "BASE aporta identidad, rostro, piel y anatomía. Si la persona de FONDO "
+                "sigue nítida porque no pudo anonimizarse, utiliza solo su postura y "
+                "descarta todos sus rasgos personales.\n"
             )
         elif self.kind is ScenarioKind.POSE_ONLY:
             detail = (
@@ -76,12 +77,13 @@ class ScenarioPlan:
                 "la posición y orientación de hombros, codos, muñecas, caderas, rodillas, "
                 "tobillos y extremidades. La postura final debe coincidir con ambas; "
                 "no aceptes una interpretación que contradiga el esquema. "
-                "FONDO aporta exclusivamente el escenario. La persona que aparece en "
-                "FONDO está extremadamente desenfocada en la copia preparada: no deduzcas "
-                "de ella postura, gestos, orientación, posición de brazos o piernas ni "
-                "ninguna colocación corporal. No la uses como segunda referencia humana. "
-                "Mantén intacto el resto del escenario. BASE aporta identidad, rostro, "
-                "piel, anatomía y proporciones. No reconstruyas ni rellenes el fondo en Python.\n"
+                "FONDO aporta exclusivamente el escenario. No deduzcas de su persona "
+                "postura, gestos, orientación, posición de brazos o piernas ni ninguna "
+                "colocación corporal. No la uses como segunda referencia humana. Si la "
+                "persona permanece nítida porque el usuario autorizó continuar sin "
+                "anonimización, ignórala por completo como fuente humana. Mantén intacto "
+                "el resto del escenario. BASE aporta identidad, rostro, piel, anatomía "
+                "y proporciones. No reconstruyas ni rellenes el fondo en Python.\n"
             )
         return common + detail
 
