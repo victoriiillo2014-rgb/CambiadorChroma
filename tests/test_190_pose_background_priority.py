@@ -92,8 +92,10 @@ def test_no_pose_and_no_background_keeps_base_as_pose_source(monkeypatch):
 
     monkeypatch.setattr(
         preparador_estructura, "_detect",
-        lambda image: {"left_shoulder": (40, 50, 0.9)} if image is not None else None,
+        lambda image: [(40, 50, 0.9)] if image is not None else None,
     )
+    monkeypatch.setattr(preparador_estructura, "_measure_base", lambda *_args: {})
+    monkeypatch.setattr(preparador_estructura, "_draw_map", lambda *_args: Image.new("RGB", (10, 10)))
     base = Image.new("RGB", (200, 300), "white")
     _map, info = preparador_estructura.prepare_structure_map(base)
     assert info["pose_source"] == "fotografía BASE"
