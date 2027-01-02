@@ -605,21 +605,26 @@ def analyze_base_and_hair(
                 "No se ha podido generar el mapa estructural sin inventar zonas no visibles.",
                 exc,
             ) from exc
-    # El desenfoque automático anterior queda retirado: no se presenta una
-    # máscara incompleta como si la persona de FONDO estuviera anonimizada.
-    # La interfaz solicitará autorización explícita para continuar con el original.
+    # Solo se difumina FONDO cuando existe POSE: así no se pierde la única
+    # fuente de postura en el escenario FONDO sin POSE.
     prepared_background_reference = None
-    if include_visual_maps and scenario_plan.anonymize_background_person:
+    if include_visual_maps and scenario_plan.kind.value == "pose_and_background":
         if background_reference is None:
             raise PreparationError(
                 "PREPARACIÓN DE FONDO",
-                "El escenario requiere FONDO, pero no se ha recibido su fotografía original.",
+                "El escenario POSE + FONDO requiere la fotografía original de FONDO.",
             )
         if progress:
-            progress(
-                "FONDO localizado. El desenfoque automático anterior está retirado; "
-                "se comprobará la decisión antes de adjuntar la fotografía original."
+            progress("Localizando y difuminando la persona de FONDO con visión clásica (HOG + GrabCut)…")
+        try:
+            from cambiador.preparador_escenarios import prepare_background_reference
+            prepared_background_reference = prepare_background_reference(
+                background_reference, action="blur_person"
             )
+        except Exception as exc:
+            if progress:
+                progress("No se ha podido validar el difuminado; se solicitará autorización antes de adjuntar el original.")
+            prepared_background_reference = None
 
     instruction += (
         "- Se adjunta piel_base.jpg como guía técnica auxiliar enmascarada de identidad facial y piel de BASE; cuando no se cambia el peinado también conserva el cabello visible. No sustituye a la fotografía BASE completa original, no es un lienzo y sus zonas grises no contienen información visual que pueda considerarse observada.\\n"
