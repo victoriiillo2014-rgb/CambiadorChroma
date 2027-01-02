@@ -87,7 +87,7 @@ def test_background_preparation_blurs_person_without_modifying_original_when_pos
         original, action="blur_person_after_pose_extraction"
     )
     assert original.tobytes() == before.tobytes()
-    assert prepared.getpixel((64, 64)) != original.getpixel((64, 64))
+    assert prepared.getpixel((42, 64)) != original.getpixel((42, 64))
     assert prepared.getpixel((4, 4)) == original.getpixel((4, 4))
 
 
