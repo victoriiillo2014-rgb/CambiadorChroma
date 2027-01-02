@@ -632,8 +632,9 @@ def analyze_base_and_hair(
     ) if include_visual_maps else ""
     if include_visual_maps and pose_reference is not None:
         instruction += (
-            "- Se adjunta pose.jpg como mapa técnico de esqueleto extraído de POSE: utiliza sus puntos y líneas para localizar con precisión articulaciones, rodillas, caderas, hombros, codos, muñecas y extremidades; no lo interpretes como una fotografía ni como una postura aproximada.\\n"
-            "Transfiere a BASE la estructura postural real de POSE, no una variante parecida. No conviertas una postura arrodillada, en cuclillas o flexionada en una persona sentada o de pie. La fotografía visual es solo una guía espacial: no copies de ella identidad, rostro, rasgos, tono/subtono de piel, cabello, ropa, accesorios, objetos ni fondo. Conserva esos atributos desde BASE o desde sus referencias específicas seleccionadas.\\n"
+            "- Se adjunta pose.jpg como fotografía original de POSE y autoridad visual principal para reproducir exclusivamente la postura corporal completa. No copies de ella identidad, rostro, rasgos, tono/subtono de piel, cabello, ropa, accesorios ni fondo.\\n"
+            "- Se adjunta pose_esqueleto.jpg como guía técnica complementaria extraída de esa misma fotografía POSE. Utiliza sus puntos y líneas para localizar articulaciones, rodillas, caderas, hombros, codos, muñecas y extremidades; no sustituye ni prevalece sobre la fotografía original.\\n"
+            "Transfiere a BASE la postura real de POSE, no una variante parecida. No conviertas una postura arrodillada, en cuclillas o flexionada en una persona sentada o de pie. La fotografía POSE aporta únicamente postura; conserva identidad, rostro, piel, anatomía y proporciones desde BASE.\\n"
         )
     elif include_visual_maps:
         instruction += (
