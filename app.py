@@ -5209,14 +5209,20 @@ class App(PromptMixin, BaseTk):
         original_skip_vickia = getattr(self, "_skip_vickia_preparation", True)
         try:
             self._skip_vickia_preparation = True
-            # La primera preparación ya incorpora piel_base/mapa_estructura y,
+            has_hairstyle_reference = self.slots["peinado"].image is not None
+            # La preparación inicial ya incorpora piel_base/mapa_estructura y,
             # si existe POSE, pose_esqueleto cuando hay referencias de escena.
-            # Solo hay que reservar las dos guías de identidad si esa preparación
-            # inicial no las incluyó; reservarlas otra vez falsea el límite de PERSONA.
-            first_identity_reserve = 0 if has_scene_references else 2
-            # Cada continuación vuelve a preparar piel_base + mapa_estructura y,
-            # únicamente si hay PEINADO, peinado_continuacion. POSE no se repite.
-            continuation_identity_reserve = 2 + int(self.slots["peinado"].image is not None)
+            # Si no las hay, la preparación de cada parte las añadirá después.
+            # La preparación normal de PERSONA añade además dos guías de PEINADO
+            # (cabello aislado y rostro en rejilla) que VickIA aún no había creado.
+            first_identity_reserve = (
+                (0 if has_scene_references else 2)
+                + (2 if has_hairstyle_reference else 0)
+            )
+            # Cada continuación vuelve a preparar piel_base + mapa_estructura.
+            # Con PEINADO añade peinado_continuacion, peinado_cabello y la rejilla.
+            # POSE no se repite en las continuaciones.
+            continuation_identity_reserve = 2 + (3 if has_hairstyle_reference else 0)
             composition_parts = self.build_prompts_multi_phase(
                 full_order,
                 first_reserved_attachments=first_identity_reserve,
