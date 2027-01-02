@@ -632,9 +632,9 @@ def analyze_base_and_hair(
     ) if include_visual_maps else ""
     if include_visual_maps and pose_reference is not None:
         instruction += (
-            "- Se adjunta pose.jpg como fotografía original de POSE y autoridad visual principal para reproducir exclusivamente la postura corporal completa. No copies de ella identidad, rostro, rasgos, tono/subtono de piel, cabello, ropa, accesorios ni fondo.\\n"
-            "- Se adjunta pose_esqueleto.jpg, extraído de la misma fotografía POSE. Su uso es OBLIGATORIO junto con pose.jpg: consulta el esquema de forma explícita para fijar y verificar la posición y orientación de hombros, codos, muñecas, caderas, rodillas, tobillos y extremidades. No lo trates como decoración ni como una sugerencia opcional.\\n"
-            "- pose.jpg aporta la lectura visual completa de la postura; pose_esqueleto.jpg aporta la guía estructural obligatoria de articulaciones y orientación. Ambas deben concordar. Si una interpretación visual parece contradecir el esquema, corrige la postura final para que respete el esquema y la pose real, sin inventar una variante.\\n"
+            "- Se adjunta pose.jpg como fotografía original de POSE y autoridad visual principal para reproducir exclusivamente la postura corporal completa. No copies de ella identidad, rostro, rasgos, tono/subtono de piel, cabello, ropa, accesorios ni fondo.\n"
+            "- Se adjunta pose_esqueleto.jpg, extraído de la misma fotografía POSE. Su uso es OBLIGATORIO junto con pose.jpg: consulta el esquema de forma explícita para fijar y verificar la posición y orientación de hombros, codos, muñecas, caderas, rodillas, tobillos y extremidades. No lo trates como decoración ni como una sugerencia opcional.\n"
+            "- pose.jpg aporta la lectura visual completa de la postura; pose_esqueleto.jpg aporta la guía estructural obligatoria de articulaciones y orientación. Ambas deben concordar. Si una interpretación visual parece contradecir el esquema, corrige la postura final para que respete el esquema y la pose real, sin inventar una variante.\n"
             "Transfiere a BASE la postura real de POSE, no una variante parecida. No conviertas una postura arrodillada, en cuclillas o flexionada en una persona sentada o de pie. POSE y su esquema aportan exclusivamente postura; conserva identidad, rostro, piel, anatomía y proporciones desde BASE. Si también hay FONDO, ignora por completo la postura y los gestos de la persona emborronada en FONDO.\\n"
         )
     elif include_visual_maps:
