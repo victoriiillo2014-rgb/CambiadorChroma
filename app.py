@@ -5638,6 +5638,15 @@ class App(PromptMixin, BaseTk):
                 # generada y no vuelven a analizar ni adjuntar PEINADO, su rejilla o piel_base.
                 if index == 1:
                     normal_prompt += self._identity_instruction()
+                else:
+                    normal_prompt += (
+                        "\n\nCONTINUIDAD DE REALITY RULES: sigue aplicando íntegramente "
+                        "todas las REALITY RULES y reglas de fidelidad recibidas en la parte 1: PERSONA. "
+                        "No las sustituyas ni las relajes. Conserva identidad, rostro, tono y subtono "
+                        "de piel, anatomía, proporciones, pose y escena ya resueltos en la imagen generada "
+                        "en la parte anterior. Edita únicamente las categorías seleccionadas en esta parte "
+                        "y conserva todo lo demás sin cambios. No vuelvas a adjuntar PEINADO ni sus referencias auxiliares."
+                    )
                 filenames = [str(item["filename"]) for item in order]
                 if len(filenames) != len(set(filenames)):
                     raise RuntimeError(f"La parte normal {index} contiene referencias duplicadas.")
