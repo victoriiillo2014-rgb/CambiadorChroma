@@ -35,11 +35,17 @@ class ScenarioPlan:
     @property
     def generation_guidance(self) -> str:
         common = (
-            "\nGESTIÓN DE ESCENARIO (Cambiador): Cambiador solo analiza y prepara "
-            "referencias; no regenera, rellena ni inventa píxeles de ningún fondo. "
-            "La reconstrucción de zonas ocultas corresponde exclusivamente a la "
-            "IA generativa externa. BASE es la única autoridad de identidad, rostro, "
-            "piel, anatomía y proporciones.\n"
+            "\nJERARQUÍA OBLIGATORIA DE POSTURA Y ESCENARIO: "
+            "1) Si existen POSE y FONDO, la postura se toma EXCLUSIVAMENTE de POSE; "
+            "FONDO aporta solo el escenario y su persona no puede influir en la postura. "
+            "2) Si existe FONDO y no existe POSE, la postura se toma de la persona visible "
+            "en FONDO, pero nunca su identidad, rostro ni tono/subtono de piel. "
+            "3) Si no existe ni POSE ni FONDO, se conserva la postura real de BASE. "
+            "No intercambies estas prioridades ni combines fuentes de postura. "
+            "BASE es siempre la única autoridad de identidad, rostro, piel, anatomía y proporciones. "
+            "Cambiador solo analiza y prepara referencias; no regenera, rellena ni inventa "
+            "píxeles de ningún fondo. La reconstrucción de zonas ocultas corresponde "
+            "exclusivamente a la IA generativa externa.\n"
         )
         if self.kind is ScenarioKind.BASE_ONLY:
             detail = (
@@ -159,78 +165,16 @@ def build_scenario_plan(*, has_pose: bool, has_background: bool) -> ScenarioPlan
 
 
 def prepare_background_reference(image, *, action: str):
-    """Anonimiza a la persona de FONDO sin reconstruir el escenario.
+    """Compatibilidad explícita: el desenfoque automático anterior queda retirado.
 
-    Con o sin POSE aplica desenfoque gaussiano muy intenso dentro de la máscara
-    segmentada de la persona. Con POSE, esta es la única fuente de postura.
-    No se reconstruye ni se rellena el escenario.
-    La imagen de entrada nunca se modifica.
+    No se ejecutan modelos de IA ni se aplica una máscara incompleta que pueda
+    aparentar que la persona de FONDO está anonimizada cuando sigue reconocible.
+    La interfaz debe pedir autorización para continuar con el FONDO original.
     """
     if image is None:
         raise ValueError("No hay fotografía FONDO para preparar.")
-    if action not in {
-        "blur_person_after_pose_extraction",
-        "diffuse_person_for_pose_priority",
-        "remove_person_for_external_inpainting",
-    }:
-        raise ValueError(f"Acción de anonimización de FONDO no reconocida: {action}")
-
-    import numpy as np
-    from PIL import Image, ImageFilter
-
-    from cambiador.preparador_peinado import _segmenters
-
-    original = image.convert("RGB")
-    width, height = original.size
-    if width < 64 or height < 64:
-        raise RuntimeError("La fotografía FONDO es demasiado pequeña para segmentar a la persona con seguridad.")
-
-    mp, _hair_segmenter, multiclass_segmenter = _segmenters()
-    rgb = np.ascontiguousarray(np.asarray(original, dtype=np.uint8))
-    mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
-    result = multiclass_segmenter.segment(mp_image)
-    masks = result.confidence_masks or []
-    # Selfie Multiclass: hair, body-skin, face-skin and clothes.
-    # No se usa la clase background ni se aplica una máscara a toda la escena.
-    person_classes = (1,  2, 3, 4)
-    resized = []
-    for index in person_classes:
-        if index >= len(masks):
-            raise RuntimeError(f"El segmentador de FONDO no devolvió la clase de persona {index}.")
-        values = np.asarray(masks[index].numpy_view(), dtype=np.float32)
-        mask_image = Image.fromarray(
-            np.clip(values * 255.0, 0, 255).astype(np.uint8), mode="L"
-        ).resize((width, height), Image.Resampling.BILINEAR)
-        resized.append(np.asarray(mask_image, dtype=np.float32) / 255.0)
-
-    person_score = np.maximum.reduce(resized)
-    binary = person_score >= (0.18 if action in {"diffuse_person_for_pose_priority", "remove_person_for_external_inpainting", "blur_person_after_pose_extraction"} else 0.28)
-    coverage = float(binary.mean())
-    if coverage < 0.002:
-        raise RuntimeError(
-            "No se ha podido localizar con suficiente fiabilidad a la persona de FONDO. "
-            "No se enviará la fotografía original para evitar transferir una segunda identidad."
-        )
-    if coverage > 0.88:
-        raise RuntimeError(
-            "La segmentación ha cubierto casi toda la fotografía FONDO; no es seguro separar persona y escenario."
-        )
-
-    # Usar el contorno real de segmentación. No expandir la silueta con MaxFilter:
-    # la expansión excesiva borra mobiliario y deja una mancha humana difusa.
-    mask = Image.fromarray((binary.astype(np.uint8) * 255), mode="L")
-    # Suavizado del borde para evitar halos. El desenfoque intenso se mantiene
-    # dentro de la silueta segmentada; no se dilata la máscara ni se altera el resto.
-    feather = max(1.2, min(width, height) * 0.012)
-    mask = mask.filter(ImageFilter.GaussianBlur(radius=feather))
-
-    # Desenfoque deliberadamente extremo: la persona no debe conservar rasgos,
-    # articulaciones, dirección de extremidades ni una postura interpretable.
-    # Se difumina la imagen completa como fuente, pero solo se mezcla dentro de
-    # la máscara segmentada; el resto del FONDO permanece píxel a píxel intacto.
-    radius = max(32.0, min(width, height) * 0.16)
-    replacement = original.filter(ImageFilter.GaussianBlur(radius=radius))
-
-    prepared = original.copy()
-    prepared.paste(replacement, (0, 0), mask)
-    return prepared
+    raise RuntimeError(
+        "El antiguo desenfoque automático de FONDO se ha retirado porque no "
+        "anonimizaba de forma fiable a la persona. Es necesaria una decisión "
+        "explícita del usuario antes de adjuntar la fotografía original."
+    )
