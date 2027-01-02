@@ -242,12 +242,15 @@ def prepare_structure_map(base_image: Image.Image, pose_image=None, background_i
         if source_points is not None:
             source_image = background_image
             source_label = "persona detectada en FONDO"
+    if source_points is None and background_image is not None and pose_image is None:
+        raise RuntimeError(
+            "Hay una fotografía FONDO, pero no se ha podido extraer de ella una postura fiable. "
+            "No se sustituirá por la postura de BASE porque FONDO es la fuente obligatoria "
+            "cuando no existe una referencia POSE."
+        )
     if source_points is None:
         if progress:
-            if background_image is not None:
-                progress("No se detectó una persona fiable en FONDO; usando la postura observable de BASE…")
-            else:
-                progress("No hay referencia POSE ni FONDO; usando la postura observable de BASE…")
+            progress("No hay referencia POSE ni FONDO; usando la postura observable de BASE…")
         source_points = base_points
         source_image = base_image
         source_label = "fotografía BASE"
