@@ -573,8 +573,8 @@ def analyze_base_and_hair(
         "dirección, caída de los mechones, flequillo, volumen, textura y contorno. Las medidas de máscara "
         "no determinan por sí solas el peinado ni autorizan inventar detalles.\n"
         + (
-            "La referencia PEINADO aporta exclusivamente el cabello aislado que se adjunta ya preparado. "
-            "Adáptalo a la cabeza, rostro, perspectiva y nacimiento capilar de BASE; no transfieras cara, "
+            "La fotografía completa PEINADO aporta contexto de caída y distribución; peinado_cabello.jpg aporta el cabello aislado nítido y peinado_rostro_rejilla.jpg solo la geometría facial aproximada no identificativa. "
+            "Adapta el diseño capilar a la cabeza, rostro, perspectiva y nacimiento capilar de BASE; no transfieras cara, "
             "piel, maquillaje, edad ni identidad de la persona de referencia.\n"
             if hairstyle_reference is not None else
             "No hay referencia PEINADO: conserva el cabello de BASE tal como aparece, incluida su caída "
